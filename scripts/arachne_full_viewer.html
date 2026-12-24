@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arachne 原工程逐部件展示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e7e8df;background:#14262e;font:14px system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:10px}#stage{position:relative;width:100%;height:min(65vw,70vh);min-height:260px;background:#192d38;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#info{position:absolute;top:3%;left:2.5%;max-width:65%;pointer-events:none;text-shadow:0 2px 4px #061215;white-space:pre-line}
+h1{font:500 clamp(14px,2.2vw,23px) Georgia,"Noto Serif CJK SC",serif;color:#eadfc5;margin:0 0 .5em}
+#chapter{color:#d3b780;font-size:clamp(11px,1.35vw,16px)}h2{font-size:clamp(14px,2vw,22px);margin:.3em 0;color:#b5f1db;overflow-wrap:anywhere}
+#param{font-size:clamp(11px,1.45vw,16px);line-height:1.42;color:#f4eddb}
+#source{position:absolute;right:2.5%;top:3%;font-size:clamp(9px,1.1vw,13px);color:#d3b780;text-shadow:0 1px 3px #000}
+#insetlabel{position:absolute;right:2%;bottom:4%;font-size:clamp(9px,1.4vw,13px);color:#eadfc5;background:#192d38bb;padding:2px 5px}
+#locator{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#locator line{stroke:#9ce3d5;stroke-width:1.2}#locator circle{fill:#c8f0da;stroke:#15343d;stroke-width:1.5}#locator text{fill:#c8f0da;font:12px system-ui,sans-serif;paint-order:stroke;stroke:#15343d;stroke-width:2px}#timeline{position:absolute;left:2.5%;bottom:3%;width:90%;height:2px;background:#91a8a66b;pointer-events:none}
+#bar{height:100%;background:#d3b780;position:relative}#bar:after{content:'✦';position:absolute;right:-7px;top:-10px;color:#f3dfad;font-size:16px}
+#state{position:absolute;right:3%;bottom:1%;font-size:clamp(9px,1vw,12px);color:#d3b780;text-shadow:0 1px 2px #000}
+#controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}button,input{accent-color:#8ce1d3;background:#203944;border:1px solid #547277;padding:7px;color:#e2e6df;border-radius:5px}
+button{cursor:pointer}input[type=range]{width:100%}#jumpTo{width:86px}#notes{color:#a4bdc0;line-height:1.5}
+body.capture main{padding:0;max-width:none}.capture #stage{height:100vh;min-height:0}.capture #controls,.capture #notes,.capture #progress{display:none}
+@media(max-width:600px){#stage{height:58vh}#info{max-width:90%}#source{top:auto;bottom:1%;left:3%;right:auto}h1{font-size:15px}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js"}}</script></head>
+<body><main>
+<div id="stage"><div id="info"><h1 id="title">载入原生工程…</h1><div id="chapter"></div><h2 id="part"></h2><div id="param"></div></div><div id="source">Arachne 原工程 · 几何状态重建</div><svg id="locator" aria-hidden="true"><g id="anchor-mark" visibility="hidden"><circle r="3"/><line/><text>当前部件</text></g></svg><span id="insetlabel">当前部件 · 局部原生网格</span><div id="timeline"><div id="bar"></div></div><span id="state"></span></div>
+<div id="controls"><button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button><label>步骤 <input id="jumpTo" type="number" min="0" value="0"></label><button id="jump">跳转</button></div>
+<input type="range" aria-label="教学步骤" min="0" value="0" id="progress"><p id="notes">真实原生零件按已存配方顺序重建；显示尺寸、位置、材质和放大网格。不冒充当时的原生 GUI 键鼠录屏。</p></main>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './vendor/three/examples/jsm/loaders/GLTFLoader.js';
+const $=id=>document.getElementById(id),stage=$('stage'),q=new URLSearchParams(location.search);
+if(q.has('capture'))document.body.classList.add('capture');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.setScissorTest(true);stage.prepend(renderer.domElement);
+const main=new THREE.Scene(),detail=new THREE.Scene();main.background=new THREE.Color('#1e343e');detail.background=new THREE.Color('#293e45');
+function lights(s){s.add(new THREE.HemisphereLight(0xdce9f5,0x81735c,2.1));const d=new THREE.DirectionalLight(0xfff1d6,3.2);d.position.set(-3,8,-5);s.add(d);const f=new THREE.DirectionalLight(0xa2d8e5,1.1);f.position.set(5,2,3);s.add(f);}
+lights(main);lights(detail);
+const cam=new THREE.OrthographicCamera(),localCam=new THREE.OrthographicCamera();let data,gltf,objects=[],glass=[],fullBox,current=null,idx=0,max=0,timer=null,lastDraw=null;
+const fmt=x=>Array.isArray(x)?x.map(v=>Number(v.toFixed(4))).join(' × '):x??'';
+const shapeLabel={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面'};
+function place(c,box,aspect,dir,margin=1.15){const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),rad=Math.max(size.length()/2,.015);let hh=rad*margin,hw=hh*aspect;if(aspect<1){hw=hh;hh=hw/aspect}c.left=-hw;c.right=hw;c.top=hh;c.bottom=-hh;c.near=.001;c.far=rad*15+10;c.position.copy(center).add(new THREE.Vector3(...dir).normalize().multiplyScalar(rad*4+1));c.up.set(0,1,0);c.lookAt(center);c.updateProjectionMatrix()}
+function draw(){if(!gltf)return;const w=stage.clientWidth,h=stage.clientHeight;if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false);
+place(cam,fullBox,w/h,[1.04,.75,-1.47],1.02);renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.render(main,cam);
+const mainTriangles=renderer.info.render.triangles;
+let insetTriangles=0;let screenAnchor=null;$('anchor-mark').setAttribute('visibility','hidden');
+if(current){const box=new THREE.Box3().setFromObject(current),iw=Math.round(w*(w<h?.44:.28)),ih=Math.round(h*(w<h?.23:.32)),x=w-iw-Math.round(w*.02),y=Math.round(h*.075);place(localCam,box,iw/ih,[1,.65,-1.6],1.02);renderer.setViewport(x,y,iw,ih);renderer.setScissor(x,y,iw,ih);renderer.render(detail,localCam);insetTriangles=renderer.info.render.triangles;
+ // Only identify a live main-view surface if the actual target wins a ray against
+ // all currently visible geometry; hidden additions remain inset-only.
+ const target=objects[idx-1],center=box.getCenter(new THREE.Vector3()),v=center.clone().project(cam);
+ if(v.x>-1&&v.x<1&&v.y>-1&&v.y<1){
+  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(v.x,v.y),cam);
+  const hit=ray.intersectObjects(objects.filter(o=>o.visible),true)[0];let root=hit?.object;while(root?.parent&&root.parent!==gltf.scene)root=root.parent;
+  if(root===target){const p=hit.point.project(cam),px=(p.x+1)*w/2,py=(1-p.y)*h/2;
+   if(!(px>x&&py>h-y-ih&&py<h-y)&&!(px<w*.48&&py<h*.34)&&px>22&&px<w-22&&py>22&&py<h-25){
+    const sign=px>w*.72?-1:1,tx=px+sign*36,ty=py-22,mark=$('anchor-mark'),dot=mark.querySelector('circle'),line=mark.querySelector('line'),text=mark.querySelector('text');
+    dot.setAttribute('cx',px);dot.setAttribute('cy',py);line.setAttribute('x1',px);line.setAttribute('y1',py);line.setAttribute('x2',tx);line.setAttribute('y2',ty);text.setAttribute('x',tx+sign*3);text.setAttribute('y',ty-3);text.setAttribute('text-anchor',sign<0?'end':'start');mark.setAttribute('visibility','visible');screenAnchor=[px/w,py/h];
+   }
+  }
+ }
+ }
+ $('insetlabel').textContent=screenAnchor?'当前部件 · 局部原生网格':'独立观察 · 局部原生网格';
+ lastDraw={mainTriangles,insetTriangles,screenAnchor};}
+function apply(value){if(!gltf)return;idx=Math.max(0,Math.min(max,Math.round(Number(value)||0)));const count=Math.min(idx,data.steps.length);
+for(let i=0;i<objects.length;i++)objects[i].visible=i<count;
+for(const item of glass)item.obj.material=idx>data.steps.length?item.original:item.opaque;
+if(current){detail.remove(current);current=null;}
+const step=data.steps[count-1];if(step&&idx<=data.steps.length){current=objects[count-1].clone();current.visible=true;current.updateMatrixWorld(true);detail.add(current);}
+$('insetlabel').style.display=current?'':'none';$('progress').max=max;$('progress').value=idx;$('jumpTo').max=max;$('jumpTo').value=idx;$('state').textContent=idx+' / '+max;$('bar').style.width=(idx/max*100)+'%';
+if(!step){$('chapter').textContent='新建空白工程';$('part').textContent='准备建模';$('param').textContent='';}
+else if(idx>data.steps.length){$('chapter').textContent='材质派生 · 独立步骤';$('part').textContent='玻璃透射材质导入';$('param').textContent=glass.length+' 块采光板 · KHR_materials_transmission\n非原生 CLI 玻璃添加';}
+else{const p=step.params;$('chapter').textContent='第 '+step.chapter+' 章 · '+step.chapterTitle;$('part').textContent=step.name;$('param').textContent='添加 '+(shapeLabel[p.shape]||p.shape)+'\n尺寸 '+fmt(p.size)+' m\n位置 '+fmt(p.position)+' m'+(p.rotation?.some(x=>x!==0)?'\n旋转 '+fmt(p.rotation)+'°':'')+'\n'+(p.material?.name||'')+' '+(p.material?.color||'')+(p.bevel!=null?' · 倒角 '+p.bevel+' m':'')+(p.radius!=null?' · 半径 '+p.radius+' m':'');}
+draw();return info();}
+function info(){const sc=data?.steps[Math.min(idx,data.steps.length)-1];return {step:idx,visible:objects.filter(o=>o.visible).length,node:idx>data.steps.length?null:sc?.node??sc?.geometry?.node??null,name:idx>data.steps.length?'玻璃透射材质导入':sc?.name??null,totalParts:objects.length,glassObjects:glass.length,glassApplied:idx>data.steps.length,...lastDraw};}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+function play(){if(timer){pause();return}if(idx===max)apply(0);$('play').textContent='暂停';timer=setInterval(()=>{if(idx===max)pause();else apply(idx+1)},1000);}
+async function load(){const r=await fetch('./steps.json');if(!r.ok)throw Error('Missing steps.json');data=await r.json();gltf=await new GLTFLoader().loadAsync('./model.glb');main.add(gltf.scene);
+const mapped=new Map(gltf.scene.children.map(o=>[gltf.parser.associations.get(o)?.nodes,o]));
+objects=data.steps.map(s=>{const node=s.node??s.geometry?.node,o=mapped.get(node);if(!o)throw Error('missing native mesh node '+node);return o;});
+if(new Set(objects).size!==objects.length||objects.length!==gltf.scene.children.length)throw Error('duplicate or untracked GLB root nodes');
+fullBox=new THREE.Box3().setFromObject(gltf.scene);const opaqueCache=new Map();
+const ann=data.glassAnnex,proofNodes=Array.isArray(ann?.nodeIndices)?new Set(ann.nodeIndices):null;
+for(let i=0;i<objects.length;i++){const obj=objects[i],p=data.steps[i].params;if(obj.material?.transmission>0){const node=data.steps[i].node??data.steps[i].geometry?.node;if(proofNodes&&!proofNodes.has(node))throw Error('unexpected derived glass node '+node);
+ const original=obj.material;let opaque=opaqueCache.get(original);if(!opaque){opaque=original.clone();opaque.transmission=0;opaque.ior=1.5;opaque.transparent=false;const rec=ann?.opaqueMaterialPbrLinear;
+ if(rec){opaque.color.setRGB(...rec.baseColorFactor.slice(0,3));opaque.opacity=rec.baseColorFactor[3];opaque.metalness=rec.metallicFactor;opaque.roughness=rec.roughnessFactor;}
+ else if(p.material){opaque.color.set(p.material.color);opaque.opacity=1;opaque.metalness=p.material.metallic??0;opaque.roughness=p.material.roughness??1;}
+ opaqueCache.set(original,opaque);}
+ glass.push({obj,original,opaque});}}
+if(Boolean(ann)!==Boolean(glass.length)||proofNodes&&proofNodes.size!==glass.length)throw Error('derived glass flag/node proof differs from actual mesh transmission');
+max=objects.length+(glass.length?1:0);$('title').textContent=data.title;apply(0);window.viewerReady={parts:objects.length,steps:max,glass:glass.length};}
+$('prev').onclick=()=>{pause();apply(idx-1)};$('next').onclick=()=>{pause();apply(idx+1)};$('play').onclick=play;$('jump').onclick=()=>{pause();apply($('jumpTo').value)};$('progress').oninput=()=>{pause();apply($('progress').value)};
+window.addEventListener('resize',draw);window.viewer={apply,info};load().catch(e=>{window.viewerError=String(e);$('title').textContent='载入失败';$('chapter').textContent=String(e);throw e;});
+</script></body></html>
