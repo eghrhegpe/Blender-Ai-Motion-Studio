@@ -39,6 +39,25 @@ class ArachneFullTest(unittest.TestCase):
                     self.assertEqual(len(d["steps"]), count)
                     self.assertEqual(len({s["node"] for s in d["steps"]}), count)
                     self.assertTrue(all("not original individual capture" in s["status"] for s in d["steps"]))
+                    self.assertEqual(d["perPartReplayVerified"], scene != "n21")
+                    expected_menus = {"n19": 121, "n20": 876, "n21": 1360}[scene]
+                    self.assertEqual(sum(bool(s["gui"]["menu"]) for s in d["steps"]), expected_menus)
+                    self.assertEqual(p["teaching"]["menuCandidateCount"], expected_menus)
+                    self.assertTrue(all(s["gui"]["status"] == "candidate-not-executed" and "keys" not in s["gui"] for s in d["steps"]))
+                    self.assertTrue(all(s["teaching"]["perPartReplayVerified"] == d["perPartReplayVerified"] for s in d["steps"]))
+                    with zipfile.ZipFile(base / scene / "scene.arcd") as archive:
+                        paint = json.loads(archive.read("editable/manifest.json"))["paint"]
+                        self.assertEqual(d["renderCamera"], paint["renderCamera"])
+                        self.assertEqual(d["renderLighting"], paint["renderLighting"])
+                        self.assertEqual(d["registration"], json.loads(archive.read("registration/registration.json")))
+                    with zipfile.ZipFile(base / scene / "tutorial.zip") as tut:
+                        guide = json.loads(tut.read("guide-data.json"))
+                        parts = {(st["index"], g["part"]["name"]): g for st in guide["stages"] for g in st["parts"]}
+                        for step in d["steps"]:
+                            old = parts[step["chapter"], step["name"]]
+                            self.assertEqual(step["gui"], old["gui"])
+                            for key in ("geometry", "tessellation", "singlePartCLI", "commandIndices"):
+                                self.assertEqual(step["teaching"][key], old[key])
                     if scene == "n21":
                         annex = d["glassAnnex"]
                         self.assertEqual(len(annex["nodeIndices"]), 192)
@@ -57,7 +76,7 @@ class ArachneFullTest(unittest.TestCase):
         base = Path(tmp) / full.BASE
         (base / scene).mkdir(parents=True)
         shutil.copy(ROOT / full.BASE / "catalog.json", base)
-        for name in ("source.zip", "scene.arcd"):
+        for name in ("source.zip", "scene.arcd", "tutorial.zip"):
             shutil.copy(ROOT / full.BASE / scene / name, base / scene)
         return base
 
@@ -94,9 +113,83 @@ class ArachneFullTest(unittest.TestCase):
             work["files"]["source.zip"] = {"sha256": full.sha(src.read_bytes()), "size": src.stat().st_size}
             cpath.write_bytes(full.json_bytes(catalog))
             output = Path(tmp) / "out"
-            with self.assertRaisesRegex(full.EvidenceError, "native cumulative snapshot differs"):
+            with self.assertRaisesRegex(full.EvidenceError, "native cumulative snapshot differs|tutorial batch/source receipt mismatch"):
                 full.derive(tmp, "n20", output)
             self.assertFalse(output.exists())
+
+    def test_signed_guide_cannot_promote_unverified_gui(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = self.fixture(tmp)
+            tut = base / "n20/tutorial.zip"
+            edited = base / "n20/guide-changed.zip"
+            with zipfile.ZipFile(tut) as z, zipfile.ZipFile(edited, "w", zipfile.ZIP_DEFLATED) as w:
+                lesson = json.loads(z.read("lesson.json"))
+                guide = json.loads(z.read("guide-data.json"))
+                for d in (lesson, guide):
+                    d["stages"][1]["parts"][0]["gui"]["status"] = "verified"
+                raw = full.json_bytes(lesson)
+                guide["sourceLessonSha256"] = full.sha(raw)
+                for info in z.infolist():
+                    data = raw if info.filename == "lesson.json" else full.json_bytes(guide) if info.filename == "guide-data.json" else z.read(info.filename)
+                    w.writestr(info.filename, data)
+            edited.replace(tut)
+            cpath = base / "catalog.json"
+            catalog = json.loads(cpath.read_text())
+            work = next(x for x in catalog["works"] if x["id"] == "n20")
+            work["files"]["tutorial.zip"] = {"sha256": full.sha(tut.read_bytes()), "size": tut.stat().st_size}
+            cpath.write_bytes(full.json_bytes(catalog))
+            output = Path(tmp) / "out"
+            with self.assertRaisesRegex(full.EvidenceError, "unsupported GUI evidence promotion"):
+                full.derive(tmp, "n20", output)
+            self.assertFalse(output.exists())
+
+    def test_rehashed_guide_cannot_promote_unverified_individual_replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = self.fixture(tmp, "n21")
+            tut = base / "n21/tutorial.zip"
+            edited = base / "n21/rehashed.zip"
+            with zipfile.ZipFile(tut) as z, zipfile.ZipFile(edited, "w", zipfile.ZIP_DEFLATED) as w:
+                self.assertNotIn("micro-replay-report.json", z.namelist())
+                guide = json.loads(z.read("guide-data.json"))
+                guide["perPartReplayVerified"] = True
+                for info in z.infolist():
+                    w.writestr(info.filename, full.json_bytes(guide) if info.filename == "guide-data.json" else z.read(info.filename))
+            edited.replace(tut)
+            cpath = base / "catalog.json"
+            catalog = json.loads(cpath.read_text())
+            work = next(x for x in catalog["works"] if x["id"] == "n21")
+            work["files"]["tutorial.zip"] = {"sha256": full.sha(tut.read_bytes()), "size": tut.stat().st_size}
+            cpath.write_bytes(full.json_bytes(catalog))
+            output = Path(tmp) / "out"
+            with self.assertRaisesRegex(full.EvidenceError, "historical individual replay status lacks matching passed report"):
+                full.derive(tmp, "n21", output)
+            self.assertFalse(output.exists())
+
+    def test_unknown_and_traversal_scene_ids_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "out"
+            for scene in ("../n19", "n19/other", "n19\\other", "N19", "", "a"*33):
+                with self.subTest(scene=scene), self.assertRaisesRegex(full.EvidenceError, "invalid scene id"):
+                    full.derive(ROOT, scene, dest)
+            with self.assertRaisesRegex(full.EvidenceError, "unknown/duplicate catalog scene"):
+                full.derive(ROOT, "new-scene", dest)
+            self.assertFalse(dest.exists())
+
+    def test_new_catalog_scene_does_not_need_hardcoded_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = self.fixture(tmp)
+            old = base / "n20"
+            new = base / "new-scene"
+            old.rename(new)
+            cpath = base / "catalog.json"
+            catalog = json.loads(cpath.read_text())
+            work = next(w for w in catalog["works"] if w["id"] == "n20")
+            work["id"] = "new-scene"
+            cpath.write_bytes(full.json_bytes(catalog))
+            dest = Path(tmp) / "out"
+            proof = full.derive(tmp, "new-scene", dest)
+            self.assertEqual(proof["scene"], "new-scene")
+            self.assertEqual(proof["parts"], 1195)
 
     def test_bad_native_world_transform_rejected(self):
         n = {"rotation": [0, 0, 0, 1], "scale": [2, 2, 2], "translation": [0, 0, 0]}

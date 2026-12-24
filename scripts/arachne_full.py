@@ -8,6 +8,8 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import re
+import shlex
 from pathlib import Path, PurePosixPath
 import struct
 import zipfile
@@ -115,13 +117,158 @@ def map_part(doc, names, part, reopened):
     return i, mids, checked_world_matrix(n, reopened["worldMatrix"], name)
 
 
+def archived_teaching(tutorial, source, lesson, guide, steps, chapters, stages, doc, batches):
+    """Rejoin the published teaching data, never regenerate candidate operations."""
+    require(guide.get("sourceLessonSha256") == sha(tutorial.read("lesson.json")), "guide/lesson hash mismatch")
+    require({k: v for k, v in guide.items() if k not in {"stages", "sourceLessonSha256", "perPartReplayVerified"}}
+            == {k: v for k, v in lesson.items() if k != "stages"}, "guide/lesson metadata differs")
+    verified = guide.get("perPartReplayVerified")
+    require(type(verified) is bool, "missing historical part replay status")
+    require(len(guide["stages"]) == len(lesson["stages"]) == len(stages), "teaching stage count mismatch")
+    require(lesson["partActions"] == lesson["finalPartCount"] == len(steps), "teaching total mismatch")
+    require(lesson["finalNativeGLBSha256"] == stages[-1]["glbSha256"], "teaching geometry hash mismatch")
+    require(lesson["guiVerifiedAlternativeStages"] == 0, "unsupported historical GUI proof alternative")
+    by_chapter = {}
+    for step in steps:
+        by_chapter.setdefault(step["chapter"], []).append(step)
+    menu_count = 0
+    used_micro = set()
+    for st, ls, gs, chapter in zip(stages, lesson["stages"], guide["stages"], chapters, strict=True):
+        i = chapter["index"]
+        require(all(ls[k] == st[k] for k in ("index", "title", "kind", "active", "source", "partCount", "revision"))
+                and ls["nativeGLBSha256"] == st.get("glbSha256"), f"teaching chapter binding mismatch: {i}")
+        require({k: v for k, v in gs.items() if k != "parts"} == {k: v for k, v in ls.items() if k != "parts"},
+                f"guide/lesson chapter differs: {i}")
+        cue = st.get("cue", "")
+        require(isinstance(cue, str) and gs.get("cue", cue) == cue, f"teaching chapter cue mismatch: {i}")
+        chapter["chapterCue"] = cue
+        group = by_chapter.get(i, [])
+        require(len(group) == len(ls["parts"]) == len(gs["parts"]), f"teaching chapter parts count mismatch: {i}")
+        lmap = {x["part"]["name"]: x for x in ls["parts"]}
+        gmap = {x["part"]["name"]: x for x in gs["parts"]}
+        require(set(lmap) == set(gmap) == {x["name"] for x in group}, f"teaching chapter part names mismatch: {i}")
+        for step in group:
+            name = step["name"]
+            l, g = lmap[name], gmap[name]
+            require({k: v for k, v in g.items() if k != "singlePartCLI"} == l, f"guide/lesson part differs: {name}")
+            require(l["part"] == step["params"] and l["task"] == "add", f"teaching native params mismatch: {name}")
+            node = doc["nodes"][step["node"]]
+            prims = doc["meshes"][node["mesh"]]["primitives"]
+            geo = {"mesh": node["mesh"],
+                   "sourcePart": node["extras"]["arachnePart"],
+                   "vertexCount": sum(doc["accessors"][p["attributes"]["POSITION"]]["count"] for p in prims),
+                   "triangles": sum(doc["accessors"][p["indices"]]["count"] // 3 for p in prims),
+                   "attributes": sorted({a for p in prims for a in p["attributes"]}),
+                   "materials": [doc["materials"][p["material"]]["name"] for p in prims]}
+            require(l["geometry"] == geo, f"teaching native mesh evidence mismatch: {name}")
+            cli = g["singlePartCLI"]
+            member = cli["input"]
+            require(re.fullmatch(r"micro/[0-9]+\.json", member) is not None and cli["part"] == name and cli["kind"] == "part add"
+                    and cli["argv"] == ["--json", "part", "add", "--file", "state.json", "--from", member]
+                    and cli["shell"] == "arachne " + shlex.join(cli["argv"]) and member not in used_micro,
+                    f"unsafe teaching standalone CLI recipe: {name}")
+            used_micro.add(member)
+            raw = tutorial.read(member)
+            require(sha(raw) == cli["sha256"] and json.loads(raw) == [step["rawParams"]], f"teaching standalone CLI payload mismatch: {name}")
+            gui = l["gui"]
+            require(gui["status"] == "candidate-not-executed" and "keys" not in gui
+                    and gui["material"]["status"] == "not-verified", f"unsupported GUI evidence promotion: {name}")
+            menu_count += bool(gui["menu"])
+            batch_index = step["provenance"]["batch"]
+            # The chapter commands preserve the native per-batch original order;
+            # commandIndices must bind this part to that exact native payload.
+            ordinal = [j for j, cmd in enumerate(ls["commands"]) if name in cmd["targets"]]
+            require(ordinal == l["commandIndices"] and len(ordinal) == 1
+                    and batches[batch_index]["chapter"] == i and batches[batch_index]["ordinal"] == ordinal[0], f"teaching native command target mismatch: {name}")
+            step["gui"] = gui
+            step["chapterCue"] = cue
+            step["teaching"] = {"geometry": l["geometry"], "tessellation": l["tessellation"],
+                                "singlePartCLI": cli, "commandIndices": ordinal,
+                                "perPartReplayVerified": verified, "status": gui["status"]}
+    # Historical per-part success is evidence, not a claim in guide-data.
+    # Require the exact verified replay report whenever the guide claims success.
+    micro_raw = tutorial.read("micro-lesson.json")
+    micro = json.loads(micro_raw)
+    lesson_sha = sha(tutorial.read("lesson.json"))
+    require(micro["referenceLessonSha256"] == lesson_sha
+            and micro["finalReferenceGLBSha256"] == lesson["finalNativeGLBSha256"]
+            and micro["nativeCommands"] == len(steps) + 1
+            and micro["partAddCommands"] == len(steps)
+            and len(micro["stages"]) == len(chapters), "single-part native plan binding mismatch")
+    report_name = "micro-replay-report.json"
+    report_raw = tutorial.read(report_name) if report_name in tutorial.namelist() else None
+    report = json.loads(report_raw) if report_raw is not None else None
+    require(verified == bool(report and report.get("status") == "passed"),
+            "historical individual replay status lacks matching passed report")
+    if verified:
+        require(report["lessonSha256"] == lesson_sha and report["microLessonSha256"] == sha(micro_raw)
+                and report["finalGLBSha256"] == lesson["finalNativeGLBSha256"]
+                and report["nativeCommands"] == len(steps) + 1
+                and report["finalRevision"] == report["finalPartCount"] == len(steps)
+                and report["finalGLBExact"] is True and report["archiveEditableExact"] is True
+                and len(report["stages"]) == len(chapters), "historical individual replay report binding mismatch")
+        source_copy = "final/micro/micro-replay-report.json"
+        if source_copy in source.namelist():
+            require(json.loads(source.read(source_copy)) == report, "native micro replay duplicate reports differ")
+    seen_parts = 0
+    for c, m in zip(chapters, micro["stages"], strict=True):
+        i = c["index"]
+        require(m["stage"] == i and m["title"] == c["title"] and m["referencePartCount"] == c["endPartCount"],
+                f"single-part plan chapter mismatch: {i}")
+        if i == 0:
+            require(len(m["commands"]) == 1 and m["commands"][0]["kind"] == "project create"
+                    and m["commands"][0]["argv"] == lesson["stages"][0]["commands"][0]["argv"], "single-part plan create mismatch")
+        else:
+            require(m["commands"] == [s["teaching"]["singlePartCLI"] for s in by_chapter[i]],
+                    f"single-part plan operation mismatch: {i}")
+        if verified:
+            r = report["stages"][i]
+            require(r["index"] == i and r["title"] == c["title"] and r["revision"] == r["nativePartCount"] == c["endPartCount"]
+                    and r["designExactExceptRevision"] is True and len(r["receipts"]) == len(m["commands"]),
+                    f"historical individual replay checkpoint mismatch: {i}")
+            for j, (cmd, rec) in enumerate(zip(m["commands"], r["receipts"], strict=True)):
+                expected = seen_parts + j + (1 if i > 0 else 0)
+                require(rec["argv"] == cmd["argv"] and rec["receipt"]["revision"] == rec["receipt"]["partCount"] == expected,
+                        f"historical individual replay receipt mismatch: {i}/{j}")
+        seen_parts = c["endPartCount"]
+    return {"perPartReplayVerified": verified, "menuCandidateCount": menu_count,
+            "lessonSha256": lesson_sha, "guideSha256": sha(tutorial.read("guide-data.json")),
+            "microLessonSha256": sha(micro_raw), "microReplayReportSha256": sha(report_raw) if report_raw is not None else None}
+
+
+def archived_scene_settings(archive, glb):
+    report = read_json(archive, "project-report.json")
+    manifest_bytes = archive.read("editable/manifest.json")
+    registration_bytes = archive.read("registration/registration.json")
+    metadata = read_json(archive, "registration/metadata.json")
+    manifest = json.loads(manifest_bytes)
+    require(report["fileSha256"]["editable/manifest.json"] == sha(manifest_bytes)
+            and report["fileSha256"]["registration/registration.json"] == sha(registration_bytes)
+            and report["registration"]["files"]["registration/model.glb"] == sha(glb)
+            and manifest["geometry"]["modelSha256"] == metadata["source_sha256"] == sha(glb), "ARCD render metadata binding mismatch")
+    paint = manifest["paint"]
+    cam, lighting = paint.get("renderCamera"), paint.get("renderLighting")
+    require(isinstance(cam, dict) and isinstance(lighting, dict) and lighting.get("lights"), "missing native render settings")
+    return {"renderCamera": cam, "renderLighting": lighting,
+            "registration": json.loads(registration_bytes),
+            "editableManifestSha256": sha(manifest_bytes), "registrationSha256": sha(registration_bytes)}
+
+
+def safe_scene_id(value):
+    """An opaque catalog ID, not a path; use the same guard in CLI/API callers."""
+    require(isinstance(value, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", value) is not None,
+            "invalid scene id")
+    return value
+
+
 def derive(root, scene, out):
+    scene = safe_scene_id(scene)
     base = Path(root) / BASE
     catalog = json.loads((base / "catalog.json").read_text())
     works = [w for w in catalog["works"] if w["id"] == scene]
     require(len(works) == 1, "unknown/duplicate catalog scene")
     work = works[0]
-    inputs = {name: work["files"][name] for name in ("source.zip", "scene.arcd")}
+    inputs = {name: work["files"][name] for name in ("source.zip", "scene.arcd", "tutorial.zip")}
     with checked_archive(base, work, "source.zip") as source, checked_archive(base, work, "scene.arcd") as archive:
         glb = archive.read("registration/model.glb")
         doc, binary = parse_glb(glb)
@@ -136,12 +283,11 @@ def derive(root, scene, out):
         # Earlier published archive N19 has no source cumulative design snapshots.
         # Its companion tutorial includes them and binds itself to this exact trajectory.
         needs_tutorial = any(TRAJECTORY + leaf(st["designFile"]) not in source.namelist() for st in stages)
-        tutorial = checked_archive(base, work, "tutorial.zip") if needs_tutorial else None
+        tutorial = checked_archive(base, work, "tutorial.zip")
         try:
-            lesson = read_json(tutorial, "lesson.json") if tutorial else None
-            if lesson:
-                inputs["tutorial.zip"] = work["files"]["tutorial.zip"]
-                require(lesson["referenceTrajectorySha256"] == sha(raw_t) and len(lesson["stages"]) == len(stages), "tutorial trajectory binding mismatch")
+            lesson = read_json(tutorial, "lesson.json")
+            guide = read_json(tutorial, "guide-data.json")
+            require(lesson["referenceTrajectorySha256"] == sha(raw_t) and len(lesson["stages"]) == len(stages), "tutorial trajectory binding mismatch")
             steps = []
             max_transform_error = 0.0
             cumulative = []
@@ -238,6 +384,8 @@ def derive(root, scene, out):
                         continue
                     actual_pbr = doc["materials"][mi]["pbrMetallicRoughness"]
                     require(actual_pbr == expected_pbr, f"source numeric PBR mismatch: {s['name']}")
+            teaching = archived_teaching(tutorial, source, lesson, guide, steps, chapters, stages, doc, batches)
+            settings = archived_scene_settings(archive, glb)
             proof = {"schema": SCHEMA, "scene": scene, "catalogInputs": inputs,
                      "glbSha256": sha(glb), "trajectorySha256": sha(raw_t),
                      "parts": len(steps), "chapters": len(chapters) - 1, "nativeBatches": len(batches) - 1,
@@ -246,9 +394,14 @@ def derive(root, scene, out):
                      "allOriginalNodeMappingsVerified": True, "worldTransformMaxAbsoluteError": max_transform_error,
                      "allNonDerivedNumericPBRVerified": True, "glassAnnex": annex is not None,
                      "individualReplayPerformed": False, "individualHistoricalFramesAvailable": False,
+                     "teaching": teaching, "nativeRenderMetadata": {k: settings[k] for k in ("editableManifestSha256", "registrationSha256")},
                      "note": "Source batch order and original geometry validated; derived reveal not native historical individual recording."}
             data = {"schema": SCHEMA, "title": work["title"], "scene": scene, "coordinateFrame": tr["coordinateFrame"],
-                    "steps": steps, "chapters": chapters, "batches": batches, "glassAnnex": annex}
+                    "steps": steps, "chapters": chapters, "batches": batches, "glassAnnex": annex,
+                    "perPartReplayVerified": teaching["perPartReplayVerified"],
+                    "sourceArchive": {"path": f"{BASE}/{scene}/scene.arcd", "sha256": inputs["scene.arcd"]["sha256"]},
+                    "renderCamera": settings["renderCamera"], "renderLighting": settings["renderLighting"],
+                    "registration": settings["registration"]}
         finally:
             if tutorial is not None:
                 tutorial.close()
@@ -270,7 +423,7 @@ def derive(root, scene, out):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("."))
-    p.add_argument("--scene", required=True, choices=["n19", "n20", "n21"])
+    p.add_argument("--scene", required=True, type=safe_scene_id, help="unique published catalog scene id")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     print(json.dumps(derive(a.root, a.scene, a.out), ensure_ascii=False))

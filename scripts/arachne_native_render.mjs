@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+/** Execute the packaged Arachne native viewport once per preserved ARCD, using exact
+ * external V8 visual source. This adapter owns only factual metadata/geometry inputs.
+ * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn,execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
+const run=promisify(execFile),require=createRequire(import.meta.url),sharp=require('sharp');
+const arg=Object.fromEntries(Array.from({length:Math.floor((process.argv.length-2)/2)},(_,i)=>[process.argv[i*2+2],process.argv[i*2+3]]));
+for(const k of ['--input','--archive','--runtime','--v8-dir','--out'])if(!arg[k])throw Error('Missing '+k);
+const input=path.resolve(arg['--input']),archive=path.resolve(arg['--archive']),runtime=path.resolve(arg['--runtime']),out=path.resolve(arg['--out']),v8file=path.join(path.resolve(arg['--v8-dir']),'lesson-visuals.mjs');
+const start=Number(arg['--start']||1),seconds=Number(arg['--seconds-per-part']||1),width=Number(arg['--width']||1280),height=Number(arg['--height']||720),fps=24;
+if(!Number.isInteger(start)||start<1||!Number.isFinite(seconds)||seconds<=0||!Number.isInteger(seconds*fps)||![width,height].every(x=>Number.isInteger(x)&&x>=240&&x%2===0))throw Error('Invalid start, dimensions, or per-part duration');
+const inside=(a,b)=>b===a||b.startsWith(a+path.sep);
+for(const a of [input,archive,runtime,path.dirname(v8file)])if(inside(a,out)||inside(out,a))throw Error('Output must not overlap input/runtime');
+const sha=b=>createHash('sha256').update(b).digest('hex'),gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
+const pin='590ad52aaef95db5e66cc5150ce9d190803174a6',v8bytes=await fs.readFile(v8file);
+if(gitBlob(v8bytes)!==pin)throw Error('External V8 visual Git blob mismatch: expected '+pin);
+const {background,overlay}=await import(pathToFileURL(v8file));
+const sb=await fs.readFile(path.join(input,'steps.json')),gb=await fs.readFile(path.join(input,'model.glb')),ab=await fs.readFile(archive),spec=JSON.parse(sb),proof=JSON.parse(await fs.readFile(path.join(input,'proof.json'),'utf8'));
+if(!Array.isArray(spec.steps)||!spec.steps.length||proof.stepsSha256!==sha(sb)||proof.glbSha256!==sha(gb)||proof.catalogInputs?.['scene.arcd']?.sha256!==sha(ab)||!proof.allOriginalNodeMappingsVerified)throw Error('Verified derivation and original archive/GLB hashes do not match');
+const names=spec.steps.map(s=>s.name);if(new Set(names).size!==names.length)throw Error('Duplicate native object names');
+const total=names.length+(spec.glassAnnex?1:0),end=Number(arg['--end']||0)||total;
+if(!Number.isInteger(end)||end<start||end>total)throw Error('Invalid inclusive range');
+const glassNodes=spec.glassAnnex?.nodeIndices??[];
+const glassNames=glassNodes.map(i=>spec.steps.find(s=>s.node===i)?.name);
+if(spec.glassAnnex&&(!glassNodes.length||new Set(glassNames).size!==glassNodes.length||glassNames.some(x=>!x)||!spec.glassAnnex.opaqueMaterialPbrLinear||!spec.glassAnnex.derivedMaterial))throw Error('Invalid derived glass node/material evidence');
+const count=end-start+1;
+const descriptorFile=arg['--runtime-descriptor']||arg['--runtime-json'];
+const desc=descriptorFile?JSON.parse(await fs.readFile(descriptorFile,'utf8')):null;
+const expectedPlatforms=process.platform==='win32'?['windows-x64','win32-x64']:['linux-x64'];
+if(desc&&(path.resolve(desc.resources)!==runtime||desc.version!=='0.4.0'||!expectedPlatforms.includes(String(desc.platform).toLowerCase())))throw Error('Runtime descriptor must identify the same pinned 0.4.0 resource directory');
+if(!desc&&process.platform==='win32')throw Error('Windows requires --runtime-descriptor produced by scripts/arachne_runtime.py (official package has no bundled Node)');
+const c=desc?path.resolve(desc.console):path.join(runtime,'workspace/workbench/console'),node=desc?path.resolve(desc.node):path.join(runtime,'runtime/node/bin/node'),nativeCLI=desc?path.resolve(desc.cli):path.join(c,'arachne'),chrome=desc?path.resolve(desc.browser):path.join(runtime,'runtime/browser/chrome-headless-shell');
+if(!inside(runtime,c)||!inside(runtime,nativeCLI)||!inside(runtime,chrome))throw Error('Runtime descriptor executable paths escape the native resource directory');
+const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
+if(build.version!=='0.4.0'||(desc&&desc.sourceCommit!==build.sourceCommit))throw Error('Pinned native Arachne 0.4.0 runtime required; descriptor source commit must match build-info');
+await fs.mkdir(out,{recursive:true});await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-data'));
+const log=await fs.open(path.join(out,'native-service.log'),'w');
+const servicePort=await new Promise((ok,err)=>{const s=net.createServer();s.on('error',err);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>ok(p));});});
+const base='http://127.0.0.1:'+servicePort;
+const env={...process.env,ARACHNE_DATA_DIR:path.join(out,'native-data'),ARACHNE_ALLOW_EXTERNAL_DATA:'1',ARACHNE_BROWSER:chrome,ARACHNE_LINUX_BROWSER_FALLBACK:process.env.ARACHNE_LINUX_BROWSER_FALLBACK||'chromium',NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost'};
+const service=spawn(node,[path.join(c,'server.mjs'),'--port',String(servicePort)],{env,stdio:['ignore',log.fd,log.fd]});
+let browser;const began=performance.now();
+const portrait=height>width,W=portrait?Math.max(800,width):Math.max(1280,width),H=Math.round(W*height/width),scaleX=W/width,scaleY=H/height;
+const phases=[];for(const [i,s] of spec.steps.entries())if(i===0||spec.steps[i-1].chapter!==s.chapter)phases.push({phase:s.chapter,start:i*seconds*fps,label:String(s.chapter).padStart(2,'0')});
+if(spec.glassAnnex)phases.push({phase:spec.glassAnnex.chapter??spec.chapters.length,start:names.length*seconds*fps,label:'玻璃'});
+const title=String(spec.title).split(' · ')[0],themeMap={n19:'室内设计 / RAINY BOOKSHOP',n20:'室内设计 / MIDNIGHT HOROLOGY',n21:'室内设计 / GLASSHOUSE'};
+const plan={W,H,fps,frames:{length:total*seconds*fps},chapters:phases,visual:{title,credit:'DOT · Arachne 原生建模',creditX:Math.min(320,Math.max(155,50+Array.from(title).length*28)),theme:themeMap[spec.scene]||'原生空间设计'}};
+const manifest={schema:'arachne-fixed-part-render-v1',renderer:'arachne-native-v8',status:'rendering',title,source:{stepsSha256:sha(sb),glbSha256:sha(gb),archiveSha256:sha(ab),v8GitBlob:pin},provenance:{teachingEnvironment:{environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',exposure:0,basis:'archived stage capture_stage_views.mjs teaching override; not final hero radiance'},sourceLighting:spec.renderLighting??null,runtimeVersion:build.version,runtimeSourceCommit:build.sourceCommit,v8Commit:'853a9a6f6cd2e38b01aee0f79e3d8037efdcc359',viewport:'Arachne native createViewport, setExcludedObjects, capture',visual:'exact external V8 background/overlay',geometry:'verified original native GLB prefix: no reconstruction or claimed historical individual GUI event'},totalParts:names.length,totalSteps:total,range:{start,end},renderedSteps:count,complete:start===1&&end===total,width,height,fps,secondsPerPart:seconds,frameCount:0,renderedDistinctStates:0,encodedFrameCount:count*seconds*fps,durationSeconds:count*seconds,glassDerivedStep:spec.glassAnnex?total:null,glassObjects:glassNodes.length,visualType:'original native Arachne alpha + exact V8 visual; verified recipe-order reconstruction, not historical GUI recording',frames:[]};
+const write=()=>fs.writeFile(path.join(out,'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'};
+const fmt=a=>a.map(x=>Number(Number(x).toFixed(4))).join(' × ');
+// Deterministic vocabulary for common authored architectural labels. Only
+// translate recognized terms, and preserve the exact source suffix otherwise.
+function readableName(s){
+ const n=String(s.name).split(' | ').at(-1).trim(),low=n.toLowerCase();
+ const known=s.teaching?.displayName||s.teaching?.label||s.displayName;
+ if(known&&/[\u4e00-\u9fff]/.test(known))return {human:String(known),source:n};
+ if(/[\u4e00-\u9fff]/.test(n))return {human:n,source:n};
+ const direction={west:'西',east:'东',left:'左',right:'右',front:'前',back:'后',rear:'后'};
+ const side=Object.keys(direction).find(x=>new RegExp('\\b'+x+'\\b').test(low));let human=null;
+ if(low.includes('open cutaway floor'))human='开放剖面地板';
+ else if(low.includes('rear')&&low.includes('jamb')){const d=['west','east','left','right'].find(x=>low.includes(x));if(d)human='后墙'+direction[d]+'侧窗洞边墙';}
+ else if(low.includes('plaster wall')&&side)human=direction[side]+'侧抹灰墙';
+ else if(low==='floor foundation')human='地板承托底板';
+ else if(low.startsWith('floor border')&&side)human='地板'+direction[side]+'侧收边';
+ return {human,source:n};
+}
+async function compositeNative(row){
+ const i=row.step-1,derived=i>=names.length;
+ const s=derived?null:spec.steps[i],p=s?.params,shape=p?(p.bevel?'圆角':'')+(labels[p.shape]||p.shape):'';
+ const {human,source}=s?readableName(s):{human:null,source:'玻璃透射材质导入'};
+ const menu=s?.gui?.menu??s?.teaching?.gui?.menu;
+ const candidate=!derived&&Array.isArray(menu)&&!p.bevel&&!p.radius&&s.gui?.status!=='unsupported';
+ const chapterStart=i===0||(!derived&&spec.steps[i-1].chapter!==s.chapter);
+ const dim=p?'尺寸 '+fmt(p.size)+' m'+(p.bevel?' · 圆角 '+p.bevel+' m':''):'';
+ const anchor=row.anchor?row.anchor.map((v,k)=>v*(k?scaleY:scaleX)):null;
+ const cue=chapterStart&&!derived?String(s.chapterCue||s.chapterTitle).split('；')[0]:candidate?menu.join(' › '):'';
+ const f=derived?{kind:'operation',index:(i+1)*seconds*fps-1,phase:spec.glassAnnex.chapter??spec.chapters.length,confirmed:true,op:{title:'玻璃透射材质导入',status:'独立材质派生 · 最终原生工程状态',keys:[],detail:glassNodes.length+' 块采光板 · KHR_materials_transmission'}}:{kind:'operation',index:(i+1)*seconds*fps-1,phase:s.chapter,active:anchor?i:null,activeLabel:'当前新增 · '+(human||source),confirmed:true,op:{title:'添加'+shape+(human?' · '+human:''),status:(spec.perPartReplayVerified?'逐件 CLI 已验证':'原生 CLI 配方')+(candidate?' · 界面候选未核验':' · GUI 等价步骤未核验'),keys:[],cue,detail:anchor?'':dim,annotation:dim}};
+ const r={grid:row.grid.map(a=>a.map((v,k)=>v*(k%2?scaleY:scaleX))),anchors:{active:anchor}};
+ const native=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(native).metadata();if(meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
+ const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer(),hud=await sharp(overlay(f,r,plan)).resize(width,height).png().toBuffer();
+ const png=await sharp(bg).composite([{input:native},{input:hud}]).png().toBuffer(),file='frames/'+String(i+1).padStart(6,'0')+'.png',hash=sha(png);
+ if(manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
+ await fs.writeFile(path.join(out,file),png);
+ manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false});
+ manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=manifest.frameCount;
+ if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',count);}
+}
+try{
+ await write();
+ let ok=false;for(let i=0;i<120;i++){if(service.exitCode!==null)throw Error('Native service exited '+service.exitCode);try{if((await fetch(base+'/')).ok){ok=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}if(!ok)throw Error('Native service timeout');
+ const {stdout}=await run(nativeCLI,['--json','project','open',archive],{env,maxBuffer:1024*1024,timeout:120000});const receipt=JSON.parse(stdout);if(!receipt.opened||!receipt.project)throw Error('Original project native open failed');
+ manifest.provenance.projectOpen=receipt;
+ const {launchRenderBrowser,hardwareRenderArgs}=await import(pathToFileURL(path.join(c,'render-browser.mjs')));
+ process.env.ARACHNE_LINUX_BROWSER_FALLBACK ||= 'chromium';
+ const browserArgs=['--disable-background-networking',...hardwareRenderArgs()];
+ if(typeof launchRenderBrowser==='function')browser=await launchRenderBrowser({executablePath:chrome,args:browserArgs});
+ else{const rr=createRequire(path.join(c,'package.json'));const {chromium}=rr('playwright-core');browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:chrome,args:browserArgs});}
+ const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
+ const html=await fs.readFile(path.join(c,'public/paint.html'),'utf8'),map=html.match(/<script type="importmap">.*?<\/script>/s)?.[0];if(!map)throw Error('Missing native importmap');
+ await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname==='/native-capture')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#24343c}</style><body></body>'});return route.continue();});
+ await page.exposeFunction('writeNativeFrame',compositeNative);await page.goto(base+'/native-capture');
+ const t=performance.now();
+ const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end})=>{
+  const [{createViewport},{packCamera},paint,THREE]=await Promise.all([import('/viewport3d.mjs'),import('/animation-view.mjs'),import('/sequence-paint.mjs'),import('three')]);
+  const doc=await(await fetch('/api/projects/'+encodeURIComponent(project))).json();
+  const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);
+  const messages=[],view=createViewport({host,localUI:true,onStatus(m,k){messages.push([m,k]);}});
+  try{
+   const init=performance.now();await view.loadProject(doc);if(host.dataset.state!=='ready')throw Error('native stage not ready '+messages);
+   if(!doc.paint.renderCamera)throw Error('archive has no registered render camera');
+   view.setDisplay('material',false,false);view.setOverlays(false);
+   await paint.prepareSequencePaint(view,doc,paint.sequenceResolution(doc,width,height));
+   view.setEnvironment({environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',backgroundColor:'#E5E9DF',exposure:0});
+   const clip={start:1,end:2,fps:12,tracks:[]};view.animationFrame([{kind:'camera',target:'view',values:packCamera(doc.paint.renderCamera)}],false,clip,1);
+   const refs=new Set(names);
+   function observed(){const {root,camera,visible}=view.udimSurface();root.updateMatrixWorld(true);camera.updateMatrixWorld(true);const byName=new Map(),meshes=[];root.traverse(o=>{if(!o.isMesh||!visible(o))return;for(let x=o;x&&x!==root;x=x.parent){const n=x.userData?.modelingLabel||x.name;if(refs.has(n)){if(!byName.has(n))byName.set(n,[]);byName.get(n).push(o);meshes.push(o);break;}}});return{byName,meshes,camera};}
+   const all=observed();if(all.byName.size!==names.length)throw Error('not all native objects map '+all.byName.size+'/'+names.length);
+   // Fit the same registered camera orientation for a narrow portrait viewport.
+   // This is explicitly a derived framing, not a recorded historical camera path.
+   let portraitFit=null;
+   if(height>width){
+    const shot=structuredClone(doc.paint.renderCamera),eye=new THREE.Vector3(...shot.eye),target=new THREE.Vector3(...shot.target),bound=new THREE.Box3();for(const m of all.meshes)bound.expandByObject(m);
+    if(!bound.isEmpty()&&all.camera.isPerspectiveCamera){
+     const corners=[];for(const x of [bound.min.x,bound.max.x])for(const y of [bound.min.y,bound.max.y])for(const z of [bound.min.z,bound.max.z])corners.push(new THREE.Vector3(x,y,z));
+     const test=all.camera.clone();test.near=.001;test.far=Math.max(1000,test.far);test.updateProjectionMatrix();let factor=1;for(;factor<=8;factor*=1.12){test.position.copy(target).add(eye.clone().sub(target).multiplyScalar(factor));test.lookAt(target);test.updateMatrixWorld(true);if(corners.every(p=>{const q=p.clone().project(test);return Math.abs(q.x)<=.86&&Math.abs(q.y)<=.78&&q.z>-1&&q.z<1;}))break;}
+     if(factor>8)throw Error('Cannot fit native archive in portrait viewport');
+     if(factor>1){shot.eye=test.position.toArray();view.animationFrame([{kind:'camera',target:'view',values:packCamera(shot)}],false,clip,1);portraitFit={dollyFactor:factor,sourceEye:eye.toArray(),renderEye:shot.eye};}
+    }
+   }
+   // N21 original archive stores finished transmission. The archived pre-annex
+   // opaque PBR is restored only on the native viewport's isolated material
+   // objects, with exact membership, no nonglass sharing and per-capture guards.
+   // No source bytes, archive revision, geometry, or persisted scene are altered.
+   let glassState=null,glassOpaque=false,performedOpaque=false;const glassSet=new Set(glassNames);
+   const prop=m=>({name:m.name,source:m.userData?.sourceMaterial,transmission:m.transmission,roughness:m.roughness,metalness:m.metalness,ior:m.ior,color:m.color?.toArray(),opacity:m.opacity,transparent:m.transparent});
+   if(glassAnnex){
+    const gm=glassNames.flatMap(n=>all.byName.get(n)||[]),mats=[...new Set(gm.flatMap(o=>[o.material].flat()))],other=new Set();
+    for(const [name,items] of all.byName)if(!glassSet.has(name))for(const o of items)for(const m of [o.material].flat())other.add(m);
+    const {root}=view.udimSurface();root.traverse(o=>{if(o.isMesh&&!gm.includes(o))for(const m of [o.material].flat())other.add(m);});
+    if(gm.length!==glassNames.length||mats.length!==1||mats.some(m=>other.has(m)))throw Error('Native glass slot membership or sharing differs from verified proof');
+    const d=glassAnnex.derivedMaterial,op=glassAnnex.opaqueMaterialPbrLinear,before=mats.map(prop);
+    function equal(a,b){return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-8;}
+    function colorEqual(a,b){return Array.isArray(a)&&Array.isArray(b)&&a.length===3&&a.every((v,i)=>equal(v,b[i]));}
+    for(const m of before){const p=d.pbrMetallicRoughness;if(!equal(m.transmission,d.extensions?.KHR_materials_transmission?.transmissionFactor)||!equal(m.ior,d.extensions?.KHR_materials_ior?.ior)||!equal(m.roughness,p.roughnessFactor)||!equal(m.metalness,p.metallicFactor)||!colorEqual(m.color,p.baseColorFactor.slice(0,3))||!equal(m.opacity,p.baseColorFactor[3])||m.transparent!==false)throw Error('Native final glass numeric factors differ from evidence: '+JSON.stringify(m));}
+    const snaps=mats.map(m=>({m,color:m.color.clone(),transmission:m.transmission,roughness:m.roughness,metalness:m.metalness,ior:m.ior,opacity:m.opacity,transparent:m.transparent}));
+    const verify=(opaque)=>{const got=mats.map(prop);if(!opaque){if(JSON.stringify(got)!==JSON.stringify(before))throw Error('Native glass final restoration differs');}
+     else for(const v of got)if(v.transmission!==0||!equal(v.roughness,op.roughnessFactor)||!equal(v.metalness,op.metallicFactor)||!equal(v.opacity,op.baseColorFactor[3])||!colorEqual(v.color,op.baseColorFactor.slice(0,3))||v.transparent!==false)throw Error('Native renderer reset opaque material override');return got;};
+    const restore=()=>{for(const x of snaps){const {m,...v}=x;m.color.copy(v.color);for(const k of ['transmission','roughness','metalness','ior','opacity','transparent'])m[k]=v[k];m.needsUpdate=true;}glassOpaque=false;return verify(false);};
+    const opaque=()=>{for(const {m} of snaps){m.color.setRGB(...op.baseColorFactor.slice(0,3));m.transmission=0;m.roughness=op.roughnessFactor;m.metalness=op.metallicFactor;m.opacity=op.baseColorFactor[3];m.transparent=false;m.needsUpdate=true;}glassOpaque=true;performedOpaque=true;return verify(true);};
+    glassState={before,meshCount:gm.length,materialCount:mats.length,verify,opaque,restore};
+   }
+   const loadMs=performance.now()-init;
+   function grid(camera){const mat=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),lines=[];
+    function segment(a,b){let p=new THREE.Vector4(...a,1).applyMatrix4(mat),q=new THREE.Vector4(...b,1).applyMatrix4(mat);for(const fn of [x=>x.w+x.x,x=>x.w-x.x,x=>x.w+x.y,x=>x.w-x.y,x=>x.w+x.z,x=>x.w-x.z]){let u=fn(p),v=fn(q);if(u<0&&v<0)return;if(u<0)p=p.clone().lerp(q,u/(u-v));else if(v<0)q=q.clone().lerp(p,v/(v-u));}const xy=p=>[(p.x/p.w+1)*width/2,(1-p.y/p.w)*height/2];lines.push([...xy(p),...xy(q)]);}
+    for(let i=-16;i<=16;i++){segment([i*.5,0,-8],[i*.5,0,8]);segment([-8,0,i*.5],[8,0,i*.5]);}return lines;}
+   function verifiedAnchor(o,name){const targets=o.byName.get(name);if(!targets?.length)return null;
+    const target=new Set(targets),box=new THREE.Box3();for(const mesh of targets)box.expandByObject(mesh);if(box.isEmpty())return null;
+    const samples=[box.getCenter(new THREE.Vector3())];for(const mesh of targets.slice(0,4)){const p=mesh.geometry?.attributes?.position;if(!p)continue;for(let i=0;i<Math.min(6,p.count);i++){const k=Math.round(i*(p.count-1)/Math.max(1,Math.min(6,p.count)-1));samples.push(new THREE.Vector3().fromBufferAttribute(p,k).applyMatrix4(mesh.matrixWorld));}}
+    for(const s of samples){const v=s.clone().project(o.camera);if(v.x<-1||v.x>1||v.y<-1||v.y>1||v.z<-1||v.z>1)continue;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(v.x,v.y),o.camera);const hit=ray.intersectObjects(o.meshes,false)[0];if(!hit||!target.has(hit.object))continue;const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;if(!mat||mat.transparent||mat.transmission>0||mat.opacity<.999||mat.alphaTest>0)continue;const pt=hit.point.project(o.camera);return [(pt.x+1)*width/2,(1-pt.y)*height/2];}return null;}
+   let totalNativeMs=0;
+   for(let n=start;n<=end;n++){
+    const now=performance.now();if(glassState){const needsOpaque=n<=names.length;if(needsOpaque&&!glassOpaque)glassState.opaque();if(!needsOpaque&&glassOpaque)glassState.restore();}
+    view.setExcludedObjects(names.slice(n));const ob=observed();if(ob.byName.size!==Math.min(n,names.length)||names.slice(0,n).some(v=>!ob.byName.has(v)))throw Error('native visibility mismatch '+n+'/'+ob.byName.size);
+    const data=view.capture(),anchor=n<=names.length?verifiedAnchor(ob,names[n-1]):null,ms=performance.now()-now;totalNativeMs+=ms;
+    const glassMaterial=glassState?.verify(n<=names.length)??null;
+    const triangles=ob.meshes.reduce((sum,m)=>sum+Math.floor((m.geometry?.index?.count??m.geometry?.attributes?.position?.count??0)/3),0);
+    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:grid(ob.camera),ms,data,glassMaterial});
+   }
+   const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;
+   return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof};
+  }finally{view.dispose();host.remove();}
+ },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end});
+ if(manifest.frames.length!==count)throw Error('Missing native captures');manifest.provenance.native=result;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/count;await write();await browser.close();browser=null;
+ const video=path.join(out,'lesson.mp4'),enc=performance.now();
+ await run('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(1/seconds),'-start_number',String(start),'-i',path.join(out,'frames','%06d.png'),'-vf','fps=24','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-an','-movflags','+faststart','-frames:v',String(manifest.encodedFrameCount),video],{timeout:600000,maxBuffer:1024*1024});
+ manifest.encodeSeconds=(performance.now()-enc)/1000;manifest.wallSeconds=(performance.now()-began)/1000;manifest.video={file:'lesson.mp4',sha256:sha(await fs.readFile(video)),bytes:(await fs.stat(video)).size};manifest.status='passed';await write();console.log(JSON.stringify({status:'passed',range:manifest.range,frameCount:manifest.frameCount,wallSeconds:manifest.wallSeconds,captureSecondsPerState:manifest.captureSecondsPerState,video:manifest.video}));
+}catch(e){manifest.status='failed';manifest.error=String(e);await write();throw e;}finally{if(browser)await browser.close();service.kill();await log.close();}
