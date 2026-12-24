@@ -148,35 +148,34 @@ arachne --json --data-dir /tmp/tea-paint --project ID project save --output /tmp
 - 普通 glTF 导入只拿得回 89,744 个三角，四边语义读不回。**不要自己在 Python 里按 face groups 重推环**——第一版这么做，44,906 组里丢了 88 组（顶点量化规则与 Arachne 的 `editVertexIds` 不一致，边界边数判错，环断）。改用 Arachne 自己的 `loadPart` 导出它解析好的面拓扑（`arachne_body_faces.mjs`），Blender 按这份索引建面：**44,906 个面，100% 四边**，退化面 0，非流形边 0，边界边 76；表面误差 源→四边 1.86×10⁻⁵ mm、四边→源 0.0146 mm。
 - **仍未做**：边界 76 条来自 UV 副本自身的 38 条接缝，不是新洞，但没做缝合；GLB 最终交付接口（要工作台进程）、动画/VRM 都没碰。
 
-### 贴图往返：底色能用，细节不能（2026-12-24 补充）
+### 贴图往返：UV 能沿用，面内插值有偏差（2026-12-24 补充，修正上一版）
 
-四边面拿回来了，接着问它能不能当资产用——关键看 UV 和涂装。
+上一版写的是「autoQuad 输出 UV 重叠 10 倍、不能直接用」——那是我的 bug：导出面表时按 3D 顶点 id 去重，把 UV 接缝两侧的角点压成了同一个 UV。改成按（顶点 id, UV）去重后结论反过来了：
 
-- **autoQuad 输出的 UV 不能直接沿用**。UV 面积和 0.0598 对表面积 0.0977 m²，是 10 倍级别的重叠；512² 光栅里 89.4% 的覆盖像素被 2 个以上面占住。展开图能看到整片压在一起。
-- Blender Smart UV 重展（44,906 面，80.8 ms）：重叠降到 0.006%，91% 的内部边两端 UV 连续，UV 覆盖 49.5%，翻转 9 面、零面积 45 面。
-- **但细节贴图仍不可用**：32×32 棋盘贴上去，面内出现马赛克；换成 8×8 大格仍有锯齿；UV 渐变图的过渡也不平滑。纯色底涂则正常。
-- 用源码 CLI（cargo 1.100.1，release 构建 6m55s）打开重展 UV 的四边网格：`generatedUV false`，两层纯色 fill 0.006/0.009 s，1024² color 预览 3.79 s。
-- 贴回渲染：米白底涂均匀、没有条纹；青色 edge-wear 层只落在壶口和壶底，呈碎点，没形成一圈带子——遮罩依赖贴图空间的边界密度，四边网格的面更小更碎，遮罩就散了。
-- 结论：四边网格走"底色 + 材质"是通的；细节纹理和边缘遮罩要重画或换展开方式，不是免费。
+- 输出 UV 面积和 **0.4511**，与输入完全一致；512² 光栅重叠 **0%**；UV 岛 49 个，展开规整。
+- 逐角点比对：44,716 个角点能按位置匹配回输入，UV 差 ≤3×10⁻⁸；其余 134,908 个角点是四边化插入的新点。
+- 真正的缺陷在面内：每面最大内角误差中位 2.14°、P90 15.11°、P95 19.16°、最大 50.05°；>10° 的面占 **19.0%**，>20° 占 4.16%。四边形双线性插值顶替了三角形线性插值，曲率大和 UV 岛边界处偏得最多。
+- 视觉上就是棋盘和 UV 渐变在面内出现马赛克；纯色底涂看不出来。
+- 涂装往返：CLI（cargo 1.100.1，release 6m55s）打开四边网格 `generatedUV false`，两层 fill 0.006/0.009 s，1024² color 预览 3.25 s。米白底涂均匀、没有条纹；青色 edge-wear 仍只在壶口和壶底成碎点，没成带。
+- **结论更正**：UV 可以直接沿用，不必重展；细节纹理受那 19% 面的插值偏差影响；edge-wear 遮罩要按四边密度重做。
 
-![autoQuad 输出的 UV 展开（整片重叠）](media/evidence/kitchen-k2/arachne-quad-uv-layout.webp)
+![autoQuad 输出的 UV 展开：49 个岛，0% 重叠](media/evidence/kitchen-k2/arachne-quad-uv-layout.webp)
 
-![同一 UV 贴 8×8 棋盘，面内出现锯齿与马赛克](media/evidence/kitchen-k2/arachne-quad-checker.webp)
+![同一 UV 贴 8×8 棋盘，面内出现马赛克（与 19% 面 >10° 的内角误差一致）](media/evidence/kitchen-k2/arachne-quad-checker.webp)
 
 ![Arachne 两层纯色涂装贴回四边网格的实际渲染](media/evidence/kitchen-k2/arachne-quad-paint.webp)
 
-[读数](media/evidence/kitchen-k2/arachne-quad-uv-paint.json)。UV 马赛克的确切来源（角点 UV 绑定还是上游打包）还没归到根因。
+[读数](media/evidence/kitchen-k2/arachne-quad-uv-paint.json)。用 Blender Smart UV 重展也能做（44,906 面 80.8 ms，重叠 0.006%，91% 内部边 UV 连续），但既然原 UV 面积与输入一致，重展不是必需。
 
 UV 与涂装的复现（接上一节，`body-quad.blend` 由 `arachne_body_quad_rebuild.py` 产出）：
 
 ```bash
 blender -b /tmp/tea-quad-groups/body-quad.blend -t 4 -P workbench/kitchen-assembly/arachne_body_uv_quality.py -- /tmp/tea-uv
-blender -b /tmp/tea-quad-groups/body-quad.blend -t 4 -P workbench/kitchen-assembly/arachne_body_uv_rewrap.py -- /tmp/tea-uv2
-# 导出重展 UV 的四边网格，交给源码 CLI 涂装（二进制在 native-paint/target/release/arachne）
-arachne --json --data-dir /tmp/arc-body project open /tmp/tea-uv2/quad-uv.glb --material 0
-arachne --json --data-dir /tmp/arc-body --project ID material fill --slot '材质 1' --layer 'Base glaze' --color '#E8E2D6' --roughness .38 --if-revision 0
-arachne --json --data-dir /tmp/arc-body --project ID material fill --slot '材质 1' --layer 'Blue rim band' --color '#456B85' --edge-width 3 --if-revision 1
-arachne --json --data-dir /tmp/arc-body --project ID material preview --slot '材质 1' --channel color --size 1024 --output /tmp/tea-uv2/quad-color.png
+blender -b /tmp/tea-quad-groups/body-quad.blend -t 4 -P workbench/kitchen-assembly/arachne_body_export_quad.py -- /tmp/tea-quad2/quad.glb
+arachne --json --data-dir /tmp/arc-body2 project open /tmp/tea-quad2/quad.glb --material 0
+arachne --json --data-dir /tmp/arc-body2 --project ID material fill --slot '材质 1' --layer 'Base glaze' --color '#E8E2D6' --roughness .38 --if-revision 0
+arachne --json --data-dir /tmp/arc-body2 --project ID material fill --slot '材质 1' --layer 'Blue rim band' --color '#456B85' --edge-width 3 --if-revision 1
+arachne --json --data-dir /tmp/arc-body2 --project ID material preview --slot '材质 1' --channel color --size 1024 --output /tmp/tea-quad2/quad-color.png
 ```
 
 ```bash

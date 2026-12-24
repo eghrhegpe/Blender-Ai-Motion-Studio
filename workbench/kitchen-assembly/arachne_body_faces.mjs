@@ -22,13 +22,15 @@ const kinds = {};
 for (const [gid, corners] of part.faces) {
   kinds[corners.length] = (kinds[corners.length] ?? 0) + 1;
   const face = corners.map(c => {
-    if (!index.has(c.id)) {
-      index.set(c.id, verts.length);
+    // A 3D vertex can carry several UVs across a seam, so the key is id + uv.
+    const key = `${c.id}|${c.uv.x.toFixed(6)}|${c.uv.y.toFixed(6)}`;
+    if (!index.has(key)) {
+      index.set(key, verts.length);
       // gltf is Y-up; blender is Z-up
       verts.push([c.p.x, -c.p.z, c.p.y]);
       uvs.push([c.uv.x, c.uv.y]);
     }
-    return index.get(c.id);
+    return index.get(key);
   });
   faces.push({group: gid, indices: face});
 }
