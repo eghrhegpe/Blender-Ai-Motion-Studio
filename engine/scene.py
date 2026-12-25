@@ -27,7 +27,6 @@ if 'colors' in L and (not isinstance(L['colors'],dict) or any(not isinstance(k,s
 if 'brand' in L:
  b=L['brand']
  if not isinstance(b,str) or not b.strip() or len(b)>24:raise ValueError('brand must be a non-empty string of at most 24 characters')
- if b.strip().lower()=='blender':raise ValueError('brand must not be "Blender": a lesson film is not Blender itself')
 primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环','CIRC':'圆环','PLANE':'平面'}
 presets={
  'APPLY':('Ctrl+A 缩放',['打开应用菜单','点击「缩放」']),

@@ -12,6 +12,18 @@
 | 中文字体 | [构建说明](../README.md#构建与打包课程)记录运行时选用的系统字体或用户指定字体；未发现字体文件随当前仓库追踪。 | 如需随离线包附带字体文件，另查该字体的许可证和附带声明，不能因能本地渲染就默认可以分发字体文件。 |
 | 项目灵感 | [AI All-Round Bench](https://github.com/Wendystar0628/AI-All-Round-Bench)和 [README 原始演示链接](../README.md#灵感来源)。 | 灵感引用不等于复制或授权；以后若纳入外部代码、题面或素材，逐项记入。 |
 
+
+## 成片顶栏标的是来源，不是出品方
+
+课程成片的顶栏显示哪个名字，由这一课的几何实际来自哪里决定，字段是课程 JSON 的 `brand`，`engine/film.py` 里默认取 `Blender`：
+
+| 顶栏 | 含义 | 依据 |
+| --- | --- | --- |
+| `Blender` | 每一步操作在 Blender 里执行，几何与快照由 Blender 真实运行后导出，视频按快照重绘 | `engine/export.py` 写 `topology.json` / `mesh.json`，`engine/film.py` 重绘 |
+| `Arachne` | 几何由 Arachne 的事务指令生成，再翻译成按键序列 | 课程 JSON 声明 `"brand": "Arachne"`，翻译记录在该课 README |
+
+顶栏那个名字只说明操作与几何来自哪个软件，**不代表 Blender 或 Arachne 官方出品**，画面是按快照重绘的仿真界面，不打包也不分发对方本体。谁渲染就写谁：把 Blender 换成别的名字会让学习者以为要装另一个建模软件，也掩盖了课程几何的真实出处。
+
 Blender、FFmpeg 及 [Python 依赖](../pyproject.toml)按各自项目的许可使用。Manim 在独立参考目录中只读查看，本仓库未因此引入其代码、素材或依赖。
 
 角色创建、捏脸与服装适配参考的公开实现和许可边界，统一见 [可编辑角色研究](archive/body-line/BODY-CHARACTER-EDIT-EXPERIMENT.md)。外部项目只做对照；不把其代码或模型自动纳入本仓的 MIT 许可。

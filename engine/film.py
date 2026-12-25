@@ -420,7 +420,7 @@ def frame(t,view=None):
   txt(48,672,'布线统计',19,orange)
   txt(48,710,f'{len(rec["v"])} 顶点   {len(rec["e"])} 边   {len(rec["f"])} 面',20,white)
   txt(48,746,f'四边面 {quads} / {len(rec["f"])}    原始控制网格',18,muted,b=False)
- brand=L.get('brand','Motion Studio')
+ brand=L.get('brand','Blender')
  rect(0,0,1440,53,'#181a1f');txt(23,26,brand,22)
  txt(23+int(font(22).getlength(brand))+25,26,('编辑模式' if edit else '物体模式')+'',17,'#ced3dc',b=False)
  txt(1410,26,'建模基础     /     '+L['title'],18,muted,'rm')
