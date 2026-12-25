@@ -70,6 +70,7 @@ jobs:
           fi
           python -m pip install numpy==2.2.6
           python tests/test_arachne_director_plan.py
+          node --test tests/test_arachne_hud.mjs
           python scripts/arachne_full.py --root . --scene n20 --out "$RUNNER_TEMP/v8-inputs/n20"
           python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n20/steps.json" "$RUNNER_TEMP/v8-inputs/n20/camera-plan.json"
           python - <<'PYPLAN'

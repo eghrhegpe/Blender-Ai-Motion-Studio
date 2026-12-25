@@ -3,6 +3,7 @@
  * external V8 visual source. This adapter owns only factual metadata/geometry inputs.
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
+import {chapterHeading,archivedCandidate,layoutCue,directorReason} from './arachne_hud.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -69,8 +70,8 @@ let browser;const began=performance.now();
 const portrait=height>width,W=portrait?Math.max(800,width):Math.max(1280,width),H=Math.round(W*height/width),scaleX=W/width,scaleY=H/height;
 const phases=[];for(const [i,s] of spec.steps.entries())if(i===0||spec.steps[i-1].chapter!==s.chapter)phases.push({phase:s.chapter,start:i*seconds*fps,label:String(s.chapter).padStart(2,'0')});
 if(spec.glassAnnex)phases.push({phase:spec.glassAnnex.chapter??spec.chapters.length,start:names.length*seconds*fps,label:'玻璃'});
-const title=String(spec.title).split(' · ')[0],themeMap={n19:'室内设计 / RAINY BOOKSHOP',n20:'室内设计 / MIDNIGHT HOROLOGY',n21:'室内设计 / GLASSHOUSE'};
-const plan={W,H,fps,frames:{length:total*seconds*fps},chapters:phases,visual:{title,credit:'DOT · Arachne 原生建模',creditX:Math.min(320,Math.max(155,50+Array.from(title).length*28)),theme:themeMap[spec.scene]||'原生空间设计'}};
+const title=String(spec.title).split(' · ')[0];
+const plan={W,H,fps,frames:{length:total*seconds*fps},chapters:phases,visual:{title,credit:'DOT · Arachne 原生建模',creditX:Math.min(320,Math.max(155,50+Array.from(title).length*28)),theme:''}};
 const manifest={schema:'arachne-fixed-part-render-v1',renderer:'arachne-native-v8',status:'rendering',title,source:{stepsSha256:sha(sb),glbSha256:sha(gb),archiveSha256:sha(ab),v8GitBlob:pin},provenance:{teachingEnvironment:{environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',exposure:0,basis:'archived stage capture_stage_views.mjs teaching override; not final hero radiance'},sourceLighting:spec.renderLighting??null,runtimeVersion:build.version,runtimeSourceCommit:build.sourceCommit,v8Commit:'853a9a6f6cd2e38b01aee0f79e3d8037efdcc359',viewport:'Arachne native createViewport, setExcludedObjects, capture',visual:'exact external V8 background/overlay',geometry:'verified original native GLB prefix: no reconstruction or claimed historical individual GUI event'},totalParts:names.length,totalSteps:total,range:{start,end},renderedSteps:count,complete:start===1&&end===total,width,height,fps,secondsPerPart:seconds,frameCount:0,renderedDistinctStates:0,encodedFrameCount:count*seconds*fps,durationSeconds:count*seconds,glassDerivedStep:spec.glassAnnex?total:null,glassObjects:glassNodes.length,visualType:'original native Arachne alpha + exact V8 visual; verified recipe-order reconstruction, not historical GUI recording',frames:[]};
 if(director){
  manifest.schema='arachne-directed-preview-v1';manifest.complete=false;manifest.cameraSource='derived-from-registered';manifest.cameraPlanStepsSHA256=director.stepsSha256;manifest.cameraPlanSHA256=sha(directorBytes);
@@ -104,20 +105,24 @@ async function compositeNative(row){
  const i=row.step-1,derived=i>=names.length;
  const s=derived?null:spec.steps[i],p=s?.params,shape=p?(p.bevel?'圆角':'')+(labels[p.shape]||p.shape):'';
  const {human,source}=s?readableName(s):{human:null,source:'玻璃透射材质导入'};
- const menu=s?.gui?.menu??s?.teaching?.gui?.menu;
- const candidate=!derived&&Array.isArray(menu)&&!p.bevel&&!p.radius&&s.gui?.status!=='unsupported';
+ const candidateText=archivedCandidate(s),candidate=candidateText!==null;
  const chapterStart=i===0||(!derived&&spec.steps[i-1].chapter!==s.chapter);
- const dim=p?'尺寸 '+fmt(p.size)+' m'+(p.bevel?' · 圆角 '+p.bevel+' m':''):'';
+ const dim=p?'尺寸 '+fmt(p.size)+' m'+(p.bevel?' · 圆角 '+p.bevel+' m':'')+(p.radius?' · 轮廓半径 '+p.radius+' m':''):'';
  const anchor=row.anchor?row.anchor.map((v,k)=>v*(k?scaleY:scaleX)):null;
- const cue=chapterStart&&!derived?String(s.chapterCue||s.chapterTitle).split('；')[0]:candidate?menu.join(' › '):'';
- const f=derived?{kind:'operation',index:(i+1)*seconds*fps-1,phase:spec.glassAnnex.chapter??spec.chapters.length,confirmed:true,op:{title:'玻璃透射材质导入',status:'独立材质派生 · 最终原生工程状态',keys:[],detail:glassNodes.length+' 块采光板 · KHR_materials_transmission'}}:{kind:'operation',index:(i+1)*seconds*fps-1,phase:s.chapter,active:anchor?i:null,activeLabel:'当前新增 · '+(human||source),confirmed:true,op:{title:'添加'+shape+(human?' · '+human:''),status:(spec.perPartReplayVerified?'逐件 CLI 已验证':'原生 CLI 配方')+(candidate?' · 界面候选未核验':' · GUI 等价步骤未核验'),keys:[],cue,detail:anchor?'':dim,annotation:dim}};
+ const chapterCue=!derived&&chapterStart?String(s.chapterCue||s.chapterTitle).split('；')[0]:'';
+ const cue=chapterCue||candidateText||'';
+ const f=derived?{kind:'operation',index:(i+1)*seconds*fps-1,phase:spec.glassAnnex.chapter??spec.chapters.length,confirmed:true,op:{title:'玻璃透射材质导入',status:'独立材质派生 · 最终原生工程状态',keys:[],detail:glassNodes.length+' 块采光板 · KHR_materials_transmission'}}:{kind:'operation',index:(i+1)*seconds*fps-1,phase:s.chapter,active:anchor?i:null,activeLabel:'当前新增 · '+(human||source),confirmed:true,op:{title:'添加'+shape+(human?' · '+human:''),status:(spec.perPartReplayVerified?'逐件 CLI 配方已验证':'原生 CLI 配方')+' · GUI 未核验',keys:[],cue,detail:anchor?'':dim,annotation:dim}};
+ plan.visual.theme=chapterHeading(spec,f.phase,s?.chapterTitle??spec.glassAnnex?.chapterTitle,portrait);
+ if(!derived&&chapterCue&&candidate)f.op.value=candidateText;
  if(director){
-  const shot=director.frames[row.outputIndex-1];f.index=shot.frame*fps/director.fps;
-  plan.visual.theme=String(s.chapterTitle);
-  f.op.title=shot.mode==='growth'?'连续生成 · '+(labels[p.shape]||p.shape):'新增 '+(labels[p.shape]||p.shape);
-  const reason={'boundary primitive':'边界构造','first cross-section':'截面代表件','layout representative':'排列代表件','dimension extreme':'长度极值','first material variant':'首次材质变体','batch completion':'原生批次完成'};
-  f.op.cue=shot.representative?(reason[shot.why]||'代表参数')+' · '+dim:shot.mode==='growth'?'同截面布局 · 原生逐件 '+(i+1):'原生步骤 '+(i+1);
-  f.op.detail=shot.representative&&!anchor?dim:'';f.activeLabel='当前新增 · '+source;
+  const shot=director.frames[row.outputIndex-1],layout=layoutCue(director.sourceGroup,i+1);
+  f.index=shot.frame*fps/director.fps;
+  f.op.title=(layout&&!shot.representative&&shot.mode==='growth'?'连续新增 · ':'新增 ')+shape;
+  const why=directorReason(shot.why)+(shot.why==='first material variant'&&p.material?.color?' '+p.material.color:'');
+  f.op.cue=shot.representative?[why,layout].filter(Boolean).join(' · '):layout||'原生步骤 '+(i+1);
+  f.op.detail=anchor?'':dim;
+  f.op.value=shot.representative&&candidate?candidateText:'';
+  f.activeLabel='当前新增 · '+(human||source);
  }
  const r={grid:row.grid.map(a=>a.map((v,k)=>v*(k%2?scaleY:scaleX))),anchors:{active:anchor}};
  const native=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(native).metadata();if(meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
@@ -233,3 +238,4 @@ try{
  await run('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(director?director.fps:1/seconds),'-start_number',String(director?1:start),'-i',path.join(out,'frames','%06d.png'),'-vf','fps=24','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-an','-movflags','+faststart','-frames:v',String(manifest.encodedFrameCount),video],{timeout:600000,maxBuffer:1024*1024});
  manifest.encodeSeconds=(performance.now()-enc)/1000;manifest.wallSeconds=(performance.now()-began)/1000;manifest.video={file:'lesson.mp4',sha256:sha(await fs.readFile(video)),bytes:(await fs.stat(video)).size};manifest.status='passed';await write();console.log(JSON.stringify({status:'passed',range:manifest.range,frameCount:manifest.frameCount,wallSeconds:manifest.wallSeconds,captureSecondsPerState:manifest.captureSecondsPerState,video:manifest.video}));
 }catch(e){manifest.status='failed';manifest.error=String(e);await write();throw e;}finally{if(browser)await browser.close();service.kill();await log.close();}
+

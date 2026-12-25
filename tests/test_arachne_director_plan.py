@@ -2,7 +2,7 @@ import copy,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_director_semantics import derive
-from arachne_director_plan import make
+from arachne_director_plan import make,verify_teaching_plan
 
 def fixture(lengths=(1,1,1), reverse=False):
     steps=[];sizes=[.1,.2]
@@ -31,4 +31,17 @@ class DirectorPlanTests(unittest.TestCase):
         self.assertFalse(any(q['start']==1 and q['end']==len(d['steps']) for q in derive(x)['groups']))
         x=copy.deepcopy(d);x['steps'][3]['params']['rotation']=[0,20,0]
         self.assertFalse(any(q['start']==1 and q['end']==len(d['steps']) for q in derive(x)['groups']))
+    def test_reject_unearned_teaching_claims(self):
+        d=fixture((1,2,1,2)); p=make(d,derive(d)['groups'][0])
+        verify_teaching_plan(d,p)
+        for mutate in (
+            lambda q:q['sourceGroup']['layout'].update(gapM=.5),
+            lambda q:q['frames'][0].update(why='batch completion'),
+            lambda q:q['frames'][0].update(representative=False),
+            lambda q:q['frames'][0].update(sourceStep=2),
+            lambda q:q.update(fps=7),
+        ):
+            x=copy.deepcopy(p);mutate(x)
+            with self.assertRaises(ValueError):verify_teaching_plan(d,x)
 if __name__=='__main__':unittest.main()
+
