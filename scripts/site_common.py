@@ -278,10 +278,13 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     lede = info["subtitle"] or info["summary"]
     titles = (f'<h3 class="sr-only">{escape(info["title"])}</h3>' if title_frame_cover(plan, cid)
               else f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
-    # The method comparison is an engineering artefact of internal iterations
-    # ("整体弯曲 vs 逐列搬点"): it stays on the course page's #method-selection table and
-    # never becomes a wide banner inside a catalog card.
     entry = ""
+    selection = info.get("selection")
+    if selection:
+        # Keep card entries to a single action link; the measured comparison lives in
+        # the #method-selection table on the course page, not in card/callout intros.
+        entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
+                 f'{escape(selection["entry"])} →</a></p>')
     # The tier sentence ("能够控制模型形状") is a function of the load tier, so a catalog row of
     # same-tier cards repeats it verbatim and the tier chip already says the same thing. Spend
     # the line on what this course actually produces instead; keep the tier sentence only for
