@@ -1,6 +1,6 @@
 # 角色脚本能不能在别的云端复用：实测清单
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [R10 膝部基线](BODY-R10-KNEE-BASELINE.md) · [资产盘点](CHARACTER-ASSET-INVENTORY.md) · [R9 角色](R9-CHARACTERS.md)
+[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [R10 膝部基线](archive/body-line/BODY-R10-KNEE-BASELINE.md) · [资产盘点](CHARACTER-ASSET-INVENTORY.md) · [R9 角色](R9-CHARACTERS.md)
 
 > **状态：实测记录（2026-12-23）**。问题："其他云端能不能直接用这些脚本生成角色？" 答案分两半：**测量/验收脚本可以，只要有 Blender 和资产；生成角色的脚本可以，但必须自带模板且模板结构固定。** 下面是模拟环境的实测，不是估计。
 
@@ -38,7 +38,7 @@ blender -b /tmp/cloud-assets/character.blend \
 | 90° | 0.163 | 0.413 | 1.734 | 0.022 | 36 |
 | 120° | 0.186 | 0.422 | 1.782 | 0.022 | 30 |
 
-与 [R10](BODY-R10-KNEE-BASELINE.md) 的记录一致到小数点后三位。脚本里没有绝对路径：资产由 Blender 命令行给，输出目录由 `--out` 给，`tri_intersect` 从脚本同级目录导入。
+与 [R10](archive/body-line/BODY-R10-KNEE-BASELINE.md) 的记录一致到小数点后三位。脚本里没有绝对路径：资产由 Blender 命令行给，输出目录由 `--out` 给，`tri_intersect` 从脚本同级目录导入。
 
 ## 3. 生成角色：能跑，但有两个硬条件
 

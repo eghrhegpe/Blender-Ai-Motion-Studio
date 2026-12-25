@@ -1321,7 +1321,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     + escape(info["summary"]) + '</p><p>程序化建模记录（非快捷键跟练）。当前没有可核验的'
                     '完整源码、事件、拍摄时间轴和匹配成片，暂不提供播放。请使用原始证据重新导入并发布。</p>')
             pages[out] = render_shell(plan, out, info["title"], body,
-                                      source=f"courses/{cid}/{cid}.json")
+                                      source=f"courses/{cid}/{cid}.json",
+                                      description=info["summary"] or info["subtitle"] or None)
             continue
         selection = resolve_selection(plan, root, cid, displays, metas)
         if selection is not None:

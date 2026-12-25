@@ -1,6 +1,6 @@
 # R11：把 E8 的膝部修正方案搬到二次元角色上——能修指标，修不了观感
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [R10 膝部基线](BODY-R10-KNEE-BASELINE.md) · [E9 袜筒余量](BODY-GT-E9-KNEE-EASE.md) · [E8 膝部目标](BODY-GT-E8-KNEE-TARGET.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [证据分区索引](../../index.d/evidence.md) · [R10 膝部基线](BODY-R10-KNEE-BASELINE.md) · [E9 袜筒余量](BODY-GT-E9-KNEE-EASE.md) · [E8 膝部目标](BODY-GT-E8-KNEE-TARGET.md)
 
 > **状态：实验记录**。R10 在 R 线（VRoid 99 骨、4,648 顶点的人物）上量出：**60° 才是最差档**——膝带 `s2_min 0.028`、3.9% 三角压到 0.3 以下；120° 反而是 `0.186` + 30 对自交。本轮把 E8 在 Anny 上验证过的「Blender 原生 Corrective Smooth → 逆蒙皮存成形态键」搬过来，先修 60°。
 

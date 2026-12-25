@@ -19,7 +19,7 @@
    自对照：均匀缩放 −5% 被 bbox 对齐完全抵消（IoU 1.0000，Chamfer 0.000‰）；身高 +1.3% 即降到 IoU 0.9891 / Chamfer 0.373‰；
    换拓扑（makehuman 拓扑同体型）IoU 0.9202、Chamfer 3.380‰、Hausdorff 100.4‰，最大偏差集中在脚趾区域（两套拓扑的脚部编辑不同）。
 
-![Anny 中性素体四视图（Pillow 剪影重绘）](media/anny_neutral_views.webp)
+![Anny 中性素体四视图（Pillow 剪影重绘）](../../media/evidence/body-gt/anny_neutral_views.webp)
 
 ## 1. 授权核查（只查了仓库内可见文本）
 
@@ -103,7 +103,7 @@ python tools/body_metrics.py REF.obj CAND.obj \
 
 读法：度量对 1% 量级的真实形体变化已有分辨力；对“不该算差异”的均匀缩放保持 1.0000；换拓扑的差异被正确归到脚趾局部（红/蓝边在脚部）。
 
-![叠图拼版：每行一个候选，左正视图右侧视图](media/overlay_montage.webp)
+![叠图拼版：每行一个候选，左正视图右侧视图](../../media/evidence/body-gt/overlay_montage.webp)
 
 ## 6. 未解决风险
 
@@ -146,7 +146,7 @@ python -m unittest tests.test_body_metrics
 Anny 0.6.2 的 rest_vertices 和 rest_bone_heads/tails 读取相同米制口径。
 骨骼使用语义关节中心之间的距离，不用 Blender 的显示骨长替代解剖尺寸。
 
-![真实网格投影、关节链及腰截面](media/body-anthropometry.webp)
+![真实网格投影、关节链及腰截面](../../media/evidence/body-gt/body-anthropometry.webp)
 
 | 来源（真实实例，非人口均值） | 皮肤身高 cm | 腰截面 proxy cm | 肩关节跨度 cm | 左臂长（肩→肘→腕）cm | 腕→中指末端代理 cm | 左腿长（髋→膝→踝）cm |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -190,7 +190,7 @@ Anny 官方腰路径、左臂关节链长），不读取目标顶点或隐藏参
 这仅证明本次三参数、给定起点与边界不足，不能推断全部 Anny 形状空间无解。
 与其继续调权重，不如研究语义局部形变、关节回定位和保拓扑编辑。
 
-[真实原始读数、截面点列与原生求值报告](media/body-anthropometry.json)。
+[真实原始读数、截面点列与原生求值报告](../../media/evidence/body-gt/body-anthropometry.json)。
 外部参考：[Anny Anthropometry](https://github.com/naver/anny/blob/main/src/anny/anthropometry.py)、
 [MPFB RigService](https://github.com/makehumancommunity/mpfb2/blob/master/docs/services/rigservice.md)。
 复现（独立研究环境，Anny 0.6.2 / CPU torch、NumPy、SciPy、Matplotlib；
@@ -263,7 +263,7 @@ python tests/test_body_anthropometry.py
 
 ### 视觉证据比数字更重要
 
-![M2 具体衣物松量对照，真实 Cycles](media/m2-vroid-proportions.webp)
+![M2 具体衣物松量对照，真实 Cycles](../../media/evidence/body-gt/m2-vroid-proportions.webp)
 
 原始 / 上衣与人体同幅收腰 / 上衣 0.4 倍 / 0.1 倍 / 0 倍形变幅。
 人体始终保持 −10% 腰目标和 −10% 肩目标。直接同幅收腰出现清晰深色
@@ -293,7 +293,7 @@ measure-lowerarm-length-incr（以及各自 decr）。复核真实上游压缩 t
   不能把正向幅度简单取负当另一种形态。几何方向相关不等效于量体参数相关。
   未来优先测试原生 local_changes 联合反求与 bone regressor，而非先研发新生成器。
 
-[完整测量、姿态读数、绑定复开、上游哈希及参考](media/m2-vroid-proportions.json)。
+[完整测量、姿态读数、绑定复开、上游哈希及参考](../../media/evidence/body-gt/m2-vroid-proportions.json)。
 独立参考：[MakeHuman joint helpers](https://static.makehumancommunity.org/mpfb/docs/assets/basemesh_and_helpers.html)、
 [MPFB rig refit](https://github.com/makehumancommunity/mpfb2/blob/master/docs/services/rigservice.md)、
 [Anny 局部参数](https://naver.github.io/anny/build/shape_parameterization.html)。
@@ -344,10 +344,10 @@ native waist path 不等于水平截面；基线 75.200cm vs 72.503cm。
 及保存重开顶点最大偏差 0.000521mm。它证明源 LBS 复现，
 **不是**证明动态造型无穿插/符合美术标准，更不代表 VRoid 极端比例可达。
 
-![M3 同尺度真实投影及骨架见证](media/m3-anny-local-fit.webp)
+![M3 同尺度真实投影及骨架见证](../../media/evidence/body-gt/m3-anny-local-fit.webp)
 
 完整端点矩阵、目标残差与原生重验见
-[M3 report](media/m3-anny-local-fit.json)。
+[M3 report](../../media/evidence/body-gt/m3-anny-local-fit.json)。
 下一步优先以多个 phenotype 及真实风格参考定义可达域，然后才判断是否需
 引入局部模板/约束，不在课程引擎中新增人体生成器。
 
@@ -412,7 +412,7 @@ python tests/test_anny_local_fit.py
 说明尺寸目标满足不等于二次元轮廓/体表质量满足；头身比、胸背/腰臀
 过渡、手脚形态及衣物适配均未验证。
 
-![M4 等身高原生拟合，真实剪影和八项误差](media/m4-anny-height-fit.webp)
+![M4 等身高原生拟合，真实剪影和八项误差](../../media/evidence/body-gt/m4-anny-height-fit.webp)
 
 ### 3. 真实骨架复现与独立局部应变
 
@@ -434,8 +434,8 @@ python tests/test_anny_local_fit.py
 源值复现就认为没有塌陷/穿插。本轮没有执行视觉动态近景、全身自交、
 DQS 或 PSD 替代比较；这些应与真实角色创作目标联动，不继续纯数值优化。
 
-完整证据：[459 采样和 A/B](media/m4-anny-reachability.json)、
-[同身高三路线、局部应变和原生复验](media/m4-anny-height-fit.json)。
+完整证据：[459 采样和 A/B](../../media/evidence/body-gt/m4-anny-reachability.json)、
+[同身高三路线、局部应变和原生复验](../../media/evidence/body-gt/m4-anny-height-fit.json)。
 参考 M4 提议的跨体型和留出量体设计，实际执行后得到与初始假设不同的结论。
 
 复现同 M3 环境：
@@ -478,9 +478,9 @@ D 达成真实皮肤身高、腰截面围度、肩关节跨度、双侧平均上
 头关节到头顶是骨架/几何代理而非下颌到头顶的头高，不保证两个母版同解剖定位。
 头顶 12% 的宽深是真实无头发皮肤网格包围盒，不代表完整头宽/深。
 
-![M5 实际全身正侧不同比例（A/T 休息姿态尚未统一）](media/m5-anny-wholebody.webp)
+![M5 实际全身正侧不同比例（A/T 休息姿态尚未统一）](../../media/evidence/body-gt/m5-anny-wholebody.webp)
 
-![M5 实际 Blender Cycles 相同米制镜头头颈对照](media/m5-anny-head-native.webp)
+![M5 实际 Blender Cycles 相同米制镜头头颈对照](../../media/evidence/body-gt/m5-anny-head-native.webp)
 
 灰模面板取实际皮肤槽，V03 黑色眼眶来自未纳入眼球、虹膜等独立材质，
 不表示角色原始模型缺眼。Anny 的头部 E 比 D 更长更宽，但仍明显继承较真实
@@ -504,7 +504,7 @@ D 达成真实皮肤身高、腰截面围度、肩关节跨度、双侧平均上
 固定 D 的服装适配与真实动作验证；尚未证明全部上游头脸或体表控制都无法
 覆盖 VRoid 风格，不建议没有真实创作需求就开放数百个局部参数。
 
-[完整证据](media/m5-anny-wholebody.json)。复现同 M3/M4 环境
+[完整证据](../../media/evidence/body-gt/m5-anny-wholebody.json)。复现同 M3/M4 环境
 及源 V03 SHA；以下均用独立目录，不修改原模型：
 
 ```sh
@@ -568,7 +568,7 @@ M5 量体数值研究已足以证明原生参数的价值和局限。V05 不换�
 焊合、法线连续或任意姿态无缝。保护路线保存/重开后 Body 第13帧顶点
 一致（0mm），保留独立原生 Blender 文件。
 
-![V05 实际 Blender Cycles 同尺度对照：原版、保护服装小腿 +5%，休息与第13帧](media/v05-vroid-knee.webp)
+![V05 实际 Blender Cycles 同尺度对照：原版、保护服装小腿 +5%，休息与第13帧](../../media/evidence/body-gt/v05-vroid-knee.webp)
 
 **下一阶段设计价值排序：** 1）把真实服装保护区/接触锚点用作形变约束，
 有必要才重做对应衣件；2）对体型后的动作脚底、重心及动态关节做约束
@@ -584,7 +584,7 @@ python workbench/body-gt/compose_vroid_knee_panel.py --renders v05-pics --out v0
 python -m unittest tests.test_vroid_knee_field tests.test_local_proportion_fields tests.test_body_anthropometry tests.test_anny_wholebody
 ```
 
-[完整实测 JSON](media/v05-vroid-knee.json)。
+[完整实测 JSON](../../media/evidence/body-gt/v05-vroid-knee.json)。
 
 ## V06：同一可编辑角色的衣件、动作空间与表情合成（2026-12-23）
 
@@ -616,7 +616,7 @@ VRoid 的实际关节头构成骨段，不用人工骨尾长度。按源膝平�
 IK 足底接触或任意骨架可用。下一阶段才是显式 stance / swing 的真实
 Mesh2Motion 步态及世界空间接触约束。
 
-![V06 原生外底轨迹误差曲线](media/v06-motion.webp)
+![V06 原生外底轨迹误差曲线](../../media/evidence/body-gt/v06-motion.webp)
 
 ### 2. 可穿戴体型不是把所有服装重新投影到皮肤
 
@@ -638,7 +638,7 @@ Mesh2Motion 步态及世界空间接触约束。
 重开 0mm；其他附件不动。制作期可按条件决定衣件保持尺寸、同场或局部
 适配，而不必将每次身体修改升级成全身服装求解。
 
-![原生腰部四路线正侧对照](media/v06-waist.webp)
+![原生腰部四路线正侧对照](../../media/evidence/body-gt/v06-waist.webp)
 
 ### 3. 原生形态键语义组合，而非再造控制器
 
@@ -651,7 +651,7 @@ target_8 眉、target_17 眼、target_31 嘴，最大总和残差 0.000238mm；
 顶点，最大 3.129mm。已有 57 形态键坐标不变，脸另有原生可编辑 Action，
 无需运行自定义表情系统。
 
-![原生微笑与微笑中眨眼](media/v06-face.webp)
+![原生微笑与微笑中眨眼](../../media/evidence/body-gt/v06-face.webp)
 
 ### 4. 星形小饰品与四秒作品集成
 
@@ -670,7 +670,7 @@ target_8 眉、target_17 眼、target_31 嘴，最大总和残差 0.000238mm；
 本实验未测全身自交、饰品内部/任意帧、真实脚底滑动、布料物理或 VRM 导出。
 原 Action 与面部坐标签名均保留。
 
-![V06 实际 Blender Cycles 第66帧，星形发夹与挥手](media/v06-performance.webp)
+![V06 实际 Blender Cycles 第66帧，星形发夹与挥手](../../media/evidence/body-gt/v06-performance.webp)
 
 复现（V03/V05 SHA 与 M2、V05 证据一致，使用空输出目录，Blender 4.3.2）：
 
@@ -688,9 +688,9 @@ python workbench/body-gt/compose_vroid_waist_panel.py --input v06-waist --output
 python -m unittest tests.test_vroid_retarget_math tests.test_vroid_knee_field tests.test_local_proportion_fields tests.test_body_anthropometry tests.test_anny_wholebody
 ```
 
-实测记录：[动作](media/v06-motion.json)、
-[服装](media/v06-waist.json)、[表情](media/v06-face.json)、
-[发夹](media/v06-star.json)、[组合](media/v06-performance.json)、
-[独立腿/眼部检查](media/v06-face-parity.json)。发夹报告中的 builder
+实测记录：[动作](../../media/evidence/body-gt/v06-motion.json)、
+[服装](../../media/evidence/body-gt/v06-waist.json)、[表情](../../media/evidence/body-gt/v06-face.json)、
+[发夹](../../media/evidence/body-gt/v06-star.json)、[组合](../../media/evidence/body-gt/v06-performance.json)、
+[独立腿/眼部检查](../../media/evidence/body-gt/v06-face-parity.json)。发夹报告中的 builder
 SHA 属于首次实验；改为 import-safe 后重新执行原生生成探针，选择同一
 位置、同一候选数与0重开误差。新生成二进制模型和视频不提交仓库。

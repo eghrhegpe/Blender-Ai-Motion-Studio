@@ -73,7 +73,10 @@ class TestX3Evidence(unittest.TestCase):
             self.assertGreater((EV / fn).stat().st_size, 4000, fn)
         for fn in ("x3_A_boot_34.webp", "x3_B_boot_34.webp", "x3_c_shoe_34_textured.webp"):
             self.assertGreater((EV / fn).stat().st_size, 1000, fn)
-        self.assertTrue((ROOT / "docs" / "BODY-GT-X3-BOOT-LANES.md").is_file())
+        _doc = ROOT / "docs" / "BODY-GT-X3-BOOT-LANES.md"
+        if not _doc.is_file():
+            _doc = ROOT / "docs" / "archive" / "body-line" / "BODY-GT-X3-BOOT-LANES.md"
+        self.assertTrue(_doc.is_file(), "BODY-GT-X3-BOOT-LANES.md")
 
 
 if __name__ == "__main__":

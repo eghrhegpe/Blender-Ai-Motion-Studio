@@ -1,6 +1,6 @@
 # Character01：同骨架下半身原生装配与重复编辑
 
-[角色外部参考](BODY-CHARACTER-EDIT-EXPERIMENT.md) · [裙装](../courses/skirt/variants/REAL-FOLD-EXPERIMENT.md) · [独立袜筒](BODY-GT-E5-INDEPENDENT-SOCK.md) · [E6 风格化人体](BODY-GT-E6-FULLBODY.md)
+[角色外部参考](BODY-CHARACTER-EDIT-EXPERIMENT.md) · [裙装](../../../courses/skirt/variants/REAL-FOLD-EXPERIMENT.md) · [独立袜筒](BODY-GT-E5-INDEPENDENT-SOCK.md) · [E6 风格化人体](BODY-GT-E6-FULLBODY.md)
 
 原课程85步裙、E5-D 独立袜筒、冻结 Anny 中性104骨在同一 Blender 文件中装配，保留独立网格、修改器、权重和 Action。只有一条袜筒，没有鞋头/鞋底；靴筒单独对照，不作为第二层衣物。本轮是 Blender 4.3.2 局部角色组装研究，不是生产级清碰或完整服装交付。
 

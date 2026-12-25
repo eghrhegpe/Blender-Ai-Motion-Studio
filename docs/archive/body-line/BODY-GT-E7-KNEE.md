@@ -1,6 +1,6 @@
 # 人体素体 E7 膝部变形质量：姿态方向审计 × 原始 Anny / LBS / DQS / Corrective Smooth / 辅助骨 / PSD
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [E6 完整人体](BODY-GT-E6-FULLBODY.md) · [E5 独立袜筒](BODY-GT-E5-INDEPENDENT-SOCK.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [证据分区索引](../../index.d/evidence.md) · [E6 完整人体](BODY-GT-E6-FULLBODY.md) · [E5 独立袜筒](BODY-GT-E5-INDEPENDENT-SOCK.md)
 
 > **2026-12-23 姿态方向修正（重要）**：上一版 E7 把 `lowerleg01.L` 写死为 world X `-angle`，但本 Anny source frame 的前向是 `-Y`（左腿脚趾 `toe_y - ankle_y = -0.1466 m`），`-angle` 实际把小腿转向前方，即**过伸/反屈**，不是屈膝。经 Anny 原生 `local-bone` 接口独立核对：局部 X `+90°` 使踝关节向后方 `dy=+0.3733 m`（解剖屈膝），`-90°` 使踝向前方 `dy=-0.4293 m`（过伸）。现在 E7 全部脚本改为按脚趾方向自动推导 `FLEX_SIGN=+1` 并使用 world X `+deg`。
 >
@@ -26,9 +26,9 @@
 5. **PSD 在正确屈膝下必须重新选目标。** 原“CS@90 + helper@120”旧目标在正确屈膝下本身已失效（CS@90 `s2_min .048`、helper@120 `.046`）。改用当前 90° 压缩最好的 helper@90 作为 `D1`，120° 用相对最好的 E6 LBS@120 作为 `D2`（delta 为 0，实际是单键 + 120° 回退）：30/60/75/90/105/120° `s2_min .679/.303/.287/.277/.132/.172`，但 90° `s1_max 2.858` 仍高、120° 仍回到 LBS 的 `s2_min .172 / s2<0.3 .042`。**PSD 可用，但瓶颈变成没有好的 120° 修正形态与膝前/膝后分区目标。**
 6. **袜筒 SurfaceDeform 在正确屈膝下比旧报告更早失败：60° 已自交。** 0/30° 无穿插 0 自交（最小间隙 +6.022/+5.420 mm），60° 虽无身体穿插（+3.312 mm）但出现 **324 个袜筒自交**、最小边长拉伸 **0.080**；90° 自交 619、最小拉伸 .113；120° 穿入 **−9.187 mm**、660 身体相交、883 自交。人体修正并不能自动传递给 6mm 偏移壳，膝部内折时袜筒自身先折叠。
 
-![E7 正确屈膝方案对照：每行 0/60/90/120°，依次为原始 Anny LBS、E6 LBS、E6 原生 DQS、E6 Corrective Smooth、E6 膝部辅助骨](media/e7_knee_panel.webp)
+![E7 正确屈膝方案对照：每行 0/60/90/120°，依次为原始 Anny LBS、E6 LBS、E6 原生 DQS、E6 Corrective Smooth、E6 膝部辅助骨](../../media/evidence/body-gt/e7_knee_panel.webp)
 
-![E7 hero 正确屈膝多角度对照：上排 PSD 裸人体，下排 SurfaceDeform 袜筒（side/inner × 90/120°）](media/e7_hero_panel.webp)
+![E7 hero 正确屈膝多角度对照：上排 PSD 裸人体，下排 SurfaceDeform 袜筒（side/inner × 90/120°）](../../media/evidence/body-gt/e7_hero_panel.webp)
 
 连续屈膝动画（0→120°→0，24fps 烘焙，25 帧预览）：`e7_flexion.webp`。打开式场景：`workbench/body-gt/out/e7/e7_knee_lab.blend`（6 变体同骨架）与 `e7_hero.blend`（PSD 人体 + SurfaceDeform 袜筒 + 49 帧屈膝 Action，frame 1 为 0°）。
 

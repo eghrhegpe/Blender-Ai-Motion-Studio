@@ -1,6 +1,6 @@
 # 人体素体 E3 质量验收：足部形态容量、网格质量与多姿态动画稳定性（实验记录）
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [E3 拓扑迁移](BODY-GT-E3.md) · [E1 交叉靶](BODY-GT-E1-CROSS.md) · [Blender 网格编辑](BODY-GT-PROBE.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [证据分区索引](../../index.d/evidence.md) · [E3 拓扑迁移](BODY-GT-E3.md) · [E1 交叉靶](BODY-GT-E1-CROSS.md) · [Blender 网格编辑](BODY-GT-PROBE.md)
 
 > **实验记录（2026-12-23）**：回应「E3 只证明了形态迁移成立，还没证明网格质量达到二次元角色生产标准」。
 > 目标沿用 `docs/media/evidence/body-gt/e3_report.json` 的 C 拟合 + 风格化参数（逐位复用，避免 `fit_to_reference` 的未固定采样造成靶漂移）。

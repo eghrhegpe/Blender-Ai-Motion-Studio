@@ -1,6 +1,6 @@
 # 人体素体 E4 小实验：网格空间直接构造语义形变场（腿长 / 小腿围 / 肩宽）
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [E1 Jacobian SVD](BODY-GT-JACOBIAN-SVD.md) · [GT 探针](BODY-GT-PROBE.md) · [SDF 单腿实验](BODY-SDF-EXPERIMENT.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [E1 Jacobian SVD](BODY-GT-JACOBIAN-SVD.md) · [GT 探针](BODY-GT-PROBE.md) · [SDF 单腿实验](BODY-SDF-EXPERIMENT.md)
 
 > **实验记录（2026-12-23，2026-12-23 审查后修订）**：在 `exp/body-e4-direct-controls` 分支、基线 `origin/master` `4e8a8e5` 上做的 E4 小实验。
 > 只冻结 Anny 中性素体做静态表面形变；审查后补充了 rest 空间腿长形变 + 骨骼重定位 + 原生 Blender LBS

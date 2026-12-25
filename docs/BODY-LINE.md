@@ -217,7 +217,7 @@
 
 `BODY-GT-E6-FULLBODY.md` · [原文](archive/body-line/BODY-GT-E6-FULLBODY.md)
 
-> **2026-12-23 姿态方向修正（重要）**：本页 `knee_60 / knee_90 / combo` 与 E6-D 袜筒表使用 `build_pose(..., SIGN_Y*angle)`；在本 Anny source frame 前向为 `-Y`，`SIGN_Y=-1`，实际旋转为 world X `-angle`，即**过伸/反屈**而非屈膝。因此本页所有涉及膝 60°/90° 与 combo 的蒙皮/袜筒数值（含 6.0mm 四姿态通过、DQS 膝 90 失败、`e6_native_panel.webp` 膝 90 图）均为过伸姿态下的历史结果，不能作为屈膝验收；rest/static 结果不受影响。已在 [E7](BODY-GT-E7-KNEE.md) 改用 `FLEX_SIGN=+1`（world X `+deg`）重跑膝部与袜筒，详见 E7 姿态审计。
+> **2026-12-23 姿态方向修正（重要）**：本页 `knee_60 / knee_90 / combo` 与 E6-D 袜筒表使用 `build_pose(..., SIGN_Y*angle)`；在本 Anny source frame 前向为 `-Y`，`SIGN_Y=-1`，实际旋转为 world X `-angle`，即**过伸/反屈**而非屈膝。因此本页所有涉及膝 60°/90° 与 combo 的蒙皮/袜筒数值（含 6.0mm 四姿态通过、DQS 膝 90 失败、`e6_native_panel.webp` 膝 90 图）均为过伸姿态下的历史结果，不能作为屈膝验收；rest/static 结果不受影响。已在 [E7](archive/body-line/BODY-GT-E7-KNEE.md) 改用 `FLEX_SIGN=+1`（world X `+deg`）重跑膝部与袜筒，详见 E7 姿态审计。
 >
 
 

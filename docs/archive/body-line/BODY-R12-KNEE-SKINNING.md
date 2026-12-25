@@ -1,6 +1,6 @@
 # R12：膝部到底缺什么——细分、对偶四元数，四条路的同口径对决
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [R10 膝部基线](BODY-R10-KNEE-BASELINE.md) · [R11 修正方案搬迁](BODY-R11-KNEE-CORRECTIVE.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [证据分区索引](../../index.d/evidence.md) · [R10 膝部基线](BODY-R10-KNEE-BASELINE.md) · [R11 修正方案搬迁](BODY-R11-KNEE-CORRECTIVE.md)
 
 > **状态：实验记录**。R11 把 60° 的压扁修好了（`s2_min 0.028 → 0.457`）但顶出一个鼓包（`s1_max 2.03`），当时的判断是「拓扑不够，要加环」。本轮把「加环」和另外三条路一起放到同一口径下比，**结论被推翻了**：加环反而更糟，而几乎免费的一个勾选项（对偶四元数蒙皮）拿到了最干净的结果。
 

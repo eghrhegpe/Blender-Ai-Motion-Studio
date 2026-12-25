@@ -14,4 +14,4 @@
 
 Blender、FFmpeg 及 [Python 依赖](../pyproject.toml)按各自项目的许可使用。Manim 在独立参考目录中只读查看，本仓库未因此引入其代码、素材或依赖。
 
-角色创建、捏脸与服装适配参考的公开实现和许可边界，统一见 [可编辑角色研究](BODY-CHARACTER-EDIT-EXPERIMENT.md)。外部项目只做对照；不把其代码或模型自动纳入本仓的 MIT 许可。
+角色创建、捏脸与服装适配参考的公开实现和许可边界，统一见 [可编辑角色研究](archive/body-line/BODY-CHARACTER-EDIT-EXPERIMENT.md)。外部项目只做对照；不把其代码或模型自动纳入本仓的 MIT 许可。

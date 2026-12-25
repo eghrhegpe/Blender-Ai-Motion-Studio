@@ -1,6 +1,6 @@
 # 人体素体 E1 交叉靶：上一会话失败的隐藏目标 × 可微 ICP-Chamfer × 随机初值（实验记录）
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [E1 参数盲测（顶点 MSE）](BODY-GT-E1.md) · [E1 优化器对照](BODY-GT-E1-OPTIMIZER.md) · [Jacobian SVD](BODY-GT-JACOBIAN-SVD.md) · [E3 拓扑迁移](BODY-GT-E3.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [证据分区索引](../../index.d/evidence.md) · [E1 参数盲测（顶点 MSE）](BODY-GT-E1.md) · [E1 优化器对照](BODY-GT-E1-OPTIMIZER.md) · [Jacobian SVD](BODY-GT-JACOBIAN-SVD.md) · [E3 拓扑迁移](BODY-GT-E3.md)
 
 > **实验记录（2026-12-23）**：响应「把上一会话失败的四参数隐藏目标原封不动交给 ICP + Adam，再加随机初值」。
 > 只对该隐藏点、6 个随机种子与固定采样设置成立；未接入引擎或课程。

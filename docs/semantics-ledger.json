@@ -1434,6 +1434,39 @@
       }
     },
     {
+      "id": "quarry-procedural",
+      "title": "代码 → 模型 · 矿坑零件成批生长",
+      "steps": 2684,
+      "chapters": 15,
+      "kind": "procedural",
+      "declared": {},
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "assembly",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "shelf",
       "title": "三层开放书架",
       "steps": 31,
@@ -2119,7 +2152,7 @@
     }
   ],
   "summary": {
-    "courses": 36,
+    "courses": 37,
     "semantics": 16,
     "shared_semantics": [
       "envelope",
@@ -2152,6 +2185,7 @@
       "n29-native-pleated-skirt",
       "n30-native-neckerchief",
       "n31-native-pleated-shorts",
+      "quarry-procedural",
       "skirt"
     ],
     "courses_without_topology_rule": [
@@ -2165,6 +2199,7 @@
       "n29-native-pleated-skirt",
       "n30-native-neckerchief",
       "n31-native-pleated-shorts",
+      "quarry-procedural",
       "skirt"
     ],
     "layer_courses": {

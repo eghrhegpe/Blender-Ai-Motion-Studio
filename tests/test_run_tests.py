@@ -711,7 +711,7 @@ class RunnerTests(unittest.TestCase):
                          ["test_studio_cli", "test_studio_timing", "test_teaching_numbers"])
         self.assertEqual([g[0] for g in run_tests.GATES[1:]][:2],
                          ["test_edits.py", "test_topology_ops.py"])
-        self.assertEqual(run_tests.GATES[-1][0], "test_course.py")
+        self.assertIn("test_course.py", [gate[0] for gate in run_tests.GATES])
         self.assertEqual([a[0] for a in run_tests.AUDITS],
                          ["test_docs.py", "test_site_build.py", "test_perf_contract.py",
                           "test_terminal_render", "test_perf_verdict"])

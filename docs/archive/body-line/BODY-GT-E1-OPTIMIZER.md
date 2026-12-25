@@ -1,6 +1,6 @@
 # E1 补充：只用几何度量（Chamfer / IoU）能不能把隐藏参数找回来——优化器对照
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [GT 探针](BODY-GT-PROBE.md) · [E1 参数盲测（逐顶点 MSE）](BODY-GT-E1.md) · [Jacobian SVD](BODY-GT-JACOBIAN-SVD.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [GT 探针](BODY-GT-PROBE.md) · [E1 参数盲测（逐顶点 MSE）](BODY-GT-E1.md) · [Jacobian SVD](BODY-GT-JACOBIAN-SVD.md)
 
 > 实验记录 · 2026-12-22 · 分支 `feat/body-gt-e1`（已 rebase 到 `origin/master`） · 依赖 `docs/BODY-GT-PROBE.md` 的素体与度量工具 · 未接入引擎或正式课程
 >

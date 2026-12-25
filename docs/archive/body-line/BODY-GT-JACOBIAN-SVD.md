@@ -1,6 +1,6 @@
 # 人体素体 E1 补充：6 个 phenotype 参数 Jacobian 的 SVD（有效自由度与弱可辨识方向）
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [E1 参数盲测](BODY-GT-E1.md) · [GT 探针](BODY-GT-PROBE.md) · [SDF 单腿实验](BODY-SDF-EXPERIMENT.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [E1 参数盲测](BODY-GT-E1.md) · [GT 探针](BODY-GT-PROBE.md) · [SDF 单腿实验](BODY-SDF-EXPERIMENT.md)
 
 > **实验记录（2026-12-23）**：在 `exp/body-jacobian-svd` 分支、基线 `origin/master` `9340546` 上做的 Jacobian SVD 探针。
 > 线性化局部结论（中心差分 ±0.01、5 个参数点），不等于全局可辨识性证明；未接入引擎与正式判定。

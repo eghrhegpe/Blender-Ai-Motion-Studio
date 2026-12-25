@@ -1,6 +1,6 @@
 # 人体素体 E8 膝部目标形态 × 成熟生态 / 原生目标雕刻 / 袜筒变量隔离
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [E7 膝部变形](BODY-GT-E7-KNEE.md) · [E6 完整人体](BODY-GT-E6-FULLBODY.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [证据分区索引](../../index.d/evidence.md) · [E7 膝部变形](BODY-GT-E7-KNEE.md) · [E6 完整人体](BODY-GT-E6-FULLBODY.md)
 
 > **2026-12-23 E8**：E7 修正了屈膝方向（world X `+deg` = 屈膝），但 90°/120° 仍没有视觉合理的目标形态。本轮按用户要求，先研究**正确屈膝下的人体目标形态**，不再盲扫 PSD / 辅助骨 / Corrective Smooth 参数；同时把袜筒失败拆成皮肤间隙、袜子厚度、变形方式三个变量。不新增引擎、DSL 或治理框架，允许复用成熟人体资产。
 >
@@ -35,7 +35,7 @@
 
 ## 3. 路线 B：Blender 原生 120° 目标形态（T2，可编辑）
 
-![E8 120° 目标雕刻对照：Base E6 LBS、T1/T2/T3 三种受限 Corrective Smooth mask](media/e8_target_panel.jpg)
+![E8 120° 目标雕刻对照：Base E6 LBS、T1/T2/T3 三种受限 Corrective Smooth mask](../../media/evidence/body-gt/e8_target_panel.jpg)
 
 实现：`workbench/body-gt/e8_target_sculpt.py` 在 E6 人体 rest mesh 上定义膝前/外侧权重（`zf * yf * xf`：`|z-kz|<0.115` 垂直窗、`y` 仅前半、`x` 仅外侧），用 Blender 原生 `CORRECTIVE_SMOOTH` 修改器 + `vertex_group="knee_sculpt"`、`ORCO` rest、`SIMPLE` 平滑；T2 = factor 0.9 / 10 iterations（posed 最大位移 30.17mm，rest-space delta 最大 56.84mm）。120° 评估后，用 Blender 姿态矩阵的 inverse LBS 公式 `M=Σ W_b T_b; D=solve(M, target−LBS)` 存回 rest-space delta，再以 shape key `E8_Knee120_T2` 按 `smoothstep(clamp(deg/120))` 驱动连续屈膝。
 
@@ -54,7 +54,7 @@
 
 固定 E6 人体 + 正确屈膝 0/30/60/90/120°，E5-D 袜筒构建器，`build_tube_plus(gap, wall)`：`gap` 是内壁到皮肤间隙、`wall` 是袜筒壁厚；每个配置只改一个变量。几何口径与 E5/E6/E7 一致：每三角 4 点间隙（正=离体、负=穿入）、三角-三角身体相交、自交（共享顶点不算）、边长最大/最小拉伸。
 
-![E8 袜筒变量曲线：左为最小间隙（mm），右为袜筒自交三角对数；彩色=LBS gap 0.5–6mm，白色虚线=Surface Deform gap 2mm](media/e8_sock_variables.png)
+![E8 袜筒变量曲线：左为最小间隙（mm），右为袜筒自交三角对数；彩色=LBS gap 0.5–6mm，白色虚线=Surface Deform gap 2mm](../../media/evidence/body-gt/e8_sock_variables.png)
 
 ### 4.1 LBS 权重蒙皮：gap 扫描（wall 固定 2mm）
 
@@ -103,7 +103,7 @@
 | 90 | **−4.930** | **432** | **650** | 1.538 / 0.062 |
 | 120 | **−5.346** | **694** | **834** | 1.705 / 0.136 |
 
-![E8 hero 多角度对照：T2 目标人体与 gap2_wall2 SurfaceDeform 袜筒，90°/120° side 与 inner；上方人体、下方袜筒](media/e8_hero_panel.jpg)
+![E8 hero 多角度对照：T2 目标人体与 gap2_wall2 SurfaceDeform 袜筒，90°/120° side 与 inner；上方人体、下方袜筒](../../media/evidence/body-gt/e8_hero_panel.jpg)
 
 - 与 4.3 的 gap2_wall2 SD 无目标人体（60° +1.014mm / 0 身体交 / 116 自交）相比，T2 目标在 30° 略提高间隙（1.859→1.865）、60° 略降低间隙（1.014→0.842）但自交同为 116，90°/120° 仍同量级失败。说明**改变人体目标不会自动消除袜筒压缩自交**；袜筒需要自己的膝部目标/折叠结构，而不是继续加 gap。
 

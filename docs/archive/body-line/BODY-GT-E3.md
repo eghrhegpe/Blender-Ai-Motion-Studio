@@ -1,6 +1,6 @@
 # 人体素体 E3：标准四边面拓扑贴合 SDF 自由形态（实验记录）
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [GT 探针](BODY-GT-PROBE.md) · [SDF 单腿实验](BODY-SDF-EXPERIMENT.md) · [E1 交叉靶](BODY-GT-E1-CROSS.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [证据分区索引](../../index.d/evidence.md) · [GT 探针](BODY-GT-PROBE.md) · [SDF 单腿实验](BODY-SDF-EXPERIMENT.md) · [E1 交叉靶](BODY-GT-E1-CROSS.md)
 
 > **实验记录（2026-12-23）**：在 Anny 中性素体的右腿（Anny 默认坐标 +X 侧，骨骼链名 `*.L`；`z < -0.05 m` 且 `x > 0.01 m`）
 > 上验证 E3「SDF 造形 → 标准四边面拓扑贴合」。只对固定脚本、固定风格化参数与单腿成立；未接入引擎、课程或 rigcheck。

@@ -1,6 +1,6 @@
 # E5 独立服装适配实验：过膝袜筒 + 独立权重转移 + 三角穿插验收
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [E4 直接控制](BODY-GT-E4-DIRECT-CONTROLS.md) · [审查修复记录](BODY-REVIEW-FIXES-2026-12-23.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [E4 直接控制](BODY-GT-E4-DIRECT-CONTROLS.md) · [审查修复记录](BODY-REVIEW-FIXES-2026-12-23.md)
 
 > 实验记录（2026-12-23）· 基线 `1f8b35e` · 脚本 `workbench/body-gt/e5_independent_sock.py`、`e4_leg_boundary_check.py`
 > 证据 `docs/media/evidence/body-gt/{e5_report.json, e4_leg_boundary_check.json}`

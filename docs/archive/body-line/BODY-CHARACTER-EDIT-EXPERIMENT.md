@@ -3,7 +3,7 @@
 本实验研究成熟捏人与换装工作流，不创建另一个 Blender 替代品，不把
 通用捏脸器当作项目差异。优先复用 [E4](BODY-GT-E4-DIRECT-CONTROLS.md)、
 [E5-D](BODY-GT-E5-INDEPENDENT-SOCK.md) 与
-[裙装实测](../courses/skirt/variants/REAL-FOLD-EXPERIMENT.md)。
+[裙装实测](../../../courses/skirt/variants/REAL-FOLD-EXPERIMENT.md)。
 
 ## 可借鉴的真实项目
 
@@ -61,7 +61,7 @@ E5-D 袜筒。对照原袜未联动、端点线性联动、同一中间体型独
 
 ## 复现
 
-沿用 [Anny 本地参考](../courses/skirt/variants/REAL-BODY-EXPERIMENT.md)。
+沿用 [Anny 本地参考](../../../courses/skirt/variants/REAL-BODY-EXPERIMENT.md)。
 不上传人体、派生网格、权重或 .blend；输出目录必须尚不存在。
 
 ```sh

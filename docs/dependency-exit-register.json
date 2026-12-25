@@ -66,7 +66,7 @@
       "exit_cost": "中：MPFB2 代码 GPLv3 不能直接捆绑；核心素材 CC0 可作独立外部对照；若只需通用捏人/换装则优先复用 MPFB2，自研仅保留课程语义与验收契约。",
       "decision": "prototype_external_target_oracle",
       "revisit_triggers": ["二次元角色课程需要脸/发/服装库而非仅身体语义时，优先评估 MPFB2 素材与 MakeTarget 数据", "E4 控制量继续扩展导致窗口重叠/泄漏高于阈值时，用 MPFB2 target delta 做独立语义裁判", "自研 SDF/形态求解器维护成本超过外部适配器时"],
-      "evidence": ["docs/BODY-CHARACTER-EDIT-EXPERIMENT.md", "docs/BODY-GT-E4-DIRECT-CONTROLS.md"]
+      "evidence": ["docs/archive/body-line/BODY-CHARACTER-EDIT-EXPERIMENT.md", "docs/archive/body-line/BODY-GT-E4-DIRECT-CONTROLS.md"]
     }
   ]
 }

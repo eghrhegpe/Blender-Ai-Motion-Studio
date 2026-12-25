@@ -1,6 +1,6 @@
 # 人物资产盘点：仓库里有什么、这台机器上有什么
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [E9 膝部](BODY-GT-E9-KNEE-EASE.md) · [R9 角色](R9-CHARACTERS.md) · [VRM 生态](VRM-TEMPLATE-ECOSYSTEM.md)
+[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [E9 膝部](archive/body-line/BODY-GT-E9-KNEE-EASE.md) · [R9 角色](R9-CHARACTERS.md) · [VRM 生态](VRM-TEMPLATE-ECOSYSTEM.md)
 
 > **状态：可复跑的证据快照（2026-12-23）**。起因是「项目里有没有可套用的人物头部资产」在不同设备上得到相反答案。争论没有意义，能复跑才算数：本页和 `docs/media/evidence/character-assets/inventory.json` 是同一份扫描产物的说明与结果，任何设备拉下仓库后跑一条命令即可自行核对。
 
@@ -64,4 +64,4 @@ python3 -m unittest tests.test_character_asset_inventory -v          # 校验已
 
 ## 6. 对「人体线缺头」的实际影响
 
-Anny 素体（13,718 顶点 / 104 骨）自带的是无五官的写实头，不能当角色头；可用头在 R 线。两条线的接法已在 [E9](BODY-GT-E9-KNEE-EASE.md) 之后明确：不搬头（拓扑/骨架/MToon 三重不兼容），而是把 E8 的膝部 corrective 方法搬到 R 线 Body 上——R 线同样是 99 骨 LBS，膝肘存在相同的胶囊折点。
+Anny 素体（13,718 顶点 / 104 骨）自带的是无五官的写实头，不能当角色头；可用头在 R 线。两条线的接法已在 [E9](archive/body-line/BODY-GT-E9-KNEE-EASE.md) 之后明确：不搬头（拓扑/骨架/MToon 三重不兼容），而是把 E8 的膝部 corrective 方法搬到 R 线 Body 上——R 线同样是 99 骨 LBS，膝肘存在相同的胶囊折点。

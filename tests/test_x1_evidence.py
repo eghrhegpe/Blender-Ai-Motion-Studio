@@ -47,7 +47,10 @@ class TestX1Evidence(unittest.TestCase):
     def test_media_and_doc_present(self):
         for fn in ("x1_back_e6_vs_native.webp", "x1_front_e6_vs_native.webp", "x1_boots_e6_vs_native.webp", "x1_hem_e6_vs_native.webp"):
             self.assertGreater((EV / fn).stat().st_size, 5000)
-        self.assertTrue((ROOT / "docs" / "BODY-GT-X1-NATIVE-WORKFLOW.md").is_file())
+        _doc = ROOT / "docs" / "BODY-GT-X1-NATIVE-WORKFLOW.md"
+        if not _doc.is_file():
+            _doc = ROOT / "docs" / "archive" / "body-line" / "BODY-GT-X1-NATIVE-WORKFLOW.md"
+        self.assertTrue(_doc.is_file(), "BODY-GT-X1-NATIVE-WORKFLOW.md")
 
 
 if __name__ == "__main__":

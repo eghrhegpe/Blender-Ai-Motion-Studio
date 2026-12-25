@@ -42,7 +42,10 @@ class TestX2Evidence(unittest.TestCase):
     def test_media_and_doc_present(self):
         for fn in ("x2_boot_34.webp", "x2_boot_side.webp", "x2_boot_front_low.webp", "x2_variant_34.webp", "x2_variant_side.webp"):
             self.assertGreater((EV / fn).stat().st_size, 4000)
-        self.assertTrue((ROOT / "docs" / "BODY-GT-X2-ARTIST-BOOT.md").is_file())
+        _doc = ROOT / "docs" / "BODY-GT-X2-ARTIST-BOOT.md"
+        if not _doc.is_file():
+            _doc = ROOT / "docs" / "archive" / "body-line" / "BODY-GT-X2-ARTIST-BOOT.md"
+        self.assertTrue(_doc.is_file(), "BODY-GT-X2-ARTIST-BOOT.md")
 
 
 if __name__ == "__main__":

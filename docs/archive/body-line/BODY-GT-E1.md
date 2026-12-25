@@ -1,6 +1,6 @@
 # 人体素体 E1：Anny 形态参数盲测（隐藏参数恢复与参数补偿）
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [前一轮 GT 探针](BODY-GT-PROBE.md) · [SDF 单腿实验](BODY-SDF-EXPERIMENT.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [前一轮 GT 探针](BODY-GT-PROBE.md) · [SDF 单腿实验](BODY-SDF-EXPERIMENT.md)
 
 > **实验记录（2026-12-22）**：在 `exp/body-e1-recovery` 分支、基线 `origin/master` `bb3654d` 上做的 E1 参数盲测。
 > 只对固定脚本、固定隐藏参数与 anny-quads 拓扑成立；未接入引擎与正式判定。

@@ -1,6 +1,6 @@
 # R10：二次元角色（R 线）膝部基线与 Anny 对照
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [证据分区索引](index.d/evidence.md) · [E8 膝部目标](BODY-GT-E8-KNEE-TARGET.md) · [E9 铰链轴](BODY-GT-E9-KNEE-EASE.md) · [资产盘点](CHARACTER-ASSET-INVENTORY.md) · [R9 角色](R9-CHARACTERS.md)
+[项目首页](../../../README.md) · [文档索引](../../INDEX.md) · [证据分区索引](../../index.d/evidence.md) · [E8 膝部目标](BODY-GT-E8-KNEE-TARGET.md) · [E9 铰链轴](BODY-GT-E9-KNEE-EASE.md) · [资产盘点](../../CHARACTER-ASSET-INVENTORY.md) · [R9 角色](../../R9-CHARACTERS.md)
 
 > **状态：实验记录（2026-12-23）**。E8/E9 把 Anny 素体的膝部摸清了，但 Anny 没有可用的脸；R 线（`jk-girl-unified`，99 骨 VRoid 身体 + 57 键脸）有脸、能动画、能导 VRM。要不要把 E8 的 corrective 搬到 R 线，取决于 R 线的膝部到底差不差。本轮先用**同一套判定**把它的基线量出来，不做任何修正。
 
@@ -25,9 +25,9 @@
 
 对照 Anny（E8 `base`，原生 LBS，未加修正）：90° `s2_min .066 / s2_p05 .397 / s1_max 2.352 / s2<0.3 .021`，120° `.172 / .316 / 2.594 / .042`。
 
-![R-line 膝部 0–120°，上排侧视、下排 3/4](media/r10_knee_panel.jpg)
+![R-line 膝部 0–120°，上排侧视、下排 3/4](../../media/evidence/body-gt/r10_knee_panel.jpg)
 
-![R-line 与 Anny 的同口径对比：s1_max、s2_p05、膝带自交](media/r10_vs_anny.png)
+![R-line 与 Anny 的同口径对比：s1_max、s2_p05、膝带自交](../../media/evidence/body-gt/r10_vs_anny.png)
 
 ## 2. 资产与坐标系
 

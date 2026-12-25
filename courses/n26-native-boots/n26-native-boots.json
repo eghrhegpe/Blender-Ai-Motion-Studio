@@ -2,7 +2,7 @@
   "kind": "procedural",
   "title": "N26 COCOA LACE · 可可系带短靴",
   "subtitle": "Arachne 原生事务 · 实际代码行与存档复现",
-  "summary": "原生事务当场记录代码行，存档原生前缀逐状态对照；非原始键鼠录屏",
+  "summary": "可可系带短靴：51 次原生事务、50 个可编辑网格部件，两只鞋共用同一中性鞋楦；视频是最终 ARCD 的原生前缀重放，未做角色穿戴验证",
   "closing": "N26 COCOA LACE · 可可系带短靴",
   "source": {
     "script": "courses/n26-native-boots/n26-native-boots_build.py",
