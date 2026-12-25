@@ -1197,7 +1197,8 @@ def render_learn_tabs(body):
             f'<div class="learn-tabs-nav">{"".join(labels)}</div>{"".join(panels)}</div>')
 
 
-def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, extra_courses=()):
+def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, extra_courses=(),
+          require_declared_assets=False):
     """Pure derivation: repository sources -> {output relative path: bytes}."""
     root = Path(root).resolve()
     manifest = load_manifest(root)
@@ -1244,9 +1245,12 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         if geometry.get("status") == "ok":
             procedural_geometry[cid] = Path(geometry["path"])
         elif "geometry" in ((recorded.get("entry") or {}).get("viewer") or {}):
-            # Declared but absent is a broken release, not a silent downgrade to
-            # the cut with the burned-in code panel.
-            raise ValueError(f"{cid}: 清单声明了几何版成片，但没有取到通过校验的字节")
+            # Declared but absent: a local build can still render the page on the
+            # bound film, but CI asks for the cut the page is supposed to open on
+            # and must not ship a quietly downgraded page.
+            if require_declared_assets:
+                raise ValueError(f"{cid}: 清单声明了几何版成片，但没有取到通过校验的字节")
+            print(f"[site] {cid}: 几何版成片未取到，本次退回完整版", file=sys.stderr)
         elif use_releases and cid in extra_courses:
             local = root / "build" / cid / "output" / cid / "lesson.mp4"
             if local.is_file():
@@ -1618,6 +1622,8 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, help="output directory (default: <root>/<site.json output>)")
     parser.add_argument("--releases", type=Path, help="local releases directory (default: <root>/releases if present)")
     parser.add_argument("--no-releases", action="store_true", help="ignore local releases/ (public / CI build)")
+    parser.add_argument("--require-declared-assets", action="store_true",
+                        help="fail when a viewer role declared in artifacts.index.json is missing")
     parser.add_argument("--release-assets", type=Path,
                         help="directory of downloaded Release assets (<tag>/<file>), verified before mirroring the viewer")
     parser.add_argument("--check", action="store_true", help="rebuild in memory and compare with the existing output")
@@ -1629,6 +1635,7 @@ def main(argv=None):
     out = (args.out or root / manifest.get("output", OUTPUT)).resolve()
     try:
         files = build(root, releases_dir=args.releases, use_releases=not args.no_releases,
+                      require_declared_assets=args.require_declared_assets,
                       release_assets=args.release_assets, extra_courses=args.extra_course)
     except ValueError as exc:
         parser.error(str(exc))

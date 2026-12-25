@@ -46,7 +46,7 @@ jobs:
         run: |
           set -o pipefail
           LOG="$RUNNER_TEMP/site-build.log"
-          if ! python scripts/site_build.py --no-releases --release-assets release-assets 2>&1 | tee "$LOG"; then
+          if ! python scripts/site_build.py --no-releases --release-assets release-assets --require-declared-assets 2>&1 | tee "$LOG"; then
             {
               echo "### Pages site build failed"
               echo '```'
