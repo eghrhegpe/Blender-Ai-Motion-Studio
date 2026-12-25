@@ -277,17 +277,25 @@ class SitePracticeContractTest(SiteBuildCase):
             assets.mkdir(parents=True)
             for name in ("index.html", "lesson.mp4"):
                 (assets / name).write_bytes((folder / name).read_bytes())
-            # Same version with a different video: no historical receipt borrowing.
+            # 同一个版本由两个来源各说一套：一个版本只能有一个权威，构建直接拒绝。
             viewer = {"index.html": legacy, "lesson.mp4": b"other video", "cover.jpg": b"poster"}
             payload = self.write_artifacts_index(root, viewer)
             for name, content in viewer.items():
                 (assets / name).write_bytes(content)
+            with self.assertRaisesRegex(ValueError, "conflicting live publication sources"):
+                site_build.build(root, use_releases=False, release_assets=assets.parent)
+            # 撤掉 Release 这一路来源，同一份产物由 artifacts.index.json 单独供出：
+            # 页面用的是它自己声明的字节，不借用旧回执。
+            releases_index.write_index(root / "releases.index.json", releases_index.empty_index())
             files = site_build.build(root, use_releases=False, release_assets=assets.parent)
             self.assertEqual(files["practice/chair/index.html"], legacy)
             self.assertNotIn("practice/chair/lesson.data.js", files)
             self.assertIn("V1 · 12 步 · 1 章", files["learn/chair/index.html"].decode())
             self.assertIn("源码身份未核实", files["learn/chair/index.html"].decode())
             self.assertIn("兼容回退", files["learn/chair/index.html"].decode())
+            # 回到两路来源都在的状态：下面这几个断言查的是按字节认身份，不经过构建合并。
+            releases_index.write_index(root / "releases.index.json",
+                releases_index.upsert(releases_index.empty_index(), entry))
             # The inverse mismatch also fails. Identical bytes can safely inherit
             # the archive evidence; same-version identity by itself cannot.
             selected = {"source": payload["artifacts"][0]["source"],
@@ -382,7 +390,7 @@ class SitePracticeContractTest(SiteBuildCase):
             page = degraded["practice/chair/index.html"].decode("utf-8")
             self.assertIn("视频不可用", page)
             self.assertIn("下一次 Pages 构建会重新拉取已登记的课程资产并校验 SHA-256", page)
-            self.assertIn("该版本尚未归档为离线下载包", page)
+            self.assertIn("演示视频不可用，当前不提供跟练页", page)
             self.assertNotIn("仍可下载发布资产", page)
             self.assertEqual(json.loads(degraded["site-manifest.json"])["mirror"]["chair"]["state"], "video_missing")
 
