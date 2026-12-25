@@ -73,6 +73,26 @@ class SiteNavContract(unittest.TestCase):
             self.assertNotIn("card-cover fallback", card.group(0), cid)
             self.assertIn(f"docs/media/covers/{cid}.webp", card.group(0), cid)
 
+    def test_cards_with_their_own_material_show_a_cover(self):
+        # 没有成片的 Blender 课也有素材：自己的渲染图、自己的预览片片头帧、自己的发布包封面。
+        # 素材在仓库里，目录卡就不该落回只有文字的占位壳。
+        courses = self.files["courses/index.html"].decode("utf-8")
+        expected = {
+            "umbrella": "docs/media/covers/umbrella.webp",
+            "breakfast-tray": "docs/media/covers/breakfast-tray.webp",
+            "sink": "docs/media/covers/sink.webp",
+            "tap": "docs/media/covers/tap.webp",
+            "study-scene": "docs/media/covers/study-scene.webp",
+            "mug": "docs/media/covers/mug.webp",
+            "chair": "docs/media/covers/chair.webp",
+        }
+        for cid, cover in expected.items():
+            card = re.search(rf'<article class="course-card"[^>]*>(?:(?!</article>).)*{re.escape(cid)}/index\.html(?:(?!</article>).)*</article>',
+                             courses, re.S)
+            self.assertIsNotNone(card, cid)
+            self.assertNotIn("card-cover fallback", card.group(0), cid)
+            self.assertIn(cover, card.group(0), cid)
+
     def test_docs_menus_live_inside_the_nav_row(self):
         header = re.search(r"<header class=\"top\">(.*?)</header>", self.index, re.S).group(1)
         nav = re.search(r"<nav[^>]*>(.*?)</nav>", header, re.S).group(1)
