@@ -12,7 +12,7 @@ main{max-width:1600px;margin:auto;padding:12px clamp(12px,1.5vw,24px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:10px;flex-wrap:wrap}
 h1{margin:0;font-size:clamp(19px,2vw,28px);line-height:1.3}
 .eyebrow{font-size:12px;color:var(--primary);font-weight:600;letter-spacing:.08em}
-p{margin:0}.muted{color:var(--secondary)}.summary{font-size:12px}.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+p{margin:0}.muted{color:var(--secondary)}.summary,.credit-summary{font-size:12px;overflow-wrap:anywhere}.credit-summary{margin:2px 0}.attribution-details ul{margin:5px 0 8px;padding-left:20px;font-size:12px;overflow-wrap:anywhere}.attribution-details p{margin-top:8px;font-size:12px;color:var(--secondary)}.attribution-details li{margin:3px 0}.attribution-details li span{color:var(--secondary)}.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .layout.code-open{grid-template-columns:minmax(210px,30fr) minmax(0,70fr)}
 .panel{border:1px solid var(--rule);background:var(--panel);border-radius:9px;min-width:0;overflow:hidden}
 .panelhead{padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
@@ -64,7 +64,7 @@ footer{margin-top:9px;color:var(--secondary);font-size:12px}
 </head>
 <body>
 <main>
-<header><div><div class="eyebrow" id="mode-label">MOTION STUDIO / 建模回放</div><h1 id="title">__TITLE__</h1><p class="summary muted" id="summary"></p></div>__COURSE_NAV__</header>
+<header><div><div class="eyebrow" id="mode-label">MOTION STUDIO / 建模回放</div><h1 id="title">__TITLE__</h1>__ATTRIBUTION_SUMMARY__<p class="summary muted" id="summary"></p></div>__COURSE_NAV__</header>
 <div class="layout" id="layout">
 <section class="panel source-panel" id="source-panel" aria-labelledby="source-heading" hidden>
 <div class="panelhead"><h2 id="source-heading">源代码 <span class="muted sourcepath" id="source-name"></span></h2><span class="tag" id="line-label">—</span></div>
@@ -88,6 +88,7 @@ footer{margin-top:9px;color:var(--secondary);font-size:12px}
 </div>
 </div>
 <details class="details"><summary>原始文件与校验</summary><a href="source.py" download>绑定源码</a>__SOURCE_REPO__<a href="events.json" download>完整事件</a><a href="timeline.json" download>拍摄时间轴</a><a href="course.json" download>课程记录</a><a href="lesson.mp4" download>原始成片</a><a id="poster-download" download hidden>成品预览图</a><a id="intro-download" download hidden>完整教学（含片头）</a><p class="hash" id="script-hash"></p><p class="hash" id="poster-hash" hidden></p><p class="hash" id="intro-hash" hidden></p></details>
+__ATTRIBUTION_DETAILS__
 </section>
 </div>
 <footer>代码高亮、步骤名与数字来自已绑定的实际构建日志。未单独拍摄的事件不会被伪装为独立帧。原生事务不是实际 GUI 键鼠历史；本页面没有可交互三维几何，也不推断快捷键或定位坐标。</footer>

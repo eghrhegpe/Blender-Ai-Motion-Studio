@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 
 from arachne_native_batch_nav import native_batch_navigation
+from attribution_display import attribution_summary_text
 
 HERE = Path(__file__).resolve().parent
 MAX_EVIDENCE_BYTES = 16 * 1024 * 1024
@@ -129,7 +130,7 @@ def player_output(scene):
     return f"arachne/full/{scene}.html"
 
 
-def build_player(item, entries):
+def build_player(item, entries, attribution=None):
     """Return generated files for one scene. Never alter any old course/media asset."""
     ready = ready_entries(entries)
     if not ready:
@@ -169,7 +170,7 @@ def build_player(item, entries):
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · 完整逐件窄窗</title><link rel="stylesheet" href="full-player.css">
 <main><header><a href="../index.html">← 作品专区</a><span>{label} · {data['totalSteps']} 状态 · {len(data['chapters'])} 章</span></header>
-<h1>{title}<small>DOT · 原生 CLI</small></h1>
+<h1>{title}<small>{escape(attribution_summary_text(attribution))} · 原生 CLI</small></h1>
 <div class="stage"><video id="video" controls playsinline preload="metadata" src="{url}" aria-label="{title} 完整影片"></video></div>
 <section class="operation" aria-label="当前部件">
 <div class="step-line"><span id="evidence"></span><span id="counter"></span></div>

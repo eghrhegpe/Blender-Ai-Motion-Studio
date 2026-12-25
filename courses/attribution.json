@@ -1,0 +1,1095 @@
+{
+  "schema": 1,
+  "records": {
+    "boot-sole": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/boot-sole/boot-sole.json",
+          "role": "source_registration",
+          "commit": "f0d2dcd8f58a69577c4d24699fc67696047ade6a",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。experiment(socks-boots): 3-way sock/boot/leg-derive experiments + step-level ring vertices"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "bow": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "studio",
+          "model": null,
+          "source": "courses/bow/bow.json",
+          "role": "source_registration",
+          "commit": "64563c14303af40214518c1349224ee89281335d",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add bow course with subdivision, smooth shading and edit-mode transforms"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/bow/bow.json",
+          "role": "source_revision",
+          "commit": "45504a7be8d8aa62965ed3338df473e7258ffc36",
+          "note": "代表性课程源修改提交署名。Rebuild bow course to match the real tutorial and add V20 modeling ops"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "breakfast-tray": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/breakfast-tray/breakfast-tray.json",
+          "role": "source_registration",
+          "commit": "fd72d02b6f464976b491c1b6c4fe1e958e3b956c",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Create breakfast tray lesson directly from native modeling operations and place it in K2"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "cable-tray": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/cable-tray/cable-tray.json",
+          "role": "source_registration",
+          "commit": "29d27c5d07d14ac45b94c8e7940ad27d5d86edf3",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Validate thin shell tray and scale-correct topology checks"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "chair": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/chair/chair.json",
+          "role": "source_registration",
+          "commit": "43426e4f61dbff77224bd1f4f0d676eebedade81",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Build V13 Blender lessons from declarative cup and chair scripts"
+        },
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/chair/chair.json",
+          "role": "source_revision",
+          "commit": "281bf09c573a9aed975fd8f029c936045435ee62",
+          "note": "代表性课程源修改提交署名。feat(assembly): add cross-object surface-distance relations"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "cup": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/cup/cup.json",
+          "role": "source_registration",
+          "commit": "f077d3182ceaaf737bb3926ba90b4bfd01c61f02",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Initialize Blender lesson studio with V11 cup and offline distribution"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "desk": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/desk/desk.json",
+          "role": "source_registration",
+          "commit": "5394eb59f5cc6c1bf33be8e70b85c0595f678f79",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add V15 desk lesson with three hollow drawers using the existing engine"
+        },
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/desk/desk.json",
+          "role": "source_revision",
+          "commit": "746bdbc2b0371d840b851996b0942b731af25e35",
+          "note": "代表性课程源修改提交署名。Replace formal desk lesson with 57-step direct route"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "dual-axis-lamp": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/dual-axis-lamp/dual-axis-lamp.json",
+          "role": "source_registration",
+          "commit": "7dff773f9653cdefaf35ade9971e044cd3121bb8",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Validate compound and edit rotation with dual-axis lamp course"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "fan-linked": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/fan-linked/fan-linked.json",
+          "role": "source_registration",
+          "commit": "316d0153a7056d26b88978a5bd13eb6bf77757b6",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。feat(courses): 雨伞正式课 + 三路建模实验（雨伞褶皱先行/百叶窗 ARRAY vs 关联复制/风扇径向复用）"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "fan-radial-array": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/fan-radial-array/fan-radial-array.json",
+          "role": "source_registration",
+          "commit": "b67801abf83af53357a680a0ac0fb15c0d475301",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。engine: radial/spiral array, shared-mesh snapshot edits, structural selectors + 6 capability experiments"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "fan-shared-edit": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/fan-shared-edit/fan-shared-edit.json",
+          "role": "source_registration",
+          "commit": "b67801abf83af53357a680a0ac0fb15c0d475301",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。engine: radial/spiral array, shared-mesh snapshot edits, structural selectors + 6 capability experiments"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "folding-stand": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/folding-stand/folding-stand.json",
+          "role": "source_registration",
+          "commit": "97cf708ceb0646f3b81528596bb86a77ec7bb712",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Test signed Blender rotation with folding stand microcourse"
+        },
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/folding-stand/folding-stand.json",
+          "role": "source_revision",
+          "commit": "214a9a02f071c15756b5f1b3f9a6ade99d10e560",
+          "note": "代表性课程源修改提交署名。Repair real asset assembly gaps and add F2 route evidence"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "goblet": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/goblet/goblet.json",
+          "role": "source_registration",
+          "commit": "2a6d296cad2d03f34afd9a81de9d28ee505f5fa3",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add goblet course (44 steps) with vessel geometry evidence and intent test"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/goblet/goblet.json",
+          "role": "source_revision",
+          "commit": "6f68106f9e68f529d2853d302005c44e2d4b098f",
+          "note": "代表性课程源修改提交署名。Connect mushroom lamp shade; correct goblet dimensional narration"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "goblet_cavity": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/goblet_cavity/goblet_cavity.json",
+          "role": "source_registration",
+          "commit": "5f73f4a041b5a649494cfb651869e87d5930c776",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。A: finalize FILL goblet course, retain cavity baseline and comparison evidence"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "hair-bob": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/hair-bob/hair-bob.json",
+          "role": "source_registration",
+          "commit": "82ea8cbfa6faa8f5dbe04f144773182c0e8e6d31",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。R10: rebuild SweetOval as a real pink bob (generated shell + strands, painted hair albedo, natural stance)"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "l0-pickup-procedural": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/l0-pickup-procedural/l0-pickup-procedural.json",
+          "role": "source_registration",
+          "commit": "af3f3a7724b071f5cc09c3305366acf0fe23ca2a",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Bind procedural recordings to source and add synchronized code player"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。",
+        "原构建脚本首次提交另有公开记录（工作台 L0 代码影片），课程导入不是作品创作。"
+      ]
+    },
+    "lamp": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/lamp/lamp.json",
+          "role": "source_registration",
+          "commit": "81b100eeae937153868d85d6b1800846b2c42ab3",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Engine topology ops: FILL, DELETE_FACE, intent checks, cage hotpath"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/lamp/lamp.json",
+          "role": "source_revision",
+          "commit": "6f68106f9e68f529d2853d302005c44e2d4b098f",
+          "note": "代表性课程源修改提交署名。Connect mushroom lamp shade; correct goblet dimensional narration"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "louver-array": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/louver-array/louver-array.json",
+          "role": "source_registration",
+          "commit": "316d0153a7056d26b88978a5bd13eb6bf77757b6",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。feat(courses): 雨伞正式课 + 三路建模实验（雨伞褶皱先行/百叶窗 ARRAY vs 关联复制/风扇径向复用）"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/louver-array/louver-array.json",
+          "role": "source_revision",
+          "commit": "1f7330a09b57933566ddd2aa3e22abdf7d51f7d7",
+          "note": "代表性课程源修改提交署名。fix(teaching): align umbrella selection and skirt colors with native Blender"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "louver-copy": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/louver-copy/louver-copy.json",
+          "role": "source_registration",
+          "commit": "316d0153a7056d26b88978a5bd13eb6bf77757b6",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。feat(courses): 雨伞正式课 + 三路建模实验（雨伞褶皱先行/百叶窗 ARRAY vs 关联复制/风扇径向复用）"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "louver-shared-edit": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/louver-shared-edit/louver-shared-edit.json",
+          "role": "source_registration",
+          "commit": "b67801abf83af53357a680a0ac0fb15c0d475301",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。engine: radial/spiral array, shared-mesh snapshot edits, structural selectors + 6 capability experiments"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "mug": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/mug/mug.json",
+          "role": "source_registration",
+          "commit": "3b7755efb6f79f5977f980865f3cb84c8571540d",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。课程：新增《一体式马克杯》（mug，23 步）并修复 BRIDGE 新面选区刷新"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "n19": {
+      "creators": [
+        {
+          "name": "Dot（协同）",
+          "model": null,
+          "source": "docs/media/arachne/n19/source.zip；docs/media/arachne/catalog.json",
+          "note": "由项目委托创作记录确认 Dot 参与原生作品制作；未登记具体模型版本或各协作者身份。"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "docs/media/arachne/n19/source.zip；docs/media/arachne/catalog.json",
+          "role": "source_registration",
+          "commit": "1fe4d7b4f1b96ee8b8ca75c4926d2fe14cf8ed45",
+          "note": "仓库源入库/发布 Git 署名，不等于具体建模 AI。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/media/arachne/n19/tutorial.zip；scripts/arachne_native_render.mjs",
+          "role": "teaching_presentation",
+          "note": "作品归档及原生教学呈现；具体模型未登记。"
+        }
+      ],
+      "evidence": [
+        "829部件／13章；完整原生逐件配方公开，GUI等效候选未实证。",
+        "创作者归属依据共同创作记录；公开源码与事务能核验工作过程，但并不独立证明具体 AI 模型。"
+      ]
+    },
+    "n20": {
+      "creators": [
+        {
+          "name": "Dot（协同）",
+          "model": null,
+          "source": "docs/media/arachne/n20/source.zip；docs/media/arachne/catalog.json",
+          "note": "由项目委托创作记录确认 Dot 参与原生作品制作；未登记具体模型版本或各协作者身份。"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "docs/media/arachne/n20/source.zip；docs/media/arachne/catalog.json",
+          "role": "source_registration",
+          "commit": "1fe4d7b4f1b96ee8b8ca75c4926d2fe14cf8ed45",
+          "note": "仓库源入库/发布 Git 署名，不等于具体建模 AI。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/media/arachne/n20/tutorial.zip；scripts/arachne_native_render.mjs",
+          "role": "teaching_presentation",
+          "note": "作品归档及原生教学呈现；具体模型未登记。"
+        }
+      ],
+      "evidence": [
+        "1195部件／16章，归档阶段短片；未宣称完整视频公开。",
+        "创作者归属依据共同创作记录；公开源码与事务能核验工作过程，但并不独立证明具体 AI 模型。"
+      ]
+    },
+    "n21": {
+      "creators": [
+        {
+          "name": "Dot（协同）",
+          "model": null,
+          "source": "docs/media/arachne/n21/source.zip；docs/media/arachne/catalog.json",
+          "note": "由项目委托创作记录确认 Dot 参与原生作品制作；未登记具体模型版本或各协作者身份。"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "docs/media/arachne/n21/source.zip；docs/media/arachne/catalog.json",
+          "role": "source_registration",
+          "commit": "1fe4d7b4f1b96ee8b8ca75c4926d2fe14cf8ed45",
+          "note": "仓库源入库/发布 Git 署名，不等于具体建模 AI。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/media/arachne/n21/tutorial.zip；scripts/arachne_native_render.mjs",
+          "role": "teaching_presentation",
+          "note": "作品归档及原生教学呈现；具体模型未登记。"
+        }
+      ],
+      "evidence": [
+        "1504部件／14章；阶段影片和独立GUI小课；没有逐件全量复跑。",
+        "创作者归属依据共同创作记录；公开源码与事务能核验工作过程，但并不独立证明具体 AI 模型。"
+      ]
+    },
+    "n26-native-boots": {
+      "creators": [
+        {
+          "name": "Dot（协同）",
+          "model": null,
+          "source": "courses/n26-native-boots/README.md",
+          "note": "由项目委托创作记录确认 Dot 参与原生作品制作；未登记具体模型版本或各协作者身份。"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/n26-native-boots/README.md",
+          "role": "source_registration",
+          "commit": "7b4725c3753ac27815914860a3c2010c43c71c1d",
+          "note": "仓库源入库/发布 Git 署名，不等于具体建模 AI。"
+        },
+        {
+          "name": "Dot（协同验收）",
+          "model": null,
+          "source": "courses/n26-native-boots/README.md",
+          "role": "verification",
+          "note": "原生回放和课程证据核验；具体执行模型未登记。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/VIEWER-SPLIT.md；artifacts.index.json",
+          "role": "teaching_presentation",
+          "commit": "e09cb323978df83c5915ebf5f73cf8f5d21d7361",
+          "note": "课程呈现、成品预览和原生教学播放器收敛；没有重做原始建模。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/media/evidence/n26-intro-binding.json；courses/n26-native-boots/README.md",
+          "role": "teaching_presentation",
+          "commit": "8848328778e048e67709fe10631d0b41229df678",
+          "note": "真实15度动态片头及首帧封面、837帧合片验证；原建模轨保持不变。"
+        }
+      ],
+      "evidence": [
+        "51 次原生事务、50 可编辑部件；未做角色穿戴验证。",
+        "创作者归属依据共同创作记录；公开源码与事务能核验工作过程，但并不独立证明具体 AI 模型。"
+      ]
+    },
+    "n28-native-sailor": {
+      "creators": [
+        {
+          "name": "Dot（协同）",
+          "model": null,
+          "source": "courses/n28-native-sailor/README.md",
+          "note": "由项目委托创作记录确认 Dot 参与原生作品制作；未登记具体模型版本或各协作者身份。"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/n28-native-sailor/README.md",
+          "role": "source_registration",
+          "commit": "35bc9c807ad2b22d2ec8a9bc14d35f370f8b446a",
+          "note": "仓库源入库/发布 Git 署名，不等于具体建模 AI。"
+        },
+        {
+          "name": "Dot（协同验收）",
+          "model": null,
+          "source": "courses/n28-native-sailor/README.md",
+          "role": "verification",
+          "note": "原生回放和课程证据核验；具体执行模型未登记。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/VIEWER-SPLIT.md；artifacts.index.json",
+          "role": "teaching_presentation",
+          "commit": "e09cb323978df83c5915ebf5f73cf8f5d21d7361",
+          "note": "课程呈现、成品预览和原生教学播放器收敛；没有重做原始建模。"
+        }
+      ],
+      "evidence": [
+        "39 次事务、16 可编辑部件；真实源码/事务回放。",
+        "创作者归属依据共同创作记录；公开源码与事务能核验工作过程，但并不独立证明具体 AI 模型。"
+      ]
+    },
+    "n29-native-pleated-skirt": {
+      "creators": [
+        {
+          "name": "Dot（协同）",
+          "model": null,
+          "source": "courses/n29-native-pleated-skirt/README.md",
+          "note": "由项目委托创作记录确认 Dot 参与原生作品制作；未登记具体模型版本或各协作者身份。"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/n29-native-pleated-skirt/README.md",
+          "role": "source_registration",
+          "commit": "6d2917a82ee4c78be7de0283ffce3d8b2e3dfac7",
+          "note": "仓库源入库/发布 Git 署名，不等于具体建模 AI。"
+        },
+        {
+          "name": "Dot（协同验收）",
+          "model": null,
+          "source": "courses/n29-native-pleated-skirt/native-report.json",
+          "role": "verification",
+          "note": "原生回放和课程证据核验；具体执行模型未登记。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/VIEWER-SPLIT.md；artifacts.index.json",
+          "role": "teaching_presentation",
+          "commit": "e09cb323978df83c5915ebf5f73cf8f5d21d7361",
+          "note": "课程呈现、成品预览和原生教学播放器收敛；没有重做原始建模。"
+        }
+      ],
+      "evidence": [
+        "12 次事务、13/13 状态；静态服饰。",
+        "创作者归属依据共同创作记录；公开源码与事务能核验工作过程，但并不独立证明具体 AI 模型。"
+      ]
+    },
+    "n30-native-neckerchief": {
+      "creators": [
+        {
+          "name": "Dot（协同）",
+          "model": null,
+          "source": "courses/n30-native-neckerchief/README.md",
+          "note": "由项目委托创作记录确认 Dot 参与原生作品制作；未登记具体模型版本或各协作者身份。"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/n30-native-neckerchief/README.md",
+          "role": "source_registration",
+          "commit": "4a78eb9e3f485e442ed578e3307e44d2c5c27343",
+          "note": "仓库源入库/发布 Git 署名，不等于具体建模 AI。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/VIEWER-SPLIT.md；artifacts.index.json",
+          "role": "teaching_presentation",
+          "commit": "e09cb323978df83c5915ebf5f73cf8f5d21d7361",
+          "note": "课程呈现、成品预览和原生教学播放器收敛；没有重做原始建模。"
+        },
+        {
+          "name": "Dot（协同验收）",
+          "model": null,
+          "role": "verification",
+          "source": "courses/n30-native-neckerchief/native-report.json",
+          "note": "原生回放与静态几何检查；具体执行模型未登记。"
+        }
+      ],
+      "evidence": [
+        "20 次原生事务、21/21 状态；静态服饰而非物理打结。",
+        "创作者归属依据共同创作记录；公开源码与事务能核验工作过程，但并不独立证明具体 AI 模型。"
+      ]
+    },
+    "n31-native-pleated-shorts": {
+      "creators": [
+        {
+          "name": "Dot（协同）",
+          "model": null,
+          "source": "courses/n31-native-pleated-shorts/README.md",
+          "note": "由项目委托创作记录确认 Dot 参与原生作品制作；未登记具体模型版本或各协作者身份。"
+        }
+      ],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/n31-native-pleated-shorts/README.md",
+          "role": "source_registration",
+          "commit": "2e3789e7ff54dfb5d46f54c74687b3142e27118c",
+          "note": "仓库源入库/发布 Git 署名，不等于具体建模 AI。"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/VIEWER-SPLIT.md；artifacts.index.json",
+          "role": "teaching_presentation",
+          "commit": "e09cb323978df83c5915ebf5f73cf8f5d21d7361",
+          "note": "课程呈现、成品预览和原生教学播放器收敛；没有重做原始建模。"
+        },
+        {
+          "name": "Dot（协同验收）",
+          "model": null,
+          "role": "verification",
+          "source": "courses/n31-native-pleated-shorts/native-report.json",
+          "note": "原生回放与静态几何检查；具体执行模型未登记。"
+        }
+      ],
+      "evidence": [
+        "15 次事务、16/16 状态、裤身三个边界环；未角色穿戴。",
+        "创作者归属依据共同创作记录；公开源码与事务能核验工作过程，但并不独立证明具体 AI 模型。"
+      ]
+    },
+    "nightstand": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/nightstand/nightstand.json",
+          "role": "source_registration",
+          "commit": "e17f0b74b09864e9da31537fbbe53dbc66a74817",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Fade edge guidance across three practice rounds and grade visible mesh picks"
+        },
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/nightstand/nightstand.json",
+          "role": "source_revision",
+          "commit": "281bf09c573a9aed975fd8f029c936045435ee62",
+          "note": "代表性课程源修改提交署名。feat(assembly): add cross-object surface-distance relations"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "paired-support": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/paired-support/paired-support.json",
+          "role": "source_registration",
+          "commit": "10df28b05e893ee605cd2c61bf0588fc8d0f620d",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Share straight sweep clearance and certify mirrored support edit playback"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "quarry-procedural": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/quarry-procedural/quarry-procedural.json",
+          "role": "source_registration",
+          "commit": "9fdd3e43a74edbae2dccda72215225214a01ec22",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。课程检查器接受程序化课程：步骤来自构建脚本，不是 cmd 列表"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/quarry-procedural/quarry-procedural.json",
+          "role": "source_revision",
+          "commit": "b462eefc541f6f638c19ac22b670d4cbc44c107b",
+          "note": "代表性课程源修改提交署名。Re-import quarry procedural course from the 30-second cut with first-part close-ups"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "round-railing": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/round-railing/round-railing.json",
+          "role": "source_registration",
+          "commit": "b67801abf83af53357a680a0ac0fb15c0d475301",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。engine: radial/spiral array, shared-mesh snapshot edits, structural selectors + 6 capability experiments"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "shelf": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/shelf/shelf.json",
+          "role": "source_registration",
+          "commit": "fa61b876472885c064985c77dba5ad79d51731ef",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。课程：新增《三层开放书架》（shelf，31 步板件装配）"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "sink": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/sink/sink.json",
+          "role": "source_registration",
+          "commit": "0cb48b53a2e7ba66961bf3d3faec451478d885b8",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add native rounded sink lesson with vertex bevel and balanced drain topology"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "skirt": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-skirt",
+          "model": null,
+          "source": "courses/skirt/skirt.json",
+          "role": "source_registration",
+          "commit": "a9d8ba070e4b8b130f3d465b03d6423d6ee32b76",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add skirt course on V14: circle primitive, wire display, checker deselect and edit-mode S"
+        },
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/skirt/skirt.json",
+          "role": "source_revision",
+          "commit": "58043f30a6e12ec7e15529f087f661aa7118e88c",
+          "note": "代表性课程源修改提交署名。feat(teaching): add layered command docs, material identity and PBR lab"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/skirt/skirt.json",
+          "role": "source_revision",
+          "commit": "2e498585c3e907b8626e874824ffc1280dd877a5",
+          "note": "代表性课程源修改提交署名。Rebuild JK pleated skirt course from GPT tutorial (76 steps, 9 chapters)"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/media/covers/skirt.webp.json",
+          "role": "teaching_presentation",
+          "commit": "8848328778e048e67709fe10631d0b41229df678",
+          "note": "从原发布成片第0帧无损修复目录封面，未重做模型或原始影片。"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。",
+        "2e498585c3e907b8626e874824ffc1280dd877a5 明确写根据 GPT 教程重建（76 步）；仅证明参考来源是 GPT 教程，不证明具体型号或独立创作。"
+      ]
+    },
+    "sock-loop": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/sock-loop/sock-loop.json",
+          "role": "source_registration",
+          "commit": "f0d2dcd8f58a69577c4d24699fc67696047ade6a",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。experiment(socks-boots): 3-way sock/boot/leg-derive experiments + step-level ring vertices"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "spiral-stair": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/spiral-stair/spiral-stair.json",
+          "role": "source_registration",
+          "commit": "b67801abf83af53357a680a0ac0fb15c0d475301",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。engine: radial/spiral array, shared-mesh snapshot edits, structural selectors + 6 capability experiments"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "study-chair": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/study-chair/study-chair.json",
+          "role": "source_registration",
+          "commit": "14f4a3d5ce309248cf8539d831bad49f83d1026e",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add the real-scale study chair derived from the teaching-scale chair"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/study-chair/study-chair.json",
+          "role": "source_revision",
+          "commit": "ffba492064957e49cbe0665147981b050a95df47",
+          "note": "代表性课程源修改提交署名。Schedule bounded first-release pilot for missing study lessons"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/RELEASE-CI.md；courses/study-chair/study-chair.json",
+          "role": "teaching_presentation",
+          "commit": "ffba492064957e49cbe0665147981b050a95df47",
+          "note": "原课程文字修正与首次视频发布编排；没有修改真实建模命令。"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "study-scene": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/study-scene/study-scene.json",
+          "role": "source_registration",
+          "commit": "0472e03863054a9f95f9b9faeee742f94ff2f319",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。courses(study-scene): 场景课样片——一门课从零搭起整间书房角（22 章 / 183 步 / 21 物体）"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/study-scene/study-scene.json",
+          "role": "source_revision",
+          "commit": "ffba492064957e49cbe0665147981b050a95df47",
+          "note": "代表性课程源修改提交署名。Schedule bounded first-release pilot for missing study lessons"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/RELEASE-CI.md；courses/study-scene/study-scene.json",
+          "role": "teaching_presentation",
+          "commit": "ffba492064957e49cbe0665147981b050a95df47",
+          "note": "原课程文字修正与首次视频发布编排；没有修改真实建模命令。"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "tap": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "renjiedingling",
+          "model": null,
+          "source": "courses/tap/tap.json",
+          "role": "source_registration",
+          "commit": "c2a32fd507a53ca75cf198e82a7a8b1afc5e6683",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add faucet tutorial with native Spin sweep"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "tshirt-b": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/tshirt-b/tshirt-b.json",
+          "role": "source_registration",
+          "commit": "0e0eb01240ae161cdc86e297959c5dcaf9b3bf66",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add continuous-topology T-shirt course (plan B) with generic face/deletion/mirror-merge primitives and A/B evidence"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "tshirt-b2": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/tshirt-b2/tshirt-b2.json",
+          "role": "source_registration",
+          "commit": "e1426efc2e526edcb5cf60bc802dceff5724652f",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add B2 shaped T-shirt course and general fabric material"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "tshirt-c": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/tshirt-c/tshirt-c.json",
+          "role": "source_registration",
+          "commit": "1c4da207d4f5b977952caa085265d52e9461cb8d",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add generic PIVOT, BEND and MODAPPLY primitives plus 42-step T-shirt C course"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "tshirt-d": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/tshirt-d/tshirt-d.json",
+          "role": "source_registration",
+          "commit": "5368c2ec367bdd0366c4d99ae9231a901d54eb3f",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。Add formal T-shirt D course and regression contract"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/tshirt-d/tshirt-d.json",
+          "role": "source_revision",
+          "commit": "0eeedf5c0cb5efd157f4f084aecf2054430b6c34",
+          "note": "代表性课程源修改提交署名。fix(teaching): verify Solidify direction and restore vessel planner parity"
+        },
+        {
+          "name": "Dot",
+          "model": null,
+          "source": "docs/media/covers/tshirt-d.webp.json",
+          "role": "teaching_presentation",
+          "commit": "8848328778e048e67709fe10631d0b41229df678",
+          "note": "从原发布成片第0帧无损修复目录封面，未重做模型或原始影片。"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "umbrella": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/umbrella/umbrella.json",
+          "role": "source_registration",
+          "commit": "316d0153a7056d26b88978a5bd13eb6bf77757b6",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。feat(courses): 雨伞正式课 + 三路建模实验（雨伞褶皱先行/百叶窗 ARRAY vs 关联复制/风扇径向复用）"
+        },
+        {
+          "name": "eghrhegpe",
+          "model": null,
+          "source": "courses/umbrella/umbrella.json",
+          "role": "source_revision",
+          "commit": "1f7330a09b57933566ddd2aa3e22abdf7d51f7d7",
+          "note": "代表性课程源修改提交署名。fix(teaching): align umbrella selection and skirt colors with native Blender"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "umbrella-pleat": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/umbrella-pleat/umbrella-pleat.json",
+          "role": "source_registration",
+          "commit": "316d0153a7056d26b88978a5bd13eb6bf77757b6",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。feat(courses): 雨伞正式课 + 三路建模实验（雨伞褶皱先行/百叶窗 ARRAY vs 关联复制/风扇径向复用）"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    },
+    "umbrella-structural": {
+      "creators": [],
+      "contributors": [
+        {
+          "name": "doubao-agent",
+          "model": null,
+          "source": "courses/umbrella-structural/umbrella-structural.json",
+          "role": "source_registration",
+          "commit": "b67801abf83af53357a680a0ac0fb15c0d475301",
+          "note": "首次可查课程源提交署名，不等于 AI 创作者。engine: radial/spiral array, shared-mesh snapshot edits, structural selectors + 6 capability experiments"
+        }
+      ],
+      "evidence": [
+        "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
+      ]
+    }
+  }
+}

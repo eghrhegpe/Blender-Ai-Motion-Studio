@@ -108,6 +108,8 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .card-cover.fallback strong{font-size:1.25rem;line-height:1.25;color:#eef4f5}
 .card-body{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
 .card-body h3{margin:0;font-size:1.1rem}
+.course-attribution,.attribution-details{overflow-wrap:anywhere}
+.attribution-details ul{margin:.25rem 0 .7rem;padding-inline-start:1.4rem}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .card-lede{margin:0;color:var(--soft);font-size:.9rem}
 .card-body .chips{margin:.35rem 0 .1rem}

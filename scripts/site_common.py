@@ -12,6 +12,7 @@ from urllib.parse import quote
 
 import course_library as library  # noqa: E402  (scripts/ is on sys.path via site_build)
 from site_styles import FAVICON_FILE, SITE_CSS
+from attribution_display import render_attribution_summary
 
 
 MARKER = "<!-- Motion Studio site_build.py -->"
@@ -292,7 +293,8 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         outcome_prefix = "学完" if _meaning.startswith("能") else "学完能"
         outcome_html = f'<p class="card-outcome"><span>{outcome_prefix}</span>{escape(_meaning)}</p>'
     card_meta = f'程序化记录 · {escape(category)}' if procedural else f'操作量 {info["load"]} · {escape(category)}'
-    body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
+    credit = render_attribution_summary(getattr(plan, "attributions", {}).get(cid))
+    body = (f'<div class="card-body">{titles}{credit}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
             f'<div class="card-foot"><p class="card-meta">{card_meta}</p>'
             f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div></div>')

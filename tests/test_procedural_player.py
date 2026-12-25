@@ -35,6 +35,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from build_procedural_player import build_player, json_script, player_event  # noqa: E402
 from engine.procedural_contract import build_chapters, file_record, load_bound  # noqa: E402
+from scripts.attribution_display import (attribution_summary_text, render_attribution_summary,
+                                         render_attribution_details)  # noqa: E402
 
 
 from tests.procedural_player_fixture import MP4_BASE64  # noqa: E402
@@ -91,6 +93,57 @@ def fixture(root: Path):
 
 
 class ProceduralPlayerTest(unittest.TestCase):
+    def test_attribution_is_presentation_only_and_never_promotes_revision(self):
+        credit = {"creators": [{"name": "Dot", "model": None, "source": "源记录"},
+                               {"name": "共同作者", "model": "模型 X", "source": "记录 2"}],
+                  "contributors": [{"name": "修订者<script>", "model": "模型 Y",
+                                    "role": "modeling_revision", "source": "记录 <not-url>",
+                                    "commit": "c"*40, "note": "不替换创建"}],
+                  "evidence": ["出处 <注释>"]}
+        compact = render_attribution_summary(credit)
+        full = render_attribution_details(credit)
+        self.assertEqual(attribution_summary_text(credit),
+                         "创建：Dot · 模型未登记；共同作者 · 模型：模型 X")
+        self.assertNotIn("修订者", compact)
+        self.assertNotIn("模型 Y", compact)
+        self.assertIn("模型 Y", full)
+        self.assertIn("建模修订", full)
+        self.assertIn("不替代创建者", full)
+        self.assertIn("修订者&lt;script&gt;", full)
+        self.assertNotIn("<script>", full)
+        self.assertNotIn("<not-url>", full)
+        self.assertIn("出处 &lt;注释&gt;", full)
+        self.assertIn("创建：未登记 · 模型未登记", render_attribution_summary(None))
+        contributor_only = {"creators": [], "contributors": credit["contributors"] + [
+            {"name": "git-author", "model": None, "role": "source_registration", "source": "首次提交"},
+            {"name": "git-editor", "model": None, "role": "source_revision", "source": "后续提交"},
+        ]}
+        self.assertNotIn("修订者", render_attribution_summary(contributor_only))
+        self.assertNotIn("git-author", render_attribution_summary(contributor_only))
+        self.assertNotIn("git-editor", render_attribution_summary(contributor_only))
+        self.assertIn("首次入库（Git 署名）", render_attribution_details(contributor_only))
+        self.assertIn("课程源修订（Git 署名）", render_attribution_details(contributor_only))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            out = root / "with-credit"
+            report = build_player(course, out, attribution=credit)
+            page = (out / "index.html").read_text()
+            self.assertIn("创建：Dot · 模型未登记；共同作者 · 模型：模型 X", page)
+            self.assertIn('<details class="details attribution-details">', page)
+            self.assertIn("修订者&lt;script&gt;", page)
+            self.assertNotIn("修订者<script>", page)
+            self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
+            self.assertEqual(json.loads((out / "course.json").read_bytes()), json.loads(course.read_bytes()))
+            self.assertEqual(report["events"], 6)
+            plain = root / "without-credit"
+            build_player(course, plain)
+            self.assertIn("创建：未登记 · 模型未登记", (plain / "index.html").read_text())
+            self.assertEqual((out / "events.json").read_bytes(), (plain / "events.json").read_bytes())
+            self.assertEqual((out / "timeline.json").read_bytes(), (plain / "timeline.json").read_bytes())
+            self.assertEqual((out / "source.py").read_bytes(), (plain / "source.py").read_bytes())
+
     def test_embed_escaping(self):
         value = {"source": "</script><img>\u2028&"}
         encoded = json_script(value)
@@ -302,7 +355,11 @@ class ProceduralPlayerBrowserTest(unittest.TestCase):
             cover = root / "hero.png"
             cover.write_bytes(PNG_FIXTURE)
             build_player(course, out, poster_path=cover, poster_binding={
-                "sha256": hashlib.sha256(PNG_FIXTURE).hexdigest(), "size": len(PNG_FIXTURE)})
+                "sha256": hashlib.sha256(PNG_FIXTURE).hexdigest(), "size": len(PNG_FIXTURE)},
+                attribution={"creators": [{"name": "示例作者", "model": None, "source": "示例证据"}],
+                             "contributors": [{"name": "示例修订者", "model": "示例版本",
+                                               "role": "source_revision", "source": "示例提交",
+                                               "commit": "c"*40}]})
             server = http.server.ThreadingHTTPServer(("127.0.0.1", 0),
                          functools.partial(RangeFixtureHandler, directory=str(out)))
             thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -320,6 +377,16 @@ class ProceduralPlayerBrowserTest(unittest.TestCase):
                         page.wait_for_function("document.querySelector('#preview-image').naturalWidth > 0")
                         self.assertTrue(page.locator("#preview").is_visible())
                         self.assertFalse(page.locator("#playback").is_visible())
+                        self.assertEqual(page.locator(".credit-summary").inner_text(), "创建：示例作者 · 模型未登记")
+                        credit = page.locator(".attribution-details")
+                        self.assertFalse(credit.locator("li").first.is_visible())
+                        credit.locator("summary").click()
+                        self.assertIn("课程源修订（Git 署名）", credit.inner_text())
+                        self.assertIn("示例修订者 · 模型：示例版本", credit.inner_text())
+                        page.set_viewport_size({"width": 320, "height": 720})
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        credit.locator("summary").click()
+                        page.set_viewport_size({"width": 1000, "height": 720})
                         self.assertIn("不是第 1 步", page.locator("#preview").inner_text())
                         page.locator("#start-lesson").click()
                         page.wait_for_function("document.querySelector('#film').readyState >= 2 && !document.querySelector('#shot-range').disabled")

@@ -58,3 +58,13 @@ rm -rf build/<id>-native
 blender -b --factory-startup --python-exit-code 1 \
   --python build/<id>-replay.py -- --output build/<id>-native
 ```
+## 课程署名：作品、修订与验收分开（2026-12-25）
+
+署名登记维护在 `courses/attribution.json`，不是建模 DSL、课程执行输入或视频重建输入。`python scripts/course_attribution.py --sync` 可为尚未登记的主课程源以及原生场景补空行，并保留已有记录；普通运行只校验、汇总。课程目录、详情、在线播放器和原生场景的公开入口从同一登记表派生；不为补署名重写或重渲既有成片，原始离线归档保持原样。
+
+- `creators`：实际负责原始几何创作的个人/AI 或协同身份；只有直接创作记录或可核验声明才登记。`model` 填**真实可确认的实际模型标识和版本**，不明则 `null`，不是推测的路由或型号。同一作品后续修改不能覆盖原始创作者。
+- `contributors`：针对有意义的一轮修改追加记录。`modeling_revision` 为实际模型/操作修改；`teaching_presentation` 为文案、封面、播放和语义呈现；`engineering` 为工具、CI等维护；`verification` 为实际验证。公开 Git author 只可按 `source_registration`（首次课程源入库）或 `source_revision`（代表性课程源修改）记录，**不是已证明的 AI 身份**；不要把提交帐号当作建模模型，也不用为同一身份的每个琐碎提交重复署名。`source` 写公开证据说明/仓库相对路径；可选完整 `commit` 和 `note`。
+- `evidence` 是简短、已有证据的边界说明；提示如未核验角色穿戴、未实际 GUI 跟练等。不把经验性模型名称或主观评价当成几何正确性证据。
+- 模型更换不降低验收要求：真实几何、尺寸与拓扑/穿插（按作品适用）、原生操作重放或 GUI 等效证明、成片来源检查均按原课程门禁判定。若无相应证据，不宣传精度或跟练能力。不要根据 DeepSeek、GPT 等名称先验地给作品分数。
+
+首轮登记涵盖 45 个主课程源（37 个已注册、8 个未注册）及 3 个独立原生场景。旧课的 `doubao-agent`、`studio` 等是实际 Git 署名；裙课提交 `2e498585` 明确来自 GPT 教程，但不证明具体版本或 GPT 独立建模。Dot 协同创作记录有明确的八个原生项目，模型版本同样未登记。其余历史作品先保留「未登记」；需要补确切模型时由作者提供原始执行/创作记录再修订，不逆向猜测。

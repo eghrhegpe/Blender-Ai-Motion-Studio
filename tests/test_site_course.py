@@ -90,6 +90,38 @@ class SiteCourseContractTest(SiteBuildCase):
         self.assertIn(task["title"], index)
 
 
+    def test_card_compact_attribution_and_detail_roles(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 8)
+            self.write_course(root, "unregistered", "旧物", 8)
+            original = site_build.Plan.__init__
+            def with_credit(plan, *args, **kwargs):
+                original(plan, *args, **kwargs)
+                plan.attributions = {"chair": {
+                    "creators": [{"name": "审定作者", "model": None, "source": "公开原始证据"}],
+                    "contributors": [{"name": "后续修订者", "model": "实际版本",
+                                      "role": "teaching_presentation", "source": "更新记录"}],
+                    "evidence": ["只证明署名，不证明模型"]
+                }}
+            with patch.object(site_build.Plan, "__init__", with_credit):
+                files = site_build.build(root, use_releases=False)
+            index = files["courses/index.html"].decode()
+            self.assertIn("创建：审定作者 · 模型未登记", index)
+            self.assertIn("创建：未登记 · 模型未登记", index)
+            self.assertNotIn("后续修订者", index)
+            self.assertNotIn("实际版本", index)
+            detail = files["courses/chair/index.html"].decode()
+            self.assertIn("创建：审定作者 · 模型未登记", detail)
+            self.assertIn('<details class="small attribution-details">', detail)
+            self.assertIn("教学呈现", detail)
+            self.assertIn("后续修订者 · 模型：实际版本", detail)
+            self.assertIn("公开原始证据", detail)
+            self.assertIn("只证明署名，不证明模型", detail)
+            self.assertIn("创建：未登记 · 模型未登记",
+                          files["courses/unregistered/index.html"].decode())
+
     def test_courses_index_and_pages_derive_from_course_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_root(tmp)

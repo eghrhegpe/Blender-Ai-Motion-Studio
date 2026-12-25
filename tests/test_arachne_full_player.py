@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import arachne_full_player as player
 import arachne_release_index as index
 import site_build
+import course_attribution
 
 def j(obj):
     return json.dumps(obj, ensure_ascii=False).encode()
@@ -135,9 +136,11 @@ class FullPlayerTests(unittest.TestCase):
             vid=folder/"movie.mp4";vid.write_bytes(movie)
             entry={"row":r,"mirror":vid,"navigation":player.navigation(r,pp,ss),
                    "out":"arachne/full/n19-landscape.mp4","download":r["url"]}
-            outputs=player.build_player({"id":"n19","title":"雨夜书店"},[entry])
+            credits=course_attribution.load(ROOT,course_attribution.ids_for_root(ROOT))["n19"]
+            outputs=player.build_player({"id":"n19","title":"雨夜书店"},[entry],attribution=credits)
             html=outputs["arachne/full/n19.html"].decode()
             self.assertIn("窄窗适配",html);self.assertIn("第",html)
+            self.assertIn("创建：Dot（协同） · 模型未登记",html)
             self.assertIn('src="n19-landscape.mp4"',html);self.assertNotIn('data-format="portrait"',html)
             with patch("arachne_release_index.inspect",return_value={"n19":[entry],"n20":[],"n21":[]}):
                 result=site_build.build(ROOT,use_releases=False)

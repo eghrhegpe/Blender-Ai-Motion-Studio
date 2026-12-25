@@ -35,6 +35,8 @@ for module_dir in (SCRIPT_DIR, ENGINE_DIR):
     if str(module_dir) not in sys.path:
         sys.path.insert(0, str(module_dir))
 import course_projects  # noqa: E402
+import course_attribution  # noqa: E402
+from attribution_display import render_attribution_summary, render_attribution_details, attribution_summary_text  # noqa: E402
 import course_library as library  # noqa: E402  (lives beside this script)
 import mirror_budget  # noqa: E402
 import releases_index  # noqa: E402  (validates releases.index.json)
@@ -253,6 +255,8 @@ class Plan:
                 self.course_ids.append(cid)
                 self.course_out[cid] = f"{self.course_slug}/{cid}/index.html"
         self.course_ids.sort()
+        credit_ids=course_attribution.ids_for_root(self.root) | set(self.course_ids) | {w["id"] for w in self.gallery_works}
+        self.attributions=course_attribution.load(self.root,credit_ids)
         known_outputs = (set(self.doc_pages.values()) | set(self.course_out.values()) | {self.course_index_out}
                          | {out for out in (self.home_out, self.paths_out, self.projects_out, self.practice_out,
                                             self.presentation_out, self.dev_out, self.gallery_out) if out})
@@ -746,6 +750,7 @@ def render_practice_index(plan, infos, categories, assignments):
             f'<div class="play-body"><span class="badge ok">完整在线跟练 · 资产 SHA-256 校验通过</span>'
             f'<h3><a href="{escape(player_href, quote=True)}">{escape(info["title"])}</a></h3>'
             f'<p>{escape(summary)}</p>'
+            f'{render_attribution_summary(plan.attributions.get(cid))}'
             f'<p class="small">版本 {escape(version_text)} · '
             f'{escape(category)}</p>'
             f'<p class="links"><a href="{escape(player_href, quote=True)}">进入在线跟练 →</a>'
@@ -813,7 +818,7 @@ def render_learn_shell(plan, infos, cid):
         f'<nav class="learn-bar" aria-label="在线跟练课程切换">'
         f'<a class="btn small" href="{escape(course_href, quote=True)}">← 课程详情</a>'
         f'<div class="learn-current"><span class="small">当前学习</span><strong>{escape(title)}</strong>'
-        f'<span class="small">{escape(version_text)}</span></div>'
+        f'<span class="small">{escape(version_text)} · {escape(attribution_summary_text(plan.attributions.get(cid)))}</span></div>'
         f'<div class="learn-prevnext">{"".join(prevnext)}</div>'
         f'<details class="learn-picker"><summary>切换课程 <small>{len(ready)} 门在线可用</small></summary>'
         f'<ul class="learn-picker-list">{"".join(options)}</ul></details></nav>')
@@ -1353,6 +1358,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                                               intro_binding={"sha256": intro["sha256"], "size": intro["size"],
                                                              "source_sha256": intro["source_sha256"]} if intro else None,
                                               intro_frames=intro["lead"] if intro else None,
+                                              attribution=plan.attributions.get(cid),
                                               course_index_href=rel_url(out, plan.course_index_out),
                                               source_repo_href=source_repo_href)
                         payload = {p.name: p.read_bytes() for p in folder.iterdir() if p.is_file()}
@@ -1372,7 +1378,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             procedural_reports[cid] = {"state": state}
             body = ('<p class="small"><a href="' + escape(rel_url(out, plan.course_index_out), quote=True)
                     + '">返回全部课程</a></p><h1>' + escape(info["title"]) + '</h1><p>'
-                    + escape(info["summary"]) + '</p><p>程序化建模记录（非快捷键跟练）。当前没有可核验的'
+                    + escape(info["summary"]) + '</p>'
+                    + render_attribution_summary(plan.attributions.get(cid)) + render_attribution_details(plan.attributions.get(cid))
+                    + '<p>程序化建模记录（非快捷键跟练）。当前没有可核验的'
                     '完整源码、事件、拍摄时间轴和匹配成片，暂不提供播放。请使用原始证据重新导入并发布。</p>')
             pages[out] = render_shell(plan, out, info["title"], body,
                                       source=f"courses/{cid}/{cid}.json",
@@ -1502,7 +1510,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     files[entry["out"]] = entry["mirror"].read_bytes()
         for item in plan.gallery_works:
             entries = plan.gallery_full.get(item["id"], [])
-            for path, content in arachne_full_player.build_player(item, entries).items():
+            for path, content in arachne_full_player.build_player(item, entries, attribution=plan.attributions.get(item["id"])).items():
                 if path in files and files[path] != content:
                     raise ValueError(f"full player output collision: {path}")
                 files[path] = content
@@ -1534,6 +1542,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
 
     # 4) Content-addressed receipt (no timestamps, so builds are reproducible)
     inputs = {"site.json": sha256((root / "site.json").read_bytes()).hexdigest()}
+    if (root / course_attribution.INDEX).is_file():
+        inputs[course_attribution.INDEX]=sha256((root/course_attribution.INDEX).read_bytes()).hexdigest()
     for source, _, _ in plan.docs:
         inputs[source] = sha256((root / source).read_bytes()).hexdigest()
     if plan.gallery_out:

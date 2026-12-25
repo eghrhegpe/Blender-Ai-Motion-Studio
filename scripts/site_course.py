@@ -11,6 +11,7 @@ from site_common import (
     render_shell,
 )
 import site_course_actions  # noqa: E402  (shared course overview action state machine)
+from attribution_display import render_attribution_summary, render_attribution_details
 
 
 def _course_rail_actions_html(plan, out, cid, info):
@@ -255,6 +256,8 @@ def render_course_page(plan, info, categories, assignments, infos=None):
     header = [f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
               f'<a href="{escape(back, quote=True)}">{escape(plan.page_titles["courses"])}</a> / {escape(category)}</p>',
               f"<h1>{escape(title)}</h1>"]
+    credit = getattr(plan, "attributions", {}).get(cid)
+    header.append(render_attribution_summary(credit))
     if info["subtitle"]:
         header.append(f'<p class="lede">{escape(info["subtitle"])}</p>')
     chips = [category, f'{tier} · {tier_meaning}', f'{steps} 步', f'{len(info["chapters"])} 章',
@@ -272,6 +275,7 @@ def render_course_page(plan, info, categories, assignments, infos=None):
         header.append(render_selection_callout(info))
     if info["summary"]:
         header.append(f"<p>{escape(info['summary'])}</p>")
+    header.append(render_attribution_details(credit))
     online = plan.online.get(cid, [])
     releases = plan.releases.get(cid, [])
 

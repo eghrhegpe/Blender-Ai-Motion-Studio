@@ -7,6 +7,7 @@ from pathlib import Path
 
 from site_common import register_asset, rel_url, render_shell
 import arachne_full_player
+from attribution_display import render_attribution_summary, render_attribution_details
 
 CATALOG = "docs/media/arachne/catalog.json"
 ASSET_ROOT = "docs/media/arachne"
@@ -114,6 +115,8 @@ def render_gallery(plan):
   <img src="{a("poster.png")}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="960" height="720">
   <div class="arachne-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
   <h2>{e(item["title"])}</h2><p>{e(item["description"])}</p>
+  {render_attribution_summary(getattr(plan,"attributions",{}).get(wid))}
+  {render_attribution_details(getattr(plan,"attributions",{}).get(wid))}
   <p class="arachne-meta">{item["chapters"]} 章 · {item["duration"]:g} 秒 · {item["parts"]} 件</p>
   <div class="cta-row"><a class="btn primary" href="{a("player.html")}">在线播放与章节跟练 →</a></div>
   <p class="arachne-evidence">{e(item["geometry"])}</p>{full_entry}
@@ -166,6 +169,7 @@ def scene_group(plan, out):
             f'<img src="{poster}" alt="" loading="lazy"></a>'
             f'<div class="card-body"><h3><a href="{detail}">{e(item["title"])}</a></h3>'
             f'<p class="card-lede">{e(item["subtitle"])}：{e(item["description"])}</p>'
+            f'{render_attribution_summary(getattr(plan,"attributions",{}).get(wid))}'
             f'<ul class="chips">{"".join(f"<li>{e(chip)}</li>" for chip in chips)}</ul>'
             f'<div class="card-foot"><p class="card-meta">原生场景 · Arachne 生成几何</p>'
             f'<p class="card-actions"><a href="{detail}">查看场景 →</a></p></div></div></article>')

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from engine.procedural_contract import load_bound, verify_media_metrics  # noqa: E402
 from engine import presentation  # noqa: E402
+from scripts.attribution_display import render_attribution_summary, render_attribution_details  # noqa: E402
 
 
 def json_script(value):
@@ -121,7 +122,7 @@ def theme_css():
 
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
                  geometry_path=None, poster_path=None, poster_binding=None,
-                 intro_path=None, intro_binding=None, intro_frames=None):
+                 intro_path=None, intro_binding=None, intro_frames=None, attribution=None):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -165,13 +166,15 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     replacements = {"__TITLE__": html.escape(str(course["title"]), quote=True),
                     "__VIDEO__": html.escape(cuts[0]["src"], quote=True),
                     "__THEME__": theme_css(),
+                    "__ATTRIBUTION_SUMMARY__": render_attribution_summary(attribution, "credit-summary muted"),
+                    "__ATTRIBUTION_DETAILS__": render_attribution_details(attribution, "details attribution-details"),
                     "__PLAYER_DATA__": json_script(data),
                     "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回全部课程</a>'
                                       if course_index_href else ""),
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}
     # Replace in a single scan; never reinterpret a marker inside title or source.
-    page = re.sub(r"__TITLE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__VIDEO__|__THEME__",
+    page = re.sub(r"__TITLE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__VIDEO__|__THEME__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__",
                   lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
     geometry_metrics_verified = None
