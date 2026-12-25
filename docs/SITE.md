@@ -25,7 +25,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 查看制作过程 | `courses/<id>/index.html`（`kind=procedural`） | 原始脚本、事件和采样时间轴与成片绑定；可定位源码、跳转成片 | 不等于原生键鼠录制或已证明的 GUI 快捷键等价操作；仅有摘要记录不能称完整过程 |
 | 观看作品成片 | `arachne/index.html`（作品画廊） | 按已登记的原生工程与素材展示短片、部件阶段或已核验全片 | 派生部件顺序不等于原始全局操作栈；没有全片证据不显示全量影片 |
 
-程序化课程在课程库可见性仍由 `courses/manifest.json`、`catalog-entry.json` 控制，使用 `tools/build_procedural_player.py` 与 `engine/procedural_contract.py` 校验。无匹配媒体则显示 unavailable；校验失败显示 invalid_evidence，并明确不提供播放；不生成虚构的跟练入口。Arachne 画廊由 `scripts/site_arachne.py` 从 `docs/media/arachne/catalog.json` 及 `full-releases.json` 派生；已有短片与对应完整影片独立登记，无完整媒体的项目不冒称已上线全片。
+程序化课程在课程库可见性仍由 `courses/manifest.json`、`catalog-entry.json` 控制，使用 `tools/build_procedural_player.py` 与 `engine/procedural_contract.py` 校验。无匹配媒体则显示 unavailable；校验失败显示 invalid_evidence，并明确不提供播放；不生成虚构的跟练入口。Arachne 画廊由 `scripts/site_arachne.py` 从 `docs/media/arachne/catalog.json` 及唯一发布清单 `releases.index.json` 的 `arachne_full` 切片派生；已有短片与对应完整影片独立登记，无完整媒体的项目不冒称已上线全片。
 
 横屏/竖屏、短片/完整片、源码分屏/纯操作画面都是**同一作品的展示变体**，并非新增课程类型。来源、步骤覆盖及时间对应有差异时分别标示，不以长宽比或视觉风格决定证据等级。每种入口可以使用现有独立播放器，不强行合并渲染器。
 

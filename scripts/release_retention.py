@@ -80,7 +80,8 @@ def index_tags(root, index_path=None):
     except ValueError:
         return set()
     return ({item["tag"] for item in data.get("releases", [])}
-            | {item["source"]["tag"] for item in data.get("artifacts", [])})
+            | {item["source"]["tag"] for item in data.get("artifacts", [])}
+            | {item["tag"] for item in data.get("arachne_full", [])})
 
 
 def plan(release_rows, keep=2, protected_tags=()):

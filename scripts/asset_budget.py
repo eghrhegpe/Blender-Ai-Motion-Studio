@@ -91,14 +91,24 @@ def measure(root, index_path=None, artifacts_path=None, assets_dir=None, site_di
     artifacts = ({"artifacts": index["artifacts"]} if artifacts_path is None and "artifacts" in index
                  else _load_json(artifacts_file) if artifacts_file.is_file() else None)
     artifacts_total = 0
+    artifact_mirror_total = 0
     if isinstance(artifacts, dict) and isinstance(artifacts.get("artifacts"), list):
         for entry in artifacts["artifacts"]:
             files = entry.get("assets") if isinstance(entry, dict) and isinstance(entry.get("assets"), dict) else {}
-            for meta in files.values():
+            viewer = entry.get("viewer") if isinstance(entry, dict) else None
+            mirrored = set(viewer.values()) if isinstance(viewer, dict) else set(files)
+            for name, meta in files.items():
                 if isinstance(meta, dict):
-                    artifacts_total += int(meta.get("size", 0) or 0)
+                    size = int(meta.get("size", 0) or 0)
+                    artifacts_total += size
+                    if name in mirrored:
+                        artifact_mirror_total += size
+    # The gallery has a bounded independent verified-video mirror; engineering attachments
+    # remain on Release and must not consume the Pages estimate.
+    gallery_video_bytes = min(64 * 1024 * 1024, sum(
+        row["video"]["bytes"] for row in index.get("arachne_full", [])))
     pages_estimate = (actual_site_bytes if actual_site_bytes is not None
-                      else viewer_total + docs_media_bytes + artifacts_total)
+                      else viewer_total + docs_media_bytes + artifact_mirror_total + gallery_video_bytes)
     warn_bytes = int(warn_pages_mb * MB)
     max_bytes = int(max_pages_mb * MB)
     return {
@@ -107,6 +117,8 @@ def measure(root, index_path=None, artifacts_path=None, assets_dir=None, site_di
         "release_total_bytes": release_total,
         "viewer_total_bytes": viewer_total,
         "artifacts_total_bytes": artifacts_total,
+        "artifact_mirror_bytes": artifact_mirror_total,
+        "gallery_video_estimate_bytes": gallery_video_bytes,
         "docs_media_bytes": docs_media_bytes,
         "release_assets_dir_bytes": _dir_bytes(assets_dir) if assets_dir.is_dir() else None,
         "site_dir_bytes": actual_site_bytes,

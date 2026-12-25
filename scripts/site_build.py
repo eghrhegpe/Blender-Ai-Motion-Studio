@@ -1541,10 +1541,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         if item["status"] != "ok":
                             continue
                         files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
-                # Use the exact first-frame bytes for the public poster too.
-                # The archived release JPEG and its checksums remain untouched.
+                # A registered and verified Release poster never gets replaced by
+                # a repository file. A bound frame remains a fallback only.
                 rel = cover_repo_path(plan, cid)
-                if rel and title_frame_repo_cover(plan, cid, rel):
+                poster = mirror["roles"].get("poster") or {}
+                if poster.get("status") != "ok" and rel and title_frame_repo_cover(plan, cid, rel):
                     out = f"practice/{cid}/index.html"
                     url = register_asset(plan, out, rel)
                     if out in pages:

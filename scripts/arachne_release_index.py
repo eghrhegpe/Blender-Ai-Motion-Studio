@@ -1,4 +1,4 @@
-"""Verified public Arachne long-film registry, separate from Blender courses.
+"""Verified Arachne long-film projection of the public Release registry.
 
 The site is pure/offline. Pages stages a receipt from a public GitHub release
 and optionally mirrors the exact verified MP4 below a bounded byte budget.
@@ -16,6 +16,7 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 import zipfile
 
 import arachne_full_player
+import releases_index
 
 INDEX = "docs/media/arachne/full-releases.json"
 BASE = "docs/media/arachne"
@@ -54,15 +55,28 @@ def layout_size(layout):
 
 def read_index(root, works):
     """Validate registered release identity, counts, and original asset binding."""
-    path = Path(root) / INDEX
+    root = Path(root)
+    path = root / INDEX
+    canonical = root / releases_index.INDEX
+    if canonical.is_file():
+        registry = releases_index.load_index(canonical)
+        if "arachne_full" in registry:
+            require(not path.exists(), "dual live gallery registries are forbidden")
+            return validate_rows(root, works, registry["arachne_full"])
     if not path.exists():
         return []
     require(not path.is_symlink(), "index cannot be a symlink")
     doc = load(path)
     require(isinstance(doc, dict) and doc.get("schema") == 1 and isinstance(doc.get("releases"), list), "invalid index schema")
+    return validate_rows(root, works, doc["releases"])
+
+
+def validate_rows(root, works, records):
+    """Retain the existing source/timeline evidence checks for either schema."""
+    require(isinstance(records, list), "invalid gallery records")
     current = {w["id"]: w for w in works}
     rows, seen = [], set()
-    for row in doc["releases"]:
+    for row in records:
         require(isinstance(row, dict), "invalid record")
         scene, layout = row.get("scene"), row.get("format")
         require(scene in current and layout in {"portrait", "landscape"}, "unknown scene or layout")

@@ -221,14 +221,12 @@ def cover_src(plan, out, cid):
     exact = (getattr(plan, "concept_covers", None) or {}).get(cid)
     if exact:
         return rel_url(out, exact)
-    cover = cover_repo_path(plan, cid)
-    if cover and title_frame_repo_cover(plan, cid, cover):
-        return register_asset(plan, out, cover)
-    # A successfully published new cover is the current visual result. An
-    # unbound repository thumbnail may be historical; keep it only as fallback.
+    # The verified registered Release poster is the public authority, even if a
+    # historical repository frame has its own valid source-video provenance.
     mirror_cover = cover_mirror_path(plan, cid)
     if mirror_cover:
         return rel_url(out, mirror_cover)
+    cover = cover_repo_path(plan, cid)
     if cover:
         return register_asset(plan, out, cover)
     return None

@@ -175,6 +175,31 @@ def validate_index(data, origin=INDEX):
                 raise ValueError(f"{origin}: public artifact must be a GitHub Release")
             if (item["course"], item["version"]) in seen:
                 raise ValueError(f"{origin}: duplicate published version across release types")
+    if "arachne_full" in data:
+        # Gallery films have distinct scene/layout/version semantics, not fake DSL receipts.
+        if schema != SCHEMA or not isinstance(data["arachne_full"], list):
+            raise ValueError(f"{origin}: arachne_full requires schema 2 and a list")
+        gallery_seen = set()
+        tags = {r["tag"] for r in rows} | {r["source"]["tag"] for r in data.get("artifacts", [])}
+        for item in data["arachne_full"]:
+            if not isinstance(item, dict):
+                raise ValueError(f"{origin}: invalid gallery release")
+            scene, layout, commit = item.get("scene"), item.get("format"), item.get("sourceCommit")
+            if not isinstance(scene, str) or not COURSE.fullmatch(scene) or layout not in ("landscape", "portrait") \
+                    or not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+                raise ValueError(f"{origin}: invalid gallery scene/layout/commit")
+            tag = f"arachne-full-v8-{scene}-{layout}-{commit}"
+            if item.get("tag") != tag or tag in tags or (scene, layout) in gallery_seen:
+                raise ValueError(f"{origin}: duplicate or invalid gallery release {tag}")
+            if item.get("complete") is not True or item.get("publicationVerified") is not True:
+                raise ValueError(f"{origin}: gallery release not verified {tag}")
+            video = item.get("video")
+            if not isinstance(video, dict) or video.get("file") != f"{scene}-full-{layout}.mp4" \
+                    or type(video.get("bytes")) is not int or video["bytes"] <= 0 \
+                    or not isinstance(video.get("sha256"), str) or not HEX64.fullmatch(video["sha256"]):
+                raise ValueError(f"{origin}: invalid gallery video identity {tag}")
+            tags.add(tag)
+            gallery_seen.add((scene, layout))
     return data
 
 

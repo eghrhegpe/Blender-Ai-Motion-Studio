@@ -403,6 +403,12 @@ class CoverSourceContractTest(unittest.TestCase):
             self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
                              "nightstand/cover.jpg")
             self.assertNotIn("docs/media/covers/nightstand.webp", plan.assets)
+            # Even a valid historical frame sidecar cannot override the current
+            # public Release poster once it is ready.
+            from unittest.mock import patch
+            with patch("site_common.title_frame_repo_cover", return_value=True):
+                self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
+                                 "nightstand/cover.jpg")
             plan.mirror["nightstand"]["roles"]["poster"]["status"] = "missing"
             self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
                              "../docs/media/covers/nightstand.webp")

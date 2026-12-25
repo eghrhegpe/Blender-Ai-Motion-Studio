@@ -71,6 +71,17 @@ class AssetBudgetTest(unittest.TestCase):
         self.assertEqual(after["artifacts_total_bytes"],30)
         self.assertEqual(after["pages_estimate_bytes"],before["pages_estimate_bytes"]+30)
 
+    def test_release_only_attachment_does_not_consume_pages_budget(self):
+        before = asset_budget.measure(self.root)
+        write(self.root / "artifacts.index.json", json.dumps({"schema":1,"artifacts":[{
+            "assets":{"lesson.mp4":{"size":25},"cover.webp":{"size":5},"final.arcd":{"size":100000}},
+            "viewer":{"video":"lesson.mp4","poster":"cover.webp"}
+        }]}))
+        after = asset_budget.measure(self.root)
+        self.assertEqual(after["artifacts_total_bytes"],100030)
+        self.assertEqual(after["artifact_mirror_bytes"],30)
+        self.assertEqual(after["pages_estimate_bytes"],before["pages_estimate_bytes"]+30)
+
     def test_actual_site_dir_overrides_estimation(self):
         write(self.root / "_site/index.html", "x" * 42)
         report = asset_budget.measure(self.root)

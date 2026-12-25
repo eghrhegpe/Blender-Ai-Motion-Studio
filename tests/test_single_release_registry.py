@@ -71,6 +71,44 @@ class SingleRegistryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"dry-run"):
                 migration.cutover(Path(tmp),p)
 
+    def test_migration_never_creates_or_promotes_a_release(self):
+        r=row()
+        with TemporaryDirectory() as tmp, patch.object(migration.subprocess,"run") as run:
+            for remote in (None, {"tag_name":"course-n29-V1","draft":True,"assets":[]}):
+                with patch.object(migration,"api",return_value=remote):
+                    for execute in (False,True):
+                        with self.assertRaisesRegex(ValueError,"existing public Release"):
+                            migration.publish(Path(tmp),r,Path(tmp),execute,"commit")
+            run.assert_not_called()
+
+    def test_preflight_failure_blocks_all_uploads(self):
+        rows=[row("n29"),row("n30")]
+        with TemporaryDirectory() as tmp, patch.object(migration,"git",return_value=b"commit"), \
+                patch.object(migration.ca,"load_manifest",return_value={"schema":1,"artifacts":rows}), \
+                patch.object(migration,"prepare_entry",side_effect=rows), \
+                patch.object(migration,"publish",side_effect=[{},ValueError("second mismatch")]) as publish:
+            with self.assertRaisesRegex(ValueError,"second mismatch"):
+                migration.migrate(Path(tmp),Path(tmp)/"result",execute=True)
+            self.assertEqual([call.args[3] for call in publish.call_args_list],[False,False])
+
+    def test_switch_preserves_dsl_and_retires_legacy_file(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            r=row()
+            legacy={"schema":1,"artifacts":[r]}
+            (root/ca.INDEX).write_text(json.dumps(legacy))
+            ri.write_index(root/ri.INDEX,{"schema":2,"releases":[]})
+            (root/"site.json").write_text(json.dumps({"artifacts_index":ca.INDEX,"releases_index":ri.INDEX}))
+            receipt=root/"receipt.json"
+            receipt.write_text(json.dumps({"executed":True,"legacy":legacy,"artifacts":[r],"gallery_legacy":None,"arachne_full":[]}))
+            with patch.object(migration,"verify_public",return_value=123) as verify:
+                migration.cutover(root,receipt)
+            verify.assert_called_once_with(r)
+            self.assertFalse((root/ca.INDEX).exists())
+            self.assertEqual(ca.load_public_manifest(root)["artifacts"],[r])
+            self.assertEqual(ri.load_index(root/ri.INDEX)["releases"],[])
+            self.assertEqual(json.loads((root/"site.json").read_text())["artifacts_index"],ri.INDEX)
+
     def test_blender_registration_preserves_typed_slice_and_rejects_version_collision(self):
         typed=row()
         base={"schema":2,"releases":[],"artifacts":[typed]}

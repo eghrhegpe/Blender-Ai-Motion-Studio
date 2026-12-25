@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 import course_artifacts as ca
 import releases_index as ri
+import arachne_release_index as full
 from engine.procedural_contract import load_bound
 from tools.make_course_cover import make_cover
 
@@ -192,14 +193,8 @@ def prepare_entry(root, original, branch, out):
 def publish(root, entry, folder, execute, commit):
     tag = entry["source"]["tag"]
     release = api(tag)
-    if release is None:
-        if not execute:
-            return {"tag":tag,"action":"create release", "assets":len(entry["assets"])}
-        # Freeze an archival registration tag; never move an existing tag.
-        subprocess.run(["gh","release","create",tag,"--repo",REPO,"--draft","--target",commit,
-                        "--title",tag,"--notes","Verified legacy viewer/recorded native course migration. Original film bytes retained; see registered evidence."],check=True,timeout=120)
-        release = api(tag)
-        require(release is not None, f"{tag}: created release not readable")
+    require(release is not None and release.get("draft") is False,
+            f"{tag}: expected an existing public Release; migration never creates or publishes a new release")
     present = release_assets(release,tag)
     missing=[]
     for name, expected in entry["assets"].items():
@@ -216,16 +211,55 @@ def publish(root, entry, folder, execute, commit):
         actual=release_assets(release,tag)
         for name, expected in entry["assets"].items():
             require(name in actual and match(actual[name],expected), f"{tag}/{name}: uploaded digest mismatch")
-        if release["draft"]:
-            subprocess.run(["gh","release","edit",tag,"--repo",REPO,"--draft=false"],check=True,timeout=120)
         rid=verify_public(entry)
         return {"tag":tag,"action":"verified public","releaseId":rid,"assets":len(entry["assets"])}
     return {"tag":tag,"action":"reuse + add missing verified assets","missing":len(missing),"assets":len(entry["assets"])}
 
 
+def gallery_legacy(root):
+    path = root / full.INDEX
+    return full.load(path) if path.is_file() else None
+
+
+def verify_gallery(root, rows):
+    if not rows:
+        return
+    works = full.load(root / full.BASE / "catalog.json")["works"]
+    require(full.validate_rows(root, works, rows) == rows, "gallery source changed; preserve old registry")
+    for row in rows:
+        release = api(row["tag"])
+        require(release is not None, f"{row['tag']}: existing gallery Release missing")
+        full.validate_public(row, release)
+        assets = release_assets(release, row["tag"])
+        for key, name in (("manifestSHA256","frame-manifest.json"),("checksumManifestSHA256","SHA256SUMS")):
+            if key in row:
+                require(name in assets and assets[name].get("state")=="uploaded"
+                        and assets[name].get("digest")=="sha256:"+row[key], f"{row['tag']}: {name} mismatch")
+
+
+def register_gallery(root, row):
+    """Register an already-published, source-bound gallery film without another index."""
+    root = Path(root)
+    verify_gallery(root, [row])
+    index = ri.load_index(root/ri.INDEX)
+    require("arachne_full" in index and not (root/full.INDEX).exists(), "gallery cutover required")
+    for old in index["arachne_full"]:
+        if (old["scene"],old["format"]) == (row.get("scene"),row.get("format")):
+            require(old == row, "existing gallery layout registered; explicit version migration required")
+            return
+    index["arachne_full"].append(row)
+    index["arachne_full"].sort(key=lambda r:(r["scene"],r["format"]))
+    ri.write_index(root/ri.INDEX,index)
+
+
 def migrate(root, out, execute=False):
     root,out=Path(root).resolve(),Path(out).resolve()
     legacy=ca.load_manifest(root/ca.INDEX)
+    old_gallery=gallery_legacy(root)
+    if old_gallery is not None:
+        require(old_gallery.get("schema")==1 and isinstance(old_gallery.get("releases"),list), "invalid legacy gallery")
+    gallery=old_gallery["releases"] if old_gallery is not None else []
+    verify_gallery(root,gallery)
     commit=git(root,"rev-parse","HEAD").decode().strip()
     branch=git(root,"rev-parse",REF).decode().strip()
     out.mkdir(parents=True,exist_ok=False)
@@ -235,9 +269,12 @@ def migrate(root, out, execute=False):
         folder=out/tag
         entry=prepare_entry(root,original,branch,folder)
         ca.validate_manifest({"schema":1,"artifacts":[entry]})
-        actions.append(publish(root,entry,folder,execute,commit)); entries.append(entry)
+        # Preflight the entire batch before making any Release changes.
+        actions.append(publish(root,entry,folder,False,commit)); entries.append(entry)
+    if execute:
+        actions = [publish(root,entry,out/entry["source"]["tag"],True,commit) for entry in entries]
     receipt={"schema":1,"source_commit":commit,"legacy_branch_commit":branch,
-             "legacy":legacy,"artifacts":entries,"actions":actions,"executed":execute}
+             "legacy":legacy,"artifacts":entries,"gallery_legacy":old_gallery,"arachne_full":gallery,"actions":actions,"executed":execute}
     (out/"migration.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
     return receipt
 
@@ -248,6 +285,8 @@ def cutover(root, receipt_file):
     require(receipt.get("executed") is True,"dry-run cannot switch the public registry")
     old=ca.load_manifest(root/ca.INDEX)
     require(old == receipt["legacy"],"legacy registry changed during migration; do not overwrite")
+    require(gallery_legacy(root)==receipt["gallery_legacy"],"gallery registry changed during migration")
+    verify_gallery(root,receipt["arachne_full"])
     rows=receipt["artifacts"]
     for entry in rows:
         verify_public(entry)
@@ -255,13 +294,15 @@ def cutover(root, receipt_file):
             cid=entry["course"]; require(meta(root/"courses"/cid/f"{cid}.json")["sha256"]==entry["course_sha256"],
                                        f"{cid}: course source changed after migration")
     index=ri.load_index(root/ri.INDEX)
-    require("artifacts" not in index,"canonical registry was already switched; inspect instead")
+    require("artifacts" not in index and "arachne_full" not in index,"canonical registry was already switched; inspect instead")
     index["artifacts"]=rows
+    index["arachne_full"]=receipt["arachne_full"]
     ri.write_index(root/ri.INDEX,index)
     site=root/"site.json"; config=json.loads(site.read_text());config["artifacts_index"]=ri.INDEX
     site.write_text(json.dumps(config,ensure_ascii=False,indent=2)+"\n")
     # Only the obsolete registry is retired; no historical branch, media or tag is deleted.
     (root/ca.INDEX).unlink()
+    (root/full.INDEX).unlink(missing_ok=True)
 
 
 def register_existing(root, entry):
@@ -312,12 +353,14 @@ def main():
     p=sub.add_parser("migrate");p.add_argument("--out",type=Path,required=True);p.add_argument("--execute",action="store_true")
     p=sub.add_parser("cutover");p.add_argument("--receipt",type=Path,required=True)
     p=sub.add_parser("register-release");p.add_argument("--entry",type=Path,required=True)
+    p=sub.add_parser("register-arachne-full");p.add_argument("--entry",type=Path,required=True)
     a=parser.parse_args()
     if a.action=="migrate":
         result=migrate(a.root,a.out,a.execute)
         print(json.dumps(result["actions"],ensure_ascii=False,indent=2))
     elif a.action=="cutover":cutover(a.root,a.receipt)
-    else:register_existing(a.root,json.loads(a.entry.read_text(encoding="utf-8")))
+    elif a.action=="register-release":register_existing(a.root,json.loads(a.entry.read_text(encoding="utf-8")))
+    else:register_gallery(a.root,json.loads(a.entry.read_text(encoding="utf-8")))
 
 
 if __name__=="__main__":

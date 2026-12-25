@@ -28,11 +28,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install verified frame extraction dependencies
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install Pillow
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
+          python -c 'import PIL; print("Pillow", PIL.__version__)'
           ffmpeg -version
+          ffprobe -version
+          gh --version
       - name: Prepare and verify legacy assets against public Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -67,7 +72,7 @@ jobs:
           python scripts/migrate_artifact_releases.py cutover --receipt "$RUNNER_TEMP/release-cutover/migration.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add releases.index.json site.json artifacts.index.json
+          git add releases.index.json site.json artifacts.index.json docs/media/arachne/full-releases.json
           git commit -m "Cut over to one GitHub Release registry; retire legacy branch publishing"
           # Normal fast-forward push, never force. A concurrent writer requires a new
           # verified cutover; uploaded existing assets remain harmless and reusable.

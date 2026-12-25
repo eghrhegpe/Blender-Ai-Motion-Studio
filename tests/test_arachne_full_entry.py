@@ -55,6 +55,22 @@ class FullEntryTest(unittest.TestCase):
         folder.mkdir(parents=True)
         return root,index,assets,folder
 
+    def test_canonical_gallery_projection_rejects_dual_registry(self):
+        import releases_index as ri
+        row,_=row_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root,index,_,_=self.fixture(tmp,row)
+            ri.write_index(root/ri.INDEX,{"schema":2,"releases":[],"arachne_full":[row]})
+            with self.assertRaisesRegex(ValueError,"dual live"):
+                full.read_index(root,[WORK])
+            index.unlink()
+            self.assertEqual(full.read_index(root,[WORK]),[row])
+            with self.assertRaisesRegex(ValueError,"duplicate"):
+                ri.validate_index({"schema":2,"releases":[],"arachne_full":[row,row]})
+            changed={**row,"sourceZipSha256":"b"*64}
+            ri.write_index(root/ri.INDEX,{"schema":2,"releases":[],"arachne_full":[changed]})
+            self.assertEqual(full.read_index(root,[WORK]),[])
+
     def test_empty_index_no_full_promotion_original_player_unchanged(self):
         files=site_build.build(ROOT,use_releases=False)
         gallery=files["arachne/index.html"].decode()
