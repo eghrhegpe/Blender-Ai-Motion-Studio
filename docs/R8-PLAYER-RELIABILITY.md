@@ -8,7 +8,7 @@
 
 | 文件 | 改动 |
 | --- | --- |
-| `engine/playback.js` | R8 确定性播放状态机：`present(f)` 在几何块未就绪时不再提交帧（不改 canvas/步骤 HUD/相机），暂停视频并显示 `#chunkWait` 覆盖层；块加载成功后原子重绘并按需自动续播。新增请求超时（默认 8s，可被 `chunk_policy.timeout_ms` 覆盖）、指数退避自动重试、手动重试按钮、失败载荷清理（防止坏 payload 污染重试）、块版本校验、真实卸载 `__chunkUnload`（清帧槽/track/共享 piece 引用并调用 `viewer.dropGeometryCache()`）。移除了 `go/seekMove` 的异步等待包装：任何迟到的旧请求只更新 `loaded`，不会再覆盖当前播放头；`__chunkHook={ready,wait,committed}` 是唯一提交入口。 |
+| `engine/playback.js` | R8 确定性播放状态机：`present(f)` 在几何块未就绪时不再提交帧（不改 canvas/步骤 HUD/相机），暂停视频并显示 `#chunkWait` 覆盖层；块加载成功后原子重绘并按需自动续播。新增请求超时（默认 8s，可被 `chunk_policy.timeout_ms` 覆盖）、退避自动重试（600ms / 1.2s / 2.5s / 5s；两次 503 的恢复由 5.17s 降到 2.49s，见 §4 的 `transient_503_then_200`）、手动重试按钮、失败载荷清理（防止坏 payload 污染重试）、块版本校验、真实卸载 `__chunkUnload`（清帧槽/track/共享 piece 引用并调用 `viewer.dropGeometryCache()`）。移除了 `go/seekMove` 的异步等待包装：任何迟到的旧请求只更新 `loaded`，不会再覆盖当前播放头；`__chunkHook={ready,wait,committed}` 是唯一提交入口。 |
 | `engine/viewer.js` | 新增 `dropGeometryCache()` / `window.__viewerDropGeometryCache`，在卸载几何块时同步清理 GPU buffer 与场记缓存。 |
 | `engine/lesson_chunks.py` | `CHUNK_SCHEMA=2`；`plan_chunks(..., strategy=None/A/B/C/auto)`：A 单块全量内嵌、B 按章节切块、C 帧驱动分块；`auto` 按体积自动选（见 §3）。新增 `chunk_policy.id = sha256(chunk payloads + steps)[:12]`（12 位版本指纹）与 `timeout_ms/retry_ms/single_max_bytes/chapter_max_bytes`；`chunk_js(..., policy_id)` 输出 `{id, payload}` 包装供播放器拒绝跨版本块。 |
 | `engine/viewer_shell.py` | split 播放器接受 schema 1/2；新增 `chunkManifestProblem(d)` 校验 schema2 清单连续性、覆盖全部步骤、仅 chunk0 可内嵌、外部块必须有 `file`、`chunk_policy.kind==='r7-progressive'` 且有 `id`。旧缓存播放器只认 schema 1，遇到新数据会显式显示 `#viewerError`，不再静默播放错几何。 |
@@ -65,7 +65,7 @@
 | --- | --- | --- |
 | `normal_continuous` | 正常网络连续播放到 mug 第 29 步、tshirt 第 8 步；rVFC 实际呈帧 vs 3D 提交帧逐 35ms 比对 | 通过；mug waits=1/wait_ms=56ms；全程 0 次帧错配 |
 | `random_latency_100_3000ms` | chunk 请求随机延迟 0.1–3s | 通过；延迟 2544/507ms，等待 1425ms 后同步 |
-| `transient_503_then_200` | 前两次 chunk 返回 503 | 通过；errors=2、retries=2，自动恢复至 29/55 |
+| `transient_503_then_200` | 前两次 chunk 返回 503 | 通过；errors=2、retries=2，自动恢复至 29/55；场景耗时 3.8s（退避改为 600ms/1.2s 前为 7.6s） |
 | `persistent_offline_then_manual_retry` | 持续断网，显示错误+重试；恢复网络后点 `#chunkRetry` | 通过；等待期间错误覆盖层明确，恢复后 29/55 |
 | `hanging_request_timeout` | chunk 请求永久挂起 | 通过；8s 超时触发 1 次，pending 释放并自动重试成功 |
 | `out_of_order_rapid_navigation` | 点 19 步（慢 chunk3 挂起）后立刻点 7 步（chunk1 快），再放行 chunk3 | 通过；progress 保持 07/55，帧 572 未被旧请求覆盖 |

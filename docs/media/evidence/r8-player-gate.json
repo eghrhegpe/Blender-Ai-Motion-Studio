@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-23T10:39:37+0800",
-  "site": "/tmp/r8/site",
+  "generated_at": "2026-12-25T11:20:50+0800",
+  "site": "/tmp/r8site",
   "fixture": {
     "mug": {
       "strategy": "chunked",
       "policy_id": "0d18c29267b7",
-      "fingerprint": "7cf872a3a1a9",
+      "fingerprint": "20363f8a5dd2",
       "steps": 55,
       "chunks": 13,
       "single": false,
@@ -16,7 +16,7 @@
     "tshirt-d": {
       "strategy": "chapter",
       "policy_id": "f360903c0b12",
-      "fingerprint": "7cf872a3a1a9",
+      "fingerprint": "20363f8a5dd2",
       "steps": 49,
       "chunks": 6,
       "single": false,
@@ -24,27 +24,27 @@
       "chunk_bytes": 1696161,
       "max_chunk_bytes": 1127721
     },
-    "chair": {
-      "strategy": "single",
-      "policy_id": "cfbaed5bd6b2",
-      "fingerprint": "7cf872a3a1a9",
-      "steps": 38,
-      "chunks": 1,
-      "single": true,
-      "base_bytes": 113116,
-      "chunk_bytes": 97518,
-      "max_chunk_bytes": 97518
+    "cup": {
+      "strategy": "chapter",
+      "policy_id": "e067f3fbfd58",
+      "fingerprint": "20363f8a5dd2",
+      "steps": 21,
+      "chunks": 6,
+      "single": false,
+      "base_bytes": 102266,
+      "chunk_bytes": 1983774,
+      "max_chunk_bytes": 1225384
     }
   },
   "scenarios": [
     {
       "name": "normal_continuous",
       "passed": true,
-      "ms": 15156.3,
+      "ms": 12077.5,
       "details": {
         "mug": {
           "state": {
-            "t": 84.429,
+            "t": 84.428,
             "progress": "29 / 55",
             "obj": "马克杯　·　操作区域",
             "stateLabel": "同步 3D"
@@ -56,11 +56,11 @@
             5
           ],
           "waits": 1,
-          "wait_ms": 56
+          "wait_ms": 39
         },
         "tshirt-d": {
           "state": {
-            "t": 26.232,
+            "t": 26.207,
             "progress": "08 / 49",
             "obj": "衣身　·　操作区域",
             "stateLabel": "同步 3D"
@@ -76,16 +76,16 @@
     {
       "name": "random_latency_100_3000ms",
       "passed": true,
-      "ms": 15513.3,
+      "ms": 13945.6,
       "details": {
         "delays_ms": {
           "1": 2544,
           "2": 507
         },
         "waits": 1,
-        "wait_ms": 1425,
+        "wait_ms": 1410,
         "final": {
-          "t": 28.514,
+          "t": 28.516,
           "progress": "10 / 55",
           "obj": "马克杯　·　当前物体",
           "stateLabel": "同步 3D"
@@ -95,7 +95,7 @@
     {
       "name": "transient_503_then_200",
       "passed": true,
-      "ms": 7603.0,
+      "ms": 3786.9,
       "details": {
         "errors": 2,
         "retries": 2,
@@ -110,10 +110,10 @@
     {
       "name": "persistent_offline_then_manual_retry",
       "passed": true,
-      "ms": 3799.0,
+      "ms": 2295.8,
       "details": {
         "errors_before": 1,
-        "errors_after": 1,
+        "errors_after": 2,
         "final": {
           "t": 83.6,
           "progress": "29 / 55",
@@ -125,7 +125,7 @@
     {
       "name": "hanging_request_timeout",
       "passed": true,
-      "ms": 11704.4,
+      "ms": 10087.0,
       "details": {
         "timeouts": 1,
         "requests": 2,
@@ -135,17 +135,17 @@
     {
       "name": "out_of_order_rapid_navigation",
       "passed": true,
-      "ms": 4977.1,
+      "ms": 2531.1,
       "details": {
         "progress": "07 / 55",
-        "t_fast": 19.081,
-        "t_after_slow": 19.081
+        "t_fast": 19.075,
+        "t_after_slow": 19.075
       }
     },
     {
       "name": "rapid_scrub_last_operation_wins",
       "passed": true,
-      "ms": 4162.1,
+      "ms": 2663.2,
       "details": {
         "target_step": 34,
         "frame": 2974,
@@ -157,9 +157,9 @@
     {
       "name": "paused_prefetch_completion_refresh",
       "passed": true,
-      "ms": 4402.0,
+      "ms": 2507.6,
       "details": {
-        "frame_before": 573,
+        "frame_before": 572,
         "frame_after": 1066,
         "paused": true,
         "progress": "13 / 55",
@@ -169,7 +169,7 @@
     {
       "name": "old_cached_player_rejects_schema2",
       "passed": true,
-      "ms": 3271.6,
+      "ms": 2469.0,
       "details": {
         "error_text": "播放器与课程数据不兼容课程数据版本与当前播放器不兼容（需要 schema=1）。请刷新页面，或下载离线课程包后打开 index.html。",
         "chunk_requests": 0
@@ -178,7 +178,7 @@
     {
       "name": "corrupt_manifest_rejected",
       "passed": true,
-      "ms": 1933.7,
+      "ms": 1302.8,
       "details": {
         "error_text": "播放器与课程数据不兼容课程分块清单与步骤不一致。请刷新页面，或下载离线课程包后打开 index.html。"
       }
@@ -186,7 +186,7 @@
     {
       "name": "corrupt_chunk_rejected_and_retry",
       "passed": true,
-      "ms": 3283.8,
+      "ms": 1687.5,
       "details": {
         "error": "第 7–12 步几何版本不匹配，请刷新页面重试。即将自动重试…（也可点击重试或刷新页面）重试",
         "recovered": [
@@ -198,24 +198,24 @@
     {
       "name": "long_playback_memory_budget",
       "passed": true,
-      "ms": 18326.6,
+      "ms": 16111.5,
       "details": {
         "stats": {
           "loads": 12,
           "hits": 0,
           "misses": 12,
-          "prefetch": 11,
+          "prefetch": 12,
           "errors": 0,
           "timeouts": 0,
           "evictions": 8,
-          "waits": 1,
-          "wait_ms": 521,
+          "waits": 2,
+          "wait_ms": 274,
           "retries": 0
         },
         "peak_external_chunks": 4,
         "resident_frames_end": 10,
         "resident_pieces_end": 10,
-        "peak_js_heap_mb": 42.4,
+        "peak_js_heap_mb": 40.7,
         "final_progress": "55 / 55",
         "final_obj": "整体　·　1 件"
       }
@@ -223,7 +223,7 @@
     {
       "name": "mobile_viewport",
       "passed": true,
-      "ms": 3774.1,
+      "ms": 2190.3,
       "details": {
         "viewport": "390x844",
         "overflowX": 0,
@@ -237,24 +237,24 @@
     }
   ],
   "screenshots": [
-    "docs/media/evidence/r8-player-gate/01-normal-mug-step29.png",
-    "docs/media/evidence/r8-player-gate/02-normal-tshirt-step8.png",
-    "docs/media/evidence/r8-player-gate/03-random-latency.png",
-    "docs/media/evidence/r8-player-gate/04-503-error-overlay.png",
-    "docs/media/evidence/r8-player-gate/05-503-recovered.png",
-    "docs/media/evidence/r8-player-gate/06-offline-error-retry.png",
-    "docs/media/evidence/r8-player-gate/07-offline-recovered.png",
-    "docs/media/evidence/r8-player-gate/08-timeout-error.png",
-    "docs/media/evidence/r8-player-gate/09-rapid-nav-stable.png",
-    "docs/media/evidence/r8-player-gate/10-rapid-scrub-last-wins.png",
-    "docs/media/evidence/r8-player-gate/11-paused-prefetch-waiting.png",
-    "docs/media/evidence/r8-player-gate/12-paused-prefetch-committed.png",
-    "docs/media/evidence/r8-player-gate/13-old-player-rejected.png",
-    "docs/media/evidence/r8-player-gate/14-corrupt-manifest-rejected.png",
-    "docs/media/evidence/r8-player-gate/15-version-mismatch-rejected.png",
-    "docs/media/evidence/r8-player-gate/16-long-playback-end.png",
-    "docs/media/evidence/r8-player-gate/17-mobile-waiting.png",
-    "docs/media/evidence/r8-player-gate/18-mobile-step29.png"
+    "/tmp/r8-shots/01-normal-mug-step29.png",
+    "/tmp/r8-shots/02-normal-tshirt-step8.png",
+    "/tmp/r8-shots/03-random-latency.png",
+    "/tmp/r8-shots/04-503-error-overlay.png",
+    "/tmp/r8-shots/05-503-recovered.png",
+    "/tmp/r8-shots/06-offline-error-retry.png",
+    "/tmp/r8-shots/07-offline-recovered.png",
+    "/tmp/r8-shots/08-timeout-error.png",
+    "/tmp/r8-shots/09-rapid-nav-stable.png",
+    "/tmp/r8-shots/10-rapid-scrub-last-wins.png",
+    "/tmp/r8-shots/11-paused-prefetch-waiting.png",
+    "/tmp/r8-shots/12-paused-prefetch-committed.png",
+    "/tmp/r8-shots/13-old-player-rejected.png",
+    "/tmp/r8-shots/14-corrupt-manifest-rejected.png",
+    "/tmp/r8-shots/15-version-mismatch-rejected.png",
+    "/tmp/r8-shots/16-long-playback-end.png",
+    "/tmp/r8-shots/17-mobile-waiting.png",
+    "/tmp/r8-shots/18-mobile-step29.png"
   ],
   "passed": true,
   "summary": {
