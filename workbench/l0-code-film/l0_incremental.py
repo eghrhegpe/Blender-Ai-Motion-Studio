@@ -42,13 +42,29 @@ def digest_tree(folder, names=("*.py",)):
     return digest.hexdigest()
 
 
-def segment_key(signature, part, visible, frames):
+def scene_signatures(geometry_digests, seed="genesis"):
+    """Running scene signature: S_i = H(S_{i-1}, G_i).
+
+    Frames after event i show every part that came before it, so their key has to depend on
+    all of those parts, not just the newest one. Chaining keeps that cheap: one digest per
+    part, folded in as the scene grows, instead of re-scanning every mesh per segment.
+    """
+    chained, rolling = [], seed
+    for digest in geometry_digests:
+        rolling = hashlib.sha256((rolling + digest).encode()).hexdigest()
+        chained.append(rolling)
+    return chained
+
+
+def segment_key(signature, part, visible, frames, scene=""):
     """One digest per event.
 
     `part`, `visible` and `frames` arrive as plain JSON data on purpose: the caller has
     already rounded them, so a build and a rebuild agree to the last digit or not at all.
+    `scene` is the running signature of everything visible, so a part rebuilt in place -
+    same bounding box, same triangle count - still invalidates the frames it appears in.
     """
-    payload = dict(signature=signature, part=part, visible=visible, frames=frames)
+    payload = dict(signature=signature, part=part, visible=visible, frames=frames, scene=scene)
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
@@ -59,10 +75,11 @@ def segment_folder(root, key):
 def plan_reuse(entry, key, folder, file_exists=os.path.isfile, digest=digest_file):
     """Return the frame list when this exact key can be reused, else None.
 
-    Four ways to refuse, all of them seen in practice: no record for the key, a different
-    key, a frame missing from disk, and a frame whose bytes no longer hash to what was
-    recorded (an interrupted write leaves a valid-looking PNG). One frame is re-hashed per
-    segment; hashing all twelve would cost more than it protects against.
+    Four ways to refuse: no record for the key, a different key, a frame missing from disk,
+    and a frame whose bytes no longer hash to what was recorded (an interrupted write leaves
+    a valid-looking PNG). Every frame is re-hashed: 12 frames of 640x360 PNG cost about
+    15 ms, against 2.4 s to render that segment again. Checking only the first frame would
+    have let a truncated frame 7 through.
     """
     if not entry or entry.get("key") != key:
         return None
@@ -72,9 +89,9 @@ def plan_reuse(entry, key, folder, file_exists=os.path.isfile, digest=digest_fil
     for item in frames:
         if not file_exists(os.path.join(folder, item["file"])):
             return None
-    first = frames[0]
-    if digest(os.path.join(folder, first["file"])) != first["sha256"]:
-        return None
+    for item in frames:
+        if digest(os.path.join(folder, item["file"])) != item["sha256"]:
+            return None
     return frames
 
 

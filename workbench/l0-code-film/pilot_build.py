@@ -291,6 +291,63 @@ with open(TRACK, "w") as handle:
               handle, ensure_ascii=False, indent=1)
 
 
+def geometry_signature(obj):
+    """What the part actually is: world-space vertices, triangles, material colours.
+
+    The bounding box is not a proxy for geometry. A wheel can be rebuilt inside the same box
+    with the same triangle count and still look different, and every later frame would then
+    reuse a picture of the old wheel.
+    """
+    mesh = obj.data
+    matrix = obj.matrix_world
+    verts = [[round(value, 6) for value in (matrix @ vertex.co)] for vertex in mesh.vertices]
+    tris = [list(polygon.vertices) for polygon in mesh.polygons]
+    slots = []
+    for slot in obj.material_slots:
+        material = slot.material
+        colour = material.diffuse_color[:3] if material else None
+        slots.append([round(value, 4) for value in colour] if colour else None)
+    return l0_incremental.digest_bytes(json.dumps([verts, tris, slots]).encode())
+
+
+PERTURB = os.environ.get("L0_PERTURB", "").strip()
+if PERTURB:
+    # Negative control: rebuild one part inside its own bounding box. Same box, same triangle
+    # count, same camera - only the mesh differs. If the cache keys the box instead of the
+    # geometry, every later segment keeps a picture of the old part.
+    target = events[int(PERTURB)]["obj"]
+    mesh = target.data
+    box_before = [list(v) for v in target.bound_box]
+    tris_before = len(mesh.polygons)
+    extremes = []
+    for axis in range(3):
+        values = [vertex.co[axis] for vertex in mesh.vertices]
+        extremes.append((min(values), max(values)))
+    moved = 0
+    for index, vertex in enumerate(mesh.vertices):
+        if index % 2:
+            continue
+        co = vertex.co.copy()
+        for axis in range(3):
+            low, high = extremes[axis]
+            if abs(co[axis] - low) < 1e-9 or abs(co[axis] - high) < 1e-9:
+                continue
+            co[axis] += 0.001
+        if co != vertex.co:
+            vertex.co = co
+            moved += 1
+    mesh.update()
+    bpy.context.view_layer.update()
+    box_after = [list(v) for v in target.bound_box]
+    print(f"perturb {PERTURB}: moved={moved} tris={tris_before}->{len(mesh.polygons)} "
+          f"box_same={box_before == box_after}")
+
+scene_signatures = l0_incremental.scene_signatures(
+    [geometry_signature(event["obj"]) for event in events])
+for event, signature in zip(events, scene_signatures):
+    event["scene"] = signature
+
+
 def part_signature(event):
     """What a segment actually depends on: the part's footprint, not the source file."""
     corners = [event["obj"].matrix_world @ Vector(c) for c in event["obj"].bound_box]
@@ -307,7 +364,8 @@ def segment_key(step, segment):
         [dict(frame=p["frame"], close=p["close"], weight=round(p["weight"], 6),
               target=[round(v, 6) for v in p["target"]],
               distance=round(p["distance"], 6),
-              location=[round(v, 6) for v in p["location"]]) for p in segment])
+              location=[round(v, 6) for v in p["location"]]) for p in segment],
+        scene=events[step]["scene"])
 
 
 digest_file = l0_incremental.digest_file
@@ -376,10 +434,18 @@ stats = []
 segments = []
 started = time.time()
 rendered_frames = reused_frames = 0
-for step in range(total_events):
+LIMIT = int(os.environ.get("L0_LIMIT", "0").strip() or 0) or total_events
+LIMIT = min(LIMIT, total_events)
+# A limited run renders into the same cache but leaves the manifest alone: it is there to
+# observe which segments hit, not to publish a film that stops halfway.
+partial = LIMIT < total_events
+for step in range(LIMIT):
     segment = plans[step * PER_EVENT:(step + 1) * PER_EVENT]
     key = segment_key(step, segment)
     reused = segment_is_reusable(step, key)
+    if partial:
+        print(f"step={step} label={events[step]['label']} key={key[:12]} "
+              f"{'hit' if reused else 'MISS'}", flush=True)
     files = []
     if reused:
         files = reused
@@ -430,6 +496,10 @@ for step in range(total_events):
     seen[key] = dict(step=step, key=key, frames=files)
     segments.append(dict(step=step, start=segment[0]["frame"], stop=segment[-1]["frame"] + 1,
                          key=key, frames=files))
+
+if partial:
+    print(f"partial run: {rendered_frames} rendered, {reused_frames} reused")
+    raise SystemExit(0)
 
 with open(MANIFEST, "w") as handle:
     json.dump({"schema": 1, "signature": ENGINE_SIG, "config": CONFIG,

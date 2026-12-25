@@ -20,8 +20,13 @@ import l0_incremental  # noqa: E402
 SIGNATURE = "engine-under-test"
 
 
-def part(label, line, tris, low, high):
-    return dict(label=label, line=line, tris=tris, low=low, high=high)
+def part(label, line, tris, low, high, geo=None):
+    """`geo` stands for the geometry digest: vertices, triangles, materials.
+
+    `low`/`high`/`tris` are what the bounding box and the running triangle count say - the
+    numbers that are cheap to read and, on their own, do not identify a mesh.
+    """
+    return dict(label=label, line=line, tris=tris, low=low, high=high, geo=geo or label + "-geo")
 
 
 def frames_for(step, distance):
@@ -31,7 +36,9 @@ def frames_for(step, distance):
 
 
 def keys_for(parts, distances):
-    return [l0_incremental.segment_key(SIGNATURE, parts[i], i + 1, frames_for(i, distances[i]))
+    scenes = l0_incremental.scene_signatures([item["geo"] for item in parts])
+    return [l0_incremental.segment_key(SIGNATURE, parts[i], i + 1, frames_for(i, distances[i]),
+                                       scene=scenes[i])
             for i in range(len(parts))]
 
 
@@ -71,6 +78,30 @@ class SegmentKeyTests(unittest.TestCase):
         self.assertEqual(before[0], after[0])
         self.assertNotEqual(before[1], after[1])
 
+    def test_geometry_change_inside_the_same_box_invalidates_later_keys(self):
+        """A wheel rebuilt in place: same box, same triangle count, same camera, new mesh.
+
+        Every later frame still shows that wheel, so every later key has to move. This is the
+        case a bounding-box signature silently gets wrong.
+        """
+        before = keys_for(self.parts, self.distances)
+        edited = list(self.parts)
+        edited[0] = part("chassis", 20, 12, [0, 0, 0], [1, 1, 1], geo="chassis-geo-rebuilt")
+        after = keys_for(edited, self.distances)
+        self.assertNotEqual(before[1], after[1])
+        self.assertNotEqual(before[2], after[2])
+
+    def test_scene_signature_depends_on_order(self):
+        one = l0_incremental.scene_signatures(["a", "b"])
+        two = l0_incremental.scene_signatures(["b", "a"])
+        self.assertNotEqual(one[1], two[1])
+
+    def test_scene_signature_changes_only_from_the_edited_part_on(self):
+        before = l0_incremental.scene_signatures(["a", "b", "c"])
+        after = l0_incremental.scene_signatures(["a", "b", "d"])
+        self.assertEqual(before[:2], after[:2])
+        self.assertNotEqual(before[2], after[2])
+
     def test_engine_change_invalidates_everything(self):
         before = keys_for(self.parts, self.distances)
         after = [l0_incremental.segment_key("other-engine", self.parts[i], i + 1,
@@ -109,8 +140,13 @@ class ReuseTests(unittest.TestCase):
         (self.folder / self.frames[5]["file"]).unlink()
         self.assertIsNone(l0_incremental.plan_reuse(self.entry, self.key, self.folder))
 
-    def test_truncated_frame_does_not_reuse(self):
+    def test_truncated_first_frame_does_not_reuse(self):
         (self.folder / self.frames[0]["file"]).write_bytes(b"half a png")
+        self.assertIsNone(l0_incremental.plan_reuse(self.entry, self.key, self.folder))
+
+    def test_truncated_later_frame_does_not_reuse(self):
+        """Checking only frame 0 would let this through: the file exists, it is just short."""
+        (self.folder / self.frames[7]["file"]).write_bytes(b"half a png")
         self.assertIsNone(l0_incremental.plan_reuse(self.entry, self.key, self.folder))
 
     def test_empty_frame_list_does_not_reuse(self):
