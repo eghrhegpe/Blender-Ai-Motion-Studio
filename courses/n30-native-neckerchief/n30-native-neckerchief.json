@@ -1,0 +1,348 @@
+{
+  "kind": "procedural",
+  "title": "N30 · 原生水手领巾",
+  "subtitle": "Arachne 原生事务 · 实际代码行与存档复现",
+  "summary": "原生事务当场记录代码行，存档原生前缀逐状态对照；非原始键鼠录屏",
+  "closing": "N30 · 原生水手领巾",
+  "source": {
+    "script": "courses/n30-native-neckerchief/n30-native-neckerchief_build.py",
+    "entry": "make",
+    "parts": 5,
+    "triangles": 1440,
+    "steps": 20,
+    "buildSeconds": 16.40046084900007,
+    "observationMs": 21080.6
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 21.375,
+    "frames": 513,
+    "fps": 24,
+    "shots": 20
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n30-native-neckerchief/n30-native-neckerchief_build.py",
+      "sha256": "1a6ab4d7850bdf30fd6d1a0409329df1bd3c14b85c3e0872a51399d8c6ada856",
+      "bytes": 10189
+    },
+    "events": {
+      "file": "courses/n30-native-neckerchief/events.json",
+      "sha256": "c7b6a239053960a22f635bd5351dbff237c5340223526cdb9e99f5316f335403",
+      "bytes": 29554
+    },
+    "timeline": {
+      "file": "courses/n30-native-neckerchief/timeline.json",
+      "sha256": "b2d3938d39d88ca69b40e94f213bfefcc7089c12a9098566dd09b8f35dfa1fe7",
+      "bytes": 6675
+    },
+    "film": {
+      "file": "build/n30-native-neckerchief/output/n30-native-neckerchief/lesson.mp4",
+      "sha256": "25eba2f897e9fadfa2d4731cede14309dcaa3591ec0b591ea060fafeae9bbbdf",
+      "bytes": 143030
+    }
+  },
+  "chapters": [
+    {
+      "title": "原生放样 · 颈后宽片与V形两肩 变宽直坯",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 604,
+      "sourceLine": 149,
+      "steps": [
+        0,
+        0
+      ],
+      "shots": 1
+    },
+    {
+      "title": "弯曲路径 · 颈后宽片与V形两肩",
+      "at": 1.25,
+      "firstFrame": 30,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 604,
+      "sourceLine": 149,
+      "steps": [
+        1,
+        1
+      ],
+      "shots": 1
+    },
+    {
+      "title": "横截面旋转 · 颈后宽片与V形两肩",
+      "at": 2.5,
+      "firstFrame": 60,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 604,
+      "sourceLine": 149,
+      "steps": [
+        2,
+        2
+      ],
+      "shots": 1
+    },
+    {
+      "title": "主面料 · 颈后宽片与V形两肩",
+      "at": 3.75,
+      "firstFrame": 90,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 604,
+      "sourceLine": 149,
+      "steps": [
+        3,
+        3
+      ],
+      "shots": 1
+    },
+    {
+      "title": "真实边缘织带 · 颈后宽片与V形两肩",
+      "at": 4.375,
+      "firstFrame": 105,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 604,
+      "sourceLine": 149,
+      "steps": [
+        4,
+        4
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生放样 · 左垂尾 · 较长 变宽直坯",
+      "at": 5.0,
+      "firstFrame": 120,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 2,
+      "trianglesTo": 824,
+      "sourceLine": 150,
+      "steps": [
+        5,
+        5
+      ],
+      "shots": 1
+    },
+    {
+      "title": "弯曲路径 · 左垂尾 · 较长",
+      "at": 6.25,
+      "firstFrame": 150,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 824,
+      "sourceLine": 150,
+      "steps": [
+        6,
+        6
+      ],
+      "shots": 1
+    },
+    {
+      "title": "横截面旋转 · 左垂尾 · 较长",
+      "at": 7.5,
+      "firstFrame": 180,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 824,
+      "sourceLine": 150,
+      "steps": [
+        7,
+        7
+      ],
+      "shots": 1
+    },
+    {
+      "title": "主面料 · 左垂尾 · 较长",
+      "at": 8.75,
+      "firstFrame": 210,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 824,
+      "sourceLine": 150,
+      "steps": [
+        8,
+        8
+      ],
+      "shots": 1
+    },
+    {
+      "title": "真实边缘织带 · 左垂尾 · 较长",
+      "at": 9.375,
+      "firstFrame": 225,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 824,
+      "sourceLine": 150,
+      "steps": [
+        9,
+        9
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生放样 · 右垂尾 · 前侧叠压 变宽直坯",
+      "at": 10.0,
+      "firstFrame": 240,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 3,
+      "trianglesTo": 1044,
+      "sourceLine": 151,
+      "steps": [
+        10,
+        10
+      ],
+      "shots": 1
+    },
+    {
+      "title": "弯曲路径 · 右垂尾 · 前侧叠压",
+      "at": 11.25,
+      "firstFrame": 270,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 1044,
+      "sourceLine": 151,
+      "steps": [
+        11,
+        11
+      ],
+      "shots": 1
+    },
+    {
+      "title": "横截面旋转 · 右垂尾 · 前侧叠压",
+      "at": 12.5,
+      "firstFrame": 300,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 1044,
+      "sourceLine": 151,
+      "steps": [
+        12,
+        12
+      ],
+      "shots": 1
+    },
+    {
+      "title": "主面料 · 右垂尾 · 前侧叠压",
+      "at": 13.75,
+      "firstFrame": 330,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 1044,
+      "sourceLine": 151,
+      "steps": [
+        13,
+        13
+      ],
+      "shots": 1
+    },
+    {
+      "title": "真实边缘织带 · 右垂尾 · 前侧叠压",
+      "at": 14.375,
+      "firstFrame": 345,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 1044,
+      "sourceLine": 151,
+      "steps": [
+        14,
+        14
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生放样 · 独立束结卷套，保留上下开口",
+      "at": 15.0,
+      "firstFrame": 360,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 4,
+      "trianglesTo": 1364,
+      "sourceLine": 157,
+      "steps": [
+        15,
+        15
+      ],
+      "shots": 1
+    },
+    {
+      "title": "束结奶白面料",
+      "at": 16.25,
+      "firstFrame": 390,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 1364,
+      "sourceLine": 158,
+      "steps": [
+        16,
+        16
+      ],
+      "shots": 1
+    },
+    {
+      "title": "束结实际面组 · 薄荷装饰带",
+      "at": 16.875,
+      "firstFrame": 405,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 1364,
+      "sourceLine": 167,
+      "steps": [
+        17,
+        17
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生放样 · 正面黄铜小扣",
+      "at": 17.5,
+      "firstFrame": 420,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 5,
+      "trianglesTo": 1440,
+      "sourceLine": 170,
+      "steps": [
+        18,
+        18
+      ],
+      "shots": 1
+    },
+    {
+      "title": "暖金小扣",
+      "at": 18.75,
+      "firstFrame": 450,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 5,
+      "trianglesTo": 1440,
+      "sourceLine": 171,
+      "steps": [
+        19,
+        19
+      ],
+      "shots": 1
+    }
+  ]
+}

@@ -1,0 +1,503 @@
+{
+  "status": "measured",
+  "scope": "actual mesh 1um position weld, topology; nearest unique ring positions and measured roll before/after; noncoplanar edge hits, not full coplanar-overlap/contact or cloth simulation",
+  "parts": [
+    {
+      "vertices1umWelded": 304,
+      "triangles": 604,
+      "materialTriangles": {
+        "Midnight blue sailor cloth": 460,
+        "Sea-glass braid": 144
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          -0.12667235732078552,
+          0.09446554630994797,
+          -0.12580983340740204
+        ],
+        [
+          0.1209578737616539,
+          0.2676439881324768,
+          0.11816045641899109
+        ]
+      ]
+    },
+    {
+      "vertices1umWelded": 112,
+      "triangles": 220,
+      "materialTriangles": {
+        "Midnight blue sailor cloth": 172,
+        "Soft ivory detail": 48
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          -0.07730419188737869,
+          -0.10262447595596313,
+          -0.13358385860919952
+        ],
+        [
+          0.013437840156257153,
+          0.10614999383687973,
+          -0.10538315773010254
+        ]
+      ]
+    },
+    {
+      "vertices1umWelded": 112,
+      "triangles": 220,
+      "materialTriangles": {
+        "Midnight blue sailor cloth": 172,
+        "Sea-glass braid": 48
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          -0.013642103411257267,
+          -0.07929568737745285,
+          -0.1440742313861847
+        ],
+        [
+          0.06666792929172516,
+          0.10682876408100128,
+          -0.11180740594863892
+        ]
+      ]
+    },
+    {
+      "vertices1umWelded": 192,
+      "triangles": 320,
+      "materialTriangles": {
+        "Soft ivory detail": 256,
+        "Sea-glass braid": 64
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [
+        32,
+        32
+      ],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          -0.03099999949336052,
+          0.08100000023841858,
+          -0.15800000727176666
+        ],
+        [
+          0.03099999949336052,
+          0.10750000178813934,
+          -0.0860000029206276
+        ]
+      ]
+    },
+    {
+      "vertices1umWelded": 40,
+      "triangles": 76,
+      "materialTriangles": {
+        "Brushed warm gold": 76
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          -0.0044999998062849045,
+          0.08349999785423279,
+          -0.1535000056028366
+        ],
+        [
+          0.0044999998062849045,
+          0.0925000011920929,
+          -0.1509999930858612
+        ]
+      ]
+    }
+  ],
+  "totalTriangles": 1440,
+  "ribbons": [
+    {
+      "node": 0,
+      "name": "颈后宽片与V形两肩",
+      "actualRings": 19,
+      "widthRangeMm": [
+        11.999999615370175,
+        129.99999713619647
+      ],
+      "actualRollRangeDegrees": [
+        0.0,
+        30.000008096415414
+      ],
+      "maxRingPointErrorMm": 1.496653397290574e-05,
+      "nonCoplanarSelfCrossing": {
+        "trianglePairsWithNonCoplanarEdgeHits": 0,
+        "crossingYRangeMm": null,
+        "crossingBoundsMm": null
+      }
+    },
+    {
+      "node": 1,
+      "name": "左垂尾 · 较长",
+      "actualRings": 7,
+      "widthRangeMm": [
+        5.000001004751461,
+        54.999998437517796
+      ],
+      "actualRollRangeDegrees": [
+        8.00000228984626,
+        32.000009167790175
+      ],
+      "maxRingPointErrorMm": 6.447742968398323e-06,
+      "nonCoplanarSelfCrossing": {
+        "trianglePairsWithNonCoplanarEdgeHits": 0,
+        "crossingYRangeMm": null,
+        "crossingBoundsMm": null
+      }
+    },
+    {
+      "node": 2,
+      "name": "右垂尾 · 前侧叠压",
+      "actualRings": 7,
+      "widthRangeMm": [
+        5.000001628219241,
+        56.00000257053141
+      ],
+      "actualRollRangeDegrees": [
+        8.00001392303368,
+        30.00001290540417
+      ],
+      "maxRingPointErrorMm": 7.980722354198541e-06,
+      "nonCoplanarSelfCrossing": {
+        "trianglePairsWithNonCoplanarEdgeHits": 0,
+        "crossingYRangeMm": null,
+        "crossingBoundsMm": null
+      }
+    }
+  ],
+  "crossNodeNonCoplanarHits": {
+    "0-1": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "0-2": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "0-3": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "0-4": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "1-2": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "1-3": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "1-4": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "2-3": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "2-4": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    },
+    "3-4": {
+      "trianglePairsWithNonCoplanarEdgeHits": 0,
+      "crossingYRangeMm": null,
+      "crossingBoundsMm": null
+    }
+  },
+  "tailProjectionOverlap": {
+    "overlappingSections": 49,
+    "maxOverlapMm": 23.202736634000928,
+    "minConservativeZGapMm": 18.250865017306424,
+    "rows": [
+      {
+        "yMm": 51.00000000000001,
+        "frontProjectionOverlapMm": 0.12295880422560304,
+        "conservativeZGapMm": 23.477618413124805
+      },
+      {
+        "yMm": 52.00000000000001,
+        "frontProjectionOverlapMm": 0.5287675466130576,
+        "conservativeZGapMm": 23.44517734569705
+      },
+      {
+        "yMm": 53.00000000000001,
+        "frontProjectionOverlapMm": 0.9345762890005135,
+        "conservativeZGapMm": 23.4127362782693
+      },
+      {
+        "yMm": 54.00000000000001,
+        "frontProjectionOverlapMm": 1.3403850313879682,
+        "conservativeZGapMm": 23.38029521084155
+      },
+      {
+        "yMm": 55.00000000000001,
+        "frontProjectionOverlapMm": 1.746193773775424,
+        "conservativeZGapMm": 23.331592044957244
+      },
+      {
+        "yMm": 56.00000000000001,
+        "frontProjectionOverlapMm": 2.152002516162879,
+        "conservativeZGapMm": 23.20804364927237
+      },
+      {
+        "yMm": 57.00000000000001,
+        "frontProjectionOverlapMm": 2.557811258550334,
+        "conservativeZGapMm": 23.084495253587495
+      },
+      {
+        "yMm": 58.00000000000001,
+        "frontProjectionOverlapMm": 2.963620000937789,
+        "conservativeZGapMm": 22.960946857902606
+      },
+      {
+        "yMm": 59.000000000000014,
+        "frontProjectionOverlapMm": 3.3694287433252446,
+        "conservativeZGapMm": 22.837398462217703
+      },
+      {
+        "yMm": 60.00000000000001,
+        "frontProjectionOverlapMm": 3.775237485712697,
+        "conservativeZGapMm": 22.713850066532828
+      },
+      {
+        "yMm": 61.00000000000001,
+        "frontProjectionOverlapMm": 4.181046228100152,
+        "conservativeZGapMm": 22.590301670847953
+      },
+      {
+        "yMm": 62.00000000000001,
+        "frontProjectionOverlapMm": 4.586854970487607,
+        "conservativeZGapMm": 22.466753275163065
+      },
+      {
+        "yMm": 63.0,
+        "frontProjectionOverlapMm": 4.992663712875059,
+        "conservativeZGapMm": 22.34320487947819
+      },
+      {
+        "yMm": 64.0,
+        "frontProjectionOverlapMm": 5.398472455262515,
+        "conservativeZGapMm": 22.219656483793315
+      },
+      {
+        "yMm": 65.0,
+        "frontProjectionOverlapMm": 5.80428119764997,
+        "conservativeZGapMm": 22.096108088108426
+      },
+      {
+        "yMm": 66.0,
+        "frontProjectionOverlapMm": 6.210089940037426,
+        "conservativeZGapMm": 21.972559692423523
+      },
+      {
+        "yMm": 67.0,
+        "frontProjectionOverlapMm": 6.61589868242488,
+        "conservativeZGapMm": 21.84901129673865
+      },
+      {
+        "yMm": 68.0,
+        "frontProjectionOverlapMm": 7.021707424812336,
+        "conservativeZGapMm": 21.72546290105376
+      },
+      {
+        "yMm": 69.0,
+        "frontProjectionOverlapMm": 7.427516167199791,
+        "conservativeZGapMm": 21.601914505368885
+      },
+      {
+        "yMm": 70.0,
+        "frontProjectionOverlapMm": 7.833324909587247,
+        "conservativeZGapMm": 21.47836610968401
+      },
+      {
+        "yMm": 71.00000000000001,
+        "frontProjectionOverlapMm": 8.2391336519747,
+        "conservativeZGapMm": 21.354817713999136
+      },
+      {
+        "yMm": 72.00000000000001,
+        "frontProjectionOverlapMm": 8.644942394362158,
+        "conservativeZGapMm": 21.23126931831422
+      },
+      {
+        "yMm": 73.00000000000001,
+        "frontProjectionOverlapMm": 9.196065528097007,
+        "conservativeZGapMm": 21.107720922629344
+      },
+      {
+        "yMm": 74.00000000000001,
+        "frontProjectionOverlapMm": 9.896399083392202,
+        "conservativeZGapMm": 20.932710518132712
+      },
+      {
+        "yMm": 75.00000000000001,
+        "frontProjectionOverlapMm": 10.5967326386874,
+        "conservativeZGapMm": 20.752411009833548
+      },
+      {
+        "yMm": 76.00000000000001,
+        "frontProjectionOverlapMm": 11.297066193982594,
+        "conservativeZGapMm": 20.572111501534373
+      },
+      {
+        "yMm": 77.00000000000001,
+        "frontProjectionOverlapMm": 11.99739974927779,
+        "conservativeZGapMm": 20.391811993235212
+      },
+      {
+        "yMm": 78.00000000000001,
+        "frontProjectionOverlapMm": 12.697733304572987,
+        "conservativeZGapMm": 20.21151248493605
+      },
+      {
+        "yMm": 79.00000000000001,
+        "frontProjectionOverlapMm": 13.398066859868182,
+        "conservativeZGapMm": 20.031212976636848
+      },
+      {
+        "yMm": 80.00000000000001,
+        "frontProjectionOverlapMm": 14.098400415163377,
+        "conservativeZGapMm": 19.850913468337687
+      },
+      {
+        "yMm": 81.00000000000001,
+        "frontProjectionOverlapMm": 14.798733970458574,
+        "conservativeZGapMm": 19.670613960038512
+      },
+      {
+        "yMm": 82.00000000000001,
+        "frontProjectionOverlapMm": 15.499067525753771,
+        "conservativeZGapMm": 19.490314451739348
+      },
+      {
+        "yMm": 83.00000000000001,
+        "frontProjectionOverlapMm": 16.19940108104897,
+        "conservativeZGapMm": 19.310014943440187
+      },
+      {
+        "yMm": 84.00000000000001,
+        "frontProjectionOverlapMm": 16.899734636344164,
+        "conservativeZGapMm": 19.186178550071084
+      },
+      {
+        "yMm": 85.00000000000001,
+        "frontProjectionOverlapMm": 17.60006819163936,
+        "conservativeZGapMm": 19.12782718103778
+      },
+      {
+        "yMm": 86.00000000000001,
+        "frontProjectionOverlapMm": 18.300401746934558,
+        "conservativeZGapMm": 19.06947581200448
+      },
+      {
+        "yMm": 87.00000000000003,
+        "frontProjectionOverlapMm": 19.00073530222975,
+        "conservativeZGapMm": 19.011124442971138
+      },
+      {
+        "yMm": 88.00000000000003,
+        "frontProjectionOverlapMm": 19.701068857524948,
+        "conservativeZGapMm": 18.945810770431226
+      },
+      {
+        "yMm": 89.00000000000003,
+        "frontProjectionOverlapMm": 20.401402412820143,
+        "conservativeZGapMm": 18.876316195118743
+      },
+      {
+        "yMm": 90.00000000000003,
+        "frontProjectionOverlapMm": 21.101735968115342,
+        "conservativeZGapMm": 18.80682161980628
+      },
+      {
+        "yMm": 91.00000000000003,
+        "frontProjectionOverlapMm": 21.802069523410537,
+        "conservativeZGapMm": 18.737327044493796
+      },
+      {
+        "yMm": 92.00000000000003,
+        "frontProjectionOverlapMm": 22.502403078705733,
+        "conservativeZGapMm": 18.667832469181313
+      },
+      {
+        "yMm": 93.00000000000003,
+        "frontProjectionOverlapMm": 23.202736634000928,
+        "conservativeZGapMm": 18.59833789386882
+      },
+      {
+        "yMm": 94.00000000000003,
+        "frontProjectionOverlapMm": 22.527660999667773,
+        "conservativeZGapMm": 18.528843318556337
+      },
+      {
+        "yMm": 95.00000000000003,
+        "frontProjectionOverlapMm": 20.971054149052428,
+        "conservativeZGapMm": 18.459348743243883
+      },
+      {
+        "yMm": 96.00000000000003,
+        "frontProjectionOverlapMm": 19.414447298437075,
+        "conservativeZGapMm": 18.38985416793139
+      },
+      {
+        "yMm": 97.0,
+        "frontProjectionOverlapMm": 17.85784044782177,
+        "conservativeZGapMm": 18.320359592618907
+      },
+      {
+        "yMm": 98.0,
+        "frontProjectionOverlapMm": 16.301233597206416,
+        "conservativeZGapMm": 18.250865017306424
+      },
+      {
+        "yMm": 99.0,
+        "frontProjectionOverlapMm": 14.744626746591068,
+        "conservativeZGapMm": 18.4306430439852
+      }
+    ]
+  },
+  "buttonFrontGap": {
+    "samples": 344,
+    "minOutwardGapMm": 0.48665778504319857,
+    "maxOutwardGapMm": 6.071995871859554
+  },
+  "boundary": "Stylized sleeve and gathered ends can geometrically overlap near the wrap; separate mesh pieces are not welded, sewn or constrained."
+}

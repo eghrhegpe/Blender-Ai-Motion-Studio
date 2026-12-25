@@ -1,0 +1,230 @@
+{
+  "fps": 24,
+  "frames": 513,
+  "seconds": 21.375,
+  "shots": [
+    {
+      "shot": 0,
+      "frame": 0,
+      "step": 0,
+      "name": "原生放样 · 颈后宽片与V形两肩 变宽直坯",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 1,
+      "nativeCaptureSha256": "c923358e7ce9297e0be223d398bdd002bd99a199dee7de4789074cd2ec573423"
+    },
+    {
+      "shot": 1,
+      "frame": 30,
+      "step": 1,
+      "name": "弯曲路径 · 颈后宽片与V形两肩",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 2,
+      "nativeCaptureSha256": "b7f0aeb340280a01bed4f6d97e227a88cc43a4abef234aff5b501c77661b3b8f"
+    },
+    {
+      "shot": 2,
+      "frame": 60,
+      "step": 2,
+      "name": "横截面旋转 · 颈后宽片与V形两肩",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 3,
+      "nativeCaptureSha256": "5eb849bb5c31d9ae7e748be0aca5243f1e3194b96a059e8e21a3743204a76373"
+    },
+    {
+      "shot": 3,
+      "frame": 90,
+      "step": 3,
+      "name": "主面料 · 颈后宽片与V形两肩",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 4,
+      "nativeCaptureSha256": "75d70e71eb1eac739d77b2d0d1e5df314a086ccfa73d0e61ef3db900a6a01e52"
+    },
+    {
+      "shot": 4,
+      "frame": 105,
+      "step": 4,
+      "name": "真实边缘织带 · 颈后宽片与V形两肩",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 5,
+      "nativeCaptureSha256": "3b7c32eeb5f88630f383a00393375417376a9701cf62d5ff75d57b57a07235c8"
+    },
+    {
+      "shot": 5,
+      "frame": 120,
+      "step": 5,
+      "name": "原生放样 · 左垂尾 · 较长 变宽直坯",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 6,
+      "nativeCaptureSha256": "a72eb17e4fecbabb7bcc19db8454bd8c4494c537c5020ffea18d10f147775c34"
+    },
+    {
+      "shot": 6,
+      "frame": 150,
+      "step": 6,
+      "name": "弯曲路径 · 左垂尾 · 较长",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 7,
+      "nativeCaptureSha256": "c2701776842f6a285076a38626195493205bb2b171676d24d69d5aeb50403e5a"
+    },
+    {
+      "shot": 7,
+      "frame": 180,
+      "step": 7,
+      "name": "横截面旋转 · 左垂尾 · 较长",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 8,
+      "nativeCaptureSha256": "4aef8ac5e0658426c0c8ee3d56f4575fe45aa06b323329332bc92779a9127dde"
+    },
+    {
+      "shot": 8,
+      "frame": 210,
+      "step": 8,
+      "name": "主面料 · 左垂尾 · 较长",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 9,
+      "nativeCaptureSha256": "debd54f4ba70758cebcaf2b8ef576cde3dd7ec07527db676606f8efdbc931aff"
+    },
+    {
+      "shot": 9,
+      "frame": 225,
+      "step": 9,
+      "name": "真实边缘织带 · 左垂尾 · 较长",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 10,
+      "nativeCaptureSha256": "ce8f09a0440788338afd8a15cce7972f30176b17660c234372ab09d06c5caf49"
+    },
+    {
+      "shot": 10,
+      "frame": 240,
+      "step": 10,
+      "name": "原生放样 · 右垂尾 · 前侧叠压 变宽直坯",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 11,
+      "nativeCaptureSha256": "80f3515f9ae8cc390bdcb3e5fe5e8cac67dfb713493edab315cd28bbbdf3610c"
+    },
+    {
+      "shot": 11,
+      "frame": 270,
+      "step": 11,
+      "name": "弯曲路径 · 右垂尾 · 前侧叠压",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 12,
+      "nativeCaptureSha256": "3bc296dff0589e42dcb6c86e061137f88d011baa1bd795930625305efc1cc7f6"
+    },
+    {
+      "shot": 12,
+      "frame": 300,
+      "step": 12,
+      "name": "横截面旋转 · 右垂尾 · 前侧叠压",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 13,
+      "nativeCaptureSha256": "4995808a38ad0c5c55ac7a37021b7a008635cd457ea6254abf60e01cd17de01e"
+    },
+    {
+      "shot": 13,
+      "frame": 330,
+      "step": 13,
+      "name": "主面料 · 右垂尾 · 前侧叠压",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 14,
+      "nativeCaptureSha256": "83514eea82a437e094d7df09466d355af01499299d3e3ce6937997d243fa19c3"
+    },
+    {
+      "shot": 14,
+      "frame": 345,
+      "step": 14,
+      "name": "真实边缘织带 · 右垂尾 · 前侧叠压",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 15,
+      "nativeCaptureSha256": "2ee777887377d11ec17228132850f1d508b4e7b358ae9520fe647fb532db699e"
+    },
+    {
+      "shot": 15,
+      "frame": 360,
+      "step": 15,
+      "name": "原生放样 · 独立束结卷套，保留上下开口",
+      "line": 157,
+      "parts": 4,
+      "triangles": 1364,
+      "nativeStateIndex": 16,
+      "nativeCaptureSha256": "5f18a0150a05463bdd44062e5601a5d9213237e34f61a308e7a6ecbc0de9dcfc"
+    },
+    {
+      "shot": 16,
+      "frame": 390,
+      "step": 16,
+      "name": "束结奶白面料",
+      "line": 158,
+      "parts": 4,
+      "triangles": 1364,
+      "nativeStateIndex": 17,
+      "nativeCaptureSha256": "82695df605b82684031eb400efc7312ec8c0fa8bc6b9f6653b98af9b89014818"
+    },
+    {
+      "shot": 17,
+      "frame": 405,
+      "step": 17,
+      "name": "束结实际面组 · 薄荷装饰带",
+      "line": 167,
+      "parts": 4,
+      "triangles": 1364,
+      "nativeStateIndex": 18,
+      "nativeCaptureSha256": "13b225f162ab1457c4a5d4ca959764b57bc52cf62cea4bef49d9f9c6d6ddd5a0"
+    },
+    {
+      "shot": 18,
+      "frame": 420,
+      "step": 18,
+      "name": "原生放样 · 正面黄铜小扣",
+      "line": 170,
+      "parts": 5,
+      "triangles": 1440,
+      "nativeStateIndex": 19,
+      "nativeCaptureSha256": "2d22acecb2ad88db7cece31806a4b87c7b098efea19a639f3867235a5f9f4e12"
+    },
+    {
+      "shot": 19,
+      "frame": 450,
+      "step": 19,
+      "name": "暖金小扣",
+      "line": 171,
+      "parts": 5,
+      "triangles": 1440,
+      "nativeStateIndex": 20,
+      "nativeCaptureSha256": "f5b02b04e69f8dff3068bcd45c4e946d550434ee2ca747b9766308f99bf466d9"
+    }
+  ],
+  "scope": "one later native captured state per true author operation; identical fixed safe display crop and resampling; discrete holds, not original live recording",
+  "focusReportSha256": "8ff9a4bda408bb4c45bb3d8dd5609cafb8434e93c6013defc909eede9c49ca96",
+  "nativeReportSha256": "6979ede0541b85a7878d2f5fcfd51469cdd6228b727c9669853238bab327f332"
+}

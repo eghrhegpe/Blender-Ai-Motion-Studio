@@ -97,6 +97,29 @@
         "html": "index.html",
         "video": "lesson.mp4"
       }
+    },
+    {
+      "course": "n30-native-neckerchief",
+      "version": "V1",
+      "source": {
+        "kind": "git-branch",
+        "ref": "ci-artifacts",
+        "path": "course-n30-native-neckerchief-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "bb6661f37d5456f275ed2be8dff4d4a7fde8c34b0642aa57009962dd3fa743eb",
+          "size": 33960
+        },
+        "lesson.mp4": {
+          "sha256": "25eba2f897e9fadfa2d4731cede14309dcaa3591ec0b591ea060fafeae9bbbdf",
+          "size": 143030
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4"
+      }
     }
   ]
 }

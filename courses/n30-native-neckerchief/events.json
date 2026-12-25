@@ -1,0 +1,794 @@
+{
+  "events": [
+    {
+      "index": 0,
+      "name": "原生放样 · 颈后宽片与V形两肩 变宽直坯",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 1,
+      "nativeRevision": 1,
+      "nativeType": "loft",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'颈后宽片与V形两肩',NECK,'neck','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 134,
+      "directNativeOperationText": " s.op('原生放样 · '+label+' 变宽直坯',{'type':'loft','sections':sections,'segments':SEG,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "checkpointSha256": "97ccbd315e2c61fff1b86f59e99865f6c6142ec1a5c94a1a231df0e87cf66a6b",
+      "requestSha256": "9961440c84b2fa6e74309aa1d3f6a66e510a3202a3b772f08788c71588a7267f",
+      "receiptSha256": "836261e8769792d69fcf60109ceee5e68f1aa7b34ffb0f31f061cdddc8ab7b71",
+      "observationMs": 8986.70000000007,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 134,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 149,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "弯曲路径 · 颈后宽片与V形两肩",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 2,
+      "nativeRevision": 2,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'颈后宽片与V形两肩',NECK,'neck','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 109,
+      "directNativeOperationText": " s.op(label,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "10d9a4fbd0dc4189c4a691c187fc9fd40f1ee1a89823222c0f97500636147862",
+      "requestSha256": "e713732e3957130e41790ef6fe18fc6eaa3c846a11032b0ad02f1776d404ae78",
+      "receiptSha256": "a6046205e9a7e15e295d153f9275819e543cb417a24dc0663ed6dc7f54a82b96",
+      "observationMs": 879.0999999999767,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 109,
+          "function": "patch"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 137,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 149,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "横截面旋转 · 颈后宽片与V形两肩",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 3,
+      "nativeRevision": 3,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'颈后宽片与V形两肩',NECK,'neck','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 109,
+      "directNativeOperationText": " s.op(label,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "7801132dcddeb84011fb565e0f7ce39221c9b232ac0092b7b1365cd727331514",
+      "requestSha256": "6ec33591a6e65af3762e15e513507e3a7c674b6b12d0cbbb4aa09daca7636113",
+      "receiptSha256": "e27aa260407337a29112e6259a6fc58785ae6bd164e36dc97f98d90af36896c2",
+      "observationMs": 616.3999999999069,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 109,
+          "function": "patch"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 138,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 149,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "主面料 · 颈后宽片与V形两肩",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 4,
+      "nativeRevision": 4,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'颈后宽片与V形两肩',NECK,'neck','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "809438bc6ae95dd1b1c1c7df905f3335048fdd6fd4bd07c4d6a63f8c7d017b92",
+      "requestSha256": "382067430d5005b25b22ad145c53f6e49470f348e87b217d7b0144791980582d",
+      "receiptSha256": "1d464519578963099b42e4a394e967f69fe457b208cf32804975a05d4702397b",
+      "observationMs": 423.89999999990687,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 139,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 149,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "真实边缘织带 · 颈后宽片与V形两肩",
+      "line": 149,
+      "parts": 1,
+      "triangles": 604,
+      "nativeStateIndex": 5,
+      "nativeRevision": 5,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'颈后宽片与V形两肩',NECK,'neck','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "7b26f42a480fb69fe756c59ef12ad35f05064b9315d29c9e8e12b1aa26297654",
+      "requestSha256": "51965b44c21d6b79a30ee8e8957f39ee0968ce98d44541b5150244dc75180fc9",
+      "receiptSha256": "c63bf2f0b18bcdc72ee8f8da3b92ac38302ca0ace2bf199ba6252ac100a89c1e",
+      "observationMs": 387.5,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 143,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 149,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "原生放样 · 左垂尾 · 较长 变宽直坯",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 6,
+      "nativeRevision": 6,
+      "nativeType": "loft",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'左垂尾 · 较长',TAIL_L,'tail','ivory'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 134,
+      "directNativeOperationText": " s.op('原生放样 · '+label+' 变宽直坯',{'type':'loft','sections':sections,'segments':SEG,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "checkpointSha256": "2f4d2b05094065484f241236dc69aa09f0ca83068575dce1d373c614f58f43be",
+      "requestSha256": "6303befdaa04f772b455178f755014b9bcdb581588ac54f179a8818d6fb89fe6",
+      "receiptSha256": "807e3f6c7664bd321c4f2dabd0657112b3ffe7bd4c8cb4c6b8b33170ed87682c",
+      "observationMs": 1013.2999999999302,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 134,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 150,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "弯曲路径 · 左垂尾 · 较长",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 7,
+      "nativeRevision": 7,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'左垂尾 · 较长',TAIL_L,'tail','ivory'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 109,
+      "directNativeOperationText": " s.op(label,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "cea7b602171c38c10249e31496940570cf197faaa22db9812e91fc208c814454",
+      "requestSha256": "d816e622fb054298e3fb9653ef9ec8620a334367bad10dc2442bbee6010f0367",
+      "receiptSha256": "10a4163f5cb16576b8998bfd33075b52484df2cff82f5936f3e5177d18dddcc7",
+      "observationMs": 1223.5,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 109,
+          "function": "patch"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 137,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 150,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "横截面旋转 · 左垂尾 · 较长",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 8,
+      "nativeRevision": 8,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'左垂尾 · 较长',TAIL_L,'tail','ivory'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 109,
+      "directNativeOperationText": " s.op(label,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "eda06eeea352135f817d324ea5375961edc35461f1caa2a75a99423617531b4a",
+      "requestSha256": "cca3b6840261bd89ea0753b4465a40ea268bb32402857b9ed03df03f62462c2d",
+      "receiptSha256": "4ffa46cd789b48a0480cd8182f10fe960a2d5f65f309b95df8d65160d0a9b283",
+      "observationMs": 848.2000000000698,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 109,
+          "function": "patch"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 138,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 150,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "主面料 · 左垂尾 · 较长",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 9,
+      "nativeRevision": 9,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'左垂尾 · 较长',TAIL_L,'tail','ivory'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "9b4484aa738bcb41344ef752912f74bbdc699ca425921cec0c401567d2f3b0ed",
+      "requestSha256": "3152cc5dfd2bc7c6a5b06cb0dee5c6c9d056bc1ad0933acde3190223ed44f3fc",
+      "receiptSha256": "8fb3bf1777dd21a2ef8ee9b3b97fde0cc5d914d25bda34267f875ad6cc7d675a",
+      "observationMs": 367.4000000000233,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 139,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 150,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "真实边缘织带 · 左垂尾 · 较长",
+      "line": 150,
+      "parts": 2,
+      "triangles": 824,
+      "nativeStateIndex": 10,
+      "nativeRevision": 10,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'左垂尾 · 较长',TAIL_L,'tail','ivory'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "4e374f473cc36eaab0dff50819e179c8f98b0537612c0e97d2a21bc5d0b85b06",
+      "requestSha256": "2c1b4597ead03d92998ef27dcfd5a8ae11a67b40a30618aa5564549fab64c2f4",
+      "receiptSha256": "4bc42f5bef5188d4e2afa4f9e14da412d165daa94f589ff518d778816a55f26a",
+      "observationMs": 392,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 143,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 150,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "原生放样 · 右垂尾 · 前侧叠压 变宽直坯",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 11,
+      "nativeRevision": 11,
+      "nativeType": "loft",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'右垂尾 · 前侧叠压',TAIL_R,'tail','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 134,
+      "directNativeOperationText": " s.op('原生放样 · '+label+' 变宽直坯',{'type':'loft','sections':sections,'segments':SEG,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "checkpointSha256": "27a79c6acdba0d9c2a6451f5dc093131264f5d46ba919d9941716188beed1e8b",
+      "requestSha256": "4f4ad2abfbbaa27d15d546832b70d4c86614d2049232ac01231c94fa20c80273",
+      "receiptSha256": "342e91f79a6986c3242f80ff4b139f4b3ac49e76ce0d43eb139e4cde2b90819c",
+      "observationMs": 609.6999999999534,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 134,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 151,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "弯曲路径 · 右垂尾 · 前侧叠压",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 12,
+      "nativeRevision": 12,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'右垂尾 · 前侧叠压',TAIL_R,'tail','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 109,
+      "directNativeOperationText": " s.op(label,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "1d1c456aae197fca8c4fe37c796177bc13cd0a8354b095b5af9a883a5ab61948",
+      "requestSha256": "73446c04b1fb9bf37efcb58fe9fdb088eaac98a7ee4699110c8953b465c285cb",
+      "receiptSha256": "15b05880dcfd6ee484106cd284a9b44219b5fcaaec58da6c28367de0285c34ba",
+      "observationMs": 442.0999999999767,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 109,
+          "function": "patch"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 137,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 151,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "横截面旋转 · 右垂尾 · 前侧叠压",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 13,
+      "nativeRevision": 13,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'右垂尾 · 前侧叠压',TAIL_R,'tail','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 109,
+      "directNativeOperationText": " s.op(label,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "3209be132b71c6f2b08e35bc1747a534c0f6925dd896dd6cadfc4320a0f6bba5",
+      "requestSha256": "5ad2efb62f7f8c97fe94917a27e76571dc166b662635ee3f0eb3c0dda45f450c",
+      "receiptSha256": "126bd1821dd38c9737ac5ff8095b2a57d1ed49db7bd6cbca0a06f2a01f5c4a7d",
+      "observationMs": 651.6000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 109,
+          "function": "patch"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 138,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 151,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "主面料 · 右垂尾 · 前侧叠压",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 14,
+      "nativeRevision": 14,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'右垂尾 · 前侧叠压',TAIL_R,'tail','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "559452c434679d76a49e4af8ff6b73211eb94d6fe74cf75e5919d591b6f03ac6",
+      "requestSha256": "a58c9746c9a47cce22ec74ee3d2e80598a34b94cf61f06eb5988bd025f235834",
+      "receiptSha256": "f175aa417570d9cff5ebcc239c370a6357483e3edc84f9280e0f927253d40132",
+      "observationMs": 388.79999999993015,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 139,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 151,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "真实边缘织带 · 右垂尾 · 前侧叠压",
+      "line": 151,
+      "parts": 3,
+      "triangles": 1044,
+      "nativeStateIndex": 15,
+      "nativeRevision": 15,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " parts.append(ribbon(s,'右垂尾 · 前侧叠压',TAIL_R,'tail','mint'))",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "d710ea6f2685c04118fcad4f47c850c224a06482956a5f59aabac1cb0fd45698",
+      "requestSha256": "53e994f941b8b48ad3bb56bafb4ced5109291a0fecef4e3f7700e68e86a7cf6b",
+      "receiptSha256": "c9f0fffd1b41a1abc540a2e3d3bb4f6b73a6812e70d24eb245bd99ec2c01bcaf",
+      "observationMs": 373.4000000000233,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 143,
+          "function": "ribbon"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 151,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "原生放样 · 独立束结卷套，保留上下开口",
+      "line": 157,
+      "parts": 4,
+      "triangles": 1364,
+      "nativeStateIndex": 16,
+      "nativeRevision": 16,
+      "nativeType": "loft",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " s.op('原生放样 · 独立束结卷套，保留上下开口',{'type':'loft','sections':sect,'segments':32,'count':1,'twist':0,'cap':False,'position':[0,0,0]})",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 157,
+      "directNativeOperationText": " s.op('原生放样 · 独立束结卷套，保留上下开口',{'type':'loft','sections':sect,'segments':32,'count':1,'twist':0,'cap':False,'position':[0,0,0]})",
+      "checkpointSha256": "d3af7b3caf5adc5792320f9f1db2e894490296060bfb25ad7cd7bf34ac93f342",
+      "requestSha256": "eefddd94dbeddc13ad9c1bcbeb2a6cc7f369e45b281ff18c6347625e74f7bd4c",
+      "receiptSha256": "f722692662b1f4f56d2098112e02e31e7d0bb15b7e67ab8285c644df774f741c",
+      "observationMs": 663.3000000000466,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 157,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "束结奶白面料",
+      "line": 158,
+      "parts": 4,
+      "triangles": 1364,
+      "nativeStateIndex": 17,
+      "nativeRevision": 17,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " paint(s,n,'ivory','束结奶白面料');s.parts['中央束结']=n",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "74771b0cb43e2d52bf16d2c92e6923877857c77305e025f47e69858635e46082",
+      "requestSha256": "175ad44f7e73eed3e8a9952fa25c3e3999e1948c90e11fec3bb9c621b624a18f",
+      "receiptSha256": "ec550e38fdc2588793f229dd8ddbcdfc7653ab30c20b6fd52f978b82f6f3d562",
+      "observationMs": 446.29999999993015,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 158,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "name": "束结实际面组 · 薄荷装饰带",
+      "line": 167,
+      "parts": 4,
+      "triangles": 1364,
+      "nativeStateIndex": 18,
+      "nativeRevision": 18,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " paint(s,n,'mint','束结实际面组 · 薄荷装饰带',sel)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "b6b4325302addd8e8d2159c974185f188b8245feb46f9b7bda1337276ff0c07c",
+      "requestSha256": "05a144d8f5609990987adbcc8c6436312481de7f1eb5f0d4fe5d96341c02a293",
+      "receiptSha256": "c4ad637cdf8c74ab58326e638474b1a90669418c8fe3ac821d28cfa4215f4319",
+      "observationMs": 612.7000000000698,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 167,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "name": "原生放样 · 正面黄铜小扣",
+      "line": 170,
+      "parts": 5,
+      "triangles": 1440,
+      "nativeStateIndex": 19,
+      "nativeRevision": 19,
+      "nativeType": "loft",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " s.op('原生放样 · 正面黄铜小扣',{'type':'loft','sections':[[.0,151,88,2.4,2.4],[.0,153.5,88,4.5,4.5]],'segments':20,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 170,
+      "directNativeOperationText": " s.op('原生放样 · 正面黄铜小扣',{'type':'loft','sections':[[.0,151,88,2.4,2.4],[.0,153.5,88,4.5,4.5]],'segments':20,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "checkpointSha256": "ea5e1fac4d429bc316830e19609f4cc759cb57f5146917904b5867418f91e8b0",
+      "requestSha256": "68400d752ca778efef0af5e26ce1f5ab058b98d7c09daa3f839d2d175aaf11fc",
+      "receiptSha256": "a07c8ff9f6d79560d67a6db14af9ee8133812cfe0ccc1e1f08195a9e87c66b43",
+      "observationMs": 1212.7000000000698,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 170,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "name": "暖金小扣",
+      "line": 171,
+      "parts": 5,
+      "triangles": 1440,
+      "nativeStateIndex": 20,
+      "nativeRevision": 20,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_neckerchief.py",
+      "sourceText": " paint(s,m,'gold','暖金小扣');s.parts['暖金小扣']=m",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 97,
+      "directNativeOperationText": " s.op(label,req);s.materials.add(name)",
+      "checkpointSha256": "4b7f8f427bf17a657d3378b14c280d0de8cc93760f51c2103db4bbc2ffdc1b14",
+      "requestSha256": "0277c77e86f496ae531cc07d453b1a53e9f252f15b78ea80941202d6f195ebf3",
+      "receiptSha256": "27462cbbe5556c89f555cfca130144a882d8d1a58d303ad72a92776f71239060",
+      "observationMs": 542,
+      "sourceCallStack": [
+        {
+          "file": "create_neckerchief.py",
+          "line": 97,
+          "function": "paint"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 171,
+          "function": "make"
+        },
+        {
+          "file": "create_neckerchief.py",
+          "line": 181,
+          "function": "<module>"
+        }
+      ]
+    }
+  ],
+  "parts": 5,
+  "triangles": 1440,
+  "buildSeconds": 16.40046084900007,
+  "sourceSha256": "1a6ab4d7850bdf30fd6d1a0409329df1bd3c14b85c3e0872a51399d8c6ada856",
+  "scope": "actual committed native operations; source-line recorded during authoring, later native archive-prefix replay exact against author checkpoints",
+  "sourceArchiveSha256": "99356d44765398e4105f2d3166ab96584cc13b815526c02f75f77b10f6f534e7",
+  "authorReportSha256": "ed43ad08223ce0c8f8155dc2a3123252dfcda2ae9199a3939b3b48c0d3516523",
+  "replayReportSha256": "13d3ce7da966bd680848330c4b1bc4925f3f088d6edf2810506a36e65b7eee53",
+  "nativeEvidence": {
+    "archiveSha256": "99356d44765398e4105f2d3166ab96584cc13b815526c02f75f77b10f6f534e7",
+    "registeredGlbSha256": "4b7f8f427bf17a657d3378b14c280d0de8cc93760f51c2103db4bbc2ffdc1b14",
+    "runtimeVersion": "0.4.0",
+    "runtimeCommit": "9b5084f59ce06e45e129710192a976996c4f2f61",
+    "nativeCliSha256": "bb0eb8c4604c41898e68c60eead2d24fc43152a7bb79542beb6dcade09c58852",
+    "checkpointCount": 21,
+    "sourceOnlyReplay": true,
+    "allCheckpointsByteExact": true,
+    "captureReportSha256": "6979ede0541b85a7878d2f5fcfd51469cdd6228b727c9669853238bab327f332",
+    "checkpointComparisonSha256": "44e2cf3f72db09e9db87e57aba6204babb5c8212618c43de38ff325a2f36ce2f"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "sampledSteps": [
+    {
+      "event": 1,
+      "frame": 0,
+      "line": 149,
+      "name": "原生放样 · 颈后宽片与V形两肩 变宽直坯",
+      "browserDecodedSha256": "94a64dd926d37046f9a80fa79adb468f5faa97665640b75b0760bafbfbebce99",
+      "thumbMAE": 0.2777777777777778
+    },
+    {
+      "event": 7,
+      "frame": 150,
+      "line": 150,
+      "name": "弯曲路径 · 左垂尾 · 较长",
+      "browserDecodedSha256": "c0b83fa1cbe222f29e89462c136f229d62f4ebb1858a1e0475c80048429e8f3e",
+      "thumbMAE": 0.27589699074074076
+    },
+    {
+      "event": 14,
+      "frame": 330,
+      "line": 151,
+      "name": "主面料 · 右垂尾 · 前侧叠压",
+      "browserDecodedSha256": "64f312e4f9fd54d33dc05765676810de8d467ddcb0d30bd5da4e4cf05c634ca4",
+      "thumbMAE": 0.27141203703703703
+    },
+    {
+      "event": 20,
+      "frame": 450,
+      "line": 171,
+      "name": "暖金小扣",
+      "browserDecodedSha256": "95dd1db09c4c7309302a07c7eacfc14b0d2429d5cb5b31223b35e1b15eab3d39",
+      "thumbMAE": 0.27054398148148145
+    }
+  ],
+  "widths": [
+    320,
+    390,
+    480,
+    1280
+  ],
+  "errors": [],
+  "directFile": true,
+  "httpRange206": true
+}
