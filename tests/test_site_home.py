@@ -71,7 +71,9 @@ class SiteHomeContractTest(SiteBuildCase):
         self.assertIn("@media (min-width:1400px)", css)
         self.assertIn("main.wide{max-width:96rem}", css)
         self.assertIn(".home-page .course-grid{grid-template-columns:repeat(4,minmax(0,1fr))", css)
-        self.assertIn(".courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr))", css)
+        # auto-fill (not auto-fit): a category with one card must keep one column width
+        # instead of stretching that lone card across the whole row.
+        self.assertIn(".courses-page .course-grid{grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr))", css)
         # cards fold meta + CTA into one footer row instead of stacking two blocks
         self.assertIn('<div class="card-foot"><p class="card-meta">操作量 ', courses)
         self.assertEqual(courses.count('class="card-foot"'), courses.count('class="course-card"') + courses.count('class="course-card scene-card"'))
