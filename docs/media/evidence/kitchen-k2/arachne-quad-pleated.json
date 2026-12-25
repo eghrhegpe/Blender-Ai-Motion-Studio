@@ -1,0 +1,56 @@
+{
+ "source_glb": "n0p0-quad.glb",
+ "mesh_index": 1,
+ "mesh_name": "自动四边面 1",
+ "triangles_in_glb": 5424,
+ "groups": 2712,
+ "group_size_histogram": {
+  "2": 2712
+ },
+ "faces": 2712,
+ "face_kinds": {
+  "4": 2712
+ },
+ "quad_share_pct": 100.0,
+ "vertices": 2840,
+ "vertex_identity": "arachneVertexGroups",
+ "accessor_vertices": 10848,
+ "boundary_edges": 256,
+ "nonmanifold_edges": 0,
+ "coincident_corners_collapsed": 0,
+ "refused_groups": {},
+ "refused_groups_total": 0,
+ "refused_examples": [],
+ "uv_seam_vertices": 0,
+ "aligned_to_source_node": true,
+ "material": {
+  "material_names": [
+   "Midnight blue sailor cloth",
+   "Sea-glass braid",
+   "Soft ivory detail"
+  ],
+  "faces_per_material": {
+   "Midnight blue sailor cloth": 2132,
+   "Sea-glass braid": 298,
+   "Soft ivory detail": 282
+  },
+  "area_share_src_pct": {
+   "Midnight blue sailor cloth": 95.234,
+   "Sea-glass braid": 2.587,
+   "Soft ivory detail": 2.18
+  },
+  "area_share_quad_pct": {
+   "Midnight blue sailor cloth": 95.233,
+   "Sea-glass braid": 2.587,
+   "Soft ivory detail": 2.18
+  },
+  "mixed_material_groups": 0,
+  "mixed_examples": [],
+  "unresolved_faces": 0,
+  "alignment_shift_m": [
+   -0.575,
+   0.0,
+   0.0
+  ]
+ }
+}

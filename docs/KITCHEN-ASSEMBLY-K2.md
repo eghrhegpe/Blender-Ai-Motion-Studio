@@ -614,3 +614,66 @@ python3 tests/test_arachne_glb_quads_materials.py
 ```
 
 看 `material` 块里的 `area_share_src_pct` 与 `area_share_quad_pct` 是否逐材质对上；`mixed_material_groups` 不为 0 时，`mixed_examples` 里会给前面 200 条的面号。
+
+### 第七件：百褶裙，以及备齐 runtime 的四个坑（2026-12-26）
+
+`courses/n29-native-pleated-skirt` 本身就是 Arachne 原生生成的：16 个褶、4 个部件、1,976 个三角、三个材质带。它比前面六件都难——褶皱造成曲率剧烈变化，顶口和下摆是两个独立闭环，材质分区落在褶皱面上。
+
+**runtime 备齐**。生成器 `native_studio.py` 假设的目录布局和源码树不一样，四处都要对齐：
+
+| 生成器要的路径 | 源码树里实际的位置 | 处理 |
+| --- | --- | --- |
+| `<runtime>/workspace/workbench/console` | `src/workbench/console` | `<runtime>/workspace` 软链到 `src` |
+| `<runtime>/runtime/node/bin/node` | `/opt/nodejs/24/bin/node` | `<runtime>/runtime/node` 软链到 `/opt/nodejs/24` |
+| `console/arachne-paint-tools`、`console/libarachne_paint.so` | `console/native-paint/target/release/` | 在 console 目录建三个软链（含 `arachne` CLI） |
+| `<runtime>/runtime/browser/chrome-headless-shell` | 没有 | 建模操作不用浏览器，留空目录即可 |
+
+少了 `arachne-paint-tools` 时服务直接退出，日志只说“缺少 Rust 工作台工具”，不会告诉你去哪找；它和 `libarachne_paint.so` 必须同目录，`workbench-version` 会拿内核路径去校验。
+
+**入口是 `create_skirt.py`，不是 `n29-native-pleated-skirt_build.py`**。两个文件内容几乎相同，但 `SkirtStudio.op()` 用 `inspect.stack()` 过滤 `create_skirt.py` 这一帧来记录源码位置，从 `_build.py` 跑会在第一步 `sources[0]` 上抛 `IndexError`。
+
+生成耗时 4 秒、12 步，产出 `final.glb`：4 个节点（裙身、腰头带、两个扣脚），裙身一个 mesh 带 3 个 primitive（navy 1,024 / mint 128 / ivory 128 三角）。
+
+**裙身四层审计**：
+
+| 层 | 结果 |
+| --- | --- |
+| 拓扑 | 1,280 三角 → 2,712 四边，100%，非流形 0，拒收 0 |
+| 空间 | 世界帧双向 max 0.991 mm；Z 反射 19.17 mm；行列式 +1/+1；有符号体积 0.022354582 → 0.02235454 m³（−0.0002%） |
+| 边界 | 源 128 边 / 2 分量 / 2 闭环 / 0 端点 / 总长 4.265359 m；输出 256 边 / 2 分量 / 2 闭环 / 0 端点 / 总长完全相等；方向一致；曲线双向距离 max 0.0259 mm |
+| 属性 | 三段材质面积 95.234→95.233、2.587→2.587、2.18→2.18 个百分点；`mixed` 0、`unresolved` 0；UV 值共享 715 个、覆盖 100%；K 均值 8.659→8.653、p95 43.515→43.516 |
+
+两个闭环都还在，而且每个都从中点拆成了两倍边数——这说明拼接没有把顶口和下摆连成一个环，也没有把褶皱的窄面漏掉。
+
+K 值 8.659 不是四边化造成的：源 UV 自己就这么拉（p95 43.5、`K>2` 面积占 85.74%），四边化后 85.94%，差 0.2 个百分点。百褶裙的 UV 是 Arachne 自己展的，它的褶皱面在 UV 上被压得很扁。要改的话是 UV 展开策略的问题，不是往返链路的问题。
+
+**复现**：
+
+```bash
+# 1. 备 runtime（一次性）
+R=/home/user/arachne-lab/runtime-n29
+mkdir -p $R/runtime/browser
+ln -sfn /home/user/arachne-lab/src $R/workspace
+ln -sfn /opt/nodejs/24 $R/runtime/node
+cd /home/user/arachne-lab/src/workbench/console
+for f in arachne arachne-paint-tools libarachne_paint.so; do
+  ln -sf native-paint/target/release/$f $f
+done
+
+# 2. 生成（入口必须是 create_skirt.py）
+python3 courses/n29-native-pleated-skirt/create_skirt.py --runtime $R --out /home/user/arachne-lab/work/pleated
+
+# 3. 转 .blend 并取裙身
+blender -b --factory-startup --python-expr "
+import bpy;bpy.ops.import_scene.gltf(filepath='/home/user/arachne-lab/work/pleated/final.glb')
+bpy.ops.wm.save_as_mainfile(filepath='/home/user/arachne-lab/work/pleated/pleated.blend')"
+
+# 4. 四边化往返
+d=/home/user/arachne-lab/work/pleated/skirtbody
+blender -b /home/user/arachne-lab/work/pleated/pleated.blend -P workbench/kitchen-assembly/arachne_asset_export.py -- "曲线放样 0" $d --single
+node workbench/kitchen-assembly/arachne_body_quad.mjs /home/user/arachne-lab/src $d
+blender -b --factory-startup -P workbench/kitchen-assembly/arachne_glb_quads.py -- $d/n0p0-quad.glb $d/arachne-quads.blend --align-to-source
+blender -b --factory-startup -P workbench/kitchen-assembly/arachne_roundtrip_audit.py -- $d/n0p0-quad.glb $d/audit
+```
+
+腰头带（384 三角）和两个扣脚（各 156 三角）还没跑，它们和裙身是独立节点，多部件装配关系（腰头带叠在褶顶外侧）需要单独看。
