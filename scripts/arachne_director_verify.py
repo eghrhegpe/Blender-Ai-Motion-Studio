@@ -73,9 +73,163 @@ def _expected_crop(rect,w,h):
     require(left<=l and top<=t and left+cw>=r and top+ch>=b,'detail crop clips native target')
     return [left,top,cw,ch]
 
-def _verify_details(data,plan,m,render):
+
+def _schedule_transition(j, count, w=1280, h=720):
+    """Independent editorial timing from real held states; no renderer imports."""
+    require(isinstance(j,int) and isinstance(count,int) and 0<=j<count and count>=12,
+            'invalid detail transition hold')
+    smooth=lambda z:z*z*(3-2*z)
+    if j<4:
+        ease=smooth(j/3);opacity=0;phase='enter'
+    elif j>=count-4:
+        ease=smooth((count-1-j)/3);opacity=0;phase='exit'
+    else:
+        ease=1;opacity=min(1,(j-3)/2,(count-4-j)/2);phase='hold'
+    roundjs=lambda v:math.floor(v+.5)
+    cw=roundjs((w-448*ease)/16)*16;ch=cw*9//16
+    ctx={'left':roundjs(12*ease),'top':roundjs(140*ease),'width':cw,'height':ch}
+    require(cw*h==ch*w and ctx['left']+cw<=w and ctx['top']+ch<=h,
+            'invalid full-context transition extent')
+    return {'holdIndex':j,'holdCount':count,'phase':phase,'ease':ease,
+            'popupOpacity':opacity,'contextTransform':ctx}
+
+def _transition_records(plan,m,selected,required=False):
+    """Reject missing/tampered schedule or false fade claims before pixel decoding."""
+    rows=plan['frames'];frames=m['frames']
+    any_trans=any(f.get('detailTransition') is not None for f in frames)
+    if not any_trans:
+        require(not required,'required smooth transition evidence missing')
+        return {}
+    require(bool(selected),'unrequested detail transitions')
+    if required:
+        require(selected==plan['sourceGroup']['layout']['repSteps'][:3],
+                'auto-transition representatives disagree with proven layout')
+    wanted={}
+    for st in selected:
+        indices=[i for i,r in enumerate(rows) if r['sourceStep']==st]
+        require(indices and indices==list(range(indices[0],indices[0]+len(indices))),
+                'transition hold not contiguous')
+        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices))
+    for i,f in enumerate(frames):
+        tr=f.get('detailTransition')
+        if i not in wanted:
+            require(tr is None,'unplanned transition evidence')
+            continue
+        exp=wanted[i]
+        require(isinstance(tr,dict),'selected frame missing editorial transition')
+        for k in ('holdIndex','holdCount','phase','popupOpacity','contextTransform'):
+            require(tr.get(k)==exp[k],f'transition {k} disagrees with editorial schedule')
+        require(isinstance(tr.get('ease'),(int,float)) and math.isfinite(tr['ease'])
+                and abs(tr['ease']-exp['ease'])<1e-10,'transition easing disagrees with schedule')
+        require(tr.get('layoutWideFile')==f'layout-wide/{i+1:06d}.png',
+                'transition layout path mismatch')
+        require(isinstance(tr.get('layoutWideSha256'),str) and len(tr['layoutWideSha256'])==64,
+                'transition layout SHA missing')
+        pop=f.get('detailPopover');reason=f.get('detailSuppressed')
+        opacity=exp['popupOpacity']
+        if opacity==0:
+            require(pop is None and reason=='transition-only','popup visible before safe settled layout')
+        else:
+            require(pop and reason is None,'planned settled popup not visible')
+            require(pop.get('popupOpacity')==opacity,'popup opacity disagrees with editorial schedule')
+            require((pop.get('x'),pop.get('y'))==(864,272),'popup placement drift')
+            require(pop.get('contextTransform')==exp['contextTransform']
+                    and pop.get('layoutWideFile')==tr['layoutWideFile']
+                    and pop.get('layoutWideSha256')==tr['layoutWideSha256'],
+                    'popup/transition context mismatch')
+        ref=tr.get('fadeReference')
+        if opacity==.5:
+            require(isinstance(ref,dict) and ref.get('baseFile')==f'fade-proof/base-{i+1:06d}.png'
+                    and ref.get('opaqueFile')==f'fade-proof/opaque-{i+1:06d}.png'
+                    and all(isinstance(ref.get(k),str) and len(ref[k])==64
+                            for k in ('baseSha256','opaqueSha256')),'missing half-opacity reference')
+        else:
+            require(ref is None,'unexpected fade evidence')
+    return wanted
+
+def _check_context(original,layout,ctx,w,h):
+    x,y,cw,ch=(ctx[k] for k in ('left','top','width','height'))
+    require(not _alpha_overlap(layout,w,(0,0,w,y))
+            and not _alpha_overlap(layout,w,(0,y,x,y+ch))
+            and not _alpha_overlap(layout,w,(x+cw,y,w,y+ch))
+            and not _alpha_overlap(layout,w,(0,y+ch,w,h)),
+            'context geometry extends outside full-source placement')
+    scaled=_raw_image(original,cw,ch,f'format=rgba,scale={cw}:{ch}:flags=lanczos')
+    alpha_mae=sum(sum(abs(a-b) for a,b in zip(scaled[j*cw*4+3:(j+1)*cw*4:4],
+                   layout[((y+j)*w+x)*4+3:((y+j)*w+x+cw)*4:4])) for j in range(ch))/(cw*ch)
+    require(alpha_mae<=5,'context resize alpha mismatch (possible source crop/masking)')
+    # Compare RGB on common opaque pixels, independent of premultiplied-edge
+    # behavior in the two resamplers. Sample a sparse pixel grid for speed.
+    e=n=0
+    for j in range(0,ch,4):
+        for k in range(0,cw,4):
+            a=(j*cw+k)*4;b=((y+j)*w+x+k)*4
+            if scaled[a+3]>=250 and layout[b+3]>=250:
+                e+=sum(abs(scaled[a+c]-layout[b+c]) for c in range(3));n+=3
+    require(n>0 and e/n<=5,'context RGB differs from full native source resize')
+    return alpha_mae,e/n
+
+def _check_composited_context(layout,actual,w,h):
+    # HUD is above, progress axis below. Native model should remain visible in
+    # the central canvas, aside from the thin locator/outline in settled frames.
+    e=n=0
+    for y in range(170,h-66,4):
+        for x in range(0,w,4):
+            k=(y*w+x)*4
+            if layout[k+3]>=250:
+                e+=sum(abs(layout[k+c]-actual[k+c]) for c in range(3));n+=3
+    require(n>=300 and e/n<=5,'final composite does not show transformed native context')
+    return e/n
+
+def _rgb_region(raw,w,rect):
+    x,y,r,b=rect
+    return b''.join(raw[(j*w+x)*4:(j*w+r)*4] for j in range(y,b))
+
+def _fade_errors(base,opaque,actual,w,h,pop):
+    """Opacity is independently checked on the card interior and whole canvas."""
+    x,y,pw,ph=(pop[k] for k in ('x','y','width','height'))
+    require(len(base)==len(opaque)==len(actual)==w*h*4,'fade proof extent mismatch')
+    # SVG group opacity should interpolate between same-frame references in
+    # RGB; both references use the same opaque background/native context.
+    def errors(a,b,c):
+        delta=blend=0
+        for k in range(0,len(a),4):
+            for j in range(3):
+                v=k+j;delta+=abs(a[v]-b[v]);blend+=abs(2*c[v]-a[v]-b[v])
+        denom=len(a)//4*3
+        return delta/denom,blend/(2*denom)
+    a=_rgb_region(base,w,(x,y,x+pw,y+ph))
+    b=_rgb_region(opaque,w,(x,y,x+pw,y+ph))
+    c=_rgb_region(actual,w,(x,y,x+pw,y+ph))
+    delta,region=errors(a,b,c)
+    # Whole canvas check including locator and label; sample every 4 pixels
+    # spatially to keep CI bounded, while the card comparison is exhaustive.
+    whole_delta=whole_err=n=0
+    for j in range(0,h,4):
+        for i in range(0,w,4):
+            k=(j*w+i)*4
+            whole_err+=sum(abs(2*actual[k+c]-base[k+c]-opaque[k+c]) for c in range(3));n+=3
+    whole=whole_err/(2*n)
+    require(delta>=4,'fade references do not contain a meaningful popup')
+    require(region<=2 and whole<=2,'half-opacity pixels disagree with references')
+    return region,whole,delta
+
+def _detail_crop_error(source,actual,w,pop):
+    rw,rh=pop['rw'],pop['rh'];l,t,sw,sh=pop['sourceCrop'];px,py=pop['x'],pop['y']
+    expected=_raw_image(source,rw,rh,f'format=rgba,crop={sw}:{sh}:{l}:{t},scale={rw}:{rh}:flags=lanczos')
+    actual=_rgb_region(actual,w,(px+8,py+27,px+8+rw,py+27+rh))
+    bg=(24,42,51);err=0
+    for k in range(0,len(expected),4):
+        a=expected[k+3]/255
+        err+=sum(abs(expected[k+j]*a+bg[j]*(1-a)-actual[k+j]) for j in range(3))
+    err/=rw*rh*3
+    require(err<=12,f'encoded detail region differs from native source crop {err:.3f}')
+    return err
+
+def _verify_details(data,plan,m,render,require_transition=False):
     """Verify actual second-camera/native RGBA evidence without trusting self-reported overlap."""
     selected=m.get('detailSteps',[]);captures=m.get('detailCaptures',[])
+    transition=_transition_records(plan,m,selected,require_transition)
     if not selected:
         require(not captures and not any(f.get('detailPopover') or f.get('detailSuppressed') for f in m['frames']),'unrequested detail')
         return None,[],[]
@@ -86,6 +240,8 @@ def _verify_details(data,plan,m,render):
     require(len(captures)==len(selected) and {c['step'] for c in captures}==set(selected),'missing/duplicate native detail capture')
     dmap={c['step']:c for c in captures};first={st:next(f for f in m['frames'] if f['step']==st) for st in selected}
     detail_paths=[];wide_paths=[];magnifications=[];details_rgb_errors=[];context_alpha_errors=[];shown=set();suppressed={};shown_indices=[]
+    opaque_seen=set();fade_seen=set();fade_errors=[];context_rgb_errors=[];composite_context_errors=[]
+    transition_samples=[];opaque_frames=0;fade_frames=0
     for st,c in dmap.items():
         s=data['steps'][st-1];p=s['params'];base=first[st]
         require(c['step']==c['visible']==st and c['triangles']==base['mainTriangles'],'native detail source prefix/geometry mismatch')
@@ -113,7 +269,21 @@ def _verify_details(data,plan,m,render):
         c=dmap[st];raw_name=f'native-wide/{i+1:06d}.png'
         require(f['detailWideFile']==raw_name,'missing original context evidence')
         original=render/raw_name;_raw_evidence(original,f['nativeCaptureSha256'],w,h,decode=False)
+        tr=f.get('detailTransition') if transition else None
+        actual_final=None
+        if tr:
+            ctx=tr['contextTransform'];layoutpath=render/tr['layoutWideFile'];layout=_raw_evidence(layoutpath,tr['layoutWideSha256'],w,h)
+            if tr['ease']==0:require(tr['layoutWideSha256']==f['nativeCaptureSha256'],'transition endpoint differs from untouched native PNG')
+            alphaerr,rgb=_check_context(original,layout,ctx,w,h)
+            context_alpha_errors.append(alphaerr);context_rgb_errors.append(rgb)
+            actual_final=_raw_image(render/f['file'],w,h)
+            composite_context_errors.append(_check_composited_context(layout,actual_final,w,h))
+            j,H=tr['holdIndex'],tr['holdCount']
+            if j in (0,2,4,5,H-1):transition_samples.append(i)
+            if j==2:wide_paths.extend((original,layoutpath))
         if not pop:
+            if tr:
+                suppressed[reason]=suppressed.get(reason,0)+1;continue
             require(reason in ('no-safe-placement','missing-wide-anchor'),'unexplained detail suppression')
             require((f['screenAnchor'] is None)==(reason=='missing-wide-anchor'),'invalid missing-anchor suppression')
             suppressed[reason]=suppressed.get(reason,0)+1;continue
@@ -125,8 +295,8 @@ def _verify_details(data,plan,m,render):
         require(pop['layoutWideFile']==f'layout-wide/{i+1:06d}.png','context layout evidence path mismatch')
         layoutpath=render/pop['layoutWideFile'];layout=_raw_evidence(layoutpath,pop['layoutWideSha256'],w,h)
         require(not _alpha_overlap(layout,w,(0,0,w,y)) and not _alpha_overlap(layout,w,(0,y,x,y+ch)) and not _alpha_overlap(layout,w,(x+cw,y,w,y+ch)) and not _alpha_overlap(layout,w,(0,y+ch,w,h)),'context geometry extends outside full-source placement')
-        first_shown=st not in shown
-        if first_shown:
+        first_shown=st not in (opaque_seen if tr else shown)
+        if first_shown and not tr:
             scaled=_raw_image(original,cw,ch,f'format=rgba,scale={cw}:{ch}:flags=lanczos')
             ctx_alpha=sum(sum(abs(a-b) for a,b in zip(scaled[j*cw*4+3:(j+1)*cw*4:4],layout[((y+j)*w+x)*4+3:((y+j)*w+x+cw)*4:4])) for j in range(ch))/(cw*ch)
             require(ctx_alpha<=5,'context resize alpha mismatch (possible source crop/masking)')
@@ -145,7 +315,22 @@ def _verify_details(data,plan,m,render):
         ratio=min((c['rect'][2]-c['rect'][0])*rw/sw/(target[2]-target[0]),(c['rect'][3]-c['rect'][1])*rh/sh/(target[3]-target[1]))
         require(ratio>=1.25,'native detail insufficient projected magnification')
         magnifications.append(ratio)
-        if first_shown:
+        if tr and tr['popupOpacity']==.5:
+            ref=tr['fadeReference'];bp=render/ref['baseFile'];op=render/ref['opaqueFile']
+            base_rgb=_raw_evidence(bp,ref['baseSha256'],w,h)
+            opaque_rgb=_raw_evidence(op,ref['opaqueSha256'],w,h)
+            fade_errors.append(_fade_errors(base_rgb,opaque_rgb,actual_final,w,h,pop))
+            # The opaque reference must itself be the genuine second-camera
+            # crop, rather than an arbitrary image constructed to pass blending.
+            details_rgb_errors.append(_detail_crop_error(render/c['file'],opaque_rgb,w,pop))
+            fade_frames+=1
+            if st not in fade_seen:wide_paths.extend((bp,op));fade_seen.add(st)
+        elif tr:
+            opaque_frames+=1
+            if first_shown:
+                details_rgb_errors.append(_detail_crop_error(render/c['file'],actual_final,w,pop))
+                wide_paths.extend((original,layoutpath));opaque_seen.add(st)
+        elif first_shown:
             expected=_raw_image(render/c['file'],rw,rh,f'format=rgba,crop={sw}:{sh}:{l}:{t},scale={rw}:{rh}:flags=lanczos')
             actual=_raw_image(render/f['file'],rw,rh,f'format=rgba,crop={rw}:{rh}:{px+8}:{py+27}')
             # Existing V8 flattens transparent native detail onto #182a33.
@@ -158,13 +343,27 @@ def _verify_details(data,plan,m,render):
         shown.add(st);shown_indices.append(i)
         # Keep one original and transformed raw context pair per distinct source
         # step in the exported artifact; all frames have already been verified.
-        if sum(1 for j in shown_indices if m['frames'][j]['step']==st)==1:wide_paths.extend((original,layoutpath))
+        if not tr and sum(1 for j in shown_indices if m['frames'][j]['step']==st)==1:wide_paths.extend((original,layoutpath))
     require(shown==set(selected),'requested detail never visible for some states: '+str(sorted(set(selected)-shown)))
     report={'requestedSteps':selected,'nativeDetailCaptures':len(captures),'shownSteps':sorted(shown),'shownFrames':len(shown_indices),'suppressedFrames':suppressed,'minProjectedMagnification':min(magnifications),'maxContextAlphaMAE':max(context_alpha_errors),'maxInsetRGBMAE':max(details_rgb_errors),'modelOverlapVerified':0,'pixelComparisonSteps':sorted(shown),'proofScope':'independent native detail capture; full raw context transformed (not cropped); selected representative states only'}
-    return report,detail_paths+wide_paths,shown_indices
+    if transition:
+        require(opaque_seen==fade_seen==set(selected),'missing actual opaque/fade pixel evidence')
+        require(opaque_frames==sum(t['popupOpacity']==1 for t in transition.values())
+                and fade_frames==sum(t['popupOpacity']==.5 for t in transition.values()),
+                'transition visible coverage mismatch')
+        report['editorialTransition']={'verifiedFrames':len(transition),'opaqueFrames':opaque_frames,
+            'halfOpacityFrames':fade_frames,'transitionOnlyFrames':suppressed.get('transition-only',0),
+            'maxContextResizeRGBMAE':max(context_rgb_errors),
+            'maxCompositedContextRGBMAE':max(composite_context_errors),
+            'maxFadeCardRGBMAE':max(e[0] for e in fade_errors),
+            'maxFadeCanvasRGBMAE':max(e[1] for e in fade_errors),
+            'minReferenceCardDelta':min(e[2] for e in fade_errors),
+            'pinnedPlacement':[864,272],'sampleFrameIndices':sorted(set(transition_samples)),
+            'scope':'editorial full-image affine and opacity; not a new moving native close camera'}
+    return report,list(dict.fromkeys(detail_paths+wide_paths)),shown_indices
 
 
-def verify(input_dir,render,out):
+def verify(input_dir,render,out,require_transition=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
     verify_teaching_plan(data,plan)
     m=json.loads((render/'frame-manifest.json').read_text(encoding='utf-8'));rows=plan['frames'];n=len(rows)
@@ -195,7 +394,7 @@ def verify(input_dir,render,out):
         states.add(st)
     require(states==set(range(1,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
-    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render)
+    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,require_transition)
     if detail_report:require(anchored_steps==representative_steps,'representative anchor regression')
     require(len({tuple(x['eye']) for x in actual_cameras})>1,'static camera')
     video=render/'lesson.mp4';require(sha(video)==m['video']['sha256'] and video.stat().st_size==m['video']['bytes'],'video digest')
@@ -211,6 +410,7 @@ def verify(input_dir,render,out):
     out.mkdir(parents=True,exist_ok=False)
     keep=[0,n-1]+[next(i for i,r in enumerate(rows) if r['sourceStep']==st) for st in plan['sourceGroup']['layout']['repSteps']]
     if detail_report:
+        keep+=(detail_report.get('editorialTransition') or {}).get('sampleFrameIndices',[])
         # Export representative inset frames and independently checked native capture evidence.
         keep+=list(dict.fromkeys(next(i for i in detail_indices if m['frames'][i]['step']==st) for st in detail_report['shownSteps']))
         for path in detail_paths:
@@ -227,5 +427,6 @@ def verify(input_dir,render,out):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('input','render','out'):p.add_argument('--'+k,type=Path,required=True)
-    a=p.parse_args();verify(a.input,a.render,a.out)
+    p.add_argument('--require-transition',action='store_true')
+    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition)
 

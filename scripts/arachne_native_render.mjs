@@ -4,7 +4,7 @@
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason} from './arachne_hud.mjs';
-import {deriveNativeDetailCamera,contextTransform,contextPoint,contextRect,detailCrop} from './arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -55,7 +55,7 @@ const captures=director?director.frames.length:count;
 const detailSteps=arg['--detail-steps']==='auto'?(director?.sourceGroup?.layout?.repSteps??[]).slice(0,3):arg['--detail-steps']?arg['--detail-steps'].split(',').map(Number):[];
 if(arg['--detail-steps']==='auto'&&!detailSteps.length)throw Error('No proven representative layout states for auto detail');
 if(detailSteps.length&&(!director||width!==1280||height!==720||typeof prepareNativePopover!=='function'||new Set(detailSteps).size!==detailSteps.length||detailSteps.some(n=>!Number.isInteger(n)||!director.frames.some(f=>f.sourceStep===n&&f.representative))))throw Error('Detail steps require distinct directed representative states and 1280x720 native capture');
-const detailCache=new Map();
+const detailCache=new Map(),detailTransitions=detailSteps.length?buildDetailTransitionMap(director.frames,detailSteps):new Map();
 const descriptorFile=arg['--runtime-descriptor']||arg['--runtime-json'];
 const desc=descriptorFile?JSON.parse(await fs.readFile(descriptorFile,'utf8')):null;
 const expectedPlatforms=process.platform==='win32'?['windows-x64','win32-x64']:['linux-x64'];
@@ -66,7 +66,7 @@ if(!inside(runtime,c)||!inside(runtime,nativeCLI)||!inside(runtime,chrome))throw
 const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
 if(build.version!=='0.4.0'||(desc&&desc.sourceCommit!==build.sourceCommit))throw Error('Pinned native Arachne 0.4.0 runtime required; descriptor source commit must match build-info');
 await fs.mkdir(out,{recursive:true});await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-data'));
-if(detailSteps.length){await fs.mkdir(path.join(out,'native-detail'));await fs.mkdir(path.join(out,'native-wide'));await fs.mkdir(path.join(out,'layout-wide'));}
+if(detailSteps.length){await fs.mkdir(path.join(out,'native-detail'));await fs.mkdir(path.join(out,'native-wide'));await fs.mkdir(path.join(out,'layout-wide'));await fs.mkdir(path.join(out,'fade-proof'));}
 const log=await fs.open(path.join(out,'native-service.log'),'w');
 const servicePort=await new Promise((ok,err)=>{const s=net.createServer();s.on('error',err);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>ok(p));});});
 const base='http://127.0.0.1:'+servicePort;
@@ -88,7 +88,7 @@ if(director){
   if(!plan.chapters.length||plan.chapters.at(-1).phase!==chapter)plan.chapters.push({phase:chapter,start:row.frame*fps/director.fps,label:String(chapter).padStart(2,'0')});
  }
 }
-if(detailSteps.length){manifest.detailSteps=detailSteps;manifest.detailCaptures=[];}
+if(detailSteps.length){manifest.detailSteps=detailSteps;manifest.detailCaptures=[];manifest.detailPresentation='whole-source context ease + fixed independent native closeview fade; unchanged native camera';}
 const write=()=>fs.writeFile(path.join(out,'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'};
 const fmt=a=>a.map(x=>Number(Number(x).toFixed(4))).join(' × ');
@@ -133,7 +133,7 @@ async function compositeNative(row){
  }
  const r={grid:row.grid.map(a=>a.map((v,k)=>v*(k%2?scaleY:scaleX))),anchors:{active:anchor}};
  const native=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(native).metadata();if(meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
- let detailPopover=null,detailSuppressed=null,detailWideFile=null,displayNative=native;
+ let detailPopover=null,detailSuppressed=null,detailWideFile=null,detailTransition=null,displayNative=native;
  if(detailSteps.includes(i+1)){
   // Keep raw native detail distinct from wide capture. Cache one second-camera
   // sample per requested held source state, never use pixels from wide as input.
@@ -156,32 +156,61 @@ async function compositeNative(row){
   // left context region. This is whole-frame resampling, not a clipped crop.
   detailWideFile='native-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
   await fs.writeFile(path.join(out,detailWideFile),native);
-  const t=contextTransform,layoutNative=await sharp(native).resize(t.width,t.height,{fit:'fill'}).extend({left:t.left,top:t.top,right:width-t.left-t.width,bottom:height-t.top-t.height,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
-  const pop=await prepareNativePopover({sharp,native:layoutNative,detail:cached.detail,point:contextPoint(row.anchor),targetRect:contextRect(row.targetRect),detailRect:cached.capture.rect,label:'局部实拍 · '+(human||source),w:width,h:height});
+  const tr=detailTransitions.get(row.outputIndex-1);
+  if(!tr)throw Error('Native detail transition missing from selected state '+row.step);
+  const t=tr.contextTransform;
+  // Endpoints intentionally use the original PNG, preserving the complete wide
+  // image byte-for-byte. Every intermediate is full-frame resampling, never a crop.
+  const layoutNative=tr.ease===0?native:await sharp(native).resize(t.width,t.height,{fit:'fill'}).extend({left:t.left,top:t.top,right:width-t.left-t.width,bottom:height-t.top-t.height,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
+  displayNative=layoutNative;
+  r.grid=r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
+  r.anchors.active=contextPoint(anchor,t);
+  const layoutWideFile='layout-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
+  await fs.writeFile(path.join(out,layoutWideFile),layoutNative);
+  detailTransition={...tr,layoutWideFile,layoutWideSha256:sha(layoutNative)};
   f.active=null;f.op.detail=dim;
-  if(pop){
-   // Reuse V8 safe placement and overlay. Only tighten its image crop around
-   // the real second-camera projected bounds; never enlarge the wide view.
-   if(!cached.tightCrop){
-    const [left,top,cropWidth,cropHeight]=detailCrop(cached.capture.rect,width,height);
-    const png=await sharp(cached.detail).extract({left,top,width:cropWidth,height:cropHeight}).resize(pop.rw,pop.rh).flatten({background:"#182a33"}).png().toBuffer();
-    cached.tightCrop={sourceCrop:[left,top,cropWidth,cropHeight],png:png.toString("base64")};
-   }
-   Object.assign(pop,cached.tightCrop);
-   f.popover=pop;displayNative=layoutNative;
-   r.grid=r.grid.map(line=>[...contextPoint(line.slice(0,2)),...contextPoint(line.slice(2))]);
-   const layoutWideFile='layout-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
-   await fs.writeFile(path.join(out,layoutWideFile),layoutNative);
-   const {png,...layout}=pop;
-   detailPopover={...layout,detailRect:cached.capture.rect,nativeSha256:cached.capture.nativeSha256,wideFile:detailWideFile,layoutWideFile,layoutWideSha256:sha(layoutNative),contextTransform:{...t},activeCalloutSuppressed:true};
-  }else detailSuppressed=row.anchor&&row.targetRect?'no-safe-placement':'missing-wide-anchor';
+  if(!tr.popupOpacity)detailSuppressed='transition-only';
+  else{
+   const pop=await prepareNativePopover({sharp,native:layoutNative,detail:cached.detail,point:contextPoint(row.anchor,t),targetRect:contextRect(row.targetRect,t),detailRect:cached.capture.rect,label:'局部实拍 · '+(human||source),w:width,h:height});
+   if(pop){
+    // A deterministic card position in reserved space eliminates frame-to-frame
+    // V8 nearest-position jitter. Retain exact V8 size, locator and overlay.
+    Object.assign(pop,detailPanelPosition);
+    const qx=Math.max(pop.x,Math.min(pop.x+pop.width,pop.point[0])),qy=Math.max(pop.y,Math.min(pop.y+pop.height,pop.point[1]));
+    pop.score=Math.hypot(qx-pop.point[0],qy-pop.point[1])+.18*Math.abs(pop.y+pop.height/2-pop.point[1]);
+    if(!verifyReservedPanel(pop,t,width,height))throw Error('Unsafe reserved detail placement');
+    const halo=await sharp(layoutNative).extract({left:pop.x-8,top:pop.y-8,width:pop.width+16,height:pop.height+16}).ensureAlpha().raw().toBuffer();
+    if(hasOccupiedAlpha(halo))throw Error('Detail card safety halo contains model alpha');
+    if(!cached.tightCrop){
+     const [left,top,cropWidth,cropHeight]=detailCrop(cached.capture.rect,width,height);
+     const png=await sharp(cached.detail).extract({left,top,width:cropWidth,height:cropHeight}).resize(pop.rw,pop.rh).flatten({background:"#182a33"}).png().toBuffer();
+     cached.tightCrop={sourceCrop:[left,top,cropWidth,cropHeight],png:png.toString("base64")};
+    }
+    Object.assign(pop,cached.tightCrop);
+    f.popover=pop;f.popupOpacity=tr.popupOpacity;
+    const {png,...layout}=pop;
+    detailPopover={...layout,detailRect:cached.capture.rect,nativeSha256:cached.capture.nativeSha256,wideFile:detailWideFile,layoutWideFile,layoutWideSha256:sha(layoutNative),contextTransform:{...t},activeCalloutSuppressed:true,popupOpacity:tr.popupOpacity};
+   }else detailSuppressed=row.anchor&&row.targetRect?'no-safe-placement':'missing-wide-anchor';
+  }
  }
  const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer(),hud=await sharp(overlay(f,r,plan)).resize(width,height).png().toBuffer();
  const png=await sharp(bg).composite([{input:displayNative},{input:hud}]).png().toBuffer(),file='frames/'+String(director?row.outputIndex:i+1).padStart(6,'0')+'.png',hash=sha(png);
+ if(detailPopover?.popupOpacity===.5){
+  // The independent verifier compares this pre-encode fade against the two
+  // same-frame endpoint composites; no extra native capture or camera move.
+  const frameNo=String(row.outputIndex).padStart(6,'0');
+  const makeReference=async opacity=>{
+   const h=await sharp(overlay({...f,popupOpacity:opacity},r,plan)).resize(width,height).png().toBuffer();
+   return sharp(bg).composite([{input:displayNative},{input:h}]).png().toBuffer();
+  };
+  const base=await makeReference(0),opaque=await makeReference(1),baseFile='fade-proof/base-'+frameNo+'.png',opaqueFile='fade-proof/opaque-'+frameNo+'.png';
+  await fs.writeFile(path.join(out,baseFile),base);await fs.writeFile(path.join(out,opaqueFile),opaque);
+  detailTransition.fadeReference={baseFile,baseSha256:sha(base),opaqueFile,opaqueSha256:sha(opaque)};
+ }
  if(!director&&manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
  await fs.writeFile(path.join(out,file),png);
  manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false});
- if(director){const entry=manifest.frames.at(-1);entry.outputFrame=row.outputIndex-1;entry.actualCamera=row.actualCamera;if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;}}
+ if(director){const entry=manifest.frames.at(-1);entry.outputFrame=row.outputIndex-1;entry.actualCamera=row.actualCamera;if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
  manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
  if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',captures);}
 }

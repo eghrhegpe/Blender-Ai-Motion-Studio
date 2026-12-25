@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {deriveNativeDetailCamera,contextTransform,contextPoint,contextRect,detailCrop} from '../scripts/arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from '../scripts/arachne_native_detail.mjs';
 const camera={eye:[5,6,7],target:[0,0,0],up:[0,1,0],projection:'perspective',fov:50,orthoHeight:10},bounds=[[1,0,2],[2.5,.04,2.2]];
 const diff=(a,b)=>a.map((x,i)=>x-b[i]),unit=v=>v.map(x=>x/Math.hypot(...v)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function check(camera,aspect){
@@ -23,4 +23,41 @@ test('tight real-camera crop preserves entire elongated board and restores magni
  assert.equal(w*9,h*16);
  assert.ok((rect[2]-rect[0])*346/w/86.7>=1.25);
  assert.throws(()=>detailCrop([-1,0,20,20]));
+});
+
+
+test('detail transition uses exact hold budget, preserves endpoints and fades after reserve',()=>{
+ const full={left:0,top:0,width:1280,height:720};
+ for(const count of [18,20]){
+  const seq=Array.from({length:count},(_,i)=>detailTransitionForHold(i,count));
+  assert.deepEqual(seq[0].contextTransform,full);assert.deepEqual(seq[count-1].contextTransform,full);
+  assert.deepEqual(seq.slice(0,4).map(x=>x.contextTransform),[
+   full,{left:3,top:36,width:1168,height:657},{left:9,top:104,width:944,height:531},contextTransform]);
+  assert.deepEqual(seq.slice(-4).map(x=>x.contextTransform),seq.slice(0,4).map(x=>x.contextTransform).reverse());
+  assert.equal(seq.filter(x=>x.popupOpacity===0).length,8);
+  assert.equal(seq.filter(x=>x.popupOpacity===.5).length,2);
+  assert.equal(seq.filter(x=>x.popupOpacity===1).length,count-10);
+  for(const row of seq){
+   const t=row.contextTransform;assert.equal(t.width/t.height,16/9);
+   assert.ok(t.left>=0&&t.top>=0&&t.left+t.width<=1280&&t.top+t.height<=720);
+   if(row.popupOpacity>0)assert.deepEqual(t,contextTransform);
+   assert.deepEqual(contextPoint([0,0],t),[t.left,t.top]);assert.deepEqual(contextPoint([1280,720],t),[t.left+t.width,t.top+t.height]);
+  }
+ }
+ assert.throws(()=>detailTransitionForHold(-1,18));assert.throws(()=>detailTransitionForHold(0,11));
+});
+
+test('only contiguous selected representative source holds receive transition rows',()=>{
+ const frames=[{sourceStep:5,representative:false},...Array.from({length:20},()=>({sourceStep:6,representative:true})),{sourceStep:7,representative:false},...Array.from({length:18},()=>({sourceStep:8,representative:true}))];
+ const map=buildDetailTransitionMap(frames,[6,8]);assert.equal(map.size,38);assert.equal(map.get(1).holdIndex,0);assert.equal(map.get(20).holdIndex,19);assert.equal(map.get(22).holdCount,18);assert.equal(map.has(0),false);assert.equal(map.has(21),false);
+ assert.throws(()=>buildDetailTransitionMap(frames,[6,6]));assert.throws(()=>buildDetailTransitionMap(frames,[9]));assert.throws(()=>buildDetailTransitionMap(frames,[5]));
+ assert.throws(()=>buildDetailTransitionMap([...frames,...frames.slice(1,21)],[6]));
+});
+
+test('fixed card is in reserved strip and every nonzero halo alpha is detected',()=>{
+ const panel={...detailPanelPosition,width:362,height:237};assert.equal(verifyReservedPanel(panel),true);
+ assert.equal(verifyReservedPanel({...panel,x:863}),false);assert.equal(verifyReservedPanel({...panel,width:400}),false);
+ assert.equal(verifyReservedPanel(panel,{left:0,top:0,width:1280,height:720}),false);
+ assert.equal(hasOccupiedAlpha(Uint8Array.from([255,255,255,0,1,2,3,0])),false);
+ assert.equal(hasOccupiedAlpha(Uint8Array.from([0,0,0,1])),true);assert.throws(()=>hasOccupiedAlpha(Uint8Array.from([0,0,0])));
 });

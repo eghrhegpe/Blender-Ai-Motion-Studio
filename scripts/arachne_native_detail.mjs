@@ -40,3 +40,44 @@ export function detailCrop(rect,w=1280,h=720){
  if(x>l||y>t||x+cw<r||y+ch<b)throw Error('detail crop clips target');
  return [x,y,cw,ch];
 }
+
+// Four existing native frames ease into/out of an editorial whole-frame layout.
+// The second-camera still never moves, and this does not change camera or source schedule.
+const smoothstep=u=>u*u*(3-2*u);
+export function detailTransitionForHold(holdIndex,holdCount){
+ if(!Number.isInteger(holdIndex)||!Number.isInteger(holdCount)||holdCount<12||holdIndex<0||holdIndex>=holdCount)throw Error('invalid detail hold (requires at least 12 frames)');
+ const j=holdIndex,H=holdCount;
+ const phase=j<4?'enter':j>=H-4?'exit':'hold';
+ const ease=phase==='enter'?smoothstep(j/3):phase==='exit'?smoothstep((H-1-j)/3):1;
+ const popupOpacity=phase==='hold'?Math.min(1,(j-3)/2,(H-4-j)/2):0;
+ const width=Math.round((1280-(1280-contextTransform.width)*ease)/16)*16;
+ const transform={left:Math.round(contextTransform.left*ease),top:Math.round(contextTransform.top*ease),width,height:width*9/16};
+ if(transform.left+width>1280||transform.top+transform.height>720)throw Error('detail transition clips context');
+ return {holdIndex,holdCount,phase,ease,popupOpacity,contextTransform:transform};
+}
+export function buildDetailTransitionMap(frames,selected){
+ const requested=new Set(selected),map=new Map(),seen=new Set();
+ if(requested.size!==selected.length)throw Error('duplicate detail hold');
+ for(let start=0;start<frames.length;){
+  const st=frames[start].sourceStep;let end=start+1;
+  while(end<frames.length&&frames[end].sourceStep===st)end++;
+  if(requested.has(st)){
+   if(seen.has(st)||frames.slice(start,end).some(f=>!f.representative))throw Error('detail holds must be contiguous representatives');
+   seen.add(st);for(let index=start;index<end;index++)map.set(index,detailTransitionForHold(index-start,end-start));
+  }
+  start=end;
+ }
+ if(seen.size!==requested.size)throw Error('requested detail hold missing');
+ return map;
+}
+// Stable V8 grid position in the reserved right strip, with the existing 8 px safety halo.
+export const detailPanelPosition=Object.freeze({x:864,y:272});
+export function verifyReservedPanel(panel,t=contextTransform,w=1280,h=720){
+ const {x,y,width,height}=panel;
+ return [x,y,width,height].every(Number.isInteger)&&width>0&&height>0&&x===detailPanelPosition.x&&y===detailPanelPosition.y&&x>=24&&y>=200&&x+width<=w-24&&y+height<=h-50&&width*height<=w*h*.105&&x-8>=t.left+t.width;
+}
+export function hasOccupiedAlpha(raw){
+ if(!raw||raw.length%4)throw Error('RGBA data required');
+ for(let i=3;i<raw.length;i+=4)if(raw[i]!==0)return true;
+ return false;
+}

@@ -65,23 +65,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" != refs/heads/exp/director-native-preview || "$MODE" != smoke || "$SCENE" != n20 || "$LAYOUT" != landscape || "$PUBLISH" != false ]]; then
-            echo '::error::Experimental native director only: exp/director-native-preview, n20, smoke, landscape, publish=false'; exit 1
+          if [[ "$GITHUB_REF" != refs/heads/exp/director-native-preview || "$MODE" != smoke || ( "$SCENE" != n20 && "$SCENE" != n19 && "$SCENE" != n19,n20 ) || "$LAYOUT" != landscape || "$PUBLISH" != false ]]; then
+            echo '::error::Experimental native director only: exp/director-native-preview, n19 or n20 or n19,n20, smoke, landscape, publish=false'; exit 1
           fi
           python -m pip install numpy==2.2.6
           python tests/test_arachne_director_plan.py
           node --test tests/test_arachne_hud.mjs tests/test_arachne_native_detail.mjs
-          python scripts/arachne_full.py --root . --scene n20 --out "$RUNNER_TEMP/v8-inputs/n20"
-          python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n20/steps.json" "$RUNNER_TEMP/v8-inputs/n20/camera-plan.json"
+          python tests/test_arachne_director_transition_verify.py
+          IFS=',' read -ra SCENES <<< "$SCENE"
+          for scene in "${SCENES[@]}"; do
+            python scripts/arachne_full.py --root . --scene "$scene" --out "$RUNNER_TEMP/v8-inputs/$scene"
+            python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/$scene/steps.json" "$RUNNER_TEMP/v8-inputs/$scene/camera-plan.json"
+          done
           python - <<'PYPLAN'
           import json, os, pathlib
-          temp=pathlib.Path(os.environ['RUNNER_TEMP']); p=json.loads((temp/'v8-inputs/n20/camera-plan.json').read_text())
-          assert p['sourceStepCount']==71 and len(p['frames'])<=400
-          matrix={'include':[{'scene':'n20','start':1,'end':71,'id':'n20-director-000001-000071'}]}
+          temp=pathlib.Path(os.environ['RUNNER_TEMP']); scenes=os.environ['SCENE'].split(','); matrix={'include':[]}
+          bounds={'n19':(58,292),'n20':(71,310)}
+          for scene in scenes:
+              p=json.loads((temp/'v8-inputs'/scene/'camera-plan.json').read_text())
+              end,frames=bounds[scene]
+              assert p['sourceStepCount']==end and len(p['frames'])==frames
+              matrix['include'].append({'scene':scene,'start':1,'end':end,'id':f'{scene}-director-000001-{end:06d}'})
+              print(f"Native preview {scene}: {frames} captures, {end} states")
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              for k,v in [('matrix',json.dumps(matrix,separators=(',',':'))),('scenes','["n20"]'),('mode','directed-preview'),('layout','landscape'),('width',1280),('height',720)]:
+              for k,v in [('matrix',json.dumps(matrix,separators=(',',':'))),('scenes',json.dumps(scenes)),('mode','directed-preview'),('layout','landscape'),('width',1280),('height',720)]:
                   print(f'{k}={v}',file=f)
-          print(f"Native preview: {len(p['frames'])} captures, 71 states")
           PYPLAN
       - uses: actions/upload-artifact@v4
         with:
@@ -95,7 +103,7 @@ jobs:
     needs: plan
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     # Official upstream v0.4.0 ships a checked Windows package. Do not replace
     # open-source runtime release with an unpinned third-party Linux archive.
@@ -165,7 +173,12 @@ jobs:
           foreach($f in $fonts){
             $file=Join-Path $fontDir $f.file
             $url="https://raw.githubusercontent.com/notofonts/noto-cjk/$($f.ref)/$($f.family)/OTF/SimplifiedChinese/$($f.file)"
-            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $file
+            $downloaded=$false
+            for($attempt=1;$attempt -le 3;$attempt++){
+              try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $file -ErrorAction Stop; $downloaded=$true; break }
+              catch { if($attempt -eq 3){throw}; Start-Sleep -Seconds (2*$attempt) }
+            }
+            if(-not $downloaded){throw 'Pinned font download failed'}
             if((Get-FileHash -Algorithm SHA256 $file).Hash.ToLowerInvariant() -ne $f.sha){throw "Font SHA mismatch: $($f.file)"}
             Copy-Item $file (Join-Path "$env:WINDIR/Fonts" $f.file)
             New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' -Name "$($f.label) (OpenType)" -Value $f.file -PropertyType String -Force | Out-Null
@@ -204,11 +217,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview')
+          python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview') --require-transition
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: arachne-native-directed-preview-n20
+          name: arachne-native-directed-preview-${{ matrix.scene }}
           path: ${{ runner.temp }}/directed-preview/
           if-no-files-found: error
           retention-days: 14
@@ -216,7 +229,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: arachne-native-directed-preview-diagnostic
+          name: arachne-native-directed-preview-diagnostic-${{ matrix.scene }}
           path: |
             ${{ runner.temp }}/v8-render/frame-manifest.json
             ${{ runner.temp }}/v8-render/native-service.log
@@ -224,7 +237,8 @@ jobs:
             ${{ runner.temp }}/v8-render/native-detail/
             ${{ runner.temp }}/v8-render/native-wide/
             ${{ runner.temp }}/v8-render/layout-wide/
-            ${{ runner.temp }}/v8-inputs/n20/camera-plan.json
-            ${{ runner.temp }}/v8-inputs/n20/proof.json
+            ${{ runner.temp }}/v8-render/fade-proof/
+            ${{ runner.temp }}/v8-inputs/${{ matrix.scene }}/camera-plan.json
+            ${{ runner.temp }}/v8-inputs/${{ matrix.scene }}/proof.json
           if-no-files-found: warn
           retention-days: 7
