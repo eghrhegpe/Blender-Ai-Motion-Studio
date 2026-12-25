@@ -18,6 +18,7 @@
 | [GEO_GENERALIZATION.md](../GEO_GENERALIZATION.md) | 变更交接快照 | 几何证据系统 R2 泛化压力测试：非对称器型候选轴/把手隔离、极端内腔多级视点、复合几何与性能实测 |
 | [TOPOLOGY_OPS_HANDOFF.md](../TOPOLOGY_OPS_HANDOFF.md) | 变更交接快照 | `FILL` / `DELETE_FACE`、cage 分格与验收收口的变更记录和当轮验证 |
 | [CLOUD_DEV.md](../CLOUD_DEV.md) | 云主机交接快照 | 固定路径、SSH 密钥、已装工具、常用命令、环境变量与迁移记录 |
+| [PRACTICE-TERMS.md](../PRACTICE-TERMS.md) | 实验记录（2026-12-25） | 演练入口术语消歧：四件不同的事被叫作「跟练」、41 个含该词的字面串、审计工具的读数、三个命名方案、落点与影响面、待拍板事项 |
 | [SITE.md](../SITE.md) | 当前手册 | 静态站生成器与页面契约：页面生成、导航、URL/跳转、跟练镜像三态的页面表现与生成契约 |
 | [VIEWER-SPLIT.md](../VIEWER-SPLIT.md) | 当前手册（2026-12-22） | 播放器壳 / 版本化课程数据 / 不可变媒体三层拆分：11 门 Pages 接入、geometry pool 保留、历史课程源解析、失败回退与缓存风险 |
 | [RELEASE-CI.md](../RELEASE-CI.md) | 当前手册 | 线上构建与发布：GitHub 工作流与 Runner、缓存键、发布清单生产、资产传递/回源、BuildID 断点恢复与不重建判据 |
