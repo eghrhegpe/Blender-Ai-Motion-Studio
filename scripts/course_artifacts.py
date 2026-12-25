@@ -1,11 +1,10 @@
 """Pages-consumed course artifacts: declare viewer assets, stage them, verify every byte.
 
 The site is built by CI and can carry course viewer assets directly in the Pages artifact. This
-module owns the repository-level `artifacts.index.json` (schema 1), which is independent from
-`releases.index.json` (the long-term GitHub Release archive):
-
-    artifacts.index.json  -> what the Pages build consumes (viewer HTML / video / poster)
-    releases.index.json   -> what GitHub Releases archive (full offline package + viewer assets)
+module reads the typed artifact slice of the single authoritative
+`releases.index.json`. The old `artifacts.index.json` is read only during migration;
+it cannot coexist with a live unified registry. Every public asset comes from
+one pinned GitHub Release; Pages is a verified derived mirror.
 
 Each artifact entry names its source and records SHA-256 + size for every viewer file. Staging
 never trusts an existing cache key alone: cached files are re-hashed against the manifest, and a
@@ -15,8 +14,8 @@ place atomically. Missing sources leave the course in the same explicit degraded
 
 Commands (stdlib only):
 
-    python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets
-    python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root .
+    python scripts/course_artifacts.py verify --assets-dir release-assets
+    python scripts/course_artifacts.py stage --assets-dir release-assets --root .
 """
 import argparse
 import hashlib
@@ -125,8 +124,12 @@ def validate_manifest(data, origin=INDEX):
         if not isinstance(assets, dict) or not assets:
             _fail(origin, f"{where}.assets must be a non-empty object")
         names = set(viewer.values())
-        if set(assets) != names:
-            _fail(origin, f"{where}.assets keys must match viewer files {sorted(names)}")
+        attachments = entry.get("attachments", [])
+        if (not isinstance(attachments, list) or any(not isinstance(n, str) for n in attachments)
+                or len(set(attachments)) != len(attachments) or names & set(attachments)):
+            _fail(origin, f"{where}.attachments must name distinct non-viewer release files")
+        if set(assets) != names | set(attachments):
+            _fail(origin, f"{where}.assets keys must match viewer and attachments")
         if "intro" in viewer:
             source = assets.get(viewer["geometry"])
             if (viewer["intro"] == viewer["geometry"] or not isinstance(source, dict)
@@ -137,12 +140,16 @@ def validate_manifest(data, origin=INDEX):
             try:
                 good = (isinstance(cover, dict) and cover["schema"]=="bams-film-frame-cover-v1"
                         and cover["course"]==course and cover["release"]==version
-                        and type(cover["frame"]) is int and 0 <= cover["frame"] < entry["intro_frames"]
+                        and type(cover["frame"]) is int and cover["frame"] >= 0
+                        and ((cover.get("frame_role", "intro") == "intro"
+                              and cover["frame"] < entry["intro_frames"]
+                              and cover["sourceVideoSha256"] == assets[viewer["intro"]]["sha256"])
+                             or (cover.get("frame_role") == "completion"
+                                 and cover["sourceVideoSha256"] == assets[viewer["video"]]["sha256"]))
                         and (cover["width"],cover["height"])==(1200,675)
                         and cover["resize"]=="Pillow LANCZOS, RGB, 16:9 full-frame"
                         and releases_index.HEX64.fullmatch(cover["pixelSha256"])
-                        and cover["coverSha256"]==assets[viewer["poster"]]["sha256"]
-                        and cover["sourceVideoSha256"]==assets[viewer["intro"]]["sha256"])
+                        and cover["coverSha256"]==assets[viewer["poster"]]["sha256"])
             except (KeyError,TypeError):
                 good=False
             if not good:
@@ -167,7 +174,25 @@ def load_manifest(path, origin=None):
         raise ValueError(f"{path}: cannot read: {error}") from error
     except (UnicodeError, ValueError) as error:
         raise ValueError(f"{path}: invalid JSON: {error}") from error
+    if isinstance(data, dict) and "releases" in data and "artifacts" in data:
+        # The nested artifact records are a view of the one canonical release index.
+        # Validate the complete index first; no independent duplicate record.
+        releases_index.validate_index(data, str(origin or path))
+        data = {"schema": SCHEMA, "artifacts": data["artifacts"]}
     return validate_manifest(data, str(origin or path))
+
+
+def load_public_manifest(root):
+    root = Path(root)
+    canonical = root / releases_index.INDEX
+    legacy = root / INDEX
+    data = releases_index.load_index(canonical)
+    if "artifacts" in data:
+        if legacy.is_file() and load_manifest(legacy)["artifacts"]:
+            raise ValueError("dual live artifact indexes are forbidden")
+        return load_manifest(canonical)
+    # Historical repositories and the one-time migration window only.
+    return load_manifest(legacy)
 
 
 def _latest(entries):
@@ -184,12 +209,17 @@ def artifact_entries(manifest):
     result = {}
     for course, rows in grouped.items():
         entry = _latest(rows)
+        source = entry["source"]
+        release_url = (f'https://github.com/{source["repo"]}/releases/tag/{source["tag"]}'
+                       if source["kind"] == "github-release" else "")
+        download = (f'https://github.com/{source["repo"]}/releases/download/{source["tag"]}/'
+                    if release_url else "")
         result[course] = {
             "course": entry["course"],
             "version": entry["version"],
             "tag": releases_index.tag_name(entry["course"], entry["version"]),
-            "release_url": "",
-            "files": {},  # artifacts are consumed by Pages; GitHub Release downloads stay in releases.index.json
+            "release_url": release_url,
+            "files": {name: download + urllib.parse.quote(name) for name in entry["assets"]} if download else {},
             "assets": entry["assets"],
             "viewer": entry["viewer"],
             "source": entry["source"],
@@ -266,7 +296,7 @@ def stage(root, manifest, assets_dir, course=None, log=None):
         folder = assets_dir / entry["tag"]
         actions[cid] = {}
         pending[cid] = []
-        for name in sorted(entry["assets"]):
+        for name in sorted(set(entry["viewer"].values())):
             status = play_mirror.verify_file(folder / name, entry["assets"][name])
             if status == "ok":
                 actions[cid][name] = "cached"
@@ -390,7 +420,8 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("stage", "verify"):
         sub = commands.add_parser(name)
-        sub.add_argument("--manifest", type=Path, default=SCRIPT_DIR.parent / INDEX)
+        sub.add_argument("--manifest", type=Path, default=None,
+                         help="explicit historical/fixture manifest; default is canonical public registry")
         sub.add_argument("--assets-dir", type=Path, required=True)
         sub.add_argument("--root", type=Path, default=SCRIPT_DIR.parent)
         sub.add_argument("--course", help="limit to one course id")
@@ -398,6 +429,8 @@ def main(argv=None):
         sub.add_argument("--strict", action="store_true", help="exit 1 if any artifact is not ready")
         sub.add_argument("--strict-release", action="store_true",
                          help="exit 1 if a github-release-sourced artifact is not ready")
+        sub.add_argument("--release-only", action="store_true",
+                         help="reject any live git-branch publication row")
     rec = commands.add_parser("record", help="record one local build folder in artifacts.index.json")
     rec.add_argument("--manifest", type=Path, default=SCRIPT_DIR.parent / INDEX)
     rec.add_argument("--course", required=True)
@@ -406,21 +439,13 @@ def main(argv=None):
     rec.add_argument("--repo", default=DEFAULT_REPO, help="owner/name that hosts the release")
     args = parser.parse_args(argv)
     if args.command == "record":
-        try:
-            base = load_manifest(args.manifest) if args.manifest.is_file() else None
-            manifest = record(base, args.course, args.version, args.folder, args.repo)
-            write_manifest(args.manifest, manifest)
-        except (OSError, ValueError) as error:
-            parser.error(str(error))
-        entry = next(item for item in manifest["artifacts"]
-                     if (item["course"], item["version"]) == (args.course, args.version))
-        print(f"recorded {args.course} {args.version}: "
-              + ", ".join(f"{name} {meta['size']} B {meta['sha256'][:12]}" for name, meta in entry["assets"].items()))
-        return 0
+        parser.error("standalone artifact registration is retired; use migrate_artifact_releases.py register-release after publishing verified assets")
     try:
-        manifest = load_manifest(args.manifest)
+        manifest = load_manifest(args.manifest) if args.manifest else load_public_manifest(args.root)
     except ValueError as error:
         parser.error(str(error))
+    if args.release_only and any(row["source"]["kind"] != "github-release" for row in manifest["artifacts"]):
+        parser.error("public publishing accepts GitHub Release assets only")
     if args.command == "stage":
         report = stage(args.root, manifest, args.assets_dir,
                        course=args.course, log=lambda msg: print(msg, file=sys.stderr))

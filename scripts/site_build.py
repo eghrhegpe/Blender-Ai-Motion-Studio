@@ -144,9 +144,14 @@ def load_artifacts_index(root, rel):
     clean = normalize(rel.strip())
     if clean.startswith("../") or clean.startswith("/"):
         raise ValueError(f"site.json: artifacts_index escapes the repository: {rel}")
+    canonical = root / releases_index.INDEX
+    if canonical.is_file() and "artifacts" in releases_index.load_index(canonical) and clean != releases_index.INDEX:
+        raise ValueError("site.json: secondary live artifact index is forbidden")
     path = root / clean
     if not path.is_file():
         return None
+    if clean == releases_index.INDEX:
+        return course_artifacts.load_public_manifest(root)
     return course_artifacts.load_manifest(path)
 
 
@@ -1159,17 +1164,19 @@ def load_manifest(root):
 # Build, receipt, check, write
 # ---------------------------------------------------------------------------
 def merge_mirror_entries(release_entries, artifact_entries):
-    """Merge Release viewer entries with Pages artifact entries.
-
-    For the same course the newer version wins, so registering a newer GitHub Release makes
-    Pages pick it up automatically. For the same version the Pages artifact entry stays
-    authoritative (it is what the Pages cache was seeded from).
-    """
+    """A version has one authority. Historical newer versions may still win."""
     merged = dict(release_entries or {})
     for cid, entry in (artifact_entries or {}).items():
         current = merged.get(cid)
-        if current is None or (releases_index.version_key(entry["version"])
-                               >= releases_index.version_key(current["version"])):
+        if current is None:
+            merged[cid] = entry
+            continue
+        a, b = releases_index.version_key(entry["version"]), releases_index.version_key(current["version"])
+        if a == b:
+            if (entry.get("assets") != current.get("assets") or entry.get("viewer") != current.get("viewer")):
+                raise ValueError(f"{cid} {entry['version']}: conflicting live publication sources")
+            continue  # exact historical alias: prefer the Release authority
+        if a > b:
             merged[cid] = entry
     return merged
 
@@ -1271,6 +1278,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     # video may serve as the exact bound media instead; explicit local extra
     # courses may use their local build, but CI (--no-releases) cannot.
     procedural_media, procedural_geometry, procedural_posters, procedural_intros = {}, {}, {}, {}
+    procedural_releases = {}
     plan.procedural_covers = {}
     plan.concept_covers = {}
     for cid, info in infos.items():
@@ -1278,6 +1286,15 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             continue
         recorded = plan.mirror.pop(cid, None) or {}
         roles = recorded.get("roles") or {}
+        bound_source = ((recorded.get("entry") or {}).get("inputs") or {}).get("course_sha256")
+        if bound_source:
+            source = root / "courses" / cid / f"{cid}.json"
+            if sha256(source.read_bytes()).hexdigest() != bound_source:
+                if require_declared_assets:
+                    raise ValueError(f"{cid}: 课程源与唯一发布版本不一致")
+                continue
+        if recorded.get("release_url"):
+            procedural_releases[cid] = recorded["release_url"]
         video = roles.get("video", {})
         if video.get("status") == "ok":
             procedural_media[cid] = Path(video["path"])
@@ -1394,7 +1411,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                                               display_title=info["title"],
                                               display_subtitle=info["subtitle"] if metas.get(cid, {}).get("subtitle") else None,
                                               course_index_href=rel_url(out, plan.course_index_out),
-                                              source_repo_href=source_repo_href)
+                                              source_repo_href=source_repo_href,
+                                              release_href=procedural_releases.get(cid))
                         payload = {p.name: p.read_bytes() for p in folder.iterdir() if p.is_file()}
                     pages[out] = payload.pop("index.html").decode("utf-8")
                     for name, content in payload.items():

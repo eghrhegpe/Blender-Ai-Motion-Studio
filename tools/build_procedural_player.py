@@ -123,7 +123,7 @@ def theme_css():
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
                  geometry_path=None, poster_path=None, poster_binding=None,
                  intro_path=None, intro_binding=None, intro_frames=None, attribution=None,
-                 display_title=None, display_subtitle=None):
+                 display_title=None, display_subtitle=None, release_href=None):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -183,10 +183,12 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__PLAYER_DATA__": json_script(data),
                     "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回全部课程</a>'
                                       if course_index_href else ""),
+                    "__RELEASE_LINK__": ('<a href="' + html.escape(release_href, quote=True)
+                                         + '">正式 Release · 原始产物</a>' if release_href else ""),
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}
     # Replace in a single scan; never reinterpret a marker inside title or source.
-    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__VIDEO__|__THEME__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__",
+    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__RELEASE_LINK__|__VIDEO__|__THEME__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__",
                   lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
     geometry_metrics_verified = None

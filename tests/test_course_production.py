@@ -138,7 +138,7 @@ class CourseProductionPlanTest(unittest.TestCase):
         self.write_index([])
         manifest = {"schema": 1, "artifacts": [{
             "course": "alpha", "version": "V1",
-            "source": {"kind": "git-branch", "ref": "ci-artifacts", "path": "course-alpha-V1"},
+            "source": {"kind": "github-release", "repo":"owner/repo", "tag":"course-alpha-V1"},
             "assets": {name: {"size": 3, "sha256": "a" * 64} for name in ("index.html", "lesson.mp4")},
             "viewer": {"html": "index.html", "video": "lesson.mp4"},
         }]}

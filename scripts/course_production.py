@@ -137,7 +137,7 @@ def plan_first_releases(root, courses=FIRST_RELEASE_PILOT):
     """
     root = Path(root).resolve()
     release_rows = releases_index.load_index(root / releases_index.INDEX)["releases"]
-    artifact_rows = course_artifacts.load_manifest(root / course_artifacts.INDEX)["artifacts"]
+    artifact_rows = course_artifacts.load_public_manifest(root)["artifacts"]
     registered = {row["course"] for row in release_rows + artifact_rows}
     visible = set(course_impact.course_sources(root)) - course_impact.hidden_courses(root)
     tags = subprocess.run(
@@ -222,11 +222,10 @@ def plan_daily(root, inventory=None):
     by workflow max-parallel. No mutation happens in this planner.
     """
     root = Path(root).resolve()
-    for name in (releases_index.INDEX, course_artifacts.INDEX):
-        if not (root / name).is_file():
-            raise ValueError(f"daily planning requires {name}")
+    if not (root / releases_index.INDEX).is_file():
+        raise ValueError("daily planning requires the release index")
     rows = releases_index.load_index(root / releases_index.INDEX)["releases"]
-    artifacts = course_artifacts.load_manifest(root / course_artifacts.INDEX)["artifacts"]
+    artifacts = course_artifacts.load_public_manifest(root)["artifacts"]
     if rows and inventory is not None and not inventory:
         raise ValueError("empty remote inventory conflicts with registered releases; verify API before production")
     catalog = course_catalog.read(root / "courses").get("courses", {})

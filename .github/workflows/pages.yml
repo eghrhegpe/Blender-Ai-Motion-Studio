@@ -28,13 +28,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: release-assets
-          key: pages-course-assets-v2-${{ hashFiles('artifacts.index.json', 'releases.index.json') }}
+          key: pages-course-assets-v2-${{ hashFiles('releases.index.json', 'artifacts.index.json') }}
           restore-keys: |
             pages-course-assets-v2-
       - name: Stage Pages course assets and verify SHA-256
         run: |
-          python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root .
-          python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets --strict-release
+          python scripts/course_artifacts.py stage --assets-dir release-assets --root . --release-only
+          python scripts/course_artifacts.py verify --assets-dir release-assets --strict-release --release-only
       - name: Fetch viewer assets from GitHub Releases (verify SHA-256)
         run: |
           mkdir -p release-assets

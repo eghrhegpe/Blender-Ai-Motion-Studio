@@ -88,7 +88,8 @@ def measure(root, index_path=None, artifacts_path=None, assets_dir=None, site_di
     assets_dir = Path(assets_dir) if assets_dir else root / "release-assets"
     site_dir = Path(site_dir) if site_dir else root / "_site"
     actual_site_bytes = _dir_bytes(site_dir) if site_dir.is_dir() else None
-    artifacts = _load_json(artifacts_file) if artifacts_file.is_file() else None
+    artifacts = ({"artifacts": index["artifacts"]} if artifacts_path is None and "artifacts" in index
+                 else _load_json(artifacts_file) if artifacts_file.is_file() else None)
     artifacts_total = 0
     if isinstance(artifacts, dict) and isinstance(artifacts.get("artifacts"), list):
         for entry in artifacts["artifacts"]:

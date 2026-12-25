@@ -21,12 +21,12 @@ Pages 工作流本身不跑 Blender，保持无渲染静态构建（全量 11 �
 2. 日常创作只渲必要的关键帧或连续小段用于看形、取景和验证变更；正式发布按明确覆盖范围生成完整时间轴及影片，记录帧数、时长、采样点与 SHA-256。视频若只采样部分事件，标明覆盖量；不把零件数、事务数、拍摄镜头数、教学步骤数或编码帧数当成同一指标。
 3. 每次正式出片由固定版本的源码、日志/时间轴、项目与渲染环境绑定。同一作品的横竖屏、短片与全片应复用原始几何证据；若时间轴或覆盖范围不同，分别保存对应回执。记录运行时间、验证条件和未核验边界。源工程本身不一定保存原始全局操作顺序、键鼠、选区、相机及材料变化；从最终工程恢复前缀或依结构重建的阶段应标注实际来源。
 4. 发布前检查源码可复现、原生项目能打开、实际视频与采样状态对应，测试关键位置（起、中、末，含跨章节）和窄屏阅读；失败先收口，不发布伪造的 GUI 快捷键或未核验全片。当前程序化契约校验脚本、事件、时间轴和主视频，**尚未自动校验 ARCD、运行时版本或全部辅助文件**；这些事实须随课程复现说明、工程包及校验记录保存，不要声称已全部机器验证。
-5. 现有仓库拥有多条独立发布链，选择适合当前成果的一条：
+5. 制作流程可以不同，但正式公开产物只通过 GitHub Release 发布，统一登记到 `releases.index.json`。旧传递分支只保留历史，不是网页回源：
 
 | 类型 | 源和发布路径 | 门禁与边界 |
 | --- | --- | --- |
 | Blender DSL 跟练 | `courses/<id>/<id>.json` → `studio.py check/build/pack` → `course-release.yml` → `releases.index.json` | 使用 BuildID 和正式发布回执；有跟练页 |
-| 程序化源码同步课程 | `tools/import_build_film.py` 导入真实事件+时间轴+原始脚本 → `tools/build_procedural_player.py` → `artifacts.index.json` | `engine/procedural_contract.py` 与 `studio.py check <id>`；不进入 Blender DSL 编译/批量发布矩阵；当前需要在外部实际完成建模和成片，不是 Pages 自动生产视频 |
+| 程序化源码同步课程 | `tools/import_build_film.py` 导入真实事件+时间轴+原始脚本 → `tools/build_procedural_player.py` → 已验证 GitHub Release → `releases.index.json` 的 typed `artifacts` 记录 | `engine/procedural_contract.py` 与 `studio.py check <id>`；不进入 Blender DSL 编译/批量发布矩阵；当前需要在外部实际完成建模和成片，不是 Pages 自动生产视频 |
 | Arachne 作品画廊 | `docs/media/arachne/catalog.json` 登记原始工程/媒体；`arachne-full-release.yml` 全片、`arachne-publish-existing.yml` 验收既有成片 | 已核验全片绑定源码提交、原始 archive/source/tutorial ZIP、视频哈希及覆盖步数，通过 `scripts/arachne_release_index.py` 与 `full-releases.json` 登记 |
 
 程序化课程示例（已有源目录及实测同源 MP4）：
@@ -34,11 +34,11 @@ Pages 工作流本身不跑 Blender，保持无渲染静态构建（全量 11 �
 ```sh
 python studio.py check n28-native-sailor
 python tools/build_procedural_player.py --course courses/n28-native-sailor/n28-native-sailor.json --mp4 /path/to/verified/lesson.mp4 --out /path/to/new-player
-python scripts/course_artifacts.py record --course n28-native-sailor --version V1 --folder /path/to/new-player
-gh release create course-n28-native-sailor-V1 /path/to/new-player/{index.html,lesson.mp4} --notes "…"
+# 先把已验证产物上传到该课唯一 Release（固定 tag、不可覆盖旧版本）。
+python scripts/migrate_artifact_releases.py register-release --entry /path/to/verified-release-entry.json
 ```
 
-`record` 只写清单（`source` 固定钉成 `course-<course>-<version>` 这个 tag，一个 `(course, version)` 不可能有两个来源）；资产必须先作为该 tag 的 Release 资产上传，再用 `stage`/`verify` 取回校验，最后提交清单并通过 Pages 构建和实际网页播放验收。
+最后一条先校验实际公开 Release 的 SHA-256、影片与课程源绑定及封面像素，才更新唯一清单。已有同版本禁止覆盖；新版本使用新 tag。之后提交清单并通过 Pages 和实际网页验收。旧 `ci-artifacts` 只可作为迁移传递或历史证据。
 
 程序化课程的成片也可以挂在 GitHub Release 上，由 Pages 构建按写死的 tag 取回并逐个校验 SHA-256，而不是把 MP4 提交进仓库（`quarry-procedural` 即此形态）：
 
@@ -262,3 +262,7 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 - 资产已经上传但清单推送 5 次仍失败：重跑工作流会因 Release 已存在而报错；此时在本地 `python scripts/releases_index.py add` 提交清单即可（或删掉该 Release 重跑）。
 - GitHub Release 单文件上限 2GB；`releases/` 整目录不进 Git。分享素材的 `share/` 子目录内容打进离线 ZIP，不单独挂为 Release 顶层资产。
 - 站点生成的普通页面保持无脚本、不加载第三方外部资源：公共样式统一引用同源 `site.css`（所有页面共享一份 `<link rel="stylesheet">`，不再逐页内联；界面预览额外引用同源 `presentation.css`，HTML 内同样无内联样式），下载链接只是普通 `<a href>` 指向 GitHub 的 Release 资产；例外是 `ready` 镜像的跟练页：默认由 `viewer_shell` 派生 split 页面（外部 `lesson.data.js` + 共享 `_viewer/<fingerprint>/{viewer.css,player.js}`，媒体仍原样复用 Release），提取失败时回退为 Release 中 Blender 生成的跟练页字节副本。
+## 单一发布事实源迁移（2026-12-25）
+
+统一 `releases.index.json`：`releases` 保留严谨的 Blender BuildID 记录；`artifacts` 保存已核验的程序化/历史 viewer-only Release 记录（不是伪造 Blender 回执），两类不能登记同一课程同版本。两种生产方式均只认固定 GitHub Release；Pages 只是 SHA 校验后的派生镜像。旧 `artifacts.index.json` 在迁移成功后删除活跃登记，分支与旧资产保留。程序化封面仅有一个活跃 poster；原片没有真片头时，使用真实成品结束帧并明确 completion，不能冒充标题首帧。已存在的有效片头如 N26 复用精确 frame0。后续制作真实片头应先生成单一影片，再提取其封面，不另造独立宣传封面。
+迁移工作流使用与 Blender 批次相同的并发组，先完成旧写入者，再逐文件核验既有公开 Release（匹配直接复用，缺失资产仅追加，不覆盖历史资产），在核验完成后原子切换索引和站点配置。若源或登记并发变动则停止并重查，不强推。旧归档缺少原生工程时明确说明，不宣称完整可编辑资产。

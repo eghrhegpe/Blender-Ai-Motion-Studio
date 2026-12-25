@@ -127,8 +127,8 @@ class SiteManifestContractTest(SiteBuildCase):
             self.assertIn(item["label"], preview)
         for marker in (presentation.PREF_STORAGE_KEY, "界面预览",
                        'src="../docs/media/presentation-settings.webp"',
-                       "跟练页（Pages 课程产物）", "artifacts.index.json",
-                       "GitHub Release（可选归档）", "releases.index.json",
+                       "跟练页（Release 校验镜像）", "releases.index.json",
+                       "GitHub Release（唯一发布源）", "releases.index.json",
                        "本地构建（开发者预览）", "独立的开发者预览流程"):
             self.assertIn(marker, preview)
         self.assertNotIn("课程成片发布到 GitHub Release 并登记", preview)
@@ -224,7 +224,7 @@ class SiteManifestContractTest(SiteBuildCase):
 
 
 class MirrorEntryMergeTest(unittest.TestCase):
-    def test_newer_version_wins_across_outlets_and_artifacts_win_ties(self):
+    def test_newer_version_wins_and_same_version_uses_release_or_rejects_conflict(self):
         release = {"chair": {"course": "chair", "version": "V2", "from": "release"}}
         artifact_old = {"chair": {"course": "chair", "version": "V1", "from": "artifact"}}
         merged = site_build.merge_mirror_entries(release, artifact_old)
@@ -239,7 +239,11 @@ class MirrorEntryMergeTest(unittest.TestCase):
 
         release_same = {"chair": {"course": "chair", "version": "V3", "from": "release"}}
         merged = site_build.merge_mirror_entries(release_same, artifact)
-        self.assertEqual(merged["chair"]["from"], "artifact")
+        self.assertEqual(merged["chair"]["from"], "release")
+        release_same["chair"]["assets"] = {"lesson.mp4": {"sha256":"old"}}
+        artifact["chair"]["assets"] = {"lesson.mp4": {"sha256":"different"}}
+        with self.assertRaisesRegex(ValueError, "conflicting live publication"):
+            site_build.merge_mirror_entries(release_same, artifact)
 
 
 if __name__ == "__main__":

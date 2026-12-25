@@ -165,6 +165,16 @@ def validate_index(data, origin=INDEX):
         if schema == SCHEMA:
             _validate_assets(item.get("assets"), files, f"{origin}: {tag}")
             _validate_viewer(item.get("viewer"), files, f"{origin}: {tag}")
+    if "artifacts" in data:
+        # One authoritative Release index, with typed viewer/evidence records for
+        # non-DSL releases and historical viewer-only releases. No fake Blender receipt.
+        import course_artifacts
+        typed = course_artifacts.validate_manifest({"schema": 1, "artifacts": data["artifacts"]}, origin)
+        for item in typed["artifacts"]:
+            if item["source"]["kind"] != "github-release":
+                raise ValueError(f"{origin}: public artifact must be a GitHub Release")
+            if (item["course"], item["version"]) in seen:
+                raise ValueError(f"{origin}: duplicate published version across release types")
     return data
 
 
@@ -251,7 +261,7 @@ def entry_from_folder(folder, course, version, repo):
 def upsert(index, entry, replace=False):
     """Return a new index with entry added (or replacing the same course+version when replace=True)."""
     validate_index(index)
-    candidate = {"schema": index["schema"], "releases": [*index["releases"]]}
+    candidate = {**index, "releases": [*index["releases"]]}
     keep = []
     for item in candidate["releases"]:
         if item["course"] == entry["course"] and item["version"] == entry["version"]:

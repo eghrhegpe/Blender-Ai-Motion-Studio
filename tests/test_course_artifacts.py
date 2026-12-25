@@ -63,8 +63,9 @@ class CourseArtifactsTest(unittest.TestCase):
             self.assertEqual(validated["schema"], 1)
             entries = course_artifacts.artifact_entries(manifest)
             self.assertEqual(entries["goblet"]["tag"], "course-goblet-V2")
-            self.assertEqual(entries["goblet"]["files"], {})
-            self.assertEqual(entries["goblet"]["release_url"], "")
+            base = "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases"
+            self.assertEqual(entries["goblet"]["files"], {name: f"{base}/download/course-goblet-V2/{name}" for name in FILES})
+            self.assertEqual(entries["goblet"]["release_url"], f"{base}/tag/course-goblet-V2")
             self.assertEqual(set(entries["goblet"]["assets"]), set(FILES))
 
             older = copy.deepcopy(manifest["artifacts"][0])
@@ -122,7 +123,7 @@ class CourseArtifactsTest(unittest.TestCase):
             self.assertFalse((assets / "course-goblet-V2" / "lesson.mp4").exists())
 
     def test_checked_in_manifest_has_exactly_one_publishing_channel(self):
-        manifest = course_artifacts.load_manifest(ROOT / "artifacts.index.json")
+        manifest = course_artifacts.load_public_manifest(ROOT)
         for entry in manifest["artifacts"]:
             source = entry["source"]
             self.assertEqual(source["kind"], "github-release", entry["course"])
@@ -234,24 +235,15 @@ class CourseArtifactsTest(unittest.TestCase):
                     course_artifacts.record(None, "goblet", "V2", folder)
 
 
-    def test_cli_record_roundtrip_and_obsolete_self_hosted_workflow_removed(self):
+    def test_cli_record_rejected_and_obsolete_self_hosted_workflow_removed(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "out"
             write_files(folder)
             manifest_path = Path(tmp) / "artifacts.index.json"
-            with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
-                code = course_artifacts.main(["record", "--manifest", str(manifest_path), "--course", "goblet",
-                                              "--version", "V2", "--folder", str(folder)])
-            self.assertEqual(code, 0)
-            payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-            self.assertEqual(payload, course_artifacts.record(None, "goblet", "V2", folder))
-            self.assertTrue(manifest_path.read_text(encoding="utf-8").endswith("\n"))
-            # re-running with identical bytes leaves the file identical (idempotent)
-            before = manifest_path.read_text(encoding="utf-8")
-            with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
-                self.assertEqual(course_artifacts.main(["record", "--manifest", str(manifest_path), "--course", "goblet",
-                                                        "--version", "V2", "--folder", str(folder)]), 0)
-            self.assertEqual(manifest_path.read_text(encoding="utf-8"), before)
+            with redirect_stdout(StringIO()), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                course_artifacts.main(["record", "--manifest", str(manifest_path), "--course", "goblet",
+                                       "--version", "V2", "--folder", str(folder)])
+            self.assertFalse(manifest_path.exists(), "retired branch CLI must not write a live manifest")
 
         self.assertFalse(
             (ROOT / ".github" / "workflows" / "course-artifacts.yml").exists(),

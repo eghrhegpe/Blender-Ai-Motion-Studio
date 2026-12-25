@@ -38,7 +38,7 @@ Motion Studio 让 AI 的建模作品与制作过程可以被观察、复现和�
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数以 [命令参考](docs/COMMANDS.md) 为准；查看器操作、引擎边界与发布约定仍以 README 与 [架构边界](docs/ARCHITECTURE.md) 为准。
 
-**仓库布局：**根目录只保留入口脚本和仓库级声明：`studio.py`（静态预检 `check`、预览、构建、打包、`new` 新建课程骨架）、`run_tests.py`（回归测试总入口）、`README.md`、`LICENSE`，以及三份声明清单 `site.json`（静态站）、`artifacts.index.json`（Pages 直接消费的课程跟练产物）与 `releases.index.json`（GitHub Release 长期归档）。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages / 发版工作流，`tests/` 放测试与夹具，`scripts/` 放课程库、静态站生成器与发布清单工具，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围、交接文档与文档索引（`docs/INDEX.md`）。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
+**仓库布局：**根目录只保留入口脚本和仓库级声明：`studio.py`（静态预检 `check`、预览、构建、打包、`new` 新建课程骨架）、`run_tests.py`（回归测试总入口）、`README.md`、`LICENSE`，以及两份声明清单 `site.json`（静态站）与 `releases.index.json`（唯一正式发布清单，含原生与普通课程）。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages / 发版工作流，`tests/` 放测试与夹具，`scripts/` 放课程库、静态站生成器与发布清单工具，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围、交接文档与文档索引（`docs/INDEX.md`）。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
 
 **许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](docs/LICENSE-SCOPE.md)。
 
@@ -179,7 +179,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 跟练页右上角「播放设置」是观看者偏好，不重新编码视频：可切换显示字号（小/标准/大，章节列表、按钮、提示同步缩放）、显示操作提示、显示快捷键列表、高对比模式、单步循环和 `0.5–1.25×` 速度；设置只写入浏览器 `localStorage` 的版本化键 `motion-studio:player:v1`，不保存课程数据，禁用存储时照常运行。导出主题由制作者用 `--theme` 决定，播放器设置只影响当前浏览器外观与播放行为。
 
-在线查看界面：GitHub Pages 页脚「界面预览」（`/presentation/`）提供无脚本交互预览，可直接点选 Studio / Classroom / Minimal 与字号、提示、快捷键 HUD、高对比、单步循环、速度设置；页面 CSS 变量由 `engine/themes/*.json` 现场派生，主题清单、字号/开关/速度控件与高对比色板由纯标准库的 `engine/presentation.py` 统一提供给真实播放器、静态预览和测试，不是第二份色板。Pages 流水线校验 `artifacts.index.json` 与 `releases.index.json` 中的可用跟练资产（SHA-256 校验通过才算 ready）后，ready 课程会出现在首页直达入口、课程详情、跟练中心与播放器壳 `learn/<id>/index.html`；跟练中心不再列出未发布或降级课程目录，未上线课程只在课程库与课程详情说明学习方式。完整发布与资产流转以 [RELEASE-CI.md](docs/RELEASE-CI.md) 为准。
+在线查看界面：GitHub Pages 页脚「界面预览」（`/presentation/`）提供无脚本交互预览，可直接点选 Studio / Classroom / Minimal 与字号、提示、快捷键 HUD、高对比、单步循环、速度设置；页面 CSS 变量由 `engine/themes/*.json` 现场派生，主题清单、字号/开关/速度控件与高对比色板由纯标准库的 `engine/presentation.py` 统一提供给真实播放器、静态预览和测试，不是第二份色板。Pages 流水线校验 `releases.index.json` 中的可用跟练资产（SHA-256 校验通过才算 ready）后，ready 课程会出现在首页直达入口、课程详情、跟练中心与播放器壳 `learn/<id>/index.html`；跟练中心不再列出未发布或降级课程目录，未上线课程只在课程库与课程详情说明学习方式。完整发布与资产流转以 [RELEASE-CI.md](docs/RELEASE-CI.md) 为准。
 
 构建日志会分别显示 Blender 导出、几何校验、渲染、网页、视频解码和 ZIP 的耗时。整课取景轨迹由几何校验算一次，渲染和网页只在同一个构建运行目录内复用；轨迹不会进入成品或跨构建复用。
 

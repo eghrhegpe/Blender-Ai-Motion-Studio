@@ -59,7 +59,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 封面 | 取图顺序：① 当前影片绑定且核验的精确帧封面；② 已校验 `ready` 镜像的最新 Release 封面（`practice/<id>/cover.jpg`，见 [media/README.md](media/README.md)）；③ 仓库备用小图；④ 都没有才渲染分类占位。仓库小图两条来源：有预览片的课直接用它自己片头的标题帧（`build/<id>/preview/frame-00.png`，与 `cup.webp` 同做法，不要重排字）；只有渲染图的课用 `python3 tools/make_course_cover.py --still <渲染图> --eyebrow "BLENDER / 建模练习" --title … --subtitle … --note … --out docs/media/covers/<id>.webp`。发布包里的 `cover.jpg`（`release-assets/` 不入库）核验并镜像后自动在 Pages 生效，无需重复转存。影片精确帧用 `--film --course --release --source-video-sha256`，宣传合成影片截帧需显式 `--composite`，不添加精确帧来源记录。编排时别把 `courses/<id>/<id>.json` 的 `number` 当唯一编号——`bow`/`desk`、`lamp`/`shelf`/`tshirt-*`、`breakfast-tray`/`study-scene` 上是重复值 |
 | 发布包列表 · 本机 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套判定 |
 | 发布包列表 · 线上 | `releases.index.json`（schema 2） | `releases_index.load_index` 严格校验；链接指向 GitHub Release 资产 |
-| 跟练镜像 | `artifacts.index.json`（Pages 产物出口）或 `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR`；按版本号取新，同版本 Pages 产物优先 | `play_mirror.inspect_entries` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态；`practice.split_viewer=true` 时再从已校验旧 HTML 派生最新播放器壳（失败则原样回退） |
+| 跟练镜像 | `releases.index.json` 的 `viewer` + `assets`（包含类型化程序化产物）；按版本号取新，同版本冲突拒绝 | `play_mirror.inspect_entries` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态；`practice.split_viewer=true` 时再从已校验旧 HTML 派生最新播放器壳（失败则原样回退） |
 | 路线 / 实践 | `courses/paths.json` / `courses/projects.json` | `load_declared_data` 校验 schema 与引用；引用不存在/隐藏课程直接报错；路线只内嵌进课程库顶部，不再单独成页；作品实践每项只保留目标、技术要求、检查清单与先修课程链接，课程详情页反向列出对应任务 |
 | 界面预览 | `engine/themes/*.json` 的色板与圆角、`engine/presentation.py` 的主题/控件/高对比注册表、`site.json.presentation` 的标题/说明/实拍图 | 无脚本 HTML + CSS `:has()` 点选主题与播放设置；页脚「界面预览」进入；主题、字号、开关、速度控件与规则现场派生并进入 `site-manifest.json` 输入 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
@@ -96,8 +96,8 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 公开构建 `site_build.py --no-releases --release-assets DIR` 只消费清单声明并已按 SHA-256 校验的 viewer 资产（`index.html` / `lesson.mp4` / `cover.jpg`）；开启 `practice.split_viewer` 时，`index.html` 仅作为旧页数据源，输出改为当前 `viewer_shell` 播放器 + 版本化 `lesson.data.js`：
 
-- `artifacts.index.json`（Pages 产物出口）与 `releases.index.json` 的 `viewer` + `assets` 都经 `play_mirror.inspect_entries` 校验；同一课程按版本号取新，同版本 Pages 产物优先。
-- 页面侧不读取未声明或未校验的本地文件；`artifacts.index.json` 的生产、`course_artifacts.py stage/record`、缓存键与回源、Release 资产下载（唯一来源）全部由 [RELEASE-CI.md](RELEASE-CI.md) 统一说明。
+- 唯一 `releases.index.json`（包含类型化程序化产物）的 `viewer` + `assets` 经 `play_mirror.inspect_entries` 校验；同一课程按版本号取新，同版本冲突拒绝。
+- 页面侧不读取未声明或未校验的本地文件；唯一发布清单的生产、`course_artifacts.py stage`、缓存键与回源、Release 资产下载（唯一来源）全部由 [RELEASE-CI.md](RELEASE-CI.md) 统一说明。
 - 播放器壳与课程数据分离（最新兼容播放器 + 版本化 `lesson.data.js` + 原样媒体；单课 CLI 为 `scripts/split_viewer.py`，生产路径为 `site_build.py` 的 `derive_split_practice()`）见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。Pages 工作流以 `fetch-depth: 0` 支持按 `course_sha256` 解析历史课程源；失败时自动回退原 monolithic HTML 并在 manifest 记录。
 
 ## 页面去重与旧入口跳转
@@ -185,7 +185,7 @@ Arachne 官方 CLI）或 `Blender 脚本`，取不到依据时写 `程序化`。
 | `base_url` | 站点绝对地址：canonical、`og:url`、`og:image`、`sitemap.xml`、`robots.txt` 与 404 绝对链接 |
 | `repository` | `owner/name`：页脚源码/编辑链接与开发者页 Issues 链接 |
 | `releases_index` | 线上发布清单路径；声明了但文件不存在视为暂无线上发布，损坏或不合法直接报错 |
-| `artifacts_index` | Pages 直接消费的课程产物清单路径（`artifacts.index.json`）；声明了但文件不存在视为暂无课程产物，损坏或不合法直接报错 |
+| `artifacts_index` | 统一发布清单路径（`releases.index.json`）；旧独立清单仅为切换前的兼容读取，切换后拒绝第二份清单 |
 
 ## 改内容时怎么做
 

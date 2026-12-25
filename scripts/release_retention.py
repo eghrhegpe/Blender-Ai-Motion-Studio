@@ -79,7 +79,8 @@ def index_tags(root, index_path=None):
         data = releases_index.load_index(index_file)
     except ValueError:
         return set()
-    return {item["tag"] for item in data.get("releases", [])}
+    return ({item["tag"] for item in data.get("releases", [])}
+            | {item["source"]["tag"] for item in data.get("artifacts", [])})
 
 
 def plan(release_rows, keep=2, protected_tags=()):
