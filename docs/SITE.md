@@ -97,7 +97,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 公开构建 `site_build.py --no-releases --release-assets DIR` 只消费清单声明并已按 SHA-256 校验的 viewer 资产（`index.html` / `lesson.mp4` / `cover.jpg`）；开启 `practice.split_viewer` 时，`index.html` 仅作为旧页数据源，输出改为当前 `viewer_shell` 播放器 + 版本化 `lesson.data.js`：
 
 - `artifacts.index.json`（Pages 产物出口）与 `releases.index.json` 的 `viewer` + `assets` 都经 `play_mirror.inspect_entries` 校验；同一课程按版本号取新，同版本 Pages 产物优先。
-- 页面侧不读取未声明或未校验的本地文件；`artifacts.index.json` 的生产、`course_artifacts.py stage/record`、受控传递分支 `ci-artifacts`、缓存键与回源、Release 资产下载全部由 [RELEASE-CI.md](RELEASE-CI.md) 统一说明。
+- 页面侧不读取未声明或未校验的本地文件；`artifacts.index.json` 的生产、`course_artifacts.py stage/record`、缓存键与回源、Release 资产下载（唯一来源）全部由 [RELEASE-CI.md](RELEASE-CI.md) 统一说明。
 - 播放器壳与课程数据分离（最新兼容播放器 + 版本化 `lesson.data.js` + 原样媒体；单课 CLI 为 `scripts/split_viewer.py`，生产路径为 `site_build.py` 的 `derive_split_practice()`）见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。Pages 工作流以 `fetch-depth: 0` 支持按 `course_sha256` 解析历史课程源；失败时自动回退原 monolithic HTML 并在 manifest 记录。
 
 ## 页面去重与旧入口跳转

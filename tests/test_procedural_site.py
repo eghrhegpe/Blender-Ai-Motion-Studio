@@ -39,7 +39,7 @@ class ProceduralSiteTests(unittest.TestCase):
             staged = root / "release-assets"
             bundle = staged / f"course-{cid}-V1"
             build_player(course, bundle)
-            index = course_artifacts.record(None, cid, "V1", bundle, "ci-artifacts")
+            index = course_artifacts.record(None, cid, "V1", bundle)
             course_artifacts.write_manifest(root / "artifacts.index.json", index)
             config = root / "site.json"
             settings = json.loads(config.read_text()); settings["artifacts_index"] = "artifacts.index.json"
@@ -75,7 +75,7 @@ class ProceduralSiteTests(unittest.TestCase):
             staged = root / "release-assets"
             folder = staged / f"course-{cid}-V1"
             build_player(course, folder)
-            index = course_artifacts.record(None, cid, "V1", folder, "ci-artifacts")
+            index = course_artifacts.record(None, cid, "V1", folder)
             course_artifacts.write_manifest(root / "artifacts.index.json", index)
             site_config = root / "site.json"
             config = json.loads(site_config.read_text())
@@ -108,7 +108,7 @@ class ProceduralSiteTests(unittest.TestCase):
             build_player(course, folder)
             poster = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a4f0AAAAASUVORK5CYII=")
             (folder / "cover.png").write_bytes(poster)
-            index = course_artifacts.record(None, cid, "V1", folder, "ci-artifacts")
+            index = course_artifacts.record(None, cid, "V1", folder)
             row = index["artifacts"][0]
             row["viewer"]["poster"] = "cover.png"
             row["assets"]["cover.png"] = {"size": len(poster), "sha256": hashlib.sha256(poster).hexdigest()}
@@ -142,7 +142,7 @@ class ProceduralSiteTests(unittest.TestCase):
             concat = folder / "concat.txt"; concat.write_text("file 'lesson-geometry.mp4'\nfile 'lesson-geometry.mp4'\n")
             subprocess.run(["ffmpeg","-nostdin","-v","error","-f","concat","-safe","1","-i",str(concat),
                             "-map","0:v:0","-c","copy",str(intro)],check=True,timeout=20)
-            index = course_artifacts.record(None,cid,"V1",folder,"ci-artifacts")
+            index = course_artifacts.record(None, cid, "V1", folder)
             row = index["artifacts"][0]
             for role, file in (("geometry",geometry),("intro",intro)):
                 payload = file.read_bytes(); row["viewer"][role] = file.name

@@ -34,10 +34,11 @@ Pages 工作流本身不跑 Blender，保持无渲染静态构建（全量 11 �
 ```sh
 python studio.py check n28-native-sailor
 python tools/build_procedural_player.py --course courses/n28-native-sailor/n28-native-sailor.json --mp4 /path/to/verified/lesson.mp4 --out /path/to/new-player
-python scripts/course_artifacts.py record --course n28-native-sailor --version V1 --folder /path/to/new-player --source-ref ci-artifacts --source-path course-n28-native-sailor-V1
+python scripts/course_artifacts.py record --course n28-native-sailor --version V1 --folder /path/to/new-player
+gh release create course-n28-native-sailor-V1 /path/to/new-player/{index.html,lesson.mp4} --notes "…"
 ```
 
-最后一条仅更新本地清单；真实资产必须先上传至相应 ref/path，再提交清单、通过 Pages 构建和实际网页播放验收。
+`record` 只写清单（`source` 固定钉成 `course-<course>-<version>` 这个 tag，一个 `(course, version)` 不可能有两个来源）；资产必须先作为该 tag 的 Release 资产上传，再用 `stage`/`verify` 取回校验，最后提交清单并通过 Pages 构建和实际网页播放验收。
 
 程序化课程的成片也可以挂在 GitHub Release 上，由 Pages 构建按写死的 tag 取回并逐个校验 SHA-256，而不是把 MP4 提交进仓库（`quarry-procedural` 即此形态）：
 
@@ -170,12 +171,12 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
    └─ 出口 B（归档）：releases.index.json  → GitHub Release（离线 ZIP、模型、回放脚本、正式版本）
 ```
 
-- `artifacts.index.json`（schema 1）由 `scripts/course_artifacts.py` 校验；条目记录 `source` 与每个 viewer 文件的 `sha256`/`size`，不要求存在同名 Release。
-- `pages.yml`：`actions/checkout` 使用 `fetch-depth: 0`（`split_viewer` 按发布回执的 `course_sha256` 在历史中定位旧版课程 JSON）→ 恢复 `release-assets/` 缓存 → `course_artifacts.py stage --git-fetch`（缓存逐个重算 SHA-256，缺失/不符才回源）→ `verify` → `play_mirror.py --index releases.index.json --assets-dir release-assets --fetch` 单独拉取 Release 清单里的 viewer 资产 → `site_build.py --no-releases --release-assets release-assets` 构建并随 Pages Artifact 一次部署。页面如何呈现三态与降级由 [SITE.md](SITE.md) 定义；split 派生细节与回退边界见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。
+- `artifacts.index.json`（schema 1）由 `scripts/course_artifacts.py` 校验；条目记录 `source` 与每个 viewer 文件的 `sha256`/`size`。`source.kind` **只接受 `github-release`** 并必须钉住 `course-<course>-<version>`：`git-branch` 会直接被拒绝（`已停用`），避免同一门课在分支和 Release 上各发一次、两份字节各自漂移。
+- `pages.yml`：`actions/checkout` 使用 `fetch-depth: 0`（`split_viewer` 按发布回执的 `course_sha256` 在历史中定位旧版课程 JSON）→ 恢复 `release-assets/` 缓存 → `course_artifacts.py stage`（缓存逐个重算 SHA-256，缺失/不符才从固定 tag 的 Release 下载）→ `verify` → `play_mirror.py --index releases.index.json --assets-dir release-assets --fetch` 单独拉取 Release 清单里的 viewer 资产 → `site_build.py --no-releases --release-assets release-assets` 构建并随 Pages Artifact 一次部署。页面如何呈现三态与降级由 [SITE.md](SITE.md) 定义；split 派生细节与回退边界见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。
 - `scripts/course_artifacts.py record --course <id> --version <V> --folder <构建产物目录>` 从本地构建目录读取 `index.html` / `lesson.mp4` / 可选 `cover.jpg`，计算 SHA-256 与字节数并确定性写回 `artifacts.index.json`（同课程同版本替换、其它条目保留、排序稳定；缺必需文件/空文件/非法 id 直接报错）。
-- **受控传递分支与回源**：`goblet-V2` 的三个 viewer 文件（约 19 MB）通过临时分支 `ci-artifacts` 的 `course-goblet-V2/` 传递（不合并进 master）。2026-12-22 曾删除该分支验证纯缓存部署（Pages #36 成功；临时改清单使缓存键失配后 #37 如实降级：降级页 + `lesson.mp4` 404 + 跟练中心显示“镜像未就绪 · 降级”；撤销后 #38 命中暖缓存恢复）。由于 `artifacts.index.json` 的 `source` 仍指向 `ci-artifacts`，随后**恢复了该分支**（`e199a85`，含 `course-goblet-V2/{index.html,lesson.mp4,cover.jpg}`），作为冷缓存回源通道；旧的 `course-artifacts.yml` 自托管工作流已于 2026-12-22 移除（0 次运行、GitHub 托管 runner 时代不再维护）；`scripts/course_artifacts.py record` 与 `ci-artifacts` 分支仅作既有 `artifacts.index.json` 回源和手工维护保留，不要再删除该分支，除非同时移除清单里的 `source` 并有新的正式产物生产者。
-- 冷缓存现在可从 `ci-artifacts` 分支回源：`course_artifacts.py stage --git-fetch` 拉取分支并二次校验 SHA-256 后重新写入缓存。若分支缺失且缓存不可用，行为仍是上面的明确降级。`artifacts.index.json` 的任何改动都会改变缓存键，导致所有课程资产重新走 stage（有回源分支时可恢复）；后续应改为按课程/构建身份分键。
-- 旧的在线产物专用流水线 `course-artifacts.yml` 因自托管 runner 已停用、历史上 0 次运行，于 2026-12-22 从 `.github/workflows/` 删除，避免 Actions 侧边栏出现无用入口。新课程统一走 `Course production` / `Course release`；`scripts/course_artifacts.py record` 仍可用于维护既有 `artifacts.index.json` 与 `ci-artifacts` 回源记录。
+- **单一来源（2026-12-25 收敛）**：渲染器统一后，课程产物只走 GitHub Release。原先 5 门程序化课（n26/n28/n29/n30/n31）的 viewer 资产是从受控传递分支 `ci-artifacts` 直接读的，与 DSL 课程的 Release 通道并行——同一门课存在两条发版路径，封面与视频可能各取一边。现已逐字节原样发布成 `course-<id>-V1` 的 Release（sha256 与清单一致，见 `stage`/`verify` 输出），清单 `source` 全部改成 `github-release`，并把 `git-branch` 从 schema 里移除；`goblet` V2 的清单条目删除（已被 Release `course-goblet-V5` 取代）。`ci-artifacts` 分支保留只作历史，不再被 Pages 读取。
+- 冷缓存从同一个 Release 回源：`course_artifacts.py stage` 下载缺的或摘要不符的文件并写回缓存，`verify --strict-release` 让已发布课程缺片直接构建失败。缓存键仍是 `artifacts.index.json` + `releases.index.json` 的哈希，所以清单变更会重算全部资产（Release 侧随时可取回，不会因缓存冷掉而降级）。
+- 旧的在线产物专用流水线 `course-artifacts.yml` 因自托管 runner 已停用、历史上 0 次运行，于 2026-12-22 从 `.github/workflows/` 删除，避免 Actions 侧边栏出现无用入口。新课程统一走 `Course production` / `Course release`；`scripts/course_artifacts.py record` 现在只写清单（`source` 固定为该课程自己版本的 Release tag），资产必须先上传成 Release 资产。
 - **Pages 资产使用滚动缓存（v2）**：key 为 `pages-course-assets-v2-${{ hashFiles('artifacts.index.json', 'releases.index.json') }}`，并以 `restore-keys: pages-course-assets-v2-` 回退到最近的缓存；清单变化时先恢复上一版目录，再由 `course_artifacts.py stage` / `play_mirror.py --fetch` 只补缺失或 SHA-256 不符的文件，最后保存新 key。缓存只加速、不可信：命中仍逐文件重算 SHA-256，源不可达时页面明确降级（页面契约见 [SITE.md](SITE.md)）。Pages 构建结束后由 `scripts/asset_budget.py` 把 Release 资产总量、Pages 镜像总量、站点大小写入 Job Summary，并以 `--warn-pages-mb 850 --max-pages-mb 950 --strict` 作为部署前硬护栏：超过 950 MB 直接失败并阻止 Pages 部署（低于 GitHub Pages 约 1 GB 的硬上限，给打包留出余量）。`site.json.practice.mirror_budget_mb`（当前 850 MB）由 `scripts/mirror_budget.py` 统一驱动：`play_mirror.py --fetch` 在下载前就按学习路径顺序筛选预算内课程，预算外课程不进入 `release-assets`；`site_build.py` 渲染前用同一选择再裁剪在线镜像，预算外的已发布课程不复制 viewer 资产进 Pages，只保留 Release 下载入口与降级页。`practice.split_viewer` 只改变已选 `ready` 课程的在线页面表达，不改变预算选择与 Release 资产校验。
 - Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 11 门 Release viewer 资产合计 174,788,468 B（166.69 MiB），Pages 全量站点（含 split 派生）150 files / 178,492,773 B（170.22 MiB）。Goblet V3 在线页面为 23 KB 播放器壳 + 7.53 MB `lesson.data.js` + 全站共享 51.8 KB CSS/JS（旧 monolithic 为 7.58 MB HTML）。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
 - **旧 Release 保留策略**：`scripts/release_retention.py` 从 GitHub Releases API 元数据计算每门课保留最新 `--keep`（默认 2）个版本；`releases.index.json` 当前引用的 tag 始终受保护，草稿/预发布/非课程 tag 永不进入删除候选。`release-retention.yml` 为手动工作流，默认 `apply=false` 仅输出 Job Summary 与剪枝字节数；管理员确认后显式 `apply=true` 才执行 `gh release delete <tag> --yes`（不加 `--cleanup-tag`，Git tag 保留用于审计与版本规划）。`--apply` 需要 `GH_TOKEN`/`GITHUB_TOKEN`。

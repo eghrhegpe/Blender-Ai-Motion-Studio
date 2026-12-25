@@ -2,40 +2,12 @@
   "schema": 1,
   "artifacts": [
     {
-      "course": "goblet",
-      "version": "V2",
-      "source": {
-        "kind": "git-branch",
-        "ref": "ci-artifacts",
-        "path": "course-goblet-V2"
-      },
-      "assets": {
-        "index.html": {
-          "sha256": "201523445fec54ec5137ebccf4d4baac717c9ab223d685f386fac17b061901da",
-          "size": 7573237
-        },
-        "lesson.mp4": {
-          "sha256": "313face2084c96176e67b00557d5b4da3095fabbd112e7ee461985c320d31ef1",
-          "size": 11201759
-        },
-        "cover.jpg": {
-          "sha256": "44c6f677a9ce15578a04902336bf35b893a905be0f2c47394768d43b67cd26f3",
-          "size": 143403
-        }
-      },
-      "viewer": {
-        "html": "index.html",
-        "video": "lesson.mp4",
-        "poster": "cover.jpg"
-      }
-    },
-    {
       "course": "n26-native-boots",
       "version": "V1",
       "source": {
-        "kind": "git-branch",
-        "ref": "ci-artifacts",
-        "path": "course-n26-native-boots-V1"
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n26-native-boots-V1"
       },
       "assets": {
         "index.html": {
@@ -85,9 +57,9 @@
       "course": "n28-native-sailor",
       "version": "V1",
       "source": {
-        "kind": "git-branch",
-        "ref": "ci-artifacts",
-        "path": "course-n28-native-sailor-V1"
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n28-native-sailor-V1"
       },
       "assets": {
         "index.html": {
@@ -113,9 +85,9 @@
       "course": "n29-native-pleated-skirt",
       "version": "V1",
       "source": {
-        "kind": "git-branch",
-        "ref": "ci-artifacts",
-        "path": "course-n29-native-pleated-skirt-V1"
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n29-native-pleated-skirt-V1"
       },
       "assets": {
         "index.html": {
@@ -141,9 +113,9 @@
       "course": "n30-native-neckerchief",
       "version": "V1",
       "source": {
-        "kind": "git-branch",
-        "ref": "ci-artifacts",
-        "path": "course-n30-native-neckerchief-V1"
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n30-native-neckerchief-V1"
       },
       "assets": {
         "index.html": {
@@ -169,9 +141,9 @@
       "course": "n31-native-pleated-shorts",
       "version": "V1",
       "source": {
-        "kind": "git-branch",
-        "ref": "ci-artifacts",
-        "path": "course-n31-native-pleated-shorts-V1"
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n31-native-pleated-shorts-V1"
       },
       "assets": {
         "index.html": {

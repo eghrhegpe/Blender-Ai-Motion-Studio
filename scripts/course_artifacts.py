@@ -16,7 +16,7 @@ place atomically. Missing sources leave the course in the same explicit degraded
 Commands (stdlib only):
 
     python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets
-    python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root . --git-fetch
+    python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root .
 """
 import argparse
 import hashlib
@@ -39,8 +39,12 @@ import releases_index  # noqa: E402
 
 INDEX = "artifacts.index.json"
 SCHEMA = 1
-SOURCE_KINDS = ("git-branch", "github-release")
-REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+# One publishing channel per course artifact: a pinned GitHub Release. A branch
+# used to be accepted as a second source; two channels meant the same course
+# could be "released" twice and drift, so it is refused outright now.
+SOURCE_KINDS = ("github-release",)
+DEFAULT_REPO = "eghrhegpe/Blender-Ai-Motion-Studio"
+RETIRED_KIND = "git-branch"
 
 
 def _fail(origin, message):
@@ -51,15 +55,11 @@ def _validate_source(source, origin, index, course=None, version=None):
     if not isinstance(source, dict):
         _fail(origin, f"artifacts[{index}].source must be an object")
     kind = source.get("kind")
+    if kind == RETIRED_KIND:
+        _fail(origin, f"artifacts[{index}].source.kind={RETIRED_KIND!r} 已停用：课程产物只有 GitHub Release 一个来源；"
+                      f"请把产物发布成 tag course-<course>-<version>，再把 source 改成 github-release 钉住该 tag")
     if kind not in SOURCE_KINDS:
         _fail(origin, f"artifacts[{index}].source.kind must be one of {', '.join(SOURCE_KINDS)}")
-    if kind == "git-branch":
-        ref = source.get("ref")
-        path = source.get("path")
-        if not isinstance(ref, str) or not REF_RE.fullmatch(ref) or ".." in ref or ref.endswith("/"):
-            _fail(origin, f"artifacts[{index}].source.ref is not a valid branch name: {ref!r}")
-        if not isinstance(path, str) or not path or path.startswith("/") or ".." in path.split("/"):
-            _fail(origin, f"artifacts[{index}].source.path must stay inside the branch: {path!r}")
     if kind == "github-release":
         # A release source pins one tag. `latest` is refused on purpose: an old
         # course must keep the video it was recorded against.
@@ -203,29 +203,12 @@ def artifact_entries(manifest):
     return result
 
 
-def _git(root, *args, timeout=120):
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=timeout)
-
-
-def _ref_candidates(ref):
-    return (f"refs/remotes/origin/{ref}", ref, f"refs/heads/{ref}")
-
-
-def _read_from_git(root, ref, path, name):
-    rel = f"{path.rstrip('/')}/{name}"
-    for candidate in _ref_candidates(ref):
-        proc = _git(root, "show", f"{candidate}:{rel}")
-        if proc.returncode == 0:
-            return proc.stdout
-    return None
-
-
 def _download_release(repo, tag, name, timeout=120):
     """Bytes of one release asset, or None when the release or the asset is absent.
 
     Public releases need no token; a token is sent when present so a private
     mirror works too. Any 4xx is reported as "missing" rather than raising: the
-    caller turns that into the same degraded state a lost git branch produces,
+    caller turns that into the same degraded state a lost release produces,
     and `verify --strict-release` is what makes a published course fail.
     """
     url = f"https://github.com/{repo}/releases/download/{tag}/{urllib.parse.quote(name)}"
@@ -242,17 +225,6 @@ def _download_release(repo, tag, name, timeout=120):
         raise
     except urllib.error.URLError:
         return None
-
-
-def _fetch_refs(root, refs, log):
-    for ref in sorted(refs):
-        proc = _git(root, "fetch", "--no-tags", "--depth", "1", "origin",
-                    f"+refs/heads/{ref}:refs/remotes/origin/{ref}", timeout=180)
-        if proc.returncode == 0:
-            log(f"git fetch origin {ref}: ok")
-        else:
-            detail = proc.stderr.decode("utf-8", "replace").strip().splitlines()
-            log(f"git fetch origin {ref}: failed ({detail[-1] if detail else proc.returncode})")
 
 
 def _write_verified(target, data, meta):
@@ -272,7 +244,7 @@ def _write_verified(target, data, meta):
         raise
 
 
-def stage(root, manifest, assets_dir, fetch_refs=False, course=None, log=None):
+def stage(root, manifest, assets_dir, course=None, log=None):
     """Verify cached files and fetch missing/mismatched ones from their declared source.
 
     Returns {course: {version, tag, state, reason, roles, actions}} where state matches
@@ -284,7 +256,6 @@ def stage(root, manifest, assets_dir, fetch_refs=False, course=None, log=None):
     assets_dir.mkdir(parents=True, exist_ok=True)
     entries = artifact_entries(manifest)
     actions = {}
-    needed_refs = set()
 
     # First pass: trust nothing from the cache key; re-hash every file.
     pending = {}
@@ -304,10 +275,6 @@ def stage(root, manifest, assets_dir, fetch_refs=False, course=None, log=None):
                     (folder / name).unlink(missing_ok=True)
                 actions[cid][name] = status
                 pending[cid].append(name)
-        if pending[cid] and entry["source"]["kind"] == "git-branch":
-            needed_refs.add(entry["source"]["ref"])
-    if fetch_refs and needed_refs:
-        _fetch_refs(root, needed_refs, say)
 
     # Second pass: materialize only what is missing or mismatched.
     for cid in sorted(pending):
@@ -317,14 +284,8 @@ def stage(root, manifest, assets_dir, fetch_refs=False, course=None, log=None):
         folder = assets_dir / entry["tag"]
         source = entry["source"]
         for name in pending[cid]:
-            data = None
-            where = ""
-            if source["kind"] == "git-branch":
-                data = _read_from_git(root, source["ref"], source["path"], name)
-                where = f"{source['ref']}/{source['path']}"
-            elif source["kind"] == "github-release":
-                data = _download_release(source["repo"], source["tag"], name)
-                where = f"{source['repo']}@{source['tag']}"
+            data = _download_release(source["repo"], source["tag"], name)
+            where = f"{source['repo']}@{source['tag']}"
             if data is None:
                 actions[cid][name] = "missing"
                 say(f"{entry['tag']}/{name}: missing (source {source['kind']}:{where})")
@@ -361,7 +322,7 @@ def _file_meta(path):
     return {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
 
 
-def record(manifest, course, version, folder, source_ref, source_path=None):
+def record(manifest, course, version, folder, repo=DEFAULT_REPO, tag=None):
     """Return a manifest with one viewer artifact entry recorded from a local build folder.
 
     `manifest=None` starts a fresh schema-1 index. Existing entries for the same
@@ -388,7 +349,10 @@ def record(manifest, course, version, folder, source_ref, source_path=None):
     entry = {
         "course": course,
         "version": version,
-        "source": {"kind": "git-branch", "ref": source_ref, "path": source_path or f"course-{course}-{version}"},
+        # One channel: the release tag is derived from course+version, so the same
+        # pair can never be served from two places.
+        "source": {"kind": "github-release", "repo": repo,
+                   "tag": tag or releases_index.tag_name(course, version)},
         "assets": assets,
         "viewer": viewer,
     }
@@ -434,21 +398,17 @@ def main(argv=None):
         sub.add_argument("--strict", action="store_true", help="exit 1 if any artifact is not ready")
         sub.add_argument("--strict-release", action="store_true",
                          help="exit 1 if a github-release-sourced artifact is not ready")
-        if name == "stage":
-            sub.add_argument("--git-fetch", action="store_true",
-                             help="fetch missing git-branch sources from origin before reading")
     rec = commands.add_parser("record", help="record one local build folder in artifacts.index.json")
     rec.add_argument("--manifest", type=Path, default=SCRIPT_DIR.parent / INDEX)
     rec.add_argument("--course", required=True)
     rec.add_argument("--version", required=True)
     rec.add_argument("--folder", type=Path, required=True)
-    rec.add_argument("--source-ref", default="ci-artifacts")
-    rec.add_argument("--source-path")
+    rec.add_argument("--repo", default=DEFAULT_REPO, help="owner/name that hosts the release")
     args = parser.parse_args(argv)
     if args.command == "record":
         try:
             base = load_manifest(args.manifest) if args.manifest.is_file() else None
-            manifest = record(base, args.course, args.version, args.folder, args.source_ref, args.source_path)
+            manifest = record(base, args.course, args.version, args.folder, args.repo)
             write_manifest(args.manifest, manifest)
         except (OSError, ValueError) as error:
             parser.error(str(error))
@@ -462,7 +422,7 @@ def main(argv=None):
     except ValueError as error:
         parser.error(str(error))
     if args.command == "stage":
-        report = stage(args.root, manifest, args.assets_dir, fetch_refs=args.git_fetch,
+        report = stage(args.root, manifest, args.assets_dir,
                        course=args.course, log=lambda msg: print(msg, file=sys.stderr))
     else:
         entries = artifact_entries(manifest)
