@@ -26,5 +26,4 @@
 | [FILM-OUTPUT.md](../FILM-OUTPUT.md) | 实验记录（2026-12-24） | 成片输出成本：每帧毫秒级拆分、`--encode` 档位实测，章节分段缓存（改一章 500 s → 42.5 s，逐帧指纹等价）、四次渲染器否证与按章分集（6.6 s 出三集）及复现命令 |
 | [OVERLAP-EXPERIMENT.md](../OVERLAP-EXPERIMENT.md) | 历史快照（2026-12-22） | Encoder Overlap 三门完整课程逐帧等价与平衡交叉计时实验及默认启用依据 |
 | [R8-PLAYER-RELIABILITY.md](../R8-PLAYER-RELIABILITY.md) | 实验记录（2026-12-23） | 在线拆包播放器原子帧提交、网络故障恢复、分块身份校验、发布复验 |
-| [workbench/arachne-course/README.md](../../workbench/arachne-course/README.md) | 实验记录（2026-12-25） | 把 Arachne 的 loft 直译成课程按键的最小实现：翻译判据是每一步前后顶点数不变、位置一一对应（`engine/film.py` 的插入通道只吃这类操作），`loft_steps.py` 与 `build_loft_steps.py` 各管翻译与落盘，`skirt_steps.py` 是同一路线的裙子样本 |
 | [COURSE-VERSIONS.md](../COURSE-VERSIONS.md) | 当前规则（2026-12-25） | 一件东西做了好几版怎么进目录：发布版本 / 设计迭代 / 对照版三种机制；对照版（baseline + superseded_by）自动下架但保留页面与互链，不做什么「原地替换」，目录卡不承载内部迭代措辞 |
