@@ -63,7 +63,7 @@ def render_home(plan, infos, categories, assignments):
         return rel_url(out, target_out)
 
     # Derived proof numbers: only what helps a new learner decide (course count + ready now)
-    visible_courses = sum(1 for info in infos.values() if not info["hidden"])
+    visible_courses = sum(1 for info in infos.values() if info.get("listed", not info["hidden"]))
     projects = _home_projects(plan, infos)
     ready_ids = ordered_ready_courses(plan, infos)
     ready_courses = [(cid, plan.mirror[cid]) for cid in ready_ids]
@@ -90,8 +90,8 @@ def render_home(plan, infos, categories, assignments):
     featured_cards = []
     for cid in featured_ids:
         info = infos.get(cid)
-        if info is None or info["hidden"]:
-            raise ValueError(f"site.json: home.featured names unknown or hidden course {cid!r}")
+        if info is None or not info.get("listed", not info["hidden"]):
+            raise ValueError(f"site.json: home.featured names unknown, hidden or archived course {cid!r}")
         featured_cards.append(course_card(plan, out, info, categories, assignments, outcome=True, eager=True))
     explore_head = (f'<div class="sec-head home-head"><div>{_home_kicker("02", "精选作品")}'
                     f'<h2>{escape(home.get("showcase_title") or "从真实作品出发选课")}</h2>'

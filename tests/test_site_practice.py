@@ -408,7 +408,12 @@ class SitePracticeContractTest(SiteBuildCase):
 class PracticeCenterContractTest(unittest.TestCase):
     def test_practice_center_lists_ready_players_only_and_keeps_courses_in_library(self):
         catalog = course_catalog.read(ROOT / "courses")["courses"]
-        visible = sorted(cid for cid, entry in catalog.items() if not entry.get("hidden"))
+        # Comparison versions (baseline superseded by another course) keep a page but
+        # no catalog slot, so they are excluded from the discoverability sweep.
+        visible = sorted(
+            cid for cid, entry in catalog.items()
+            if not entry.get("hidden")
+            and not (entry.get("status") == "baseline" and entry.get("superseded_by")))
         files = site_build.build(ROOT, use_releases=False)
         page = files["practice/index.html"].decode("utf-8")
         main = page[page.index("<main"):page.index("</main>")]

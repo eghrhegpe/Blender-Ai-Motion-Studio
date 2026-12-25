@@ -112,6 +112,12 @@ def load_catalog(courses, extra=()):
                 if not isinstance(superseded, str) or not superseded.strip():
                     raise ValueError("invalid superseded_by")
                 meta["superseded_by"] = superseded.strip()
+            # A baseline superseded by another course is a comparison artefact, not a
+            # course of its own: keep its page readable but stop it from taking a
+            # catalog card next to the version it was superseded by.
+            if status == "baseline" and not meta["superseded_by"]:
+                raise ValueError("baseline course must name superseded_by")
+            meta["archived"] = status == "baseline" and bool(meta["superseded_by"])
             metas[course] = meta
         return categories, assignments, displays, metas
     except (OSError, UnicodeError, ValueError, TypeError, KeyError, AttributeError):
@@ -499,7 +505,7 @@ def resolved_selection(courses_dir, cid, displays=None, metas=None):
             row["stats"] = selection_stats(lesson)
             title = lesson.get("title")
             row["display"] = displays.get(target) or (title.strip() if isinstance(title, str) and title.strip() else target)
-            row["visible"] = not metas.get(target, {}).get("hidden", False)
+            row["visible"] = not metas.get(target, {}).get("hidden", False) and not metas.get(target, {}).get("archived", False)
         rows.append(row)
     resolved["methods"] = rows
     return resolved
@@ -557,7 +563,10 @@ def render(courses, dest):
 
     grouped = defaultdict(list)
     for course in sources.keys() | versions.keys():
-        meta = metas.get(course, {"status": "formal", "rank": 0, "hidden": False, "superseded_by": ""})
+        meta = metas.get(course, {"status": "formal", "rank": 0, "hidden": False,
+                                  "superseded_by": "", "archived": False})
+        # This local library page inventories files, so comparison versions stay listed
+        # with their status label; only the learner-facing catalog drops them.
         if meta["hidden"]:
             continue
         rows = [release_row(folder, ver) for _, ver, folder in versions.get(course, ())]

@@ -176,5 +176,7 @@ def read(courses, extra=()):
             raise ValueError(f"{entry}: invalid course metadata")
         if row.get("superseded_by") and (row["superseded_by"] not in ids or row["superseded_by"] == cid):
             raise ValueError(f"{entry}: invalid superseded_by course")
+        if row.get("status") == "baseline" and not row.get("superseded_by"):
+            raise ValueError(f"{entry}: baseline must name the course that superseded it")
         rows[cid] = row
     return {"schema": 2, "categories": cats, "courses": rows}

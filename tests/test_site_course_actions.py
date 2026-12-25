@@ -19,7 +19,7 @@ import site_build  # noqa: E402
 import site_course_actions as actions  # noqa: E402
 import course_catalog  # noqa: E402
 
-ACTION_LABELS = ("打开跟练页", "查看镜像说明", "查看课程文件")
+ACTION_LABELS = ("打开跟练页", "查看镜像说明", "查看课程文件", "打开正式版")
 
 
 def discovered_course_ids(root=ROOT):

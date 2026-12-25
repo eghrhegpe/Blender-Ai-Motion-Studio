@@ -414,7 +414,11 @@ def course_info(root, cid, display=None, meta=None):
     info = {"id": cid, "title": cid, "subtitle": "", "summary": "", "closing": "", "number": "",
             "chapters": [], "steps": 0, "load": 0, "broken": False,
             "status": meta.get("status", "formal"), "rank": meta.get("rank", 0),
-            "hidden": bool(meta.get("hidden", False)), "superseded_by": meta.get("superseded_by", "")}
+            "hidden": bool(meta.get("hidden", False)), "superseded_by": meta.get("superseded_by", ""),
+            "archived": bool(meta.get("archived", False))}
+    # listed = takes a catalog card and appears in counts; archived comparison versions
+    # keep their page so old links survive, but never compete with the surviving version.
+    info["listed"] = not info["hidden"] and not info["archived"]
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
@@ -505,7 +509,7 @@ def apply_mirror_budget(plan, infos):
     entries = {
         cid: mirror.get("entry") or {}
         for cid, mirror in plan.mirror.items()
-        if mirror.get("state") == "ready" and not (infos.get(cid) or {}).get("hidden")
+        if mirror.get("state") == "ready" and (infos.get(cid) or {}).get("listed", True)
     }
     if not entries:
         return
@@ -536,7 +540,7 @@ def render_courses_index(plan, infos, categories, assignments):
     total = 0
     for cid in plan.course_ids:
         info = infos[cid]
-        if info["hidden"]:
+        if not info["listed"]:
             continue
         total += 1
         key = assignments.get(cid, uncategorized[0])
@@ -643,7 +647,7 @@ def _attach_course_projects(plan, infos):
             continue
         cid = row.get("course")
         info = infos.get(cid) if isinstance(cid, str) else None
-        if info is None or info["hidden"]:
+        if info is None or not info["listed"]:
             continue
         if not all(isinstance(row.get(key), str) and row[key].strip()
                    for key in ("id", "title", "goal")):
@@ -1412,7 +1416,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     if plan.practice_out:
         for cid, mirror in sorted(plan.mirror.items()):
             info = infos.get(cid)
-            if info is None or info["hidden"] or cid not in plan.course_out:
+            if info is None or not info["listed"] or cid not in plan.course_out:
                 continue
             if mirror["state"] == "ready":
                 split_done = False
@@ -1543,6 +1547,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     if plan.base_url:
         html_pages = sorted(rel for rel in files if rel.endswith(".html")
                             and rel != "404.html" and rel not in plan.redirects)
+        # A comparison version keeps a readable page for incoming links, but listing it
+        # in sitemap.xml would advertise it as a second course of the same subject.
+        archived_outs = {plan.course_out[cid] for cid, info in infos.items()
+                         if info.get("archived") and cid in plan.course_out}
+        html_pages = [rel for rel in html_pages if rel not in archived_outs]
         files["sitemap.xml"] = render_sitemap(plan.base_url, html_pages).encode("utf-8")
         files["robots.txt"] = render_robots(plan.base_url).encode("utf-8")
 

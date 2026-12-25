@@ -16,6 +16,12 @@ from attribution_display import render_attribution_summary, render_attribution_d
 
 def _course_rail_actions_html(plan, out, cid, info):
     """One primary action in the overview rail; secondary downloads live only in #releases."""
+    target = info.get("superseded_by") if info.get("archived") else None
+    if target and target in plan.course_out:
+        # An archived comparison version has no practice page of its own; its one
+        # action is the surviving course, so no link points at a page never built.
+        return (f'<p class="course-rail-actions"><a class="btn small primary" '
+                f'href="{escape(rel_url(out, plan.course_out[target]), quote=True)}">打开正式版 →</a></p>')
     return site_course_actions.rail_actions_html(
         out, cid, plan.mirror.get(cid), bool(plan.practice_out))
 
@@ -242,6 +248,32 @@ def render_judgment(info, judgment):
             f'<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section></details>')
 
 
+def _version_links_html(plan, info, infos, out):
+    """Point between a course and the comparison version it superseded.
+
+    A superseded baseline keeps its page (old links, chapter evidence) but no longer
+    takes a catalog card; learners reach it from the surviving course and return the
+    same way, so the two pages never look like two parallel courses.
+    """
+    links = []
+    target = info.get("superseded_by")
+    if info.get("archived") and target and infos and target in infos and target in plan.course_out:
+        links.append(
+            f'<p class="small version-note"><strong>对照版，不是另一门课。</strong> '
+            f'这一页保留与 <a href="{escape(rel_url(out, plan.course_out[target]), quote=True)}">'
+            f'{escape(infos[target]["title"])}</a> 对比的另一条建模路线；要学这门课请打开正式版。</p>')
+    if infos:
+        older = [cid for cid, other in sorted(infos.items())
+                 if other.get("archived") and other.get("superseded_by") == info["id"]
+                 and cid in plan.course_out]
+        if older:
+            items = " · ".join(
+                f'<a href="{escape(rel_url(out, plan.course_out[cid]), quote=True)}">'
+                f'{escape(infos[cid]["title"])}</a>' for cid in older)
+            links.append(f'<p class="small version-note">对照版（同一件东西的另一条做法）：{items}</p>')
+    return "".join(links)
+
+
 def render_course_page(plan, info, categories, assignments, infos=None):
     cid, out = info["id"], plan.course_out[info["id"]]
     title = info["title"]
@@ -268,6 +300,7 @@ def render_course_page(plan, info, categories, assignments, infos=None):
     if info["number"]:
         chips.append(f'No. {info["number"]}')
     header.append('<ul class="chips">' + "".join(f"<li>{escape(c)}</li>" for c in chips) + "</ul>")
+    header.append(_version_links_html(plan, info, infos, out))
     notice = site_course_actions.source_notice(plan.mirror.get(cid))
     if notice:
         header.append(f'<p class="small"><strong>以下章节为当前源码。</strong> {escape(notice)}</p>')

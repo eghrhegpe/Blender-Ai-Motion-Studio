@@ -169,7 +169,7 @@ class SiteCourseContractTest(SiteBuildCase):
             self.assertIn("课程源无法解析", broken["courses/chair/index.html"].decode("utf-8"))
 
 
-    def test_hidden_courses_are_skipped_and_superseded_courses_are_labeled(self):
+    def test_hidden_courses_are_skipped_and_superseded_baselines_keep_a_reachable_page(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_root(tmp)
             self.write_course(root, "formal", "正式课", 60)
@@ -188,15 +188,23 @@ class SiteCourseContractTest(SiteBuildCase):
             (root / "courses/catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
             files = site_build.build(root, use_releases=False)
             index = files["courses/index.html"].decode("utf-8")
-            self.assertIn("<b>2</b> 门课程", index)
+            self.assertIn("<b>1</b> 门课程", index)
             self.assertNotIn("实验课", index)
             self.assertNotIn("courses/experiment/index.html", files)
-            # formal sorts before baseline even though its practice load is larger
-            self.assertLess(index.index("正式课"), index.index("对照课"))
-            self.assertIn("对照基线 · 已由 formal 取代", index)
-            self.assertNotIn("已由 formal 取代", files["courses/formal/index.html"].decode("utf-8"))
+            # A superseded baseline is a comparison artefact: no card next to the version
+            # that replaced it, but its page stays readable and points both ways.
+            self.assertNotIn("对照课", index)
+            self.assertIn("courses/baseline/index.html", files)
             baseline = files["courses/baseline/index.html"].decode("utf-8")
             self.assertIn("对照基线 · 已由 formal 取代", baseline)
+            self.assertIn("对照版，不是另一门课", baseline)
+            self.assertIn('href="../formal/index.html"', baseline)
+            formal = files["courses/formal/index.html"].decode("utf-8")
+            self.assertNotIn("对照基线", formal)
+            self.assertIn("对照版（同一件东西的另一条做法）", formal)
+            self.assertIn('href="../baseline/index.html"', formal)
+            if "sitemap.xml" in files:
+                self.assertNotIn("baseline/", files["sitemap.xml"].decode("utf-8"))
 
 
     def test_local_releases_list_versions_with_relative_links(self):
