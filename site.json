@@ -100,8 +100,7 @@
         "index",
         "courses",
         "learn",
-        "projects",
-        "gallery"
+        "projects"
       ]
     },
     {
@@ -228,7 +227,7 @@
   },
   "exclude": [],
   "gallery": {
-    "title": "Arachne 作品",
+    "title": "原生场景（Arachne）",
     "source": "docs/media/arachne/catalog.json"
   }
 }

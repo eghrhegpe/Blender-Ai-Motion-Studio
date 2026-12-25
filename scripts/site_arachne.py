@@ -69,11 +69,21 @@ def read_gallery(root, conf):
     return doc["works"]
 
 
+def ordered_works(works):
+    """Scenes keep the id order the catalog declares (n19, n20, n21 …).
+
+    The catalog is append-only, so reversing it (newest first) also silently flipped the
+    course-catalog group and the gallery page away from the declared order. Sort by id so
+    both surfaces read the same way and a new work lands where it is written in the catalog.
+    """
+    return sorted(works, key=lambda item: item["id"])
+
+
 def render_gallery(plan):
     out = plan.gallery_out
     e = escape
     cards = []
-    for item in reversed(plan.gallery_works):
+    for item in ordered_works(plan.gallery_works):
         wid = item["id"]
 
         def a(name):
@@ -100,7 +110,7 @@ def render_gallery(plan):
         full_entry = "".join(full_parts) if full_parts else '<p class="note">完整逐件成片：尚无已核验的当前版本公开发布。</p>'
         if arachne_full_player.ready_entries(full_rows):
             full_entry += f'<div class="cta-row"><a class="btn primary" href="{e(rel_url(out, arachne_full_player.player_output(wid)), quote=True)}">完整逐件 · 窄窗跟练 →</a></div>'
-        cards.append(f'''<article class="arachne-card">
+        cards.append(f'''<article class="arachne-card" id="{wid}">
   <img src="{a("poster.png")}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="960" height="720">
   <div class="arachne-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
   <h2>{e(item["title"])}</h2><p>{e(item["description"])}</p>
@@ -114,12 +124,51 @@ def render_gallery(plan):
   <a class="btn small" href="{a("tutorial.zip")}" download>跟练 ZIP</a>
   <a class="btn small" href="{a("source.zip")}" download>源码与证据</a>{proof}</div></details></div>
 </article>''')
-    title = plan.gallery_conf.get("title", "Arachne 作品")
-    body = f'''<section class="arachne-intro"><p class="eyebrow">ARACHNE · 原生创作实验</p>
+    title = plan.gallery_conf.get("title") or "原生场景"
+    crumb = (f'<p class="small"><a href="{e(rel_url(out, plan.course_index_out), quote=True)}">← 全部课程</a>'
+             ' · 原生场景题材</p>') if plan.course_index_out else ""
+    body = f'''<section class="arachne-intro">{crumb}<p class="eyebrow">ARACHNE · 原生创作实验</p>
 <h1>{e(title)}</h1><p class="lede">从空场景出发，完整创作一个可编辑的三维空间。</p>
 <p class="arachne-meta">{len(cards)} 件完整场景 · 横竖屏 · 原生工程与创作配方</p>
-<p>这些独立 Arachne 作品不计入 Blender 课程数。视频是实际阶段检查点导览，不是连续原生键鼠录屏；章节播放器提供真实参数，完整复现使用对应离线教程。</p></section>
+<p>原生场景是「全部课程」里的一个题材：和 Blender 课程一样按章节跟练、看参数、下工程，区别只是几何由 Arachne 生成，所以不计入 Blender 课程数。视频是实际阶段检查点导览，不是连续原生键鼠录屏；完整复现使用对应离线教程。</p></section>
 <div class="arachne-gallery">{"".join(cards)}</div>
 <p class="note">作品和媒体为此项目的创作实验交付，不自动适用源码 MIT 许可。Arachne 原生工具与上游项目见 <a href="https://github.com/AvroraCL/arachne">AvroraCL/arachne</a>。公开归档仅脱敏本地绝对路径，不修改模型、输入参数与原视频数据。</p>'''
     return render_shell(plan, out, title, body, source=CATALOG,
                         description="Arachne 完整室内场景、真实阶段成片、跟练与原生工程。")
+
+
+SCENE_GROUP_ID = "cat-scenes"
+SCENE_GROUP_TITLE = "原生场景"
+
+
+def scene_group(plan, out):
+    """Render the native-scene subject group for the course catalog.
+
+    Scenes are tutorials with chapters and a portable player, so they belong in the course
+    catalog next to the Blender subjects instead of a separate top-level nav entry. They keep
+    their own detail page (native ARCD, landscape/portrait films) at ``plan.gallery_out``.
+    """
+    works = ordered_works(plan.gallery_works)
+    if not works or not plan.gallery_out:
+        return ""
+    e = escape
+    cards = []
+    for item in works:
+        wid = item["id"]
+        poster = e(register_asset(plan, out, f"{ASSET_ROOT}/{wid}/poster.png"), quote=True)
+        detail = e(rel_url(out, plan.gallery_out), quote=True) + "#" + wid
+        cards.append(
+            f'<article class="scene-card"><a class="scene-thumb" href="{detail}">'
+            f'<img src="{poster}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="480" height="360"></a>'
+            f'<div class="scene-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>'
+            f'<h3><a href="{detail}">{e(item["title"])}</a></h3>'
+            f'<p class="small">{e(item["description"])}</p>'
+            f'<p class="arachne-meta">{item["chapters"]} 章 · {item["duration"]:g} 秒 · {item["parts"]} 件</p>'
+            f'<div class="cta-row"><a class="btn small" href="{detail}">原生场景与章节跟练 →</a></div>'
+            f'</div></article>')
+    intro = ('几何由 Arachne 原生生成、不经过 Blender 的场景教程：同样按章节跟练、看参数、取工程，'
+             '所以和上面三个题材并列，但不计入 Blender 课程数。')
+    return (f'<section class="group" id="{SCENE_GROUP_ID}">'
+            f'<h2>{SCENE_GROUP_TITLE} <small>{len(cards)} 件</small></h2>'
+            f'<p class="small">{e(intro)}</p>'
+            f'<div class="scene-grid">{"".join(cards)}</div></section>')

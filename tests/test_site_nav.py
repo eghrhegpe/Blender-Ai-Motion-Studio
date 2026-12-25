@@ -1,4 +1,5 @@
-"""站点顶栏契约：一行三段（品牌 / 主链接 / 文档菜单），课程库指代明确，Arachne 收尾。
+"""站点顶栏契约：一行三段（品牌 / 主链接 / 文档菜单），课程目录指代明确，
+原生场景与其它题材并列在课程目录里，而不是单独占一个顶栏入口。
 
 这组断言直接读仓库自身的 site.json 与真实构建产物，而不是 fixture：
 顶栏顺序和命名是学习者的入口约定，改动必须在真实清单上成立。
@@ -30,9 +31,23 @@ class SiteNavContract(unittest.TestCase):
         cls.css = cls.files["site.css"].decode("utf-8")
         cls.manifest = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 
-    def test_primary_order_puts_arachne_last(self):
+    def test_primary_order_keeps_learning_entries_only(self):
         labels = [label for _, label in _primary_links(self.index)]
-        self.assertEqual(labels, ["首页", "全部课程", "知识中心", "作品实践", "Arachne 作品"])
+        self.assertEqual(labels, ["首页", "全部课程", "知识中心", "作品实践"])
+
+    def test_native_scenes_live_in_the_catalog_not_the_nav(self):
+        # 场景也是教程：它在"全部课程"里作为一个题材，和器皿/家具/服饰并列。
+        labels = [label for _, label in _primary_links(self.index)]
+        self.assertFalse([label for label in labels if "rachne" in label or "场景" in label], labels)
+        courses = self.files["courses/index.html"].decode("utf-8")
+        self.assertIn('id="cat-scenes"', courses)
+        self.assertIn('href="../arachne/index.html#n19"', courses)
+        # 每张卡有三个入口指向同一个锚点，去重后才是卡片顺序。
+        links = re.findall(r'href="\.\./arachne/index\.html#(n[0-9]{2,3})"', courses)
+        self.assertEqual(list(dict.fromkeys(links)), ["n19", "n20", "n21"])
+        gallery = self.files["arachne/index.html"].decode("utf-8")
+        self.assertIn('href="../courses/index.html"', gallery)
+        self.assertEqual(re.findall(r'<article class="arachne-card" id="(n[0-9]+)"', gallery), ["n19", "n20", "n21"])
 
     def test_course_catalog_label_names_its_referent(self):
         # 旧名"课程库"与"知识中心"并排时分不清指向课程目录还是概念文档。

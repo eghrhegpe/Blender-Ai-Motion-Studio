@@ -577,6 +577,11 @@ def render_courses_index(plan, infos, categories, assignments):
                         f'<h2>{escape(cat_title)} <small>{len(items)} 门</small></h2>{intro}'
                         f'<div class="course-grid">{"".join(cards)}</div></section>')
     ready_count = len(ready_course_ids(plan, infos))
+    scene_section = site_arachne.scene_group(plan, out) if plan.gallery_works else ""
+    if scene_section:
+        nav.append(f'<li><a href="#{site_arachne.SCENE_GROUP_ID}">'
+                   f'{site_arachne.SCENE_GROUP_TITLE} · {len(plan.gallery_works)}</a></li>')
+        sections.append(scene_section)
     actions = []
     if plan.practice_out and ready_count:
         actions.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">立即跟练 {ready_count} 门 →</a>')
@@ -591,6 +596,8 @@ def render_courses_index(plan, infos, categories, assignments):
         '<input type="radio" name="course-level" id="level-advanced"><label for="level-advanced">挑战</label>'
         '</div></div>')
     summary = [f'<b>{total}</b> 门课程', f'<b>{shown_categories}</b> 个题材']
+    if scene_section:
+        summary.append(f'<b>{len(plan.gallery_works)}</b> 件原生场景')
     if ready_count:
         summary.append(f'<b>{ready_count}</b> 门可在线跟练')
     body = (

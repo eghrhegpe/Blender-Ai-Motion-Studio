@@ -140,9 +140,9 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 顶栏只有三段，顺序固定：
 
-`品牌` | `首页 · 全部课程 · 知识中心 · 作品实践 · Arachne 作品` | `开发者 ▾ · 参考 ▾`
+`品牌` | `首页 · 全部课程 · 知识中心 · 作品实践` | `开发者 ▾ · 参考 ▾`
 
-- `Arachne 作品` 固定收尾：它指向独立的场景作品画廊，不属于课程类入口，插在课程类和作品实践之间会让人以为它也是课程。
+- 原生场景不做顶栏入口。N19–N21 三件 Arachne 场景也是教程（有章节、参数、播放器），所以和器皿/家具/服饰织物/日用品并列，作为「全部课程」里第五个题材 `#cat-scenes` 出现；它们的详情页 `arachne/index.html` 从该题材进入，并在页首放「← 全部课程」回链。顶栏只留四个学习入口，避免以后每加一类原生作品就多一个一级入口。
 - `全部课程` 就是课程总目录 `courses/index.html`。旧名「课程库」与「知识中心」并排时看不出哪个是课程清单、哪个是概念文档，所以导航文案、课程目录页 H1、页脚链接、404 与课程页的返回链接统一叫「全部课程」。
 - 断点只有一个（`max-width:720px`）。宽度不够时整条导航（主链接 + 文档菜单）一起换行：`header.top nav` 用 `min-width:max-content` 把两者当成一个整体，换行发生在品牌之外，而不是导航内部先断一行、把品牌夹在两组文字中间。
 - 主链接不做横向滚动兜底（旧规则的 `overflow-x:auto` 会静默裁掉最后一项），`.nav-docs` 也不再绝对定位压在主链接那一行上。
@@ -164,7 +164,7 @@ python3 -m pytest tests/test_site_nav.py -q          # 顺序、命名、无绝�
 | `redirects` | 已合并旧页 → 新页的输出 slug 映射（`"docs/INDEX": "dev/index"`、`"paths/index": "courses/index"`），生成 `noindex` + `canonical` + `meta refresh` 跳转壳且不进 sitemap |
 | `title` / `lang` | 站点名与 `<html lang>` |
 | `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug，默认「开始选课 → courses」「直接在线跟练 → practice」）、`showcase_title` / `showcase_lead`、`featured`（课程 id 顺序）、`compare`（`strip.frames[]` 三帧对比：`image` / `step` / `label`；`sheet` 真实过程图：`image` / `title` / `note` / `alt` / `badge` / `course`）、`why`、`practice_title` / `practice_lead` / `practice_image` + `practice_alt` + `practice_caption`、`projects_title` |
-| `nav` | 顶栏分组；带 `"primary": true` 的组平铺为 首页 / 全部课程 / 知识中心 / 作品实践 / Arachne 作品（`Arachne 作品` 固定收尾，见上节），其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`practice`、`presentation`、`projects`、`learn`、`dev`；`paths` 仍可作为旧 slug 解析，但不再单独生成页面） |
+| `nav` | 顶栏分组；带 `"primary": true` 的组平铺为 首页 / 全部课程 / 知识中心 / 作品实践（原生场景不在这里，见上节），其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`practice`、`presentation`、`projects`、`learn`、`dev`；`paths` 仍可作为旧 slug 解析，但不再单独生成页面） |
 | `docs` | 公开的 Markdown 页面清单（**白名单**）；`slug` 决定输出路径，`nav` 覆盖导航文案 |
 | `courses` / `paths` / `projects` / `practice` / `presentation` / `dev` | 各入口标题、描述与（路线/实践）数据源路径；`presentation` 可带 `image` / `image_alt` / `image_caption` 实拍图 |
 | `exclude` | 仓库相对路径或通配符；命中目标的链接降级为纯文本、资源不拷贝 |
