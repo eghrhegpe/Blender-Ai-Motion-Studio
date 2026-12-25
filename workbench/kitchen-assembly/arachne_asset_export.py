@@ -1,0 +1,105 @@
+"""Export one object from a scene as a GLB that Arachne can edit.
+
+The teapot probe needed a zero-area cleanup and a forced Smart UV because the
+boolean body had slivers and no UV at all. A garment usually already carries
+UV, so this version only projects a UV layer when the mesh has none, and only
+removes faces below an explicit area floor.
+
+    blender -b <scene.blend> -P arachne_asset_export.py -- <object> <outdir>
+            [--single] [--area 1e-12] [--keep-uv]
+
+Output is always <outdir>/body-export.glb so the existing quad / faces / rebuild
+scripts keep working unchanged.
+"""
+import bpy, bmesh, json, sys
+from pathlib import Path
+from mathutils.bvhtree import BVHTree
+
+args = sys.argv[sys.argv.index('--') + 1:]
+target, out = args[0], Path(args[1]).resolve()
+single = '--single' in args
+keep_uv = '--keep-uv' in args or True          # never re-project an existing UV
+floor = 1e-12
+if '--area' in args:
+    floor = float(args[args.index('--area') + 1])
+out.mkdir(parents=True, exist_ok=True)
+
+src_obj = bpy.data.objects.get(target)
+if src_obj is None:
+    src_obj = next((o for o in bpy.context.scene.objects
+                    if o.type == 'MESH' and o.name.startswith(target)), None)
+if src_obj is None:
+    raise SystemExit('no mesh object matching ' + target)
+
+dg = bpy.context.evaluated_depsgraph_get()
+mesh = bpy.data.meshes.new_from_object(src_obj.evaluated_get(dg))
+copy = bpy.data.objects.new(src_obj.name + ' for arachne', mesh)
+bpy.context.collection.objects.link(copy)
+copy.matrix_world = src_obj.matrix_world.copy()
+
+vw = copy.matrix_world
+before = (len(mesh.vertices), len(mesh.polygons))
+had_uv = len(mesh.uv_layers) > 0
+material_names = [m.name if m else None for m in mesh.materials]
+material_faces = {}
+for p in mesh.polygons:
+    material_faces[material_names[p.material_index]] = material_faces.get(material_names[p.material_index], 0) + 1
+
+
+def snapshot(me):
+    return ([vw @ v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+
+
+src = snapshot(mesh)
+bm = bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.triangulate(bm, faces=bm.faces[:])
+areas = sorted(f.calc_area() for f in bm.faces)
+thin = [f for f in bm.faces if f.calc_area() < floor]
+bmesh.ops.delete(bm, geom=thin, context='FACES')
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+min_area_after = min(p.area for p in mesh.polygons)
+min_area_before = areas[0]
+
+if single:
+    for p in mesh.polygons:
+        p.material_index = 0
+    while len(mesh.materials) > 1:
+        mesh.materials.pop(index=len(mesh.materials) - 1)
+
+for o in bpy.context.scene.objects:
+    o.select_set(False)
+    o.hide_set(o is not copy)
+copy.select_set(True)
+bpy.context.view_layer.objects.active = copy
+
+if not had_uv:
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(island_margin=.015)
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+dst = snapshot(mesh)
+A = BVHTree.FromPolygons(src[0], src[1])
+B = BVHTree.FromPolygons(dst[0], dst[1])
+report = {
+    'object': src_obj.name,
+    'single_material': single,
+    'had_uv': had_uv, 'uv_projected': not had_uv,
+    'vertices_before': before[0], 'polygons_before': before[1],
+    'vertices_after': len(mesh.vertices), 'polygons_after': len(mesh.polygons),
+    'removed_thin_faces': len(thin),
+    'min_area_m2_before': min_area_before, 'min_area_m2_after': min_area_after,
+    'area_threshold_m2': floor,
+    'source_faces_per_material': material_faces,
+    'surface_error_mm': {
+        'a_to_b': max(B.find_nearest(q)[3] for q in src[0]) * 1000,
+        'b_to_a': max(A.find_nearest(q)[3] for q in dst[0]) * 1000,
+    },
+}
+bpy.ops.export_scene.gltf(filepath=str(out / 'body-export.glb'), export_format='GLB',
+                          use_selection=True, export_apply=True)
+json.dump(report, open(out / 'body-export.json', 'w'), indent=1, ensure_ascii=False)
+print('EXPORT', json.dumps(report, ensure_ascii=False))

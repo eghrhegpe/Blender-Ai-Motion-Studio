@@ -36,9 +36,13 @@ quad = next((o for o in bpy.context.scene.objects
 if quad is None:
     raise SystemExit('no quad object matching ' + quad_name)
 if src_glb:
+    before_import = set(bpy.context.scene.objects)
     bpy.ops.import_scene.gltf(filepath=src_glb)
-    src = next(o for o in bpy.context.scene.objects
-               if o.type == 'MESH' and o.name.startswith('Teapot body cleaned'))
+    new_meshes = [o for o in bpy.context.scene.objects
+                  if o not in before_import and o.type == 'MESH']
+    if not new_meshes:
+        raise SystemExit('source glb has no mesh')
+    src = new_meshes[0]
     src_me = src.data
 else:
     src = next(o for o in bpy.context.scene.objects

@@ -1,0 +1,157 @@
+{
+ "export_tops": {
+  "object": "Tops",
+  "single_material": false,
+  "had_uv": true,
+  "uv_projected": false,
+  "vertices_before": 1425,
+  "polygons_before": 2066,
+  "vertices_after": 1425,
+  "polygons_after": 2066,
+  "removed_thin_faces": 0,
+  "min_area_m2_before": 1.5027990230009891e-06,
+  "min_area_m2_after": 1.5027203517092858e-06,
+  "area_threshold_m2": 1e-12,
+  "source_faces_per_material": {
+   "F00_001_01_Tops_01_CLOTH": 2066
+  },
+  "surface_error_mm": {
+   "a_to_b": 0.0,
+   "b_to_a": 0.0
+  }
+ },
+ "quad_tops": {
+  "input_sha256": "98821c30f29be922c9899808a5ceb3988779d3e6c0a2b4d9c759f53b8235f5eb",
+  "n0p0": {
+   "name": "Tops for arachne",
+   "primitive": 0,
+   "material": "F00_001_01_Tops_01_CLOTH",
+   "triangles": 2066,
+   "load_ms": 8.16,
+   "faces_before": 2066,
+   "boundary_before": 0,
+   "quad_ms": 197.92,
+   "target_faces": 0,
+   "output": [
+    {
+     "node": 0,
+     "name": "Tops for arachne",
+     "triangles": 2066,
+     "faces": 2066,
+     "face_kinds": {
+      "3": 2066
+     },
+     "quad_share_pct": 0,
+     "boundary": 0
+    },
+    {
+     "node": 1,
+     "name": "自动四边面 1",
+     "triangles": 8604,
+     "faces": 4302,
+     "face_kinds": {
+      "4": 4302
+     },
+     "quad_share_pct": 100,
+     "boundary": 0
+    }
+   ],
+   "history": [
+    {
+     "type": "autoQuad",
+     "node": 0,
+     "primitive": 0,
+     "uniqueMaterial": false,
+     "uvLayout": 2,
+     "output": 1,
+     "targetFaces": 0,
+     "curvature": 0,
+     "protect": true,
+     "symmetry": false,
+     "nodeName": "Tops for arachne"
+    }
+   ]
+  },
+  "input_unchanged": true
+ },
+ "glb_quads_tops": {
+  "source_glb": "n0p0-quad.glb",
+  "mesh_index": 1,
+  "mesh_name": "自动四边面 1",
+  "triangles_in_glb": 8604,
+  "groups": 4302,
+  "group_size_histogram": {
+   "2": 4302
+  },
+  "faces": 4302,
+  "face_kinds": {
+   "4": 4302
+  },
+  "quad_share_pct": 100.0,
+  "vertices": 4304,
+  "vertex_identity": "arachneVertexGroups",
+  "accessor_vertices": 17208,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "rings_degraded_to_polygon": 0,
+  "groups_unbuildable": 0,
+  "ring_warnings": 0,
+  "uv_conflicts": 0
+ },
+ "uv_stretch_tops": {
+  "source_triangle_mesh": {
+   "triangles": 2038,
+   "degenerate_skipped": 28,
+   "area_m2": 0.56283278,
+   "K_area_weighted_mean": 1.688,
+   "K_p50": 1.172,
+   "K_p90": 3.545,
+   "K_p95": 4.382,
+   "K_p99": 6.078,
+   "K_max": 21.019,
+   "K_gt2_area_pct": 17.61,
+   "K_gt4_area_pct": 6.59
+  },
+  "quad_mesh_rendered_triangles": {
+   "triangles": 8515,
+   "degenerate_skipped": 89,
+   "area_m2": 0.56245993,
+   "K_area_weighted_mean": 1.678,
+   "K_p50": 1.166,
+   "K_p90": 3.567,
+   "K_p95": 4.382,
+   "K_p99": 5.99,
+   "K_max": 21.415,
+   "K_gt2_area_pct": 17.42,
+   "K_gt4_area_pct": 6.66
+  },
+  "paired_at_source_centroids": {
+   "pairs": 2016,
+   "src_K_area_weighted": 1.69,
+   "quad_K_area_weighted": 1.468,
+   "src_K_median": 1.21,
+   "quad_K_median": 1.195,
+   "median_delta": -0.006,
+   "abs_delta_p95": 3.199,
+   "corr": 0.134,
+   "quad_K_over_src_ratio_p90": 1.53
+  }
+ },
+ "orientation": {
+  "tops_plain_shift_overlap_pct": 0.0,
+  "tops_z_mirror_overlap_pct": 21.0,
+  "teapot_plain_shift_overlap_pct": 24.8,
+  "tops_extent_m": {
+   "src": [
+    0.518015,
+    0.47914177,
+    0.24443105
+   ],
+   "quad": [
+    0.518015,
+    0.47914177,
+    0.24443105
+   ]
+  }
+ }
+}
