@@ -222,11 +222,15 @@ def cover_src(plan, out, cid):
     if exact:
         return rel_url(out, exact)
     cover = cover_repo_path(plan, cid)
-    if cover:
+    if cover and title_frame_repo_cover(plan, cid, cover):
         return register_asset(plan, out, cover)
+    # A successfully published new cover is the current visual result. An
+    # unbound repository thumbnail may be historical; keep it only as fallback.
     mirror_cover = cover_mirror_path(plan, cid)
     if mirror_cover:
         return rel_url(out, mirror_cover)
+    if cover:
+        return register_asset(plan, out, cover)
     return None
 
 

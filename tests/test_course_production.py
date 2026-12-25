@@ -149,6 +149,98 @@ class CourseProductionPlanTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             course_production.plan_first_releases(self.root, ("alpha", "beta"))
 
+    def test_daily_full_inventory_repairs_missing_stale_and_failed_tags(self):
+        import subprocess
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "commit", "--allow-empty", "-qm", "fixture"], check=True)
+        for cid in ("gamma", "delta", "failed", "experiment", "baseline", "proc", "missing"):
+            write(self.root / f"courses/{cid}/{cid}.json", json.dumps({"title": cid, **({"kind":"procedural"} if cid=="proc" else {})}))
+        courses = {cid: {"status":"formal","hidden":False} for cid in ("alpha","beta","gamma","delta","failed","missing","proc")}
+        courses.update({"hidden":{"status":"formal","hidden":True}, "experiment":{"status":"experiment","hidden":False},
+                        "baseline":{"status":"baseline","hidden":False,"superseded_by":"alpha"}})
+        write(self.root/"courses/catalog.json",json.dumps({"courses":courses}))
+        def complete(cid, version):
+            row = self.index_entry(cid, version)
+            names = ("index.html","lesson.mp4","cover.jpg","model.blend","build-inputs.json",f"{cid}-{version}-offline.zip")
+            row["files"] = {name: f"https://github.com/o/r/releases/download/{row['tag']}/{name}" for name in names}
+            row["assets"] = {name: {"size": 10, "sha256": "a"*64} for name in names}
+            row["viewer"] = {"html":"index.html","video":"lesson.mp4","poster":"cover.jpg"}
+            return row
+        valid = complete("alpha", "V2")
+        stale = complete("beta", "V1")
+        damaged = complete("missing", "V3")
+        write(self.root/"courses/beta/beta.json",'{"title":"changed source"}')
+        write(self.root/"releases.index.json",json.dumps({"schema":2,"releases":[valid,stale,damaged]}))
+        write(self.root/"artifacts.index.json",'{"schema":1,"artifacts":[]}')
+        subprocess.run(["git","-C",str(self.root),"tag","course-failed-V1"],check=True)
+        inventory = {}
+        for row in (valid,stale,damaged):
+            inventory[row["tag"]] = {"tag_name":row["tag"],"draft":False,
+                "assets":[{"name":n,"size":10,"digest":"sha256:"+"a"*64,"state":"uploaded"} for n in row["assets"] if not (row is damaged and n=="lesson.mp4")]}
+        inventory["course-failed-V2"]={"tag_name":"course-failed-V2","draft":True,"assets":[]}
+        result = course_production.plan_daily(self.root, inventory)
+        self.assertEqual(result["matrix"], [
+            {"course":"delta","version":"V1"}, {"course":"gamma","version":"V1"},
+            {"course":"beta","version":"V2"}, {"course":"failed","version":"V3"},
+            {"course":"missing","version":"V4"}])
+        self.assertEqual([r["course"] for r in result["skipped"]], ["alpha"])
+        self.assertEqual(len(result["candidates"]), 6)
+        self.assertTrue(result["remote_inventory_checked"])
+        self.assertEqual(result["budget"]["plan"]["planned_courses"], 5)
+        # New complete current versions must stop the next day's scan, not start a version loop.
+        new = [valid]+[complete(r["course"],r["version"]) for r in result["matrix"]]
+        write(self.root/"releases.index.json",json.dumps({"schema":2,"releases":new}))
+        inventory = {r["tag"]: {"tag_name":r["tag"],"draft":False,
+                     "assets":[{"name":n,"size":10,"state":"uploaded","digest":"sha256:"+"a"*64} for n in r["assets"]]} for r in new}
+        self.assertEqual(course_production.plan_daily(self.root, inventory)["matrix"], [])
+        write(self.root/"artifacts.index.json","{}")
+        with self.assertRaises(ValueError):
+            course_production.plan_daily(self.root,inventory)
+
+    def test_daily_inventory_invalid_metadata_is_not_a_missing_release(self):
+        file = self.root/"inventory.json"
+        for malformed in ({}, [], [[{"tag_name":"course-alpha-V1","draft":False,"assets":[None]}]],
+                          [[{"tag_name":"course-alpha-V1","draft":False,"assets":[]}], []]):
+            write(file,json.dumps(malformed))
+            with self.assertRaises(ValueError):
+                course_production.read_release_inventory(file)
+        self.write_index([self.index_entry("alpha","V1")])
+        write(self.root/"artifacts.index.json",'{"schema":1,"artifacts":[]}')
+        with self.assertRaisesRegex(ValueError,"empty remote inventory"):
+            course_production.plan_daily(self.root,{})
+
+    def test_effective_dependency_projection_uses_stage_imports_and_selected_theme(self):
+        import course_effective_inputs as e
+        root = self.root
+        for module in e.STAGES:
+            write(root/f"engine/{module}.py","# stage")
+        write(root/"studio.py",'import engine.render')
+        write(root/"engine/render.py","import render_core")
+        write(root/"engine/render_core.py","x=1")
+        write(root/"engine/research_probe.py","x=1")
+        write(root/"engine/viewer.js","console.log(1)")
+        write(root/"engine/themes/studio.json",'{"id":"studio"}')
+        write(root/"engine/themes/classroom.json",'{"id":"classroom"}')
+        write(root/"engine/themes/fonts/local.ttf","font fixture")
+        initial = release_check.current_inputs(root,"alpha")
+        selected, mode = e.dependencies(root,"alpha",initial["engine"])
+        self.assertEqual(mode,"production stage import closure")
+        self.assertIn("render_core.py", selected)
+        self.assertIn("viewer.js", selected)
+        self.assertIn("themes/studio.json",selected)
+        self.assertNotIn("themes/classroom.json",selected)
+        self.assertIn("themes/fonts/local.ttf",selected)
+        self.assertNotIn("research_probe.py",selected)
+        write(root/"engine/research_probe.py","x=2")
+        write(root/"engine/themes/classroom.json",'{"id":"classroom","label":"changed"}')
+        self.assertEqual(e.fingerprint(initial,selected),e.fingerprint(release_check.current_inputs(root,"alpha"),selected))
+        write(root/"engine/render_core.py","x=2")
+        self.assertNotEqual(e.fingerprint(initial,selected),e.fingerprint(release_check.current_inputs(root,"alpha"),selected))
+        write(root/"engine/render.py",'__import__("research_probe")')
+        now=release_check.current_inputs(root,"alpha")
+        self.assertEqual(set(e.dependencies(root,"alpha",now["engine"])[0]),set(now["engine"]))
+
     def test_first_release_pilot_excludes_procedural_and_fails_on_tag_query_error(self):
         import subprocess
         from unittest.mock import patch
@@ -173,6 +265,13 @@ class BatchWorkflowContractTest(unittest.TestCase):
         self.assertIn("workflow_dispatch:", text)
         self.assertIn("schedule:", text)
         self.assertIn("--first-release-pilot", text)
+        self.assertIn("--daily-production", text)
+        self.assertIn("--release-inventory", text)
+        self.assertIn("git checkout --detach refs/remotes/origin/master", text)
+        self.assertIn("ref: ${{ needs.plan.outputs.source_sha }}", text)
+        self.assertIn("source_commit: ${{ needs.plan.outputs.source_sha }}", text)
+
+        self.assertIn("Daily production result", text)
         self.assertIn("github.event_name == 'schedule'", text)
         self.assertIn('"batch-release-*"', text)
         self.assertIn("max-parallel: 2", text)
@@ -220,6 +319,24 @@ class BatchWorkflowContractTest(unittest.TestCase):
                 with patch("urllib.request.urlopen", return_value=response(status, body)):
                     with self.assertRaises(json.JSONDecodeError):
                         ns["api"]("/manifest")
+
+    def test_rolling_pages_waits_for_all_matrix_waves(self):
+        import ast
+        import textwrap
+        text = (ROOT / ".github/workflows/course-production.yml").read_text(encoding="utf-8")
+        rolling = text.split("\n  rolling-pages:", 1)[1].split("\n  refresh-pages:", 1)[0]
+        code = textwrap.dedent(rolling.split("python3 - <<'PY'\n",1)[1].split("\n          PY",1)[0])
+        node = next(n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef) and n.name=="batch_complete")
+        ns = {"expected":["Release a V1","Release b V2","Release c V1"]}
+        exec(compile(ast.Module(body=[node],type_ignores=[]),"rolling-pages","exec"),ns)
+        def job(name, status="completed", conclusion="success"):
+            return {"name":name,"status":status,"conclusion":conclusion}
+        jobs = [job("Release a V1 / Release a V1"), job("Release b V2 / Release b V2")]
+        self.assertFalse(ns["batch_complete"](jobs))
+        self.assertFalse(ns["batch_complete"](jobs+[job("Release c V1 / Validate release tag")]))
+        self.assertFalse(ns["batch_complete"](jobs+[job("Release c V1 / Release c V1","queued")]))
+        self.assertTrue(ns["batch_complete"](jobs+[job("Release c V1 / Release c V1")]))
+        self.assertTrue(ns["batch_complete"](jobs+[job("Release c V1 / Validate release tag",conclusion="failure")]))
 
     def test_reusable_release_can_defer_pages_dispatch_to_batch_coordinator(self):
         text = (ROOT / ".github/workflows/course-release.yml").read_text(encoding="utf-8")

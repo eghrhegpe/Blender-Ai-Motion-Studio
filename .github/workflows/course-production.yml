@@ -13,12 +13,12 @@ name: Course production
 
 on:
   schedule:
-    # 18:07 China time; pilot is a no-op after successful/attempted first releases.
+    # 18:07 China time; full formal-course discovery, then bounded parallel production.
     - cron: '7 10 * * *'
   workflow_dispatch:
     inputs:
       base:
-        description: "Base commit/ref for change analysis (default: HEAD~1)"
+        description: "Optional change-analysis base; leave empty for full daily inventory"
         required: false
         default: ""
       first_release_pilot:
@@ -49,6 +49,8 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
+      scanned: ${{ steps.plan.outputs.scanned }}
+      source_sha: ${{ steps.plan.outputs.source_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,17 +69,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = schedule ] || [ "$FIRST_RELEASE_PILOT" = true ]; then
+          if [ "$EVENT_NAME" = schedule ] || [ "$FIRST_RELEASE_PILOT" = true ] || { [ "$EVENT_NAME" = workflow_dispatch ] && [ -z "$INPUT_BASE" ]; }; then
             git fetch --tags origin
             # Do not race a standalone course-release run. An API error fails closed.
             ACTIVE="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/course-release.yml/runs?per_page=100" --jq '[.workflow_runs[] | select(.status != "completed")] | length' | awk '{s+=$1} END{print s+0}')"
             if [ "$ACTIVE" -ne 0 ]; then
-              echo "standalone Course release active; defer first-release pilot" >> "$GITHUB_STEP_SUMMARY"
+              echo "standalone Course release active; defer this batch" >> "$GITHUB_STEP_SUMMARY"
               echo 'matrix={"include":[]}' >> "$GITHUB_OUTPUT"
               echo 'count=0' >> "$GITHUB_OUTPUT"
+              echo 'scanned=0' >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            python3 scripts/course_production.py --root . --first-release-pilot --github-summary --github-output
+            # A queued daily/manual inventory run must see releases registered by
+            # the previous run. Freeze one refreshed commit for plan, tag and build.
+            git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
+            git checkout --detach refs/remotes/origin/master
+            echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            if [ "$EVENT_NAME" != schedule ] && [ "$FIRST_RELEASE_PILOT" = true ]; then
+              python3 scripts/course_production.py --root . --first-release-pilot --github-summary --github-output
+            else
+              gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/course-release-inventory.json"
+              python3 scripts/course_production.py --root . --daily-production \
+                --release-inventory "$RUNNER_TEMP/course-release-inventory.json" --github-summary --github-output
+            fi
             exit 0
           fi
           BASE="${INPUT_BASE:-}"
@@ -87,6 +101,7 @@ jobs:
           if [ -z "$BASE" ] || ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
             BASE="HEAD~1"
           fi
+          echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           python3 scripts/course_production.py --root . --base "$BASE" --head HEAD \
             --github-summary --github-output
 
@@ -99,6 +114,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.plan.outputs.source_sha }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -147,6 +163,7 @@ jobs:
     with:
       course: ${{ matrix.course }}
       version: ${{ matrix.version }}
+      source_commit: ${{ needs.plan.outputs.source_sha }}
       share: none
       dispatch_pages: "false"
 
@@ -162,6 +179,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_RUN_ID: ${{ github.run_id }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -189,8 +207,30 @@ jobs:
                   return json.load(resp)
 
           def release_jobs():
-              jobs = api(f"/repos/{repo}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+              jobs = []
+              page = 1
+              while True:
+                  batch = api(f"/repos/{repo}/actions/runs/{run_id}/jobs?per_page=100&page={page}")["jobs"]
+                  jobs.extend(batch)
+                  if len(batch) < 100:
+                      break
+                  page += 1
               return [j for j in jobs if j["name"].startswith("Release ")]
+
+          expected = [f"Release {row['course']} {row['version']}"
+                      for row in json.loads(os.environ["MATRIX"])["include"]]
+
+          def batch_complete(jobs):
+              # Queued matrix waves may not have a visible leaf job yet.
+              for prefix in expected:
+                  group = [j for j in jobs if j["name"] == prefix or j["name"].startswith(prefix + " /")]
+                  if not group or any(j["status"] != "completed" for j in group):
+                      return False
+                  if not any(j["name"] in (prefix, prefix + " / " + prefix)
+                             or (j["name"].endswith(" / Validate release tag") and j.get("conclusion") != "success")
+                             for j in group):
+                      return False
+              return bool(expected)
 
           def active_pages_runs():
               runs = api(
@@ -236,7 +276,7 @@ jobs:
                       dispatch_pages()
                       print(f"dispatched Pages for manifest {latest}", flush=True)
                       last_dispatched = latest
-              if saw_release_job and not active_release_jobs:
+              if saw_release_job and not active_release_jobs and batch_complete(jobs):
                   # Final sync: wait for an in-flight build, then publish the newest manifest once.
                   latest = manifest_sha()
                   while latest != last_dispatched:
@@ -266,3 +306,60 @@ jobs:
           set -euo pipefail
           gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master
           echo "dispatched pages.yml fallback after batch"
+  report:
+    name: Daily production result
+    needs: [plan, tag, release, rolling-pages, refresh-pages]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Summarize actual registered films and covers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          SCANNED: ${{ needs.plan.outputs.scanned }}
+          RUN_ID: ${{ github.run_id }}
+          EXECUTED: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.execute == true }}
+          PAGES_RESULT: ${{ needs.rolling-pages.result }}
+          FALLBACK_RESULT: ${{ needs.refresh-pages.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" > "$RUNNER_TEMP/course-jobs.json"
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/releases.index.json?ref=master" > "$RUNNER_TEMP/course-index.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          temp = Path(os.environ["RUNNER_TEMP"])
+          matrix = json.loads(os.environ["MATRIX"] or '{"include":[]}')["include"]
+          jobs = [j for page in json.loads((temp/"course-jobs.json").read_text()) for j in page["jobs"]]
+          rows = {(r["course"], r["version"]): r for r in json.loads((temp/"course-index.json").read_text())["releases"]}
+          results = []
+          for entry in matrix:
+              cid, version = entry["course"], entry["version"]
+              prefix = f"Release {cid} {version}"
+              matching = [j for j in jobs if j["name"] == prefix or j["name"].startswith(prefix + " /")]
+              row = rows.get((cid, version), {})
+              assets = row.get("assets", {})
+              registered = all(assets.get(n, {}).get("size", 0) > 0 for n in ("lesson.mp4", "cover.jpg", "index.html"))
+              executed = os.environ["EXECUTED"] == "true"
+              if not executed:
+                  state = "dry-run (not rendered)"
+              elif registered and matching and all(j.get("conclusion") == "success" for j in matching):
+                  state = "registered film + cover"
+              else:
+                  state = ", ".join(sorted({j.get("conclusion") or j.get("status", "unknown") for j in matching})) or "not started"
+                  if registered:
+                      state += " (assets registered, job not fully successful)"
+              results.append((cid, version, state))
+          success = sum(state == "registered film + cover" for _, _, state in results)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("## Production results\n\n")
+              f.write(f"- Scanned: {os.environ['SCANNED'] or 'unavailable'}\n- Planned: {len(matrix)}\n")
+              f.write(f"- Completed and registered films: {success}\n- Registered covers: {success}\n")
+              f.write(f"- Successful version upgrades: {sum(v != 'V1' and state == 'registered film + cover' for _, v, state in results)}\n")
+              f.write(f"- Rolling Pages: {os.environ['PAGES_RESULT']}; fallback: {os.environ['FALLBACK_RESULT']}. Final live visibility is checked by Pages, not inferred here.\n\n")
+              f.write("| Course | Version | Result |\n| --- | --- | --- |\n")
+              for cid, version, state in results:
+                  f.write(f"| {cid} | {version} | {state} |\n")
+          PY

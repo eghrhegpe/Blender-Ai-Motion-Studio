@@ -23,6 +23,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import asset_budget  # noqa: E402
 import course_artifacts  # noqa: E402
 import course_impact  # noqa: E402
+import course_catalog  # noqa: E402
+import course_effective_inputs  # noqa: E402
 import release_check  # noqa: E402
 import releases_index  # noqa: E402
 
@@ -90,6 +92,17 @@ def plan(root, changed, index_path=None):
         versions = existing_versions(root, course, index_path=index_path)
         version = next_version(versions)
         matrix.append({"course": course, "version": version})
+    budget = production_budget(root, matrix, index_path=index_path)
+    return {
+        "impact": impact,
+        "candidates": candidates,
+        "matrix": matrix,
+        "skipped": skipped,
+        "budget": budget,
+    }
+
+
+def production_budget(root, matrix, index_path=None):
     budget = asset_budget.measure(root, index_path=index_path)
     by_course = {row["course"]: row for row in budget["courses"]}
     release_count = max(budget["release_count"], 1)
@@ -112,13 +125,7 @@ def plan(root, changed, index_path=None):
         "pages_over_warn_after": pages_after >= budget["warn_pages_bytes"],
         "pages_over_limit_after": pages_after >= budget["max_pages_bytes"],
     }
-    return {
-        "impact": impact,
-        "candidates": candidates,
-        "matrix": matrix,
-        "skipped": skipped,
-        "budget": budget,
-    }
+    return budget
 
 
 def plan_first_releases(root, courses=FIRST_RELEASE_PILOT):
@@ -155,6 +162,125 @@ def plan_first_releases(root, courses=FIRST_RELEASE_PILOT):
     result["first_release_pilot"] = True
     result["excluded"] = excluded
     return result
+
+
+def read_release_inventory(path):
+    """Parse paginated gh api --slurp output; malformed API responses fail closed."""
+    pages = json.loads(Path(path).read_text(encoding="utf-8"))
+    if (not isinstance(pages, list) or not pages
+            or not all(isinstance(page, list) and len(page) <= 100 for page in pages)
+            or any(len(page) != 100 for page in pages[:-1])):
+        raise ValueError("invalid GitHub release inventory")
+    rows = {}
+    for page in pages:
+        for row in page:
+            if (not isinstance(row, dict) or not isinstance(row.get("tag_name"), str)
+                    or type(row.get("draft")) is not bool or not isinstance(row.get("assets"), list)):
+                raise ValueError("invalid GitHub release inventory row")
+            for asset in row["assets"]:
+                if (not isinstance(asset, dict) or not isinstance(asset.get("name"), str)
+                        or not isinstance(asset.get("state"), str) or type(asset.get("size")) is not int
+                        or asset["size"] < 0 or (asset.get("digest") is not None
+                        and not isinstance(asset["digest"], str))):
+                    raise ValueError("invalid GitHub release inventory asset")
+            name = row["tag_name"]
+            if name in rows:
+                raise ValueError("duplicate GitHub release tag")
+            rows[name] = row
+    return rows
+
+
+def complete_release(row, inventory=None):
+    if row.get("receipt") is not True:
+        return False
+    names = ("index.html", "lesson.mp4", "cover.jpg", "model.blend", "build-inputs.json",
+             f'{row["course"]}-{row["version"]}-offline.zip')
+    assets = row.get("assets") or {}
+    if any(name not in assets or assets[name].get("size", 0) <= 0 for name in names):
+        return False
+    if inventory is None:  # offline diagnostic, never advertised as remote verification
+        return True
+    live = inventory.get(row["tag"])
+    if live is None or live["draft"]:
+        return False
+    for name in names:
+        matches = [item for item in live["assets"] if item.get("name") == name]
+        if len(matches) != 1:
+            return False
+        item, bound = matches[0], assets[name]
+        if (item.get("state") != "uploaded" or item.get("size") != bound["size"]
+                or item.get("digest") != "sha256:" + bound["sha256"]):
+            return False
+    return True
+
+
+def plan_daily(root, inventory=None):
+    """Every formal visible Blender course; all stale/missing candidates, no batch quota.
+
+    Existing versions and reserved/failed tags allocate the next major version,
+    rather than permanently excluding the course. Actual rendering stays bounded
+    by workflow max-parallel. No mutation happens in this planner.
+    """
+    root = Path(root).resolve()
+    for name in (releases_index.INDEX, course_artifacts.INDEX):
+        if not (root / name).is_file():
+            raise ValueError(f"daily planning requires {name}")
+    rows = releases_index.load_index(root / releases_index.INDEX)["releases"]
+    artifacts = course_artifacts.load_manifest(root / course_artifacts.INDEX)["artifacts"]
+    if rows and inventory is not None and not inventory:
+        raise ValueError("empty remote inventory conflicts with registered releases; verify API before production")
+    catalog = course_catalog.read(root / "courses").get("courses", {})
+    if not isinstance(catalog, dict) or not catalog:
+        raise ValueError("daily planning requires a valid course catalog")
+    candidates = [cid for cid in course_impact.course_sources(root)
+                  if cid in catalog and catalog[cid].get("status", "formal") == "formal"
+                  and not catalog[cid].get("hidden") and not catalog[cid].get("superseded_by")]
+    tags = subprocess.run(["git", "-C", str(root), "tag", "--list", "course-*-V*"],
+                          check=True, capture_output=True, text=True, timeout=30).stdout.splitlines()
+    tags = set(tags) | set(inventory or {})
+    engine = release_check.engine_hashes(root / "engine")
+    pipeline = release_check.digest(root / "studio.py")
+    matrix, skipped, decisions = [], [], []
+    for cid in candidates:
+        published = sorted((r for r in rows if r["course"] == cid),
+                           key=lambda r: releases_index.version_key(r["version"]), reverse=True)
+        current = {"course_sha256": release_check.digest(root / "courses" / cid / f"{cid}.json"),
+                   "engine": engine, "pipeline_sha256": pipeline}
+        latest = published[0] if published else None
+        selected, mode = course_effective_inputs.dependencies(root, cid, engine)
+        # An absent historical file might have been a live dependency; removal
+        # cannot be proven harmless from a graph built solely from the new tree.
+        if latest:
+            selected = sorted(set(selected) | (set(latest["inputs"]["engine"]) - set(engine)))
+        fingerprint = course_effective_inputs.fingerprint(current, selected)
+        registered_versions = {r["version"] for r in published}
+        registered_versions.update(r["version"] for r in artifacts if r["course"] == cid)
+        prefix = f"course-{cid}-"
+        versions = registered_versions | {tag[len(prefix):] for tag in tags
+                                            if tag.startswith(prefix) and releases_index.VERSION.fullmatch(tag[len(prefix):])}
+        matching = latest is not None and course_effective_inputs.fingerprint(latest["inputs"], selected) == fingerprint
+        if latest and matching and complete_release(latest, inventory):
+            skipped.append({"course": cid, "reason": "complete and effective inputs match", "release": latest["tag"]})
+            decisions.append({"course": cid, "action": "reuse", "version": latest["version"],
+                              "fingerprint": fingerprint, "dependencies": len(selected), "mode": mode})
+            continue
+        reason = ("missing first publication" if not latest and not versions
+                  else "missing/incomplete publication or reserved failed version"
+                  if not latest or not complete_release(latest, inventory)
+                  else "effective construction inputs changed")
+        version = next_version(versions)
+        matrix.append({"course": cid, "version": version})
+        decisions.append({"course": cid, "action": "produce", "version": version, "reason": reason,
+                          "fingerprint": fingerprint, "dependencies": len(selected), "mode": mode})
+    # New first releases move first, but no existing stale course is dropped.
+    matrix.sort(key=lambda item: (item["version"] != "V1", item["course"]))
+    if len(matrix) > 256:
+        raise ValueError("GitHub Actions matrix platform limit exceeded; split batches, never drop candidates")
+    return {"impact": course_impact.classify(root, [f"courses/{cid}/{cid}.json" for cid in candidates]),
+            "candidates": candidates, "matrix": matrix, "skipped": skipped, "daily_production": True,
+            "decisions": decisions, "remote_inventory_checked": inventory is not None,
+            "budget": production_budget(root, matrix)}
+
 
 
 def render_summary(result):
@@ -200,6 +326,17 @@ def render_summary(result):
         for item in result["skipped"]:
             lines.append(f"- {item['course']}: {item['release']}")
         lines.append("")
+    if result.get("daily_production"):
+        lines += ["### Daily content production",
+                  f"- Formal Blender courses scanned: {len(result['candidates'])}",
+                  f"- Need production: {len(result['matrix'])}",
+                  f"- Complete current matches: {len(result['skipped'])}",
+                  f"- Remote release inventory checked: {result['remote_inventory_checked']}",
+                  "", "| Course | Version | Decision | Effective dependencies |",
+                  "| --- | --- | --- | ---: |"]
+        for row in result["decisions"]:
+            lines.append(f"| {row['course']} | {row['version']} | {row.get('reason', 'reuse complete current release')} | {row['dependencies']} |")
+        lines.append("")
     if result.get("first_release_pilot"):
         lines.append("### First-release pilot (no automatic retries or upgrades)")
         for item in result["excluded"]:
@@ -216,6 +353,10 @@ def main(argv=None):
     parser.add_argument("--files", nargs="*", help="explicit changed paths (for tests/diagnostics)")
     parser.add_argument("--first-release-pilot", action="store_true",
                         help="plan only never-published, unreserved study-chair/study-scene V1")
+    parser.add_argument("--daily-production", action="store_true",
+                        help="scan all formal courses, plan missing/stale/incomplete versions")
+    parser.add_argument("--release-inventory", type=Path,
+                        help="paginated GitHub release inventory from gh api --slurp (daily mode)")
     parser.add_argument("--index", type=Path, help="releases index path (default: <root>/releases.index.json)")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--github-summary", action="store_true",
@@ -223,7 +364,11 @@ def main(argv=None):
     parser.add_argument("--github-output", action="store_true",
                         help="write matrix/count outputs to $GITHUB_OUTPUT")
     args = parser.parse_args(argv)
-    if args.first_release_pilot:
+    if args.daily_production:
+        if args.first_release_pilot or args.files is not None or args.base or args.index:
+            parser.error("--daily-production is independent of changed files/custom indexes")
+        result = plan_daily(args.root, read_release_inventory(args.release_inventory) if args.release_inventory else None)
+    elif args.first_release_pilot:
         if args.files is not None or args.base or args.index:
             parser.error("--first-release-pilot is independent of changed files/custom indexes")
         result = plan_first_releases(args.root)
@@ -248,6 +393,7 @@ def main(argv=None):
         with open(output_path, "a", encoding="utf-8") as stream:
             stream.write("matrix=" + json.dumps({"include": result["matrix"]}, separators=(",", ":")) + "\n")
             stream.write(f"count={len(result['matrix'])}\n")
+            stream.write(f"scanned={len(result['candidates'])}\n")
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     else:

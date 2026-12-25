@@ -381,7 +381,7 @@ class SiteDedupContractTest(unittest.TestCase):
 
 
 class CoverSourceContractTest(unittest.TestCase):
-    def test_repo_cover_wins_otherwise_uses_verified_mirror_poster(self):
+    def test_verified_mirror_poster_wins_over_unbound_old_cover(self):
         from types import SimpleNamespace
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -400,6 +400,10 @@ class CoverSourceContractTest(unittest.TestCase):
             repo_cover = root / "docs/media/covers/nightstand.webp"
             repo_cover.parent.mkdir(parents=True)
             repo_cover.write_bytes(b"RIFF0000WEBP")
+            self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
+                             "nightstand/cover.jpg")
+            self.assertNotIn("docs/media/covers/nightstand.webp", plan.assets)
+            plan.mirror["nightstand"]["roles"]["poster"]["status"] = "missing"
             self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
                              "../docs/media/covers/nightstand.webp")
             self.assertIn("docs/media/covers/nightstand.webp", plan.assets)
