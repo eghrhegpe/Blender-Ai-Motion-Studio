@@ -326,8 +326,12 @@ class CourseCopyAuditTest(unittest.TestCase):
         for page in (home, courses):
             self.assertNotIn("学完能能够", page)
             self.assertNotIn("<span>学完能</span>能够", page)
-        self.assertIn("<span>学完</span>能够控制模型形状", courses)
-        self.assertIn("<span>学完能</span>认识建模工具", courses)
+        self.assertIn("<span>成品</span>杯口与杯把完成", courses)
+        self.assertIn("<span>成品</span>靠背向后倾斜 15°", courses)
+        # The tier sentence is a function of the load tier; a row of same-tier cards must not
+        # repeat it. Each card spends the line on its own closing instead.
+        lines = re.findall(r'card-outcome"[^>]*><span>[^<]+</span>([^<]+)</p>', courses)
+        self.assertGreaterEqual(len(set(lines)), 15)
         baseline = files["courses/goblet_cavity/index.html"].decode("utf-8")
         self.assertIn("对照基线课程不单独发布文件", baseline)
         self.assertNotIn("python studio.py build goblet_cavity", baseline)

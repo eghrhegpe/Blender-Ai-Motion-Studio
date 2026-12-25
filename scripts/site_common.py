@@ -277,9 +277,20 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         # the #method-selection table on the course page, not in card/callout intros.
         entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
                  f'{escape(selection["entry"])} →</a></p>')
-    # "学完能" + "能够…" would read "学完能能够…"; when the outcome already starts with 能, use "学完" + "能够…".
-    outcome_prefix = "学完" if _meaning.startswith("能") else "学完能"
-    outcome_html = (f'<p class="card-outcome"><span>{outcome_prefix}</span>{escape(_meaning)}</p>' if outcome else "")
+    # The tier sentence ("能够控制模型形状") is a function of the load tier, so a catalog row of
+    # same-tier cards repeats it verbatim and the tier chip already says the same thing. Spend
+    # the line on what this course actually produces instead; keep the tier sentence only for
+    # courses that have no closing line yet.
+    closing = (info.get("closing") or "").strip()
+    if not outcome:
+        outcome_html = ""
+    elif closing:
+        outcome_html = (f'<p class="card-outcome" title="{escape(closing, quote=True)}">'
+                        f'<span>成品</span>{escape(closing)}</p>')
+    else:
+        # "学完能" + "能够…" would read "学完能能够…"; when the outcome already starts with 能, use "学完" + "能够…".
+        outcome_prefix = "学完" if _meaning.startswith("能") else "学完能"
+        outcome_html = f'<p class="card-outcome"><span>{outcome_prefix}</span>{escape(_meaning)}</p>'
     card_meta = f'程序化记录 · {escape(category)}' if procedural else f'操作量 {info["load"]} · {escape(category)}'
     body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'

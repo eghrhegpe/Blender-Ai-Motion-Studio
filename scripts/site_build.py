@@ -407,7 +407,7 @@ def course_info(root, cid, display=None, meta=None):
     """Metadata for one course; mirrors course_library.source_meta fallbacks."""
     path = root / "courses" / cid / f"{cid}.json"
     meta = meta or {}
-    info = {"id": cid, "title": cid, "subtitle": "", "summary": "", "number": "",
+    info = {"id": cid, "title": cid, "subtitle": "", "summary": "", "closing": "", "number": "",
             "chapters": [], "steps": 0, "load": 0, "broken": False,
             "status": meta.get("status", "formal"), "rank": meta.get("rank", 0),
             "hidden": bool(meta.get("hidden", False)), "superseded_by": meta.get("superseded_by", "")}
@@ -425,6 +425,8 @@ def course_info(root, cid, display=None, meta=None):
         info["subtitle"] = data["subtitle"]
     if isinstance(data.get("summary"), str):
         info["summary"] = data["summary"]
+    if isinstance(data.get("closing"), str):
+        info["closing"] = data["closing"]
     number = data.get("number")
     if isinstance(number, (str, int)) and not isinstance(number, bool):
         info["number"] = str(number).strip()

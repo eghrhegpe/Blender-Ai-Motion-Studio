@@ -273,8 +273,8 @@ h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
 .home-page .course-card .card-body{padding:1rem 1.1rem 1.15rem;gap:.4rem}
 .home-page .course-card .card-body h3{font-size:1.22rem}
 .home-page .course-card .card-lede{font-size:.92rem}
-.card-outcome{display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem;margin:.1rem 0 0;padding:.4rem .65rem;border-radius:.55rem;background:var(--surface2);border:1px solid var(--line);color:var(--fg);font-size:.86rem;font-weight:600}
-.card-outcome span{font-size:.72rem;letter-spacing:.08em;color:var(--link);font-weight:600}
+.card-outcome{display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem;margin:.05rem 0 0;padding:0;background:none;border:0;color:var(--fg);font-size:.86rem;font-weight:600;line-height:1.45}
+.card-outcome span{flex:0 0 auto;font-size:.72rem;letter-spacing:.08em;color:var(--link);font-weight:600}
 .home-page .card-body .chips{margin:.2rem 0 .1rem}
 .home-page .dir{transition:transform .16s ease,border-color .16s ease}
 .home-page .dir:hover{transform:translateY(-2px)}
