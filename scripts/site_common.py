@@ -288,8 +288,10 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         elif online:
             chips.append(f'线上 {len(online)} 个版本')
     lede = info["subtitle"] or info["summary"]
-    titles = (f'<h3 class="sr-only">{escape(info["title"])}</h3>' if title_frame_cover(plan, cid) and not info.get("display_title_changed")
-              else f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
+    # 卡片正文永远带标题。标题帧封面（成片首帧，字已经烧在图上）以前会把 h3 藏成 sr-only，
+    # 于是同一排里有的卡正文第一行是标题、有的是"创建"，而且缩略图尺寸下封面上的字只有 10px 左右，
+    # 卡片实际上读不到课名。封面是装饰图，课名交给正文，名册才能一眼扫。
+    titles = f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>' 
     entry = ""
     selection = info.get("selection")
     if selection:

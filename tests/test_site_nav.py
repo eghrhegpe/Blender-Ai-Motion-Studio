@@ -113,6 +113,23 @@ class SiteNavContract(unittest.TestCase):
             chips = re.findall(r"<li>([^<]+)</li>", card.group(0))
             self.assertEqual(chips[0], chip, f"{cid} 的首个标签应为 {chip}，实际 {chips}")
 
+    def test_every_course_cover_uses_one_aspect_ratio(self):
+        # 换一张"带标题的成片首帧"当封面，不该让这张卡比同排的高出一截。
+        # 之前 16/9 的标题帧规则盖住了课程页宽屏的 16/8，同排封面一个 152px 一个 135px。
+        self.assertNotIn("16/8", self.css)
+        self.assertNotRegex(self.css, r"title-frame-cover\{[^}]*aspect-ratio")
+        self.assertIn(".card-cover{display:block;aspect-ratio:16/9", self.css)
+
+    def test_every_card_shows_its_name_in_the_body(self):
+        # 标题帧封面上烧着课名，但缩略图里那行字只有 10px 左右；正文再藏掉标题，卡片就读不到课名，
+        # 同一排还会出现"有的卡第一行是标题、有的是创建"。课名一律由正文给出。
+        courses = self.files["courses/index.html"].decode("utf-8")
+        cards = re.findall(r'<article class="course-card"[^>]*>.*?</article>', courses, re.S)
+        self.assertGreater(len(cards), 20)
+        for card in cards:
+            self.assertNotIn("sr-only", card)
+            self.assertRegex(card, r'<h3><a href="[^"]+">')
+
     def test_docs_menus_live_inside_the_nav_row(self):
         header = re.search(r"<header class=\"top\">(.*?)</header>", self.index, re.S).group(1)
         nav = re.search(r"<nav[^>]*>(.*?)</nav>", header, re.S).group(1)

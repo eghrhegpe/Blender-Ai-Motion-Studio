@@ -102,7 +102,6 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .card-cover{display:block;aspect-ratio:16/9;background:linear-gradient(135deg,#17303a,#0f1a21);overflow:hidden;color:var(--fg)}
 .card-cover img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block}
 .card-cover.title-frame-cover img{object-fit:contain}
-:is(.home-page,.courses-page) .course-card .card-cover.title-frame-cover{aspect-ratio:16/9}
 .card-cover.fallback{display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:.8rem .95rem;border-bottom:1px solid var(--line);background:radial-gradient(120% 120% at 15% 10%,#1c3a44 0%,#101a21 60%)}
 .card-cover.fallback span{font-size:.72rem;letter-spacing:.14em;color:#8ce4db}
 .card-cover.fallback strong{font-size:1.25rem;line-height:1.25;color:#eef4f5}
@@ -457,9 +456,7 @@ details.nav-more[open]>summary::after{transform:rotate(180deg)}
   .home-page .course-card .card-body h3{font-size:1.12rem}
   .home-page .course-card .card-lede{font-size:.88rem}
   .home-page .course-card .card-outcome{padding:.3rem .55rem;font-size:.82rem}
-  .home-page .course-card .card-cover{aspect-ratio:16/8}
   .courses-page .course-grid{grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:.9rem}
-  .courses-page .course-card .card-cover{aspect-ratio:16/8}
   .courses-page .course-card .card-body{padding:.8rem .9rem .9rem;gap:.3rem}
 }
 @media (min-width:1200px) and (max-width:1439px){
