@@ -21,6 +21,7 @@ different image of the same size, which a bare `st_size > 5000` never did.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 import json
 import os
@@ -111,6 +112,10 @@ def scan_usage(root: Path, repo: Path | None = None) -> dict[str, dict[str, list
              for rel in wanted}
     by_name = {rel.rsplit("/", 1)[-1]: rel for rel in wanted}
     token = re.compile(r"[A-Za-z0-9_.\-/]+\.(?:webp|png|jpg|jpeg|gif|json)")
+    # Docs often list a family instead of each file:
+    #   "证据：`e1_metric_grad_colnorm*_report.json`"
+    #   "| `x3_A_boot_*.webp` | 各路单图 |"
+    glob_pattern = re.compile(r"[A-Za-z0-9_.\-/]*\*[A-Za-z0-9_.\-/]*\.(?:webp|png|jpg|jpeg|gif|json)")
     prefix = root.relative_to(repo).as_posix() + "/"
     link = re.compile(r"\]\(([^)\s]+)\)")
     for md in sorted(_walk(repo, ".md")):
@@ -130,6 +135,8 @@ def scan_usage(root: Path, repo: Path | None = None) -> dict[str, dict[str, list
             if key in usage and rel_md.as_posix() not in usage[key][bucket]:
                 usage[key][bucket].append(rel_md.as_posix())
         named = {Path(tok).name for tok in token.findall(text)} & by_name.keys()
+        for pattern in glob_pattern.findall(text):
+            named |= set(fnmatch.filter(by_name.keys(), Path(pattern).name))
         for name in named:
             key = by_name[name]
             if key in linked:
@@ -267,6 +274,23 @@ def archive(root: Path, rel: str, target: str) -> None:
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def summary(root: Path) -> dict:
+    """How each evidence file is held: live figure, logged, mentioned, or only tested."""
+    data = load(root)
+    buckets = {"live": [], "archived": [], "mention": [], "tests": [], "uncited": []}
+    for rel, entry in data["files"].items():
+        cited = {k: v for k, v in (entry.get("used_by") or {}).items() if v}
+        if not cited:
+            buckets["uncited"].append(rel)
+            continue
+        # Highest tier wins: a file both shown and logged counts as live.
+        for tier in ("live", "archived", "mention", "tests"):
+            if cited.get(tier):
+                buckets[tier].append(rel)
+                break
+    return buckets
+
+
 def orphans(root: Path) -> list[str]:
     """Evidence with no live citation: only archived logs point at it, or nobody does."""
     data = load(root)
@@ -284,15 +308,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--write", metavar="DIR", help="rebuild DIR/manifest.json")
     parser.add_argument("--check", metavar="DIR", help="verify DIR against its manifest")
     parser.add_argument("--orphans", metavar="DIR",
-                        help="list evidence with no live citation (process screenshots)")
+                        help="list evidence nothing cites at all (no link, no mention, no test)")
+    parser.add_argument("--summary", metavar="DIR",
+                        help="count evidence by how it is held, and list the live figures")
     parser.add_argument("--archive", nargs=2, metavar=("DIR", "REL"),
                         help="mark DIR/REL as archived; requires --to")
     parser.add_argument("--to", metavar="PATH",
                         help="repository-relative location of the archived file")
     args = parser.parse_args(argv)
-    if not args.write and not args.check and not args.archive and not args.orphans:
-        parser.error("pass --write DIR, --check DIR, --archive DIR REL --to PATH "
-                     "or --orphans DIR")
+    if not (args.write or args.check or args.archive or args.orphans or args.summary):
+        parser.error("pass --write DIR, --check DIR, --summary DIR, "
+                     "--archive DIR REL --to PATH, or --orphans DIR")
 
     if args.archive:
         if not args.to:
@@ -310,6 +336,24 @@ def main(argv: list[str] | None = None) -> int:
         (root / MANIFEST_NAME).write_text(
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"{root / MANIFEST_NAME}: {len(data['files'])} entries")
+
+    if args.summary:
+        root = Path(args.summary)
+        buckets = summary(root)
+        data = load(root)
+        total = sum(len(v) for v in buckets.values())
+        print(f"{total} entries, by highest tier (exclusive):")
+        for tier in ("live", "archived", "mention", "tests", "uncited"):
+            print(f"  {tier:<9} {len(buckets[tier])}")
+        print("raw citation counts (a file can sit in several):")
+        for tier in ("live", "archived", "mention", "tests"):
+            n = sum(1 for entry in data["files"].values()
+                    if (entry.get("used_by") or {}).get(tier))
+            print(f"  {tier:<9} {n}")
+        if buckets["live"]:
+            print("\nlive (a page shows these):")
+            for rel in buckets["live"]:
+                print(f"  {rel}")
 
     if args.orphans:
         root = Path(args.orphans)
