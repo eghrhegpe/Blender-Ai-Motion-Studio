@@ -222,3 +222,26 @@ python3 tests/test_arachne_course_loft_steps.py
 blender -b --factory-startup -P workbench/arachne-course/build_loft_steps.py -- \
     --op /home/user/arachne-lab/work/pleated/authoring/op-001.json --out /tmp/loft-steps.blend
 ```
+## 按键在成片里怎么显示，以及它到底校不校验（2026-12-25 实测）
+
+从已渲染的 `_site/practice/cup/lesson.mp4` 抽帧（`docs/media/evidence/keys/hud-keys.webp`）：
+
+- 每一步把 `keys` 按 ` → ` 拆成若干行，每行左边一个圆角方块放 token，右边一行说明。
+- token 原样上方块，不解释也不限形态：倒角那步的 `滚轮至 3 段` 同样是一个方块。
+- 已经按过的行标绿色对勾、文字变青；当前行橙色高亮；数值行的方块显示实际输入（`目标 -1.8`、`宽度 0.06 米`）；`Enter` 单独一行写「回车 / 确认」。
+- 左上角 `op_hud` 还画一张小卡，标题取 `hints[0]`，方块是当前那个键。
+
+校验只到条数为止。`engine/scene.py:420`：
+
+```python
+if not hints or len(hints)!=len(keys): raise ValueError('Check hints: '+cmd)
+```
+
+负控（`E Z -1.8` 是 4 个 token）：
+
+| 输入 | 结果 |
+| --- | --- |
+| 4 条任意说明：`按住 Ctrl+Shift+Alt` / `同时滚动滚轮` / `用鼠标右键确定` / `双击空格` | **通过**，照常出 keys `E → Z → -1.8 → Enter` |
+| 3 条说明 | 被拦：`Check hints: E Z -1.8` |
+
+也就是说写错操作、写错修饰键、把不存在的按键塞进去，只要条数对得上就一路过到成片，画面上照样高亮、照样打勾。`PGF` 那个 12,703 mm 的差异属于同一类问题：token 是字符串，没有任何环节把它真跑一遍再和对几何。
