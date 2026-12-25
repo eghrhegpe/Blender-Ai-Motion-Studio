@@ -161,9 +161,9 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 
 站点侧的边界：清单**声明了但文件不存在**视为“尚无线上发布”；清单**损坏、字段不合法或指向不存在的课程**时 `site_build.py` 直接报错（不让链接静默丢失）。`--no-releases` 只忽略本机 `releases/` 目录，线上清单照常显示，所以 Pages 上的课程页也能直接下载。
 
-### Pages 直连课程产物（第一出口；Release 是第二出口）
+### 历史双出口方案（已退役；仅供迁移记录）
 
-网页构建与视频构建在 Pages 部署前汇合，不再把 GitHub Release 当成在线播放的前置条件：
+以下是迁移前的历史设计，不是当前操作说明。当前唯一入口为 GitHub Release 与 `releases.index.json`，见文末迁移章节。
 
 ```
 课程源 / Blender 构建产物
@@ -175,7 +175,7 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 - `pages.yml`：`actions/checkout` 使用 `fetch-depth: 0`（`split_viewer` 按发布回执的 `course_sha256` 在历史中定位旧版课程 JSON）→ 恢复 `release-assets/` 缓存 → `course_artifacts.py stage`（缓存逐个重算 SHA-256，缺失/不符才从固定 tag 的 Release 下载）→ `verify` → `play_mirror.py --index releases.index.json --assets-dir release-assets --fetch` 单独拉取 Release 清单里的 viewer 资产 → `site_build.py --no-releases --release-assets release-assets` 构建并随 Pages Artifact 一次部署。页面如何呈现三态与降级由 [SITE.md](SITE.md) 定义；split 派生细节与回退边界见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。
 - `scripts/course_artifacts.py record --course <id> --version <V> --folder <构建产物目录>` 从本地构建目录读取 `index.html` / `lesson.mp4` / 可选 `cover.jpg`，计算 SHA-256 与字节数并确定性写回 `artifacts.index.json`（同课程同版本替换、其它条目保留、排序稳定；缺必需文件/空文件/非法 id 直接报错）。
 - **单一来源（2026-12-25 收敛）**：渲染器统一后，课程产物只走 GitHub Release。原先 5 门程序化课（n26/n28/n29/n30/n31）的 viewer 资产是从受控传递分支 `ci-artifacts` 直接读的，与 DSL 课程的 Release 通道并行——同一门课存在两条发版路径，封面与视频可能各取一边。现已逐字节原样发布成 `course-<id>-V1` 的 Release（sha256 与清单一致，见 `stage`/`verify` 输出），清单 `source` 全部改成 `github-release`，并把 `git-branch` 从 schema 里移除；`goblet` V2 的清单条目删除（已被 Release `course-goblet-V5` 取代）。`ci-artifacts` 分支保留只作历史，不再被 Pages 读取。
-- 冷缓存从同一个 Release 回源：`course_artifacts.py stage` 下载缺的或摘要不符的文件并写回缓存，`verify --strict-release` 让已发布课程缺片直接构建失败。缓存键仍是 `artifacts.index.json` + `releases.index.json` 的哈希，所以清单变更会重算全部资产（Release 侧随时可取回，不会因缓存冷掉而降级）。
+- 冷缓存从同一个 Release 回源：`course_artifacts.py stage` 下载缺的或摘要不符的文件并写回缓存，`verify --strict-release` 让已发布课程缺片直接构建失败。迁移前缓存键曾包括两个清单的哈希，所以清单变更会重算全部资产（Release 侧随时可取回，不会因缓存冷掉而降级）。
 - 旧的在线产物专用流水线 `course-artifacts.yml` 因自托管 runner 已停用、历史上 0 次运行，于 2026-12-22 从 `.github/workflows/` 删除，避免 Actions 侧边栏出现无用入口。新课程统一走 `Course production` / `Course release`；`scripts/course_artifacts.py record` 现在只写清单（`source` 固定为该课程自己版本的 Release tag），资产必须先上传成 Release 资产。
 - **Pages 资产使用滚动缓存（v2）**：key 为 `pages-course-assets-v2-${{ hashFiles('artifacts.index.json', 'releases.index.json') }}`，并以 `restore-keys: pages-course-assets-v2-` 回退到最近的缓存；清单变化时先恢复上一版目录，再由 `course_artifacts.py stage` / `play_mirror.py --fetch` 只补缺失或 SHA-256 不符的文件，最后保存新 key。缓存只加速、不可信：命中仍逐文件重算 SHA-256，源不可达时页面明确降级（页面契约见 [SITE.md](SITE.md)）。Pages 构建结束后由 `scripts/asset_budget.py` 把 Release 资产总量、Pages 镜像总量、站点大小写入 Job Summary，并以 `--warn-pages-mb 850 --max-pages-mb 950 --strict` 作为部署前硬护栏：超过 950 MB 直接失败并阻止 Pages 部署（低于 GitHub Pages 约 1 GB 的硬上限，给打包留出余量）。`site.json.practice.mirror_budget_mb`（当前 850 MB）由 `scripts/mirror_budget.py` 统一驱动：`play_mirror.py --fetch` 在下载前就按学习路径顺序筛选预算内课程，预算外课程不进入 `release-assets`；`site_build.py` 渲染前用同一选择再裁剪在线镜像，预算外的已发布课程不复制 viewer 资产进 Pages，只保留 Release 下载入口与降级页。`practice.split_viewer` 只改变已选 `ready` 课程的在线页面表达，不改变预算选择与 Release 资产校验。
 - Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 11 门 Release viewer 资产合计 174,788,468 B（166.69 MiB），Pages 全量站点（含 split 派生）150 files / 178,492,773 B（170.22 MiB）。Goblet V3 在线页面为 23 KB 播放器壳 + 7.53 MB `lesson.data.js` + 全站共享 51.8 KB CSS/JS（旧 monolithic 为 7.58 MB HTML）。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
@@ -264,5 +264,10 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 - 站点生成的普通页面保持无脚本、不加载第三方外部资源：公共样式统一引用同源 `site.css`（所有页面共享一份 `<link rel="stylesheet">`，不再逐页内联；界面预览额外引用同源 `presentation.css`，HTML 内同样无内联样式），下载链接只是普通 `<a href>` 指向 GitHub 的 Release 资产；例外是 `ready` 镜像的跟练页：默认由 `viewer_shell` 派生 split 页面（外部 `lesson.data.js` + 共享 `_viewer/<fingerprint>/{viewer.css,player.js}`，媒体仍原样复用 Release），提取失败时回退为 Release 中 Blender 生成的跟练页字节副本。
 ## 单一发布事实源迁移（2026-12-25）
 
-统一 `releases.index.json`：`releases` 保留严谨的 Blender BuildID 记录；`artifacts` 保存已核验的程序化/历史 viewer-only Release 记录（不是伪造 Blender 回执），两类不能登记同一课程同版本。两种生产方式均只认固定 GitHub Release；Pages 只是 SHA 校验后的派生镜像。旧 `artifacts.index.json` 在迁移成功后删除活跃登记，分支与旧资产保留。程序化封面仅有一个活跃 poster；原片没有真片头时，使用真实成品结束帧并明确 completion，不能冒充标题首帧。已存在的有效片头如 N26 复用精确 frame0。后续制作真实片头应先生成单一影片，再提取其封面，不另造独立宣传封面。
+统一 `releases.index.json`：`releases` 保留严谨的 Blender BuildID 记录；`artifacts` 保存已核验的程序化/历史 viewer-only Release 记录（不是伪造 Blender 回执）；`arachne_full` 保存原生长片登记。不同课程/长片类型保留各自证据语义，不另设发布清单。两种生产方式均只认固定 GitHub Release；Pages 只是 SHA 校验后的派生镜像。旧 `artifacts.index.json` 在迁移成功后删除活跃登记，分支与旧资产保留。程序化封面仅有一个活跃 poster；原片没有真片头时，使用真实成品结束帧并明确 completion，不能冒充标题首帧。已存在的有效片头如 N26 复用精确 frame0。后续制作真实片头应先生成单一影片，再提取其封面，不另造独立宣传封面。
 迁移工作流使用与 Blender 批次相同的并发组，先完成旧写入者，再逐文件核验既有公开 Release（匹配直接复用，缺失资产仅追加，不覆盖历史资产），在核验完成后原子切换索引和站点配置。若源或登记并发变动则停止并重查，不强推。旧归档缺少原生工程时明确说明，不宣称完整可编辑资产。
+
+
+### 复用已完成的 Arachne 长片
+
+对已成功完成且未过期的 full-render Actions Artifact，优先使用 `arachne-publish-existing.yml`：填写原 run ID、scene 和 format；默认只验证，`publish=true` 才按现有流程公开原始成片。验证及公开后生成 `release-registration.json`，随后独立 register job 校验该回执的 SHA-256，通过既有 `register-arachne-full` 写入唯一清单，使用正常快进推送和并发重试，再触发 Pages。登记失败只重跑失败作业，不重新发布；不得创建第二个索引或重渲染已有合格影片。直接 full-render 发布作业尚未产出相同登记回执，优先使用前述复用入口。

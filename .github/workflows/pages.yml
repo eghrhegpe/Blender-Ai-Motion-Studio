@@ -28,7 +28,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: release-assets
-          key: pages-course-assets-v2-${{ hashFiles('releases.index.json', 'artifacts.index.json') }}
+          key: pages-course-assets-v2-${{ hashFiles('releases.index.json') }}
           restore-keys: |
             pages-course-assets-v2-
       - name: Stage Pages course assets and verify SHA-256

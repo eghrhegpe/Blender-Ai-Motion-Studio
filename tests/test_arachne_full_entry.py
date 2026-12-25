@@ -71,6 +71,39 @@ class FullEntryTest(unittest.TestCase):
             ri.write_index(root/ri.INDEX,{"schema":2,"releases":[],"arachne_full":[changed]})
             self.assertEqual(full.read_index(root,[WORK]),[])
 
+    def test_registration_reuses_only_verified_public_release_and_is_idempotent(self):
+        import releases_index as ri
+        import migrate_artifact_releases as migration
+        row,_=row_fixture()
+        portrait=copy.deepcopy(row)
+        portrait["format"]="portrait"
+        portrait["tag"]=row["tag"].replace("-landscape-","-portrait-")
+        portrait["url"]=f"{full.GITHUB}/releases/tag/{portrait['tag']}"
+        portrait["video"]["file"]="n19-full-portrait.mp4"
+        portrait["width"],portrait["height"]=720,1280
+        with tempfile.TemporaryDirectory() as tmp:
+            root,legacy,_,_=self.fixture(tmp,row)
+            legacy.unlink()
+            index=root/ri.INDEX
+            ri.write_index(index,{"schema":2,"releases":[],"artifacts":[],"arachne_full":[]})
+            releases={r["tag"]:release_fixture(r) for r in (row,portrait)}
+            with patch.object(migration,"api",side_effect=lambda tag: releases.get(tag)):
+                migration.register_gallery(root,row)
+                first=index.read_bytes()
+                migration.register_gallery(root,row)
+                self.assertEqual(index.read_bytes(),first)
+                migration.register_gallery(root,portrait)
+                self.assertEqual(ri.load_index(index)["artifacts"],[])
+                self.assertEqual(ri.load_index(index)["releases"],[])
+                self.assertEqual(full.read_index(root,[WORK]),[row,portrait])
+                changed={**row,"registeredAt":"different"}
+                with self.assertRaisesRegex(ValueError,"existing gallery layout"):
+                    migration.register_gallery(root,changed)
+                releases[row["tag"]]["draft"]=True
+                with self.assertRaisesRegex(ValueError,"not public"):
+                    migration.register_gallery(root,row)
+                self.assertEqual(full.read_index(root,[WORK]),[row,portrait])
+
     def test_empty_index_no_full_promotion_original_player_unchanged(self):
         files=site_build.build(ROOT,use_releases=False)
         gallery=files["arachne/index.html"].decode()

@@ -135,7 +135,7 @@ def load_online_index(root, rel):
 
 
 def load_artifacts_index(root, rel):
-    """Read artifacts.index.json (site.json: artifacts_index); None means "no Pages artifacts declared".
+    """Read the typed artifact projection from the configured release registry.
 
     A broken file raises ValueError so CI fails loudly instead of silently dropping course assets.
     """
@@ -279,7 +279,7 @@ class Plan:
             for item in self.artifacts_index["artifacts"]:
                 if item["course"] not in self.course_out:
                     raise ValueError(
-                        f"artifacts.index.json: artifact {item['course']} {item['version']} names unknown course {item['course']!r}")
+                        f"releases.index.json artifacts: artifact {item['course']} {item['version']} names unknown course {item['course']!r}")
         self.mirror = {}          # course id -> play_mirror.inspect_entries() info
         self.hidden = set()       # catalog entries hidden from the learner-facing index
         self.assets = {}          # repo path -> True (copied to the same relative path)
@@ -927,7 +927,7 @@ def render_practice_degraded(plan, info, mirror):
     retry = ("可以下载离线包在本地打开跟练；如需恢复跟练页，请由维护者调整 site.json 的 "
              "practice.mirror_budget_mb 或移除其他课程后重新部署。") if excluded else (
             "可以先用离线包在本地打开跟练；下一次 Pages 构建会重新拉取已登记的课程资产并校验 SHA-256。"
-            "若持续失败，请对照 artifacts.index.json 里记录的 SHA-256 检查课程产物是否完整。")
+            "若持续失败，请对照 releases.index.json 里记录的 SHA-256 检查课程产物是否完整。")
     body = (f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
             f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">跟练中心</a> / {escape(info["title"])}</p>'
             f'<h1>{escape(title)}</h1>'
@@ -1740,7 +1740,7 @@ def main(argv=None):
     parser.add_argument("--releases", type=Path, help="local releases directory (default: <root>/releases if present)")
     parser.add_argument("--no-releases", action="store_true", help="ignore local releases/ (public / CI build)")
     parser.add_argument("--require-declared-assets", action="store_true",
-                        help="fail when a viewer role declared in artifacts.index.json is missing")
+                        help="fail when a registered viewer role is missing from the verified mirror")
     parser.add_argument("--release-assets", type=Path,
                         help="directory of downloaded Release assets (<tag>/<file>), verified before mirroring the viewer")
     parser.add_argument("--check", action="store_true", help="rebuild in memory and compare with the existing output")

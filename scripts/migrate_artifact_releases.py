@@ -25,7 +25,6 @@ import course_artifacts as ca
 import releases_index as ri
 import arachne_release_index as full
 from engine.procedural_contract import load_bound
-from tools.make_course_cover import make_cover
 
 REPO = "eghrhegpe/Blender-Ai-Motion-Studio"
 REF = "refs/remotes/origin/ci-artifacts"
@@ -118,6 +117,7 @@ def add_attachment(entry, name, path):
 
 
 def prepare_entry(root, original, branch, out):
+    from tools.make_course_cover import make_cover
     entry = copy.deepcopy(original)
     cid, version = entry["course"], entry["version"]
     tag = ri.tag_name(cid, version)

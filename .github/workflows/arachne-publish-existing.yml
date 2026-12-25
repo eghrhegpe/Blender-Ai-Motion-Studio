@@ -1,6 +1,7 @@
 name: Publish existing verified Arachne full lesson
 
-# No render or master write. Explicitly select a previous successful full run.
+# No render. Explicitly select a previous successful full run.
+# Registration is a separate retryable job; only it may write master.
 on:
   workflow_dispatch:
     inputs:
@@ -125,6 +126,8 @@ jobs:
   publish:
     if: ${{ inputs.publish && github.ref == 'refs/heads/master' }}
     needs: verify
+    outputs:
+      registration_sha: ${{ steps.publish.outputs.registration_sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
@@ -151,6 +154,7 @@ jobs:
           name: verified-existing-full
           path: ${{ runner.temp }}/verified-existing
       - name: Create new draft, verify every downloaded byte, then publish
+        id: publish
         shell: bash
         run: |
           set -euo pipefail
@@ -199,9 +203,66 @@ jobs:
           jq --arg url "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" --argjson rid "$RID" --arg registeredAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '. + {url:$url,releaseId:$rid,registeredAt:$registeredAt,publicationVerified:true}' "$RECEIPT" > "$ROOT/registration/release-registration.json"
           cat "$ROOT/registration/release-registration.json"
+          echo "registration_sha=$(sha256sum "$ROOT/registration/release-registration.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: release-registration
           path: ${{ runner.temp }}/verified-existing/registration/release-registration.json
           if-no-files-found: error
           retention-days: 14
+
+  register:
+    # A failed registration can be re-run without re-publishing the validated movie.
+    if: ${{ inputs.publish && github.ref == 'refs/heads/master' }}
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REGISTRATION_SHA: ${{ needs.publish.outputs.registration_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-registration
+          path: ${{ runner.temp }}/gallery-registration
+      - name: Register the verified public Release in the sole registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          RECEIPT="$RUNNER_TEMP/gallery-registration/release-registration.json"
+          [[ "$REGISTRATION_SHA" =~ ^[a-f0-9]{64}$ ]] || exit 1
+          [[ "$(sha256sum "$RECEIPT" | cut -d' ' -f1)" == "$REGISTRATION_SHA" ]] || exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The record is derived; retry a normal fast-forward from fresh master without
+          # overwriting another registration or requiring a new Release.
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth=1 origin master
+            git reset --hard FETCH_HEAD
+            python scripts/migrate_artifact_releases.py register-arachne-full --entry "$RECEIPT"
+            git add releases.index.json
+            if git diff --cached --quiet; then
+              echo "releases.index.json already up to date"
+              exit 0
+            fi
+            git commit -m "Register verified Arachne full film $(jq -r .tag "$RECEIPT")"
+            if git push origin HEAD:master; then
+              exit 0
+            fi
+            sleep $((attempt * 3))
+          done
+          echo "::error::Could not register after 5 attempts; rerun only failed jobs"
+          exit 1
+      - name: Dispatch Pages from current master
+        shell: bash
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master
