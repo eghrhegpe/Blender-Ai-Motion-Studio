@@ -252,10 +252,40 @@ Arachne 的 `c.id` 来自 `editVertexIds(pos)`，是按位置量化合并后的*
 
 Arachne 导出的 `n0p0-quad.glb` 走普通 glTF 导入：K 分布与内部一致（1.20 / 1.166 / 1.433 / 1.492 / 1.62），UV 无损；但四边面在 GLB 里退化成三角（89,691 个），glTF 本身不表达 n-gon。要拿到四边拓扑只能走面表重建这条内部通路。
 
+### GLB 单文件往返：面组和顶点组都写在 GLB 里（2026-12-25 晚）
+
+上面那节说"GLB 交付会丢掉四边拓扑"，这只对普通 glTF 导入成立。Arachne 自己把两份信息写进了 GLB：
+
+- `primitives[].extras.arachneFaceGroups`：每个三角属于哪个多边形（89,812 项，值形如 `[0,0,2,2,4,4,...]`）
+- `accessors[POSITION].extras.arachneVertexGroups`：每个 accessor 顶点属于哪个几何顶点（179,624 项）
+
+Blender 的 glTF 导入器会丢掉 primitive extras，所以直接导入只能拿回三角。`arachne_glb_quads.py` 自己解析 GLB，按面组把三角拼回多边形，按顶点组恢复几何身份，全程不依赖外部 JSON，也不需要 Node。
+
+顶点身份这里有个坑，值得记下来：`loadPart` 里 `const ids = weld || useAccessorIds ? null : editVertexIds(pos)`——**有 weld 表时用的是 weld 表，不是位置哈希**。我先按位置 float32 位模式合并，结果比 Arachne 多合并 49 个顶点，48 个四边面塌成三角（四个角里两个坐标相同）。改用 `arachneVertexGroups` 后完全对齐。
+
+| 网格 | 面数 | 四边率 | 顶点 | 边界边 | 非流形 | 退化 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 44,906 | 44,906 | 100% | 44,932 | 76 | 0 | 0 |
+| 60,008 | 60,008 | 100% | 60,084 | 190 | 0 | 0 |
+
+这两行与面表重建那节逐项相同，说明两条路等价：一条要 Node + JSON 面表，一条只要 GLB 本身。
+
+UV 同样对得上（44,906 档配对 22,268 对、60,008 档 22,262 对）：中位差 0.000、绝对差 p95 0.001、比值 p90 1.00；60,008 档相关系数 1.0。
+
+注意 `arachne_uv_stretch.py` 比较前要先 AABB 对齐（`--align`）：`autoQuad` 把四边副本摆在源网格旁边，不对齐时最近点全错，会读出"中位差 −0.132"这种假差异。
+
+```bash
+# 一份 GLB 在手，重建四边并验收（不需要 Arachne 源码或 Node）
+blender -b --factory-startup -P workbench/kitchen-assembly/arachne_glb_quads.py -- \
+    n0p0-quad.glb /tmp/quads/arachne-quads.blend
+blender -b /tmp/quads/arachne-quads.blend -P workbench/kitchen-assembly/arachne_uv_stretch.py -- \
+    /tmp/quads "Arachne quads from GLB" body-export.glb --align
+```
+
 ### 修正后的判断
 
 - 拓扑、UV、材质三方面，四边化都没有造成损失，之前的"19% 面内偏差"和"三种修复都失败"两节请以本节为准。
-- 真正的限制只有一条：GLB 交付会丢掉四边拓扑。
+- GLB 交付本身能带四边拓扑：面组和顶点组都在 GLB 的 extras 里，`arachne_glb_quads.py` 能单文件恢复，只是要走自解析而不是普通 glTF 导入。
 - 60,008 面这一档需要先把 1e-12 级薄片清到 1e-10 再喂给 `targetFaces`，否则 `refine` 阶段报"选区包含退化面"。
 
 修复探针脚本在 `workbench/kitchen-assembly/arachne_body_uv_repair_probe.py`，读数在 `docs/media/evidence/kitchen-k2/arachne-quad-uv-repair.json`。

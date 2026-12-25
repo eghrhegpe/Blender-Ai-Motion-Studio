@@ -29,6 +29,7 @@ out = Path(args[0]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 quad_name = args[1] if len(args) > 1 else 'Arachne body quads'
 src_glb = args[2] if len(args) > 2 else None
+align = '--align' in args
 
 quad = next((o for o in bpy.context.scene.objects
              if o.type == 'MESH' and o.name.startswith(quad_name)), None)
@@ -111,6 +112,15 @@ def summarize(rows, degenerate):
         'K_gt4_area_pct': round(float(w[K > 4].sum() * 100), 2),
     }
 
+
+if align:
+    # Arachne leaves the quad copy beside the source, so shift it back by AABB
+    # before comparing positions.
+    sv = [src.matrix_world @ v.co for v in src_me.vertices]
+    qv = [quad.matrix_world @ v.co for v in quad_me.vertices]
+    quad.location += Vector([min(v[i] for v in sv) - min(v[i] for v in qv) for i in range(3)])
+    bpy.context.view_layer.update()
+    quad_me = quad.data
 
 src_rows, src_deg = stretch(src_me, src.matrix_world)
 quad_rows, quad_deg = stretch(quad_me, quad.matrix_world)
