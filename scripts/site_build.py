@@ -608,7 +608,7 @@ def render_courses_index(plan, infos, categories, assignments):
     if scene_section:
         summary.append(f'<b>{len(plan.gallery_works)}</b> 件原生场景')
     if ready_count:
-        summary.append(f'<b>{ready_count}</b> 门可在线跟练')
+        summary.append(f'<b>{ready_count}</b> 门有跟练页')
     body = (
         f'<header class="hub-head courses-head"><div class="courses-title-row">'
         f'<div><h1>{escape(title)}</h1><p class="courses-summary">{" · ".join(summary)}</p></div>'
@@ -749,24 +749,24 @@ def render_practice_index(plan, infos, categories, assignments):
         version_text = site_course_actions.published_version_text(mirror)
         ready.append(
             f'<article class="play-card">{cover_html(plan, out, cid, info["title"], category, player_href)}'
-            f'<div class="play-body"><span class="badge ok">完整在线跟练 · 资产 SHA-256 校验通过</span>'
+            f'<div class="play-body"><span class="badge ok">跟练页 · 资产 SHA-256 校验通过</span>'
             f'<h3><a href="{escape(player_href, quote=True)}">{escape(info["title"])}</a></h3>'
             f'<p>{escape(summary)}</p>'
             f'{render_attribution_summary(plan.attributions.get(cid))}'
             f'<p class="small">版本 {escape(version_text)} · '
             f'{escape(category)}</p>'
-            f'<p class="links"><a href="{escape(player_href, quote=True)}">进入在线跟练 →</a>'
+            f'<p class="links"><a href="{escape(player_href, quote=True)}">进入跟练页 →</a>'
             f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
 
     parts = [f'<h1>{escape(title)}</h1>',
-             '<p class="lede">这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。</p>']
+             '<p class="lede">这里只列出已通过资产校验、可以立即打开的跟练页；打开后可在播放器上方切换已发布课程。</p>']
     course_index_href = escape(rel_url(out, plan.course_index_out), quote=True)
     if ready:
-        parts.append(f'<h2>可立即跟练 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
+        parts.append(f'<h2>已就绪的跟练页 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
         parts.append(f'<p class="small">尚未上线的课程只在<a href="{course_index_href}">全部课程</a>'
                      '与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。</p>')
     else:
-        parts.append('<h2>可立即跟练</h2><p class="small">还没有完成资产校验的在线跟练页；'
+        parts.append('<h2>已就绪的跟练页</h2><p class="small">还没有完成资产校验的跟练页；'
                      f'尚未上线的课程在<a href="{course_index_href}">全部课程</a>与对应课程详情中说明学习方式，'
                      '这里不重复维护未发布课程目录。</p>')
     body = "\n".join(parts)
@@ -817,7 +817,7 @@ def render_learn_shell(plan, infos, cid):
     player_notice = "兼容回退：沿用已发布播放器。" if mirror.get("player_state") == "fallback" else ""
     note_html = f'<p class="small">{escape(notice + player_notice)}</p>' if notice or player_notice else ""
     bar = (
-        f'<nav class="learn-bar" aria-label="在线跟练课程切换">'
+        f'<nav class="learn-bar" aria-label="跟练页课程切换">'
         f'<a class="btn small" href="{escape(course_href, quote=True)}">← 课程详情</a>'
         f'<div class="learn-current"><span class="small">当前学习</span><strong>{escape(title)}</strong>'
         f'<span class="small">{escape(version_text)} · {escape(attribution_summary_text(plan.attributions.get(cid)))}</span></div>'
@@ -825,15 +825,15 @@ def render_learn_shell(plan, infos, cid):
         f'<details class="learn-picker"><summary>切换课程 <small>{len(ready)} 门在线可用</small></summary>'
         f'<ul class="learn-picker-list">{"".join(options)}</ul></details></nav>')
     body = (
-        f'<h1 class="learn-title">在线跟练 · {escape(title)}</h1>'
+        f'<h1 class="learn-title">跟练页 · {escape(title)}</h1>'
         f'{bar}{note_html}'
         f'<iframe class="learn-frame" src="{escape(player_src, quote=True)}" '
-        f'title="《{escape(title, quote=True)}》在线跟练" loading="eager" allow="autoplay; fullscreen" '
+        f'title="《{escape(title, quote=True)}》跟练页" loading="eager" allow="autoplay; fullscreen" '
         f'allowfullscreen></iframe>'
         '<p class="small learn-hint">播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。'
         f'离线包与工程文件在 <a href="{escape(course_href, quote=True)}#releases">课程详情 · 课程文件</a> 中。</p>')
-    return render_shell(plan, out, f"在线跟练：{title}", body, source=None,
-                        description=f"{title} 在线跟练：{version_text}；播放器上方可切换已发布课程。",
+    return render_shell(plan, out, f"跟练页：{title}", body, source=None,
+                        description=f"{title} 跟练页：{version_text}；播放器上方可切换已发布课程。",
                         main_class="wide learn-page", bare=True)
 
 
@@ -863,18 +863,18 @@ def render_practice_degraded(plan, info, mirror):
     if excluded:
         title = f"{info['title']} · 仅提供 Release 下载"
         lead = "该课程已发布，但未纳入 Pages 在线镜像预算。"
-        explain = "为保证 GitHub Pages 容量可控，在线跟练镜像只保留镜像预算内的精选课程；离线包与成片仍可通过 GitHub Release 下载。"
+        explain = "为保证 GitHub Pages 容量可控，跟练页镜像只保留镜像预算内的精选课程；离线包与成片仍可通过 GitHub Release 下载。"
         badge = "仅 Release · 未镜像"
         tone = "warn"
     elif state == "video_missing":
         title = f"{info['title']} · 视频不可用"
-        lead = "演示视频不可用，当前不提供完整在线跟练。"
+        lead = "演示视频不可用，当前不提供跟练页。"
         explain = ("跟练页的 lesson.mp4 不只是装饰，它参与时间线与三维模型的同步；缺少视频时不会把页面当成完整体验展示。")
         badge = "视频缺失 · 已降级"
         tone = "warn"
     else:
-        title = f"{info['title']} · 在线跟练未就绪"
-        lead = "在线跟练镜像尚未就绪或下载失败。"
+        title = f"{info['title']} · 跟练页未就绪"
+        lead = "跟练页镜像尚未就绪或下载失败。"
         explain = "镜像构建未能取得并通过校验的跟练页资产；这不会影响离线发布包的下载。"
         badge = "镜像未就绪 · 已降级"
         tone = "bad"
@@ -889,7 +889,7 @@ def render_practice_degraded(plan, info, mirror):
                     f'其余文件与校验清单见 <a href="{escape(course_files, quote=True)}">课程详情「课程文件与发布包」</a>。</p>')
     else:
         download = ('<p>该版本尚未归档为离线下载包；在线镜像恢复前，可在课程页查看章节说明或稍后重试。</p>')
-    retry = ("可以下载离线包在本地打开跟练；如需恢复在线跟练，请由维护者调整 site.json 的 "
+    retry = ("可以下载离线包在本地打开跟练；如需恢复跟练页，请由维护者调整 site.json 的 "
              "practice.mirror_budget_mb 或移除其他课程后重新部署。") if excluded else (
             "可以先用离线包在本地打开跟练；下一次 Pages 构建会重新拉取已登记的课程资产并校验 SHA-256。"
             "若持续失败，请对照 artifacts.index.json 里记录的 SHA-256 检查课程产物是否完整。")

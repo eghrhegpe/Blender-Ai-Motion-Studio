@@ -271,8 +271,8 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         online = plan.online.get(cid, [])
         mirror = plan.mirror.get(cid)
         if mirror and mirror["state"] == "ready":
-            # "可在线跟练" already implies a published online version; one status chip is enough.
-            chips.append("可在线跟练")
+            # "有跟练页" already implies a published online version; one status chip is enough.
+            chips.append("有跟练页")
         elif online:
             chips.append(f'线上 {len(online)} 个版本')
     lede = info["subtitle"] or info["summary"]

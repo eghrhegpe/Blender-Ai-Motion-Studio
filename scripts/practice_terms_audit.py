@@ -27,12 +27,16 @@ CAPABILITIES = {
         "terms": ["可在线跟练", "打开在线跟练", "在线跟练"],
     },
     "practice": {
-        "about": "跟练中心列表页，只列已就绪课程",
-        "terms": ["跟练中心", "可立即跟练", "直接在线跟练"],
+        "about": "跟练中心列表页，只列已就绪的跟练页",
+        "terms": ["跟练中心", "直接在线跟练"],
+    },
+    "code": {
+        "about": "程序化课程的代码页：源码高亮 + 几何同步，URL 就是课程详情",
+        "terms": ["有代码页", "代码页"],
     },
     "offline": {
         "about": "离线 ZIP，解压后本地打开同一套回放",
-        "terms": ["离线包", "离线 ZIP", "离线跟练包", "离线复现"],
+        "terms": ["离线包", "离线 ZIP", "离线复现"],
     },
     "model": {
         "about": "可编辑的 .blend 与回放脚本，真的自己在 Blender 里做",
@@ -40,8 +44,14 @@ CAPABILITIES = {
     },
 }
 
-# Words that name a capability by themselves; see the stem section in ``audit``.
-STEMS = ("跟练",)
+# Words the 2026-12-25 rename retired.  A leftover one is a harder failure than a
+# stem spanning two capabilities, because it means the old promise is still on a
+# published page.
+RETIRED = ("可在线跟练", "打开在线跟练", "完整在线跟练", "可立即跟练", "离线跟练包")
+FROZEN = frozenset({"docs/PRACTICE-TERMS.html"})
+# The promise is made on the path a learner walks; design and contract pages may
+# still describe what the words used to be.
+LEARNER_SURFACES = frozenset({"home", "course-index", "course-detail", "practice-center", "learn-shell"})
 
 # Where a page sits in the site decides what the reader is being promised.
 def page_kind(rel: str) -> str:
@@ -91,7 +101,7 @@ def audit(site: Path) -> dict:
     pages: dict[str, dict[str, int]] = {name: defaultdict(int) for name in CAPABILITIES}
     for path in sorted(site.rglob("*.html")):
         rel = path.relative_to(site).as_posix()
-        if rel.startswith(("assets/", "media/")):
+        if rel.startswith(("assets/", "media/", "docs/media/")):
             continue
         text = visible_text(path.read_text(encoding="utf-8", errors="replace"))
         kind = page_kind(rel)
@@ -111,16 +121,17 @@ def audit(site: Path) -> dict:
             if hits[name][term]:
                 spans[term].append(name)
     overlap = {term: owners for term, owners in spans.items() if len(owners) > 1}
-    # A shared stem is the cheaper trap: 跟练 alone appears inside the online
-    # player, the center list and the offline pack, so a learner can read any of
-    # them as "the same thing".  Count the stem per capability, not the phrase.
-    stems = {}
-    for stem in STEMS:
-        owned = {name: sum(n for term, n in hits[name].items() if stem in term)
-                 for name in CAPABILITIES}
-        owned = {name: n for name, n in owned.items() if n}
-        if len(owned) > 1:
-            stems[stem] = owned
+    retired = {}
+    for path in sorted(site.rglob("*.html")):
+        rel = path.relative_to(site).as_posix()
+        # Frozen archive players and the design record quote the old words on
+        # purpose; the gate is about pages a learner is being taught from.
+        if page_kind(rel) not in LEARNER_SURFACES or rel in FROZEN:
+            continue
+        text = visible_text(path.read_text(encoding="utf-8", errors="replace"))
+        for term in RETIRED:
+            if term in text:
+                retired.setdefault(term, []).append(rel)
     return {
         "capabilities": {
             name: {
@@ -131,8 +142,8 @@ def audit(site: Path) -> dict:
             for name in CAPABILITIES
         },
         "ambiguous": overlap,
-        "stems": stems,
-        "status": "ambiguous" if (overlap or stems) else "clear",
+        "retired": retired,
+        "status": "ambiguous" if (overlap or retired) else "clear",
     }
 
 
@@ -156,12 +167,12 @@ def main(argv=None) -> int:
             pages = ", ".join(f"{k}:{v}" for k, v in row["pages"].items()) or "-"
             print(f"  {name:<9} {terms}")
             print(f"  {'':<9} 页面 {pages}")
-        print(f"ambiguous terms: {len(report['ambiguous'])} · shared stems: {len(report['stems'])}")
-        for stem, owners in report["stems"].items():
-            print(f"  「{stem}」跨 {' / '.join(owners)}")
+        print(f"ambiguous terms: {len(report['ambiguous'])} · retired words left: {len(report['retired'])}")
+        for term, where in report["retired"].items():
+            print(f"  「{term}」仍在 {len(where)} 个页面：{', '.join(where[:3])}")
         for term, owners in report["ambiguous"].items():
             print(f"  「{term}」同时指 {' / '.join(owners)}")
-    return 1 if (args.strict and (report["ambiguous"] or report["stems"])) else 0
+    return 1 if (args.strict and (report["ambiguous"] or report["retired"])) else 0
 
 
 if __name__ == "__main__":

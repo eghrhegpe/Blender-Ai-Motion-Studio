@@ -25,7 +25,7 @@ Pages 工作流本身不跑 Blender，保持无渲染静态构建（全量 11 �
 
 | 类型 | 源和发布路径 | 门禁与边界 |
 | --- | --- | --- |
-| Blender DSL 跟练 | `courses/<id>/<id>.json` → `studio.py check/build/pack` → `course-release.yml` → `releases.index.json` | 使用 BuildID 和正式发布回执；可在线跟练 |
+| Blender DSL 跟练 | `courses/<id>/<id>.json` → `studio.py check/build/pack` → `course-release.yml` → `releases.index.json` | 使用 BuildID 和正式发布回执；有跟练页 |
 | 程序化源码同步课程 | `tools/import_build_film.py` 导入真实事件+时间轴+原始脚本 → `tools/build_procedural_player.py` → `artifacts.index.json` | `engine/procedural_contract.py` 与 `studio.py check <id>`；不进入 Blender DSL 编译/批量发布矩阵；当前需要在外部实际完成建模和成片，不是 Pages 自动生产视频 |
 | Arachne 作品画廊 | `docs/media/arachne/catalog.json` 登记原始工程/媒体；`arachne-full-release.yml` 全片、`arachne-publish-existing.yml` 验收既有成片 | 已核验全片绑定源码提交、原始 archive/source/tutorial ZIP、视频哈希及覆盖步数，通过 `scripts/arachne_release_index.py` 与 `full-releases.json` 登记 |
 

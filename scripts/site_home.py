@@ -80,7 +80,7 @@ def render_home(plan, infos, categories, assignments):
         f'{escape(cta["label"])}</a>' for index, cta in enumerate(home.get("ctas", [])))
     stats = [f'<li><b>{visible_courses}</b> 门课程</li>']
     if ready_courses:
-        stats.append(f'<li><b>{len(ready_courses)}</b> 门可在线跟练</li>')
+        stats.append(f'<li><b>{len(ready_courses)}</b> 门有跟练页</li>')
     parts = [f'<section class="hero"><div class="hero-copy"><p class="eyebrow">{escape(home.get("eyebrow") or plan.manifest["title"])}</p>'
              f'<h1>{escape(home["headline"])}</h1><p class="lede">{escape(home["subheadline"])}</p>'
              f'<div class="cta-row">{ctas}</div><ul class="hero-stats">{"".join(stats)}</ul></div>{hero_art}</section>']
@@ -160,7 +160,7 @@ def render_home(plan, infos, categories, assignments):
     # 4) Online practice: one real screenshot + direct start links (no second catalogue)
     practice_parts = ['<section class="home-section" id="practice">']
     practice_parts.append(
-        f'<div class="sec-head home-head"><div>{_home_kicker("04", "在线跟练")}'
+        f'<div class="sec-head home-head"><div>{_home_kicker("04", "跟练页")}'
         f'<h2>{escape(home.get("practice_title") or "打开页面，直接跟练")}</h2>'
         f'<p class="sec-lead">{escape(home.get("practice_lead") or "左侧操作演示，右侧同步三维模型，下方时间线与逐步操作：看清这一步到底改了什么。")}</p></div></div>')
     if home.get("practice_image"):
@@ -174,15 +174,15 @@ def render_home(plan, infos, categories, assignments):
     if ready_ids:
         first = ready_ids[0]
         practice_ctas.append(f'<a class="btn primary" href="{escape(rel_url(out, f"learn/{first}/index.html"), quote=True)}">'
-                             f'打开《{escape(infos[first]["title"])}》在线跟练 →</a>')
+                             f'打开《{escape(infos[first]["title"])}》跟练页 →</a>')
         for cid in ready_ids[1:3]:
             practice_ctas.append(f'<a class="btn small" href="{escape(rel_url(out, f"learn/{cid}/index.html"), quote=True)}">'
                                  f'《{escape(infos[cid]["title"])}》</a>')
     elif plan.practice_out:
-        practice_ctas.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">查看在线跟练 →</a>')
+        practice_ctas.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">查看跟练页 →</a>')
     if plan.practice_out and ready_ids:
         practice_ctas.append(f'<a class="small" href="{escape(rel_url(out, plan.practice_out), quote=True)}">'
-                             f'查看全部 {len(ready_ids)} 门可在线跟练 →</a>')
+                             f'查看全部 {len(ready_ids)} 门有跟练页 →</a>')
     if practice_ctas:
         practice_parts.append(f'<div class="cta-row">{"".join(practice_ctas)}</div>')
     practice_parts.append('</section>')

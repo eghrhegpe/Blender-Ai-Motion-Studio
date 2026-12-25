@@ -25,7 +25,7 @@ def primary_action(out, cid, mirror, has_practice):
     if (mirror and mirror.get("state") == "ready"
             and (mirror.get("roles") or {}).get("html", {}).get("status") == "ok"):
         target = f"learn/{cid}/index.html" if has_practice else f"practice/{cid}/index.html"
-        return {"kind": "learn", "label": "打开在线跟练 →", "href": rel_url(out, target)}
+        return {"kind": "learn", "label": "打开跟练页 →", "href": rel_url(out, target)}
     if mirror and has_practice:
         # Degraded mirror: the practice page is the single explanation + fallback entry.
         return {"kind": "degraded", "label": "查看镜像说明 →",
@@ -69,7 +69,7 @@ def source_notice(mirror):
         return ""
     state = mirror.get("source_state")
     if state == "stale":
-        return f"源码已更新，在线跟练仍为 {mirror['version']}；以已发布版本为准。"
+        return f"源码已更新，跟练页仍为 {mirror['version']}；以已发布版本为准。"
     if state == "unknown":
-        return f"在线跟练 {mirror['version']} 的源码身份未核实；以实际播放器为准。"
+        return f"跟练页 {mirror['version']} 的源码身份未核实；以实际播放器为准。"
     return ""

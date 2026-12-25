@@ -15,7 +15,7 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的跟练资
 python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线上 Goblet 真实浏览器验收（390/420/1280）
 ```
 
-`_site/` 与 `build/site-preview/` 都是可重新生成的临时预览，不是公开发布出口；公开门户的唯一出口是 GitHub Pages。默认构建会把本机 `releases/` 归档链接写进页面，仅供本机预览；对外预览/验收统一使用 `--no-releases --release-assets release-assets`，页面不出现任何本机归档链接。`scripts/course_library.py` 生成的 `releases/index.html` 只用于浏览本地历史归档，不是公开课程库。产物全部用相对链接，整个输出目录可以离线拷贝（在线跟练页需要的 `lesson.mp4` 在 ready 时一并复制进 `practice/<id>/`）。
+`_site/` 与 `build/site-preview/` 都是可重新生成的临时预览，不是公开发布出口；公开门户的唯一出口是 GitHub Pages。默认构建会把本机 `releases/` 归档链接写进页面，仅供本机预览；对外预览/验收统一使用 `--no-releases --release-assets release-assets`，页面不出现任何本机归档链接。`scripts/course_library.py` 生成的 `releases/index.html` 只用于浏览本地历史归档，不是公开课程库。产物全部用相对链接，整个输出目录可以离线拷贝（跟练页页需要的 `lesson.mp4` 在 ready 时一并复制进 `practice/<id>/`）。
 
 ## 三种学习入口与证据边界
 
@@ -72,10 +72,10 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 | 屏 | 锚点 | 内容 | 事实源 |
 | --- | --- | --- | --- |
-| 01 作品驱动 | `.hero` | 真实成品渲染做主视觉；副标题直接说明与普通教程的区别；主按钮直达课程库，下方只保留课程数与可在线跟练数 | `home.hero_*`、`home.ctas`、可见课程数、镜像状态 |
+| 01 作品驱动 | `.hero` | 真实成品渲染做主视觉；副标题直接说明与普通教程的区别；主按钮直达课程库，下方只保留课程数与有跟练页的课程数 | `home.hero_*`、`home.ctas`、可见课程数、镜像状态 |
 | 02 精选作品 | `#courses-showcase` | 四张精选课程大卡（真实封面、学习成果、难度、步数、方法选型入口）；不再重复方向卡，全部课程统一到课程库按题材与难度筛选 | `home.featured`、课程源 |
 | 03 教学差异 | `#teaching-difference` | 同一模型的真实前后对比：蝴蝶结三帧（08 → 11 → 78 步）+ 百褶裙六阶段过程图；下方三点机制说明 | `home.compare`（真实课程截帧与过程图）、`home.why` |
-| 04 在线跟练 | `#practice` | 跟练页真实界面大图 + 直接打开《已发布课程》的主按钮（没有 ready 课程时回退到跟练中心）+「查看全部可在线跟练」链接；不再重复三条能力卡与四步流程 | `home.practice_*`、镜像状态 |
+| 04 跟练页 | `#practice` | 跟练页真实界面大图 + 直接打开《已发布课程》的主按钮（没有 ready 课程时回退到跟练中心）+「查看全部有跟练页的课程」链接；不再重复三条能力卡与四步流程 | `home.practice_*`、镜像状态 |
 | 05 独立创作 | `#projects-showcase` | 四条紧凑作品任务链接（标题、难度、目标），明细放在作品实践页；不再用四张封面大卡重复课程库视觉 | `courses/projects.json`、课程源 |
 
 移动端（≤640px）顶栏改为单行横向滚动的主导航（首页 / 课程库 / 作品实践）+ 紧凑分组菜单；对照表改为纵向卡片；蝴蝶结三帧改为左图右文的横向条目。手机端首页的 4 张精选课程改为横向吸附卡片带（每张占 82% 宽、露出下一张卡边、`scroll-snap-type:x mandatory`，封面 eager 加载），课程库顶部的 3 条路线推荐同样改为横向卡片带（84% 宽、`scroll-snap-type:x proximity`），让「精选/轻量推荐」不再把手机页面纵向拉成长目录；桌面端保留原网格。课程库头部压缩为一行 `.courses-title-row`（标题 + 统计 + 内联 CTA，不再重复 kicker、长导语、独立统计条与按钮组），顶部 `.paths-embed` 只保留路线名/难度/课程顺序，三条长说明合并进一个「路线说明」折叠项；难度筛选、题材锚点与「难度说明」折叠项并排在同一 `.catalog-bar`，缺封面课程不再用 16:9 大暗块，改为手机端 6.2rem 高的网格纹课程卡。浏览器读数由 `tools/verify_home_reading.py` 检查首页（390 / 420 / 1280 无横向溢出、图片全部解码、五屏顺序、主按钮「开始选课」1 次点击进入课程库、课程库路线内嵌与难度筛选真实生效，并在手机宽度把精选课程带与路线带滑到末项确认其落入视口），`tools/verify_learning_layout.py` 从 `site-manifest.json` 自动发现就绪且带工程档案的课程（可用 `--course` 覆盖），检查该课程详情、跟练中心、播放器壳与界面预览的学习顺序与 390 / 1070 / 1772 布局（课程详情额外断言宽屏双栏、主栏占比≥72%、首章进入首屏、重复「学习目标」与里程碑链接为 0），`tools/verify_narrow_pages.py` 检查 13 个入口/课程库/知识页与开发者/参考文档页（390 / 420 / 768 / 1024 / 1280 无页面溢出、仅豁免真实横向滚动容器的子元素、页面与容器自身仍须落在视口内；手机端表格不横滚且带列名、代码块换行、顶栏品牌与菜单不重叠且同一行对齐，另对 320 / 390 / 600 / 768 / 900 / 1070 / 1440 做顶栏与下拉菜单扫描，站点保持无脚本）。页面去重与跳转由 `tools/audit_site_dedup.py` 审计，见下节。
@@ -86,7 +86,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 | 状态 | 条件 | 页面行为 |
 | --- | --- | --- |
-| `ready` | `index.html` + `lesson.mp4`（+ 声明了的 `cover.jpg`）全部校验通过 | 开启 `practice.split_viewer` 时，从已发布 HTML 提取版本化 `practice/<id>/lesson.data.js` 与最新播放器壳 `practice/<id>/index.html`，共享资源放在 `_viewer/<fingerprint>/`；`lesson.mp4` / `cover.jpg` 原样复制；派生失败则回退为原 monolithic HTML 字节。生成播放器壳 `learn/<id>/index.html`（iframe 指向跟练页），首页、课程页、跟练中心主链接都指向壳页，课程页标注“打开在线跟练” |
+| `ready` | `index.html` + `lesson.mp4`（+ 声明了的 `cover.jpg`）全部校验通过 | 开启 `practice.split_viewer` 时，从已发布 HTML 提取版本化 `practice/<id>/lesson.data.js` 与最新播放器壳 `practice/<id>/index.html`，共享资源放在 `_viewer/<fingerprint>/`；`lesson.mp4` / `cover.jpg` 原样复制；派生失败则回退为原 monolithic HTML 字节。生成播放器壳 `learn/<id>/index.html`（iframe 指向跟练页），首页、课程页、跟练中心主链接都指向壳页，课程页标注“打开跟练页” |
 | `video_missing` | HTML 与封面通过，但视频缺失或哈希不符 | 生成降级页 `practice/<id>/index.html`：说明视频不可用、同步依赖与 Release 下载链接；课程页链接到自身降级说明页，不伪装完整播放；不进入跟练中心与播放器壳 |
 | `unavailable` | 没有 `viewer`（旧 schema 1）、HTML 缺失/不符、未提供资产目录，或超出 `practice.mirror_budget_mb` 镜像预算 | 生成降级页 `practice/<id>/index.html`：镜像未就绪/仅 Release 下载说明；已发布过的 Release 仍可下载；不进入跟练中心与播放器壳 |
 
@@ -111,8 +111,8 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 学习者端收敛为一个发现与开始入口（首页）、一个课程事实入口（课程库）、一个课程说明页（课程详情）、一个实际播放器（`learn/<id>/index.html` 壳 + `practice/<id>/index.html`）与一个进阶任务入口（作品实践）：
 
 - **首页**：只保留精选课程、教学差异、直接开始跟练与紧凑作品任务，不再铺方向卡、能力卡或四步流程；主 CTA「开始选课」直接进入课程库。
-- **课程库**：唯一完整课程总目录。头部只保留标题、「N 门课程 · N 个题材 · N 门可在线跟练」一行摘要和「立即跟练 / 独立创作任务」内联按钮；路线推荐不再单独占大块：只显示路线名、难度、课程顺序，三条长说明合并到一个默认折叠的「路线说明」`<details>`（不再每张路线卡重复一行折叠按钮）；难度筛选、题材锚点与默认折叠的「难度说明」并排在 `.catalog-bar`；下方用无脚本 CSS `:has()` 按 `data-level` 筛选难度；卡片同时展示学习难度词义，操作量降为次要工程指标。
-- **课程详情**：移除与章节列表逐项重复的「学习目标」章节里程碑，章节列表成为唯一章节地图；再移除底部重复的「开始学习」三卡，有在线跟练时把唯一主操作「打开在线跟练 →」直接放到顶部概览栏（`ready` 指向 `learn/<id>/index.html`；镜像受限指向自身降级说明页 `practice/<id>/index.html`；无跟练时指向 `#releases`），不再把主入口缩成鸡肋锚点。桌面宽屏（≥1000px）用双栏吃掉横屏横向空间：左栏吸顶显示课程概览、主操作按钮、封面与路线上一门/下一门；右栏从顶部直接进入课程章节（第一章展开真实步骤与结果，其余章折叠为单行标题，`result`/`prep` 只在展开后的正文出现一次）→ 独立实践（目标→检查条件）→ 检查清单 → 默认折叠的「课程文件与发布包」唯一文件清单（离线 ZIP / 成片 / 模型与回放只在 `#releases` 出现一次）→ 默认折叠的工程验证记录（完整专家判断卡）。手机保持单栏，标题→摘要→主操作→封面→章节，首章仍在首屏内。方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错。
+- **课程库**：唯一完整课程总目录。头部只保留标题、「N 门课程 · N 个题材 · N 门有跟练页」一行摘要和「立即跟练 / 独立创作任务」内联按钮；路线推荐不再单独占大块：只显示路线名、难度、课程顺序，三条长说明合并到一个默认折叠的「路线说明」`<details>`（不再每张路线卡重复一行折叠按钮）；难度筛选、题材锚点与默认折叠的「难度说明」并排在 `.catalog-bar`；下方用无脚本 CSS `:has()` 按 `data-level` 筛选难度；卡片同时展示学习难度词义，操作量降为次要工程指标。
+- **课程详情**：移除与章节列表逐项重复的「学习目标」章节里程碑，章节列表成为唯一章节地图；再移除底部重复的「开始学习」三卡，有跟练页时把唯一主操作「打开跟练页 →」直接放到顶部概览栏（`ready` 指向 `learn/<id>/index.html`；镜像受限指向自身降级说明页 `practice/<id>/index.html`；无跟练时指向 `#releases`），不再把主入口缩成鸡肋锚点。桌面宽屏（≥1000px）用双栏吃掉横屏横向空间：左栏吸顶显示课程概览、主操作按钮、封面与路线上一门/下一门；右栏从顶部直接进入课程章节（第一章展开真实步骤与结果，其余章折叠为单行标题，`result`/`prep` 只在展开后的正文出现一次）→ 独立实践（目标→检查条件）→ 检查清单 → 默认折叠的「课程文件与发布包」唯一文件清单（离线 ZIP / 成片 / 模型与回放只在 `#releases` 出现一次）→ 默认折叠的工程验证记录（完整专家判断卡）。手机保持单栏，标题→摘要→主操作→封面→章节，首章仍在首屏内。方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错。
 - **跟练中心**：只展示可立即打开的 `ready` 课程卡片并链接到播放器壳；没有 ready 课程时说明原因并引导去课程库。未上线课程只在课程库与对应课程详情中说明学习方式，这里不再维护未发布目录、大图、降级列表或界面预览入口。
 - **播放器壳**：无脚本包装页，与课程详情共用 `88rem` 宽屏内容区；顶部 `learn-bar` 显示返回课程详情、当前学习版本/步数/章数、按路线顺序的上一门/下一门，以及只列 `ready` 课程的 `<details class="learn-picker">` 切换器；该壳不重复全站 header/nav/footer，避免每门 ready 课再复制一份公共导航；下方 iframe 直接铺满内容区加载同一份字节校验后的 `practice/<id>/index.html`，不再套第二层边框或圆角内框。
 - **作品实践**：每项任务只保留目标、技术要求、检查清单与先修课程链接，不再重复学习方法与参考成品行。
@@ -163,7 +163,7 @@ python3 -m pytest tests/test_site_nav.py -q          # 顺序、命名、无绝�
 | --- | --- |
 | `redirects` | 已合并旧页 → 新页的输出 slug 映射（`"docs/INDEX": "dev/index"`、`"paths/index": "courses/index"`），生成 `noindex` + `canonical` + `meta refresh` 跳转壳且不进 sitemap |
 | `title` / `lang` | 站点名与 `<html lang>` |
-| `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug，默认「开始选课 → courses」「直接在线跟练 → practice」）、`showcase_title` / `showcase_lead`、`featured`（课程 id 顺序）、`compare`（`strip.frames[]` 三帧对比：`image` / `step` / `label`；`sheet` 真实过程图：`image` / `title` / `note` / `alt` / `badge` / `course`）、`why`、`practice_title` / `practice_lead` / `practice_image` + `practice_alt` + `practice_caption`、`projects_title` |
+| `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug，默认「开始选课 → courses」「直接跟练页 → practice」）、`showcase_title` / `showcase_lead`、`featured`（课程 id 顺序）、`compare`（`strip.frames[]` 三帧对比：`image` / `step` / `label`；`sheet` 真实过程图：`image` / `title` / `note` / `alt` / `badge` / `course`）、`why`、`practice_title` / `practice_lead` / `practice_image` + `practice_alt` + `practice_caption`、`projects_title` |
 | `nav` | 顶栏分组；带 `"primary": true` 的组平铺为 首页 / 全部课程 / 知识中心 / 作品实践（原生场景不在这里，见上节），其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`practice`、`presentation`、`projects`、`learn`、`dev`；`paths` 仍可作为旧 slug 解析，但不再单独生成页面） |
 ### 课程封面的两种状态
 

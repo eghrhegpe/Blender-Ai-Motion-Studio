@@ -26,10 +26,10 @@ PLAYER_JS = "window.__player=function(){};\n" * 8
 def shell(course_id, course_name, steps=2, chapters=1):
     return (
         "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
-        f"<title>{course_name} 在线跟练：当前版本 V1，{steps} 步 {chapters} 章 · Demo</title>"
+        f"<title>{course_name} 跟练页：当前版本 V1，{steps} 步 {chapters} 章 · Demo</title>"
         f"<style>{CSS}</style></head><body>"
         "<header class=\"site-header\"><nav><a href=\"/\">首页</a><a href=\"/courses/\">课程库</a></nav></header>"
-        f"<main><h1>在线跟练：{course_name}</h1><p>当前学习 {course_name} V1 · {steps} 步 · {chapters} 章</p>"
+        f"<main><h1>跟练页：{course_name}</h1><p>当前学习 {course_name} V1 · {steps} 步 · {chapters} 章</p>"
         f"<iframe src=\"../../practice/{course_id}/index.html\" title=\"播放器\"></iframe></main>"
         "<footer>空格播放或暂停　·　共享页脚说明文字</footer></body></html>"
     )

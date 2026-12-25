@@ -50,12 +50,18 @@ class AuditTest(unittest.TestCase):
         self.assertEqual(report["capabilities"]["learn"]["terms"], {"可在线跟练": 1})
         self.assertEqual(report["capabilities"]["offline"]["terms"], {})
 
-    def test_shared_stem_spans_capabilities(self):
-        write(self.site, "index.html", "<p>可在线跟练</p>")
-        write(self.site, "practice/index.html", "<p>跟练中心</p>")
+    def test_retired_wording_on_a_learner_surface_fails_the_gate(self):
+        write(self.site, "courses/cup/index.html", "<p>打开在线跟练</p>")
+        write(self.site, "docs/NOTES/index.html", "<p>打开在线跟练</p>")
         report = audit.audit(self.site)
-        self.assertEqual(report["stems"], {"跟练": {"learn": 1, "practice": 1}})
+        # Only the learner path is gated; the design record may quote the old word.
+        self.assertEqual(report["retired"], {"打开在线跟练": ["courses/cup/index.html"]})
         self.assertEqual(report["status"], "ambiguous")
+
+    def test_retired_wording_inside_the_design_record_is_ignored(self):
+        write(self.site, "docs/PRACTICE-TERMS.html", "<p>可在线跟练</p>")
+        write(self.site, "index.html", "<p>有跟练页</p>")
+        self.assertEqual(audit.audit(self.site)["status"], "clear")
 
     def test_separate_capabilities_are_clear(self):
         write(self.site, "index.html", "<p>在线按键模拟</p>")

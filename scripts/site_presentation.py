@@ -320,8 +320,8 @@ def render_presentation_preview(plan):
 <dl class="pres-theme-notes">{''.join(notes)}</dl>
 <details class="pres-where"><summary>在哪里打开真实跟练页 <small>4 种方式</small></summary>
 <div class="cards">
-  <article class="card"><h3>在线跟练（Pages 课程产物）</h3><p>由 Pages 直接消费的 <code>artifacts.index.json</code> 驱动：构建流水线校验资产 SHA-256 后自动镜像到跟练中心，发布后即可直接打开跟练。</p><p><a href="../practice/index.html">查看跟练中心 →</a></p></article>
-  <article class="card"><h3>GitHub Release（可选归档）</h3><p>可选的正式归档与下载出口，登记在 <code>releases.index.json</code>；它不再是 Pages 在线跟练的前置条件。</p></article>
+  <article class="card"><h3>跟练页（Pages 课程产物）</h3><p>由 Pages 直接消费的 <code>artifacts.index.json</code> 驱动：构建流水线校验资产 SHA-256 后自动镜像到跟练中心，发布后即可直接打开跟练。</p><p><a href="../practice/index.html">查看跟练中心 →</a></p></article>
+  <article class="card"><h3>GitHub Release（可选归档）</h3><p>可选的正式归档与下载出口，登记在 <code>releases.index.json</code>；它不再是 Pages 跟练页的前置条件。</p></article>
   <article class="card"><h3>本地构建（开发者预览）</h3><p>独立的开发者预览流程：在仓库根目录运行 <code>python studio.py build block --theme classroom</code>，打开 <code>build/block/output/block/index.html</code>，点右上角「播放设置」。</p></article>
   <article class="card"><h3>换主题重新导出</h3><p><code>--theme studio|classroom|minimal</code> 或自定义主题 JSON；主视频、GIF/WebP/竖屏和页面 CSS 共用同一份主题 Token。</p><p><a href="../dev/README.html">主题与字体说明 →</a></p></article>
 </div>

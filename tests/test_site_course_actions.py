@@ -19,7 +19,7 @@ import site_build  # noqa: E402
 import site_course_actions as actions  # noqa: E402
 import course_catalog  # noqa: E402
 
-ACTION_LABELS = ("打开在线跟练", "查看镜像说明", "查看课程文件")
+ACTION_LABELS = ("打开跟练页", "查看镜像说明", "查看课程文件")
 
 
 def discovered_course_ids(root=ROOT):
@@ -33,7 +33,7 @@ class CourseActionResolverTest(unittest.TestCase):
         action = actions.primary_action(
             "courses/chair/index.html", "chair",
             {"state": "ready", "roles": {"html": {"status": "ok"}}}, has_practice=True)
-        self.assertEqual(action, {"kind": "learn", "label": "打开在线跟练 →",
+        self.assertEqual(action, {"kind": "learn", "label": "打开跟练页 →",
                                   "href": "../../learn/chair/index.html"})
 
     def test_primary_action_ready_without_practice_section_falls_back_to_mirror(self):
@@ -60,7 +60,7 @@ class CourseActionResolverTest(unittest.TestCase):
             mirror={"state": "ready", "roles": {"html": {"status": "ok"}}}, has_practice=True)
         self.assertIn('class="course-rail-actions"', html)
         self.assertEqual(html.count("<a "), 1)
-        self.assertIn("打开在线跟练", html)
+        self.assertIn("打开跟练页", html)
         self.assertIn('href="../../learn/chair/index.html"', html)
 
     def test_discover_ready_courses_uses_manifest_outputs(self):

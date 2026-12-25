@@ -12,7 +12,7 @@
   "home": {
     "eyebrow": "Blender AI Motion Studio · 真实建模过程教学",
     "headline": "让每一次建模操作，都成为看得见的进步。",
-    "subheadline": "从真实几何出发：观看作品成片、回看源码与制作过程；有操作证据的 Blender 课程还可在线跟练。",
+    "subheadline": "从真实几何出发：观看作品成片、回看源码与制作过程；有操作证据的 Blender 课程还可打开跟练页。",
     "hero_image": "docs/media/covers/goblet.webp",
     "hero_alt": "高脚花器课程真实渲染成品",
     "hero_caption": "真实课程成品 · 高脚花器（薄壳版）· 35 步",
@@ -22,7 +22,7 @@
         "target": "courses"
       },
       {
-        "label": "直接在线跟练",
+        "label": "打开跟练页",
         "target": "practice"
       },
       {
@@ -47,7 +47,7 @@
       },
       {
         "title": "课程可以离线复现",
-        "text": "按课程类型提供可用的源码、项目与回放材料；已发布的离线跟练包可在浏览器打开。"
+        "text": "按课程类型提供可用的源码、项目与回放材料；已发布的离线 ZIP 可在浏览器打开。"
       }
     ],
     "practice_image": "docs/media/practice-view.webp",
