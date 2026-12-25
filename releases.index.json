@@ -4602,6 +4602,164 @@
       }
     },
     {
+      "course": "skirt",
+      "version": "V3",
+      "tag": "course-skirt-V3",
+      "release_url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/course-skirt-V3",
+      "receipt": true,
+      "inputs": {
+        "course_sha256": "afb21193702d7de27ad0801d9167e42827124f168dbe67dbb98ff6dbdddd4296",
+        "engine": {
+          "assembly_contract.py": "15ef568f5d4c52ba6000e3e3308e9e9791d7c0016df34dedcdea06f2d3295f8a",
+          "assist.js": "2a61992bcdf6e017c9cd4dd47880e310676d8c4b5f5476a42c23430dfec3778d",
+          "cage_motion.py": "f9066d45f7984cdf32480ef9d25cec9ea3aaff40455fa6d6158d570a51f282b0",
+          "cage_surface.py": "6c6efdf05ee55748cec196a0e6657754c336cbce682a93a59a422441999d3b99",
+          "camera.js": "6860c19ddeee2841313f18e908cac7e6fa89c6c26d14f538838f9faf863ad7e5",
+          "camera_track.py": "6d107ea0d5ea5ac3226921906290fd07efac93f2ae4c7f4197fc5b27285f6105",
+          "check.py": "323a4ac5a8e9548dca7c20be9ad2ec3bc405f1591a6efa4666839dc4e8dee2eb",
+          "command_catalog.py": "c89f2e7105d925098421229befe69e007e5543c53af43ad361f2d7364a6a65b4",
+          "contract_ledger.py": "dcc7272cc0917aabc63660365f683f11596cdaf77121c20097e8dfcc14303c98",
+          "course_check.py": "fd512ce1531d8ce1e31a3b8bc39e278927a5e381ff66afea809d14149f78f245",
+          "course_lock.py": "5098f81b224f2fbbb0ad6cad7aa470e5ea0fac321dc7a2f97024f0aa61b5728d",
+          "cut.py": "7d831a1a48c7dcf0150cf8007cd2c2fbe337caa1d42367c30ef0e9ed942699b9",
+          "detail_inset.py": "3bffac55e71b9a240efce951f553d10a2a0bd9242ddb307b283920095e458be4",
+          "errors.py": "83e20c68f3ad2fa5f2f4ae2473e77f219e7d2bedee0e41539ac63aef1628f8d8",
+          "expect_contract.py": "5f24266f7ac7bfe4e40bc1807bb834c1074ce4a8cd377e526b26bfc411f563b8",
+          "export.py": "e41004ce56e5565663789dbd90055b27e6464ec5dd51ffafa26bb642d5bb57a7",
+          "film.py": "1590125dafe932457905d7bd7c5f454633c777653e8a2e44053d5a14727729e0",
+          "film_segments.py": "f17930a9bf91a3cc52aed89f35255a4229164d9053558710080e2656a1b28a55",
+          "focus.py": "00c726aab5114a4a3d1d8ca79dfe66a1305fa883c1bb15f5b48cc5538c792ac2",
+          "form_quality.py": "7d8364651da1236675b1c0defee0b57df09fe8ff2d037d0b1cd0d33bed4b11a6",
+          "geometry_clearance.py": "ccc89fdb03ef07d7f1b1bb356194bac11d629c8465f26b366f68aa8810c0bb48",
+          "geometry_codec.py": "f77f3d2ff7e8adb8770f4e1e730b903714b1d688d783a64f98ffd9d3b6aeb8c3",
+          "geometry_intent.py": "e6103170fff5ec25218520388106c97293c40012c4c5c1c392696f70649f80e0",
+          "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+          "geometry_pool.py": "813e6bf54696ad032eb0d85b9d92a238ebc5f8a210dd8c6a9a31a1d42185e15c",
+          "geometry_structure.py": "2479bbd9f0a790e3b9744e4f5b6a181e704e3b53e6dc375579aa2fbbc3f8c0d7",
+          "gpu.py": "79abac76caee250aff6444e3af587076f0774803e2f4996d2a126865e4784357",
+          "hydrate.js": "b14af1dd40d00e3b26585b2e2e2d218cf847fa9436f8a352f5081c6cdaa2c1bb",
+          "inset_provenance.py": "90a7171cd1deb21b62fde28ba4666c4ef88476ad974ba16474ddc3cf40663d2f",
+          "keyhud.js": "bf78ee8be45ed1feaeb0fcc6193902d4eb0824fb1aeb28cf9c9a53a1bbf8b88c",
+          "lab.js": "d94a66285861722ab6630ae3eef43e74ecc2e91a547c8983d7e6e6f9302aaaa1",
+          "layout_preflight.py": "0552fc8e1302cc0246a81f1b8e11c19d197981eb83ee463fe5a8462157a8cddd",
+          "lesson_chunks.py": "5d26bf25d4a5d9a180f2538bba22efc312e4ef1117d69af87447497141ce2066",
+          "lesson_ir.py": "bf06004531739ba8e0f0f3f84fc0a2495b2f83072d59798319dbbb7107578208",
+          "matlab.js": "313a55ec9e71b6f3bd1ff0b721fbaa2df91ca9f55191b2bedabeced7a08f675b",
+          "mesh_ops.py": "8e9b7c27f3cc7ebf9eb7fb83b31e82aa6598e3c47c2e54d2869f21f8fc85be48",
+          "moves.js": "6017713a01b36bdb0be2896a81494da96066dca7c839c180ed864ace9c228d20",
+          "native_replay.py": "47a6bd77ff6b8f8c676c305d0990bf4bff1b9ac0ec8bc92dc1b65a2c531511f5",
+          "op_hud.py": "c1caf76f67db8b432f3dba5261190de57241f4d0763cd348005d453c319c4f11",
+          "overlay.py": "2291cb3873287bb15c7cf91823902ff9a834c8e5cf8840ba30aee85e4592595f",
+          "page.py": "117b544ba66d0d8c040286e5d7fdbf3d0918ee7fc888f26315d894b4c3a63419",
+          "perf.py": "c7ae302b6914974e4ed16319e571bb34d80e643f3f8413fa9b505f3aab2857f1",
+          "playback.js": "1847771d4bc4a3d6d374d2162a3655045fac1631428a39619f5b5049239d418c",
+          "pointer.py": "b39edb8263f5370d449761c480782fdfc0aa07f11b3679ae774678fec2a4480b",
+          "practice.js": "738d97afb4f68acf74000d976d76c0030c501008eb0fdfcfcb572cf437754f95",
+          "presentation.py": "6c55e4de69f330fc8b9f7021628541db3e68cdbb0ad339b3c491f9ae6802078f",
+          "procedural_contract.py": "4fb5aa1b7954af6332f392bc7665115bf90b14b8e41a476fdc4d610ee17e8f68",
+          "render.py": "03aa388657b74091d856860f5d37028c36be900655caf9673ea3378be2607629",
+          "render_feed.py": "a685bedafbb613cc1e586488e99a9daa982dc8a341cf80b783a828bcb3b4b000",
+          "render_plan.py": "cad04b64513a1547ec5ab234096dd12efdd3bfcd2c1b94e131643e904ab71917",
+          "scene.py": "b63ede7891028c5560eef801c84dee35dc4443ffbf8f61a33be9e8e9fb0cdde3",
+          "share.py": "217d03345073c0e84190e9ca089857ed66e54d21aae8eb5c185f29b7c1e311a4",
+          "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+          "teaching_numbers.py": "01bd5ae682025d8f5a08501acf55c795bafee673fc2f53af62f493665b8f90c3",
+          "theme.py": "760cc52381e7566a78a6e933afe44cab77aee3c9a35a368e254604a21bd50299",
+          "themes/classroom.json": "9731986ed01781245cb717651f7b08153a85d53bc41e1931ff5b219fec85aed0",
+          "themes/minimal.json": "9e24fbe4d353442bbc21d0cdc5034d490fb6b4229518c3015e1fdeea2a991f4a",
+          "themes/studio.json": "f4ad5cd404043eef30335607b113c4d565d891e84e3cb2f2555f994267dfaeac",
+          "timeline.py": "5aff5e2a6de3d3e7d086e1fb7478d93bde16cf189a272ce42ec7131771c83bb7",
+          "toolchain.py": "c176c853c5f929371af749b776960b7094191cbfd2656f27af8b3f7f9ed55e3b",
+          "topology_math.py": "fa2fdadddb109e9e5bb909f1932e775ff816702074b9d51b703ad24dc03f74cf",
+          "transfer.html": "2d7e8b5cae3ec90e9f66d5e73ba003f1ad9cdffa64d11d959169d58c0b059e8d",
+          "transfer.py": "7cab47b0332533f9d894333025072019e4c7cc51842fdb1adcac5fa802957f72",
+          "typeface.py": "ef0f2653c1d1c04fc5dd9971142757521a741b1c096e774e2688677b3eba1c63",
+          "vessel_evidence_core.py": "631796719f7dd771156355add8d1b2c5c3213173fc6611dc5da184d92b1cdb11",
+          "vessel_geometry.py": "d655e3d6d82dfb92589f25149896b579df8d240b38c0a2617492c65a1d7de3c2",
+          "vessel_probe.py": "d43c10eb46bebc9c667e4a4796ce51fff74ca5a34e79ff2c79f6e100caffb3c7",
+          "view_axes.py": "b8403befff6697058bce50be60f513c6c3954f96ec6b3bac310a54a4938a9eb5",
+          "viewer.css": "48438a679fdd387d6756972f958ff182672522b3aa84e2405a8cdf9afb8037d5",
+          "viewer.js": "6062586077b00d71cc9e8a1584560570be3a41a8315cf232539eb47a4ba7e2bf",
+          "viewer_shell.py": "0b28146e3e685a7d1f61f3907d45041d668ff3fc052fd6abbe1d62af1f2af9dc",
+          "viewer_split.py": "3691295064770a5f8c610b866823b545c72d6d3373e8a89682380e45aa8e5d94",
+          "web_track.py": "f92e42634951c104df29613722c43de650b784b5cdc2676dceb9c0626c2fdc41",
+          "zero_rule_geometry_evidence.py": "3d34547580f7618b252e6caf575d037ec29d757680d220890b135a90e297d7d3",
+          "zero_rule_internal_structure.py": "cf4f2faca9c014d435728933049b4353f4698d54c474c674703576e9a6e7d7c3",
+          "zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+          "zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+          "zero_rule_mesh_expressions.py": "2bb36f5c4c160b81a431cbea08d00f764bcd190c8c7b09ac0c27f238b340f1d2",
+          "zero_rule_multiscale_consensus.py": "a54b2b705a84776195e81516ff0000070b9bc1d99c89c3c62674b540bb9aa2e3",
+          "zero_rule_phase_partition.py": "903ab3ba238faba8b983d122ce083403e5de0a46659049e46b09afa6ee3074a5",
+          "zero_rule_representation_invariance.py": "c20d5a454f8c7bc85f7deaaf4b909931bbdc1faa420a5fe424a4afa270f0112c",
+          "zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+          "zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+          "zero_rule_structure_geometry.py": "e46105cb02b0599392721ad07e70b6c87435d490c1af210b2969c058d03de888",
+          "zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+          "zero_rule_surface_evidence.py": "778a3b992512bb81aafceca8945a608d27587ca6bf16dfc833b730dbafd5d3cb"
+        },
+        "pipeline_sha256": "f7a63d8ee756db9457dce58b38296e3c28076722bc2cba145fccf36888862f02"
+      },
+      "files": {
+        "SHA256SUMS.txt": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/SHA256SUMS.txt",
+        "build-inputs.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/build-inputs.json",
+        "cover.jpg": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/cover.jpg",
+        "index.html": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/index.html",
+        "lesson.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/lesson.mp4",
+        "model.blend": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/model.blend",
+        "replay.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/replay.json",
+        "replay.py": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/replay.py",
+        "silent.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/silent.mp4",
+        "skirt-V3-offline.zip": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-skirt-V3/skirt-V3-offline.zip"
+      },
+      "assets": {
+        "SHA256SUMS.txt": {
+          "sha256": "805359547d8257b8ce54622de861aa0c154a753865787a1760eec540802d877f",
+          "size": 710
+        },
+        "build-inputs.json": {
+          "sha256": "e52c52761fa500cfe7dedea59d07fbe8dad4ca8506fc0fdea79c88c889a0ffca",
+          "size": 17883
+        },
+        "cover.jpg": {
+          "sha256": "63840b1721ae36ba6bc24931d85d3bb3c154be5796517581e69b0de0cd2dd60f",
+          "size": 140762
+        },
+        "index.html": {
+          "sha256": "a66b9bf13bb3e57d9c44374e857c384254f44bab8598aa8e768016f03020b35e",
+          "size": 17134579
+        },
+        "lesson.mp4": {
+          "sha256": "6fcd22c005eab4cb6abaf1cc19f9685c8a5c7c9f28f0fde13149e88bc1e756d0",
+          "size": 13382051
+        },
+        "model.blend": {
+          "sha256": "6a83f699fedf5666e3f885bd36afa682cba85701cdcaa20966db0cdfa56b4066",
+          "size": 99885
+        },
+        "replay.json": {
+          "sha256": "58b83d25a51530fef540d316df428d5c05946239574bcf477ac82afdd5e0f3d8",
+          "size": 727
+        },
+        "replay.py": {
+          "sha256": "7461c42d70c4018f9acf9d6637c48152ad2c6c7d1bfe3686a789832e679da27b",
+          "size": 194515
+        },
+        "silent.mp4": {
+          "sha256": "276a32180b86e3b0eebc6395d87e7ebb8036a9188ad44d33eb8819cd727c2d94",
+          "size": 12470165
+        },
+        "skirt-V3-offline.zip": {
+          "sha256": "b3a698af10818ccb7b458e5b374eba7ae8940aeabe84a47bb2e41ae9e78b1c36",
+          "size": 17112296
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "cover.jpg"
+      }
+    },
+    {
       "course": "study-chair",
       "version": "V1",
       "tag": "course-study-chair-V1",
