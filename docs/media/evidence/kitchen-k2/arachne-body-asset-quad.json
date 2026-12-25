@@ -1,0 +1,54 @@
+{
+ "input_sha256": "35bd807dda45820d33103a51d9b52ce9902e522bba7ada0e36c36c291c89311d",
+ "n0p0": {
+  "name": "Body for arachne",
+  "primitive": 0,
+  "material": "R3 Skin (over-knee sock)",
+  "triangles": 7732,
+  "load_ms": 28.16,
+  "faces_before": 7732,
+  "boundary_before": 142,
+  "quad_ms": 846.65,
+  "target_faces": 0,
+  "output": [
+   {
+    "node": 0,
+    "name": "Body for arachne",
+    "triangles": 7732,
+    "faces": 7732,
+    "face_kinds": {
+     "3": 7732
+    },
+    "quad_share_pct": 0,
+    "boundary": 142
+   },
+   {
+    "node": 1,
+    "name": "自动四边面 1",
+    "triangles": 31920,
+    "faces": 15960,
+    "face_kinds": {
+     "4": 15960
+    },
+    "quad_share_pct": 100,
+    "boundary": 284
+   }
+  ],
+  "history": [
+   {
+    "type": "autoQuad",
+    "node": 0,
+    "primitive": 0,
+    "uniqueMaterial": false,
+    "uvLayout": 2,
+    "output": 1,
+    "targetFaces": 0,
+    "curvature": 0,
+    "protect": true,
+    "symmetry": false,
+    "nodeName": "Body for arachne"
+   }
+  ]
+ },
+ "input_unchanged": true
+}

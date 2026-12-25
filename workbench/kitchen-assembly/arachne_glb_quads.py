@@ -19,10 +19,13 @@ The mesh index defaults to the last mesh in the file, which is the quad copy.
 import bpy, json, struct, sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from mathutils import Vector
 
 args = [a for a in sys.argv[sys.argv.index('--') + 1:]]
-glb_path, out_path = Path(args[0]).resolve(), Path(args[1]).resolve()
-want_mesh = int(args[2]) if len(args) > 2 else None
+flags = [a for a in args if a.startswith('--')]
+pos_args = [a for a in args if not a.startswith('--')]
+glb_path, out_path = Path(pos_args[0]).resolve(), Path(pos_args[1]).resolve()
+want_mesh = int(pos_args[2]) if len(pos_args) > 2 else None
 
 raw = glb_path.read_bytes()
 magic, version, total = struct.unpack('<III', raw[:12])
@@ -99,6 +102,13 @@ def apply(m, p):
     return [sum(m[r + 4 * k] * p[k] for k in range(3)) + m[12 + r] for r in range(3)]
 
 
+def invert(m):
+    from mathutils import Matrix
+    M = Matrix([[m[c * 4 + r] for c in range(4)] for r in range(4)])
+    inv = M.inverted()
+    return [inv[r][c] for c in range(4) for r in range(4)]
+
+
 # pick the mesh that actually carries quad groups
 candidates = [(i, n) for i, n in enumerate(doc['nodes']) if n.get('mesh') is not None]
 if want_mesh is None:
@@ -155,80 +165,165 @@ else:
         vid.append(seen[key])
     weld_source = 'position-bits'
 
+# The source mesh keeps its own node transform. Arachne bakes that transform
+# into the vertices it writes back, so the rebuilt mesh lives in scene space
+# while the Blender source object still carries rotation on the object. Align
+# to the source node when asked, so the result can replace the source object.
+src_node = next((i for i, nd in enumerate(doc['nodes'])
+                 if nd.get('mesh') is not None and nd['mesh'] != node['mesh']), None)
+src_matrix = world_matrix(src_node) if src_node is not None else None
+if '--align-to-source' in args and src_matrix is not None:
+    inv = invert(src_matrix)
+    verts = [apply(inv, v) for v in verts]
+    aligned = True
+else:
+    aligned = False
+
 tris = [(idx[i], idx[i + 1], idx[i + 2]) for i in range(0, len(idx), 3)]
 by_group = defaultdict(list)
 for t, g in zip(tris, groups):
     by_group[g].append(t)
 
 polys, corner_uvs, kinds, group_sizes = [], [], Counter(), Counter()
-uv_conflicts = 0
-open_rings = 0
-degraded = 0
-degenerate_groups = 0
-for g, ts in by_group.items():
+uv_seam_vertices = 0
+refused = Counter()
+refused_examples = []
+dedup_fallback = 0
+coincident_corners = 0
+
+
+def refuse(g, why):
+    """A face group we cannot prove is a simple closed polygon is not built.
+
+    Silently degrading it would produce a face that looks normal and is wrong,
+    which is exactly the failure mode this round is trying to remove.
+    """
+    refused[why] += 1
+    if len(refused_examples) < 20:
+        refused_examples.append([int(g), why])
+
+
+def ring_self_intersects(pts):
+    """True only when two ring edges actually cross in 3D.
+
+    A planar projection would flag every non-planar quad whose fourth corner
+    lands across a diagonal, which is a normal shape here, not a defect.
+    """
+    P = [Vector(q) for q in pts]
+    n = len(P)
+    eps = 1e-7
+    for i in range(n):
+        a0, a1 = P[i], P[(i + 1) % n]
+        for j in range(i + 1, n):
+            if j == i + 1 or (i == 0 and j == n - 1):
+                continue
+            b0, b1 = P[j], P[(j + 1) % n]
+            d1, d2, r = a1 - a0, b1 - b0, a0 - b0
+            A, B, C = d1.dot(d1), d1.dot(d2), d2.dot(d2)
+            D, E = d1.dot(r), d2.dot(r)
+            den = A * C - B * B
+            if den < 1e-18:
+                continue
+            s_, t_ = (B * E - C * D) / den, (A * E - B * D) / den
+            if -1e-9 <= s_ <= 1 + 1e-9 and -1e-9 <= t_ <= 1 + 1e-9:
+                if ((a0 + d1 * s_) - (b0 + d2 * t_)).length < eps:
+                    return True
+    return False
+
+
+for g, ts in sorted(by_group.items()):
     group_sizes[len(ts)] += 1
-    if len(ts) < 2:
-        open_rings += 1
+    de = Counter()
+    degenerate = False
+    for t in ts:
+        a, b, c = vid[t[0]], vid[t[1]], vid[t[2]]
+        if len({a, b, c}) < 3:
+            degenerate = True
+        for x, y in ((a, b), (b, c), (c, a)):
+            de[(x, y)] += 1
+    if degenerate:
+        refuse(g, 'degenerate_triangle')
         continue
-    # weld within the group only: a UV seam must not split the ring
-    local = {}
-    ring_ids = []
-    for t in ts:
-        for k in t:
-            ring_ids.append((k, uv[k]))
-    dir_edges = Counter()
-    for t in ts:
-        for k in range(3):
-            a, b = vid[t[k]], vid[t[(k + 1) % 3]]
-            dir_edges[(a, b)] += 1
-    # an interior edge appears once in each direction
-    interior = set()
-    for (a, b), c in dir_edges.items():
-        if dir_edges.get((b, a)) and (b, a) not in interior:
-            interior.add((a, b))
-            interior.add((b, a))
-    keep = [(a, b) for (a, b), c in dir_edges.items()
-            if (a, b) not in interior and a != b]
-    nxt = {}
-    for a, b in keep:
-        if a in nxt:
-            open_rings += 1
-        nxt[a] = b
-    ring = []
-    if keep:
-        start = keep[0][0]
-        cur = start
-        while True:
-            ring.append(cur)
-            cur = nxt.get(cur)
-            if cur is None or cur == start:
-                break
-    if len(ring) < 3 or len(ring) != len(keep):
-        # Two corners landed on the same position (a quad that is really a
-        # triangle in float32). Keep the face by de-duplicating in triangle
-        # order instead of dropping it.
-        ring, seen = [], set()
-        for t in ts:
-            for v in t:
-                w = vid[v]
-                if w not in seen:
-                    seen.add(w)
-                    ring.append(w)
-        if len(ring) < 3:
-            degenerate_groups += 1
+    if any(c > 1 for c in de.values()):
+        refuse(g, 'edge_used_twice_same_direction')
+        continue
+    interior = {(a, b) for (a, b) in de if (b, a) in de}
+    keep = [(a, b) for (a, b) in de if (a, b) not in interior]
+    if len(ts) == 2:
+        if len(interior) != 2:
+            refuse(g, 'two_triangles_without_one_shared_edge')
             continue
-        degraded += 1
-    # corner UV: take the UV the triangle gave that vertex in this group
-    lookup = {}
+        if len(keep) != 4:
+            refuse(g, 'two_triangles_boundary_not_4_edges')
+            continue
+    out_deg = Counter(a for a, _ in keep)
+    in_deg = Counter(b for _, b in keep)
+    if out_deg and max(out_deg.values()) > 1:
+        refuse(g, 'multiple_out_edges')
+        continue
+    if in_deg and max(in_deg.values()) > 1:
+        refuse(g, 'multiple_in_edges')
+        continue
+    if not keep or set(out_deg) != set(in_deg):
+        refuse(g, 'boundary_not_closed')
+        continue
+    nxt = dict(keep)
+    start = keep[0][0]
+    ring, cur = [], start
+    broke = False
+    while True:
+        ring.append(cur)
+        cur = nxt.get(cur)
+        if cur is None:
+            broke = True
+            break
+        if cur == start:
+            break
+    if broke:
+        refuse(g, 'ring_walk_broke')
+        continue
+    if len(ring) != len(keep):
+        refuse(g, 'multiple_cycles')
+        continue
+    if len(set(ring)) != len(ring):
+        refuse(g, 'repeated_vertex')
+        continue
+    # Two ring corners can sit on one float32 position while the weld table
+    # still calls them different vertices. Merging them by position would be
+    # guessing topology from coordinates again, so keep the four corners and
+    # only record it: such a face is a geometrically collapsed quad.
+    coincident = len({(round(verts[v][0], 9), round(verts[v][1], 9),
+                       round(verts[v][2], 9)) for v in ring}) < len(ring)
+    if coincident:
+        coincident_corners += 1
+    if not coincident and ring_self_intersects([verts[v] for v in ring]):
+        refuse(g, 'boundary_self_intersects')
+        continue
+
+    # corner UV: prefer the uv the owning triangle gave that corner; a boundary
+    # edge belongs to exactly one triangle, so this keeps uv seams intact
+    per_edge, vuv = {}, {}
     for t in ts:
         for k in range(3):
-            v = vid[t[k]]
-            u = uv[t[k]]
-            if v in lookup and (abs(lookup[v][0] - u[0]) > 1e-6 or abs(lookup[v][1] - u[1]) > 1e-6):
-                uv_conflicts += 1
-            lookup.setdefault(v, u)
+            a_, b_ = vid[t[k]], vid[t[(k + 1) % 3]]
+            per_edge[(a_, b_)] = (uv[t[k]], uv[t[(k + 1) % 3]])
+            vuv.setdefault(vid[t[k]], uv[t[k]])
+    corners, missing = [], False
+    for k, v in enumerate(ring):
+        a_, b_ = v, ring[(k + 1) % len(ring)]
+        pair = per_edge.get((a_, b_))
+        if pair is not None:
+            corners.append(pair[0])
+        elif v in vuv:
+            corners.append(vuv[v])
+        else:
+            missing = True
+            break
+    if missing or len(corners) != len(ring):
+        refuse(g, 'corner_uv_missing')
+        continue
     polys.append(tuple(ring))
-    corner_uvs.append([lookup[v] for v in ring])
+    corner_uvs.append([(u[0], u[1]) for u in corners])
     kinds[len(ring)] += 1
 
 me = bpy.data.meshes.new('Arachne quads from GLB')
@@ -259,10 +354,12 @@ report = {
     'accessor_vertices': len(pos),
     'boundary_edges': sum(1 for c in edge_count.values() if c == 1),
     'nonmanifold_edges': sum(1 for c in edge_count.values() if c > 2),
-    'rings_degraded_to_polygon': degraded,
-    'groups_unbuildable': degenerate_groups,
-    'ring_warnings': open_rings,
-    'uv_conflicts': uv_conflicts,
+    'coincident_corners_collapsed': coincident_corners,
+    'refused_groups': dict(refused),
+    'refused_groups_total': sum(refused.values()),
+    'refused_examples': refused_examples,
+    'uv_seam_vertices': uv_seam_vertices,
+    'aligned_to_source_node': aligned,
 }
 Path(out_path).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(out_path))

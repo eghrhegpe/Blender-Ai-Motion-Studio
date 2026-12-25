@@ -6,7 +6,7 @@ UV, so this version only projects a UV layer when the mesh has none, and only
 removes faces below an explicit area floor.
 
     blender -b <scene.blend> -P arachne_asset_export.py -- <object> <outdir>
-            [--single] [--area 1e-12] [--keep-uv]
+            [--single] [--area 1e-12]
 
 Output is always <outdir>/body-export.glb so the existing quad / faces / rebuild
 scripts keep working unchanged.
@@ -18,7 +18,8 @@ from mathutils.bvhtree import BVHTree
 args = sys.argv[sys.argv.index('--') + 1:]
 target, out = args[0], Path(args[1]).resolve()
 single = '--single' in args
-keep_uv = '--keep-uv' in args or True          # never re-project an existing UV
+# An existing UV layer is always kept and a missing one is always projected;
+# there is no switch, so do not advertise a --keep-uv flag.
 floor = 1e-12
 if '--area' in args:
     floor = float(args[args.index('--area') + 1])
@@ -94,9 +95,13 @@ report = {
     'min_area_m2_before': min_area_before, 'min_area_m2_after': min_area_after,
     'area_threshold_m2': floor,
     'source_faces_per_material': material_faces,
-    'surface_error_mm': {
+    # Scope: source mesh vs the cleaned copy handed to Arachne, measured on
+    # vertices before export. It says nothing about autoQuad or about the mesh
+    # rebuilt from the output GLB - use arachne_roundtrip_audit.py for that.
+    'export_prep_surface_error_mm': {
         'a_to_b': max(B.find_nearest(q)[3] for q in src[0]) * 1000,
         'b_to_a': max(A.find_nearest(q)[3] for q in dst[0]) * 1000,
+        'scope': 'export preparation only',
     },
 }
 bpy.ops.export_scene.gltf(filepath=str(out / 'body-export.glb'), export_format='GLB',
