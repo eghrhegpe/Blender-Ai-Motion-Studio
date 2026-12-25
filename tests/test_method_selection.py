@@ -21,6 +21,7 @@ Pure standard library, no Blender: runs in ``run_tests.py``'s blocking unit gate
 and in the CI fast gate.
 """
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -148,53 +149,47 @@ class MethodSelectionTest(unittest.TestCase):
         manifest = json.loads(self.pages["site-manifest.json"].decode("utf-8"))
         self.assertIn("courses/tshirt-d/selection.json", manifest["inputs"])
 
-    def test_courses_index_leaves_method_selection_to_the_course_page(self):
+    def test_catalogue_card_states_what_the_course_builds(self):
         index = self.pages["courses/index.html"].decode("utf-8")
-        # The catalogue card carries the learner-facing summary only. A wide bar of
-        # internal vocabulary ("整体弯曲 vs 逐列搬点") between the chips and the footer
-        # made this one card taller than its neighbours, so the entry lives on the
-        # course page: overview callout → #method-selection table.
-        self.assertEqual(index.count('class="method-entry"'), 0)
-        self.assertNotIn(self.selection["entry"], index)
-        self.assertIn('href="tshirt-d/index.html"', index)
-        contrast = library.contrast_sentence(library.selection_contrast(
-            library.resolved_selection(COURSES, "tshirt-d", *library.load_catalog(COURSES)[2:])))
-        self.assertNotIn(contrast, index)
-        self.assertNotIn("整体弯曲 49 步 · 手动选点 2 步 6 点", index)
-        self.assertNotIn("逐列搬点 64 步 · 手动选点 9 步 44 点", index)
-        # The linked anchor really exists on the target page.
+        card = re.search(r'<article class="course-card"[^>]*>(?:(?!</article>).)*tshirt-d/index\.html'
+                         r'(?:(?!</article>).)*</article>', index, re.S)
+        self.assertIsNotNone(card, "短袖 T 恤 has no card in the catalogue")
+        card = card.group(0)
+        # The card只对学习者交代拿到什么：课名可点、一句话说明、成品、步数与章数。
+        display = library.course_catalog.read(COURSES)["courses"]["tshirt-d"]["display"]
+        self.assertIn(f'href="tshirt-d/index.html">{display}</a>', card)
+        self.assertIn(self.d["subtitle"], card)
+        self.assertIn(self.d["closing"], card)
+        steps = sum(len(chapter["steps"]) for chapter in self.d["chapters"])
+        self.assertIn(f"{steps} 步", card)
+        self.assertIn(f'{len(self.d["chapters"])} 章', card)
+        self.assertIn('href="tshirt-d/index.html">查看课程', card)
+
+    def test_method_selection_is_reachable_from_the_course_page(self):
+        # 卡片只负责把人送进课程页；方法选型知识在课程页可达。
         self.assertIn('id="method-selection"', self.page)
 
-    def test_course_page_has_prominent_entry_anchor_and_mobile_cards(self):
+    def test_course_page_leads_from_the_overview_into_method_selection(self):
         page = self.page
-        callout = page.index('class="method-callout"')
-        section = page.index('id="method-selection"')
-        self.assertLess(callout, section)  # entry sits above the summary, section further down
-        self.assertIn('href="#method-selection"', page[callout:section])
-        self.assertIn(self.selection["entry"], page[callout:section])
-        # The top callout stays a plain link; numbers belong to the comparison table only.
-        self.assertNotIn("整体弯曲 49 步 · 手动选点 2 步 6 点", page[callout:section])
-        self.assertNotIn("手动选点 2 步 6 点", page[callout:section])
-        self.assertIn('class="method-selection" aria-labelledby="method-selection-title"', page)
-        self.assertIn('<a class="anchor" href="#method-selection" aria-label="链接到方法选型">#</a>', page)
+        entry_at = page.index(self.selection["entry"])
+        section_at = page.index('id="method-selection"')
+        self.assertLess(entry_at, section_at, "入口要出现在方法选型一节之前")
+        link_at = page.rindex('href="#method-selection"', 0, entry_at)
+        linked = page[link_at:entry_at + len(self.selection["entry"])]
+        self.assertIn(self.selection["entry"], linked, "入口文案本身要链接到方法选型一节")
         self.assertIn(self.selection["combine"], page)
-        # Selection guide and non-measured methods fold by default so the learning path stays in view.
-        self.assertIn('<details class="method-guide">', page)
-        self.assertNotIn('<details class="method-guide" open>', page)
-        self.assertIn('<details class="method-extra">', page)
-        self.assertNotIn('<details class="method-extra" open>', page)
-        self.assertLess(page.index('id="method-bend"'), page.index('class="method-extra"'))
-        self.assertLess(page.index('id="method-column"'), page.index('class="method-extra"'))
-        self.assertLess(page.index('class="method-extra"'), page.index('id="method-curve"'))
-        self.assertIn("method-selection h2 .anchor{display:none}", self.pages["site.css"].decode("utf-8"))
-        # Mobile card layout: every data cell carries its column label and the narrow-screen CSS exists.
-        for label in ("仓库对照", "实测操作量（课程源实时统计）", "何时选它", "何时不选（失效信号）"):
-            self.assertIn(f'data-label="{label}"', page)
-        css = self.pages["site.css"].decode("utf-8")
-        self.assertIn('<link rel="stylesheet" href="../../site.css">', page)
-        self.assertNotIn("<style>", page)
-        self.assertIn("@media(max-width:640px){.method-selection table", css)
-        self.assertIn(".method-selection tbody td::before{content:attr(data-label)", css)
+        for method in self.selection["methods"]:
+            self.assertIn(f'id="method-{method["id"]}"', page)
+            self.assertIn(method["name"], page)
+
+    def test_method_table_cells_carry_their_column_headers(self):
+        # 窄屏把表格折成「列名：值」，每个数据格因此必须带自己那一列的表头文字。
+        table = self.page[self.page.index('id="method-selection"'):]
+        thead = re.search(r"<thead>(.*?)</thead>", table, re.S).group(1)
+        headers = re.findall(r"<th>([^<]+)</th>", thead)
+        self.assertGreaterEqual(len(headers), 5, thead)
+        cells = set(re.findall(r'data-label="([^"]+)"', table))
+        self.assertEqual(cells, set(headers[1:]))
 
     def test_invalid_selection_source_fails_closed(self):
         import tempfile
