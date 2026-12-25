@@ -1,0 +1,633 @@
+{
+  "kind": "procedural",
+  "title": "N28 · 原生水手领上衣",
+  "subtitle": "Arachne 原生事务 · 实际代码行与存档复现",
+  "summary": "原生事务当场记录代码行，存档原生前缀逐状态对照；非原始键鼠录屏",
+  "closing": "N28 · 原生水手领上衣",
+  "source": {
+    "script": "courses/n28-native-sailor/n28-native-sailor_build.py",
+    "entry": "make",
+    "parts": 16,
+    "triangles": 3744,
+    "steps": 39,
+    "buildSeconds": 8.672433061999982,
+    "observationMs": 15975.6
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 25.625,
+    "frames": 615,
+    "fps": 24,
+    "shots": 39
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n28-native-sailor/n28-native-sailor_build.py",
+      "sha256": "83a5583df0f19180813a0ff017c40fea3f18a4839648545fef75d5fee1cbb107",
+      "bytes": 13594
+    },
+    "events": {
+      "file": "courses/n28-native-sailor/events.json",
+      "sha256": "d5a814632c2b22280ec7688a767db9279a13f89a4c5a695443913b017fc6037a",
+      "bytes": 54950
+    },
+    "timeline": {
+      "file": "courses/n28-native-sailor/timeline.json",
+      "sha256": "ea3c3278e5b34ed50bfd37d9dcbbfa9e9904f418b0e7d37c5acab027a70231a3",
+      "bytes": 12767
+    },
+    "film": {
+      "file": "build/n28-native-sailor/output/n28-native-sailor/lesson.mp4",
+      "sha256": "e5b0f0829a66a6c2037d7b123d548da9d4491baeafc74a74dce600912737b179",
+      "bytes": 129806
+    }
+  },
+  "chapters": [
+    {
+      "title": "原生截面放样 · 奶白短袖衣身 · 下摆、V领真实开口",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 800,
+      "sourceLine": 188,
+      "steps": [
+        0,
+        0
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 奶白短袖衣身 · 下摆、V领真实开口",
+      "at": 0.75,
+      "firstFrame": 18,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 800,
+      "sourceLine": 188,
+      "steps": [
+        1,
+        1
+      ],
+      "shots": 1
+    },
+    {
+      "title": "删除两侧袖窿 · 48 个真实面组",
+      "at": 1.5,
+      "firstFrame": 36,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 704,
+      "sourceLine": 189,
+      "steps": [
+        2,
+        2
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生截面放样 · 左袖 · 真正开口",
+      "at": 1.875,
+      "firstFrame": 45,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 2,
+      "trianglesTo": 880,
+      "sourceLine": 194,
+      "steps": [
+        3,
+        3
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 左袖 · 真正开口",
+      "at": 2.625,
+      "firstFrame": 63,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 880,
+      "sourceLine": 194,
+      "steps": [
+        4,
+        4
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生截面放样 · 左袖 · 深蓝卷边袖口",
+      "at": 3.375,
+      "firstFrame": 81,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 3,
+      "trianglesTo": 1012,
+      "sourceLine": 196,
+      "steps": [
+        5,
+        5
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 左袖 · 深蓝卷边袖口",
+      "at": 4.125,
+      "firstFrame": 99,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 1012,
+      "sourceLine": 196,
+      "steps": [
+        6,
+        6
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 左袖 · 深蓝卷边袖口",
+      "at": 4.875,
+      "firstFrame": 117,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 1012,
+      "sourceLine": 196,
+      "steps": [
+        7,
+        7
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生截面放样 · 左袖 · 薄荷袖口织带",
+      "at": 5.25,
+      "firstFrame": 126,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 4,
+      "trianglesTo": 1056,
+      "sourceLine": 197,
+      "steps": [
+        8,
+        8
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 左袖 · 薄荷袖口织带",
+      "at": 6.0,
+      "firstFrame": 144,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 1056,
+      "sourceLine": 197,
+      "steps": [
+        9,
+        9
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 左袖 · 薄荷袖口织带",
+      "at": 6.75,
+      "firstFrame": 162,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 1056,
+      "sourceLine": 197,
+      "steps": [
+        10,
+        10
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生截面放样 · 右袖 · 真正开口",
+      "at": 7.125,
+      "firstFrame": 171,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 5,
+      "trianglesTo": 1232,
+      "sourceLine": 194,
+      "steps": [
+        11,
+        11
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 右袖 · 真正开口",
+      "at": 7.875,
+      "firstFrame": 189,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 5,
+      "trianglesTo": 1232,
+      "sourceLine": 194,
+      "steps": [
+        12,
+        12
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生截面放样 · 右袖 · 深蓝卷边袖口",
+      "at": 8.625,
+      "firstFrame": 207,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 6,
+      "trianglesTo": 1364,
+      "sourceLine": 196,
+      "steps": [
+        13,
+        13
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 右袖 · 深蓝卷边袖口",
+      "at": 9.375,
+      "firstFrame": 225,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 6,
+      "trianglesTo": 1364,
+      "sourceLine": 196,
+      "steps": [
+        14,
+        14
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 右袖 · 深蓝卷边袖口",
+      "at": 10.125,
+      "firstFrame": 243,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 6,
+      "trianglesTo": 1364,
+      "sourceLine": 196,
+      "steps": [
+        15,
+        15
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生截面放样 · 右袖 · 薄荷袖口织带",
+      "at": 10.5,
+      "firstFrame": 252,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 7,
+      "trianglesTo": 1408,
+      "sourceLine": 197,
+      "steps": [
+        16,
+        16
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 右袖 · 薄荷袖口织带",
+      "at": 11.25,
+      "firstFrame": 270,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 7,
+      "trianglesTo": 1408,
+      "sourceLine": 197,
+      "steps": [
+        17,
+        17
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 右袖 · 薄荷袖口织带",
+      "at": 12.0,
+      "firstFrame": 288,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 7,
+      "trianglesTo": 1408,
+      "sourceLine": 197,
+      "steps": [
+        18,
+        18
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生截面放样 · 海军蓝水手领 · 前V与后方领片",
+      "at": 12.375,
+      "firstFrame": 297,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 8,
+      "trianglesTo": 2048,
+      "sourceLine": 201,
+      "steps": [
+        19,
+        19
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 海军蓝水手领 · 前V与后方领片",
+      "at": 13.125,
+      "firstFrame": 315,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 8,
+      "trianglesTo": 2048,
+      "sourceLine": 201,
+      "steps": [
+        20,
+        20
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 海军蓝水手领 · 前V与后方领片",
+      "at": 13.875,
+      "firstFrame": 333,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 8,
+      "trianglesTo": 2048,
+      "sourceLine": 201,
+      "steps": [
+        21,
+        21
+      ],
+      "shots": 1
+    },
+    {
+      "title": "领片实际边缘面组赋薄荷色",
+      "at": 14.25,
+      "firstFrame": 342,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 8,
+      "trianglesTo": 2048,
+      "sourceLine": 203,
+      "steps": [
+        22,
+        22
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 薄荷蝴蝶结 · 左翼",
+      "at": 14.625,
+      "firstFrame": 351,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 9,
+      "trianglesTo": 2404,
+      "sourceLine": 208,
+      "steps": [
+        23,
+        23
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 薄荷蝴蝶结 · 左翼",
+      "at": 15.375,
+      "firstFrame": 369,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 9,
+      "trianglesTo": 2404,
+      "sourceLine": 208,
+      "steps": [
+        24,
+        24
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 蝴蝶结飘带 · 左",
+      "at": 15.75,
+      "firstFrame": 378,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 10,
+      "trianglesTo": 2720,
+      "sourceLine": 211,
+      "steps": [
+        25,
+        25
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 蝴蝶结飘带 · 左",
+      "at": 16.5,
+      "firstFrame": 396,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 10,
+      "trianglesTo": 2720,
+      "sourceLine": 211,
+      "steps": [
+        26,
+        26
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 薄荷蝴蝶结 · 右翼",
+      "at": 16.875,
+      "firstFrame": 405,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 11,
+      "trianglesTo": 3076,
+      "sourceLine": 208,
+      "steps": [
+        27,
+        27
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 薄荷蝴蝶结 · 右翼",
+      "at": 17.625,
+      "firstFrame": 423,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 11,
+      "trianglesTo": 3076,
+      "sourceLine": 208,
+      "steps": [
+        28,
+        28
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 蝴蝶结飘带 · 右",
+      "at": 18.0,
+      "firstFrame": 432,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 12,
+      "trianglesTo": 3392,
+      "sourceLine": 211,
+      "steps": [
+        29,
+        29
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 蝴蝶结飘带 · 右",
+      "at": 18.75,
+      "firstFrame": 450,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 12,
+      "trianglesTo": 3392,
+      "sourceLine": 211,
+      "steps": [
+        30,
+        30
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 蝴蝶结背面系结固定带",
+      "at": 19.125,
+      "firstFrame": 459,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 13,
+      "trianglesTo": 3468,
+      "sourceLine": 213,
+      "steps": [
+        31,
+        31
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 蝴蝶结背面系结固定带",
+      "at": 19.875,
+      "firstFrame": 477,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 13,
+      "trianglesTo": 3468,
+      "sourceLine": 213,
+      "steps": [
+        32,
+        32
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 蝴蝶结黄铜色扣心",
+      "at": 20.25,
+      "firstFrame": 486,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 14,
+      "trianglesTo": 3560,
+      "sourceLine": 214,
+      "steps": [
+        33,
+        33
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 蝴蝶结黄铜色扣心",
+      "at": 21.0,
+      "firstFrame": 504,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 14,
+      "trianglesTo": 3560,
+      "sourceLine": 214,
+      "steps": [
+        34,
+        34
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 衣襟金色小扣",
+      "at": 21.375,
+      "firstFrame": 513,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 15,
+      "trianglesTo": 3652,
+      "sourceLine": 217,
+      "steps": [
+        35,
+        35
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 衣襟金色小扣",
+      "at": 22.125,
+      "firstFrame": 531,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 15,
+      "trianglesTo": 3652,
+      "sourceLine": 217,
+      "steps": [
+        36,
+        36
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 衣襟金色小扣",
+      "at": 22.5,
+      "firstFrame": 540,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 16,
+      "trianglesTo": 3744,
+      "sourceLine": 217,
+      "steps": [
+        37,
+        37
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 衣襟金色小扣",
+      "at": 23.25,
+      "firstFrame": 558,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 16,
+      "trianglesTo": 3744,
+      "sourceLine": 217,
+      "steps": [
+        38,
+        38
+      ],
+      "shots": 1
+    }
+  ]
+}

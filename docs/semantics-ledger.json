@@ -1204,6 +1204,39 @@
       }
     },
     {
+      "id": "n28-native-sailor",
+      "title": "N28 · 原生水手领上衣",
+      "steps": 39,
+      "chapters": 39,
+      "kind": "procedural",
+      "declared": {},
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "assembly",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "nightstand",
       "title": "双抽床头柜",
       "steps": 48,
@@ -1987,7 +2020,7 @@
     }
   ],
   "summary": {
-    "courses": 32,
+    "courses": 33,
     "semantics": 16,
     "shared_semantics": [
       "envelope",
@@ -2016,6 +2049,7 @@
       "boot-sole",
       "cup",
       "n26-native-boots",
+      "n28-native-sailor",
       "skirt"
     ],
     "courses_without_topology_rule": [
@@ -2025,6 +2059,7 @@
       "fan-linked",
       "louver-copy",
       "n26-native-boots",
+      "n28-native-sailor",
       "skirt"
     ],
     "layer_courses": {

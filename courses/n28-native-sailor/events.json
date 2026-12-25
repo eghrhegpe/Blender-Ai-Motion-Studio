@@ -1,0 +1,1481 @@
+{
+  "events": [
+    {
+      "index": 0,
+      "name": "原生截面放样 · 奶白短袖衣身 · 下摆、V领真实开口",
+      "line": 188,
+      "parts": 1,
+      "triangles": 800,
+      "nativeStateIndex": 1,
+      "nativeRevision": 1,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " torso=a.ring_mesh('奶白短袖衣身 · 下摆、V领真实开口',[[body(i,t) for t in theta] for i in range(len(TORSO))])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 94,
+      "directNativeOperationText": "  self.s.op('原生截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,",
+      "checkpointSha256": "10d039254c3ecceafc56b4108a153e4f7e98d211191eb6f5bc652cced0e5a95f",
+      "requestSha256": "1bf4501553a16e2d3f2f208e5c5067a0b510317784aa010e41e62c6b3f8c327e",
+      "receiptSha256": "19a3b5a620907a809840caf56492fb7baae8632cc35f3c0de8b0c15189298535",
+      "observationMs": 1395.3000000000466,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 94,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 188,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "逐环塑形 · 奶白短袖衣身 · 下摆、V领真实开口",
+      "line": 188,
+      "parts": 1,
+      "triangles": 800,
+      "nativeStateIndex": 2,
+      "nativeRevision": 2,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " torso=a.ring_mesh('奶白短袖衣身 · 下摆、V领真实开口',[[body(i,t) for t in theta] for i in range(len(TORSO))])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 108,
+      "directNativeOperationText": "  self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':n,'primitive':0,'moves':moves})",
+      "checkpointSha256": "65f9ce749ec0583f0e763774258e4680bff381296db3a5e2537d21c6c2af1ed8",
+      "requestSha256": "11db0f9f53fd07968ae6d76f2582c1ce618aaf191c38d97b2fac3536e0ef7569",
+      "receiptSha256": "9a2abf072890f62582391e84ae06ac8a207a348c8b088bbc0a61f6dd5a772612",
+      "observationMs": 199.30000000004657,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 108,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 188,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "删除两侧袖窿 · 48 个真实面组",
+      "line": 189,
+      "parts": 1,
+      "triangles": 704,
+      "nativeStateIndex": 3,
+      "nativeRevision": 3,
+      "nativeType": "deleteElements",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " a.cut_armholes(torso)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 129,
+      "directNativeOperationText": "  self.s.op('删除两侧袖窿 · 48 个真实面组',{'type':'deleteElements','node':torso,'mode':'face',",
+      "checkpointSha256": "8b3d903e8e605439460b477636d3e4b5879c28a921477c986a3223bc62c95257",
+      "requestSha256": "55b14837e2560e42064182e8d4c013a36c39e771d085dee88d4f2f1ee7b2fbcd",
+      "receiptSha256": "2888c01eacf2d5077d0c60f890e7d994aa6bb16be8ff962c8383da5fd1ef87ce",
+      "observationMs": 172.79999999981374,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 129,
+          "function": "cut_armholes"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 189,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "原生截面放样 · 左袖 · 真正开口",
+      "line": 194,
+      "parts": 2,
+      "triangles": 880,
+      "nativeStateIndex": 4,
+      "nativeRevision": 4,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 真正开口', [sleeve_ring(side,t) for t in (0,.30,.60,.84,1)])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 94,
+      "directNativeOperationText": "  self.s.op('原生截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,",
+      "checkpointSha256": "fd786224806acd74dac1663ae7a7f39143f70c474204275be3c4be9251dfab8e",
+      "requestSha256": "549c138f5dee0f3d73a945a2750d74ca785614c7f0770c06f55596cd386f4c3d",
+      "receiptSha256": "5c79957af6bf4477d51514315efeeda59be50cfc5a00b7e74bcc30f2150f1818",
+      "observationMs": 184,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 94,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 194,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "逐环塑形 · 左袖 · 真正开口",
+      "line": 194,
+      "parts": 2,
+      "triangles": 880,
+      "nativeStateIndex": 5,
+      "nativeRevision": 5,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 真正开口', [sleeve_ring(side,t) for t in (0,.30,.60,.84,1)])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 108,
+      "directNativeOperationText": "  self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':n,'primitive':0,'moves':moves})",
+      "checkpointSha256": "c187bf5c3fb34d5f66e854b3d429653feccd57db604edc71c765ee1bc205bc70",
+      "requestSha256": "10a785d7e1f76e083398169882a3d6044a2ab270383e3f3d54a4851cd9f3c879",
+      "receiptSha256": "9adbae74d3381e447f0f935456cb3d49a099c7335e2b54d413949d3762bf464a",
+      "observationMs": 177.5999999998603,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 108,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 194,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "原生截面放样 · 左袖 · 深蓝卷边袖口",
+      "line": 196,
+      "parts": 3,
+      "triangles": 1012,
+      "nativeStateIndex": 6,
+      "nativeRevision": 6,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 深蓝卷边袖口', [sleeve_ring(side,t,.0018) for t in (.82,.91,1,1.016)],'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 94,
+      "directNativeOperationText": "  self.s.op('原生截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,",
+      "checkpointSha256": "46cf7f0e35eabebc9a139660147107ac890d080e07ba302d6b5f2217be954a1b",
+      "requestSha256": "efbfcbdf81f4d3e72fe72d4bef375e9087b77037821ede8a74846e1ccfdc04f4",
+      "receiptSha256": "21b05b69a11adada52232143f7ab48d7d248f87be3389e0918a9eece42afadbc",
+      "observationMs": 196.30000000004657,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 94,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 196,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "逐环塑形 · 左袖 · 深蓝卷边袖口",
+      "line": 196,
+      "parts": 3,
+      "triangles": 1012,
+      "nativeStateIndex": 7,
+      "nativeRevision": 7,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 深蓝卷边袖口', [sleeve_ring(side,t,.0018) for t in (.82,.91,1,1.016)],'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 108,
+      "directNativeOperationText": "  self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':n,'primitive':0,'moves':moves})",
+      "checkpointSha256": "6a98f00cf9f7e5bfbdbb4e61556d90a05d85a19343571840da6f0d2cc9b9c27d",
+      "requestSha256": "d59248c99063750164eb10d6c760bc6fd9b838d87700d63c9c1c6996818087fa",
+      "receiptSha256": "de9f0e6d800921bacf12de77e03b6d83cbc44efe7e51a1e0640a77513cc7452f",
+      "observationMs": 220.19999999995343,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 108,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 196,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "材质 · 左袖 · 深蓝卷边袖口",
+      "line": 196,
+      "parts": 3,
+      "triangles": 1012,
+      "nativeStateIndex": 8,
+      "nativeRevision": 8,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 深蓝卷边袖口', [sleeve_ring(side,t,.0018) for t in (.82,.91,1,1.016)],'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "128af5a49a3a7c6de4328c8ab9d70ff7893b15d533bdc84bd0692a7c229f9e64",
+      "requestSha256": "d258d073766723577e1ba3197513258beb8e0c7d07c8e98f573a2656b75af3ba",
+      "receiptSha256": "b3e1b418f72722f056f1730e3ce3a635644f65d5f975766fe2994d8e9f508fbf",
+      "observationMs": 312,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 109,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 196,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "原生截面放样 · 左袖 · 薄荷袖口织带",
+      "line": 197,
+      "parts": 4,
+      "triangles": 1056,
+      "nativeStateIndex": 9,
+      "nativeRevision": 9,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 薄荷袖口织带', [sleeve_ring(side,t,.0030) for t in (.905,.94)],'mint')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 94,
+      "directNativeOperationText": "  self.s.op('原生截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,",
+      "checkpointSha256": "f6fb07784e5bcb099e48d60fc850a54ec2a98bc43480e5c3959a9d1a72046857",
+      "requestSha256": "632adc9c6a3ad03be4d14af2c210d2cf7338744e50c90720c8625d94803dc611",
+      "receiptSha256": "76ddc60bff60fd60e3304e5a64e2e8a8a3ef120df8e00325e0b341f209d63da0",
+      "observationMs": 367.69999999995343,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 94,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 197,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "逐环塑形 · 左袖 · 薄荷袖口织带",
+      "line": 197,
+      "parts": 4,
+      "triangles": 1056,
+      "nativeStateIndex": 10,
+      "nativeRevision": 10,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 薄荷袖口织带', [sleeve_ring(side,t,.0030) for t in (.905,.94)],'mint')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 108,
+      "directNativeOperationText": "  self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':n,'primitive':0,'moves':moves})",
+      "checkpointSha256": "c6522d1a30587e71939aed80a219dec4e1f05903e886b17330d0cd79e1c405f5",
+      "requestSha256": "5778cb21fc5ec41255973c43e6f955ff919c5cdd8f9e6400f544db3f1cdf36eb",
+      "receiptSha256": "f3ac366c16ad3ba8df3963bbe33a1252dbe695157c99965e9356dc5a07d6b3a8",
+      "observationMs": 296.69999999995343,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 108,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 197,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "材质 · 左袖 · 薄荷袖口织带",
+      "line": 197,
+      "parts": 4,
+      "triangles": 1056,
+      "nativeStateIndex": 11,
+      "nativeRevision": 11,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 薄荷袖口织带', [sleeve_ring(side,t,.0030) for t in (.905,.94)],'mint')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "942e43be6c0947d56ff9be9d234ddb5b5b69cc7f9bde421b2a3bd946d4e0e6f5",
+      "requestSha256": "f55b095d37f2b0879411fc2bc2c6869ef2263b836a78f044eeb9c8ffc00083de",
+      "receiptSha256": "bb5a0959d7584e52ba0689b6ae82110fc9a40f8d26d7143da82cd273f9045e55",
+      "observationMs": 409.60000000009313,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 109,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 197,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "原生截面放样 · 右袖 · 真正开口",
+      "line": 194,
+      "parts": 5,
+      "triangles": 1232,
+      "nativeStateIndex": 12,
+      "nativeRevision": 12,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 真正开口', [sleeve_ring(side,t) for t in (0,.30,.60,.84,1)])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 94,
+      "directNativeOperationText": "  self.s.op('原生截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,",
+      "checkpointSha256": "cfa014ad2951701817dae360e0405edf7cfdc027e94209fab1e9183d3813537f",
+      "requestSha256": "cf79ee507d59cdbbd410b376a62d45a5c5d155f3d8a064dd0a75916633f28efa",
+      "receiptSha256": "0e168b8712c499a80f133fc793a1340bdbf1dddcad5da5ee60eb237d6ad62e1e",
+      "observationMs": 305.89999999990687,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 94,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 194,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "逐环塑形 · 右袖 · 真正开口",
+      "line": 194,
+      "parts": 5,
+      "triangles": 1232,
+      "nativeStateIndex": 13,
+      "nativeRevision": 13,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 真正开口', [sleeve_ring(side,t) for t in (0,.30,.60,.84,1)])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 108,
+      "directNativeOperationText": "  self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':n,'primitive':0,'moves':moves})",
+      "checkpointSha256": "ef59441e2ad6ca52f7d52dfab40425b7afb73fcb70bf8aaebc5fd7310ce01296",
+      "requestSha256": "2ad7a18ad10e4db913457e8050fb02ad47a861dda7086890b6cef0901924e7c1",
+      "receiptSha256": "b34bd8ba441cf9c6f6de71901d761fdaee17e5fd10887a615183bb12c6ec25be",
+      "observationMs": 350.39999999990687,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 108,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 194,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "原生截面放样 · 右袖 · 深蓝卷边袖口",
+      "line": 196,
+      "parts": 6,
+      "triangles": 1364,
+      "nativeStateIndex": 14,
+      "nativeRevision": 14,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 深蓝卷边袖口', [sleeve_ring(side,t,.0018) for t in (.82,.91,1,1.016)],'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 94,
+      "directNativeOperationText": "  self.s.op('原生截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,",
+      "checkpointSha256": "35a66be9ef21673cd08bb610b9fd913b0396c1f3f1644a1b49c724dad28798f5",
+      "requestSha256": "e8bb18241fdc14914d0699c3d174c6c51630895c3e7cd8e50ad9067149e56803",
+      "receiptSha256": "a0759eb745f681e11b293f0f369ea4d98d397697254a3c9ade71f4128349e30b",
+      "observationMs": 325,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 94,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 196,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "逐环塑形 · 右袖 · 深蓝卷边袖口",
+      "line": 196,
+      "parts": 6,
+      "triangles": 1364,
+      "nativeStateIndex": 15,
+      "nativeRevision": 15,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 深蓝卷边袖口', [sleeve_ring(side,t,.0018) for t in (.82,.91,1,1.016)],'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 108,
+      "directNativeOperationText": "  self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':n,'primitive':0,'moves':moves})",
+      "checkpointSha256": "9cd32ea0191eb4b66296c7cfa607d994e68a30b1fbb160410f5f5e458f8e20c8",
+      "requestSha256": "d1103b64a66bab116e78bc7f7b66175ff41b8d8966eebc9df0ab1c52ea0fac22",
+      "receiptSha256": "aff1b2663e2bb79d1e5f937521f3a51691ccda02f3028010cff7b067254c3b02",
+      "observationMs": 292.80000000004657,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 108,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 196,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "材质 · 右袖 · 深蓝卷边袖口",
+      "line": 196,
+      "parts": 6,
+      "triangles": 1364,
+      "nativeStateIndex": 16,
+      "nativeRevision": 16,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 深蓝卷边袖口', [sleeve_ring(side,t,.0018) for t in (.82,.91,1,1.016)],'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "ee4a820bd9b3f6693013c5bb5a994e962beb118f6ecb97165613fc6840e5f527",
+      "requestSha256": "6cecfec484c8ef21665e3013aec8fb6da3c399a117346f4fc115634b37f0e70e",
+      "receiptSha256": "ba473e6beb100827375493e6cb23365166c1d1607544a39683635fbb627ea5d4",
+      "observationMs": 384.39999999990687,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 109,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 196,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "原生截面放样 · 右袖 · 薄荷袖口织带",
+      "line": 197,
+      "parts": 7,
+      "triangles": 1408,
+      "nativeStateIndex": 17,
+      "nativeRevision": 17,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 薄荷袖口织带', [sleeve_ring(side,t,.0030) for t in (.905,.94)],'mint')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 94,
+      "directNativeOperationText": "  self.s.op('原生截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,",
+      "checkpointSha256": "e63a39840077ff032813f5b664d788a1d2061a71485384a1cee1e4f2edf701be",
+      "requestSha256": "fae95e29a1289e9dd2d0fc64b231cc63a33dbc41e3000da73ed0e6757732ad82",
+      "receiptSha256": "b358a8ab774e55ccbd389161d818eb3227040f4173892d8279f57e451db98507",
+      "observationMs": 319.39999999990687,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 94,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 197,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "name": "逐环塑形 · 右袖 · 薄荷袖口织带",
+      "line": 197,
+      "parts": 7,
+      "triangles": 1408,
+      "nativeStateIndex": 18,
+      "nativeRevision": 18,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 薄荷袖口织带', [sleeve_ring(side,t,.0030) for t in (.905,.94)],'mint')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 108,
+      "directNativeOperationText": "  self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':n,'primitive':0,'moves':moves})",
+      "checkpointSha256": "cf3394742018cba757207034f5c74ec5ea97769769ce1a65b7d3564a85a74b7e",
+      "requestSha256": "f43b3bc3ef913b172a581497ac0259d5af53041ef05c168d9fdf1ad7ba0c2a24",
+      "receiptSha256": "4bbe5c623ae05557696c50172e8d489bc14d03ab5f8804c3c90af329f39db542",
+      "observationMs": 342.39999999990687,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 108,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 197,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "name": "材质 · 右袖 · 薄荷袖口织带",
+      "line": 197,
+      "parts": 7,
+      "triangles": 1408,
+      "nativeStateIndex": 19,
+      "nativeRevision": 19,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.ring_mesh(name+' · 薄荷袖口织带', [sleeve_ring(side,t,.0030) for t in (.905,.94)],'mint')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "14a97f342cefdd34afb44da8ba590e11f79a427b48414a47ea26b90e47b3d137",
+      "requestSha256": "0d124d890ccf25815aa42b3b00de2ddfd797a5bc18efe5c77853bb8939a56f69",
+      "receiptSha256": "4d4fa583afbeabf7927af1e20ffbcab94089f00584da0205e115d5d327c659ed",
+      "observationMs": 417.69999999995343,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 109,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 197,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "name": "原生截面放样 · 海军蓝水手领 · 前V与后方领片",
+      "line": 201,
+      "parts": 8,
+      "triangles": 2048,
+      "nativeStateIndex": 20,
+      "nativeRevision": 20,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " neck=a.ring_mesh('海军蓝水手领 · 前V与后方领片',rings,'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 94,
+      "directNativeOperationText": "  self.s.op('原生截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,",
+      "checkpointSha256": "1d4fd0d4dd0a3b80f39a28f98c7425fd6eff9aa6649484928047d3b4370aca1a",
+      "requestSha256": "79504087ca8a5082b9a3317964a5b798e9f4f67bf993359f6c7b3844b52f93c9",
+      "receiptSha256": "53fd8066f205995ddac862a4e3deacf381837220c4037e7350700e8ac306d7c1",
+      "observationMs": 478.10000000009313,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 94,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 201,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "name": "逐环塑形 · 海军蓝水手领 · 前V与后方领片",
+      "line": 201,
+      "parts": 8,
+      "triangles": 2048,
+      "nativeStateIndex": 21,
+      "nativeRevision": 21,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " neck=a.ring_mesh('海军蓝水手领 · 前V与后方领片',rings,'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 108,
+      "directNativeOperationText": "  self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':n,'primitive':0,'moves':moves})",
+      "checkpointSha256": "22a508f733000478e1045740a17b3da315dfe8f1fc61db89b66a23711500cf3f",
+      "requestSha256": "3c77a89601295cdb1bc9614eea73ef747b831fbef9f0feb44636a603be3366bf",
+      "receiptSha256": "0f04b94e3833ddd55f0525fca6f258e964e145dc4ad09bfc3aafad2419d9bec9",
+      "observationMs": 525.9000000001397,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 108,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 201,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "name": "材质 · 海军蓝水手领 · 前V与后方领片",
+      "line": 201,
+      "parts": 8,
+      "triangles": 2048,
+      "nativeStateIndex": 22,
+      "nativeRevision": 22,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " neck=a.ring_mesh('海军蓝水手领 · 前V与后方领片',rings,'navy')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "01c711b740a18a9bc2b649bd6f5bb966c2dcd1afaaa75406331bc685d7d48fd7",
+      "requestSha256": "453f541af4d238174f668e5582471ff8d247130f94124fc1377671405adbd777",
+      "receiptSha256": "94b317d2fb863e6654bca9191ea27edac696ba14d23c0baadb3ea6563e35164a",
+      "observationMs": 513.1999999999534,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 109,
+          "function": "ring_mesh"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 201,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "name": "领片实际边缘面组赋薄荷色",
+      "line": 203,
+      "parts": 8,
+      "triangles": 2048,
+      "nativeStateIndex": 23,
+      "nativeRevision": 23,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " a.collar_band(neck,rings,0,'mint')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 149,
+      "directNativeOperationText": "  self.s.op('领片实际边缘面组赋薄荷色',request);self.s.materials.add(label)",
+      "checkpointSha256": "4fce7b2ecf1e71a9912571b114b3ada3e39fdd39e66ed98c0128abde8f533398",
+      "requestSha256": "f90534dcf75412418817234ac6cbbd817a4b958c4b2dd8f48717715646b361b6",
+      "receiptSha256": "3a97aa155febdde43f447af545c00bdab70efcbb1384d3df17b57d8859f6b52e",
+      "observationMs": 611.6000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 149,
+          "function": "collar_band"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 203,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "name": "曲线放样 · 薄荷蝴蝶结 · 左翼",
+      "line": 208,
+      "parts": 9,
+      "triangles": 2404,
+      "nativeStateIndex": 24,
+      "nativeRevision": 24,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('薄荷蝴蝶结 · '+('左翼' if side<0 else '右翼'),pts,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 155,
+      "directNativeOperationText": "  self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "d455928b12866bbde5f12e8dc232c80ab1d6fbcb2065e46b638116460c7698bf",
+      "requestSha256": "7312856dff126a97f3c04dd9e784c18ba74736242366ff697a3d928c11a90cb6",
+      "receiptSha256": "953bb3521855c7478e80025a97d7ffc7ca4813a5c15a5b25e3ed34c9cbcc2b1c",
+      "observationMs": 446.79999999981374,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 155,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 208,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "name": "材质 · 薄荷蝴蝶结 · 左翼",
+      "line": 208,
+      "parts": 9,
+      "triangles": 2404,
+      "nativeStateIndex": 25,
+      "nativeRevision": 25,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('薄荷蝴蝶结 · '+('左翼' if side<0 else '右翼'),pts,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "c07c2d2e4367d56b70f8df8070e1b76b96a6bef7b46ddcda5db0b1512ebac9b1",
+      "requestSha256": "6cf372434182cab803643a0aed656c220c51ed21f6d58006353a7ff406c9fe98",
+      "receiptSha256": "91cedf94a9d354e3182c19a864eca603825766798450eb2fd04d522ae2eb38ed",
+      "observationMs": 525.7000000001863,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 157,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 208,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "name": "曲线放样 · 蝴蝶结飘带 · 左",
+      "line": 211,
+      "parts": 10,
+      "triangles": 2720,
+      "nativeStateIndex": 26,
+      "nativeRevision": 26,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('蝴蝶结飘带 · '+('左' if side<0 else '右'),pts,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 155,
+      "directNativeOperationText": "  self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "e922b9e83b51e335f45aae999abb9deebfefde939f7e9249caba8897e63754ca",
+      "requestSha256": "6b956782b37758dfefbbeb482b048985086923a30765546b0d8dae5d1c81bc5d",
+      "receiptSha256": "95fa2e059717b713bb8523bb3d98601d5f593adddc0b09b756a53f1d40bf17a0",
+      "observationMs": 392.4000000001397,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 155,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 211,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "name": "材质 · 蝴蝶结飘带 · 左",
+      "line": 211,
+      "parts": 10,
+      "triangles": 2720,
+      "nativeStateIndex": 27,
+      "nativeRevision": 27,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('蝴蝶结飘带 · '+('左' if side<0 else '右'),pts,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "dbbf9880efa41c8fb77602093b0293ed9d96dccefeb1bbb12a804f9f0335e114",
+      "requestSha256": "904a1d6ff74436b7738e872a839e53e5c3ecd5121f5ffd49ebd53ef52c319611",
+      "receiptSha256": "1d6c86dd732f8be742bb706300c2db3bdbb8f040b6777f3ebbfdc1ed3304c59f",
+      "observationMs": 552.1999999999534,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 157,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 211,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "name": "曲线放样 · 薄荷蝴蝶结 · 右翼",
+      "line": 208,
+      "parts": 11,
+      "triangles": 3076,
+      "nativeStateIndex": 28,
+      "nativeRevision": 28,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('薄荷蝴蝶结 · '+('左翼' if side<0 else '右翼'),pts,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 155,
+      "directNativeOperationText": "  self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "5460949ee22bcbcbe2f150cddea2259a327b107604f02fd649b14e65de641672",
+      "requestSha256": "6f98ab383e0f49e9928d61b11f0b220d5f258f4caf6a920288ce1ef27220d9ca",
+      "receiptSha256": "b9d1120733141c3a6c5d73e895182ff56ef91cc5799a36bce289a22b25a77ded",
+      "observationMs": 372,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 155,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 208,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "name": "材质 · 薄荷蝴蝶结 · 右翼",
+      "line": 208,
+      "parts": 11,
+      "triangles": 3076,
+      "nativeStateIndex": 29,
+      "nativeRevision": 29,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('薄荷蝴蝶结 · '+('左翼' if side<0 else '右翼'),pts,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "91fcfd64ab53234e3572a30285002d88294c88c4e32669580b0ef81527c155ec",
+      "requestSha256": "1feaab65a10a3281c15f1469a3c632dffccaccedc9c1a2e30731b3ab1102757b",
+      "receiptSha256": "f2b32be77064680e9bbdcf2a5695259577bacbfd5a7b05600a87b16134f13dc9",
+      "observationMs": 470.0999999998603,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 157,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 208,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "name": "曲线放样 · 蝴蝶结飘带 · 右",
+      "line": 211,
+      "parts": 12,
+      "triangles": 3392,
+      "nativeStateIndex": 30,
+      "nativeRevision": 30,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('蝴蝶结飘带 · '+('左' if side<0 else '右'),pts,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 155,
+      "directNativeOperationText": "  self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "1a4e5f90c9890ab8803e828cc89a8b43cd71f5c1d24229334488432705b5c7d4",
+      "requestSha256": "48c835f003f400a14b1922a7f21c940b42240930fd73017587dd406f54704a91",
+      "receiptSha256": "7a16127ec7f45da9b9353f1898489ee416b935e241cbce87583483ba348efee1",
+      "observationMs": 455.5,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 155,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 211,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "name": "材质 · 蝴蝶结飘带 · 右",
+      "line": 211,
+      "parts": 12,
+      "triangles": 3392,
+      "nativeStateIndex": 31,
+      "nativeRevision": 31,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('蝴蝶结飘带 · '+('左' if side<0 else '右'),pts,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "fb310cebe52dead4fa7ab0614862e47545e9e0a5eede49efee78cbed9b807635",
+      "requestSha256": "4302636e73f9592d6cabb3d6b08a2b7c9c3df65240d1871edc38cea09a78dee5",
+      "receiptSha256": "ae12cb63eab0c683b1b9524816e94782baa86414788f9c82e2bde54770202fb3",
+      "observationMs": 444.4000000001397,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 157,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 211,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "name": "曲线放样 · 蝴蝶结背面系结固定带",
+      "line": 213,
+      "parts": 13,
+      "triangles": 3468,
+      "nativeStateIndex": 32,
+      "nativeRevision": 32,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " a.tube('蝴蝶结背面系结固定带',[(0,.321,-.092),(0,.321,-.110)],[(.0055,.0055)]*2,'mint',20,1)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 155,
+      "directNativeOperationText": "  self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "7d2c7d32ca0d80823027a96485bd86b626cd41c2ddc4f1ef36dfba25617c7877",
+      "requestSha256": "50e8f4d01c076acbf9c47b839fb0b7c4888617f55e978f5fd5ec1ecf62160617",
+      "receiptSha256": "82545791b9ffc9bfdef2b23dd669c0d3c5e8811d97a18bb4ceb5c99da513b609",
+      "observationMs": 706,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 155,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 213,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "name": "材质 · 蝴蝶结背面系结固定带",
+      "line": 213,
+      "parts": 13,
+      "triangles": 3468,
+      "nativeStateIndex": 33,
+      "nativeRevision": 33,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " a.tube('蝴蝶结背面系结固定带',[(0,.321,-.092),(0,.321,-.110)],[(.0055,.0055)]*2,'mint',20,1)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "6e26ea60d8a5f7912fe656143ab29bf7f438b2b1e5fb73deda2e33bff8c1190b",
+      "requestSha256": "f1860890c0b4c3c4a9d73cceaa4ca64ef01602c28119b08f9654a8999cec54ea",
+      "receiptSha256": "d349d946f5a6ea383ab69b1eb908b9a4fd2a8065d5fe5248a90f0b327212f599",
+      "observationMs": 489.5,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 157,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 213,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "name": "曲线放样 · 蝴蝶结黄铜色扣心",
+      "line": 214,
+      "parts": 14,
+      "triangles": 3560,
+      "nativeStateIndex": 34,
+      "nativeRevision": 34,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " a.tube('蝴蝶结黄铜色扣心',[(0,.310,-.112),(0,.329,-.112)],[(.007,.0045),(.007,.0045)],'gold',24,1)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 155,
+      "directNativeOperationText": "  self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "beec8cab20dd1e3a2e684201624f79f8b9f7e30b79cdf297219a0aa6ee358e78",
+      "requestSha256": "bf1196c4b671755c96e78242e3b7460439a260c666805c8445fe40b0301ad4bb",
+      "receiptSha256": "75696fbbb50737a01e1b08e028fdae69fa6a8699d5191d2ddc184cfd79e4b9b6",
+      "observationMs": 338.80000000004657,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 155,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 214,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "name": "材质 · 蝴蝶结黄铜色扣心",
+      "line": 214,
+      "parts": 14,
+      "triangles": 3560,
+      "nativeStateIndex": 35,
+      "nativeRevision": 35,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": " a.tube('蝴蝶结黄铜色扣心',[(0,.310,-.112),(0,.329,-.112)],[(.007,.0045),(.007,.0045)],'gold',24,1)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "c22cc95cbab9b5eafb5b3089095e3b524c9e1ad4d74d3dc7339d1ae60f398758",
+      "requestSha256": "a9c65125ab2364897095eb29357478bbbebfea457412cfb313a77f9966fd772d",
+      "receiptSha256": "65b7e9210c5c1cb1f082b2e133ceac4fe344641c23bdf30a055ec8304a8f0840",
+      "observationMs": 441.5,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 157,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 214,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "name": "曲线放样 · 衣襟金色小扣",
+      "line": 217,
+      "parts": 15,
+      "triangles": 3652,
+      "nativeStateIndex": 36,
+      "nativeRevision": 36,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('衣襟金色小扣',[(0,y,z+.002),(0,y,z-.003)],[(.0045,.0045)]*2,'gold',24,1)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 155,
+      "directNativeOperationText": "  self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "76251b7ec6905c77e274d9c7776b0db6c8f37ee08daa189bb9546d6e2f48dcea",
+      "requestSha256": "4ad535336ce3a1256ddf503439702fc783e746c0982825daeaacbf88e8b81843",
+      "receiptSha256": "5a86f3bad7e2a844462edfa005508c630885e5fec10a7311b22f62c0c711a428",
+      "observationMs": 418,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 155,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 217,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "name": "材质 · 衣襟金色小扣",
+      "line": 217,
+      "parts": 15,
+      "triangles": 3652,
+      "nativeStateIndex": 37,
+      "nativeRevision": 37,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('衣襟金色小扣',[(0,y,z+.002),(0,y,z-.003)],[(.0045,.0045)]*2,'gold',24,1)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "05262f7ad585603e0e222c3a9ccc76d1cae5fe313dc4e7052d2fd757139167fe",
+      "requestSha256": "d29464e62206e6bf06f4b1c6779dceaa0240610031d80cfc8995df063b008b0b",
+      "receiptSha256": "fb85e23f0df794599e6fee4d6bef8805a4a8410a41e055b9e929d0314e5680ae",
+      "observationMs": 312.0999999998603,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 157,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 217,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "name": "曲线放样 · 衣襟金色小扣",
+      "line": 217,
+      "parts": 16,
+      "triangles": 3744,
+      "nativeStateIndex": 38,
+      "nativeRevision": 38,
+      "nativeType": "loft",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('衣襟金色小扣',[(0,y,z+.002),(0,y,z-.003)],[(.0045,.0045)]*2,'gold',24,1)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 155,
+      "directNativeOperationText": "  self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "7da777d5415977f56fff83bb408e173bd76d8fa7fde3c025d3731ab59d09a11f",
+      "requestSha256": "4b95cd16bb6575cb08a2e534cbe9827009c9498f92df5c4c325f42f11008c451",
+      "receiptSha256": "a85fadefb6c9456b3c0ebe53091f28700c1d9b78282ce548994cd78fcbd0ea14",
+      "observationMs": 394.9000000001397,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 155,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 217,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "name": "材质 · 衣襟金色小扣",
+      "line": 217,
+      "parts": 16,
+      "triangles": 3744,
+      "nativeStateIndex": 39,
+      "nativeRevision": 39,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_sailor.py",
+      "sourceText": "  a.tube('衣襟金色小扣',[(0,y,z+.002),(0,y,z-.003)],[(.0045,.0045)]*2,'gold',24,1)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 90,
+      "directNativeOperationText": "   self.s.op('材质 · '+name,request);self.s.materials.add(label)",
+      "checkpointSha256": "7413bfe5024266a619ab7f89b41214cb9b067600395de113934f4d63ed70422f",
+      "requestSha256": "d2d46144c18e1079c38801e7c9809dea604be300358288cfb682916be6583f3a",
+      "receiptSha256": "00b8a9c3c74c78119c236da3687a312b737305df619edd690b50359da7292b7b",
+      "observationMs": 417.4000000001397,
+      "sourceCallStack": [
+        {
+          "file": "create_sailor.py",
+          "line": 90,
+          "function": "color"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 157,
+          "function": "tube"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 217,
+          "function": "make"
+        },
+        {
+          "file": "create_sailor.py",
+          "line": 235,
+          "function": "<module>"
+        }
+      ]
+    }
+  ],
+  "parts": 16,
+  "triangles": 3744,
+  "buildSeconds": 8.672433061999982,
+  "sourceSha256": "83a5583df0f19180813a0ff017c40fea3f18a4839648545fef75d5fee1cbb107",
+  "scope": "actual committed native operations; source-line recorded during authoring, later native archive-prefix replay exact against author checkpoints",
+  "sourceArchiveSha256": "8fd154e3b8a7f7ff20b600c42b8382a4f3cb84fcf2e7bf769f992f4d77f26b5e",
+  "authorReportSha256": "f8bc48630e79fb7193c26c4847228fd3de30c5ae0a06470abe268ff4c2535bac",
+  "replayReportSha256": "7aebb08074a06ff272ba8f7e80451590ec86bedee4ecea1d2f0f1f187b0ffe69"
+}
