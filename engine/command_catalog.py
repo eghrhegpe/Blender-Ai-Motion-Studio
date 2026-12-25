@@ -80,6 +80,8 @@ CATALOG = (
          "比例编辑缩放（原生 Smooth 衰减，半径米；O 开启后缩放，滚轮调半径，默认 1.0 m）"),
     _cmd("PG", "变换", MODE_EDIT, "PG <轴> <米> <半径米>", "无（必填，位移非零、半径 > 0）",
          "比例编辑移动（Smooth 衰减，半径米）；先选顶点；O 开启，滚轮调半径"),
+    _cmd("PGF", "变换", MODE_EDIT, "PGF <米> <半径米>", "无（必填，位移非零、半径 > 0）",
+         "比例编辑法向推挤（Shrink/Fatten，Smooth 衰减，半径米）；先选顶点；O 开启，滚轮调半径"),
     _cmd("PS", "变换", MODE_EDIT, "PS <倍率> <半径米>", "无（必填，> 0）",
          "比例编辑等比缩放（Smooth 衰减，半径米）；O 开启，滚轮调半径"),
     _cmd("PIVOT", "变换", MODE_BOTH, "PIVOT CURSOR|MEDIAN", "默认 MEDIAN（中点）",

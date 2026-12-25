@@ -46,7 +46,7 @@ presets={
  'FLOOP':('Alt+左键',['按住 Alt 单击目标排的面，选中整圈']),
  'FADD':('Shift+Alt+左键',['按住 Shift+Alt 单击另一排，加选整圈']),
  'DESEL':('Alt+A 取消全选',['按 Alt+A 取消全选','顶点全部取消选中'])}
-edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','DEL','FILL','DELETE_FACE','BRIDGE'}
+edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','PGF','DUPE','SEP','DESEL','DEL','FILL','DELETE_FACE','BRIDGE'}
 edit_ops.add('SPIN')
 edit_ops.add('SUBDIVIDE')
 materials=L.get('materials',[])
@@ -366,7 +366,7 @@ def compile_step(row,r):
   if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['Shift+Alt+Z']
   hints=hints or ['叠加线框检查布线']
- elif op in ('SOLID','BEVMOD','SUBLEVEL','LINKMAT','TS','CREASE','RING','FLOOP','FADD','DUPE','SEP','PG'):
+ elif op in ('SOLID','BEVMOD','SUBLEVEL','LINKMAT','TS','CREASE','RING','FLOOP','FADD','DUPE','SEP','PG','PGF'):
   if op=='SOLID':
    if not 1<=len(args)<=2 or not all(re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0:raise ValueError('invalid command or arguments: '+cmd)
    args=[args[0],args[1] if len(args)>1 else '-1']
@@ -411,6 +411,11 @@ def compile_step(row,r):
    keys=['O','G',args[0],args[1],'Enter']
    move={'X':('左移 ','右移 '),'Y':('前移 ','后移 '),'Z':('下移 ','上移 ')}[args[0]][int(float(args[1])>0)]
    hints=hints or ['开启比例编辑（Smooth）','移动选中顶点','沿 '+args[0]+' 轴，滚轮调半径 '+args[2]+' 米',move+str(abs(float(args[1])))+' 米','确认']
+  elif op=='PGF':
+   if len(args)!=2 or any(not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args) or not float(args[0]) or float(args[1])<=0:raise ValueError('invalid command or arguments: '+cmd)
+   keys=['O','Alt+S',args[0],'Enter']
+   dirn='外推' if float(args[0])>0 else '内收'
+   hints=hints or ['开启比例编辑（Smooth）','沿法向推挤选中顶点',dirn+' '+str(abs(float(args[0])))+' 米，滚轮调半径 '+args[1]+' 米','确认']
  else:raise ValueError('invalid command or arguments: '+cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
  view=row.get('view')
@@ -420,7 +425,7 @@ def compile_step(row,r):
  return out
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "ARRAY":3.2,"PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"MATPROP":3.2,"PICK":2.4,"WIRE":3.2,
- "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
+ "TS":2.8,"CREASE":2.8,"PG":3.4,"PGF":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
  "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8,"BRIDGE":2.8,"PIVOT":2.4,"BEND":3.0,"SPIN":4.4,"MODAPPLY":2.8}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
 def vector3(v):return isinstance(v,list) and len(v)==3 and all(number(x) for x in v)

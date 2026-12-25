@@ -163,10 +163,13 @@ def structural_edges(bm,where,every=1):
         rim_pts={v for e in bm.edges if e.is_boundary for v in e.verts}
         c=sum((v.co for v in rim_pts),Vector())/len(rim_pts)
         def rim_angle(chain):
+            # 一圈封闭、一圈开口的网格（雨伞）每条链只有一个边界端点；两端都开口的筒
+            # （裙子）有两个，取环向平均角，一端封闭时的行为保持不变。
             ends={v for e in chain for v in e.verts if any(f.is_boundary for f in v.link_edges)}
-            if len(ends)!=1:raise ValueError('Open chain needs one boundary endpoint')
-            p=next(iter(ends)).co
-            return polar_angle(p.x-c.x,p.y-c.y)
+            if not ends:raise ValueError('Open chain needs a boundary endpoint')
+            angs=[polar_angle(v.co.x-c.x,v.co.y-c.y) for v in ends]
+            if len(angs)==1:return angs[0]
+            return math.atan2(sum(math.sin(a) for a in angs),sum(math.cos(a) for a in angs))
         chains.sort(key=rim_angle)
         every=int(every or 1)
         if every>1:
@@ -415,6 +418,31 @@ def edit(ob,step,previous):
                 co=v.co.copy();co[k]+=delta*w;moved[v]=co
         for v,co in moved.items():v.co=co
         focus=world@pivot
+    if op=='PGF':
+        # 比例编辑法向推挤：与 PG 共用一套 KDTree + smoothstep 权重，只把位移方向从固定轴
+        # 换成顶点法向。按键对应 Blender 原生 Shrink/Fatten（Alt+S）配比例编辑（O），
+        # 所以用径向（没有原生按键）就无法在课程里复现同一动作。
+        delta,r=float(args[0]),float(args[1])
+        picked=[v for v in bm.verts if v.select] or list({v for e in bm.edges if e.select for v in e.verts})
+        if not picked:raise ValueError('Select vertices before PGF')
+        pivot=sum((v.co for v in picked),Vector())/len(picked)
+        bm.normal_update()
+        tree=KDTree(len(picked))
+        for j,v in enumerate(picked):tree.insert(v.co,j)
+        tree.balance()
+        moved={}
+        for v in bm.verts:
+            _,_,dist=tree.find(v.co)
+            if dist<1e-9:w=1.
+            elif dist>=r:continue
+            else:
+                x=dist/r;w=1-3*x*x+2*x*x*x
+            if w>0:
+                n=v.normal.copy()
+                if n.length<1e-9:continue
+                co=v.co.copy();co+=n.normalized()*delta*w;moved[v]=co
+        for v,co in moved.items():v.co=co
+        focus=world@pivot
     if op=='PS':
         # 比例编辑（O）：选中部分按系数缩放，影响半径内其余顶点按平滑衰减跟随
         s,r=float(args[0]),float(args[1])
@@ -591,8 +619,8 @@ def edit(ob,step,previous):
              v=[list(v) for v in verts],e=[[v.index for v in e.verts] for e in bm.edges],
              f=[[v.index for v in f.verts] for f in bm.faces],
              sel=[[x.index for x in seq if x.select] for seq in (bm.verts,bm.edges,bm.faces)])
-    if op in ('BEVEL','I','E','G','S','R','PS','SOFT','TS','PG'):
-        if op in ('G','S','R','PS','SOFT','TS','PG') and previous and len(previous['v'])==len(verts):
+    if op in ('BEVEL','I','E','G','S','R','PS','SOFT','TS','PG','PGF'):
+        if op in ('G','S','R','PS','SOFT','TS','PG','PGF') and previous and len(previous['v'])==len(verts):
             origins=[Vector(v) for v in previous['v']]
         else:
             tree=KDTree(len(previous['v']))

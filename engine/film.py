@@ -1,6 +1,5 @@
 from lesson_ir import snapshot
 import overlay
-from view_axes import draw_axis_gizmo
 from scene import *
 import gpu
 from camera_track import ViewHistory, run_track
@@ -184,7 +183,7 @@ def _evaluate(i,q,u,surface=True):
    if arc_ids is not None:
     points=overlay.edit_rotation_points(i,u)[arc_ids]
     pos=(points-loc)@matrix(rot)/scale
-   elif op in ('I','E','BEVEL','G','S','R','PS','SOFT','TS','PG') and rec and 'origins' in rec and q>=.48 and u<1:
+   elif op in ('I','E','BEVEL','G','S','R','PS','SOFT','TS','PG','PGF') and rec and 'origins' in rec and q>=.48 and u<1:
     if len(rec['origins'])==len(rec['v']):
      origins=np.array(rec['origins'])[rec['triangles']]
      local=(origins-loc)@matrix(rot)/scale
@@ -406,7 +405,7 @@ def frame(t,view=None):
  canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im);d=ImageDraw.Draw(canvas)
  def txt(x,y,l,n=20,col=white,anchor='lm',b=True):d.text((x,y),l,font=font(n,b),fill=col,anchor=anchor)
  def rect(x,y,w,l,fill,r=0):d.rounded_rectangle((x,y,x+w,y+l),r,fill)
- if op in ('PS','PG') and overlay.topo[i] is not None and overlay.topo[i].get('target') and .1<q<1.9:
+ if op in ('PS','PG','PGF') and overlay.topo[i] is not None and overlay.topo[i].get('target') and .1<q<1.9:
   # 比例编辑的影响半径圆环（Blender 按 O 后在视口里显示的圆）
   rec=overlay.topo[i]
   ridx=1 if op=='PS' else 2
@@ -426,7 +425,7 @@ def frame(t,view=None):
  d.polygon([(226,24),(236,24),(231,30)],muted)
  #txt(24,83,'用户正交视图',16,white,b=False);txt(24,110,(f'({len(a)})  '+objects[-1] if a else '空场景'),16,muted,b=False)
  if edit:overlay.hud(d,txt,rect,info,close)
- # Gizmo uses the same camera basis as the geometry; no second camera or
- # hard-coded direction. Labels remain readable on axis-aligned views.
- draw_axis_gizmo(d,right,up,eye,font(15),colors=rgb)
+ for k in [1,0,2]:
+  x,y=vec(*[int(z==k) for z in range(3)]);x=883+x/zoom*50;y=129+y/zoom*50
+  d.line((883,129,x,y),rgb[k],3);d.ellipse((x-12,y-12,x+12,y+12),rgb[k]);txt(x,y,'XYZ'[k],15,'#18202a','mm')
  return canvas

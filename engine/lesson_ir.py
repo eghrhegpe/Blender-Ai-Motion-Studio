@@ -36,7 +36,7 @@ def snapshot(i, q):
         return i + int(q >= .85)
     if op == 'CUT':
         return i + int(q >= 1.12)
-    if op in ('I', 'E', 'BEVEL', 'PS', 'SOFT', 'TS', 'PG', 'CREASE', 'FILL', 'DELETE_FACE', 'BRIDGE') or (op == 'S' and S[i]['in_edit']):
+    if op in ('I', 'E', 'BEVEL', 'PS', 'SOFT', 'TS', 'PG', 'PGF', 'CREASE', 'FILL', 'DELETE_FACE', 'BRIDGE') or (op == 'S' and S[i]['in_edit']):
         return i + int(q >= .48)
     if op == 'SPIN':
         # Blender captures one snapshot per step, so the sweep itself has no intermediate geometry:

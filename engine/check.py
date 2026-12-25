@@ -303,7 +303,7 @@ for i, row in enumerate(events):
     if op=='SPLIT':
         from overlay import topo
         assert len(snaps[i+1])==len(snaps[i])+1 and len(topo[i]['f'])<len(topo[i-1]['f'])
-    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','RING','FLOOP','FADD','DUPE','SEP','TS','PG','CREASE','BEVEL','SUBDIVIDE','I','E','FILL','DELETE_FACE','BRIDGE') or (op in ('S','PS') and S[i]['in_edit']):
+    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','RING','FLOOP','FADD','DUPE','SEP','TS','PG','PGF','CREASE','BEVEL','SUBDIVIDE','I','E','FILL','DELETE_FACE','BRIDGE') or (op in ('S','PS') and S[i]['in_edit']):
         from overlay import topo,editstate
         rec=topo[i]
         if op in ('RING','FLOOP','FADD'):
@@ -320,7 +320,7 @@ for i, row in enumerate(events):
             assert len(snaps[i+1])==len(snaps[i])
         if op=='SEP':
             assert len(snaps[i+1])==len(snaps[i])+1 and len(rec['f'])==len(topo[i-1]['f'])
-        if op in ('TS','PG'):
+        if op in ('TS','PG','PGF'):
             assert 'origins' in rec and not np.allclose(np.array(rec['v']),np.array(rec['origins']),atol=1e-7),'Edit had no effect: '+op
         if op=='CREASE':
             assert float(S[i]['args'][0])>0
