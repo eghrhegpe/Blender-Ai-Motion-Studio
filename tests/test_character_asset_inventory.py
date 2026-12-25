@@ -8,13 +8,88 @@ and the repo itself still tracks no character model.
 """
 import hashlib
 import json
+import os
+import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence"
 INV = EV / "character-assets" / "inventory.json"
 R9 = EV / "r9-characters" / "r9-characters.json"
+
+
+def _mtime_utc(path):
+    return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _check_unchanged_hashes(case, entries):
+    """Check eligible files; distinguish missing/changed paths from checked files.
+
+    Retain the original bound of 120 files or 2 GiB. A present, unchanged
+    file with a different digest always fails, rather than being skipped.
+    """
+    counts = dict(checked=0, missing=0, changed=0, unhashed=0)
+    budget = 0
+    for entry in entries:
+        path = Path(entry["path"])
+        if not entry.get("sha256"):
+            counts["unhashed"] += 1
+            continue
+        if not path.is_file():
+            counts["missing"] += 1
+            continue
+        if _mtime_utc(path) != entry["mtime_utc"]:
+            counts["changed"] += 1
+            continue
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            for block in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(block)
+        case.assertEqual(digest.hexdigest(), entry["sha256"], entry["path"])
+        counts["checked"] += 1
+        budget += entry["bytes"]
+        if counts["checked"] >= 120 or budget >= 2 * 1024 ** 3:
+            break
+    return counts
+
+
+class CharacterAssetHashPortableTest(unittest.TestCase):
+    """Exercise the actual hash verifier independently of the inventory machine."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.asset = Path(folder.name) / "test_asset.vrm"
+        payload = b"portable asset digest fixture"
+        self.asset.write_bytes(payload)
+        self.stamp = 1_700_000_000
+        os.utime(self.asset, (self.stamp, self.stamp))
+        self.entry = {"path": str(self.asset), "bytes": len(payload),
+                      "sha256": hashlib.sha256(payload).hexdigest(),
+                      "mtime_utc": _mtime_utc(self.asset)}
+
+    def test_matching_unchanged_file_is_checked(self):
+        result = _check_unchanged_hashes(self, [self.entry])
+        self.assertEqual(result, dict(checked=1, missing=0, changed=0, unhashed=0))
+
+    def test_modified_bytes_with_original_mtime_fail(self):
+        self.asset.write_bytes(b"changed content")
+        os.utime(self.asset, (self.stamp, self.stamp))
+        with self.assertRaisesRegex(AssertionError, "test_asset.vrm"):
+            _check_unchanged_hashes(self, [self.entry])
+
+    def test_newer_mtime_is_reported_without_hashing(self):
+        self.asset.write_bytes(b"changed content")
+        os.utime(self.asset, (self.stamp + 60, self.stamp + 60))
+        result = _check_unchanged_hashes(self, [self.entry])
+        self.assertEqual(result, dict(checked=0, missing=0, changed=1, unhashed=0))
+
+    def test_missing_and_unhashed_entries_are_reported(self):
+        self.asset.unlink()
+        result = _check_unchanged_hashes(self, [self.entry, dict(self.entry, sha256=None)])
+        self.assertEqual(result, dict(checked=0, missing=1, changed=0, unhashed=1))
 
 
 class CharacterAssetInventoryTest(unittest.TestCase):
@@ -75,32 +150,20 @@ class CharacterAssetInventoryTest(unittest.TestCase):
                 self.assertNotIn(word, lowered, f"{name} looks like a character asset under version control")
 
     def test_unchanged_files_still_hash_the_same(self):
-        """Files that have not been touched since the scan must hash identically.
+        """Additional live check on machines that still have the scanned assets.
 
-        Several sibling repos are being written by other sessions on this machine,
-        so a changed mtime means "legitimately moved on" and is skipped rather than
-        turned into a false failure. The check is bounded so it stays a unit test.
+        A clean CI checkout cannot dereference the historic absolute paths.
+        Report that as SKIP, not evidence that the live files were verified.
+        Portable tests above always verify matching/mismatching hash behavior.
         """
-        from datetime import datetime, timezone
-
-        checked, budget = 0, 0
-        for entry in self.files:
-            path = Path(entry["path"])
-            if not entry.get("sha256") or not path.is_file():
-                continue
-            mtime = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            if mtime != entry["mtime_utc"]:
-                continue
-            digest = hashlib.sha256()
-            with path.open("rb") as handle:
-                for block in iter(lambda: handle.read(1 << 20), b""):
-                    digest.update(block)
-            self.assertEqual(digest.hexdigest(), entry["sha256"], entry["path"])
-            checked += 1
-            budget += entry["bytes"]
-            if checked >= 120 or budget >= 2 * 1024 ** 3:
-                break
-        self.assertGreater(checked, 0)
+        result = _check_unchanged_hashes(self, self.files)
+        if not result["checked"]:
+            self.skipTest(
+                "Live inventory unavailable: no unchanged hashed files present "
+                f"(missing={result['missing']}, changed={result['changed']}, "
+                f"unhashed={result['unhashed']}); snapshot-only checks still run"
+            )
+        self.assertGreater(result["checked"], 0)
 
 
 if __name__ == "__main__":

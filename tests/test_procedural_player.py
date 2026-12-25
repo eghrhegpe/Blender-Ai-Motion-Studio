@@ -1,33 +1,47 @@
 # test-suite: unit order=95
-"""Procedural player contract and optional actual Chromium/FFmpeg smoke tests.
+"""Procedural player contract and optional actual Chromium smoke tests.
 
 Set BAMS_BROWSER_QA=1 to exercise HTTP playback and an unpacked file:// bundle.
-The movie in this fixture is deliberately synthetic; production rendering is
-verified independently by source/film binding and its original evidence.
+The bundled tiny silent H.264 fixture is deliberately synthetic; generate it
+with:
+    ffmpeg -f lavfi -i testsrc2=size=32x32:rate=10:duration=4 -an -c:v libx264 \
+      -pix_fmt yuv420p -threads 1 -movflags +faststart fixture.mp4
+    # Store base64 output in procedural_player_fixture.MP4_BASE64.
+
+The checked-in bytes let the Fast gate run without FFmpeg/FFprobe. Real FFprobe
+metrics are still validated when available; browser QA decodes the same MP4.
+Production rendering is verified independently by its source/film evidence.
 """
 from __future__ import annotations
 
+import base64
 import functools
+import hashlib
 import http.server
 import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from build_procedural_player import build_player, json_script  # noqa: E402
-from engine.procedural_contract import build_chapters, file_record  # noqa: E402
+from engine.procedural_contract import build_chapters, file_record, load_bound  # noqa: E402
 
 
-def fixture(root: Path, real_movie=True):
+from tests.procedural_player_fixture import MP4_BASE64  # noqa: E402
+
+FIXTURE_SHA256 = "4df7da5d0ee41ec551ca1e822adda72b96fc2d5316c03e5e9f128d45a2144242"
+
+
+def fixture(root: Path):
     cid = "test-procedural"
     folder = root / "courses" / cid
     folder.mkdir(parents=True)
@@ -54,13 +68,11 @@ def fixture(root: Path, real_movie=True):
     timeline_path.write_text(json.dumps(timeline), encoding="utf-8")
     media = root / "build" / cid / "output" / cid / "lesson.mp4"
     media.parent.mkdir(parents=True)
-    if real_movie:
-        # Synthetic video of varying pixels to measure real seeking. No audio.
-        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
-                        "testsrc2=size=320x180:rate=10:duration=4", "-an", "-c:v", "libx264",
-                        "-pix_fmt", "yuv420p", "-threads", "1", str(media)], check=True)
-    else:
-        media.write_bytes(b"synthetic bytes for non-playback unit test")
+    encoded = MP4_BASE64.encode("ascii")
+    pixels = base64.b64decode(b"".join(encoded.split()), validate=True)
+    if hashlib.sha256(pixels).hexdigest() != FIXTURE_SHA256:
+        raise ValueError("procedural player fixture SHA-256 mismatch")
+    media.write_bytes(pixels)
     evidence = {"version": 1}
     for role, path in (("script", script), ("events", event_path),
                        ("timeline", timeline_path), ("film", media)):
@@ -95,6 +107,25 @@ class ProceduralPlayerTest(unittest.TestCase):
             self.assertNotIn("</script><img", (out / "index.html").read_text())
             with self.assertRaises(FileExistsError):
                 build_player(course, out)
+
+    def test_real_fixture_without_media_tools(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            self.assertEqual(hashlib.sha256(movie.read_bytes()).hexdigest(), FIXTURE_SHA256)
+            normal = load_bound(course, require_media=True)
+            self.assertTrue(normal["media_verified"])
+            self.assertEqual(normal["media_metrics_verified"], shutil.which("ffprobe") is not None)
+            # Force the ordinary Fast-gate environment without either media tool.
+            with mock.patch.dict(os.environ, {"PATH": str(root / "empty-bin")}):
+                self.assertIsNone(shutil.which("ffmpeg"))
+                self.assertIsNone(shutil.which("ffprobe"))
+                bound = load_bound(course, require_media=True)
+                self.assertTrue(bound["media_verified"])
+                self.assertFalse(bound["media_metrics_verified"])
+                out = root / "bundle-without-media-tools"
+                build_player(course, out)
+                self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
 
     def test_missing_or_changed_movie_and_legacy_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -164,7 +195,7 @@ class ProceduralPlayerBrowserTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            course, _ = fixture(root, real_movie=True)
+            course, _ = fixture(root)
             out = root / "bundle"
             build_player(course, out)
             server = http.server.ThreadingHTTPServer(("127.0.0.1", 0),
