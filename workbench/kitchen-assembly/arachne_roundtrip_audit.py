@@ -390,6 +390,10 @@ L3['uv_values_src'] = len(src_uv_set)
 L3['uv_values_quad'] = len(quad_uv_set)
 L3['uv_values_shared'] = len(src_uv_set & quad_uv_set)
 L3['uv_value_coverage_pct'] = round(100 * len(src_uv_set & quad_uv_set) / max(1, len(src_uv_set)), 2)
+# A uv layer can exist and still carry no information: Collar_HumanRoute in
+# collar-knowledge-assets.blend has every loop at (0, 0).
+L3['uv_degenerate_src'] = len(src_uv_set) <= 2
+L3['uv_degenerate_quad'] = len(quad_uv_set) <= 2
 
 
 def stretch(pos, tris_, uvs):
@@ -419,7 +423,9 @@ def stretch(pos, tris_, uvs):
 
 def summarize_k(ks):
     if not ks:
-        return None
+        # every triangle had a singular or vanishing uv jacobian, which in
+        # practice means the uv layer is constant rather than merely stretched
+        return {'tris': 0, 'note': 'no triangle had an invertible uv jacobian'}
     K = np.array([k for k, _ in ks])
     A = np.array([a for _, a in ks])
     w = A / A.sum()

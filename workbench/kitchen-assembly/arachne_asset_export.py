@@ -40,7 +40,20 @@ copy.matrix_world = src_obj.matrix_world.copy()
 
 vw = copy.matrix_world
 before = (len(mesh.vertices), len(mesh.polygons))
-had_uv = len(mesh.uv_layers) > 0
+def uv_is_meaningful(me):
+    """A uv layer can exist and still be useless.
+
+    Collar_HumanRoute in collar-knowledge-assets.blend carries a UVMap where
+    every loop sits at (0, 0). Keeping it would hand Arachne a degenerate
+    layout, so treat it as absent and project one.
+    """
+    if not me.uv_layers:
+        return False, 0
+    pts = {(round(d.uv[0], 5), round(d.uv[1], 5)) for d in me.uv_layers[0].data}
+    return len(pts) > 2, len(pts)
+
+
+had_uv, uv_unique_before = uv_is_meaningful(mesh)
 material_names = [m.name if m else None for m in mesh.materials]
 material_faces = {}
 for p in mesh.polygons:
@@ -89,6 +102,7 @@ report = {
     'object': src_obj.name,
     'single_material': single,
     'had_uv': had_uv, 'uv_projected': not had_uv,
+    'uv_unique_values_before': uv_unique_before,
     'vertices_before': before[0], 'polygons_before': before[1],
     'vertices_after': len(mesh.vertices), 'polygons_after': len(mesh.polygons),
     'removed_thin_faces': len(thin),

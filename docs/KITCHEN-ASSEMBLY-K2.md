@@ -472,3 +472,74 @@ node workbench/kitchen-assembly/arachne_body_quad.mjs <arachne-root> <outdir>
 ```
 
 `arachne_asset_export.py` 两处按审核意见改了：删掉恒真的 `keep_uv = '--keep-uv' in args or True` 和文档里的 `--keep-uv`；`surface_error_mm` 改名 `export_prep_surface_error_mm` 并显式标注 `scope: export preparation only`，它只覆盖导出准备阶段（清理前后），不覆盖 autoQuad 和 GLB 重建。
+### 第四到第六件资产：裙子、领片、靴子（2026-12-26 凌晨）
+
+上一轮只跑了三件。要判断这套基准是不是只在特定形状上成立，又补了三件，覆盖它没覆盖到的结构：裙子有大量边界和褶皱，领片小而闭合、面数少，靴子是唯一一件原本没有 UV、还带三个材质的。
+
+| 资产 | 结构 | 源三角 | 四边 | 四边率 | 边界 | 非流形 | 拒收 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 裙 `Skirt` | 开放、1 条闭环边界、褶皱 | 700 | 1,468 | 100% | 120 | 0 | 0 |
+| 领片 `Collar_HumanRoute` | 闭合、原来 144 四边面 | 288 | **144** | 100% | 0 | 0 | 0 |
+| 靴 `Boot_R` | 闭合、3 材质、原无 UV | 2,956 | 6,198 | 100% | 0 | 0 | 0 |
+
+领片这一行值得单独看一眼：原资产本来就是 144 个四边面，导出成 288 个三角，Arachne 处理完又回到 144。这是六件资产里唯一面数完全回到原始值的，也是"恢复拓扑身份"最直接的一次验证。
+
+空间和属性（世界帧 identity，双向曲面距离 mm）：
+
+| 资产 | p50 / p95 / max | 有符号体积 | K p50 源 → 四边 |
+| --- | --- | --- | --- |
+| 裙 | 0.114 / 0.497 / 1.309 | 0.039102 → 0.039065（−0.096%） | 1.732 → 1.741 |
+| 领片 | 0.000 / 0.0001 / 0.0001 | 1.6753e-5 → 1.6753e-5（0） | 1.073 → 1.073 |
+| 靴 | 0.015 / 0.161 / 0.534 | 3.08435e-4 → 3.08271e-4（−0.053%） | 1.070 → 1.071 |
+
+裙子的边界：60 → 120 条，1 个连通分量、1 个闭环、无端点，总长 1.248491 m 两边完全相等，双向距离 0.0183 mm。这条边界长 1.25 m、围着整圈裙摆，是所有资产里最长的一条，中点拆分在这里同样成立。
+
+靴子的材质从 3 个合并成 1 个（`--single`），所以**材质归属在靴子上不能证明**：合并是为了满足 Arachne 的单材质要求，回挂时没有按源面恢复标签。前五件资产都是单材质，没有这个问题，靴子是第一个暴露它的。这条要记进"不能证明"一栏，不能因为其它读数漂亮就当成材质也过了。
+
+另外靴子的节点旋转是 `[0, 1, 0, 7.5e-8]`，方向和上衣、身体、裙子那三件的 `[0, -1, 0, 7.5e-8]` 相反。六件资产里五件带 180° 旋转，全部靠世界帧比较才对上；这说明"必须在世界帧比较"不是某一件资产的特殊情况。
+
+### 有 UV 层不等于 UV 有意义
+
+领片第一次跑的时候 K 全是 `None`。查下来是 `Collar_HumanRoute` 的 UVMap 里每一个 loop 都在 `(0, 0)`，唯一值只有 1 个。导出脚本当时的判据是 `len(mesh.uv_layers) > 0`，于是把这层恒定的 UV 原样交给 Arachne，Arachne 又原样带回来，整条链路的 UV 都没有信息量，但报告上"有 UV、未重展"，看着是正常的。
+
+改法：导出前数 UV 唯一值，`<= 2` 就当作没有 UV，走 Smart UV 投影，报告里分开写 `had_uv` 和 `uv_unique_values_before`。领片重展后 UV 唯一值 320，K 1.135 / p50 1.073，源和四边完全一致。
+
+审计这边同步改了：K 算不出来时不再返回 `None`，而是给 `{'tris': 0, 'note': 'no triangle had an invertible uv jacobian'}`，并加 `uv_degenerate_src` / `uv_degenerate_quad` 两个布尔。这样"UV 退化"和"UV 正常但拉伸偏大"在报告里能分开，不会被同一个空值盖住。
+
+这两处都是读数据时看出来的，不是推测：唯一值 1、K 全空、重展后唯一值 320，三个数能互相印证。
+
+### 六件资产汇总
+
+| 资产 | 源三角 | 四边 | 四边率 | 边界 | 非流形 | 世界帧 max | 体积差 | 材质 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 茶壶 | 22,296 | 44,906 | 100% | 76 | 0 | 0.0055 mm | 0 | 单，恢复后校验 100%/100% |
+| 上衣 | 2,066 | 4,302 | 100% | 0 | 0 | 1.52 mm | −0.022% | 单 |
+| 身体 | 7,732 | 15,960 | 100% | 284 | 0 | 1.13 mm | −0.015% | 单 |
+| 裙 | 700 | 1,468 | 100% | 120 | 0 | 1.309 mm | −0.096% | 单 |
+| 领片 | 288 | 144 | 100% | 0 | 0 | 0.0001 mm | 0 | 单 |
+| 靴 | 2,956 | 6,198 | 100% | 0 | 0 | 0.534 mm | −0.053% | **3 → 1，归属未证明** |
+
+六件的四边率、非流形、拒收都是同一个结果，边界数一律是源的 2 倍或同为 0，这是中点拆分的直接后果。世界帧最大偏差 1.52 mm 出现在上衣，六件的体积差都在 0.1% 以内且同号。
+
+性质表补两条：
+
+| 性质 | 判定标准 | 当前结论 |
+| --- | --- | --- |
+| UV 层有信息 | 唯一值 > 2 且 K 可算 | 必须成立；领片原本不成立，重展后成立 |
+| 多材质归属 | 回挂后按源面恢复标签 | **不能证明**，靴子合并成单材质后未恢复 |
+
+### 复现（新增三件）
+
+```bash
+blend=/home/user/motion-studio-sockboots/build/collar-knowledge/collar-knowledge-assets.blend
+for obj in Skirt Collar_HumanRoute Boot_R; do
+  out=/home/user/arachne-lab/work/$(echo $obj | tr 'A-Z' 'a-z')
+  mkdir -p $out
+  blender -b $blend -P workbench/kitchen-assembly/arachne_asset_export.py -- $obj $out --single
+  node workbench/kitchen-assembly/arachne_body_quad.mjs <arachne-root> $out
+  blender -b --factory-startup -P workbench/kitchen-assembly/arachne_roundtrip_audit.py -- $out/n0p0-quad.glb $out
+  blender -b --factory-startup -P workbench/kitchen-assembly/arachne_glb_quads.py -- $out/n0p0-quad.glb $out/quads.blend --align-to-source
+done
+```
+
+裙子 700 三角整条链路约 2 秒，靴子约 6 秒，都不需要重编 Rust。领片第一次跑必须用旧版导出脚本才能复现 K 全空的状态：把那版的 `had_uv = len(mesh.uv_layers) > 0` 判据放回去即可。

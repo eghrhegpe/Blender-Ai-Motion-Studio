@@ -1,0 +1,54 @@
+{
+ "input_sha256": "ea3e8688307a4f72639723b9662ac0a03429fe4f1af20bff42fdf1f63142aaa3",
+ "n0p0": {
+  "name": "Skirt for arachne",
+  "primitive": 0,
+  "material": "F00_001_01_Bottoms_01_CLOTH",
+  "triangles": 700,
+  "load_ms": 6.8,
+  "faces_before": 700,
+  "boundary_before": 60,
+  "quad_ms": 128.71,
+  "target_faces": 0,
+  "output": [
+   {
+    "node": 0,
+    "name": "Skirt for arachne",
+    "triangles": 700,
+    "faces": 700,
+    "face_kinds": {
+     "3": 700
+    },
+    "quad_share_pct": 0,
+    "boundary": 60
+   },
+   {
+    "node": 1,
+    "name": "自动四边面 1",
+    "triangles": 2936,
+    "faces": 1468,
+    "face_kinds": {
+     "4": 1468
+    },
+    "quad_share_pct": 100,
+    "boundary": 120
+   }
+  ],
+  "history": [
+   {
+    "type": "autoQuad",
+    "node": 0,
+    "primitive": 0,
+    "uniqueMaterial": false,
+    "uvLayout": 2,
+    "output": 1,
+    "targetFaces": 0,
+    "curvature": 0,
+    "protect": true,
+    "symmetry": false,
+    "nodeName": "Skirt for arachne"
+   }
+  ]
+ },
+ "input_unchanged": true
+}

@@ -1,0 +1,54 @@
+{
+ "input_sha256": "74d76612aa19057afb0e0fdcc9f58f5e502b81c377462efb4523f829bfc7c30c",
+ "n0p0": {
+  "name": "Collar_HumanRoute for arachne",
+  "primitive": 0,
+  "material": "MK_Collar_HumanRoute",
+  "triangles": 288,
+  "load_ms": 4.53,
+  "faces_before": 288,
+  "boundary_before": 0,
+  "quad_ms": 38.87,
+  "target_faces": 0,
+  "output": [
+   {
+    "node": 0,
+    "name": "Collar_HumanRoute for arachne",
+    "triangles": 288,
+    "faces": 288,
+    "face_kinds": {
+     "3": 288
+    },
+    "quad_share_pct": 0,
+    "boundary": 0
+   },
+   {
+    "node": 1,
+    "name": "自动四边面 1",
+    "triangles": 288,
+    "faces": 144,
+    "face_kinds": {
+     "4": 144
+    },
+    "quad_share_pct": 100,
+    "boundary": 0
+   }
+  ],
+  "history": [
+   {
+    "type": "autoQuad",
+    "node": 0,
+    "primitive": 0,
+    "uniqueMaterial": false,
+    "uvLayout": 2,
+    "output": 1,
+    "targetFaces": 0,
+    "curvature": 0,
+    "protect": true,
+    "symmetry": false,
+    "nodeName": "Collar_HumanRoute for arachne"
+   }
+  ]
+ },
+ "input_unchanged": true
+}
