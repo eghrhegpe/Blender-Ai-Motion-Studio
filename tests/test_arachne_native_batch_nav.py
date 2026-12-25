@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from arachne_native_batch_nav import native_batch_navigation, linear_repetitions
+from arachne_native_batch_nav import native_batch_navigation, linear_repetitions, observation_rates
 
 
 def fixture(annex=True):
@@ -53,6 +53,36 @@ class NativeBatchNavTest(unittest.TestCase):
         d = fixture(False)
         del d["batches"]
         self.assertIsNone(native_batch_navigation(d))
+
+    def test_observation_preserves_material_extrema_batches_and_annex(self):
+        def step(i, size, color="brown", **extra):
+            return {"name": f"plank {i:02d}", "params": {
+                "shape": "cube", "size": size, "position": [i, 0, 0],
+                "rotation": [0, 0, 0], "material": {"color": color}, **extra},
+                "teaching": {"geometry": {"vertexCount": 24, "triangles": 12,
+                                         "attributes": ["POSITION", "NORMAL"]}}}
+        steps = [step(i, [1, .1, v], "gold" if i in (3, 4) else "brown")
+                 for i, v in enumerate([2, 3, 4, 5, 4, 1, 2, 3, 2])]
+        d = {"steps": steps, "glassAnnex": {"kind": "material-transform-not-native-part-add"}}
+        nav = {"units": [{"kind": "native-batch", "start": 0, "end": 9},
+                         {"kind": "material-annex", "start": 9, "end": 10}]}
+        before = copy.deepcopy(d)
+        self.assertEqual(observation_rates(d, nav), [1, 4, 4, 1, 4, 1, 4, 4, 1, 1])
+        self.assertEqual(d, before)
+        self.assertEqual(observation_rates(d, None), [1] * 10)
+        d["steps"][4]["params"]["size"][0] = 2  # two varying dimensions, not same section
+        self.assertEqual(observation_rates(d, nav), [1, 1, 1, 1, 1, 1, 4, 1, 1, 1])  # exact repetitions remain eligible
+        d["steps"] = [step(i, [1, .1, 2]) for i in range(9)]
+        d["steps"][3]["params"]["bevel"] = .2
+        d["steps"][4]["teaching"] = {}  # no geometry evidence
+        rates = observation_rates(d, nav)
+        self.assertEqual([rates[i] for i in (0, 3, 4, 8, 9)], [1]*5)
+        self.assertIn(4, rates)
+        nav["units"] = [{"kind": "native-batch", "start": 0, "end": 5},
+                        {"kind": "native-batch", "start": 5, "end": 9},
+                        {"kind": "material-annex", "start": 9, "end": 10}]
+        rates = observation_rates(d, nav)
+        self.assertEqual([rates[i] for i in (0, 4, 5, 8, 9)], [1]*5)
 
     def test_rejects_source_and_receipt_tampering(self):
         for case in ("payload", "payload-sha", "ordinal", "revision", "part-count",

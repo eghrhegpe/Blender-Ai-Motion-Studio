@@ -24,3 +24,6 @@ h1{font-size:1rem}.operation h2{font-size:.9rem}
 #params dl div{grid-template-columns:1fr;gap:.05rem}}
 
 .candidate-notes{margin:.3rem 0;padding-left:1.1rem;font-size:.75rem;color:#b3c7c7}.candidate-notes li{margin:.2rem 0}
+.teaching-hud{display:flex;flex-wrap:wrap;gap:.2rem .6rem;font-size:.77rem;line-height:1.35;color:#a9c9ca;overflow-wrap:anywhere;padding:.15rem 0 .35rem}
+.teaching-hud strong{color:#9fe8d7}.teaching-hud span{max-width:100%}.teaching-hud .material-chip{color:#e1c18d}
+#observeInfo:empty{display:none}

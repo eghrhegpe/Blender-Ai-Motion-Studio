@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), v=$('video'), data=globalThis.ARACHNE_FULL;
 const units=data.batchNavigation?.units||[];
 const hasBatches=Boolean(units.length&&$('batch')&&$('batchEnd')&&$('pauseUnit'));
-const controls=['chapter','prev','next','stepInput','go','play','practice','speed',...(hasBatches?['batch','batchEnd','pauseUnit']:[])].map($);
+const controls=['chapter','prev','next','stepInput','go','play','practice','speed','observe',...(hasBatches?['batch','batchEnd','pauseUnit']:[])].map($).filter(Boolean);
 let valid=false, switching=false, pending=null, armed=null, committed=null, armedKind='part', committedKind='part', shown=-1, currentFormat=data.defaultFormat;
 const total=data.totalSteps,fps=data.fps;
 const at=t=>Math.max(1,Math.min(total,Math.floor(t)+1));
@@ -13,9 +13,38 @@ function committedMessage(){return committedKind==='native-batch'?'已暂停在�
 const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
 const e=(tag,text)=>{let n=document.createElement(tag);n.textContent=text??'';return n};
 function status(text){$('status').textContent=text||'GUI 等效步骤未实证；不是原始键鼠录屏。'}
-function disable(b){controls.forEach(x=>x.disabled=b);document.querySelectorAll('[data-format]').forEach(x=>x.disabled=b);}
+function disable(b){controls.forEach(x=>x.disabled=b);if(observe)observe.disabled=b||!canObserve||$('practice').checked;document.querySelectorAll('[data-format]').forEach(x=>x.disabled=b);}
 function add(dl,label,value){if(value===undefined||value===null)return;
  const row=document.createElement('div');row.append(e('dt',label),e('dd',Array.isArray(value)?value.join(' × '):typeof value==='object'?JSON.stringify(value):String(value)));dl.append(row)}
+const observe=$('observe'), hud=$('teachingHUD'), observeInfo=$('observeInfo');
+const rates=data.observationRates;
+const canObserve=Array.isArray(rates)&&rates.length===total&&rates.every(r=>r===1||r===4)&&rates.includes(4);
+const smart=()=>Boolean(canObserve&&observe?.checked&&!$('practice').checked);
+const shapeLabels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',ring:'圆环',cone:'圆锥体'};
+const nums=value=>Array.isArray(value)?value.map(n=>typeof n==='number'?String(Number(n.toPrecision(6))):String(n)).join(' / '):String(value);
+function renderHUD(s){
+ if(!hud)return;
+ const a=s.params,g=s.gui||{};
+ if(s.annex){hud.replaceChildren(e('strong','独立材质派生'),e('span','影响 '+a.affectedPanels+' 块面板 · 非新增部件'));return;}
+ const label='新增 '+(a.bevel>0?'圆角':'')+(shapeLabels[a.shape]||'原生 '+(a.shape||'形状'));
+ const spans=[e('strong',label)];
+ const field=(name,value,unit='')=>{if(value!==undefined&&value!==null)spans.push(e('span',name+' '+nums(value)+unit));};
+ const candidate=Boolean(g.menu?.length&&g.dimensionsXYZ_Zup_m&&g.positionXYZ_Zup_m);
+ field(candidate?'候选尺寸 XYZ':'原生尺寸 XYZ',candidate?g.dimensionsXYZ_Zup_m:a.size,' m');
+ field(candidate?'候选位置 XYZ':'原生位置 XYZ',candidate?g.positionXYZ_Zup_m:a.position,' m');
+ if(a.rotation?.some(x=>x!==0))field(candidate&&g.rotationXYZ_Zup_deg?'候选旋转 XYZ':'原生旋转 XYZ',candidate&&g.rotationXYZ_Zup_deg?g.rotationXYZ_Zup_deg:a.rotation,'°');
+ if(a.bevel>0)field('圆角',a.bevel,' m');
+ if(a.radius!==undefined&&a.radius!==null)field('半径',a.radius,' m');
+ if(a.material){const chip=e('span',(a.material.name||'')+' '+(a.material.color||''));chip.className='material-chip';spans.push(chip);}
+ spans.push(e('span',(candidate?'候选 Z-up · 未核验；':'原生 Y-up；')+(g.menu?.length?'候选操作：'+g.menu.join(' › ')+'（未核验）':'无已证明等价界面映射')));
+ hud.replaceChildren(...spans);
+}
+function cadence(reset=false){
+ if(!valid||switching||v.seeking)return;
+ const active=smart(),desired=active?rates[at(v.currentTime)-1]:(reset?Number($('speed').value||1):v.playbackRate);
+ if(v.playbackRate!==desired){try{v.playbackRate=desired;}catch{if(observe)observe.checked=false;status('浏览器不支持该观摩速度，已恢复手动速度。');try{v.playbackRate=Number($('speed').value||1);}catch{}}}
+ if(observeInfo){const msg=smart()?'智能观摩：'+desired+'× · '+(desired===1?'代表件或变化':'参数族重复件')+'；完整状态未删减':'';if(observeInfo.textContent!==msg)observeInfo.textContent=msg;}
+}
 function renderDetail(s,c,b){
  const p=$('params');p.replaceChildren();p.append(e('p',c.cue));
  if(b?.kind==='native-batch'){
@@ -48,9 +77,9 @@ function update(){if(!valid||switching||v.seeking)return;
  const i=at(v.currentTime),s=data.parts[i-1],c=data.chapters.find(x=>x.index===s.chapter);
  $('counter').textContent=i+'/'+total+' · '+fmt(v.currentTime)+' / '+fmt(total);
  $('play').textContent=v.paused?'播放':'暂停';$('prev').disabled=i<=1;$('next').disabled=i>=total;
- if(shown!==i){shown=i;$('partName').textContent=s.name;if(document.activeElement!==$('stepInput'))$('stepInput').value=i;
+ if(shown!==i){shown=i;renderHUD(s);$('partName').textContent=s.name;if(document.activeElement!==$('stepInput'))$('stepInput').value=i;
  $('evidence').textContent=s.annex?'独立材质派生 · GUI 未核验':(data.perPartReplayVerified?'逐件 CLI 已验证':'逐件 CLI 配方')+' · GUI 未核验';
- $('chapter').value=String(c.index);const b=hasBatches?batchAt(i):null;if(b){$('batch').value=String(b.index);$('batchEnd').textContent=b.kind==='material-annex'?'派生终态':'批次完成态';}renderDetail(s,c,b);}
+ $('chapter').value=String(c.index);const b=hasBatches?batchAt(i):null;if(b){$('batch').value=String(b.index);$('batchEnd').textContent=b.kind==='material-annex'?'派生终态':'批次完成态';}renderDetail(s,c,b);} cadence();
 }
 function finishSwitch(){const q=pending;if(!q)return;pending=null;switching=false;disable(false);
  v.playbackRate=q.rate;for(const b of document.querySelectorAll('[data-format]'))b.setAttribute('aria-pressed',String(b.dataset.format===currentFormat));
@@ -96,13 +125,14 @@ $('chapter').onchange=()=>{const c=data.chapters.find(c=>String(c.index)===$('ch
 $('prev').onclick=()=>seekStep(at(v.currentTime)-1);$('next').onclick=()=>seekStep(at(v.currentTime)+1);
 $('go').onclick=()=>{const i=Number($('stepInput').value);if(Number.isInteger(i)&&i>=1&&i<=total)seekStep(i);else status('请输入 1–'+total+' 的整数步。');};
 $('stepInput').onkeydown=ev=>{if(ev.key==='Enter')$('go').click();};$('play').onclick=play;
-$('practice').onchange=()=>{armed=null;arm();};$('speed').onchange=()=>{v.playbackRate=Number($('speed').value);};
+$('practice').onchange=()=>{armed=null;if(observe){if($('practice').checked)observe.checked=false;observe.disabled=!canObserve||$('practice').checked;}cadence(true);arm();};$('speed').onchange=()=>{if(observe)observe.checked=false;cadence(true);};
+if(observe)observe.onchange=()=>{cadence(true);};
 v.addEventListener('loadedmetadata',metadata);v.addEventListener('error',()=>mediaError('完整视频无法加载，请使用下载入口。'));
 v.addEventListener('timeupdate',()=>{maybeStop(v.currentTime);update();});
 v.addEventListener('play',()=>{committed=null;status();arm();update();});v.addEventListener('pause',()=>{armed=null;update();});
 v.addEventListener('seeking',()=>{armed=null;if(committed!==null&&Math.abs(v.currentTime-committed)>.03)committed=null;if(valid)status('定位到真实帧…');});v.addEventListener('seeked',()=>{if(pending?.seeking&&valid){finishSwitch();return}arm();update();if(valid)status(committed!==null?committedMessage():'');});
 v.addEventListener('ended',()=>{armed=null;update();});
-if(typeof v.requestVideoFrameCallback==='function'){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}
+if(typeof v.requestVideoFrameCallback==='function'){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);if(smart())cadence();v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}
 for(const b of document.querySelectorAll('[data-format]'))b.onclick=()=>{
  const f=b.dataset.format;if(!valid||switching||f===currentFormat||!data.formats[f])return;
  pending={from:currentFormat,time:v.currentTime,paused:v.paused,rate:v.playbackRate,failed:false,seeking:false};

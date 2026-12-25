@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const {join}=require('node:path');
 class Element {
- constructor(tag='div'){this.tag=tag;this.textContent='';this.value='';this.disabled=false;this.children=[];this.listeners={};this.attributes={}}
+ constructor(tag='div'){this.tag=tag;this.textContent='';this.value='';this.disabled=false;this.checked=false;this.children=[];this.listeners={};this.attributes={}}
  append(...children){this.children.push(...children)}
  replaceChildren(...children){this.children=children}
  setAttribute(k,v){this.attributes[k]=v}
@@ -24,7 +24,7 @@ class Video extends Element{
  load(){const p=this.src.includes('portrait');if(p&&this.failPortrait){this.fire('error');return;}this.videoHeight=p?1280:720;this.videoWidth=p?720:1280;this._time=0;this.fire('loadedmetadata')}
 }
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
-function load({badDuration=false,both=false,batches=false}={}){
+function load({badDuration=false,both=false,batches=false,observe=false}={}){
  const elems={},total=829;const video=new Video(badDuration?38.5:total);
  const data={totalSteps:total,fps:24,defaultFormat:'landscape',formats:{landscape:{src:'n19-landscape.mp4',width:1280,height:720,download:'landscape.mp4'}},perPartReplayVerified:true,
  chapters:[{index:1,title:'first',start:0,end:250,cue:''},{index:2,title:'second',start:250,end:500,cue:''},{index:3,title:'last',start:500,end:829,cue:''}],
@@ -39,7 +39,9 @@ function load({badDuration=false,both=false,batches=false}={}){
     {index:5,kind:'material-annex',chapter:3,start:828,end:829,count:0,revision:null,repetitions:[]}]};
   data.parts[828]={name:'derived glass',chapter:3,annex:true,params:{affectedPanels:192,opaqueMaterial:{},derivedMaterial:{}}};
  }
+ if(observe){data.observationRates=Array.from({length:total},(_,i)=>i>=1&&i<=3?4:1); data.parts[0].gui={menu:['创建','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0]};}
  const ids=['chapter','prev','next','stepInput','go','play','practice','speed','status','params','counter','partName','evidence','fullDownload'];
+ if(observe)ids.push('observe','observeInfo','teachingHUD');
  if(batches)ids.push('batch','batchEnd','pauseUnit');
  for(const id of ids)elems[id]=new Element();
  elems.video=video;
@@ -98,5 +100,18 @@ function load({badDuration=false,both=false,batches=false}={}){
  assert.equal(e.partName.textContent,'derived glass');assert.equal(e.batchEnd.textContent,'派生终态');
  e.practice.checked=true;e.pauseUnit.value='part';e.pauseUnit.onchange();e.batch.value='1';e.batch.onchange();v.flushSeek();
  assert.equal(v.currentTime,.5);e.play.click();v.advance(2.01);assert.equal(v.currentTime,1.5);v.flushSeek();assert.match(e.status.textContent,/该件完成状态/);
+}
+{
+ const {elems:e,video:v}=load({observe:true,batches:true});
+ assert.equal(e.observe.disabled,false);assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/候选尺寸 XYZ 1 \/ 3 \/ 2/);
+ assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/未核验/);
+ e.observe.checked=true;e.observe.onchange();assert.equal(v.playbackRate,1);
+ e.play.click();v.advance(1.1);assert.equal(v.playbackRate,4);assert.match(e.observeInfo.textContent,/重复件/);
+ v.advance(4.01);assert.equal(v.playbackRate,1);assert.match(e.observeInfo.textContent,/代表件/);
+ e.stepInput.value='2';e.go.click();assert.equal(v.currentTime,1.5);assert.equal(v.playbackRate,4);
+ e.practice.checked=true;e.practice.onchange();assert.equal(v.playbackRate,1);assert.equal(e.observe.checked,false);assert.equal(e.observe.disabled,true);
+ e.play.click();v.advance(2.6);assert.equal(v.currentTime,2.5);assert.equal(v.paused,true);
+ e.practice.checked=false;e.practice.onchange();e.observe.checked=true;e.observe.onchange();e.speed.value='1.5';e.speed.onchange();assert.equal(v.playbackRate,1.5);assert.equal(e.observe.checked,false);
+ e.stepInput.value='829';e.go.click();assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/独立材质派生/);
 }
 console.log('Full-player runtime: chapter/step/terminal clamp, exact pause, speed, 38.5s mismatch, two-format state sync and original batch/annex navigation passed');

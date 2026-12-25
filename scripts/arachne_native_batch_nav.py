@@ -140,3 +140,80 @@ def native_batch_navigation(spec):
                       "chapter": annex["chapter"], "start": cursor, "end": cursor+1,
                       "count": 0, "revision": None, "repetitions": []})
     return {"nativeBatchCount": len(batches)-1, "units": units}
+
+
+def observation_rates(spec, navigation):
+    """Optional viewing cadence, not a shortened lesson or a new source log.
+
+    Only numbered families in the same verified add receipt may accelerate.
+    Exact case: same non-position parameters and mesh-count/attribute evidence.
+    Variant case: cubes with identical operation fields and mesh counts, at most
+    one variable dimension, with every material's first appearance and dimension
+    extrema preserved. No inference of a duplicate, array or equivalent GUI.
+    """
+    steps = spec["steps"]
+    rates = [1] * (len(steps) + int(bool(spec.get("glassAnnex"))))
+    if not navigation:
+        return rates
+
+    def normalized(value):
+        if isinstance(value, float):
+            return round(value, 9)
+        if isinstance(value, list):
+            return [normalized(v) for v in value]
+        if isinstance(value, dict):
+            return {k: normalized(v) for k, v in value.items()}
+        return value
+
+    def key(value):
+        return json.dumps(normalized(value), sort_keys=True, allow_nan=False)
+
+    for unit in navigation["units"]:
+        if unit["kind"] != "native-batch":
+            continue
+        start, end = unit["start"], unit["end"]
+        exact, variants = defaultdict(list), defaultdict(list)
+        for i in range(start, end):
+            s = steps[i]
+            p = s["params"]
+            family = re.sub(r"[ ._-]+\d+(?:[._-]\d+)*$", "", s["name"])
+            if family == s["name"] or not family or position(s) is None:
+                continue
+            geo = s.get("teaching", {}).get("geometry", {})
+            if not all(k in geo for k in ("vertexCount", "triangles", "attributes")):
+                continue
+            mesh = {k: geo[k] for k in ("vertexCount", "triangles", "attributes")}
+            fields = {k: v for k, v in p.items() if k not in ("name", "position")}
+            exact[key([family, mesh, fields])].append(i)
+            size = p.get("size")
+            if (p.get("shape") == "cube" and isinstance(size, list) and len(size) == 3
+                    and all(type(v) in (float, int) and math.isfinite(v) and v > 0 for v in size)
+                    and isinstance(p.get("material"), dict)):
+                variants[key([family, mesh, {k: v for k, v in fields.items()
+                                             if k not in ("material", "size")}])].append(i)
+
+        for indices in exact.values():
+            if len(indices) >= 3:
+                for i in indices[1:-1]:
+                    rates[i] = 4
+        for indices in variants.values():
+            if len(indices) < 5:
+                continue
+            sizes = [normalized(steps[i]["params"]["size"]) for i in indices]
+            axes = [a for a in range(3) if len({v[a] for v in sizes}) > 1]
+            if len(axes) > 1:
+                continue
+            keep = {indices[0], indices[-1]}
+            materials = set()
+            for i in indices:
+                material = key(steps[i]["params"]["material"])
+                if material not in materials:
+                    materials.add(material)
+                    keep.add(i)
+            for a in axes:
+                keep.add(indices[min(range(len(sizes)), key=lambda j: sizes[j][a])])
+                keep.add(indices[max(range(len(sizes)), key=lambda j: sizes[j][a])])
+            for i in indices:
+                rates[i] = 1 if i in keep else 4
+        rates[start] = rates[end-1] = 1
+    return rates
