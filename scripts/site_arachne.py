@@ -14,7 +14,18 @@ ASSET_ROOT = "docs/media/arachne"
 REQUIRED = frozenset(("poster.png", "landscape.mp4", "portrait.mp4", "player.html",
                       "player.css", "player.js", "lesson-steps.js", "scene.arcd",
                       "tutorial.zip", "source.zip"))
-OPTIONAL = frozenset(("gui-practice.zip",))
+OPTIONAL = frozenset(("gui-practice.zip", "cover.webp"))
+
+
+def scene_cover(item):
+    """Card image: the composed 1200x675 cover when registered, else the 4:3 viewport poster.
+
+    poster.png is a 960x720 export with no typography; in a 16:9 slot it read as a different
+    product next to the Blender covers. cover.webp is composed with the same tool and the same
+    type scale, so a scene card and a Blender card share one grammar until the scene films get
+    their own 16:9 title cards.
+    """
+    return "cover.webp" if "cover.webp" in (item.get("files") or {}) else "poster.png"
 
 
 def read_gallery(root, conf):
@@ -112,7 +123,7 @@ def render_gallery(plan):
         if arachne_full_player.ready_entries(full_rows):
             full_entry += f'<div class="cta-row"><a class="btn primary" href="{e(rel_url(out, arachne_full_player.player_output(wid)), quote=True)}">完整逐件 · 窄窗跟练 →</a></div>'
         cards.append(f'''<article class="arachne-card" id="{wid}">
-  <img src="{a("poster.png")}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="960" height="720">
+  <img src="{a(scene_cover(item))}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="1200" height="675">
   <div class="arachne-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
   <h2>{e(item["title"])}</h2><p>{e(item["description"])}</p>
   {render_attribution_summary(getattr(plan,"attributions",{}).get(wid))}
@@ -160,7 +171,7 @@ def scene_group(plan, out):
     cards = []
     for item in works:
         wid = item["id"]
-        poster = e(register_asset(plan, out, f"{ASSET_ROOT}/{wid}/poster.png"), quote=True)
+        poster = e(register_asset(plan, out, f"{ASSET_ROOT}/{wid}/{scene_cover(item)}"), quote=True)
         detail = e(rel_url(out, plan.gallery_out), quote=True) + "#" + wid
         full_rows = getattr(plan, "gallery_full", {}).get(wid, [])
         ready = arachne_full_player.ready_entries(full_rows)

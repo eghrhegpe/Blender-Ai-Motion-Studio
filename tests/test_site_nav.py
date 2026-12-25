@@ -42,10 +42,11 @@ class SiteNavContract(unittest.TestCase):
         courses = self.files["courses/index.html"].decode("utf-8")
         self.assertIn('id="cat-scenes"', courses)
         self.assertIn('href="../arachne/index.html#n19"', courses)
-        # 场景卡必须有封面图：只有文字的条目看起来像"没图的作品"。
+        # 场景卡必须有封面图：只有文字的条目看起来像"没图的作品"。封面用合成的
+        # 1200×675 cover.webp（和 Blender 课程同一套版式），4:3 的视口 poster 只作兜底。
         self.assertEqual(courses.count('class="card-cover scene-cover"'), 3)
         for wid in ("n19", "n20", "n21"):
-            self.assertIn(f'docs/media/arachne/{wid}/poster.png" alt=""', courses)
+            self.assertIn(f'docs/media/arachne/{wid}/cover.webp" alt=""', courses)
         # 每张卡有三个入口指向同一个锚点，去重后才是卡片顺序。
         links = re.findall(r'href="\.\./arachne/index\.html#(n[0-9]{2,3})"', courses)
         self.assertEqual(list(dict.fromkeys(links)), ["n19", "n20", "n21"])

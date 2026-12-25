@@ -50,6 +50,10 @@
         "source.zip": {
           "sha256": "b0ca2d7323c67c9c214f13fd4bc563493e9a18eaeb019f69e3e03f473ba8d971",
           "size": 672040
+        },
+        "cover.webp": {
+          "sha256": "983ecaa344a3213545f369c5ccb411f3f036d1db37786523d4f4826d439ffaf5",
+          "size": 63400
         }
       }
     },
@@ -102,6 +106,10 @@
         "source.zip": {
           "sha256": "0f1f83b2dd6b7b0b12ebf84ae2640e28e0b45dcbc2809853eccb35c30734cee3",
           "size": 812436
+        },
+        "cover.webp": {
+          "sha256": "7f9ed940b6ffb41b32e9d1fce32a399ee7e586731bacd9d2c45c35f869669d24",
+          "size": 74500
         }
       }
     },
@@ -158,6 +166,10 @@
         "gui-practice.zip": {
           "sha256": "d151b68dce868644a2f396d22280efad05a3bf148427b7a13f55527848d620a5",
           "size": 2383643
+        },
+        "cover.webp": {
+          "sha256": "9f8dcf86ae7acca0052f6aa76d02b881abf5c6f4ee321209651eb9977f4207a0",
+          "size": 39330
         }
       }
     }
