@@ -62,6 +62,17 @@ class SiteNavContract(unittest.TestCase):
         self.assertIsNotNone(h1)
         self.assertEqual(re.sub(r"<[^>]+>", "", h1.group(1)).strip(), "全部课程")
 
+    def test_procedural_cards_show_a_cover(self):
+        # 程序化成片是现成的素材，封面从成片里取帧做，不该再落回只有文字的占位壳。
+        courses = self.files["courses/index.html"].decode("utf-8")
+        for cid in ("n26-native-boots", "n28-native-sailor", "n29-native-pleated-skirt",
+                    "n30-native-neckerchief", "n31-native-pleated-shorts"):
+            card = re.search(rf'<article class="course-card"[^>]*>(?:(?!</article>).)*{re.escape(cid)}/index\.html(?:(?!</article>).)*</article>',
+                             courses, re.S)
+            self.assertIsNotNone(card, cid)
+            self.assertNotIn("card-cover fallback", card.group(0), cid)
+            self.assertIn(f"docs/media/covers/{cid}.webp", card.group(0), cid)
+
     def test_docs_menus_live_inside_the_nav_row(self):
         header = re.search(r"<header class=\"top\">(.*?)</header>", self.index, re.S).group(1)
         nav = re.search(r"<nav[^>]*>(.*?)</nav>", header, re.S).group(1)
