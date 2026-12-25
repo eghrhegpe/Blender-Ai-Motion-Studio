@@ -376,8 +376,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", default="")
     ap.add_argument("--markdown", default="")
-    ap.add_argument("--write", action="store_true", help=f"refresh {LEDGER_JSON} and {LEDGER_MD}")
-    ap.add_argument("--check", action="store_true", help="fail when recorded ledger files are stale")
+    ap.add_argument("--write", action="store_true",
+                    help="write the ledger into --out (default build/semantics-ledger, never docs/)")
+    ap.add_argument("--out", default="", help="directory for --write; docs/ is refused because the ledger is derived")
+    ap.add_argument("--check", action="store_true",
+                    help="fail when a stale ledger copy is still committed under docs/")
     ap.add_argument("--extra-course", action="append", default=[], metavar="ID",
                     help="explicitly include an experiment course outside courses/manifest.json (repeatable)")
     args = ap.parse_args()
@@ -385,18 +388,22 @@ def main():
     rendered_json = json.dumps(ledger, ensure_ascii=False, indent=2) + "\n"
     rendered_md = render_markdown(ledger)
     if args.write:
-        (ROOT / LEDGER_JSON).write_text(rendered_json, encoding="utf-8")
-        (ROOT / LEDGER_MD).write_text(rendered_md, encoding="utf-8")
-        print("wrote", LEDGER_JSON, LEDGER_MD)
+        out = Path(args.out) if args.out else ROOT / "build" / "semantics-ledger"
+        if str(out.resolve()).startswith(str((ROOT / "docs").resolve())):
+            raise SystemExit("refusing to write derived ledger into docs/: it is generated on demand, not committed")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "semantics-ledger.json").write_text(rendered_json, encoding="utf-8")
+        (out / "SEMANTICS-LEDGER.md").write_text(rendered_md, encoding="utf-8")
+        print("wrote", out)
     if args.check:
         stale = []
-        for rel, expected in ((LEDGER_JSON, rendered_json), (LEDGER_MD, rendered_md)):
+        for rel in (LEDGER_JSON, LEDGER_MD):
             path = ROOT / rel
-            if not path.is_file() or path.read_text(encoding="utf-8") != expected:
+            if path.exists():
                 stale.append(rel)
         if stale:
-            raise SystemExit("stale generated ledger: " + ", ".join(stale) +
-                             "; run: python3 tools/semantics_ledger.py --write")
+            raise SystemExit("derived ledger must not be committed: " + ", ".join(stale) +
+                             "; delete it and emit on demand (scripts/doc_contract.py --emit <dir>)")
     if args.json:
         Path(args.json).write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if args.markdown:

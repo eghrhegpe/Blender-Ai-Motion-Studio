@@ -1,6 +1,6 @@
 # 未见过结构缺陷基线
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [语义台账](SEMANTICS-LEDGER.md)
+[项目首页](../README.md) · [文档索引](INDEX.md)
 
 > **当前事实源（基准快照）**：由 `python3 scripts/novel_defect_bench.py --write` 在真实
 > Blender 5.2.5 上跑出；`tests/test_novel_defect_bench.py` 校验本文件与 JSON 一致、且汇总数字与明细一致。

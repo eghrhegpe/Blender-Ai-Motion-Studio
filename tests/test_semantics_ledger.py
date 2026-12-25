@@ -24,11 +24,15 @@ class SemanticsLedgerTest(unittest.TestCase):
         cls.built = ledger.build_ledger(ROOT)
         cls.by_id = {row["id"]: row for row in cls.built["courses"]}
 
-    def test_recorded_json_and_markdown_match_generator(self):
-        recorded = json.loads((ROOT / "docs/semantics-ledger.json").read_text(encoding="utf-8"))
-        self.assertEqual(recorded, self.built)
-        self.assertEqual((ROOT / "docs/SEMANTICS-LEDGER.md").read_text(encoding="utf-8"),
-                         ledger.render_markdown(self.built))
+    def test_generator_is_deterministic_and_repo_holds_no_copy(self):
+        # The ledger is a view over course sources, emitted on demand. Computing it
+        # twice must give identical bytes, and no stale copy may be committed.
+        again = ledger.build_ledger()
+        self.assertEqual(json.dumps(again, ensure_ascii=False, sort_keys=True),
+                         json.dumps(self.built, ensure_ascii=False, sort_keys=True))
+        self.assertEqual(ledger.render_markdown(again), ledger.render_markdown(self.built))
+        self.assertFalse((ROOT / "docs/semantics-ledger.json").exists())
+        self.assertFalse((ROOT / "docs/SEMANTICS-LEDGER.md").exists())
 
     def test_course_inventory_and_summary_shape(self):
         summary = self.built["summary"]

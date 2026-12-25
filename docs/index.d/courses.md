@@ -20,7 +20,7 @@
 | [COURSE-PACING.md](../COURSE-PACING.md) | 发布记录快照 | 各版本发布时的播放时长、帧数与分享素材体积；不代表当前实时指标 |
 | [SCRIPT-TO-COURSE.md](../SCRIPT-TO-COURSE.md) | 当前事实源 | 脚本→课程草案的覆盖口径与实测：方块/倒角方块逐件 0.00000 m 与顶点数相等，覆盖率三桶（录制/剖面/可推导/程序化）与跨线厨房验证 |
 | [COURSE-REUSE-AUDIT.md](../COURSE-REUSE-AUDIT.md) | 历史快照（`e2c13db`） | 当时 7 门课程的复用审计与契约缺口；新增课程未纳入 |
-| [SEMANTICS-LEDGER.md](../SEMANTICS-LEDGER.md) | 当前事实源 | 跨 17 门课程的 15 类几何语义台账：课程 JSON `expect`、判断卡探针、结构契约、器皿契约各覆盖什么、哪些语义仅单课程；由 `tools/semantics_ledger.py --write` 生成 |
+| 语义台账（按需生成） | 派生视图 | 跨课程的 16 类几何语义覆盖：课程 JSON `expect`、判断卡探针、结构契约、器皿契约各覆盖什么、哪些语义仅单课程。不入库，需要时运行 `python3 scripts/doc_contract.py --emit <目录>` 导出 json 与 markdown |
 | [NOVEL-DEFECT-BENCH.md](../NOVEL-DEFECT-BENCH.md) | 当前事实源 | 未见过结构缺陷基线：现有验收层对未登记缺陷族的真实 Blender 拦截/存活矩阵与盲区 |
 | [课程文档](../../courses/README.md) | 当前手册 | 到对应课程的 DOCS.md 查看实验、报告和历史记录；总表由课程目录自动收集 |
 | [workbench/skirt-spike/README.txt](../../workbench/skirt-spike/README.txt) | 实验记录 | 百褶裙早期实验草稿说明，不参与构建 |

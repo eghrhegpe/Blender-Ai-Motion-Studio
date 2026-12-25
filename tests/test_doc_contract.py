@@ -14,9 +14,12 @@ class DocContractTest(unittest.TestCase):
     def test_every_generated_output_matches_its_generator(self):
         self.assertEqual(doc_contract.check(ROOT), [])
         files = doc_contract.artifacts(ROOT)
-        for rel in ("docs/COMMAND-QUICKREF.md", "docs/semantics-ledger.json", "docs/SEMANTICS-LEDGER.md"):
-            self.assertIn(rel, files)
-            self.assertEqual((ROOT / rel).read_text(encoding="utf-8"), files[rel], rel)
+        self.assertIn("docs/COMMAND-QUICKREF.md", files)
+        self.assertEqual((ROOT / "docs/COMMAND-QUICKREF.md").read_text(encoding="utf-8"),
+                         files["docs/COMMAND-QUICKREF.md"])
+        # The semantics ledger is derived on demand; no repository copy may reappear.
+        self.assertNotIn("docs/semantics-ledger.json", files)
+        self.assertFalse((ROOT / "docs/semantics-ledger.json").exists())
 
     def test_registry_covers_every_verb_used_by_selected_courses(self):
         self.assertEqual(doc_contract.registry_problems(ROOT), [])

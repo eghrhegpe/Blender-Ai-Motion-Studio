@@ -36,7 +36,10 @@ GENERATORS = {
     "semantics-ledger": {
         "owner": "tools/semantics_ledger.py",
         "source": "courses/manifest.json",
-        "outputs": ("docs/semantics-ledger.json", "docs/SEMANTICS-LEDGER.md"),
+        # Derived on demand, never committed: the ledger is a view over course
+        # sources, so a new course must not require refreshing repository files.
+        "outputs": (),
+        "emit": "python3 scripts/doc_contract.py --emit <dir>",
     },
 }
 
@@ -65,20 +68,29 @@ def registry_problems(root=ROOT, extra=()):
 
 
 def artifacts(root=ROOT, extra=()):
-    """Return ``{repo-relative output path: exact file content}`` for every generator."""
-    root = Path(root)
-    out = command_quickref.render_artifacts(root=root, extra=extra)
-    ledger = semantics_ledger.build_ledger(root=root, extra_courses=extra)
-    out["docs/semantics-ledger.json"] = json.dumps(ledger, ensure_ascii=False, indent=2) + "\n"
-    out["docs/SEMANTICS-LEDGER.md"] = semantics_ledger.render_markdown(ledger)
-    return out
+    """Return the generated files that must live in the repository."""
+    return command_quickref.render_artifacts(root=Path(root), extra=extra)
 
 
-def check(root=ROOT, extra=()):
+def reports(root=ROOT, extra=()):
+    """Return the derived semantics ledger, which is emitted on demand only.
+
+    It is a view over course sources (steps, declared semantics, contracts), so
+    keeping it in Git would force every new course to refresh repository files
+    that already exist in the sources. Readers that need a file use ``--emit``.
+    """
+    ledger = semantics_ledger.build_ledger(root=Path(root), extra_courses=extra)
+    return {
+        "semantics-ledger.json": json.dumps(ledger, ensure_ascii=False, indent=2) + "\n",
+        "SEMANTICS-LEDGER.md": semantics_ledger.render_markdown(ledger),
+    }
+
+
+def check(root=ROOT, extra=(), generated=None):
     """Return a list of human-readable drift problems; empty means in sync."""
     root = Path(root)
     problems = registry_problems(root, extra)
-    for rel, expected in artifacts(root, extra).items():
+    for rel, expected in (artifacts(root, extra) if generated is None else generated).items():
         path = root / rel
         if not path.is_file():
             problems.append(f"missing generated file: {rel}")
@@ -87,13 +99,13 @@ def check(root=ROOT, extra=()):
     return problems
 
 
-def write(root=ROOT, extra=()):
+def write(root=ROOT, extra=(), generated=None):
     root = Path(root)
     problems = registry_problems(root, extra)
     if problems:
         raise ValueError("; ".join(problems))
     written = []
-    for rel, content in artifacts(root, extra).items():
+    for rel, content in (artifacts(root, extra) if generated is None else generated).items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
@@ -109,13 +121,20 @@ def main(argv=None):
     parser.add_argument("--extra-course", action="append", default=[], metavar="ID",
                         help="render an experiment course outside courses/manifest.json (repeatable)")
     parser.add_argument("--json", action="store_true", help="print a machine-readable summary")
+    parser.add_argument("--emit", type=Path, default=None, metavar="DIR",
+                        help="also write the derived semantics ledger into DIR (never the repository)")
     args = parser.parse_args(argv)
     try:
+        generated = artifacts(args.root, args.extra_course)
         if args.write:
-            written = write(args.root, args.extra_course)
+            written = write(args.root, args.extra_course, generated)
         else:
             written = []
-        problems = check(args.root, args.extra_course)
+        problems = check(args.root, args.extra_course, generated)
+        if args.emit is not None:
+            args.emit.mkdir(parents=True, exist_ok=True)
+            for name, content in reports(args.root, args.extra_course).items():
+                (args.emit / name).write_text(content, encoding="utf-8")
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     if problems:
@@ -123,7 +142,8 @@ def main(argv=None):
             print(problem, file=sys.stderr)
         return 1
     summary = {"generators": GENERATORS, "written": written,
-               "outputs": sorted(artifacts(args.root, args.extra_course))}
+               "outputs": sorted(generated),
+               "reports": "on-demand" if args.emit is None else str(args.emit)}
     print(json.dumps(summary, ensure_ascii=False, indent=2 if not args.json else None))
     return 0
 
