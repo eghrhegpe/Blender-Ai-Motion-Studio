@@ -55,7 +55,8 @@ REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 RELEASE_TAG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 VIEWER_REQUIRED = ("html", "video")
-VIEWER_ROLES = ("html", "video", "poster")
+# Optional roles may be declared; only html and video gate a ready state.
+VIEWER_ROLES = ("html", "video", "poster", "geometry")
 
 
 def tag_name(course, version):

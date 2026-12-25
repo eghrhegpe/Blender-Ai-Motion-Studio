@@ -347,6 +347,29 @@ class ReleaseSourceTest(unittest.TestCase):
                                  {"index.html": "cached", "lesson.mp4": "cached"})
                 self.assertEqual(calls, [])
 
+    def test_declared_geometry_role_is_staged_like_any_viewer_asset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "built"
+            write_files(source)
+            (source / "lesson-geometry.mp4").write_bytes(b"panel-free")
+            manifest = self.release_manifest(source)
+            manifest["artifacts"][0]["assets"]["lesson-geometry.mp4"] = {
+                "sha256": hashlib.sha256(b"panel-free").hexdigest(), "size": len(b"panel-free")}
+            manifest["artifacts"][0]["viewer"]["geometry"] = "lesson-geometry.mp4"
+            course_artifacts.validate_manifest(manifest)
+            assets = Path(tmp) / "release-assets"
+            with unittest.mock.patch.object(course_artifacts, "_download_release",
+                                            lambda repo, tag, name, timeout=120: (source / name).read_bytes()):
+                report = course_artifacts.stage(Path(tmp), manifest, assets)
+            self.assertEqual(report["quarry-procedural"]["state"], "ready")
+            self.assertEqual(report["quarry-procedural"]["actions"]["lesson-geometry.mp4"],
+                             "fetched + verified")
+            # Declaring the role but not listing its bytes is rejected outright.
+            broken = copy.deepcopy(manifest)
+            broken["artifacts"][0]["assets"].pop("lesson-geometry.mp4")
+            with self.assertRaises(ValueError):
+                course_artifacts.validate_manifest(broken)
+
     def test_missing_release_asset_fails_strict_release_but_still_reports(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "built"

@@ -108,6 +108,26 @@ class ProceduralPlayerTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 build_player(course, out)
 
+    def test_geometry_cut_is_default_and_switchable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            geometry = root / "lesson-geometry.mp4"
+            geometry.write_bytes(movie.read_bytes() + b"\n# panel-free cut\n")
+            out = root / "bundle-cuts"
+            build_player(course, out, geometry_path=geometry)
+            page = (out / "index.html").read_text()
+            # The page opens on the panel-free cut and still ships the bound film.
+            self.assertIn('src="lesson-geometry.mp4"', page)
+            self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
+            self.assertEqual((out / "lesson-geometry.mp4").read_bytes(), geometry.read_bytes())
+            cuts = json.loads(page.split('id="player-data">', 1)[1].split("</script>", 1)[0])["cuts"]
+            self.assertEqual([cut["src"] for cut in cuts], ["lesson-geometry.mp4", "lesson.mp4"])
+            plain = root / "bundle-plain"
+            build_player(course, plain)
+            self.assertIn('src="lesson.mp4"', (plain / "index.html").read_text())
+            self.assertNotIn("lesson-geometry.mp4", (plain / "index.html").read_text())
+
     def test_real_fixture_without_media_tools(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

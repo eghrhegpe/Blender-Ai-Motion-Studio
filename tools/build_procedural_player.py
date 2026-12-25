@@ -38,7 +38,8 @@ def copy_bound(source: Path, destination: Path, binding):
         raise ValueError(f"artifact changed before/during player build: {source.name}")
 
 
-def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None):
+def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
+                 geometry_path=None):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -49,6 +50,9 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     events = event_data["events"] if isinstance(event_data, dict) else event_data
     timeline = bound["timeline"]
     media = bound["media_path"]
+    cuts = ([{"id": "geometry", "label": "只看模型", "src": "lesson-geometry.mp4"}]
+            if geometry_path is not None else [])
+    cuts.append({"id": "full", "label": "完整版（含代码面板）", "src": "lesson.mp4"})
     # Only fields that the player consumes; complete original bytes are also bundled.
     data = {
         "title": course["title"],
@@ -63,16 +67,19 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         "fps": course["film"]["fps"],
         "frames": course["film"]["frames"],
         "seconds": course["film"]["seconds"],
+        "cuts": cuts,
     }
     template = Path(__file__).with_name("procedural_player_template.html").read_text(encoding="utf-8")
     replacements = {"__TITLE__": html.escape(str(course["title"]), quote=True),
+                    "__VIDEO__": html.escape(cuts[0]["src"], quote=True),
                     "__PLAYER_DATA__": json_script(data),
                     "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回全部课程</a>'
                                       if course_index_href else ""),
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}
     # Replace in a single scan; never reinterpret a marker inside title or source.
-    page = re.sub(r"__TITLE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__", lambda match: replacements[match.group()], template)
+    page = re.sub(r"__TITLE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__VIDEO__",
+                  lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".procedural-player-", dir=output.parent) as stage:
         folder = Path(stage) / "bundle"
@@ -80,6 +87,10 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         root = course_file.parents[2]
         names = {"script": "source.py", "events": "events.json", "timeline": "timeline.json",
                  "film": "lesson.mp4"}
+        # A panel-free cut of the same frames. It is a presentation asset, not bound
+        # evidence: the bound film stays lesson.mp4 and keeps its recorded SHA-256.
+        if geometry_path is not None:
+            shutil.copyfile(Path(geometry_path), folder / "lesson-geometry.mp4")
         for role, name in names.items():
             original = media if role == "film" else root / course["evidence"][role]["file"]
             copy_bound(original, folder / name, course["evidence"][role])

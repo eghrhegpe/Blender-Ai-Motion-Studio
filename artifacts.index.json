@@ -160,11 +160,16 @@
         "lesson.mp4": {
           "sha256": "7d8756a8b921df7b8c849a79f3a73ef03db27cc8f40d7d13ad0caf5c1f50ae8f",
           "size": 1860423
+        },
+        "lesson-geometry.mp4": {
+          "sha256": "a0764c4d814fd4ac61b795654a5e82c58ec7dd682dfa3a6ddff5ef14745ecd0f",
+          "size": 909628
         }
       },
       "viewer": {
         "html": "index.html",
-        "video": "lesson.mp4"
+        "video": "lesson.mp4",
+        "geometry": "lesson-geometry.mp4"
       }
     }
   ]

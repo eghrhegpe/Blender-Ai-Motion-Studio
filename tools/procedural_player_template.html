@@ -13,6 +13,9 @@ h1{margin:0 0 4px;font-size:clamp(20px,2.5vw,30px);line-height:1.25}.eyebrow{fon
 #code{background:#11181f;max-height:66vh;min-height:220px;overflow:auto;padding:10px 0;scrollbar-color:#607180 #17212a;tab-size:4;font:12px/1.65 ui-monospace,Consolas,monospace}
 .code-row{display:flex;min-width:0;border-left:3px solid transparent}.code-row.active{background:var(--accent-bg);border-left-color:var(--accent);color:#fff}.line-number{color:#8899a8;display:inline-block;flex:0 0 6ch;text-align:right;padding:0 10px 0 5px;user-select:none}.line-text{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1;padding-right:12px}.code-row.active .line-number{color:var(--accent);font-weight:700}
 .media{padding:12px 12px 16px}.stage{background:#0b0e10;border-radius:6px;overflow:hidden}.stage video{display:block;width:100%;height:auto;max-height:72vh;aspect-ratio:16/9;object-fit:contain}
+.stage.square{max-width:min(100%,max(380px,calc(100vh - 320px)));margin-inline:auto}
+.stage.square video{aspect-ratio:1/1;object-fit:cover}
+.cuts{display:flex;gap:8px;padding:10px 2px 0;flex-wrap:wrap}.cuts[hidden]{display:none}.cuts button{padding:6px 10px;font-size:13px}.cuts button.on{border-color:var(--accent);color:var(--accent)}
 .controls{display:grid;gap:12px;padding-top:14px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.nav{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:10px;align-items:center}.nav input[type=range]{width:100%;min-width:0;accent-color:var(--accent)}button,select,input{font:inherit;color:var(--fg);background:#202b35;border:1px solid #475968;border-radius:6px}button{padding:8px 11px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 select{max-width:100%;min-width:0;padding:8px}input[type=number]{width:90px;padding:8px}.counter{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.event{padding:13px;background:#111a22;border-radius:7px;min-height:90px}.event-title{font-size:17px;overflow-wrap:anywhere;margin-bottom:4px}.event-title b{color:var(--accent)}.metrics{display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.gap{color:var(--muted);font-size:13px;margin-top:7px}.notice{color:#ffce96;font-size:13px;overflow-wrap:anywhere}.notice:empty{display:none}.mobile-current{display:none}.mobile-current[hidden]{display:none}.details{border-top:1px solid var(--border);padding:12px 14px}.details summary{cursor:pointer;color:var(--muted)}.details a{display:inline-block;margin:9px 10px 0 0;color:#a9d7ff}.hash{margin-top:7px;overflow-wrap:anywhere;font-size:11px;color:var(--muted)}footer{margin-top:15px;color:var(--muted);font-size:12px}
 @media(max-width:760px){main{padding:12px}.layout{grid-template-columns:minmax(0,1fr);gap:12px}.media-panel{order:-1}.source-panel{order:1}header{margin-bottom:12px}#code{max-height:34vh;min-height:150px}.media{padding:9px}.controls{padding-top:9px;gap:8px}.event{min-height:0;padding:10px}.panelhead{padding:9px 12px}.mobile-current{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;margin-top:8px;padding:8px;background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:4px;font:12px/1.5 ui-monospace,Consolas,monospace}.mobile-current span{white-space:nowrap;color:var(--accent)}.mobile-current code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;color:#fff}.stage video{max-height:55vh}.nav{gap:6px}.nav button{padding:7px 8px;font-size:13px}}
@@ -30,7 +33,8 @@ select{max-width:100%;min-width:0;padding:8px}input[type=number]{width:90px;padd
 <section class="panel media-panel" aria-labelledby="video-heading">
 <div class="panelhead"><h2 id="video-heading">实际模型成片</h2><span class="tag" id="media-label">读取影片中…</span></div>
 <div class="media">
-<div class="stage"><video id="film" src="lesson.mp4" controls preload="metadata" playsinline></video></div>
+<div class="stage"><video id="film" src="__VIDEO__" controls preload="metadata" playsinline></video></div>
+<div class="cuts" id="cuts" hidden></div>
 <div id="mobile-current" class="mobile-current" hidden><span id="mobile-line-number"></span><code id="mobile-line"></code></div>
 <div class="controls">
 <div class="nav"><button id="previous" type="button">‹ 前一拍</button><input id="shot-range" type="range" min="0" max="0" step="1" value="0" aria-label="选择实际拍摄点"><button id="next" type="button">后一拍 ›</button></div>
@@ -132,6 +136,35 @@ function sync(t=video.currentTime){
  }
  render(sampleAt(t));
 }
+// Two encodes of the same frames: the bound film (代码面板已烧进去) and a
+// panel-free cut. Same frames, same fps, so the shot map is identical; only the
+// picture changes. Switching keeps the playhead and the play state.
+let cut=d.cuts[0];
+const cutBox=el("cuts");
+function paintCuts(){
+ cutBox.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.cut===cut.id));
+ // The panel-free cut is square, the bound film is 16:9. Letterboxing a square
+ // film inside a 16:9 box would give back the width we just won.
+ document.querySelector(".stage").classList.toggle("square",cut.id==="geometry");
+}
+function useCut(next,keepTime){
+ if(next.id===cut.id)return;
+ const t=keepTime?video.currentTime:0, playing=keepTime&&!video.paused;
+ cut=next;paintCuts();ready=false;pending=-1;
+ video.src=next.src;
+ const once=()=>{if(keepTime){video.currentTime=t;if(playing)video.play()}};
+ video.addEventListener("loadedmetadata",once,{once:true});
+}
+paintCuts();
+if(d.cuts.length>1){
+ cutBox.hidden=false;
+ d.cuts.forEach((c,i)=>{
+   const b=document.createElement("button");b.type="button";b.dataset.cut=c.id;
+   b.textContent=c.label;if(i===0)b.classList.add("on");
+   b.addEventListener("click",()=>{el("lookup-notice").textContent="";useCut(c,true)});
+   cutBox.append(b);
+ });
+}
 function seek(i){
  if(!ready||i<0||i>=shots.length)return;
  const s=shots[i];video.pause();pending=i;
@@ -177,7 +210,9 @@ const loaded=()=>{
 range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true;
 el("previous").disabled=true;el("next").disabled=true;
 video.addEventListener("loadedmetadata",loaded);
-video.addEventListener("error",()=>{ready=false;el("media-label").textContent="无法读取已绑定影片";range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("previous").disabled=true;el("next").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true});
+video.addEventListener("error",()=>{
+ if(cut.id!==d.cuts[d.cuts.length-1].id){const fallback=d.cuts[d.cuts.length-1];cutBox.hidden=true;useCut(fallback,false);return}
+ ready=false;el("media-label").textContent="无法读取已绑定影片";range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("previous").disabled=true;el("next").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true});
 video.addEventListener("timeupdate",()=>{if(video.paused||!("requestVideoFrameCallback" in video))sync()});
 video.addEventListener("seeked",()=>{pending=-1;sync()});
 video.addEventListener("ended",()=>sync());

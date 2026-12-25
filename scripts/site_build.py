@@ -1229,14 +1229,24 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     # Procedural recordings never enter the DSL practice/learn mirror. A release
     # video may serve as the exact bound media instead; explicit local extra
     # courses may use their local build, but CI (--no-releases) cannot.
-    procedural_media = {}
+    procedural_media, procedural_geometry = {}, {}
     for cid, info in infos.items():
         if info.get("kind") != "procedural":
             continue
         recorded = plan.mirror.pop(cid, None) or {}
-        video = (recorded.get("roles") or {}).get("video", {})
+        roles = recorded.get("roles") or {}
+        video = roles.get("video", {})
         if video.get("status") == "ok":
             procedural_media[cid] = Path(video["path"])
+        # An optional panel-free cut of the same frames; the bound film is still
+        # lesson.mp4 and remains the evidence.
+        geometry = roles.get("geometry", {})
+        if geometry.get("status") == "ok":
+            procedural_geometry[cid] = Path(geometry["path"])
+        elif "geometry" in ((recorded.get("entry") or {}).get("viewer") or {}):
+            # Declared but absent is a broken release, not a silent downgrade to
+            # the cut with the burned-in code panel.
+            raise ValueError(f"{cid}: 清单声明了几何版成片，但没有取到通过校验的字节")
         elif use_releases and cid in extra_courses:
             local = root / "build" / cid / "output" / cid / "lesson.mp4"
             if local.is_file():
@@ -1310,6 +1320,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                                             if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)
                                             else None)
                         report = build_player(course_file, folder, media_path=media,
+                                              geometry_path=procedural_geometry.get(cid),
                                               course_index_href=rel_url(out, plan.course_index_out),
                                               source_repo_href=source_repo_href)
                         payload = {p.name: p.read_bytes() for p in folder.iterdir() if p.is_file()}

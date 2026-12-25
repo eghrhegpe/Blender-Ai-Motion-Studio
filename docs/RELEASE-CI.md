@@ -53,6 +53,8 @@ python scripts/course_artifacts.py record --course n28-native-sailor --version V
 }
 ```
 
+程序化课程可以再声明一个可选的 `viewer.geometry`：同一批渲染帧重编码出的"无面板"成片（本仓库为 `lesson-geometry.mp4`，1080×1080），网页默认播它，源码由页面面板负责；`viewer.video` 仍是绑定证据的完整片，切换按钮在两版之间换 src 并保留播放头。声明了 `geometry` 却没取到通过校验的字节时，站点构建直接失败，不会悄悄退回带面板的那版。
+
 `source.tag` 必须等于 `course-<课程>-<版本>`，`latest`、分支名、别的课程的 tag 一律拒绝；下载 4xx 视为资产缺失，字节不符则丢弃并记为 mismatch。Pages 工作流的 `verify --strict-release` 只对 release 来源的条目判死：成片缺失或摘要不符时构建失败，不会上线一个没有视频的课程页。上述 V1 是已发布示例的输入布局，重新出片应提升版本并按新证据登记，不覆盖旧版本。仓库只登记实际可获取的资产。
 
 Arachne 画廊日常可用 `python scripts/arachne_preview.py --scene n19 --plan` 查源与覆盖而不渲染；`--sample` 按有界连续区间显式渲染到新的临时目录。云端 **Arachne native V8 full lesson** 工作流默认 `mode=smoke`、`publish=false`；完整片需要手动指定 `mode=full` 和一个 `format`，不自动在每次改建模源码时全量渲染。已有成功全片可用 **Publish existing verified Arachne full lesson** 按 run_id、scene、format 进行校验和登记，无需重复渲染；不自动发布另一方向或其他场景。这条链目前支持已登记画廊项目，不能直接作为新程序化课程自动出片工具。
