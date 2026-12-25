@@ -398,8 +398,8 @@ class CourseCopyAuditTest(unittest.TestCase):
             self.assertIn(f'>{title}</label>', learn)
             self.assertIn(f'aria-label="{title}"', learn)
         css = files["site.css"].decode("utf-8")
-        self.assertIn(".learn-tabs>input:nth-of-type(1):checked~.learn-tab-panel:nth-of-type(1)", css)
-        self.assertIn("{display:block}", css)
+        assert_rule(self, css, ".learn-tabs>input:nth-of-type(1):checked~.learn-tab-panel:nth-of-type(1)",
+                         "display:block")
         # Basic key operations embed the keyboard-driven lab instead of looping GIFs.
         self.assertIn('src="../docs/media/basic-ops/lab.html"', learn)
         self.assertIn('title="五个基础按键交互练习台"', learn)
@@ -419,7 +419,7 @@ class CourseCopyAuditTest(unittest.TestCase):
         self.assertIn('aria-hidden', lab_js)
         self.assertIn("@media (forced-colors:active)", files["docs/media/basic-ops/lab.css"].decode("utf-8"))
         self.assertNotIn('src="../docs/media/basic-ops/extrude.webp"', learn)
-        self.assertIn(".basic-lab-frame{width:100%;height:360px", css)
+        assert_rule(self, css, ".basic-lab-frame", "height:360px")
         self.assertNotIn("basic-ops/extrude.webp", learn)
         self.assertNotIn("<script", learn)
 

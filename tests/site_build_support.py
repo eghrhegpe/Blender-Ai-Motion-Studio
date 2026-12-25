@@ -99,6 +99,9 @@ def parse(html):
 class SiteBuildCase(unittest.TestCase):
     """Shared filesystem/browser-independent fixtures for site-build contracts."""
 
+
+
+
     def make_root(self, tmp):
         root = Path(tmp)
         (root / "docs").mkdir(parents=True)
@@ -272,3 +275,32 @@ class SiteBuildCase(unittest.TestCase):
         return payload
 
 
+def rule_blocks(css, selector):
+    """Declaration bodies of every rule whose selector list contains `selector` verbatim.
+
+    Rules are matched as selector lists, so a shared panel rule such as
+    `.learn-tabs>input:nth-of-type(1):checked~.learn-tab-panel:nth-of-type(1),...{display:block}`
+    resolves for each of its selectors.
+    """
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)  # comments carry text but no rules
+    blocks = []
+    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if selector in (item.strip() for item in selectors.split(",")):
+            blocks.append(body)
+    return blocks
+
+
+def assert_rule(case, css, selector, *decls, msg=""):
+    """Assert some `selector` rule carries every one of `decls`.
+
+    Site tests used to pin whole rule strings (".card-foot{margin:auto 0 0;display:flex;").
+    That fails when an unrelated property is added or the declarations are reordered,
+    which is not a regression anyone can see. Matching per block keeps the distinction
+    that matters (the phone strip rule and the desktop grid rule share a selector but
+    not their declarations) without pinning the exact text. Takes the TestCase as first
+    argument because plain unittest.TestCase subclasses share these checks too.
+    """
+    blocks = rule_blocks(css, selector)
+    case.assertTrue(blocks, f"{selector} has no rule{msg}")
+    case.assertTrue(any(all(decl in block for decl in decls) for block in blocks),
+                    f"{selector} lacks {' / '.join(decls)}: {blocks}{msg}")

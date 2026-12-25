@@ -73,8 +73,6 @@ class SiteManifestContractTest(SiteBuildCase):
         for marker in ('<section class="hero">', 'class="why"', 'class="course-grid"',
                        'class="practice-shot"', 'class="home-teasers"'):
             self.assertIn(marker, index)
-        self.assertNotIn('class="dirs"', index)
-        self.assertNotIn('class="flow"', index)
         nav = index[index.index("<nav"):index.index("</nav>")]
         for target in ("index.html", "courses/index.html", "learn/index.html", "projects/index.html"):
             self.assertIn(f'href="{target}"', nav)

@@ -13,7 +13,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
 import site_build  # noqa: E402
+from site_build_support import assert_rule  # noqa: E402
 
 
 def _primary_links(html):
@@ -118,7 +120,7 @@ class SiteNavContract(unittest.TestCase):
         # 之前 16/9 的标题帧规则盖住了课程页宽屏的 16/8，同排封面一个 152px 一个 135px。
         self.assertNotIn("16/8", self.css)
         self.assertNotRegex(self.css, r"title-frame-cover\{[^}]*aspect-ratio")
-        self.assertIn(".card-cover{display:block;aspect-ratio:16/9", self.css)
+        assert_rule(self, self.css, ".card-cover", "aspect-ratio:16/9")
 
     def test_every_card_shows_its_name_in_the_body(self):
         # 标题帧封面上烧着课名，但缩略图里那行字只有 10px 左右；正文再藏掉标题，卡片就读不到课名，

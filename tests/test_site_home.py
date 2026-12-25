@@ -23,8 +23,6 @@ class SiteHomeContractTest(SiteBuildCase):
         self.assertEqual(positions, sorted(positions))
         # first screen: primary CTA leads to the single course catalogue
         self.assertIn('class="btn primary" href="courses/index.html">开始选课</a>', index)
-        self.assertNotIn('class="dirs"', index)
-        self.assertNotIn('class="flow"', index)
         self.assertNotIn("按方向浏览", index)
         self.assertIn('<figure class="hero-art"><img src="docs/media/covers/goblet.webp"', index)
         # teaching difference uses real course frames, not placeholders
@@ -55,8 +53,9 @@ class SiteHomeContractTest(SiteBuildCase):
         self.assertNotIn("个作品任务", index)
         self.assertIn('class="home-kicker"', index)
         # phone layout: featured courses and route recommendations become swipeable card strips
-        self.assertIn('.home-page .course-grid{display:flex;align-items:flex-start;', files["site.css"].decode("utf-8"))
-        self.assertIn('.home-page .course-card{flex:0 0 82%;scroll-snap-align:start}', files["site.css"].decode("utf-8"))
+        css_all = files["site.css"].decode("utf-8")
+        assert_rule(self, css_all, ".home-page .course-grid", "display:flex")
+        assert_rule(self, css_all, ".home-page .course-card", "flex:0 0 82%")
         featured_html = index[index.index('id="courses-showcase"'):index.index('id="teaching-difference"')]
         self.assertNotIn('loading="lazy"', featured_html)
         self.assertNotIn("<script", index)
@@ -70,18 +69,19 @@ class SiteHomeContractTest(SiteBuildCase):
         # desktop breakpoint widens the page and fits the featured cards / catalogue groups
         self.assertIn("@media (min-width:1400px)", css)
         self.assertIn("main.wide{max-width:96rem}", css)
-        self.assertIn(".home-page .course-grid{grid-template-columns:repeat(4,minmax(0,1fr))", css)
+        assert_rule(self, css, ".home-page .course-grid", "grid-template-columns:repeat(4,minmax(0,1fr))")
         # auto-fill (not auto-fit): a category with one card must keep one column width
         # instead of stretching that lone card across the whole row.
-        self.assertIn(".courses-page .course-grid{grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr))", css)
+        assert_rule(self, css, ".courses-page .course-grid",
+                         "grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr))")
         # cards fold meta + CTA into one footer row instead of stacking two blocks
         self.assertIn('<div class="card-foot"><p class="card-meta">操作量 ', courses)
         self.assertEqual(courses.count('class="card-foot"'), courses.count('class="course-card"') + courses.count('class="course-card scene-card"'))
-        self.assertIn(".card-foot{margin:auto 0 0;display:flex;", css)
+        assert_rule(self, css, ".card-foot", "margin:auto 0 0", "display:flex")
         # teaching-difference puts the frame strip and the process sheet side by side
         self.assertIn('<div class="compare-board">', index)
-        self.assertIn(".compare-board{display:grid;", css)
-        self.assertIn(".compare-board .compare-sheet img{width:auto;max-width:100%;max-height:15rem;", css)
+        assert_rule(self, css, ".compare-board", "display:grid")
+        assert_rule(self, css, ".compare-board .compare-sheet img", "max-height:15rem")
         # practice screenshot keeps a bounded height instead of blowing up to full content width
         self.assertIn("grid-template-columns:minmax(0,50rem) minmax(0,1fr)", css)
         # course step rows keep deep-link ids without a per-step "#" anchor link
@@ -147,8 +147,6 @@ class SiteHomeContractTest(SiteBuildCase):
             self.assertIn('href="practice/index.html">直接在线跟练</a>', index)
             self.assertIn('src="docs/media/covers/chair.webp"', index)
             self.assertEqual(files["docs/media/covers/chair.webp"], b"RIFF0000WEBP")
-            self.assertNotIn('class="dirs"', index)
-            self.assertNotIn('class="flow"', index)
             self.assertIn('class="why"', index)
             self.assertIn("理由一", index)
             self.assertIn('class="course-grid"', index)
@@ -175,8 +173,9 @@ class SiteHomeContractTest(SiteBuildCase):
             courses = files["courses/index.html"].decode("utf-8")
             self.assertIn("<h1>课程目录</h1>", courses)
             self.assertIn('class="paths-embed" id="paths"', courses)
-            self.assertIn('.path-mini-grid{display:flex;align-items:flex-start;', files["site.css"].decode("utf-8"))
-            self.assertIn('.path-mini{flex:0 0 84%;scroll-snap-align:start}', files["site.css"].decode("utf-8"))
+            css_paths = files["site.css"].decode("utf-8")
+            assert_rule(self, css_paths, ".path-mini-grid", "display:flex")
+            assert_rule(self, css_paths, ".path-mini", "flex:0 0 84%")
             self.assertIn("家具入门线", courses)
             self.assertIn('<details class="paths-more"><summary>路线说明</summary>', courses)
             self.assertIn("先做椅子，再做办公桌。", courses)

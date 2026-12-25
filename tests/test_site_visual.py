@@ -193,7 +193,7 @@ class SiteVisualContractTest(SiteBuildCase):
             self.assertIn('<td data-label="列一">值一</td>', guide)
             self.assertIn('<td data-label="列二">很长的值二</td>', guide)
             css = files["site.css"].decode("utf-8")
-            self.assertIn(".table-scroll td::before{content:attr(data-label)", css)
+            assert_rule(self, css, ".table-scroll td::before", "content:attr(data-label")
             self.assertIn("details.nav-more{position:static", css)
             self.assertIn('<div class="nav-docs">', guide)
             self.assertIn("details.nav-more{position:relative;margin:0;padding:0;border:0", css)
@@ -225,7 +225,7 @@ class SiteVisualContractTest(SiteBuildCase):
             self.assertIn('id="level-all"', courses)
             self.assertEqual(courses.count('class="course-card"'), courses.count('class="card-outcome"'))
             self.assertIn('class="card-cover fallback"', courses)
-            self.assertIn(".course-card .card-cover.fallback{aspect-ratio:auto", css)
+            assert_rule(self, css, ".course-card .card-cover.fallback", "aspect-ratio:auto")
 
 
 class PresentationPreviewThemeTest(unittest.TestCase):
@@ -319,8 +319,8 @@ class SiteDedupContractTest(unittest.TestCase):
         self.assertIn('<link rel="stylesheet" href="../site.css">', pres)
         self.assertIn('<link rel="stylesheet" href="presentation.css">', pres)
         pres_css = files["presentation/presentation.css"].decode("utf-8")
-        self.assertIn(".pres-workspace{", pres_css)
-        self.assertIn(".pres-demo{", pres_css)
+        assert_rule(self, pres_css, ".pres-workspace")
+        assert_rule(self, pres_css, ".pres-demo")
 
         redirect = files["docs/INDEX.html"].decode("utf-8")
         self.assertIn("<title>已合并：开发者文档 · ", redirect)
