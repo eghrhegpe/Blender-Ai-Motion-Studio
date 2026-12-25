@@ -1,0 +1,135 @@
+{
+ "generated_at": "2026-12-25T18:06:55+0800",
+ "play_seconds": 10,
+ "runs_planned": 30,
+ "targets": {
+  "pages": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/"
+ },
+ "results": {
+  "pages": {
+   "runs": 30,
+   "runs_ok": 20,
+   "http": {
+    "requests": 167,
+    "ok": 149,
+    "rate": 0.892,
+    "statuses": {
+     "0": 7,
+     "200": 129,
+     "206": 20,
+     "503": 11
+    }
+   },
+   "chunk_ms": {
+    "n": 35,
+    "p50": 260.2,
+    "p95": 1354.7,
+    "max": 6947.3
+   },
+   "buffer_rate": {
+    "p50": 3.5,
+    "p95": 4.2,
+    "min": 3.4
+   },
+   "buffered_s_at_window_end": {
+    "p50": 34.7,
+    "min": 34.34
+   },
+   "first_frame_ms": {
+    "n": 19,
+    "p50": 5937.2,
+    "p95": 19033.0
+   },
+   "metadata_ms": {
+    "p50": 5900.8,
+    "p95": 18968.2
+   },
+   "buffer_wait_ratio": {
+    "mean": 0.0,
+    "median": 0.0
+   },
+   "chunk_diag": {
+    "errors": 0,
+    "retries": 0
+   },
+   "range_checks": [
+    {
+     "check": "head_1k",
+     "request": "bytes=0-1023",
+     "status": 206,
+     "bytes_received": 1024,
+     "content_range": "bytes 0-1023/6692220",
+     "accept_ranges": "bytes",
+     "cache": {
+      "x-cache": "MISS",
+      "age": "0",
+      "via": "1.1 varnish",
+      "x-served-by": "cache-nrt-rjaa8190053-NRT",
+      "server": "envoy",
+      "cache-control": "max-age=600",
+      "content-range": "bytes 0-1023/6692220",
+      "accept-ranges": "bytes",
+      "content-length": "1024"
+     },
+     "attempts": 4
+    },
+    {
+     "check": "middle_1k",
+     "request": "bytes=1000000-1001023",
+     "status": 206,
+     "bytes_received": 1024,
+     "content_range": "bytes 1000000-1001023/6692220",
+     "accept_ranges": "bytes",
+     "cache": {
+      "x-cache": "HIT",
+      "age": "1",
+      "via": "1.1 varnish",
+      "x-served-by": "cache-nrt-rjaa8190053-NRT",
+      "server": "envoy",
+      "cache-control": "max-age=600",
+      "content-range": "bytes 1000000-1001023/6692220",
+      "accept-ranges": "bytes",
+      "content-length": "1024"
+     },
+     "attempts": 1
+    },
+    {
+     "check": "suffix_1k",
+     "request": "bytes=-1024",
+     "status": 206,
+     "bytes_received": 1024,
+     "content_range": "bytes 6691196-6692219/6692220",
+     "accept_ranges": "bytes",
+     "cache": {
+      "x-cache": "HIT",
+      "age": "1",
+      "via": "1.1 varnish",
+      "x-served-by": "cache-nrt-rjaa8190053-NRT",
+      "server": "envoy",
+      "cache-control": "max-age=600",
+      "content-range": "bytes 6691196-6692219/6692220",
+      "accept-ranges": "bytes",
+      "content-length": "1024"
+     },
+     "attempts": 1
+    }
+   ],
+   "throughput": {
+    "status": 200,
+    "bytes": 6692220,
+    "seconds": 2.14,
+    "mb_per_s": 3.132,
+    "cache": {
+     "x-cache": "HIT",
+     "age": "1",
+     "via": "1.1 varnish",
+     "x-served-by": "cache-nrt-rjaa8190053-NRT",
+     "server": "envoy",
+     "cache-control": "max-age=600",
+     "accept-ranges": "bytes",
+     "content-length": "6692220"
+    }
+   }
+  }
+ }
+}
