@@ -6817,6 +6817,170 @@
       "releaseId": 496241591,
       "registeredAt": "2026-12-24T14:47:55Z",
       "publicationVerified": true
+    },
+    {
+      "scene": "n20",
+      "format": "landscape",
+      "runId": 51616898375,
+      "sourceCommit": "95bc47726c3243e165bb2517d82a7cd0dcc82aaa",
+      "workflowId": 466754579,
+      "repository": "eghrhegpe/Blender-Ai-Motion-Studio",
+      "artifactId": 17781871561,
+      "artifactName": "arachne-v8-n20-full-landscape",
+      "artifactDigest": "sha256:7928f6b4128b994bb00ebe54c072a260ae62a25ddb81817afc083d52e4a75c66",
+      "artifactBytes": 22204869,
+      "tag": "arachne-full-v8-n20-landscape-95bc47726c3243e165bb2517d82a7cd0dcc82aaa",
+      "complete": true,
+      "video": {
+        "file": "n20-full-landscape.mp4",
+        "bytes": 18490449,
+        "sha256": "cbda51be01467b321975f9f1f86b5531d7a5150ee934f1b0be50e53113c864e9"
+      },
+      "totalSteps": 1195,
+      "renderedSteps": 1195,
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 1195.0,
+      "sourceZipSha256": "0f1f83b2dd6b7b0b12ebf84ae2640e28e0b45dcbc2809853eccb35c30734cee3",
+      "sourceArchiveSha256": "ae8c72574be989d63dddfd03c4bda07571971f367c728ea4245df6cf65e6c8dc",
+      "sourceTutorialZipSha256": "00be8da118b1ba073b928eaaf848d25cf3fda541f0b2589bc4ce0f5ce55db1df",
+      "manifestSHA256": "bb15363f33fe2106db3be8eaa41d583f1e02e08e6a4bf35ddca3d41faa3d384b",
+      "checksumManifestSHA256": "f8d1f066cda81a3a2fb676265c62f85966ea75a7032224fabf1e1c122940b540",
+      "retainedSampleMediaParity": {
+        "method": "independently decoded retained shard PNG first+midpoint parity; sparse, not exhaustive",
+        "sampledSteps": [
+          1,
+          126,
+          250,
+          251,
+          376,
+          500,
+          501,
+          626,
+          750,
+          751,
+          876,
+          1000,
+          1001,
+          1098,
+          1195
+        ],
+        "samplesPerState": 2,
+        "maxMeanAbsoluteRGB8Error": 1.991319,
+        "thresholdRGB8": 6.0,
+        "evidence": [
+          {
+            "step": 1,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.571116,
+              1.573817
+            ]
+          },
+          {
+            "step": 126,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.703189,
+              1.703832
+            ]
+          },
+          {
+            "step": 250,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.753987,
+              1.753987
+            ]
+          },
+          {
+            "step": 251,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.750965,
+              1.75463
+            ]
+          },
+          {
+            "step": 376,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.819187,
+              1.819059
+            ]
+          },
+          {
+            "step": 500,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.832433,
+              1.832176
+            ]
+          },
+          {
+            "step": 501,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.857767,
+              1.859439
+            ]
+          },
+          {
+            "step": 626,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.843043,
+              1.842978
+            ]
+          },
+          {
+            "step": 750,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.941358,
+              1.941358
+            ]
+          },
+          {
+            "step": 751,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.945409,
+              1.947145
+            ]
+          },
+          {
+            "step": 876,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.909979,
+              1.910687
+            ]
+          },
+          {
+            "step": 1000,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.948753,
+              1.948945
+            ]
+          },
+          {
+            "step": 1001,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.956276,
+              1.958912
+            ]
+          },
+          {
+            "step": 1098,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.963542,
+              1.964956
+            ]
+          },
+          {
+            "step": 1195,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.991319,
+              1.990676
+            ]
+          }
+        ]
+      },
+      "url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/arachne-full-v8-n20-landscape-95bc47726c3243e165bb2517d82a7cd0dcc82aaa",
+      "releaseId": 497395384,
+      "registeredAt": "2026-12-25T14:19:52Z",
+      "publicationVerified": true
     }
   ]
 }
