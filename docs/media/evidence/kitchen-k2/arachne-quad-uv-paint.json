@@ -33,5 +33,101 @@
   "base glaze even, no striping",
   "checker shows mosaic inside faces where the quad interpolation drifts",
   "edge-wear collapses into specks along rim and base"
- ]
+ ],
+ "error_attribution": {
+  "faces": 44906,
+  "err_p50_p90_p95_max": [
+   2.14,
+   15.11,
+   19.16,
+   50.05
+  ],
+  "gt10_pct": 19.02,
+  "gt20_pct": 4.16,
+  "by_planarity_quintile": {
+   "Q1": {
+    "faces": 8982,
+    "mean_err": 1.61,
+    "gt10_pct": 1.64
+   },
+   "Q5": {
+    "faces": 8981,
+    "mean_err": 6.09,
+    "gt10_pct": 25.83
+   },
+   "Q4": {
+    "faces": 8981,
+    "mean_err": 5.99,
+    "gt10_pct": 23.12
+   },
+   "Q3": {
+    "faces": 8981,
+    "mean_err": 6.42,
+    "gt10_pct": 26.71
+   },
+   "Q2": {
+    "faces": 8981,
+    "mean_err": 4.8,
+    "gt10_pct": 17.78
+   }
+  },
+  "by_curvature": {
+   "<10": {
+    "faces": 38415,
+    "mean_err": 5.19,
+    "gt10_pct": 20.03
+   },
+   "10-30": {
+    "faces": 5687,
+    "mean_err": 3.75,
+    "gt10_pct": 12.73
+   },
+   "60+": {
+    "faces": 126,
+    "mean_err": 8.87,
+    "gt10_pct": 36.51
+   },
+   "30-60": {
+    "faces": 678,
+    "mean_err": 3.02,
+    "gt10_pct": 11.21
+   }
+  },
+  "by_region": {
+   "base": {
+    "faces": 6950,
+    "mean_err": 3.35,
+    "gt10_pct": 11.31
+   },
+   "body": {
+    "faces": 26286,
+    "mean_err": 5.48,
+    "gt10_pct": 21.33
+   },
+   "handle": {
+    "faces": 5368,
+    "mean_err": 3.59,
+    "gt10_pct": 10.39
+   },
+   "spout": {
+    "faces": 6302,
+    "mean_err": 5.88,
+    "gt10_pct": 25.2
+   }
+  },
+  "by_uv_seam": {
+   "True": {
+    "faces": 7791,
+    "mean_err": 7.01,
+    "gt10_pct": 29.46
+   },
+   "False": {
+    "faces": 37115,
+    "mean_err": 4.56,
+    "gt10_pct": 16.82
+   }
+  },
+  "corr_err_planarity": 0.015,
+  "corr_err_curvature": -0.036
+ }
 }
