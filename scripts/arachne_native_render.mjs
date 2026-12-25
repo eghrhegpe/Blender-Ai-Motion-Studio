@@ -4,7 +4,7 @@
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason} from './arachne_hud.mjs';
-import {deriveNativeDetailCamera,contextTransform,contextPoint,contextRect} from './arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,contextTransform,contextPoint,contextRect,detailCrop} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -160,6 +160,14 @@ async function compositeNative(row){
   const pop=await prepareNativePopover({sharp,native:layoutNative,detail:cached.detail,point:contextPoint(row.anchor),targetRect:contextRect(row.targetRect),detailRect:cached.capture.rect,label:'局部实拍 · '+(human||source),w:width,h:height});
   f.active=null;f.op.detail=dim;
   if(pop){
+   // Reuse V8 safe placement and overlay. Only tighten its image crop around
+   // the real second-camera projected bounds; never enlarge the wide view.
+   if(!cached.tightCrop){
+    const [left,top,cropWidth,cropHeight]=detailCrop(cached.capture.rect,width,height);
+    const png=await sharp(cached.detail).extract({left,top,width:cropWidth,height:cropHeight}).resize(pop.rw,pop.rh).flatten({background:"#182a33"}).png().toBuffer();
+    cached.tightCrop={sourceCrop:[left,top,cropWidth,cropHeight],png:png.toString("base64")};
+   }
+   Object.assign(pop,cached.tightCrop);
    f.popover=pop;displayNative=layoutNative;
    r.grid=r.grid.map(line=>[...contextPoint(line.slice(0,2)),...contextPoint(line.slice(2))]);
    const layoutWideFile='layout-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';

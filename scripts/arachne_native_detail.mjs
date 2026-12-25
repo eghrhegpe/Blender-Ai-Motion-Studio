@@ -28,3 +28,15 @@ export const contextTransform=Object.freeze({left:12,top:140,width:832,height:46
 export function contextPoint(point,t=contextTransform){return point?[t.left+point[0]*t.width/1280,t.top+point[1]*t.height/720]:null;}
 export function contextRect(rect,t=contextTransform){return rect?[...contextPoint(rect.slice(0,2),t),...contextPoint(rect.slice(2),t)]:null;}
 
+
+// The V8 generic crop reserves abundant context around the object, which can
+// defeat magnification for elongated boards. Fit the actual second-camera
+// bounding rectangle with 16% total margin and preserve the 16:9 aspect.
+export function detailCrop(rect,w=1280,h=720){
+ if(!Array.isArray(rect)||rect.length!==4||!rect.every(Number.isFinite)||w*9!==h*16||w%16)throw Error('invalid detail crop input');
+ const [l,t,r,b]=rect;if(!(0<=l&&l<r&&r<=w&&0<=t&&t<b&&b<=h))throw Error('invalid detail projection');
+ const cw=Math.min(w,Math.ceil(Math.max(r-l,(b-t)*w/h)*1.16/16)*16),ch=cw*9/16;
+ const x=Math.round(Math.max(0,Math.min(w-cw,(l+r-cw)/2))),y=Math.round(Math.max(0,Math.min(h-ch,(t+b-ch)/2)));
+ if(x>l||y>t||x+cw<r||y+ch<b)throw Error('detail crop clips target');
+ return [x,y,cw,ch];
+}

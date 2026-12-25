@@ -67,10 +67,11 @@ def _affine(v,x,y,sx,sy):
 
 def _expected_crop(rect,w,h):
     l,t,r,b=rect;cx=(l+r)/2;cy=(t+b)/2
-    cw=min(w,max(w*.18,(r-l)*2.25,(b-t)*2.1*w/h));ch=cw*h/w
+    cw=min(w,math.ceil(max(r-l,(b-t)*w/h)*1.16/16)*16);ch=cw*9//16
     roundjs=lambda v:math.floor(v+.5)
     left=roundjs(max(0,min(w-cw,cx-cw/2)));top=roundjs(max(0,min(h-ch,cy-ch/2)))
-    return [left,top,min(w-left,roundjs(cw)),min(h-top,roundjs(ch))]
+    require(left<=l and top<=t and left+cw>=r and top+ch>=b,'detail crop clips native target')
+    return [left,top,cw,ch]
 
 def _verify_details(data,plan,m,render):
     """Verify actual second-camera/native RGBA evidence without trusting self-reported overlap."""
