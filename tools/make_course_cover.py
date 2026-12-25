@@ -1,4 +1,4 @@
-"""Compose a course cover (1200×675 WebP) from a real film still plus typography.
+"""Extract a verified film frame, or explicitly create a separate editorial cover.
 
 课程封面是仓库资产 `docs/media/covers/<课程>.webp`，由建站脚本按名字取用；没有这张图，
 卡片只能落到渐变占位壳上，看起来像"这节课没有作品图"。这个工具把成片里的一帧当底图，
@@ -7,19 +7,20 @@
 用法：
 
     python3 tools/make_course_cover.py \
-        --film lesson.mp4 --expect-sha256 <artifacts.index.json 里的 lesson.mp4 摘要> \
+        --composite --film lesson.mp4 --expect-sha256 <artifacts.index.json 里的 lesson.mp4 摘要> \
         --eyebrow "ARACHNE / N29 · 原生程序化" \
         --title "原生折返百褶裙" \
         --subtitle "16 个单向折返 · 真实面组双色 · 独立腰头与黄铜双扣" \
         --note "程序化几何 · 无面板成片截帧" \
         --out docs/media/covers/n29-native-pleated-skirt.webp
 
-底图不足 16:9 会居中裁切；文字超宽会按词换行，最多三行。
+精确影片封面默认使用 --film --course --release --source-video-sha256 --out（可选 --frame/--check），不重排文字。只有明确选择 --composite 或提供 --still 才生成宣传合成图；这类图不拥有精确帧来源记录。底图不足 16:9 的宣传合成会居中裁切。
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -138,19 +139,79 @@ def last_still(film: Path) -> Image.Image:
     return _cover_crop(Image.open(tmp))
 
 
+RESIZE='Pillow LANCZOS, RGB, 16:9 full-frame'
+
+
+def digest(path):
+    with Path(path).open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def decode_frame(film, frame):
+    rows=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','json',str(film)],timeout=30))['streams']
+    if len(rows)!=1: raise ValueError('film has no video stream')
+    w,h=rows[0]['width'],rows[0]['height']
+    if w*9!=h*16: raise ValueError('course cover requires full 16:9 title frame; no silent crop')
+    raw=subprocess.check_output(['ffmpeg','-nostdin','-v','error','-threads','1','-i',str(film),'-map','0:v:0',
+                                 '-vf',f'select=eq(n\\,{frame})','-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-threads','1','-'],timeout=120)
+    if len(raw)!=w*h*3: raise ValueError('requested frame absent or malformed')
+    return Image.frombytes('RGB',(w,h),raw).resize((W,H),Image.Resampling.LANCZOS)
+
+
+def make_cover(film,out,*,course,release,source_video_sha256,frame=0,check=False):
+    film,out=Path(film),Path(out)
+    if type(frame) is not int or frame<0: raise ValueError('frame must be a zero-based non-negative integer')
+    if digest(film)!=source_video_sha256: raise ValueError('source video SHA-256 mismatch')
+    image=decode_frame(film,frame);expected=image.tobytes();sidecar=out.with_suffix(out.suffix+'.json')
+    if not check:
+        out.parent.mkdir(parents=True,exist_ok=True)
+        image.save(out,'WEBP',lossless=True,method=6)
+    with Image.open(out) as loaded:
+        if loaded.size!=(W,H) or loaded.convert('RGB').tobytes()!=expected:
+            raise ValueError('cover pixels differ from selected resized film frame')
+    data={'schema':'bams-film-frame-cover-v1','course':course,'release':release,'sourceVideoSha256':source_video_sha256,
+          'frame':frame,'width':W,'height':H,'resize':RESIZE,'coverSha256':digest(out),
+          'pixelSha256':hashlib.sha256(expected).hexdigest()}
+    if check:
+        if json.loads(sidecar.read_text())!=data: raise ValueError('cover provenance sidecar mismatch')
+    else: sidecar.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+    return data
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--still", type=Path, help="成片截帧（PNG/JPG）")
-    src.add_argument("--film", type=Path, help="成片 MP4；自动取 95% 处的一帧")
+    src.add_argument("--film", type=Path, help="成片 MP4；默认提取精确标题帧")
+    ap.add_argument("--composite", action="store_true", help="明确制作宣传排版图，不声明真实首帧")
+    ap.add_argument("--course", help="精确帧模式：课程 ID")
+    ap.add_argument("--release", help="精确帧模式：发布版本")
+    ap.add_argument("--source-video-sha256", help="精确帧模式：原影片摘要")
+    ap.add_argument("--frame", type=int, default=0, help="精确帧模式：零基帧号")
+    ap.add_argument("--check", action="store_true", help="校验已存精确帧与来源记录")
     ap.add_argument("--expect-sha256", help="成片的 SHA-256；必须等于 artifacts.index.json 登记的摘要，"
                                             "不能用未经校验的成片副本取帧")
-    ap.add_argument("--eyebrow", required=True, help="顶部一行小字，例如 ARACHNE / N29 · 原生程序化")
-    ap.add_argument("--title", required=True, help="课程标题")
+    ap.add_argument("--eyebrow", help="顶部一行小字，例如 ARACHNE / N29 · 原生程序化")
+    ap.add_argument("--title", help="课程标题")
     ap.add_argument("--subtitle", default="", help="一句作品说明，按 · 分段更易读")
     ap.add_argument("--note", default="", help="左下角小字，写清素材来源")
     ap.add_argument("--out", required=True, type=Path, help="输出，推荐 docs/media/covers/<课程>.webp")
     args = ap.parse_args()
+    if args.film and not args.composite:
+        if not (args.course and args.release and args.source_video_sha256):
+            ap.error("精确影片封面需要 --course、--release、--source-video-sha256；宣传合成另用 --composite")
+        if args.eyebrow or args.title or args.subtitle or args.note or args.expect_sha256:
+            ap.error("精确影片封面不能再次叠字或使用合成模式参数")
+        record = make_cover(args.film, args.out, course=args.course, release=args.release,
+                            source_video_sha256=args.source_video_sha256, frame=args.frame, check=args.check)
+        print(json.dumps(record, ensure_ascii=False))
+        return
+    if args.check or args.course or args.release or args.source_video_sha256 or args.frame != 0:
+        ap.error("精确帧校验参数不能用于宣传合成")
+    if not (args.eyebrow and args.title):
+        ap.error("宣传合成需要 --eyebrow 与 --title")
+    # Never overwrite a provenance-bound image with an unrelated composite.
+    if args.out.with_suffix(args.out.suffix + ".json").exists():
+        ap.error("该路径已有精确帧来源记录；请另存宣传合成图")
     still = args.still if args.still else None
     if args.film:
         if not args.expect_sha256:

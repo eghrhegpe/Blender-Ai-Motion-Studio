@@ -32,6 +32,7 @@ SCENE = ROOT / "engine" / "scene.py"
 MODE_SKIP = {"RAD", "CRAD"}
 SYNTHETIC_STEPS = {
     "PS": {"cmd": "PS 0.9 0.3", "title": "PS"},
+    "PGF": {"cmd": "PGF 0.02 0.012", "title": "PGF"},
     "SPLIT": {"cmd": "SPLIT", "title": "SPLIT"},
     "ARRAY": {"cmd": "ARRAY X 2 1", "title": "ARRAY"},
     "MATNEW": {"cmd": "MATNEW 1", "title": "MATNEW"},
