@@ -42,6 +42,8 @@
 - 物体模式 `G/S/R` 以物体原点为轴心；原语默认 `ADD` 边长 2 m、`CYL` 半径 1 深 2、`TOR` 主 1 次 0.25、`CIRC` 半径 1。
 - 材质：顶层 `materials` 最多 8 个（`name`、`color[r,g,b]`，可选 0–1 `roughness`、`metallic`）；教学顺序 `MATNEW → MATCOLOR → MATPROP → MAT`，命令参数可写稳定材质名或调色板槽号。
 - 章节 `expect` 按物体名校验 `size/center/tol/frame/symmetric/waist/notch/modifiers/rays/topology/form`；字段细节见 [COMMANDS.md](COMMANDS.md)。
+- 前几章写了 `expect`、末章没写时 `check` 会警告：契约只覆盖到中途，改尺寸或加步骤后末态没人守。数值取 `preview` 后校验器报出的实测值，不要用渲染里带修改器的包围盒。
+- 同一命令在不同目标上要给得出不同的话：`FACE` 的提示会按 `normal` 写成「朝上的顶面（+Z）」「朝下的底面（-Z）」，没写 `normal` 时只能靠 `near` 坐标描述。
 
 ## 能力查询（按需三层）
 
