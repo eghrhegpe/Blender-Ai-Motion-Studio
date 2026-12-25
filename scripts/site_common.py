@@ -275,18 +275,21 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         tier, _meaning = difficulty_text(info["load"])
         level_key = LEVEL_KEYS.get(tier, "beginner")
         chips = [tier, f'{info["steps"]} 步', f'{len(info["chapters"])} 章']
+        # 状态与版本数不是这门课的教学内容，放进灰色那行的一串里；标签只留难度/步数/章数
+        # 三个，卡片标签数才稳定，窄卡宽下不会因为"线上几个版本"多换一行。
+        status = []
         if note:
-            chips.append(note)
+            status.append(note)
         releases = plan.releases.get(cid, [])
         if releases:
-            chips.append(f'本地 {len(releases)} 个版本')
+            status.append(f'本地 {len(releases)} 个版本')
         online = plan.online.get(cid, [])
         mirror = plan.mirror.get(cid)
         if mirror and mirror["state"] == "ready":
-            # "有跟练页" already implies a published online version; one status chip is enough.
-            chips.append("有跟练页")
+            # "有跟练页" already implies a published online version; one status entry is enough.
+            status.append("有跟练页")
         elif online:
-            chips.append(f'线上 {len(online)} 个版本')
+            status.append(f'线上 {len(online)} 个版本')
     lede = info["subtitle"] or info["summary"]
     # 卡片正文永远带标题。标题帧封面（成片首帧，字已经烧在图上）以前会把 h3 藏成 sr-only，
     # 于是同一排里有的卡正文第一行是标题、有的是"创建"，而且缩略图尺寸下封面上的字只有 10px 左右，
@@ -309,7 +312,12 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         # "学完能" + "能够…" would read "学完能能够…"; when the outcome already starts with 能, use "学完" + "能够…".
         outcome_prefix = "学完" if _meaning.startswith("能") else "学完能"
         outcome_html = f'<p class="card-outcome"><span>{outcome_prefix}</span>{escape(_meaning)}</p>'
-    card_meta = f'代码建模 · {escape(category)}' if procedural else f'操作量 {info["load"]} · {escape(category)}'
+    if procedural:
+        card_meta = f'代码建模 · {escape(category)}'
+    else:
+        card_meta = f'操作量 {info["load"]} · {escape(category)}'
+        if status:
+            card_meta += " · " + " · ".join(escape(item) for item in status)
     if procedural and note:
         card_meta += f' · {escape(note)}'
     lede_html = f'<p class="card-lede">{escape(lede)}</p>' if lede else ""

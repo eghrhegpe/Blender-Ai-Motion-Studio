@@ -132,6 +132,19 @@ class SiteNavContract(unittest.TestCase):
             self.assertNotIn("sr-only", card)
             self.assertRegex(card, r'<h3><a href="[^"]+">')
 
+    def test_course_cards_keep_three_chips(self):
+        # 版本数与跟练状态不是教学内容，放在灰色那行；标签固定三个（难度/步数/章数，或
+        # 引擎/构建次数/交付物），窄卡宽下才不会因为"线上几个版本"多换一行。
+        courses = self.files["courses/index.html"].decode("utf-8")
+        cards = re.findall(r'<article class="course-card"[^>]*>.*?</article>', courses, re.S)
+        self.assertGreater(len(cards), 20)
+        for card in cards:
+            chips = re.findall(r"<li>([^<]+)</li>", card)
+            self.assertEqual(len(chips), 3, chips)
+            for moved in ("个版本", "有跟练页"):
+                self.assertFalse(any(moved in chip for chip in chips), (chips, moved))
+            self.assertIn("card-meta", card)
+
     def test_docs_menus_live_inside_the_nav_row(self):
         header = re.search(r"<header class=\"top\">(.*?)</header>", self.index, re.S).group(1)
         nav = re.search(r"<nav[^>]*>(.*?)</nav>", header, re.S).group(1)
