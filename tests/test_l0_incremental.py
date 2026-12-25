@@ -114,15 +114,23 @@ class SegmentKeyTests(unittest.TestCase):
         self.assertEqual(len(set(before) & set(after)), 0)
 
 
-def make_png(pixel, text=None):
-    """A minimal 1x1 RGB PNG, optionally carrying a tEXt chunk like Blender's."""
-    raw = b"\x00" + bytes(pixel)
+def make_png(pixel, text=None, shape=(1, 1), channels=3, row_filter=0):
+    """A minimal PNG, optionally carrying a tEXt chunk like Blender's.
+
+    `row_filter` is written verbatim: the digest hashes decompressed row data as it is, so a
+    different filter byte is a different digest even for the same picture.
+    """
+    width, height = shape
+    unit = bytes((tuple(pixel) * channels)[:channels])
+    raw = b"".join(bytes([row_filter]) + unit * width for _ in range(height))
+    colour = {3: 2, 4: 6}[channels]
 
     def chunk(kind, body):
         return (struct.pack(">I", len(body)) + kind + body
                 + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF))
 
-    out = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, colour, 0, 0, 0)
+    out = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
     if text:
         out += chunk(b"tEXt", text)
     return out + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
@@ -152,6 +160,22 @@ class PixelDigestTests(unittest.TestCase):
         one = self.write("a.png", make_png((10, 20, 30)))
         two = self.write("b.png", make_png((10, 20, 31)))
         self.assertNotEqual(l0_incremental.digest_pixels(one), l0_incremental.digest_pixels(two))
+
+    def test_same_row_bytes_different_shape_does_not_collide(self):
+        """4x1 RGB and 3x1 RGBA both decompress to 13 zero bytes. Without the header in the
+        digest, two different pictures would look identical to the cache."""
+        flat = self.write("a.png", make_png((0, 0, 0), shape=(4, 1), channels=3))
+        deep = self.write("b.png", make_png((0, 0, 0), shape=(3, 1), channels=4))
+        self.assertNotEqual(l0_incremental.digest_pixels(flat),
+                            l0_incremental.digest_pixels(deep))
+
+    def test_row_filters_are_hashed_as_is(self):
+        """The filter byte is not decoded, so the same picture saved with a different filter
+        hashes differently. That direction is safe: extra work, never a wrong reuse."""
+        plain = self.write("a.png", make_png((10, 20, 30), row_filter=0))
+        filtered = self.write("b.png", make_png((10, 20, 30), row_filter=1))
+        self.assertNotEqual(l0_incremental.digest_pixels(plain),
+                            l0_incremental.digest_pixels(filtered))
 
     def test_not_a_png_is_refused(self):
         path = self.write("x.png", b"half a png")

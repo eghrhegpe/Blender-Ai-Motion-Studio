@@ -69,6 +69,10 @@ def digest_file(path):
         return hashlib.sha256(handle.read()).hexdigest()
 
 
+# Bump when digest_pixels changes meaning: the memo table stores digests, so a new algorithm
+# reading old entries would keep reporting the old answer, and every frame would look reused.
+PIXEL_SCHEMA = 2
+
 previous = {}
 # byte digest -> pixel digest. Decompressing 336 frames costs about 3 s; hashing them costs
 # 0.4 s, so an untouched rerun should not pay for the decompression again.
@@ -77,7 +81,7 @@ if os.path.isfile(MANIFEST):
     try:
         with open(MANIFEST) as handle:
             old = json.load(handle)
-        if old.get("signature") == SIGNATURE:
+        if old.get("signature") == SIGNATURE and old.get("pixelSchema") == PIXEL_SCHEMA:
             previous = old.get("frames", {})
             pixels = old.get("pixels", {})
     except (ValueError, KeyError):
@@ -174,7 +178,7 @@ for entry in stats["perFrame"]:
     rendered += 1
 
 with open(MANIFEST, "w") as handle:
-    json.dump({"schema": 1, "signature": SIGNATURE, "frames": manifest,
-               "pixels": dict(sorted(pixels.items())[-2000:])},
+    json.dump({"schema": 1, "signature": SIGNATURE, "pixelSchema": PIXEL_SCHEMA,
+               "frames": manifest, "pixels": dict(sorted(pixels.items())[-2000:])},
               handle, ensure_ascii=False, indent=1)
 print(f"composited {rendered} frames, reused {skipped} of {len(stats['perFrame'])}")

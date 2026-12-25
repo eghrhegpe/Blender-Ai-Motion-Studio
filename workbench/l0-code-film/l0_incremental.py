@@ -39,25 +39,37 @@ def digest_pixels(path):
 
     Blender stamps a `tEXt Time` chunk into every frame, so two renders of the same picture
     differ byte for byte, and any layer keyed on the file bytes rebuilds itself for nothing.
-    The returned digest covers the decompressed image data, filter bytes included, so it
-    changes whenever a pixel does and stays put when only the metadata moves.
+    The digest covers the header (width, height, bit depth, colour type) plus the
+    decompressed row data, filter bytes included. Two consequences worth knowing:
+
+      * a different size or channel layout never collides, even when the row bytes happen to
+        have the same length - 4x1 RGB and 3x1 RGBA both decompress to 13 bytes;
+      * row filters are not decoded, so the same picture saved with a different filter byte
+        hashes differently. That only costs a redundant composite, never a wrong reuse, and
+        one Blender version picks the same filters for the same frame.
+
+    Metadata such as `tEXt Time` is ignored, which is the whole point: a rerender of the same
+    picture must hash the same.
     """
     with open(path, "rb") as handle:
         data = handle.read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("not a png: " + path)
     parts = []
+    header = b""
     offset = 8
     while offset + 8 <= len(data):
         length = struct.unpack(">I", data[offset:offset + 4])[0]
         kind = data[offset + 4:offset + 8]
         body = data[offset + 8:offset + 8 + length]
-        if kind == b"IDAT":
+        if kind == b"IHDR":
+            header = body[:10]
+        elif kind == b"IDAT":
             parts.append(body)
         elif kind == b"IEND":
             break
         offset += 12 + length
-    return hashlib.sha256(zlib.decompress(b"".join(parts))).hexdigest()
+    return hashlib.sha256(header + zlib.decompress(b"".join(parts))).hexdigest()
 
 
 def digest_tree(folder, names=("*.py",)):
