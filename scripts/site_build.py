@@ -447,6 +447,7 @@ def course_info(root, cid, display=None, meta=None):
         source = data.get("source") or {}
         film = data.get("film") or {}
         info["kind"] = "procedural"
+        info["engine"] = procedural_engine(root, source.get("script"))
         info["steps"] = source.get("steps", 0) if type(source.get("steps")) is int else 0
         info["shots"] = film.get("shots", 0) if type(film.get("shots")) is int else 0
         info["load"] = 0  # not comparable with DSL command difficulty
@@ -468,6 +469,27 @@ def course_info(root, cid, display=None, meta=None):
             })
     info["steps"] = sum(len(chapter["steps"]) for chapter in info["chapters"])
     return info
+
+
+def procedural_engine(root, script):
+    """程序化课用哪个工具生成几何：`Arachne`（官方 CLI，构建脚本经 `native_studio` 驱动）
+    还是 Blender 脚本。
+
+    卡片统一成"代码建模"之后，Arachne 课和 Blender 脚本课长得一样，只有每门都相同的
+    副标题里提到 Arachne，等于看不出来。判断依据是构建脚本本身，不新加数据字段：
+    走 Arachne 官方 CLI 的课都由 `native_studio` 驱动。
+    """
+    if not isinstance(script, str) or not script:
+        return None
+    try:
+        text = (root / script).read_text(encoding="utf-8", errors="replace")[:4000]
+    except OSError:
+        return None
+    if "native_studio" in text or "arachne" in text.lower():
+        return "arachne"
+    if "blender" in text.lower():
+        return "blender"
+    return None
 
 
 def category_info(root, extra=()):

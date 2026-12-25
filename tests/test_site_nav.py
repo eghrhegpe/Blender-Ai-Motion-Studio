@@ -94,6 +94,25 @@ class SiteNavContract(unittest.TestCase):
             self.assertNotIn("card-cover fallback", card.group(0), cid)
             self.assertIn(cover, card.group(0), cid)
 
+    def test_procedural_cards_say_which_engine_built_the_geometry(self):
+        # "代码建模"统一之后，Arachne 课和 Blender 脚本课在卡上长得一样；引擎必须单独占一个标签，
+        # 否则只能从每门都相同的副标题句子里猜。
+        courses = self.files["courses/index.html"].decode("utf-8")
+        expected = {
+            "n26-native-boots": "Arachne",
+            "n28-native-sailor": "Arachne",
+            "n29-native-pleated-skirt": "Arachne",
+            "n30-native-neckerchief": "Arachne",
+            "n31-native-pleated-shorts": "Arachne",
+            "quarry-procedural": "Blender 脚本",
+        }
+        for cid, chip in expected.items():
+            card = re.search(rf'<article class="course-card"[^>]*>(?:(?!</article>).)*{re.escape(cid)}/index\.html(?:(?!</article>).)*</article>',
+                             courses, re.S)
+            self.assertIsNotNone(card, cid)
+            chips = re.findall(r"<li>([^<]+)</li>", card.group(0))
+            self.assertEqual(chips[0], chip, f"{cid} 的首个标签应为 {chip}，实际 {chips}")
+
     def test_docs_menus_live_inside_the_nav_row(self):
         header = re.search(r"<header class=\"top\">(.*?)</header>", self.index, re.S).group(1)
         nav = re.search(r"<nav[^>]*>(.*?)</nav>", header, re.S).group(1)

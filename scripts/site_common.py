@@ -243,6 +243,13 @@ def cover_html(plan, out, cid, title, category_title, href, eager=False):
             f'<span>{escape(category_title)}</span></a>')
 
 
+ENGINE_CHIP = {
+    "arachne": "Arachne",
+    "blender": "Blender 脚本",
+    None: "程序化",
+}
+
+
 def course_card(plan, out, info, categories, assignments, category_title=None, compact=False, outcome=False, eager=False):
     cid = info["id"]
     href = rel_url(out, plan.course_out[cid])
@@ -253,7 +260,8 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     if procedural:
         # Build events are not manual steps; no DSL practice-load difficulty.
         level_key = "procedural"
-        chips = [f'{info["steps"]:,} 次构建']
+        # 引擎单独占一个标签并排在最前：Arachne 课和 Blender 脚本课在卡上必须一眼能分开。
+        chips = [ENGINE_CHIP.get(info.get("engine"), ENGINE_CHIP[None]), f'{info["steps"]:,} 次构建']
         if info.get("procedural_ready"):
             chips.extend(("源码同步", "视频教程"))
         else:

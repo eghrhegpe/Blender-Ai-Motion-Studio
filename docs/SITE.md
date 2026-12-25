@@ -165,6 +165,13 @@ python3 -m pytest tests/test_site_nav.py -q          # 顺序、命名、无绝�
 | `title` / `lang` | 站点名与 `<html lang>` |
 | `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug，默认「开始选课 → courses」「直接跟练页 → practice」）、`showcase_title` / `showcase_lead`、`featured`（课程 id 顺序）、`compare`（`strip.frames[]` 三帧对比：`image` / `step` / `label`；`sheet` 真实过程图：`image` / `title` / `note` / `alt` / `badge` / `course`）、`why`、`practice_title` / `practice_lead` / `practice_image` + `practice_alt` + `practice_caption`、`projects_title` |
 | `nav` | 顶栏分组；带 `"primary": true` 的组平铺为 首页 / 全部课程 / 知识中心 / 作品实践（原生场景不在这里，见上节），其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`practice`、`presentation`、`projects`、`learn`、`dev`；`paths` 仍可作为旧 slug 解析，但不再单独生成页面） |
+### 程序化课的引擎标签
+
+程序化课的卡片第一个标签写清几何是谁生成的：`Arachne`（构建脚本经 `native_studio` 驱动
+Arachne 官方 CLI）或 `Blender 脚本`，取不到依据时写 `程序化`。判断只看
+`source.script` 自身，不新加课程字段——原先统一成「代码建模」之后，Arachne 课和 Blender
+脚本课在目录里长得一样，只有每门都相同的副标题提到 Arachne，等于认不出来。
+
 ### 课程封面的两种状态
 
 - **帧绑定封面**（`<id>.webp` + `<id>.webp.json`）：`schema=bams-film-frame-cover-v1`，帧号落在课程片头轨道里，`coverSha256` 必须等于发布包 `poster` 的摘要、`sourceVideoSha256` 等于该包片头轨的摘要。构建时逐项校验；校验不过的封面会被跳过（回落占位），不会带着错误来源上线。
