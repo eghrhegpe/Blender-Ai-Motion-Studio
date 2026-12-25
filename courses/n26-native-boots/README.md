@@ -31,3 +31,23 @@ node scripts/arachne_transaction_visual.mjs --plan /new/output/plan.json \
 ```
 
 [实际呈现验收报告](../../docs/media/evidence/n26-transaction-v8-presentation.json)；教学版 SHA-256 `d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6`，506008 字节。最后批量复制的两条标注较近，有待优化；该版不声称已经验证 GUI 手工复现。
+
+### 动态概念片头
+
+正式回放新增 `lesson-intro.mp4` 默认轨（3 秒片头 + 原 31.875 秒教学）。它使用相同最终 GLB，复用 Arachne 原生视口捕获和 Blender `engine.render_plan.hero_layout` 版式。原生相机 −7.5°→+7.5°，72 个不同渲染帧；模型签名前后不变。字幕「从鞋垫截面开始」由真实起形记录支持。片头不是操作事件，进入第一步才开始原有时间轴；总 837 帧，尾部 765 帧逐帧解码 MD5 与教学版一致。网站的成品宣传封面取自这一动态片头解码首帧。
+
+复现（使用前述同一正式运行时与已验证的最终模型，输出必须全新）：
+
+```bash
+node scripts/arachne_native_intro_capture.mjs --runtime /path/to/resources \
+  --glb /path/to/final.glb --archive /path/to/original.arcd \
+  --native-report /path/to/replay-evidence/native/native-report.json --out /new/intro-capture
+python scripts/arachne_native_intro_compose.py --capture /new/intro-capture \
+  --v8 /path/to/pinned/lesson-visuals.mjs --course courses/n26-native-boots/n26-native-boots.json \
+  --out /new/intro
+python scripts/attach_procedural_intro.py --intro /new/intro/intro.mp4 \
+  --geometry /new/presentation/lesson-geometry.mp4 --fps 24 --lead-frames 72 --geometry-frames 765 \
+  --geometry-sha256 d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6 --out /new/complete
+```
+
+实际证据：[相机捕获](../../docs/media/evidence/n26-intro-native-capture.json)、[片头合成](../../docs/media/evidence/n26-intro-render.json)、[无重编码拼接](../../docs/media/evidence/n26-intro-binding.json)。完整片 `ce2023728c35132ebdffe2adf7fbe2850e90fb571f4e64fa5e0024390fad9e39` / 690896 bytes。原轨及原课 SHA 不改，媒体登记中的 `intro_frames` 和 `intro_source_sha256` 将新轨绑定于真实教学帧。

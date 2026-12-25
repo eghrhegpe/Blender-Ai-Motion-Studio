@@ -46,20 +46,39 @@
           "sha256": "44a2f7e07aea46dea5f8f100d41aedbc1e59523d28e07de259134412ed7ddf45",
           "size": 209979
         },
-        "cover.webp": {
-          "sha256": "72a632d331371c29af3b466ca4ecd17ebae402a1fc3a7e49dd906884d08d4745",
-          "size": 15896
-        },
         "lesson-geometry.mp4": {
           "size": 506008,
           "sha256": "d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6"
+        },
+        "lesson-intro.mp4": {
+          "sha256": "ce2023728c35132ebdffe2adf7fbe2850e90fb571f4e64fa5e0024390fad9e39",
+          "size": 690896
+        },
+        "intro-frame0.webp": {
+          "size": 209812,
+          "sha256": "de2396a0a9964695c0039407390099dffcf6317246becbd7c07c0ff3872e7e98"
         }
       },
       "viewer": {
         "html": "index.html",
         "video": "lesson.mp4",
-        "poster": "cover.webp",
-        "geometry": "lesson-geometry.mp4"
+        "poster": "intro-frame0.webp",
+        "geometry": "lesson-geometry.mp4",
+        "intro": "lesson-intro.mp4"
+      },
+      "intro_frames": 72,
+      "intro_source_sha256": "d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n26-native-boots",
+        "release": "V1",
+        "sourceVideoSha256": "ce2023728c35132ebdffe2adf7fbe2850e90fb571f4e64fa5e0024390fad9e39",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "de2396a0a9964695c0039407390099dffcf6317246becbd7c07c0ff3872e7e98",
+        "pixelSha256": "0e5d0311b58351cfb0212a3ec10cb2891ec1185701515f67deea16296bc99b1a"
       }
     },
     {

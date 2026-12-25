@@ -50,6 +50,7 @@ from site_common import (  # noqa: E402  (shared rendering primitives)
     _check_course_ref,
     _is_text,
     register_asset,
+    title_frame_repo_cover,
     nav_html,
     _footer_html,
     render_shell,
@@ -1230,8 +1231,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     # Procedural recordings never enter the DSL practice/learn mirror. A release
     # video may serve as the exact bound media instead; explicit local extra
     # courses may use their local build, but CI (--no-releases) cannot.
-    procedural_media, procedural_geometry, procedural_posters = {}, {}, {}
+    procedural_media, procedural_geometry, procedural_posters, procedural_intros = {}, {}, {}, {}
     plan.procedural_covers = {}
+    plan.concept_covers = {}
     for cid, info in infos.items():
         if info.get("kind") != "procedural":
             continue
@@ -1242,7 +1244,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             procedural_media[cid] = Path(video["path"])
         poster = roles.get("poster", {})
         if poster.get("status") == "ok":
-            procedural_posters[cid] = poster
+            procedural_posters[cid] = {**poster, "cover_provenance": (recorded.get("entry") or {}).get("cover_provenance")}
         # An optional panel-free cut of the same frames; the bound film is still
         # lesson.mp4 and remains the evidence.
         geometry = roles.get("geometry", {})
@@ -1259,6 +1261,18 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             local = root / "build" / cid / "output" / cid / "lesson.mp4"
             if local.is_file():
                 procedural_media[cid] = local
+        # An intro is a separately verified presentation of the SAME geometry
+        # teaching track, not an extra event or a replacement for source evidence.
+        entry = recorded.get("entry") or {}
+        intro = roles.get("intro", {})
+        if (intro.get("status") == "ok" and geometry.get("status") == "ok"
+                and geometry.get("sha256") == entry.get("intro_source_sha256")):
+            procedural_intros[cid] = {**intro, "lead": entry["intro_frames"],
+                                      "source_sha256": entry["intro_source_sha256"]}
+        elif "intro" in (entry.get("viewer") or {}):
+            if require_declared_assets:
+                raise ValueError(f"{cid}: 声明的片头教学版或同源几何成片校验失败")
+            print(f"[site] {cid}: 片头版未取到，本次退回原教学时间轴", file=sys.stderr)
     apply_mirror_budget(plan, infos)
     for cid, mirror in plan.mirror.items():
         if mirror["state"] == "ready":
@@ -1328,10 +1342,15 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                                             if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)
                                             else None)
                         poster = procedural_posters.get(cid)
+                        intro = procedural_intros.get(cid)
                         report = build_player(course_file, folder, media_path=media,
                                               geometry_path=procedural_geometry.get(cid),
                                               poster_path=Path(poster["path"]) if poster else None,
                                               poster_binding={"sha256": poster["sha256"], "size": poster["size"]} if poster else None,
+                                              intro_path=Path(intro["path"]) if intro else None,
+                                              intro_binding={"sha256": intro["sha256"], "size": intro["size"],
+                                                             "source_sha256": intro["source_sha256"]} if intro else None,
+                                              intro_frames=intro["lead"] if intro else None,
                                               course_index_href=rel_url(out, plan.course_index_out),
                                               source_repo_href=source_repo_href)
                         payload = {p.name: p.read_bytes() for p in folder.iterdir() if p.is_file()}
@@ -1340,6 +1359,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         files[posixpath.join(posixpath.dirname(out), name)] = content
                     if report.get("poster"):
                         plan.procedural_covers[cid] = posixpath.join(posixpath.dirname(out), report["poster"]["file"])
+                        if intro and (intro.get("cover_provenance") or procedural_posters[cid].get("cover_provenance")):
+                            plan.concept_covers[cid] = plan.procedural_covers[cid]
                     info["procedural_ready"] = True
                     procedural_reports[cid] = {k: v for k, v in report.items() if k != "output"} | {"state": "ready"}
                     continue
@@ -1451,6 +1472,17 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         if item["status"] != "ok":
                             continue
                         files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
+                # Use the exact first-frame bytes for the public poster too.
+                # The archived release JPEG and its checksums remain untouched.
+                rel = cover_repo_path(plan, cid)
+                if rel and title_frame_repo_cover(plan, cid, rel):
+                    out = f"practice/{cid}/index.html"
+                    url = register_asset(plan, out, rel)
+                    if out in pages:
+                        pages[out] = pages[out].replace('poster="cover.jpg"', f'poster="{escape(url, quote=True)}"', 1)
+                    elif out in files:
+                        html = files[out].decode("utf-8")
+                        files[out] = html.replace('poster="cover.jpg"', f'poster="{escape(url, quote=True)}"', 1).encode("utf-8")
             else:
                 pages[f"practice/{cid}/index.html"] = render_practice_degraded(plan, info, mirror)
         pages[plan.practice_out] = render_practice_index(plan, infos, categories, assignments)

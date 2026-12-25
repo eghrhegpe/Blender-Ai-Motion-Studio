@@ -900,6 +900,18 @@ def square_layout(step, local, total, meta, stage_width=SHARE_SQUARE_WIDTH,
     )
 
 
+def opening_subtitle(first_step, primitives, override=None):
+    """Use actual compiled first-step primitive; explicit course subtitle wins.
+
+    The caller supplies scene.primitives, the existing source of action names.
+    Unknown steps use a neutral truthful opening rather than guessing a cube.
+    """
+    if override is not None:
+        return override
+    primitive = primitives.get((first_step or {}).get("op"))
+    return f"从{primitive}开始建模" if primitive else "从首个建模操作开始"
+
+
 def hero_layout(*, title, number="01", subtitle=None, closing=None, summary=None, step_count,
                 title_offset=0, ending=False, plan=None):
     """Resolve the master-movie hero/outro text slots from the shared shell plan."""

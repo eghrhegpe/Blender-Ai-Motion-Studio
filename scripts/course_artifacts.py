@@ -112,12 +112,41 @@ def validate_manifest(data, origin=INDEX):
             _fail(origin, f"{where}.viewer.video is required")
         if "poster" in viewer and (not isinstance(viewer["poster"], str) or not viewer["poster"]):
             _fail(origin, f"{where}.viewer.poster must be a file name when present")
+        if "intro" in viewer:
+            if not isinstance(viewer.get("intro"), str) or not viewer["intro"] or not isinstance(viewer.get("geometry"), str) or not viewer["geometry"]:
+                _fail(origin, f"{where}.viewer.intro requires a named geometry track")
+            if type(entry.get("intro_frames")) is not int or not 0 < entry["intro_frames"] <= 600:
+                _fail(origin, f"{where}.intro_frames must be a positive frame count up to 600")
+            if not isinstance(entry.get("intro_source_sha256"), str) or not releases_index.HEX64.fullmatch(entry["intro_source_sha256"]):
+                _fail(origin, f"{where}.intro_source_sha256 must bind the source geometry track")
+        elif "intro_frames" in entry or "intro_source_sha256" in entry:
+            _fail(origin, f"{where} intro metadata without a viewer.intro")
         assets = entry.get("assets")
         if not isinstance(assets, dict) or not assets:
             _fail(origin, f"{where}.assets must be a non-empty object")
         names = set(viewer.values())
         if set(assets) != names:
             _fail(origin, f"{where}.assets keys must match viewer files {sorted(names)}")
+        if "intro" in viewer:
+            source = assets.get(viewer["geometry"])
+            if (viewer["intro"] == viewer["geometry"] or not isinstance(source, dict)
+                    or source.get("sha256") != entry["intro_source_sha256"]):
+                _fail(origin, f"{where}.intro must refer to a separate track and the registered geometry digest")
+        if "cover_provenance" in entry:
+            cover = entry["cover_provenance"]
+            try:
+                good = (isinstance(cover, dict) and cover["schema"]=="bams-film-frame-cover-v1"
+                        and cover["course"]==course and cover["release"]==version
+                        and type(cover["frame"]) is int and 0 <= cover["frame"] < entry["intro_frames"]
+                        and (cover["width"],cover["height"])==(1200,675)
+                        and cover["resize"]=="Pillow LANCZOS, RGB, 16:9 full-frame"
+                        and releases_index.HEX64.fullmatch(cover["pixelSha256"])
+                        and cover["coverSha256"]==assets[viewer["poster"]]["sha256"]
+                        and cover["sourceVideoSha256"]==assets[viewer["intro"]]["sha256"])
+            except (KeyError,TypeError):
+                good=False
+            if not good:
+                _fail(origin, f"{where}.cover_provenance must bind the title frame and exact registered media")
         for name, meta in assets.items():
             if not isinstance(name, str) or "/" in name or name in (".", ".."):
                 _fail(origin, f"{where}.assets has an unsafe file name: {name!r}")
@@ -165,6 +194,9 @@ def artifact_entries(manifest):
             "viewer": entry["viewer"],
             "source": entry["source"],
             "entry": entry,
+            **({"cover_provenance": entry["cover_provenance"]} if "cover_provenance" in entry else {}),
+            **({"intro_frames": entry["intro_frames"], "intro_source_sha256": entry["intro_source_sha256"]}
+               if "intro" in entry["viewer"] else {}),
             **({"inputs": {"course_sha256": entry["course_sha256"]}}
                if "course_sha256" in entry else {}),
         }

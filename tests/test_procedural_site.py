@@ -3,6 +3,8 @@
 import json
 import base64
 import hashlib
+import shutil
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -79,6 +81,44 @@ class ProceduralSiteTests(unittest.TestCase):
             self.assertNotIn(prefix+"poster.png", broken)
             self.assertNotIn(f'{cid}/poster.png', broken["courses/index.html"].decode())
             self.assertEqual(broken[prefix+"lesson.mp4"], media.read_bytes())
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "media tools required")
+    def test_intro_asset_is_bound_and_published_independently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = SiteBuildCase().make_root(tmp)
+            course, media = fixture(root)
+            cid = "test-procedural"
+            (root / "courses" / "manifest.json").write_text(json.dumps({"schema": 1, "courses": [cid]}))
+            staged = root / "release-assets"; folder = staged / f"course-{cid}-V1"
+            build_player(course, folder)
+            geometry = folder / "lesson-geometry.mp4"; geometry.write_bytes(media.read_bytes())
+            intro = folder / "lesson-intro.mp4"
+            concat = folder / "concat.txt"; concat.write_text("file 'lesson-geometry.mp4'\nfile 'lesson-geometry.mp4'\n")
+            subprocess.run(["ffmpeg","-nostdin","-v","error","-f","concat","-safe","1","-i",str(concat),
+                            "-map","0:v:0","-c","copy",str(intro)],check=True,timeout=20)
+            index = course_artifacts.record(None,cid,"V1",folder,"ci-artifacts")
+            row = index["artifacts"][0]
+            for role, file in (("geometry",geometry),("intro",intro)):
+                payload = file.read_bytes(); row["viewer"][role] = file.name
+                row["assets"][file.name] = {"sha256":hashlib.sha256(payload).hexdigest(),"size":len(payload)}
+            row["intro_frames"] = 40
+            row["intro_source_sha256"] = row["assets"][geometry.name]["sha256"]
+            bad = json.loads(json.dumps(index)); bad["artifacts"][0]["intro_source_sha256"] = "0"*64
+            with self.assertRaises(ValueError): course_artifacts.validate_manifest(bad,"test")
+            course_artifacts.write_manifest(root/"artifacts.index.json",index)
+            sc = root/"site.json"; cfg = json.loads(sc.read_text()); cfg["artifacts_index"] = "artifacts.index.json"
+            sc.write_text(json.dumps(cfg))
+            prefix = f"courses/{cid}/"
+            public = site_build.build(root,use_releases=False,release_assets=staged,require_declared_assets=True)
+            self.assertEqual(public[prefix+"lesson-intro.mp4"],intro.read_bytes())
+            self.assertEqual(public[prefix+"lesson.mp4"],media.read_bytes())
+            self.assertIn('src="lesson-intro.mp4"',public[prefix+"index.html"].decode())
+            bad_bytes=bytearray(intro.read_bytes());bad_bytes[-1]^=1;intro.write_bytes(bad_bytes)
+            with self.assertRaisesRegex(ValueError,"片头教学版"):
+                site_build.build(root,use_releases=False,release_assets=staged,require_declared_assets=True)
+            fallback=site_build.build(root,use_releases=False,release_assets=staged)
+            self.assertNotIn(prefix+"lesson-intro.mp4",fallback)
+            self.assertEqual(fallback[prefix+"lesson-geometry.mp4"],geometry.read_bytes())
 
     def test_explicit_local_course_and_fail_closed_public_build(self):
         with tempfile.TemporaryDirectory() as tmp:

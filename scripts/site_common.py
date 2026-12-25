@@ -4,6 +4,7 @@ Page modules (site_home/site_course/site_docs) import these primitives; site_bui
 re-exports the same names so existing imports and tests keep working.
 """
 from html import escape
+from hashlib import sha256
 import json
 import posixpath
 import re
@@ -148,12 +149,49 @@ def difficulty_text(load):
     return "挑战", "能够处理复杂结构"
 
 
+def title_frame_repo_cover(plan, cid, rel):
+    """Verify a frame-provenance override against the exact registered video."""
+    path = plan.root / rel
+    sidecar = path.with_suffix(path.suffix + ".json")
+    if not sidecar.is_file():
+        return False
+    try:
+        row = json.loads(sidecar.read_text(encoding="utf-8"))
+        if (row["schema"] != "bams-film-frame-cover-v1" or row["course"] != cid
+                or (row["width"], row["height"]) != (1200, 675)
+                or type(row["frame"]) is not int or row["frame"] < 0
+                or row["coverSha256"] != sha256(path.read_bytes()).hexdigest()
+                or not re.fullmatch(r"[0-9a-f]{64}", row["pixelSha256"])):
+            return False
+        online = (getattr(plan, "online", None) or {}).get(cid, [])
+        if online:
+            release = online[0]["entry"]
+            return (row["release"] == online[0]["version"]
+                    and row["sourceVideoSha256"] == release["assets"]["lesson.mp4"]["sha256"])
+        for artifact in (getattr(plan, "artifacts_index", None) or {}).get("artifacts", []):
+            if artifact["course"] == cid and artifact.get("cover_provenance") == row:
+                return True
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
+    return False
+
+
 def cover_repo_path(plan, cid):
     for ext in COVER_EXTS:
         rel = f"docs/media/covers/{cid}{ext}"
-        if (plan.root / rel).is_file():
+        path = plan.root / rel
+        if path.is_file():
+            if path.with_suffix(path.suffix + ".json").is_file() and not title_frame_repo_cover(plan, cid, rel):
+                continue  # an obsolete claimed exact frame must not override a new release
             return rel
     return None
+
+
+def title_frame_cover(plan, cid):
+    if cid in (getattr(plan, "concept_covers", None) or {}):
+        return True
+    rel = cover_repo_path(plan, cid)
+    return bool(rel and title_frame_repo_cover(plan, cid, rel))
 
 
 def register_asset(plan, out, rel):
@@ -179,6 +217,9 @@ def cover_mirror_path(plan, cid):
 
 
 def cover_src(plan, out, cid):
+    exact = (getattr(plan, "concept_covers", None) or {}).get(cid)
+    if exact:
+        return rel_url(out, exact)
     cover = cover_repo_path(plan, cid)
     if cover:
         return register_asset(plan, out, cover)
@@ -192,7 +233,8 @@ def cover_html(plan, out, cid, title, category_title, href, eager=False):
     src = cover_src(plan, out, cid)
     if src:
         loading = "" if eager else ' loading="lazy"'
-        return (f'<a class="card-cover" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
+        klass = "card-cover title-frame-cover" if title_frame_cover(plan, cid) else "card-cover"
+        return (f'<a class="{klass}" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
                 f'<img src="{escape(src, quote=True)}" alt=""{loading}></a>')
     return (f'<a class="card-cover fallback" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
             f'<span>{escape(category_title)}</span><strong>{escape(title)}</strong></a>')
@@ -226,7 +268,8 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     elif online:
         chips.append(f'线上 {len(online)} 个版本')
     lede = info["subtitle"] or info["summary"] or cid
-    titles = (f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
+    titles = (f'<h3 class="sr-only">{escape(info["title"])}</h3>' if title_frame_cover(plan, cid)
+              else f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
     entry = ""
     selection = info.get("selection")
     if selection:

@@ -1,0 +1,16 @@
+{
+  "schema": "bams-procedural-intro-v1",
+  "status": "passed",
+  "fps": 24,
+  "leadFrames": 72,
+  "geometryFrames": 765,
+  "totalFrames": 837,
+  "seconds": 34.875,
+  "introSha256": "f31839a8fd7a44970b61cccf24bda5cd7a93b8f79f157a0e24f18fa6f328bc16",
+  "geometrySha256": "d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6",
+  "videoSha256": "ce2023728c35132ebdffe2adf7fbe2850e90fb571f4e64fa5e0024390fad9e39",
+  "videoBytes": 690896,
+  "decodedFramesIdentical": 837,
+  "decodedGeometryFramesIdentical": 765,
+  "mode": "stream-copy; decoded frame hashes matched exactly"
+}

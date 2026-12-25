@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+/** Actual native Arachne viewport hero orbit from one verified final archived GLB.
+ * Reuse the native document-free viewport capture entry point used by transaction
+ * lessons. No mutation, no generated mesh, no animation interpolation of geometry.
+ */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn,execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+
+const run=promisify(execFile);
+const arg=Object.fromEntries(Array.from({length:Math.floor((process.argv.length-2)/2)},(_,i)=>[process.argv[2+i*2],process.argv[3+i*2]]));
+for(const k of ['--runtime','--glb','--archive','--native-report','--out'])if(!arg[k])throw Error('Missing '+k);
+const runtime=path.resolve(arg['--runtime']),glb=path.resolve(arg['--glb']),archive=path.resolve(arg['--archive']),nativeReport=path.resolve(arg['--native-report']),out=path.resolve(arg['--out']);
+const c=path.join(runtime,'workspace/workbench/console'),node=path.join(runtime,'runtime/node/bin/node'),browserPath=path.join(runtime,'runtime/browser/chrome-headless-shell');
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const check=(v,e)=>{if(!v)throw Error(e)};
+const reportBytes=await fs.readFile(nativeReport),source=JSON.parse(reportBytes),raw=await fs.readFile(glb),ab=await fs.readFile(archive),build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
+const pinnedCommit='9b5084f59ce06e45e129710192a976996c4f2f61',pinnedCLI='bb0eb8c4604c41898e68c60eead2d24fc43152a7bb79542beb6dcade09c58852';
+check(build.version==='0.4.0'&&build.sourceCommit===pinnedCommit&&build.sourceDirty===false&&sha(await fs.readFile(path.join(c,'arachne')))===pinnedCLI,'wrong native runtime');
+check(source.status==='passed'&&source.sourceOnly===true&&source.runtimeCommit===pinnedCommit&&source.sourceArchiveSha256===sha(ab)&&source.sourceGLBSha256===sha(raw)&&source.finalReferenceSha256===sha(raw),'source archive / GLB / native report not bound');
+const archiveInfo=await run('unzip',['-Z1',archive],{maxBuffer:1024*1024});
+const members=archiveInfo.stdout.trim().split('\n');
+const entry=members.includes('registration/model.glb')?'registration/model.glb':'model.glb';
+check(members.filter(x=>x===entry).length===1,'ambiguous archived final GLB');
+const archiveRead=await run('unzip',['-p',archive,entry],{encoding:'buffer',maxBuffer:100*1024*1024});
+check(archiveRead.stdout.equals(raw),'ARCD final model bytes differ');
+const final=source.frames.at(-1);
+check(final.camera?.projection==='orthographic'&&final.inputSha256===sha(raw)&&final.geometry.meshCount>0&&final.geometry.triangles>0,'missing final native frame camera or verified geometry');
+check([runtime,glb,archive,nativeReport].every(p=>{const r=path.relative(out,p);return r.startsWith('..'+path.sep)||r==='..'}),'output overlaps source');
+const fps=24,frames=72,angleDegrees=15,width=640,height=540;
+await fs.mkdir(out,{recursive:false});await fs.mkdir(path.join(out,'raw'));await fs.mkdir(path.join(out,'native-data'));
+const log=await fs.open(path.join(out,'service.log'),'w'),port=await new Promise((ok,err)=>{const s=net.createServer();s.on('error',err);s.listen(0,'127.0.0.1',()=>{const a=s.address().port;s.close(()=>ok(a));});});
+const base='http://127.0.0.1:'+port,began=performance.now();
+const env={...process.env,ARACHNE_DATA_DIR:path.join(out,'native-data'),ARACHNE_ALLOW_EXTERNAL_DATA:'1',ARACHNE_BROWSER:browserPath,NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost',ARACHNE_LINUX_BROWSER_FALLBACK:'chromium'};
+const service=spawn(node,[path.join(c,'server.mjs'),'--port',String(port)],{env,stdio:['ignore',log.fd,log.fd]});
+const report={schema:'bams-arachne-native-intro-capture-v1',status:'running',scope:'actual native final GLB viewport capture, camera only; intro separate from source teaching timeline',nativeRuntime:build,sourceArchiveSha256:sha(ab),sourceGLBSha256:sha(raw),sourceNativeReportSha256:sha(reportBytes),fps,frames,seconds:frames/fps,width,height,angleDegrees,rows:[]};
+const write=()=>fs.writeFile(path.join(out,'capture-report.json'),JSON.stringify(report,null,2)+'\n');
+let browser;
+try{
+  await write();let ready=false;
+  for(let i=0;i<150;i++){if(service.exitCode!==null)throw Error('Native service exited');try{if((await fetch(base+'/')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}
+  check(ready,'Native service startup timeout');
+  const require=createRequire(path.join(c,'package.json')),{chromium}=require('playwright-core');
+  const { launchRenderBrowser, hardwareRenderArgs }=await import('file://'+path.join(c,'render-browser.mjs'));
+  if(typeof launchRenderBrowser==='function') browser=await launchRenderBrowser({executablePath:browserPath,args:['--disable-background-networking',...hardwareRenderArgs()]});
+  else browser=await chromium.launch({headless:true,executablePath:browserPath,chromiumSandbox:true,args:['--disable-background-networking','--enable-gpu']});
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
+  const html=await fs.readFile(path.join(c,'public/paint.html'),'utf8'),map=html.match(/<script type="importmap">.*?<\/script>/s)?.[0];check(map,'missing native importmap');
+  await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname==='/native-hero')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style><body></body>'});if(u.pathname==='/final.glb')return route.fulfill({contentType:'model/gltf-binary',body:raw});return route.continue();});
+  await page.exposeFunction('saveHeroFrame',async row=>{
+    check(row.index===report.rows.length,'non-contiguous native camera captures');
+    const pixels=Buffer.from(row.png.split(',')[1],'base64');check(pixels.toString('hex',0,8)==='89504e470d0a1a0a'&&pixels.readUInt32BE(16)===width&&pixels.readUInt32BE(20)===height&&pixels[25]===6,'expected native RGBA PNG');
+    const file='raw/'+String(row.index).padStart(4,'0')+'.png',digest=sha(pixels);
+    check(!report.rows.some(r=>r.sha256===digest),'duplicate native orbit capture');
+    await fs.writeFile(path.join(out,file),pixels);delete row.png;report.rows.push({...row,file,sha256:digest});
+    if(row.index%12===0){await write();console.log('native camera frame',row.index,'/',frames);}
+  });
+  await page.goto(base+'/native-hero');
+  const result=await page.evaluate(async({camera:original,frames,angleDegrees,geometry})=>{
+      const [{createViewport},{createViewportModelLoader},T]=await Promise.all([import('/viewport3d.mjs'),import('/viewport-model-loader.mjs'),import('three')]);
+      const loader=createViewportModelLoader({embeddedOnly:true}),g=await loader.parseAsync(await(await fetch('/final.glb')).arrayBuffer(),'');
+      const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);
+      const messages=[],view=createViewport({host,previewOnly:true,localUI:true,onStatus(m,k){messages.push([m,k]);}});
+      const vec=x=>new T.Vector3(...x),target=vec(original.target),offset=vec(original.eye).sub(target),worldUp=new T.Vector3(0,1,0),startAngle=-angleDegrees/2*Math.PI/180;
+      const z=vec(original.eye).sub(target).normalize(),r=new T.Vector3().crossVectors(worldUp,z).normalize(),up=new T.Vector3().crossVectors(z,r);
+      const scene=g.scene;
+      function inventory(){
+        let meshes=0,triangles=0;const geometryRows=[];scene.updateMatrixWorld(true);
+        scene.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position.array,i=o.geometry.index?.array;triangles+=(i?.length??p.length/3)/3;geometryRows.push({position:[...p],indices:i?[...i]:null,matrix:o.matrixWorld.toArray(),material:o.material?.uuid??null});});
+        return {meshes,triangles,geometryRows};
+      }
+      async function signature(){
+        const all=inventory(),b=new TextEncoder().encode(JSON.stringify(all.geometryRows)),sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+        return{meshes:all.meshes,triangles:all.triangles,sha256:sha};
+      }
+      try{
+        view.showPreviewModel(scene);if(host.dataset.state!=='ready')throw Error('Native preview not ready '+messages);
+        view.setDisplay('material',false,false);view.setOverlays(false);
+        view.setEnvironment({environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',backgroundColor:'#E5E9DF',exposure:0});
+        const before=await signature();
+        if(before.meshes!==geometry.meshCount||before.triangles!==geometry.triangles)throw Error('archive geometry inventory differs from capture report '+JSON.stringify(before));
+        for(let i=0;i<frames;i++){
+          // Linear turn ensures each rendered frame conveys real camera motion.
+          const fraction=i/(frames-1),radians=startAngle+angleDegrees*Math.PI/180*fraction;
+          const eye=offset.clone().applyAxisAngle(worldUp,radians).add(target);
+          const camera={...original,eye:eye.toArray(),target:target.toArray(),up:up.clone().applyAxisAngle(worldUp,radians).toArray()};
+          view.applyCamera(camera);
+          const png=view.capture(),actual=view.readCamera();
+          if(actual.projection!=='orthographic'||actual.eye.some((v,k)=>Math.abs(v-camera.eye[k])>1e-7)||actual.target.some((v,k)=>Math.abs(v-camera.target[k])>1e-7)||Math.abs(actual.orthoHeight-camera.orthoHeight)>1e-7)throw Error('native camera differs from intended orbit');
+          const actualOffset=vec(actual.eye).sub(target),a0=offset.clone();a0.y=0;actualOffset.y=0;
+          const degree=Math.atan2(worldUp.dot(new T.Vector3().crossVectors(a0,actualOffset)),a0.dot(actualOffset))*180/Math.PI;
+          if(Math.abs(degree-radians*180/Math.PI)>1e-6)throw Error('camera yaw readback mismatch');
+          await window.saveHeroFrame({index:i,angleDegrees:degree,camera:actual,png});
+        }
+        const after=await signature();
+        if(JSON.stringify(before)!==JSON.stringify(after))throw Error('hero geometry changed during orbit');
+        return {before,after,geometryUnchanged:true};
+      }finally{view.dispose();host.remove();}
+    },{camera:final.camera,frames,angleDegrees,geometry:final.geometry});
+  check(report.rows.length===frames&&Math.abs(report.rows.at(-1).angleDegrees-report.rows[0].angleDegrees-angleDegrees)<1e-6,'incomplete or wrong orbit angle');
+  report.geometry=result;report.wallSeconds=(performance.now()-began)/1000;report.status='passed';await write();
+  console.log(JSON.stringify({status:'passed',frames,angleDegrees,wallSeconds:report.wallSeconds,geometry:result.before}));
+}catch(e){report.status='failed';report.error=String(e);await write();throw e;}finally{if(browser)await browser.close();service.kill();await log.close();}

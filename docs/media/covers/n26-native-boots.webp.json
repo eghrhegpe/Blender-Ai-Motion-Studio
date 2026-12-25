@@ -1,0 +1,12 @@
+{
+  "schema": "bams-film-frame-cover-v1",
+  "course": "n26-native-boots",
+  "release": "V1",
+  "sourceVideoSha256": "ce2023728c35132ebdffe2adf7fbe2850e90fb571f4e64fa5e0024390fad9e39",
+  "frame": 0,
+  "width": 1200,
+  "height": 675,
+  "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+  "coverSha256": "de2396a0a9964695c0039407390099dffcf6317246becbd7c07c0ff3872e7e98",
+  "pixelSha256": "0e5d0311b58351cfb0212a3ec10cb2891ec1185701515f67deea16296bc99b1a"
+}

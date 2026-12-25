@@ -1,0 +1,12 @@
+{
+  "schema": "bams-film-frame-cover-v1",
+  "course": "tshirt-d",
+  "release": "V3",
+  "sourceVideoSha256": "cc247bd6674c6d13209cbd2c095b9b4a0471a8e1c2292835accf9f95e2559997",
+  "frame": 0,
+  "width": 1200,
+  "height": 675,
+  "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+  "coverSha256": "2438004bc5185b63018ab15a5b53b58d832399920135141e49d7734b24b66a12",
+  "pixelSha256": "f12d5926d05c6b6a06bebc70cce495464d8e47682ca41381aed40694fbbc9df7"
+}

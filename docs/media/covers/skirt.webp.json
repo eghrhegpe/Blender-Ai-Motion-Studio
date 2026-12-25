@@ -1,0 +1,12 @@
+{
+  "schema": "bams-film-frame-cover-v1",
+  "course": "skirt",
+  "release": "V2",
+  "sourceVideoSha256": "4c825676c1d1c5dcdd9745ca0ff1f3ce19cbedaa332da741ce5a4a71cc3ad3ae",
+  "frame": 0,
+  "width": 1200,
+  "height": 675,
+  "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+  "coverSha256": "ddfbe35b5042d33793341c7571df91e4dd98ab4e16ca2d9bb73aef634113e2c0",
+  "pixelSha256": "bbf20dc104fdb6b3a19626d549a4554a265815491d4a19cccc1ff1cdae700899"
+}

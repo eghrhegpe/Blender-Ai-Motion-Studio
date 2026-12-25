@@ -1,0 +1,911 @@
+{
+  "schema": "bams-arachne-hero-intro-v1",
+  "status": "passed",
+  "scope": "native camera-only 15-degree orbit; independent 3-second movie prefix, original event clock unchanged",
+  "captureReportSha256": "2728dbcf713cc30b0ec818b825d622db83e167eec34c9c092148aca015b0d148",
+  "sourceGLBSha256": "b0e963fa41a2b0eee79dc874dd14759552a1b6f6bbb1d18c57e2762a66485168",
+  "sourceArchiveSha256": "e3ddd12841a98a5f647723d45b8953dfe2ddac499c55b6682c759d4a59a27bf2",
+  "sourceCourseSha256": "562e5337726fdf839da5e0273d12746789729771cb6fed0bb9968017a96ec2e2",
+  "v8GitBlob": "590ad52aaef95db5e66cc5150ce9d190803174a6",
+  "layout": "engine.render_plan.hero_layout, 2/3 scale",
+  "text": {
+    "title": "可可系带短靴",
+    "meta": "ARACHNE    /    原生建模    26",
+    "subtitle": "从鞋垫截面开始",
+    "hint": "放样 · 塑形 · 材质 · 复制",
+    "footer": "51 次真实事务  ·  50 个可编辑部件"
+  },
+  "width": 960,
+  "height": 540,
+  "fps": 24,
+  "frames": 72,
+  "seconds": 3,
+  "nativeOrbitDegrees": 14.999999999999947,
+  "distinctNativeCaptures": 72,
+  "geometryInvariant": {
+    "before": {
+      "meshes": 50,
+      "triangles": 26160,
+      "sha256": "33445fb91b09ccee289d665e1b075657af9de91a5c612204c0b7648c34864d65"
+    },
+    "after": {
+      "meshes": 50,
+      "triangles": 26160,
+      "sha256": "33445fb91b09ccee289d665e1b075657af9de91a5c612204c0b7648c34864d65"
+    },
+    "geometryUnchanged": true
+  },
+  "videoSha256": "f31839a8fd7a44970b61cccf24bda5cd7a93b8f79f157a0e24f18fa6f328bc16",
+  "videoBytes": 185564,
+  "decodedParity": {
+    "samples": 72,
+    "maxRGB8MAE": 1.8771862139917694,
+    "threshold": 8
+  },
+  "proof": [
+    {
+      "index": 0,
+      "nativeCaptureSha256": "b9c6e2ba329075d0de9f10a1c4381a794f30f5d0fca7c0e64d7e0bbad981759f",
+      "compositeSha256": "db5fc603f75da1b9d82800c8100da45f8bbe8c289cd7de44a59c40bc07a0d704",
+      "actualYawDegrees": -7.4999999999999565,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 1,
+      "nativeCaptureSha256": "49c06f218ce8808d40a890a466fb59350b239a188c47bef1e7a79eb477327466",
+      "compositeSha256": "9729cf887a6a99f649fcd6c98dda82f1838c11616faa15f093bf6428316ba31d",
+      "actualYawDegrees": -7.288732394366191,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 2,
+      "nativeCaptureSha256": "e80df7117407c4941667e2b7c6b4e722f7f68d224da50e660fdc2e132ebdf08c",
+      "compositeSha256": "65830b010cfbb1a08ef580a3b8d09b026f9c13e16363220d3e983d39aa336466",
+      "actualYawDegrees": -7.07746478873241,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 3,
+      "nativeCaptureSha256": "1f4a00a5c7f94ad046f02d0e6490707483cb75b1307714ff8b1095df23eb94e0",
+      "compositeSha256": "a70855081be1bdad49ff7a2a1bd8cf9284e4e537cad605b04d6fe3f27a7ba085",
+      "actualYawDegrees": -6.8661971830986035,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 4,
+      "nativeCaptureSha256": "1ad88a0245d1121663394c1d4893f7159eec95edd6896d3dde96e9a7ec0d02ef",
+      "compositeSha256": "c832519ba78cc197b076e3d64ca1f890511758f5218d2d0a72d3dd1a8f66b0f7",
+      "actualYawDegrees": -6.65492957746478,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 5,
+      "nativeCaptureSha256": "0237d2b5441ce840f13c43b34959b4060fcfd4bd0e5f2441ef8bdfc73b0622dc",
+      "compositeSha256": "604ba45eb5359108d834bf6a0823274d5b68791e23d1f1b84c56b5e1c3d49ca2",
+      "actualYawDegrees": -6.443661971830989,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 6,
+      "nativeCaptureSha256": "b94411ebcec4b259b251672a2f9a3323c15e8c47051d19295e31baaf1573ba3b",
+      "compositeSha256": "5d629a543163a2db06e1d0311d8b0a7995a22fad16e3bb4d0012f88b1351edc8",
+      "actualYawDegrees": -6.232394366197202,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 7,
+      "nativeCaptureSha256": "8af33fbde562c92f76d3321e8e44e1c5be97b04126d2d678703308c90204e99b",
+      "compositeSha256": "22bf52bbd496d9f822d9a4930fffd0bf067435b981c7c0e2ccc9c13f9d8978fc",
+      "actualYawDegrees": -6.021126760563375,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 8,
+      "nativeCaptureSha256": "5815fa7197c3d07b0c8e9f6d68881c284804daf6336285c5bc202d969f1ed102",
+      "compositeSha256": "83b07e01b91b74e0d6f960b455192c5ab41444958e8f44a869e3ad0ba996cb5b",
+      "actualYawDegrees": -5.8098591549296,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 9,
+      "nativeCaptureSha256": "aed1028682a3bf425c9d60cae9c84739d1507a6d0589ff776288ec38ebd5458a",
+      "compositeSha256": "6e2b3a04cd422c2845636d098bdf929809afe8b311ce65baba383d911d6d54b1",
+      "actualYawDegrees": -5.598591549295766,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 10,
+      "nativeCaptureSha256": "fffbc73ce84646ab126cd9ff05a43f1b499267641e91e534dc460566433b84e7",
+      "compositeSha256": "176dfa1709c6c796c19fb67e5807e23144569ced6bfefce4425ab9559f3f1a96",
+      "actualYawDegrees": -5.387323943661995,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 11,
+      "nativeCaptureSha256": "fadec3383678a137a9a9fb5773ff19919736a85efc455fe0468249892a1ba39c",
+      "compositeSha256": "a8f1a11053e5320c88ce7156c63c639f288c166ae804dd951b16adc4997d8815",
+      "actualYawDegrees": -5.176056338028165,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 12,
+      "nativeCaptureSha256": "2497e0f7007c9cfc3c7997c6c11167ffa109029a01febb270571af439d7c7332",
+      "compositeSha256": "e66110647bce9c860d0974d4b3bb4db2ac099fdf6263ef04be8920d660b6884a",
+      "actualYawDegrees": -4.964788732394338,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 13,
+      "nativeCaptureSha256": "ffc0d327a9b03dfa251462e38740757c37a6339e9d1b13014bdbe33c2f687c74",
+      "compositeSha256": "419e88160bd73b11165f254f81cbb9166db4ca3461b832dd009e87e0a2f6d487",
+      "actualYawDegrees": -4.753521126760555,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 14,
+      "nativeCaptureSha256": "2a344afe52768356388129a05b6feb85d774e18a14d083276500ca7883c0b929",
+      "compositeSha256": "570aa374292d0dda80746d4c381134ccab75d63c7d9fd1198ba0c0e7239ab743",
+      "actualYawDegrees": -4.5422535211267885,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 15,
+      "nativeCaptureSha256": "e053061469283c2feb1bfe258664a6d2615f8743c64410527fa892c6cd899cb7",
+      "compositeSha256": "aa770e91b3dd973f553156a0b9faf2498b2f4edd92ca251e7979e8ed0c9fab38",
+      "actualYawDegrees": -4.330985915492959,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 16,
+      "nativeCaptureSha256": "56ef586e5390b1091a0ca863f2c44634a1fc81a0d380e5be237b63104d3103d7",
+      "compositeSha256": "0be01787e05fd1f6a1bea3727a2b16ad2700049c1f94d48ea7cbad917069fe14",
+      "actualYawDegrees": -4.119718309859158,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 17,
+      "nativeCaptureSha256": "ea1fed719f512fa7c8d16e4c7ed85828f80929ef566077ea6af3724204e990fa",
+      "compositeSha256": "418d631b716b1086c5fa95e50426d25327e40dbd202199edb6334e53976b60c6",
+      "actualYawDegrees": -3.9084507042253436,
+      "modelBounds": [
+        446,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 18,
+      "nativeCaptureSha256": "85ff99da39ffccc38119e76a2072f86886ea59bad94e161e4c3f4f45a2c103cb",
+      "compositeSha256": "1b1ca5a9a754ba524beb06385492e85dc8e9861a0e7af921dc12f00ea6d7f617",
+      "actualYawDegrees": -3.697183098591522,
+      "modelBounds": [
+        447,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 19,
+      "nativeCaptureSha256": "4f82d660c76e99a1a623d4d025a8ecfda5a7c36883a51690571006942057fd11",
+      "compositeSha256": "93a4586dcb8a6a09a415a2cc0e84ad5a4198b711991cd58d87395d825a9607a3",
+      "actualYawDegrees": -3.485915492957747,
+      "modelBounds": [
+        447,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 20,
+      "nativeCaptureSha256": "ddacc5981b3ccaef7eb0a6ad7d213cda54ba35ae2715f144416f5c84a1b1573b",
+      "compositeSha256": "0e9dc2cbd4e63a4c40d282b408c6fda3d04303dc1ce3fb2cfd3f5e1ab9d3c94a",
+      "actualYawDegrees": -3.2746478873239466,
+      "modelBounds": [
+        447,
+        86,
+        832,
+        459
+      ]
+    },
+    {
+      "index": 21,
+      "nativeCaptureSha256": "59c522cbb61a9103ad8510afb7b036514cf4b76f284c99c151ac6f9b7957cb26",
+      "compositeSha256": "ec84f54d7ec99d0ffd4458b27b437e6159ded23f07ae8259c2d9d34f74f80ef8",
+      "actualYawDegrees": -3.0633802816901468,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        459
+      ]
+    },
+    {
+      "index": 22,
+      "nativeCaptureSha256": "a44b35109cc222ea2cfc18eb259f5bc76b780f2b382c58e54bc665782144048f",
+      "compositeSha256": "68ad2d7c16a3bdd556235e8c46e14b74d87218790bea9964ce0e1f2b556e6046",
+      "actualYawDegrees": -2.85211267605634,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        459
+      ]
+    },
+    {
+      "index": 23,
+      "nativeCaptureSha256": "6a4c2f6f860dadb8b6971ade71a8c62366e8aba7a45828d7f0e732dc2f9d0089",
+      "compositeSha256": "a93d983a4797f90acc91d6bc51c673d4511acb8ec6e45b710bf87f0950977066",
+      "actualYawDegrees": -2.640845070422521,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 24,
+      "nativeCaptureSha256": "59b2b17405b69ae7583245e4d02eb244ea82345a0e102b5dd60851179c951a1a",
+      "compositeSha256": "e354ceb4397da6ed3a41124fc283302547f7db9e3ac4471710e2e19e6c9e85bb",
+      "actualYawDegrees": -2.4295774647887494,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 25,
+      "nativeCaptureSha256": "cc734e876bf678d185aede4df92e402f7850be1bb61c2f6694700335ac698025",
+      "compositeSha256": "59980d0c215554bfc7276ae44459e23320c67710bac0f42bd931aa1c381b9a58",
+      "actualYawDegrees": -2.218309859154947,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 26,
+      "nativeCaptureSha256": "86ac458a6413d0a2ef409e6bcb2a7d2c7af68d69c7c2f727aba3222d56bb58a5",
+      "compositeSha256": "8cbd7e6e5dcc1b07a6f16cf25f62cf954decd43dc5b7568bf43c96008391c2fd",
+      "actualYawDegrees": -2.007042253521126,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 27,
+      "nativeCaptureSha256": "bd6dfe4fa15a726c1b53b71d6a0be495c08c35d3db3832265e376ac6be4405a5",
+      "compositeSha256": "c99817be627577fc40a9ce35499f837e2623ae3560b85016514f88824db065ab",
+      "actualYawDegrees": -1.7957746478873347,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 28,
+      "nativeCaptureSha256": "e53b7cca60108b7091ac7947dce4e7c22c423837d89137eb2b5ac823af6f6be1",
+      "compositeSha256": "5f362ca5c4b50b38f8d7f0f3b9c20982a8db61270022b83b1b08cff5d4c3a2d7",
+      "actualYawDegrees": -1.5845070422535297,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 29,
+      "nativeCaptureSha256": "2f2a73e86ffcd98885ac6d903c4db5af310060d32d3dc4caceddf6df1473cb52",
+      "compositeSha256": "537c13722f32801c660eb782a34a2d991227aa167062bd3353ec1795dff7f59d",
+      "actualYawDegrees": -1.3732394366197274,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 30,
+      "nativeCaptureSha256": "9defaab6c1017d0f79316eaa87ae393ac944c837b9a1ad973460e1366f6f17c1",
+      "compositeSha256": "215995f0c9273a7c403b3280927937d4c92517ad2b86d7bb31c78043994a50c5",
+      "actualYawDegrees": -1.1619718309859537,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 31,
+      "nativeCaptureSha256": "12d110edc082d2d5c191fe7b688cdec0822c6a7680061800abb47d21d03b4270",
+      "compositeSha256": "4d87c98dee0c31572883b8cb8e8494460a72f443ca381b2f0e1f1715ec76ddfe",
+      "actualYawDegrees": -0.9507042253521251,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 32,
+      "nativeCaptureSha256": "461ff486aaee2a1bfb5b3cc5637e01c7a726f97cec79fdabd487deb077c4f00a",
+      "compositeSha256": "aa99fb8b2d2701c9271377e5a31fdad7c88539c3f21261afc2c7d7826eaf0c7e",
+      "actualYawDegrees": -0.7394366197182947,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 33,
+      "nativeCaptureSha256": "c950cd212f98980114b15da394f98c11b4654586c5e71f3dce1b36ace82b336b",
+      "compositeSha256": "ce62e59283df7b859b048d949717d83b935b91094069462dd3da833e45490e3f",
+      "actualYawDegrees": -0.5281690140845127,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 34,
+      "nativeCaptureSha256": "f0bee09a0da57fbb414136cf4f9c3708de5a910663e4e6634a53fa73db04da96",
+      "compositeSha256": "da7225dbeadc481d1be399fb372589fa0a682f8f5865447a6ea97133a7c64a56",
+      "actualYawDegrees": -0.316901408450691,
+      "modelBounds": [
+        447,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 35,
+      "nativeCaptureSha256": "880568eda20e7c460560dbd5b28d025d8fcfdb700528d063cd0cdd69c5d48b95",
+      "compositeSha256": "130779dd7f31883e1fb6b862563b97ff97f1b04d26242202db8ff0a34f068dcd",
+      "actualYawDegrees": -0.10563380281691821,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 36,
+      "nativeCaptureSha256": "b8bc72a82b63cb6ac1276c7d370558fae14cfb7dc747603b00241f1998567a20",
+      "compositeSha256": "f3def318924930e36ad8ffe6011389d7b85e94eea16b944ad83f91a2fb75e7e6",
+      "actualYawDegrees": 0.10563380281688164,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 37,
+      "nativeCaptureSha256": "b3dcee0a47a377c50c46fd4941309a957fd10dcbd8d42184a049c5dca211989e",
+      "compositeSha256": "67dd78ff047f400bd7c29982b04ee3943f29fe75f435bf588004bee5ddc43001",
+      "actualYawDegrees": 0.3169014084506857,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 38,
+      "nativeCaptureSha256": "5923f58532bff6875a590f5213a70184bfcc4c5631351829b07dbde689428e69",
+      "compositeSha256": "686e04b8d0d580b8bd36aeec1a5ad8250e6bf6162b1f98eac2194b6c961ff9f6",
+      "actualYawDegrees": 0.5281690140845177,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 39,
+      "nativeCaptureSha256": "3ddfcef0891ef73ec192c4653ddf7e70450e37e383b3ca4e6775766ab3dee33b",
+      "compositeSha256": "afbd470dd71a0df606e3549eceeda2adc2d163c47725619e2bf44f19d16c1848",
+      "actualYawDegrees": 0.7394366197183209,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 40,
+      "nativeCaptureSha256": "254d27de9131ed3dbbc31d54e79400f9ae5608073f30cce7cb527b4a3bfb04f0",
+      "compositeSha256": "84cc66b93a7076a5973c814b3883bc4aaedbe9b335faf1aa6eca6144e1a604cc",
+      "actualYawDegrees": 0.9507042253521247,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 41,
+      "nativeCaptureSha256": "bf801340068af4f7d612f3924e8c9f79c6055ceed07326a7988cb90530d31638",
+      "compositeSha256": "f6931f4eccca1a91b5c7d2eda0ef36fec6d0c96c0b692b339dbecb218cac6b3d",
+      "actualYawDegrees": 1.1619718309859064,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 42,
+      "nativeCaptureSha256": "aa0a980b32b896680d8613d5e2b3751263f7ca9886c5666ebb27aefacea708fe",
+      "compositeSha256": "03ab3b601e8f6197dda370c366b77f30754d9d5170679343a65b5cd983086a61",
+      "actualYawDegrees": 1.3732394366197216,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 43,
+      "nativeCaptureSha256": "c199a524c51d05184c995179f25c7c9ae1f391969874b62b142064ce740ed021",
+      "compositeSha256": "1d0a5552ae21cbd2f0a78f0e4a69c685eb6e12c1e7af95fe7a195a524d44a80c",
+      "actualYawDegrees": 1.584507042253535,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 44,
+      "nativeCaptureSha256": "2cf808df17bfa7441267c51db5b5674397dc675d4b05194b8faa182636fd79d5",
+      "compositeSha256": "5efaf1847a4f6177a699aee868649c42d8662d69b2780a82882686f338728b1b",
+      "actualYawDegrees": 1.7957746478873287,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 45,
+      "nativeCaptureSha256": "8361d3df3900c9a52b621e653b43f81edd1d900ae8b7ebd91a7318e4c23d808a",
+      "compositeSha256": "45ed9e3bed90d2b1c39799f3b88037b610ec1340fcdecc658aab18989efc7d9d",
+      "actualYawDegrees": 2.0070422535211314,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 46,
+      "nativeCaptureSha256": "4cfa93eecc2f58302ea522cc86a86c9c6a64407ad88a349cd6beeca15807e7d1",
+      "compositeSha256": "540763e29c20fc5557ffc57ab5d0c579ab57532287f1fd708c2675e21a2e5895",
+      "actualYawDegrees": 2.2183098591549,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 47,
+      "nativeCaptureSha256": "2f9be58dd4c7038c2e294d3dced931223fd76035ba4e1886534fff4080c43ff5",
+      "compositeSha256": "198edf1b196c566a4aa3948f659d853e37ea5a60b7f7b54cf97ee3d2be7df095",
+      "actualYawDegrees": 2.429577464788734,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 48,
+      "nativeCaptureSha256": "4569a70163dd5d51fd391b1ae42f71ee0ef735413a797e23bc3e566782042e44",
+      "compositeSha256": "ae45090aea2175aa92a23a7f39fa3d2473a5d2afb1850dfd67b396974fed7bff",
+      "actualYawDegrees": 2.640845070422531,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 49,
+      "nativeCaptureSha256": "e694d71b2eee18d55f94b195ed5239f0dc0999d6193d5df174b952b99db5bf3c",
+      "compositeSha256": "406c937d58940132779f0e00f9bae303c3839fc53cdc2782ed70c85af61ce8da",
+      "actualYawDegrees": 2.85211267605631,
+      "modelBounds": [
+        448,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 50,
+      "nativeCaptureSha256": "600193db1393351dd1b2c6aa9e6c06830a15a9117dbe3a3b5624c9e2750d25eb",
+      "compositeSha256": "be4dc0537310c203b77ef14bcca5a159a7c7d231d8a0520ef9f4f45d94ae588d",
+      "actualYawDegrees": 3.0633802816901414,
+      "modelBounds": [
+        449,
+        86,
+        831,
+        458
+      ]
+    },
+    {
+      "index": 51,
+      "nativeCaptureSha256": "060605fc37b072ff23623ee1289880458e88a26b28bdfdbcf0d4531f298b3cd0",
+      "compositeSha256": "5c66164bd27a0cb33f095e895cad3a954027ae1945fa7a2dc2144b1ba27f2472",
+      "actualYawDegrees": 3.274647887323946,
+      "modelBounds": [
+        449,
+        86,
+        831,
+        457
+      ]
+    },
+    {
+      "index": 52,
+      "nativeCaptureSha256": "0f5e345e83b51cda71e337e67b80be090fbbe3f5073c48b523460705ec78a1d4",
+      "compositeSha256": "647c7f9aae2fb123af3af1e78974cbaed736eb9fa452bbb423f0450a18c41888",
+      "actualYawDegrees": 3.4859154929577203,
+      "modelBounds": [
+        449,
+        86,
+        831,
+        457
+      ]
+    },
+    {
+      "index": 53,
+      "nativeCaptureSha256": "082239eff7bcdf38cc9a34aa4a1a74d7f945a661d3a38780669f6e1d75fbfde8",
+      "compositeSha256": "493f4c38fd5bb10c37e51bb89e63bb3ca9234020fbb3e1a181d065c51bbf179d",
+      "actualYawDegrees": 3.697183098591555,
+      "modelBounds": [
+        449,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 54,
+      "nativeCaptureSha256": "8660fc72c07b442be257db60c92f6bf8999713592c1a133f05e6a21bffec8641",
+      "compositeSha256": "9ac8e062f30487c352244cc2ec44a2c0c56a1b4aa47a3c813539d512f3c2d6c2",
+      "actualYawDegrees": 3.9084507042253596,
+      "modelBounds": [
+        449,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 55,
+      "nativeCaptureSha256": "68b3456e4a24bfdb92f3c3483c6a0f2a48ae0fb2178beed26ed06772216ac677",
+      "compositeSha256": "8258de0ef9d09c7ccd4186b6d9e61aac93e59c3d2de9201163e9260453a7d197",
+      "actualYawDegrees": 4.1197183098591275,
+      "modelBounds": [
+        449,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 56,
+      "nativeCaptureSha256": "3b58d8d04b25d28e6d5c5a83fb9c1384f018a94f2ba328e6542ffde9e111fbfc",
+      "compositeSha256": "aee77727ca10d168da1b6a7b15bfc3890e8ccc9c721a91ad7212032b6aa7a90e",
+      "actualYawDegrees": 4.330985915492958,
+      "modelBounds": [
+        449,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 57,
+      "nativeCaptureSha256": "02e414e4bc3a7e2e697c5d3ebd1309d85dc4d2aeb7c17ddfae1a619e1da18170",
+      "compositeSha256": "292b9d00c225e508eab1a4853bc2acc2c96e6c7ba684622a38443fcffc51dd26",
+      "actualYawDegrees": 4.542253521126739,
+      "modelBounds": [
+        449,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 58,
+      "nativeCaptureSha256": "fba6f4742543a2803ce1b57818627b7bd999cb493d253e881295abd33b9c35de",
+      "compositeSha256": "4eaaa2070d666ca66f0fcb8018e04e455c812eb5344784fd984ec5341fe24f13",
+      "actualYawDegrees": 4.753521126760565,
+      "modelBounds": [
+        449,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 59,
+      "nativeCaptureSha256": "1ef7a29a253590e7b01603ef1af3bce88a9c317bae627dbae616ccdaa8329c3f",
+      "compositeSha256": "37037aead6336c5834ef71a8ad174e4b286903bc2ae9493a32eb1357f4e4b784",
+      "actualYawDegrees": 4.964788732394354,
+      "modelBounds": [
+        449,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 60,
+      "nativeCaptureSha256": "1ac0982526f452dd4e6f476f6e16e08086ee88776ae87628e807484ab8ac4bfd",
+      "compositeSha256": "547469b622048da3b3846742c4f28b6f619fc7bfd0161ce6cd711284cf19029a",
+      "actualYawDegrees": 5.176056338028194,
+      "modelBounds": [
+        449,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 61,
+      "nativeCaptureSha256": "da98a42341ec0eb7398865e65cd98d4ace84ec16bc57dcdfe9484e48f11dda2b",
+      "compositeSha256": "b0fe9c74398fd1889183d7ff81332bd13503760caa92c7766bcf998332b682a6",
+      "actualYawDegrees": 5.387323943661967,
+      "modelBounds": [
+        450,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 62,
+      "nativeCaptureSha256": "8abac9f84c594d8646f362bdace9a0b7fb3f996b77e01a39faf88c9009cc3499",
+      "compositeSha256": "952706fd456af9e0e4eec648ba174f235f8f0b73a69f2cdc13098cda8024667d",
+      "actualYawDegrees": 5.598591549295771,
+      "modelBounds": [
+        450,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 63,
+      "nativeCaptureSha256": "9b2441186cf87094023a37661202d4161771cac0ab8dd09716cb4eaee3cb6697",
+      "compositeSha256": "c9e18d8c8d7537fc1df89688214b6538de3991c08259b64da3f2eab2473ad940",
+      "actualYawDegrees": 5.809859154929541,
+      "modelBounds": [
+        450,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 64,
+      "nativeCaptureSha256": "0d1597501f660ce39d19e3802617381588b8f64852b2484298987daab5ebd984",
+      "compositeSha256": "6d0bc3af15df44a929fd2879c5ada98a0e9bb3ea675a05ea0ab7f05f6ee0dc09",
+      "actualYawDegrees": 6.021126760563369,
+      "modelBounds": [
+        450,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 65,
+      "nativeCaptureSha256": "88a7f3ea2d5d3477ffe6b725f590f12dea033c120a6dd4023fe1a2aef88e6c05",
+      "compositeSha256": "7bce8b7c4a96fd3399d3aece8dd7b4957c9446240db576eaeaa4cab4e00b6137",
+      "actualYawDegrees": 6.232394366197173,
+      "modelBounds": [
+        450,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 66,
+      "nativeCaptureSha256": "7c5da1160bf7659e4cc207bf7342681e03811f4a06cfee0c485a22dbe10a1106",
+      "compositeSha256": "750a1ca5a5a2e35e8e158fdf22b722c763d41d8e3da6421ba260f9cb95cf4257",
+      "actualYawDegrees": 6.443661971830975,
+      "modelBounds": [
+        450,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 67,
+      "nativeCaptureSha256": "8a6d0787dbea34cd818431b6984612deaa36c22df90494bc08925e2a059fb099",
+      "compositeSha256": "ce01d4710c75d6d27d5076b8bd30f74cd3d72ec2010db11278b7f8865d6977e6",
+      "actualYawDegrees": 6.654929577464775,
+      "modelBounds": [
+        450,
+        86,
+        830,
+        457
+      ]
+    },
+    {
+      "index": 68,
+      "nativeCaptureSha256": "94fb362b0618dc95db7c1c803bb18e3c158562911df158cf5dd11695cad932a7",
+      "compositeSha256": "11bf50543582b22d99f1f076616ede032f9e14f8074b84d0fe535c3023e599f1",
+      "actualYawDegrees": 6.866197183098576,
+      "modelBounds": [
+        450,
+        86,
+        829,
+        456
+      ]
+    },
+    {
+      "index": 69,
+      "nativeCaptureSha256": "4967acbf9aee83d67c2d0523fef8f63935c0f60b1964da4019f97b3ab19a76ac",
+      "compositeSha256": "0aed0b444eb12c538ed487dbd17b50dc7f54faca77ce6b352a3efc77692f2ab3",
+      "actualYawDegrees": 7.077464788732381,
+      "modelBounds": [
+        450,
+        86,
+        829,
+        456
+      ]
+    },
+    {
+      "index": 70,
+      "nativeCaptureSha256": "b18fba869022dd0f8bcd3479974f9ca7177ad66979d5607167c05c322d9db0bf",
+      "compositeSha256": "98f2abca65209044e031c54197d1f9533af17cce8d5a22ab8dbc0a6773d0a4c5",
+      "actualYawDegrees": 7.288732394366191,
+      "modelBounds": [
+        450,
+        86,
+        829,
+        456
+      ]
+    },
+    {
+      "index": 71,
+      "nativeCaptureSha256": "81e6759212bc837be792597d0afd1b7f702f594551861b35d000ab86aaa8356a",
+      "compositeSha256": "f29c299e3cb782fe091490e71619eb4e791d0e96cb8b9842e54bbefaabfb2fcc",
+      "actualYawDegrees": 7.49999999999999,
+      "modelBounds": [
+        450,
+        86,
+        829,
+        456
+      ]
+    }
+  ]
+}

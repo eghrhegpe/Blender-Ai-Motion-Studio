@@ -86,6 +86,30 @@ def poster_record(path, binding):
     return {"file": "poster" + suffix, "sha256": digest, "size": size}
 
 
+def intro_record(path, binding, lead_frames, timeline):
+    """The optional cut contains a separate presentation prologue and the trace.
+
+    It has an independent binding and frame count. Original event/shot indices
+    remain unchanged and never address the prologue.
+    """
+    if path is None and binding is None and lead_frames is None:
+        return None
+    if path is None or not isinstance(binding, dict) or type(lead_frames) is not int or lead_frames <= 0:
+        raise ValueError("intro_path, verified intro_binding and positive intro_frames must be provided together")
+    size, digest = binding.get("size"), binding.get("sha256")
+    if (Path(path).suffix.lower() != ".mp4" or type(size) is not int or size <= 0
+            or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+        raise ValueError("invalid intro binding; expect MP4 and sha256/size")
+    source_digest = binding.get("source_sha256")
+    if not isinstance(source_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", source_digest):
+        raise ValueError("intro binding requires geometry source_sha256")
+    frames = timeline["frames"] + lead_frames
+    return {"file": "lesson-intro.mp4", "sha256": digest, "size": size,
+            "leadFrames": lead_frames, "totalFrames": frames,
+            "seconds": frames / timeline["fps"],
+            "sourceSha256": source_digest}
+
+
 def theme_css():
     # Same design tokens as the ordinary player, without its geometry runtime.
     colors = json.loads((ROOT / "engine/themes/studio.json").read_text(encoding="utf-8"))["colors"]
@@ -96,7 +120,8 @@ def theme_css():
 
 
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
-                 geometry_path=None, poster_path=None, poster_binding=None):
+                 geometry_path=None, poster_path=None, poster_binding=None,
+                 intro_path=None, intro_binding=None, intro_frames=None):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -108,11 +133,17 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     timeline = bound["timeline"]
     media = bound["media_path"]
     poster = poster_record(poster_path, poster_binding)
+    intro = intro_record(intro_path, intro_binding, intro_frames, timeline)
+    if intro is not None and geometry_path is None:
+        raise ValueError("intro cut must retain its original geometry teaching cut")
     script_lines = script.splitlines()
     cuts = ([{"id": "geometry", "label": "原生操作教学" if any(e.get("nativeType") for e in events) else "只看模型",
-              "src": "lesson-geometry.mp4"}]
+              "src": "lesson-geometry.mp4", "leadFrames": 0}]
             if geometry_path is not None else [])
-    cuts.append({"id": "full", "label": "原始成片", "src": "lesson.mp4"})
+    cuts.append({"id": "full", "label": "原始成片", "src": "lesson.mp4", "leadFrames": 0})
+    if intro is not None:
+        cuts.insert(0, {"id": "intro", "label": "完整教学（含片头）",
+                        "src": intro["file"], "leadFrames": intro["leadFrames"]})
     # Only fields that the player consumes; complete original bytes are also bundled.
     data = {
         "title": course["title"],
@@ -121,6 +152,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         "source": script_lines,
         "events": [player_event(event, script_lines) for event in events],
         "poster": poster,
+        "intro": intro,
         "shots": [{key: shot[key] for key in ("shot", "frame", "step", "name", "line", "parts", "triangles")}
                   for shot in timeline["shots"]],
         "chapters": course["chapters"],
@@ -143,6 +175,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                   lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
     geometry_metrics_verified = None
+    intro_metrics_verified = None
     with tempfile.TemporaryDirectory(prefix=".procedural-player-", dir=output.parent) as stage:
         folder = Path(stage) / "bundle"
         folder.mkdir()
@@ -155,6 +188,16 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
             cut_file = folder / "lesson-geometry.mp4"
             shutil.copyfile(Path(geometry_path), cut_file)
             geometry_metrics_verified = verify_media_metrics(cut_file, timeline)
+            if intro is not None:
+                with cut_file.open("rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != intro["sourceSha256"]:
+                        raise ValueError("intro source SHA differs from geometry cut")
+        if intro is not None:
+            intro_file = folder / intro["file"]
+            copy_bound(Path(intro_path), intro_file,
+                       {"sha256": intro["sha256"], "bytes": intro["size"]})
+            intro_metrics_verified = verify_media_metrics(
+                intro_file, {**timeline, "frames": intro["totalFrames"], "seconds": intro["seconds"]})
         if poster is not None:
             copy_bound(Path(poster_path), folder / poster["file"],
                        {"sha256": poster["sha256"], "bytes": poster["size"]})
@@ -170,7 +213,8 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     return {"output": str(output), "events": len(events), "shots": len(data["shots"]),
             "sampled_events": len({shot["step"] for shot in data["shots"]}),
             "source_sha256": data["scriptSha256"], "poster": poster,
-            "geometry_metrics_verified": geometry_metrics_verified}
+            "geometry_metrics_verified": geometry_metrics_verified,
+            "intro": ({**intro, "metricsVerified": intro_metrics_verified} if intro is not None else None)}
 
 
 def main(argv=None):

@@ -1,0 +1,50 @@
+# test-suite: unit
+"""Shared BAMS hero layout and honest source intro text."""
+import sys
+import unittest
+from pathlib import Path
+from PIL import Image, ImageDraw
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/"scripts"))
+import arachne_native_intro_compose as mod
+
+
+class NativeIntroTests(unittest.TestCase):
+    def test_concept_uses_first_verified_actual_operation(self):
+        data, events, words = mod.intro_text(ROOT/"courses/n26-native-boots/n26-native-boots.json")
+        self.assertEqual(events[0]["nativeType"], "loft")
+        self.assertEqual(words["subtitle"], "从鞋垫截面开始")
+        self.assertEqual(words["title"], "可可系带短靴")
+        self.assertIn("51 次真实事务", words["footer"])
+        self.assertIn("50 个可编辑部件", words["footer"])
+        self.assertNotIn("按键", str(words))
+
+    def test_blender_default_subtitle_uses_compiled_creation_primitive(self):
+        primitives={"ADD":"立方体","PLANE":"平面","CIRC":"圆环","CYL":"圆柱体"}
+        for op,word in primitives.items():
+            self.assertEqual(mod.render_plan.opening_subtitle({"op":op},primitives),f"从{word}开始建模")
+        self.assertEqual(mod.render_plan.opening_subtitle({"op":"UNKNOWN"},primitives),"从首个建模操作开始")
+        self.assertEqual(mod.render_plan.opening_subtitle({"op":"ADD"},primitives,"特例标题"),"特例标题")
+
+    def test_title_layout_over_verified_stage_extent(self):
+        _, events, words = mod.intro_text(ROOT/"courses/n26-native-boots/n26-native-boots.json")
+        bg=Image.new("RGBA",(960,540),(25,43,48,255))
+        rgba=Image.new("RGBA",(640,540),0)
+        ImageDraw.Draw(rgba).rectangle((130,85,500,460),fill=(155,100,60,255))
+        first,bbox=mod.layout_image(bg,rgba,0,words,len(events))
+        later,again=mod.layout_image(bg,rgba,24,words,len(events))
+        self.assertEqual(first.size,(960,540))
+        self.assertEqual(bbox,again)
+        self.assertNotEqual(first.tobytes(),later.tobytes())
+        self.assertEqual(bbox,[450,85,821,461])
+
+    def test_clipped_geometry_is_rejected(self):
+        _, events, words = mod.intro_text(ROOT/"courses/n26-native-boots/n26-native-boots.json")
+        bg=Image.new("RGBA",(960,540),(25,43,48,255))
+        rgba=Image.new("RGBA",(640,540),(155,100,60,255))
+        with self.assertRaises(ValueError):
+            mod.layout_image(bg,rgba,0,words,len(events))
+
+
+if __name__=="__main__":
+    unittest.main()

@@ -52,7 +52,7 @@ def hero(t,ending=False):
  style=2 if L.get('material')=='glaze' else 3
  im=gpu.render_terminal(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats,fabric=L.get('material')=='fabric')
  layout=render_plan.hero_layout(title=L['title'],number=L.get('number','01'),
-   subtitle=L.get('subtitle'),closing=L.get('closing'),summary=L.get('summary'),
+   subtitle=render_plan.opening_subtitle(S[0] if S else None,primitives,L.get('subtitle')),closing=L.get('closing'),summary=L.get('summary'),
    step_count=len(S),title_offset=round(14*(1-ease(t/.58))),ending=ending,plan=PLAN)
  canvas=Image.new('RGB',(int(layout.plan.width),int(layout.plan.height)),ink)
  canvas.paste(im,(int(layout.model_origin[0]),int(layout.model_origin[1])))

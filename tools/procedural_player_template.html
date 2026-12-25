@@ -87,7 +87,7 @@ footer{margin-top:9px;color:var(--secondary);font-size:12px}
 </div>
 </div>
 </div>
-<details class="details"><summary>原始文件与校验</summary><a href="source.py" download>绑定源码</a>__SOURCE_REPO__<a href="events.json" download>完整事件</a><a href="timeline.json" download>拍摄时间轴</a><a href="course.json" download>课程记录</a><a href="lesson.mp4" download>原始成片</a><a id="poster-download" download hidden>成品预览图</a><p class="hash" id="script-hash"></p><p class="hash" id="poster-hash" hidden></p></details>
+<details class="details"><summary>原始文件与校验</summary><a href="source.py" download>绑定源码</a>__SOURCE_REPO__<a href="events.json" download>完整事件</a><a href="timeline.json" download>拍摄时间轴</a><a href="course.json" download>课程记录</a><a href="lesson.mp4" download>原始成片</a><a id="poster-download" download hidden>成品预览图</a><a id="intro-download" download hidden>完整教学（含片头）</a><p class="hash" id="script-hash"></p><p class="hash" id="poster-hash" hidden></p><p class="hash" id="intro-hash" hidden></p></details>
 </section>
 </div>
 <footer>代码高亮、步骤名与数字来自已绑定的实际构建日志。未单独拍摄的事件不会被伪装为独立帧。原生事务不是实际 GUI 键鼠历史；本页面没有可交互三维几何，也不推断快捷键或定位坐标。</footer>
@@ -100,6 +100,12 @@ const el=id=>document.getElementById(id), video=el("film"), code=el("code"), ran
 const shots=d.shots, events=d.events, shotByStep=new Map(), shotByFrame=new Map(), eventOrd=new Map(), eventByIndex=new Map();
 events.forEach((ev,i)=>{eventOrd.set(ev.index,i+1);eventByIndex.set(ev.index,ev)});
 const native=events.some(ev=>ev.nativeType);
+let cut=d.cuts[0];
+const leadFrames=(item=cut)=>item.leadFrames||0;
+const leadSeconds=(item=cut)=>leadFrames(item)/d.fps;
+function playVideo(){
+ video.play().catch(e=>{if(e.name!=="AbortError")el("lookup-notice").textContent="无法自动播放，请点击影片播放键。"});
+}
 el("mode-label").textContent="MOTION STUDIO / "+(native?"ARACHNE · 原生事务回放":"脚本构建 · 拍摄点回放");
 shots.forEach((s,i)=>{if(!shotByStep.has(s.step))shotByStep.set(s.step,i);shotByFrame.set(s.frame,i)});
 el("title").textContent=d.title;
@@ -116,14 +122,16 @@ d.source.forEach((line,i)=>{
  row.append(number,text);lines.append(row);
 });
 code.append(lines);
-let activeLine=0, directLine=0, current=-2, pending=-1, ready=false, codeOpen=false, previewOpen=false, posterAvailable=!!d.poster;
+let activeLine=0, directLine=0, current=-2, pending=-1, ready=false, codeOpen=false, previewOpen=false, posterAvailable=!!d.poster, inIntro=false;
 function setCode(open){
  codeOpen=open;
- el("source-panel").hidden=!open||previewOpen;
- el("layout").classList.toggle("code-open",open&&!previewOpen);
+ const visible=open&&!previewOpen&&!inIntro;
+ el("source-panel").hidden=!visible;
+ el("source-toggle").hidden=previewOpen||inIntro;
+ el("layout").classList.toggle("code-open",visible);
  el("source-toggle").textContent=open?"收起源码":"显示源码";
- el("source-toggle").setAttribute("aria-expanded",String(open&&!previewOpen));
- if(open&&!previewOpen)requestAnimationFrame(centerActive);
+ el("source-toggle").setAttribute("aria-expanded",String(visible));
+ if(visible)requestAnimationFrame(centerActive);
 }
 function setPreview(open){
  previewOpen=open&&posterAvailable;
@@ -136,22 +144,33 @@ function setPreview(open){
 }
 el("source-toggle").addEventListener("click",()=>setCode(!codeOpen));
 el("preview-open").addEventListener("click",()=>setPreview(true));
-el("start-lesson").addEventListener("click",()=>{setPreview(false);video.focus()});
+el("start-lesson").addEventListener("click",()=>{
+ setPreview(false);video.focus();
+ // A deliberate Start click begins the actual prologue, not a paused title image.
+ // Returning from a later preview still preserves the paused construction playhead.
+ if(leadFrames()&&video.currentTime<leadSeconds())playVideo();
+});
 if(d.poster){
  el("preview-image").addEventListener("error",()=>{
   posterAvailable=false;setPreview(false);
   el("lookup-notice").textContent="成品预览图无法读取；已回到真实建模回放。";
  });
  el("preview-image").src=d.poster.file;
+ video.poster=d.poster.file;
  el("poster-download").href=d.poster.file;
  el("poster-download").hidden=false;
  el("poster-hash").textContent="成品预览图 SHA-256："+d.poster.sha256;
  el("poster-hash").hidden=false;
  setPreview(true);
 }else setPreview(false);
+if(d.intro){
+ el("intro-download").href=d.intro.file;el("intro-download").hidden=false;
+ el("intro-hash").textContent="含片头成片 SHA-256："+d.intro.sha256;
+ el("intro-hash").hidden=false;
+}
 
 function centerActive(){
- if(!activeLine||!codeOpen||previewOpen)return;const row=el("source-line-"+activeLine);if(!row)return;
+ if(!activeLine||!codeOpen||previewOpen||inIntro)return;const row=el("source-line-"+activeLine);if(!row)return;
  code.scrollTop+=row.getBoundingClientRect().top-code.getBoundingClientRect().top-code.clientHeight/2+row.offsetHeight/2;
 }
 function activateLine(line){
@@ -204,14 +223,20 @@ function progressAt(i){
  range.value=String(Math.max(0,i));
  range.style.setProperty("--done",((Math.max(0,i)/Math.max(1,shots.length-1))*100)+"%");
 }
-function render(i){
- if(i===current)return;
+function render(i,nextIntro=false){
+ const introChanged=nextIntro!==inIntro;
+ if(introChanged){inIntro=nextIntro;setCode(codeOpen)}
+ if(i===current&&!introChanged)return;
  current=i;
  el("previous").disabled=!ready||i<=0;
  el("next").disabled=!ready||i>=shots.length-1;
  if(i<0){
-   activateLine(0);operation(null);el("event-chapter").textContent="";progressAt(-1);el("shot-counter").textContent="尚未到第一个拍摄点";
-   el("event-title").textContent="尚未到第一个拍摄点";el("event-metrics").textContent="";el("gap-notice").textContent="开头画面未绑定到构建事件。";return;
+   activateLine(0);operation(null);el("event-chapter").textContent="";progressAt(-1);
+   el("shot-counter").textContent=inIntro?"片头 · "+leadSeconds().toFixed(2)+" 秒":"尚未到第一个拍摄点";
+   el("event-title").textContent=inIntro?"成品展示 · 独立片头":"尚未到第一个拍摄点";
+   el("event-evidence").textContent=inIntro?"独立展示 · 非建模事件":"—";
+   el("event-metrics").textContent="";
+   el("gap-notice").textContent=inIntro?"片头不占任何步骤。选择下一步、章节或事件均直接进入真实建模。":"开头画面未绑定到构建事件。";return;
  }
  const s=shots[i];progressAt(i);activateLine(s.line);updateChapter(i);operation(eventByIndex.get(s.step));
  el("shot-counter").textContent="拍摄点 "+(i+1)+" / "+shots.length+" · 帧 "+s.frame;
@@ -222,7 +247,8 @@ function render(i){
  el("gap-notice").textContent=stepGap(i);
 }
 function sampleAt(t){
- const frame=Math.min(d.frames-1,Math.max(0,Math.floor(t*d.fps+1e-5)));
+ const frame=Math.min(d.frames-1,Math.floor(t*d.fps+1e-5)-leadFrames());
+ if(frame<0)return -1;
  let lo=0,hi=shots.length;
  while(lo<hi){const m=(lo+hi)>>1;if(shots[m].frame<=frame)lo=m+1;else hi=m}
  return lo-1;
@@ -235,45 +261,62 @@ function sync(t=video.currentTime){
    if(Math.abs(t-video.currentTime)>1/d.fps)return;
    pending=-1;
  }
- render(sampleAt(t));
+ render(sampleAt(t),Math.floor(t*d.fps+1e-5)<leadFrames());
 }
-// Two encodes of the same frames: the bound film (代码面板已烧进去) and a
-// panel-free cut. Same frames, same fps, so the shot map is identical; only the
-// picture changes. Switching keeps the playhead and the play state.
-let cut=d.cuts[0];
-const cutBox=el("cuts");
+// A cut may have a visual-only prologue. Every teaching event addresses the
+// original trace frame, so switching cuts translates the logical trace clock.
+const cutBox=el("cuts"), failedCuts=new Set();
+let pendingSwitch=null;
 function paintCuts(){
- cutBox.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.cut===cut.id));
- // The panel-free cut is square, the bound film is 16:9. Letterboxing a square
- // film inside a 16:9 box would give back the width we just won.
+ cutBox.querySelectorAll("button[data-cut]").forEach(b=>{
+   b.classList.toggle("on",b.dataset.cut===cut.id);
+   b.setAttribute("aria-pressed",String(b.dataset.cut===cut.id));
+   b.disabled=failedCuts.has(b.dataset.cut);
+ });
+ const replay=el("intro-replay");if(replay)replay.disabled=failedCuts.has("intro");
  const stage=document.querySelector(".stage");
  stage.style.removeProperty("--media-aspect");
  stage.classList.toggle("square",cut.id==="geometry"&&!native);
 }
-function useCut(next,keepTime){
- if(next.id===cut.id)return;
- const t=keepTime?video.currentTime:0, playing=keepTime&&!video.paused;
- cut=next;paintCuts();ready=false;pending=-1;
+function navEnabled(enabled){
+ range.disabled=!enabled;chapter.disabled=!enabled;el("chapter-start").disabled=!enabled;
+ el("step-number").disabled=!enabled;lookup.querySelector("button").disabled=!enabled;
+ if(!enabled){el("previous").disabled=true;el("next").disabled=true}
+}
+function useCut(next,keepTime,replayIntro=false){
+ if(!next||failedCuts.has(next.id))return;
+ if(next.id===cut.id){
+   if(replayIntro){video.currentTime=0;playVideo()}
+   return;
+ }
+ const traceTime=pendingSwitch?Math.max(0,pendingSwitch.target-leadSeconds()):Math.max(0,video.currentTime-leadSeconds());
+ const target=replayIntro?0:keepTime?traceTime+leadSeconds(next):0;
+ const playing=replayIntro||(keepTime&&(pendingSwitch?.playing??!video.paused));
+ pendingSwitch={target,playing};
+ cut=next;paintCuts();ready=false;pending=-1;navEnabled(false);
  video.src=next.src;
- const once=()=>{if(keepTime){video.currentTime=t;if(playing)video.play()}};
- video.addEventListener("loadedmetadata",once,{once:true});
 }
 paintCuts();
 if(d.cuts.length>1){
  cutBox.hidden=false;
  d.cuts.forEach((c,i)=>{
    const b=document.createElement("button");b.type="button";b.dataset.cut=c.id;
-   b.textContent=c.label;if(i===0)b.classList.add("on");
+   b.textContent=c.label;if(i===0)b.classList.add("on");b.setAttribute("aria-pressed",String(i===0));
    b.addEventListener("click",()=>{el("lookup-notice").textContent="";useCut(c,true)});
    cutBox.append(b);
  });
+ if(d.intro){
+  const b=document.createElement("button");b.id="intro-replay";b.type="button";b.textContent="重播片头";
+  b.addEventListener("click",()=>{el("lookup-notice").textContent="";useCut(d.cuts.find(c=>c.id==="intro"),false,true)});
+  cutBox.append(b);
+ }
 }
 function seek(i){
  if(!ready||i<0||i>=shots.length)return;
  const s=shots[i];video.pause();pending=i;
  // A very small offset protects against floating-point times landing before a frame boundary.
  // It remains within the exact sampled frame, not a neighbouring event.
- video.currentTime=s.frame/d.fps + Math.min(0.00001,0.1/d.fps);
+ video.currentTime=(s.frame+leadFrames())/d.fps + Math.min(0.00001,0.1/d.fps);
  progressAt(i);
 }
 d.chapters.forEach((c,i)=>{
@@ -300,11 +343,21 @@ lookup.addEventListener("submit",e=>{
  el("lookup-notice").textContent="事件 "+ord+" 未单独拍摄；影片保持当前画面。"+
  (before?"前一采样事件 "+before+"。":"")+(after?"后一采样事件 "+after+"。":"");
 });
+function failCut(message){
+ failedCuts.add(cut.id);ready=false;navEnabled(false);paintCuts();
+ el("media-label").textContent=message;
+ const fallback=d.cuts.find(c=>!failedCuts.has(c.id)&&c.id!=="intro");
+ if(fallback){
+   el("lookup-notice").textContent=message+"，已切换到"+fallback.label+"。";
+   useCut(fallback,true);
+ }
+}
 const loaded=()=>{
- // Media must have enough duration to contain the declared last frame; matching bytes
- // were verified by the builder. The one-frame tolerance accounts for container rounding.
- if(!Number.isFinite(video.duration)||Math.abs(video.duration-d.seconds)>Math.max(1/d.fps,0.02)){
-   el("media-label").textContent="影片时长与记录不符";return;
+ // The prologue extends only this media cut. The original trace contract is
+ // still d.frames/d.fps. A one-frame tolerance accounts for container rounding.
+ const expected=d.seconds+leadSeconds();
+ if(!Number.isFinite(video.duration)||Math.abs(video.duration-expected)>Math.max(1/d.fps,0.02)){
+   failCut("影片时长与记录不符");return;
  }
  ready=true;current=-2;
  const stage=document.querySelector(".stage");
@@ -312,16 +365,22 @@ const loaded=()=>{
   stage.style.setProperty("--media-aspect",video.videoWidth+"/"+video.videoHeight);
   stage.classList.toggle("square",video.videoWidth===video.videoHeight);
  }
- el("media-label").textContent=d.seconds.toFixed(2)+" 秒 · "+d.frames+" 帧 · "+d.fps+" fps";
- range.disabled=false;chapter.disabled=false;el("chapter-start").disabled=false;el("step-number").disabled=false;lookup.querySelector("button").disabled=false;
- sync();
+ el("media-label").textContent=expected.toFixed(2)+" 秒 · "+(d.frames+leadFrames())+" 帧 · "+d.fps+" fps"+
+   (leadFrames()?"（片头 "+leadSeconds().toFixed(2)+" 秒）":"");
+ navEnabled(true);
+ const restore=pendingSwitch;pendingSwitch=null;
+ if(restore){
+  // Translation is between logical construction times, never media wall time.
+  const target=Math.min(restore.target,Math.max(0,expected-0.1/d.fps));
+  pending=0;
+  video.currentTime=target;
+  if(!video.seeking){pending=-1;sync()}
+  if(restore.playing)playVideo();
+ }else sync();
 };
-range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true;
-el("previous").disabled=true;el("next").disabled=true;
+navEnabled(false);
 video.addEventListener("loadedmetadata",loaded);
-video.addEventListener("error",()=>{
- if(cut.id!==d.cuts[d.cuts.length-1].id){const fallback=d.cuts[d.cuts.length-1];cutBox.hidden=true;useCut(fallback,false);return}
- ready=false;el("media-label").textContent="无法读取已绑定影片";range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("previous").disabled=true;el("next").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true});
+video.addEventListener("error",()=>failCut("无法读取已绑定影片"));
 video.addEventListener("timeupdate",()=>{if(video.paused||!("requestVideoFrameCallback" in video))sync()});
 video.addEventListener("seeked",()=>{pending=-1;sync()});
 video.addEventListener("ended",()=>sync());

@@ -22,6 +22,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -172,6 +173,49 @@ class ProceduralPlayerTest(unittest.TestCase):
                     build_player(course, bad, **kwargs)
                 self.assertFalse(bad.exists())
 
+    def test_intro_binding_preserves_trace_and_rejects_wrong_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            intro = root / "lesson-intro.mp4"
+            intro.write_bytes(movie.read_bytes() + b"synthetic transport fixture")
+            binding = {"sha256": hashlib.sha256(intro.read_bytes()).hexdigest(),
+                       "size": intro.stat().st_size, "source_sha256": FIXTURE_SHA256}
+            # Simulate static-site build with no FFprobe. SHA binding and original
+            # source identity still apply; the report must not claim metrics QA.
+            with mock.patch.dict(os.environ, {"PATH": str(root / "empty-bin")}):
+                out = root / "bundle"
+                report = build_player(course, out, geometry_path=movie, intro_path=intro,
+                                      intro_binding=binding, intro_frames=30)
+                self.assertFalse(report["intro"]["metricsVerified"])
+                self.assertEqual((report["intro"]["leadFrames"], report["intro"]["totalFrames"],
+                                  report["intro"]["seconds"]), (30, 70, 7.0))
+                self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
+                self.assertEqual((out / "lesson-geometry.mp4").read_bytes(), movie.read_bytes())
+                self.assertEqual((out / "lesson-intro.mp4").read_bytes(), intro.read_bytes())
+                page = (out / "index.html").read_text()
+                self.assertIn('src="lesson-intro.mp4"', page)
+                data = json.loads(page.split('id="player-data">', 1)[1].split("</script>", 1)[0])
+                self.assertEqual([c["leadFrames"] for c in data["cuts"]], [30, 0, 0])
+                self.assertEqual([s["frame"] for s in data["shots"]], [0, 10, 20, 30])
+                self.assertEqual(data["frames"], 40)
+                changed = root / "same-spec-different.mp4"
+                changed.write_bytes(movie.read_bytes() + b"different bytes")
+                for kwargs in (
+                    {"geometry_path": changed},
+                    {"geometry_path": None},
+                    {"intro_binding": {**binding, "sha256": "0"*64}},
+                    {"intro_binding": {k:v for k,v in binding.items() if k!="source_sha256"}},
+                    {"intro_frames": 0},
+                ):
+                    inputs = {"geometry_path": movie, "intro_path": intro,
+                              "intro_binding": binding, "intro_frames": 30}
+                    inputs.update(kwargs)
+                    bad = root / "bad"
+                    with self.assertRaises(ValueError):
+                        build_player(course, bad, **inputs)
+                    self.assertFalse(bad.exists())
+
     def test_only_recorded_native_fields_and_exact_source_line(self):
         event = {"index": 0, "name": "截面", "line": 1, "parts": 1, "triangles": 2,
                  "nativeType": "loft", "nativeRevision": 1, "receiptSha256": "c"*64,
@@ -210,7 +254,7 @@ class RangeFixtureHandler(http.server.SimpleHTTPRequestHandler):
     """
     def send_head(self):
         requested = self.headers.get("Range")
-        if not requested or self.path not in ("/lesson.mp4", "/lesson-geometry.mp4"):
+        if not requested or self.path not in ("/lesson.mp4", "/lesson-geometry.mp4", "/lesson-intro.mp4"):
             return super().send_head()
         path = Path(self.translate_path(self.path))
         size = path.stat().st_size
@@ -336,6 +380,85 @@ class ProceduralPlayerBrowserTest(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join(2)
+
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg needed to create real concat fixture")
+    def test_intro_autoplay_boundary_and_logical_time(self):
+        from playwright.sync_api import sync_playwright
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            source_list = root / "concat.txt"
+            source_list.write_text(f"file '{movie}'\nfile '{movie}'\n", encoding="utf-8")
+            intro = root / "lesson-intro.mp4"
+            subprocess.run([shutil.which("ffmpeg"), "-v", "error", "-f", "concat", "-safe", "0",
+                            "-i", str(source_list), "-c", "copy", "-movflags", "+faststart",
+                            str(intro)], check=True)
+            cover = root / "hero.png"; cover.write_bytes(PNG_FIXTURE)
+            out = root / "bundle"
+            report = build_player(course, out, geometry_path=movie, intro_path=intro,
+                                  intro_frames=40, intro_binding={
+                                      "sha256": hashlib.sha256(intro.read_bytes()).hexdigest(),
+                                      "size": intro.stat().st_size, "source_sha256": FIXTURE_SHA256},
+                                  poster_path=cover, poster_binding={
+                                      "sha256": hashlib.sha256(PNG_FIXTURE).hexdigest(),
+                                      "size": len(PNG_FIXTURE)})
+            self.assertTrue(report["intro"]["metricsVerified"])
+            self.assertEqual(report["intro"]["totalFrames"], 80)
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", 0),
+                         functools.partial(RangeFixtureHandler, directory=str(out)))
+            thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
+            try:
+                with sync_playwright() as p:
+                    executable = os.environ.get("BAMS_CHROMIUM") or shutil.which("chromium") or shutil.which("chromium-browser")
+                    browser = p.chromium.launch(executable_path=executable,args=["--no-sandbox"])
+                    try:
+                        page = browser.new_page(viewport={"width": 1000, "height": 720})
+                        errors = []
+                        page.on("pageerror", lambda e: errors.append(str(e)))
+                        page.goto(f"http://127.0.0.1:{server.server_port}/index.html")
+                        page.locator("#start-lesson").click()
+                        page.wait_for_function("document.querySelector('#film').currentTime>0.1 && !document.querySelector('#film').paused")
+                        page.locator("#film").evaluate("v=>v.pause()")
+                        self.assertIn("片头", page.locator("#shot-counter").inner_text())
+                        self.assertEqual(page.locator(".code-row.active").count(), 0)
+                        self.assertTrue(page.locator("#source-panel").is_hidden())
+                        self.assertIn("非建模事件", page.locator("#event-evidence").inner_text())
+                        # First-step button skips intro, then normal event query
+                        # addresses the original frame 10 at physical t=5s.
+                        page.locator("#next").click()
+                        page.wait_for_function("document.querySelector('#shot-counter').textContent.includes('帧 0') && Math.abs(document.querySelector('#film').currentTime-4)<0.03")
+                        page.locator("#step-number").fill("3")
+                        page.locator("#lookup button").click()
+                        page.wait_for_function("document.querySelector('#shot-counter').textContent.includes('帧 10') && Math.abs(document.querySelector('#film').currentTime-5)<0.03")
+                        page.get_by_role("button", name="只看模型").click()
+                        page.wait_for_function("document.querySelector('#film').src.endsWith('lesson-geometry.mp4') && !document.querySelector('#film').seeking && Math.abs(document.querySelector('#film').currentTime-1)<0.03 && document.querySelector('#shot-counter').textContent.includes('帧 10')")
+                        page.get_by_role("button", name="完整教学（含片头）").click()
+                        page.wait_for_function("document.querySelector('#film').src.endsWith('lesson-intro.mp4') && !document.querySelector('#film').seeking && Math.abs(document.querySelector('#film').currentTime-5)<0.03 && document.querySelector('#shot-counter').textContent.includes('帧 10')")
+                        # Actual continuous media autoplay (no source switch)
+                        # transitions from the prologue into event 1 automatically.
+                        page.locator("#intro-replay").click()
+                        page.wait_for_function("document.querySelector('#film').currentTime<2 && !document.querySelector('#film').paused && document.querySelector('#shot-counter').textContent.includes('片头')")
+                        page.locator("#film").evaluate("v=>{v.currentTime=3.8;v.play()}")
+                        page.wait_for_function("document.querySelector('#film').currentTime>=4 && document.querySelector('#shot-counter').textContent.includes('帧 0')")
+                        page.locator("#film").evaluate("v=>v.pause()")
+                        self.assertEqual(page.locator(".code-row.active").get_attribute("id"), "source-line-3")
+                        # From the intro, switching straight to a raw cut resets to
+                        # the trace beginning; it never keeps the media offset.
+                        page.locator("#intro-replay").click()
+                        page.wait_for_function("document.querySelector('#film').currentTime<2 && document.querySelector('#shot-counter').textContent.includes('片头')")
+                        page.locator("#film").evaluate("v=>v.pause()")
+                        page.get_by_role("button", name="原始成片").click()
+                        page.wait_for_function("document.querySelector('#film').src.endsWith('/lesson.mp4') && Math.abs(document.querySelector('#film').currentTime)<0.03 && document.querySelector('#shot-counter').textContent.includes('帧 0')")
+                        for w in (320,390,480,1000):
+                            page.set_viewport_size({"width":w,"height":720})
+                            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        self.assertFalse(errors, errors)
+                    finally:
+                        browser.close()
+            finally:
+                server.shutdown(); server.server_close(); thread.join(2)
 
 
 if __name__ == "__main__":

@@ -101,11 +101,14 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .course-card{border:1px solid var(--line2);border-radius:.85rem;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
 .card-cover{display:block;aspect-ratio:16/9;background:linear-gradient(135deg,#17303a,#0f1a21);overflow:hidden;color:var(--fg)}
 .card-cover img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block}
+.card-cover.title-frame-cover img{object-fit:contain}
+:is(.home-page,.courses-page) .course-card .card-cover.title-frame-cover{aspect-ratio:16/9}
 .card-cover.fallback{display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:.8rem .95rem;border-bottom:1px solid var(--line);background:radial-gradient(120% 120% at 15% 10%,#1c3a44 0%,#101a21 60%)}
 .card-cover.fallback span{font-size:.72rem;letter-spacing:.14em;color:#8ce4db}
 .card-cover.fallback strong{font-size:1.25rem;line-height:1.25;color:#eef4f5}
 .card-body{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
 .card-body h3{margin:0;font-size:1.1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .card-lede{margin:0;color:var(--soft);font-size:.9rem}
 .card-body .chips{margin:.35rem 0 .1rem}
 .card-body .chips li{font-size:.76rem;padding:.08rem .55rem}

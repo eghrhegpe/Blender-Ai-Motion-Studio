@@ -98,7 +98,7 @@ def inspect_entries(entries, assets_dir):
         files = entry.get("files") or {}
         roles = {}
         base = Path(assets_dir) / entry["tag"] if assets_dir else None
-        for role in ("html", "video", "poster", "geometry"):
+        for role in ("html", "video", "poster", "geometry", "intro"):
             name = viewer.get(role)
             if not name:
                 continue
@@ -180,7 +180,7 @@ def fetch(index_data, assets_dir, course=None, log=None, allowed_courses=None):
             continue
         assets = entry.get("assets") or {}
         folder = assets_dir / entry["tag"]
-        for role in ("html", "video", "poster", "geometry"):
+        for role in ("html", "video", "poster", "geometry", "intro"):
             name = entry["viewer"].get(role)
             if not name:
                 continue
