@@ -111,3 +111,49 @@ $MOTION_STUDIO_BLENDER -b --factory-startup -noaudio --python experiments/gui-ke
 | `F9` 面板改参数 | 真输入通过（6 边、宽 1.732）；模拟事件打不开面板，校验须用 xdotool | `f9_real.json` / `f9b.json` |
 | `FACE +Z` | 必须射线反查，投影面中心会被遮挡物截走 | `face_pick.json` |
 | `LOOP boundary-top` | `region_to_loop` 语义不等价（48 边 vs 16 边） | `boundary.json` |
+---
+
+# 第二轮：F9 的 2×2 对照与边界环取点
+
+上一轮把「F9 打不开面板」归因成 redo 上下文，只改了一个变量。这一轮把两个变量分别控制。
+
+## F9 对照表（实测）
+
+| 圆柱怎么来的 | F9 怎么按 | 面板 | 证据 |
+| --- | --- | --- | --- |
+| `bpy.ops` 定时器 | `event_simulate` | 不出现 | `f9_panel.py` → `verts=64` |
+| `bpy.ops` 定时器 | xdotool | 不出现 | `f9_real.py` |
+| 模拟 F3 搜索添加 | `event_simulate` | 不出现 | `cell3_sim_add_sim_f9.py` |
+| 模拟 F3 搜索添加 | xdotool | 不出现 | `mini_sim_add_real_f9.py` |
+| **真 F3 搜索添加** | **xdotool** | **出现**，改边数得 `verts=12` | `verify_hex_cup_gui.sh` |
+
+所以不是「GUI vs API」，而是**操作必须由真实事件触发**：模拟事件跑出来的 operator 没有可调整的 redo 记录，真键盘按 F9 也调不出来。
+
+## 更硬的限制：一个进程里不能混用两种输入
+
+带 `--enable-event-simulate` 启动后，真实键鼠完全不打进窗口（`flagtest_real_input_with_flag.sh`：ESC 关不掉启动画面、F3 打不开搜索）。不加这个 flag，`Window.event_simulate` 又不能调。
+
+结论：**同一次会话只能用一种输入方式**。要两种都用，必须在中间用 `.blend` 交接（见下面三段式）。这直接决定 GUI 校验的成本结构：F9 类步骤单独跑一段真输入会话。
+
+## LOOP boundary-top 的取点（`loop_pick.py`）
+
+16 边开放筒，边界环两个各 16 条（z=+1 / z=−1，与 `boundary_vs_loop.py` 一致）。把最高那个环的 16 条边逐条投影，边中点往环内挪 1.5%，再用射线确认落点确实打在本体上：
+
+```
+candidates 6 / 16      # 其余被遮挡、出画或落在背面
+best edge 26  px(381.2, 126.0)  screen_len 200.6px  hit_face 8  offset 1.7cm
+```
+
+也就是说这一个环有一半的边在屏幕上根本点不到，必须先算再点，不能拿环上任意一条边当点击目标。真实 Alt+Click 的选中结果还没验（见下）。
+
+## 整门课的三段式（进行到第 4 步）
+
+同一次会话只能一种输入，所以拆成：真输入段（建体 + F9 + 缩放）→ `.blend` → 模拟段（应用缩放 + 移动 + 进编辑模式切顶视图）→ `.blend` → 真输入段（点面 + 内插 + 旋转 + 挤出 + 倒角）。
+
+| 段 | 脚本 | 实测 |
+| --- | --- | --- |
+| A 真输入 | `phaseA_add_scale.sh` | `verts=12 faces=8 dims=0.077942×0.09×0.09 scale=0.045` —— 对上课程第 1、2 步 |
+| B 模拟 | `phaseB_apply_edit.sh` | `scale=1.0`、`loc z=0.045`、进 `EDIT_MESH` 且切到顶视图 —— 对上第 3、4、5 步 |
+| C 真输入 | `phaseC_edit_ops.sh` | 卡在「点选顶面」：`Alt+A` 能清空选区（`sel_f=0`），之后的单击没选中任何面，内插/挤出全部没生效 |
+
+第 6 步是这个坑：编辑模式下的单击选择，模拟事件（`cell3`、`course_gui.py`）和真实 xdotool 单击（含 `mousedown`/`mouseup` 分离、`keyup alt control shift` 清修饰键）都没能让 `sel_f` 从 0 变成 1。对象模式的单击是好的（`mouse_click.py`：活动对象 B→A），所以问题限定在编辑模式的选择这一步，还没定位。
