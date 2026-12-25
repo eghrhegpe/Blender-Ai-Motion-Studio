@@ -129,10 +129,17 @@ def main():
     args = ap.parse_args()
     specs = [parse_course_spec(x) for x in args.course]
     if not specs:
+        # Two versions of the same course can be cached side by side (goblet V3
+        # and V4); keep the highest version per cid or the build fails on a
+        # duplicate course directory.
+        best = {}
         for candidate in sorted((ROOT / "release-assets").glob("course-*-V*")):
             if (candidate / "index.html").is_file():
                 cid, ver = candidate.name[len("course-"):].rsplit("-", 1)
-                specs.append((cid, ver, candidate))
+                rank = int(ver.lstrip("V") or 0)
+                if cid not in best or rank > best[cid][0]:
+                    best[cid] = (rank, ver, candidate)
+        specs = [(cid, ver, path) for cid, (_, ver, path) in sorted(best.items())]
     if not specs:
         raise SystemExit("no course assets found; pass --course CID=VERSION=ASSET_DIR")
     report = build_fixture(args.out, specs, strategy=args.strategy, timeout_ms=args.timeout_ms,

@@ -44,6 +44,28 @@ class ChunkPlaybackSyncContractTests(unittest.TestCase):
         self.assertIn("__decodeChunk(i,payload)", self.playback)
         self.assertIn("catch(e){", self.playback)
 
+    def test_repeated_failures_resume_video_with_explicit_unsynced_label(self):
+        # Three failed attempts on the chunk the playhead needs mean a CDN-side
+        # problem, not a blip. Playback continues on the last verified frame and
+        # the label says the 3D view is not synced instead of freezing the page.
+        self.assertIn("const __CHUNK_DEGRADE_AFTER=3", self.playback)
+        self.assertIn("if(w.fails>=__CHUNK_DEGRADE_AFTER){__chunkDegrade(w);__scheduleChunkRetry(w);return}", self.playback)
+        self.assertIn("3D 未同步：", self.playback)
+        self.assertIn("视频继续播放，几何到达后自动对齐", self.playback)
+        # Degrading must resume only the pause this player made itself; a pause
+        # the user chose stays a pause.
+        self.assertIn("if(st.resumeOnReady&&v.paused&&typeof playVideo==='function'){", self.playback)
+        # While degraded a new wait must not pause the video again.
+        self.assertIn("if(st.degraded){", self.playback)
+        self.assertIn("if(!ww._timer&&!st.pending.has(ci))__chunkRequestCurrent()", self.playback)
+        # A late delivery clears the state and snaps the 3D view to the frame.
+        self.assertIn("st.degraded=false", self.playback)
+
+    def test_prefetch_does_not_storm_a_failing_chunk(self):
+        # Prefetch runs on every committed step; a failing neighbour must wait
+        # out the retry delay instead of being re-requested once per frame.
+        self.assertIn("if(st.failures.has(n)&&Date.now()-(st.retry.get(n)||0)<st.retryDelay)continue", self.playback)
+
     def test_retry_backoff_starts_fast_then_spreads(self):
         # Two 503s used to cost ~4.6s of paused video because the first retries
         # waited 1.5s and 3s; the first attempts now retry within a second.

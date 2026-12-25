@@ -77,6 +77,12 @@ function schedule(){
  else requestAnimationFrame(tick)
 }
 v.addEventListener('seeked',()=>present(frameAt(v.currentTime)))
+v.addEventListener('play',()=>{
+ // Pressing play while a chunk is still missing: keep watching, but say the 3D
+ // view is behind instead of leaving a "waiting for geometry" label beside a
+ // running video.
+ if(__chunkState&&__chunkState.waiting&&!__chunkState.degraded)__chunkDegrade(__chunkState.waiting)
+})
 present(0)
 schedule()
 
@@ -189,7 +195,7 @@ const __chunkState=__chunks.length?{
   timeout:Math.max(1000,+__chunkPolicy.timeout_ms||8000),
   retryDelay:Math.max(300,+__chunkPolicy.retry_ms||1500),
   stats:{loads:0,hits:0,misses:0,prefetch:0,errors:0,timeouts:0,evictions:0,waits:0,wait_ms:0,retries:0},
-  waiting:null,desiredFrame:-1,desiredStep:-1,resumeOnReady:false,waitStarted:0,
+  waiting:null,desiredFrame:-1,desiredStep:-1,resumeOnReady:false,degraded:false,waitStarted:0,
   policyId:String(__chunkPolicy.id||'')
 }:null
 if(__chunkState){
@@ -202,9 +208,9 @@ if(__chunkState){
     loaded:[...__chunkState.loaded].sort((a,b)=>a-b),
     pending:[...__chunkState.pending.keys()],
     owners:Object.fromEntries([...__chunkState.owners].map(([i,o])=>[i,{steps:o.steps,frames:o.frames,pieces:o.pieces.length}])),
-    waiting:__chunkState.waiting?{f:__chunkState.waiting.f,j:__chunkState.waiting.j,ci:__chunkState.waiting.ci,kind:__chunkState.waiting.kind}:null,
+    waiting:__chunkState.waiting?{f:__chunkState.waiting.f,j:__chunkState.waiting.j,ci:__chunkState.waiting.ci,kind:__chunkState.waiting.kind,tries:__chunkState.waiting.tries,fails:__chunkState.waiting.fails}:null,
     desiredFrame:__chunkState.desiredFrame,desiredStep:__chunkState.desiredStep,
-    resumeOnReady:__chunkState.resumeOnReady,
+    resumeOnReady:__chunkState.resumeOnReady,degraded:__chunkState.degraded,
     stats:{...__chunkState.stats},
     residentPieces:Object.keys(geometry[0]||{}).length,
     residentFrames:(geometry[1]||[]).reduce((n,r)=>n+(r?1:0),0),
@@ -374,6 +380,10 @@ function __prefetchNeighbors(ci){
   for(const n of [ci+1,ci-1]){
     if(n<0||n>=__chunks.length||__chunks[n].embedded)continue
     if(st.loaded.has(n)||st.pending.has(n))continue
+    // Prefetch runs on every committed step. Without this guard a chunk that is
+    // failing gets re-requested ~30 times a second (once per presented frame),
+    // which turns a blip into a request storm; wait out the retry delay instead.
+    if(st.failures.has(n)&&Date.now()-(st.retry.get(n)||0)<st.retryDelay)continue
     __loadChunk(n,true).catch(()=>{})
   }
 }
@@ -412,7 +422,7 @@ function __waitShow(kind,title,detail,showRetry){
   const el=__waitEl||__chunkUiInit()
   if(el){el.style.display='flex';el.dataset.kind=kind;__waitTitle.textContent=title;__waitDetail.textContent=detail||'';__waitRetry.style.display=showRetry?'inline-block':'none'}
   const label=$('stateLabel')
-  if(label){label.textContent=kind==='loading'?'等待几何':'几何加载失败';label.dataset.chunkWait='1'}
+  if(label){label.textContent=kind==='loading'?'等待几何':(kind==='degraded'?'3D 未同步':'几何加载失败');label.dataset.chunkWait='1'}
 }
 function __waitHide(){
   if(__waitEl)__waitEl.style.display='none'
@@ -452,10 +462,31 @@ function __chunkRequestCurrent(){
 function __onChunkFailed(ci,err){
   const st=__chunkState,w=st&&st.waiting
   if(!w||w.ci!==ci)return
+  w.fails=(w.fails||0)+1
+  if(w.fails>=__CHUNK_DEGRADE_AFTER){__chunkDegrade(w);__scheduleChunkRetry(w);return}
   w.kind='error'
   const retryInfo=w.tries?'自动重试 '+w.tries+' 次后仍失败，继续重试中…':'即将自动重试…'
   __waitShow('error',err&&err.message?err.message:__chunkRange(ci)+'几何加载失败，请检查网络后重试。',retryInfo+'（也可点击重试或刷新页面）',true)
   __scheduleChunkRetry(w)
+}
+// After three failed attempts (0.6s + 1.2s of backoff) the block is more likely
+// a CDN problem than a blip. Keeping the video paused turns the whole lesson into a frozen page, so
+// let playback continue, keep the 3D view on its last verified frame and say so
+// explicitly. The frame-commit contract is unchanged: no unverified frame is
+// ever presented.
+const __CHUNK_DEGRADE_AFTER=3
+function __chunkDegrade(w){
+  const st=__chunkState
+  if(!st)return
+  if(!st.degraded){
+    st.degraded=true
+    if(st.resumeOnReady&&v.paused&&typeof playVideo==='function'){
+      st.resumeOnReady=false;delete v.dataset.r8AutoPaused;playVideo()
+    }
+  }
+  // Later failures keep the same wording so the label does not flip between
+  // "load failed" and "not synced" while the video runs on.
+  __waitShow('degraded','3D 未同步：'+__chunkRange(w.ci)+'几何仍在重试…','视频继续播放，几何到达后自动对齐',true)
 }
 function __chunkRetryClick(){
   const st=__chunkState,w=st&&st.waiting
@@ -476,6 +507,7 @@ function __onChunkReady(ci){
   if(w&&w.ci===ci){
     if(w._timer)clearTimeout(w._timer)
     st.waiting=null
+    st.degraded=false
     st.stats.wait_ms+=(Date.now()-st.waitStarted)
     __waitHide()
     __chunkRefresh()
@@ -505,8 +537,16 @@ function __chunkWait(f){
   }
   if(w&&w._timer)clearTimeout(w._timer)
   const wasWaiting=!!w
-  st.waiting={f,j,ci,since:Date.now(),kind:'loading',tries:0,_timer:null}
+  st.waiting={f,j,ci,since:Date.now(),kind:'loading',tries:0,fails:0,_timer:null}
   if(!wasWaiting){st.stats.waits++;st.waitStarted=Date.now()}
+  if(st.degraded){
+    // The video keeps running, so this runs once per presented frame: only ask
+    // for the chunk when no attempt is in flight and no backoff timer is armed.
+    __waitShow('degraded','3D 未同步：'+__chunkRange(ci)+'几何仍在重试…','视频继续播放，几何到达后自动对齐',true)
+    const ww=st.waiting
+    if(!ww._timer&&!st.pending.has(ci))__chunkRequestCurrent()
+    return
+  }
   if(!v.paused){st.resumeOnReady=true;v.dataset.r8AutoPaused='1';v.pause()}
   const follow=st.resumeOnReady?'视频已暂停，载入完成后自动继续':'载入完成后显示同步 3D'
   __waitShow('loading','正在载入'+__chunkRange(ci)+'几何…',follow,false)
@@ -518,7 +558,7 @@ function __chunkCommitted(f,index){
   st.desiredFrame=f;st.desiredStep=index
   if(st.waiting){
     if(st.waiting._timer)clearTimeout(st.waiting._timer)
-    st.waiting=null;st.resumeOnReady=false;delete v.dataset.r8AutoPaused
+    st.waiting=null;st.resumeOnReady=false;st.degraded=false;delete v.dataset.r8AutoPaused
     st.stats.wait_ms+=(Date.now()-st.waitStarted)
     __waitHide()
   }
