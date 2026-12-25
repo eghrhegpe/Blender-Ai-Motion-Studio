@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N31 · 原生高腰双褶短裤 · 代码建模回放</title>
+<style>
+:root{color-scheme:dark;--bg:#10161c;--surface:#182028;--border:#2d3a46;--fg:#e4e9ee;--muted:#a7b5c2;--accent:#ffc47a;--accent-bg:#493b2c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:20px clamp(12px,2vw,32px)}header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px;flex-wrap:wrap}
+h1{margin:0 0 4px;font-size:clamp(20px,2.5vw,30px);line-height:1.25}.eyebrow{font-size:12px;color:var(--accent);letter-spacing:.08em}p{margin:0}.muted{color:var(--muted)}.summary{font-size:13px;max-width:70ch}.layout{display:grid;grid-template-columns:minmax(220px,30fr) minmax(0,70fr);gap:16px;align-items:start}
+.panel{border:1px solid var(--border);background:var(--surface);border-radius:10px;min-width:0;overflow:hidden}.panelhead{padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}h2{font-size:14px;margin:0}.tag{color:var(--accent);font-size:12px;overflow-wrap:anywhere}.sourcepath{word-break:break-all}
+#code{background:#11181f;max-height:66vh;min-height:220px;overflow:auto;padding:10px 0;scrollbar-color:#607180 #17212a;tab-size:4;font:12px/1.65 ui-monospace,Consolas,monospace}
+.code-row{display:flex;min-width:0;border-left:3px solid transparent}.code-row.active{background:var(--accent-bg);border-left-color:var(--accent);color:#fff}.line-number{color:#8899a8;display:inline-block;flex:0 0 6ch;text-align:right;padding:0 10px 0 5px;user-select:none}.line-text{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1;padding-right:12px}.code-row.active .line-number{color:var(--accent);font-weight:700}
+.media{padding:12px 12px 16px}.stage{background:#0b0e10;border-radius:6px;overflow:hidden}.stage video{display:block;width:100%;height:auto;max-height:72vh;aspect-ratio:16/9;object-fit:contain}
+.controls{display:grid;gap:12px;padding-top:14px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.nav{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:10px;align-items:center}.nav input[type=range]{width:100%;min-width:0;accent-color:var(--accent)}button,select,input{font:inherit;color:var(--fg);background:#202b35;border:1px solid #475968;border-radius:6px}button{padding:8px 11px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{max-width:100%;min-width:0;padding:8px}input[type=number]{width:90px;padding:8px}.counter{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.event{padding:13px;background:#111a22;border-radius:7px;min-height:90px}.event-title{font-size:17px;overflow-wrap:anywhere;margin-bottom:4px}.event-title b{color:var(--accent)}.metrics{display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.gap{color:var(--muted);font-size:13px;margin-top:7px}.notice{color:#ffce96;font-size:13px;overflow-wrap:anywhere}.notice:empty{display:none}.mobile-current{display:none}.mobile-current[hidden]{display:none}.details{border-top:1px solid var(--border);padding:12px 14px}.details summary{cursor:pointer;color:var(--muted)}.details a{display:inline-block;margin:9px 10px 0 0;color:#a9d7ff}.hash{margin-top:7px;overflow-wrap:anywhere;font-size:11px;color:var(--muted)}footer{margin-top:15px;color:var(--muted);font-size:12px}
+@media(max-width:760px){main{padding:12px}.layout{grid-template-columns:minmax(0,1fr);gap:12px}.media-panel{order:-1}.source-panel{order:1}header{margin-bottom:12px}#code{max-height:34vh;min-height:150px}.media{padding:9px}.controls{padding-top:9px;gap:8px}.event{min-height:0;padding:10px}.panelhead{padding:9px 12px}.mobile-current{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;margin-top:8px;padding:8px;background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:4px;font:12px/1.5 ui-monospace,Consolas,monospace}.mobile-current span{white-space:nowrap;color:var(--accent)}.mobile-current code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;color:#fff}.stage video{max-height:55vh}.nav{gap:6px}.nav button{padding:7px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">PROCEDURAL BUILD · 原始代码与拍摄点</div><h1 id="title">N31 · 原生高腰双褶短裤</h1><p class="summary muted" id="summary"></p></div></header>
+<div class="layout">
+<section class="panel source-panel" aria-labelledby="source-heading">
+<div class="panelhead"><h2 id="source-heading">源代码 <span class="muted sourcepath" id="source-name"></span></h2><span class="tag" id="line-label">—</span></div>
+<div id="code" role="region" aria-label="完整源代码" tabindex="0"></div>
+<details class="details"><summary>原始文件与校验</summary><a href="source.py" download>绑定源码</a><a href="events.json" download>完整事件</a><a href="timeline.json" download>拍摄时间轴</a><a href="course.json" download>课程记录</a><a href="lesson.mp4" download>原始成片</a><p class="hash" id="script-hash"></p></details>
+</section>
+<section class="panel media-panel" aria-labelledby="video-heading">
+<div class="panelhead"><h2 id="video-heading">实际模型成片</h2><span class="tag" id="media-label">读取影片中…</span></div>
+<div class="media">
+<div class="stage"><video id="film" src="lesson.mp4" controls preload="metadata" playsinline></video></div>
+<div id="mobile-current" class="mobile-current" hidden><span id="mobile-line-number"></span><code id="mobile-line"></code></div>
+<div class="controls">
+<div class="nav"><button id="previous" type="button">‹ 前一拍</button><input id="shot-range" type="range" min="0" max="0" step="1" value="0" aria-label="选择实际拍摄点"><button id="next" type="button">后一拍 ›</button></div>
+<div class="row"><span id="shot-counter" class="counter">—</span><label for="chapter">章节</label><select id="chapter"></select><button id="chapter-start" type="button">跳到章首</button></div>
+<form class="row" id="lookup"><label for="step-number">事件序号</label><input id="step-number" type="number" min="1" step="1" value="1" required><button type="submit">查找拍摄点</button></form>
+<p class="notice" id="lookup-notice" aria-live="polite"></p>
+<div class="event"><div class="event-title" id="event-title">暂无拍摄点</div><div class="metrics" id="event-metrics"></div><p class="gap" id="gap-notice"></p></div>
+</div>
+</div>
+</section>
+</div>
+<footer>这里播放的是存档原生前缀重放影片，已逐状态与作者当时保存的检查点字节比对。代码高亮是建模时真实调用行（事件 JSON 保留内部原生调用行）；并非原始键鼠录屏。不是可交互几何或完整的键鼠跟练。</footer>
+</main>
+<script type="application/json" id="player-data">{"title":"N31 · 原生高腰双褶短裤","sourceName":"n31-native-pleated-shorts_build.py","scriptSha256":"5a481c46589a727726b00b10a343fb79647b1ee010d658f00a82520effcf701f","source":["#!/usr/bin/env python3","\"\"\"N31 SEABREEZE · original high-waisted double-pleat shorts.","One continuous native shell from open trunk loft + real bridge of front/rear","boundary arcs + native edge extrusion. No imported geometry/replaceTriangles,","no two intersecting tubes, no avatar. Y-up metres/front -Z.","\"\"\"","from __future__ import annotations","from pathlib import Path","import argparse,hashlib,inspect,json,math,subprocess","from native_studio import Studio,dump,unpack,mesh_info","SEG=32","PALETTE={'navy':('Midnight blue sailor cloth','#1F3852'),'mint':('Sea-glass braid','#B0DFCE'),'ivory':('Soft ivory detail','#EDE2CA'),'gold':('Brushed warm gold','#C6A16B')}","PROFILE=["," (.130,.180,.100),(.160,.183,.105),(.200,.178,.106),"," (.239,.166,.098),(.268,.159,.090),(.285,.156,.084),"," (.296,.155,.081),(.303,.156,.082),(.325,.153,.079),(.332,.152,.078)]","LEG_LEVELS=(.075,.015,.008,0.)","FIRST_OUT=.012","","class ShortsStudio(Studio):"," def op(self,label,request):","  sources=[{'file':Path(f.filename).name,'line':f.lineno,'function':f.function}","   for f in inspect.stack(context=0)[1:] if Path(f.filename).name=='create_shorts.py']","  r=super().op(label,request)","  self.steps[-1].update({'sourceFile':sources[0]['file'],'sourceLine':sources[0]['line'],'sourceCallStack':sources})","  dump(self.out/'progress.json',{'status':'running','initialFile':'checkpoints/000.glb',","       'initialSha256':hashlib.sha256(self.checkpoint_initial.read_bytes()).hexdigest(),'steps':self.steps})","  return r","","def boundary(s):"," return json.loads(subprocess.check_output([str(s.node),str(Path(__file__).with_name('native_boundary.mjs')),str(s.c),str(s.cp/f'{len(s.steps):03}.glb'),'0'],env=s.env,text=True))","def edges(loop):return [v for i,a in enumerate(loop) for v in (a['row'],loop[(i+1)%len(loop)]['row'])]","def checkpoint_boundary(s,label):"," b=boundary(s);dump(s.auth/f'boundary-{len(s.steps):03}.json',{'label':label,**b})"," assert b['nonManifoldEdges']==b['sameDirectionEdges']==0"," assert b['vertices']-b['edges']+b['faces']==2-len(b['loops']),b"," return b","def ringpoint(i,j):"," y,rx,rz=PROFILE[i];t=2*math.pi*j/SEG"," return (rx*math.cos(t),y,-rz*math.sin(t))","def paint(s,node,mat,label,selected=None):"," name,col=PALETTE[mat];mode='new' if name not in s.materials else 'existing'"," req={'type':'assignMaterial','node':node,'nodes':[node],'mode':mode,'name':name}"," if mode=='new':req['color']=col"," if selected is not None:req['parts']=[{'primitive':0,'selected':selected}]"," s.op(label,req);s.materials.add(name)","def native_rows(s):"," return json.loads(subprocess.check_output([str(s.node),str(Path(__file__).with_name('native_rows.mjs')),str(s.c),str(s.cp/f'{len(s.steps):03}.glb'),'0'],env=s.env,text=True))","def patch(s,label,fn):"," native=native_rows(s);moves=[];matched=0"," for idx,p in native['selected']:","  q=fn(p)","  if q is None:continue","  if math.dist(p,q)\u003c1e-9:continue","  matched+=1;moves.append([idx,[round(float(x),9) for x in q]])"," assert matched"," dump(s.auth/f'native-logical-rows-{len(s.steps)+1:03}.json',native)"," s.op(label,{'type':'vertexPatch','node':0,'primitive':0,'moves':moves})"," return matched","def mix(a,b,t):return a+(b-a)*t","def compress_x(u):"," # Narrow at the inner saddle; preserve outer hip profile."," a=.180*math.cos(7*2*math.pi/32)"," if u\u003c=a:return u*.015/a"," if u\u003c.080:return mix(.015,.080,(u-a)/(.080-a))"," return u","def saddle_y(x,z):"," return .130-.022*max(0,1-abs(x)/.090)*max(0,1-(z/.1)**2)","def sculpt_base(p):"," x,y,z=p"," if y\u003e.130001:return None"," if abs(y-.130)\u003c1e-6:return (math.copysign(compress_x(abs(x)),x),saddle_y(x,z),z)"," j=min(range(len(LEG_LEVELS)),key=lambda k:abs(y-LEG_LEVELS[k]))"," assert abs(y-LEG_LEVELS[j])\u003c1e-6,p"," side=1 if x\u003e0 else -1;u=abs(x)-FIRST_OUT"," # Map the root D-shaped leg ring to a natural oval in the same angular order."," t=math.atan2(z/.10,(u-.107)/.073)"," cx=.106;rx=.079 if j==0 else .082"," rz=.094 if j==0 else .093"," x1=cx+rx*math.cos(t);z1=rz*math.sin(t)"," alpha=.64 if j==0 else 1."," x2=mix(compress_x(u),x1,alpha);z2=mix(z,z1,alpha)"," y2=LEG_LEVELS[j]-(.009*max(0,1-u/.09)*max(0,1-(z/.1)**2) if j==0 else 0)"," # Turned hem: slight 1mm outward easing on actual final row."," if j==3:x2=cx+(x2-cx)*1.012;z2*=1.012"," return (side*x2,y2,z2)","","# Fold front j5..7 and mirrored j11..9. Reverse x advance at j6→7;","# use real front-to-back depth so this is not a painted line.","FOLD_STRENGTH={.160:.08,.200:.40,.239:.88,.268:.96,.285:.91,.296:.53,.303:.12}","def pleat_target(i,j):"," p=ringpoint(i,j);y,rx,rz=PROFILE[i]"," k=FOLD_STRENGTH.get(y,0)"," if not k or j not in (5,6,7,9,10,11):return p"," jj=j if j\u003c8 else 16-j;sign=1 if j\u003c8 else -1"," targets={5:(.565,-.860),6:(.340,-1.055),7:(.385,-.945)}"," u,v=targets[jj];return (math.copysign(mix(abs(p[0]),u*rx,k),sign),y,mix(p[2],v*rz,k))","def sculpt_pleats(p):"," x,y,z=p"," i=min(range(len(PROFILE)),key=lambda i:abs(y-PROFILE[i][0]))"," if abs(y-PROFILE[i][0])\u003e1e-6 or PROFILE[i][0] not in FOLD_STRENGTH:return None"," j=min(range(SEG),key=lambda j:math.dist(p,ringpoint(i,j)))"," if math.dist(p,ringpoint(i,j))\u003e1e-6:return None"," return pleat_target(i,j)","def select_bands(s):"," faces=json.loads(subprocess.check_output([str(s.node),str(Path(__file__).with_name('face_rows.mjs')),str(s.c),str(s.cp/f'{len(s.steps):03}.glb'),'0'],env=s.env,text=True))"," return faces","def assign_bands(s,lo,hi,expected,mat,label):"," ff=select_bands(s)"," picked=[f for f in ff if all(abs(p[1]-lo)\u003c1e-6 or abs(p[1]-hi)\u003c1e-6 for p in f['points']) and any(abs(p[1]-lo)\u003c1e-6 for p in f['points']) and any(abs(p[1]-hi)\u003c1e-6 for p in f['points'])]"," selected=sorted(t for f in picked for t in f['triangles'])"," assert len(selected)==expected,(label,len(picked),len(selected),expected)"," dump(s.auth/f'native-faces-{len(s.steps)+1:03}.json',picked)"," paint(s,0,mat,label,selected)","def make(s,triangulate=False):"," sections=[[0,0,y*1000,rx*1000,rz*1000] for y,rx,rz in PROFILE]"," s.op('原生腰臀放样 · 保留上下开放环',{'type':'loft','sections':sections,'segments':SEG,'count':1,'twist':0,'cap':False,'position':[0,0,0]})"," b=checkpoint_boundary(s,'two boundary loops');assert sorted(map(len,b['loops']))==[32,32]"," bottom=min(b['loops'],key=lambda L:sum(v['p'][1] for v in L)/len(L))"," def v(j):","  q=min(bottom,key=lambda m:math.dist(m['p'],ringpoint(0,j)));assert math.dist(q['p'],ringpoint(0,j))\u003c1e-6","  return q['row']"," selected=[v(j) for j in (7,8,8,9,23,24,24,25)]"," s.op('桥接前后裆部两段真实边 · 形成双腿开口',{'type':'bridgeEdges','node':0,'nodes':[0],'parts':[{'primitive':0,'selected':selected}],'segments':5})"," b=checkpoint_boundary(s,'three boundary loops after crotch bridge');assert sorted(map(len,b['loops']))==[19,19,32]"," for side in [-1,1]:","  b=boundary(s);legs=[L for L in b['loops'] if min(n['p'][1] for n in L)\u003e.125 and max(n['p'][1] for n in L)\u003c.135]","  low=max(legs,key=lambda L:side*sum(v['p'][0] for v in L)/len(L))","  s.op('原生边挤出 · '+('左' if side\u003c0 else '右')+'裤腿轮廓',{'type':'extrudeEdges','node':0,'nodes':[0],'parts':[{'primitive':0,'selected':edges(low)}],'offset':[side*FIRST_OUT,0,LEG_LEVELS[0]-.130]})","  checkpoint_boundary(s,'leg edge extrusion')"," for i in range(1,len(LEG_LEVELS)):","  b=boundary(s);legs=[L for L in b['loops'] if all(abs(n['p'][1]-LEG_LEVELS[i-1])\u003c1e-6 for n in L)];assert len(legs)==2","  s.op(['','双腿环同步下拉 · 自然裤长','双腿实际裤口窄织带','双腿末端边环 · 留开口'][i],{'type':'extrudeEdges','node':0,'nodes':[0],'parts':[{'primitive':0,'selected':sum(map(edges,legs),[])}],'offset':[0,0,LEG_LEVELS[i]-LEG_LEVELS[i-1]]})","  checkpoint_boundary(s,'both legs edge extrusion')"," patch(s,'逐顶点塑形 · 内收裆桥并圆化双腿口',sculpt_base)"," checkpoint_boundary(s,'shaped crotch and legs')"," if triangulate:","  # Only front faces incident to planned pleat vertices are triangulated","  # while still uncreased. The bridge, legs and rest of the shell keep quads.","  ff=select_bands(s)","  picked=[f for f in ff if any((q:=sculpt_pleats(p)) is not None and math.dist(p,q)\u003e1e-8 for p in f['points'])]","  selection=sorted(t for f in picked for t in f['triangles'])","  assert 0\u003clen(selection)\u003clen(mesh_info(s.current,0)[1])","  dump(s.auth/f'native-faces-{len(s.steps)+1:03}.json',picked)","  s.op('前褶局部三角化 · 保留裆部与腿部原生四边面',{'type':'triangulateFaces','node':0,'nodes':[0],'parts':[{'primitive':0,'selected':selection}]})","  checkpoint_boundary(s,'native local triangulation')"," changed=patch(s,'前腰双褶 · 每侧真实折返与深度',sculpt_pleats)"," checkpoint_boundary(s,'front twin pleats')"," paint(s,0,'navy','整件相连裤身 · 海军蓝面料')"," assign_bands(s,.008,.015,76,'ivory','双裤口同源面组 · 象牙织边')"," assign_bands(s,0,.008,76,'mint','双裤口末端面组 · 薄荷织边')"," # One warm-gold clasp visually anchors the high waist; independent solid."," s.op('原生小放样 · 腰头暖金扣',{'type':'loft','sections':[[0,81.5,314,2,2],[0,84.3,314,4.5,4.5]],'segments':20,'count':1,'twist':0,'cap':True,'position':[0,0,0]})"," paint(s,1,'gold','腰扣赋色');s.parts={'一体三开口双褶裤身':0,'独立腰头扣':1}"," dump(s.out/'design.json',{'title':'N31 SEABREEZE 海风高腰双褶短裤','coordinates':'native glTF Y up / front -Z / metres','palette':PALETTE,'profile':PROFILE,'legLevels':LEG_LEVELS,'parts':s.parts,'pleatChangedVertices':changed,'pleatRings':[[pleat_target(i,j) for j in range(SEG)] for i in range(len(PROFILE))],'bridgeSegments':5,","  'designLimits':['Single connected thin shell, actual front/back boundary bridge and native leg edge extrusion; waist and both leg exits intentionally open.',","  'Front twin folds sculpted from real native vertices, not painted stripes; no cloth mechanics or body fit claim.',","  'Independent clasp is stylized static hardware, not a sewn fixture.']})"," s.finish()","if __name__=='__main__':"," p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--runtime',type=Path,required=True);p.add_argument('--triangulate',action='store_true');args=p.parse_args()"," s=ShortsStudio(args.out.resolve(),args.runtime.resolve())"," try:make(s,args.triangulate)"," finally:s.stop()"],"events":[{"index":0,"name":"原生腰臀放样 · 保留上下开放环","line":117,"parts":1,"triangles":576},{"index":1,"name":"桥接前后裆部两段真实边 · 形成双腿开口","line":124,"parts":1,"triangles":596},{"index":2,"name":"原生边挤出 · 左裤腿轮廓","line":129,"parts":1,"triangles":634},{"index":3,"name":"原生边挤出 · 右裤腿轮廓","line":129,"parts":1,"triangles":672},{"index":4,"name":"双腿环同步下拉 · 自然裤长","line":133,"parts":1,"triangles":748},{"index":5,"name":"双腿实际裤口窄织带","line":133,"parts":1,"triangles":824},{"index":6,"name":"双腿末端边环 · 留开口","line":133,"parts":1,"triangles":900},{"index":7,"name":"逐顶点塑形 · 内收裆桥并圆化双腿口","line":135,"parts":1,"triangles":900},{"index":8,"name":"前褶局部三角化 · 保留裆部与腿部原生四边面","line":145,"parts":1,"triangles":900},{"index":9,"name":"前腰双褶 · 每侧真实折返与深度","line":147,"parts":1,"triangles":900},{"index":10,"name":"整件相连裤身 · 海军蓝面料","line":149,"parts":1,"triangles":900},{"index":11,"name":"双裤口同源面组 · 象牙织边","line":150,"parts":1,"triangles":900},{"index":12,"name":"双裤口末端面组 · 薄荷织边","line":151,"parts":1,"triangles":900},{"index":13,"name":"原生小放样 · 腰头暖金扣","line":153,"parts":2,"triangles":976},{"index":14,"name":"腰扣赋色","line":154,"parts":2,"triangles":976}],"shots":[{"shot":0,"frame":0,"step":0,"name":"原生腰臀放样 · 保留上下开放环","line":117,"parts":1,"triangles":576},{"shot":1,"frame":30,"step":1,"name":"桥接前后裆部两段真实边 · 形成双腿开口","line":124,"parts":1,"triangles":596},{"shot":2,"frame":72,"step":2,"name":"原生边挤出 · 左裤腿轮廓","line":129,"parts":1,"triangles":634},{"shot":3,"frame":108,"step":3,"name":"原生边挤出 · 右裤腿轮廓","line":129,"parts":1,"triangles":672},{"shot":4,"frame":144,"step":4,"name":"双腿环同步下拉 · 自然裤长","line":133,"parts":1,"triangles":748},{"shot":5,"frame":180,"step":5,"name":"双腿实际裤口窄织带","line":133,"parts":1,"triangles":824},{"shot":6,"frame":216,"step":6,"name":"双腿末端边环 · 留开口","line":133,"parts":1,"triangles":900},{"shot":7,"frame":252,"step":7,"name":"逐顶点塑形 · 内收裆桥并圆化双腿口","line":135,"parts":1,"triangles":900},{"shot":8,"frame":282,"step":8,"name":"前褶局部三角化 · 保留裆部与腿部原生四边面","line":145,"parts":1,"triangles":900},{"shot":9,"frame":297,"step":9,"name":"前腰双褶 · 每侧真实折返与深度","line":147,"parts":1,"triangles":900},{"shot":10,"frame":327,"step":10,"name":"整件相连裤身 · 海军蓝面料","line":149,"parts":1,"triangles":900},{"shot":11,"frame":342,"step":11,"name":"双裤口同源面组 · 象牙织边","line":150,"parts":1,"triangles":900},{"shot":12,"frame":357,"step":12,"name":"双裤口末端面组 · 薄荷织边","line":151,"parts":1,"triangles":900},{"shot":13,"frame":372,"step":13,"name":"原生小放样 · 腰头暖金扣","line":153,"parts":2,"triangles":976},{"shot":14,"frame":402,"step":14,"name":"腰扣赋色","line":154,"parts":2,"triangles":976}],"chapters":[{"title":"原生腰臀放样 · 保留上下开放环","at":0.0,"firstFrame":0,"count":1,"partsDelta":1,"partsTo":1,"trianglesTo":576,"sourceLine":117,"steps":[0,0],"shots":1},{"title":"桥接前后裆部两段真实边 · 形成双腿开口","at":1.25,"firstFrame":30,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":596,"sourceLine":124,"steps":[1,1],"shots":1},{"title":"原生边挤出 · 左裤腿轮廓","at":3.0,"firstFrame":72,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":634,"sourceLine":129,"steps":[2,2],"shots":1},{"title":"原生边挤出 · 右裤腿轮廓","at":4.5,"firstFrame":108,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":672,"sourceLine":129,"steps":[3,3],"shots":1},{"title":"双腿环同步下拉 · 自然裤长","at":6.0,"firstFrame":144,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":748,"sourceLine":133,"steps":[4,4],"shots":1},{"title":"双腿实际裤口窄织带","at":7.5,"firstFrame":180,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":824,"sourceLine":133,"steps":[5,5],"shots":1},{"title":"双腿末端边环 · 留开口","at":9.0,"firstFrame":216,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":900,"sourceLine":133,"steps":[6,6],"shots":1},{"title":"逐顶点塑形 · 内收裆桥并圆化双腿口","at":10.5,"firstFrame":252,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":900,"sourceLine":135,"steps":[7,7],"shots":1},{"title":"前褶局部三角化 · 保留裆部与腿部原生四边面","at":11.75,"firstFrame":282,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":900,"sourceLine":145,"steps":[8,8],"shots":1},{"title":"前腰双褶 · 每侧真实折返与深度","at":12.375,"firstFrame":297,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":900,"sourceLine":147,"steps":[9,9],"shots":1},{"title":"整件相连裤身 · 海军蓝面料","at":13.625,"firstFrame":327,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":900,"sourceLine":149,"steps":[10,10],"shots":1},{"title":"双裤口同源面组 · 象牙织边","at":14.25,"firstFrame":342,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":900,"sourceLine":150,"steps":[11,11],"shots":1},{"title":"双裤口末端面组 · 薄荷织边","at":14.875,"firstFrame":357,"count":1,"partsDelta":0,"partsTo":1,"trianglesTo":900,"sourceLine":151,"steps":[12,12],"shots":1},{"title":"原生小放样 · 腰头暖金扣","at":15.5,"firstFrame":372,"count":1,"partsDelta":1,"partsTo":2,"trianglesTo":976,"sourceLine":153,"steps":[13,13],"shots":1},{"title":"腰扣赋色","at":16.75,"firstFrame":402,"count":1,"partsDelta":0,"partsTo":2,"trianglesTo":976,"sourceLine":154,"steps":[14,14],"shots":1}],"fps":24,"frames":465,"seconds":19.375}</script>
+<script>
+"use strict";
+const d=JSON.parse(document.getElementById("player-data").textContent);
+const el=id=>document.getElementById(id), video=el("film"), code=el("code"), range=el("shot-range"), chapter=el("chapter"), lookup=el("lookup");
+const shots=d.shots, events=d.events, shotByStep=new Map(), shotByFrame=new Map(), eventOrd=new Map();
+events.forEach((ev,i)=>eventOrd.set(ev.index,i+1));
+shots.forEach((s,i)=>{if(!shotByStep.has(s.step))shotByStep.set(s.step,i);shotByFrame.set(s.frame,i)});
+el("title").textContent=d.title;
+el("source-name").textContent=d.sourceName;
+el("script-hash").textContent="脚本 SHA-256："+d.scriptSha256;
+el("summary").textContent=events.length.toLocaleString()+" 个真实事件 · "+shots.length.toLocaleString()+" 个拍摄点 · "+shotByStep.size.toLocaleString()+" 个独立采样事件 · "+(events.length-shotByStep.size).toLocaleString()+" 个未单独拍摄";
+range.max=String(shots.length-1);
+el("step-number").max=String(events.length);
+const lines=document.createDocumentFragment();
+d.source.forEach((line,i)=>{
+ const row=document.createElement("div"), number=document.createElement("span"), text=document.createElement("span");
+ row.className="code-row";row.id="source-line-"+(i+1);
+ number.className="line-number";number.textContent=i+1;text.className="line-text";text.textContent=line||" ";
+ row.append(number,text);lines.append(row);
+});
+code.append(lines);
+let activeLine=0, current=-2, pending=-1, ready=false;
+function centerActive(){
+ if(!activeLine)return;const row=el("source-line-"+activeLine);if(!row)return;
+ code.scrollTop+=row.getBoundingClientRect().top-code.getBoundingClientRect().top-code.clientHeight/2+row.offsetHeight/2;
+}
+function activateLine(line){
+ if(line===activeLine)return;
+ if(activeLine)el("source-line-"+activeLine)?.classList.remove("active");
+ activeLine=line;
+ el("line-label").textContent=line?"第 "+line+" 行":"—";
+ el("mobile-current").hidden=!line;
+ el("mobile-line-number").textContent=line?"第 "+line+" 行":"";
+ el("mobile-line").textContent=line?d.source[line-1]:"";
+ if(!line)return;
+ const row=el("source-line-"+line);if(!row)return;
+ row.classList.add("active");
+ centerActive();
+}
+// A viewport rotation or responsive stack changes the code pane height/line wrapping.
+if("ResizeObserver" in window)new ResizeObserver(()=>centerActive()).observe(code);
+function stepGap(i){
+ const prev=i>0?eventOrd.get(shots[i-1].step):0;
+ const ord=eventOrd.get(shots[i].step);
+ const skipped=Math.max(0,ord-prev-1);
+ const tail=i===shots.length-1?events.length-ord:0;
+ const out=[];
+ if(skipped)out.push("与上一拍之间有 "+skipped+" 个事件未单独拍摄");
+ if(tail)out.push("其后 "+tail+" 个事件没有单独拍摄");
+ return out.length?out.join("；")+"。":"当前为已记录的实际拍摄点。";
+}
+function updateChapter(i){
+ const step=shots[i].step;
+ const j=d.chapters.findIndex(c=>step>=c.steps[0]&&step<=c.steps[1]);
+ if(j>=0)chapter.value=String(j);
+}
+function render(i){
+ if(i===current)return;
+ current=i;
+ el("previous").disabled=!ready||i<=0;
+ el("next").disabled=!ready||i>=shots.length-1;
+ if(i<0){
+   activateLine(0);el("shot-counter").textContent="尚未到第一个拍摄点";
+   el("event-title").textContent="尚未到第一个拍摄点";el("event-metrics").textContent="";el("gap-notice").textContent="开头画面未绑定到构建事件。";return;
+ }
+ const s=shots[i];range.value=String(i);activateLine(s.line);updateChapter(i);
+ el("shot-counter").textContent="拍摄点 "+(i+1)+" / "+shots.length+" · 帧 "+s.frame;
+ el("event-title").textContent="事件 "+eventOrd.get(s.step)+" / "+events.length+" · "+s.name;
+ el("event-metrics").textContent="零件 "+s.parts.toLocaleString()+" · 三角面 "+s.triangles.toLocaleString()+" · 第 "+s.line+" 行";
+ el("gap-notice").textContent=stepGap(i);
+}
+function sampleAt(t){
+ const frame=Math.min(d.frames-1,Math.max(0,Math.floor(t*d.fps+1e-5)));
+ let lo=0,hi=shots.length;
+ while(lo<hi){const m=(lo+hi)>>1;if(shots[m].frame<=frame)lo=m+1;else hi=m}
+ return lo-1;
+}
+function sync(t=video.currentTime){
+ if(!ready||!Number.isFinite(t))return;
+ if(pending>=0){
+   if(video.seeking)return;
+   // A media frame callback may still refer to a frame from before the seek.
+   if(Math.abs(t-video.currentTime)>1/d.fps)return;
+   pending=-1;
+ }
+ render(sampleAt(t));
+}
+function seek(i){
+ if(!ready||i<0||i>=shots.length)return;
+ const s=shots[i];video.pause();pending=i;
+ // A very small offset protects against floating-point times landing before a frame boundary.
+ // It remains within the exact sampled frame, not a neighbouring event.
+ video.currentTime=s.frame/d.fps + Math.min(0.00001,0.1/d.fps);
+ range.value=String(i);
+}
+d.chapters.forEach((c,i)=>{
+ const option=document.createElement("option");option.value=i;option.textContent=c.title+" · "+c.count+" 事件"+(c.firstFrame===null?"（无拍摄点）":"");
+ if(c.firstFrame===null||!shotByFrame.has(c.firstFrame))option.disabled=true;
+ chapter.append(option);
+});
+function jumpChapter(){const c=d.chapters[Number(chapter.value)];if(c&&shotByFrame.has(c.firstFrame)){el("lookup-notice").textContent="";seek(shotByFrame.get(c.firstFrame))}}
+chapter.addEventListener("change",jumpChapter);el("chapter-start").addEventListener("click",jumpChapter);
+range.addEventListener("change",()=>{el("lookup-notice").textContent="";seek(Number(range.value))});
+el("previous").addEventListener("click",()=>{el("lookup-notice").textContent="";seek(current-1)});
+el("next").addEventListener("click",()=>{el("lookup-notice").textContent="";seek(current+1)});
+lookup.addEventListener("submit",e=>{
+ e.preventDefault();
+ const ord=Number(el("step-number").value),ev=events[ord-1];
+ if(!Number.isInteger(ord)||!ev)return;
+ if(shotByStep.has(ev.index)){
+   el("lookup-notice").textContent="";seek(shotByStep.get(ev.index));return;
+ }
+ // Crucially, neither source highlight nor media playhead moves for an unsampled event.
+ const available=shots.map(s=>eventOrd.get(s.step));
+ const before=available.filter(n=>n<ord).at(-1),after=available.find(n=>n>ord);
+ el("lookup-notice").textContent="事件 "+ord+" 未单独拍摄；影片保持当前画面。"+
+ (before?"前一采样事件 "+before+"。":"")+(after?"后一采样事件 "+after+"。":"");
+});
+const loaded=()=>{
+ // Media must have enough duration to contain the declared last frame; matching bytes
+ // were verified by the builder. The one-frame tolerance accounts for container rounding.
+ if(!Number.isFinite(video.duration)||Math.abs(video.duration-d.seconds)>Math.max(1/d.fps,0.02)){
+   el("media-label").textContent="影片时长与记录不符";return;
+ }
+ ready=true;
+ el("media-label").textContent=d.seconds.toFixed(2)+" 秒 · "+d.frames+" 帧 · "+d.fps+" fps";
+ range.disabled=false;chapter.disabled=false;el("chapter-start").disabled=false;el("step-number").disabled=false;lookup.querySelector("button").disabled=false;
+ sync();
+};
+range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true;
+el("previous").disabled=true;el("next").disabled=true;
+video.addEventListener("loadedmetadata",loaded);
+video.addEventListener("error",()=>{ready=false;el("media-label").textContent="无法读取已绑定影片";range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("previous").disabled=true;el("next").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true});
+video.addEventListener("timeupdate",()=>{if(video.paused||!("requestVideoFrameCallback" in video))sync()});
+video.addEventListener("seeked",()=>{pending=-1;sync()});
+video.addEventListener("ended",()=>sync());
+if("requestVideoFrameCallback" in video){
+ const onframe=(_,meta)=>{sync(meta.mediaTime);video.requestVideoFrameCallback(onframe)};
+ video.requestVideoFrameCallback(onframe);
+}
+if(video.readyState>=1)loaded();
+</script>
+</body>
+</html>
