@@ -10,6 +10,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence" / "body-gt"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_index import body_gt_path  # noqa: E402
+
 WB = ROOT / "workbench" / "body-gt"
 sys.path[:0] = [str(WB)]
 
@@ -51,7 +56,7 @@ class TriIntersectTest(unittest.TestCase):
 class R10KneeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.r = json.loads((EV / "r10_knee_report.json").read_text(encoding="utf-8"))
+        cls.r = json.loads(body_gt_path("" + str("r10_knee_report.json")).read_text(encoding="utf-8"))
         cls.p = cls.r["poses"]
 
     def test_hinge_and_pose_reset(self):
@@ -87,16 +92,16 @@ class R10KneeTest(unittest.TestCase):
         self.assertGreater(self.p["60"]["s2_lt03"], self.p["120"]["s2_lt03"])
 
     def test_less_stretched_than_anny_but_still_folding(self):
-        anny = json.loads((EV / "e8_target_eval_report.json").read_text(encoding="utf-8"))["variants"]["base"]
+        anny = json.loads(body_gt_path("" + str("e8_target_eval_report.json")).read_text(encoding="utf-8"))["variants"]["base"]
         self.assertLess(self.p["120"]["s1_max"], anny["120"]["s1_max"])
         self.assertGreater(self.p["90"]["knee_band_self_intersections"], 0)
 
     def test_evidence_files(self):
         for name in ("r10_knee_panel.jpg", "r10_vs_anny.png"):
-            path = EV / name
+            path = body_gt_path(name)
             self.assertTrue(path.exists(), name)
             self.assertGreater(path.stat().st_size, 50_000, name)
-        self.assertGreater((EV / "r10_knee_report.json").stat().st_size, 1000)
+        self.assertGreater(body_gt_path("" + str("r10_knee_report.json")).stat().st_size, 1000)
 
 
 if __name__ == "__main__":

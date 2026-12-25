@@ -6,15 +6,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs/media/evidence/body-gt"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_index import body_gt_path  # noqa: E402
+
 DOC = ROOT / "docs/archive/body-line/BODY-R12-KNEE-SKINNING.md"
 
 
 class R12ReportTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.dqs = json.loads((EV / "r12_dqs_report.json").read_text(encoding="utf-8"))
-        cls.dense = json.loads((EV / "r12_dense_report.json").read_text(encoding="utf-8"))
-        cls.r11 = json.loads((EV / "r11_knee_report.json").read_text(encoding="utf-8"))
+        cls.dqs = json.loads(body_gt_path("r12_dqs_report.json").read_text(encoding="utf-8"))
+        cls.dense = json.loads(body_gt_path("r12_dense_report.json").read_text(encoding="utf-8"))
+        cls.r11 = json.loads(body_gt_path("r11_knee_report.json").read_text(encoding="utf-8"))
 
     def test_dqs_flag_really_reached_the_modifier(self):
         self.assertTrue(self.dqs["skinning"]["preserve_volume"])

@@ -6,11 +6,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence" / "body-gt" / "e6" / "x1"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_index import body_gt_path  # noqa: E402
+
 
 
 class TestX1Evidence(unittest.TestCase):
     def setUp(self):
-        self.r = json.loads((EV / "x1_native_report.json").read_text(encoding="utf-8"))
+        self.r = json.loads(body_gt_path("e6/x1/" + str("x1_native_report.json")).read_text(encoding="utf-8"))
 
     def test_single_wall_solidify_matches_e6_double_wall(self):
         b = self.r["route_B_sock"]
@@ -46,7 +51,7 @@ class TestX1Evidence(unittest.TestCase):
 
     def test_media_and_doc_present(self):
         for fn in ("x1_back_e6_vs_native.webp", "x1_front_e6_vs_native.webp", "x1_boots_e6_vs_native.webp", "x1_hem_e6_vs_native.webp"):
-            self.assertGreater((EV / fn).stat().st_size, 5000)
+            self.assertGreater(body_gt_path("e6/x1/" + str(fn)).stat().st_size, 5000)
         _doc = ROOT / "docs" / "BODY-GT-X1-NATIVE-WORKFLOW.md"
         if not _doc.is_file():
             _doc = ROOT / "docs" / "archive" / "body-line" / "BODY-GT-X1-NATIVE-WORKFLOW.md"

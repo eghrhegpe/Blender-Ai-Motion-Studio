@@ -6,11 +6,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence" / "body-gt" / "e6" / "x3"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_index import body_gt_path  # noqa: E402
+
 
 
 class TestX3Evidence(unittest.TestCase):
     def setUp(self):
-        self.r = json.loads((EV / "x3_boot_lanes_report.json").read_text(encoding="utf-8"))
+        self.r = json.loads(body_gt_path("e6/x3/" + str("x3_boot_lanes_report.json")).read_text(encoding="utf-8"))
         self.ab = self.r["ab"]
         self.a = self.ab["lanes"]["A"]
         self.b = self.ab["lanes"]["B"]
@@ -70,9 +75,9 @@ class TestX3Evidence(unittest.TestCase):
 
     def test_media_and_doc_present(self):
         for fn in ("x3_sheet_34_x2_A_B_C.webp", "x3_sheet_34_A_B_Ctex.webp", "x3_sheet_wire_A_B_C.webp", "x3_sheet_section_A_B_C.webp", "x3_sheet_posed_A_B.webp"):
-            self.assertGreater((EV / fn).stat().st_size, 4000, fn)
+            self.assertGreater(body_gt_path("e6/x3/" + str(fn)).stat().st_size, 4000, fn)
         for fn in ("x3_A_boot_34.webp", "x3_B_boot_34.webp", "x3_c_shoe_34_textured.webp"):
-            self.assertGreater((EV / fn).stat().st_size, 1000, fn)
+            self.assertGreater(body_gt_path("e6/x3/" + str(fn)).stat().st_size, 1000, fn)
         _doc = ROOT / "docs" / "BODY-GT-X3-BOOT-LANES.md"
         if not _doc.is_file():
             _doc = ROOT / "docs" / "archive" / "body-line" / "BODY-GT-X3-BOOT-LANES.md"

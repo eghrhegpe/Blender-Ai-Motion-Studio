@@ -6,14 +6,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence" / "body-gt"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_index import body_gt_path  # noqa: E402
+
 
 
 class BodyE9Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.ax = json.loads((EV / "e9_flex_axis.json").read_text(encoding="utf-8"))
-        cls.sl = json.loads((EV / "e9_slack_sweep.json").read_text(encoding="utf-8"))["amps"]
-        cls.h = json.loads((EV / "e9_hero_report.json").read_text(encoding="utf-8"))["poses"]
+        cls.ax = json.loads(body_gt_path("" + str("e9_flex_axis.json")).read_text(encoding="utf-8"))
+        cls.sl = json.loads(body_gt_path("" + str("e9_slack_sweep.json")).read_text(encoding="utf-8"))["amps"]
+        cls.h = json.loads(body_gt_path("" + str("e9_hero_report.json")).read_text(encoding="utf-8"))["poses"]
 
     def test_hinge_axis_derived_from_skeleton(self):
         self.assertEqual(self.ax["axes"]["lateral_hinge"], [1.0, 0.0, 0.0])
@@ -62,11 +67,11 @@ class BodyE9Tests(unittest.TestCase):
 
     def test_evidence_files(self):
         for name in ("e9_remedy_matrix.png", "e9_hero_panel.jpg", "e9_flexion.webp"):
-            p = EV / name
+            p = body_gt_path(name)
             self.assertTrue(p.exists(), name)
             self.assertGreater(p.stat().st_size, 50000, name)
         for name in ("e9_flex_axis.json", "e9_slack_sweep.json"):
-            p = EV / name
+            p = body_gt_path(name)
             self.assertTrue(p.exists(), name)
             self.assertGreater(p.stat().st_size, 1000, name)
 

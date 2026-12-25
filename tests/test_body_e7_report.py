@@ -7,16 +7,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence" / "body-gt"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_index import body_gt_path  # noqa: E402
+
 
 
 class BodyE7KneeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.aud = json.loads((EV / "e7_pose_audit_native.json").read_text(encoding="utf-8"))
-        cls.ab = json.loads((EV / "e7_pose_audit_report.json").read_text(encoding="utf-8"))
-        cls.k = json.loads((EV / "e7_knee_report.json").read_text(encoding="utf-8"))
-        cls.p = json.loads((EV / "e7_psd_report.json").read_text(encoding="utf-8"))
-        cls.h = json.loads((EV / "e7_hero_report.json").read_text(encoding="utf-8"))
+        cls.aud = json.loads(body_gt_path("" + str("e7_pose_audit_native.json")).read_text(encoding="utf-8"))
+        cls.ab = json.loads(body_gt_path("" + str("e7_pose_audit_report.json")).read_text(encoding="utf-8"))
+        cls.k = json.loads(body_gt_path("" + str("e7_knee_report.json")).read_text(encoding="utf-8"))
+        cls.p = json.loads(body_gt_path("" + str("e7_psd_report.json")).read_text(encoding="utf-8"))
+        cls.h = json.loads(body_gt_path("" + str("e7_hero_report.json")).read_text(encoding="utf-8"))
         cls.v = cls.k["variants"]
 
     def test_pose_direction_audit(self):
@@ -88,7 +93,7 @@ class BodyE7KneeTests(unittest.TestCase):
         for fn in ("e7_pose_direction_panel.webp", "e7_pose_audit_native.json",
                    "e7_pose_audit_report.json", "e7_knee_panel.webp", "e7_hero_panel.webp",
                    "e7_flexion.webp", "e7_knee_report.json", "e7_psd_report.json", "e7_hero_report.json"):
-            self.assertTrue((EV / fn).is_file(), fn)
+            self.assertTrue(body_gt_path("" + str(fn)).is_file(), fn)
 
 
 if __name__ == "__main__":

@@ -6,17 +6,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence" / "body-gt"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_index import body_gt_path  # noqa: E402
+
 
 
 class BodyE8Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.m = json.loads((EV / "e8_mpfb_report.json").read_text(encoding="utf-8"))
-        cls.t = json.loads((EV / "e8_target_eval_report.json").read_text(encoding="utf-8"))
-        cls.ts = json.loads((EV / "e8_target_sculpt_report.json").read_text(encoding="utf-8"))
-        cls.sw = json.loads((EV / "e8_sock_sweep_report.json").read_text(encoding="utf-8"))["configs"]
-        cls.sd = json.loads((EV / "e8_sock_sd_report.json").read_text(encoding="utf-8"))["configs"]
-        cls.h = json.loads((EV / "e8_hero_report.json").read_text(encoding="utf-8"))["poses"]
+        cls.m = json.loads(body_gt_path("" + str("e8_mpfb_report.json")).read_text(encoding="utf-8"))
+        cls.t = json.loads(body_gt_path("" + str("e8_target_eval_report.json")).read_text(encoding="utf-8"))
+        cls.ts = json.loads(body_gt_path("" + str("e8_target_sculpt_report.json")).read_text(encoding="utf-8"))
+        cls.sw = json.loads(body_gt_path("" + str("e8_sock_sweep_report.json")).read_text(encoding="utf-8"))["configs"]
+        cls.sd = json.loads(body_gt_path("" + str("e8_sock_sd_report.json")).read_text(encoding="utf-8"))["configs"]
+        cls.h = json.loads(body_gt_path("" + str("e8_hero_report.json")).read_text(encoding="utf-8"))["poses"]
 
     def test_mpfb_probe_corrected_flexion_direction(self):
         self.assertEqual(self.m["mpfb"]["flex_world_x_sign"], 1.0)
@@ -101,7 +106,7 @@ class BodyE8Tests(unittest.TestCase):
     def test_e8_evidence_files_exist(self):
         for name in ("e8_mpfb_panel.jpg", "e8_target_panel.jpg", "e8_hero_panel.jpg",
                      "e8_sock_variables.png", "e8_flexion.webp"):
-            p = EV / name
+            p = body_gt_path(name)
             self.assertTrue(p.exists(), name)
             self.assertGreater(p.stat().st_size, 10000, name)
 

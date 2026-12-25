@@ -6,11 +6,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence" / "body-gt" / "e6" / "x2"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_index import body_gt_path  # noqa: E402
+
 
 
 class TestX2Evidence(unittest.TestCase):
     def setUp(self):
-        self.r = json.loads((EV / "x2_boot_report.json").read_text(encoding="utf-8"))
+        self.r = json.loads(body_gt_path("e6/x2/" + str("x2_boot_report.json")).read_text(encoding="utf-8"))
 
     def test_landmarks_come_from_measured_foot(self):
         lm = self.r["landmarks_E6_right_foot"]
@@ -41,7 +46,7 @@ class TestX2Evidence(unittest.TestCase):
 
     def test_media_and_doc_present(self):
         for fn in ("x2_boot_34.webp", "x2_boot_side.webp", "x2_boot_front_low.webp", "x2_variant_34.webp", "x2_variant_side.webp"):
-            self.assertGreater((EV / fn).stat().st_size, 4000)
+            self.assertGreater(body_gt_path("e6/x2/" + str(fn)).stat().st_size, 4000)
         _doc = ROOT / "docs" / "BODY-GT-X2-ARTIST-BOOT.md"
         if not _doc.is_file():
             _doc = ROOT / "docs" / "archive" / "body-line" / "BODY-GT-X2-ARTIST-BOOT.md"
