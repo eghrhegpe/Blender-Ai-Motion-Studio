@@ -14,6 +14,9 @@ from mathutils.bvhtree import BVHTree
 args = sys.argv[sys.argv.index('--') + 1:]
 out = Path(args[0]).resolve()
 single = '--single' in args
+floor = 1e-12
+if '--area' in args:
+    floor = float(args[args.index('--area') + 1])
 out.mkdir(parents=True, exist_ok=True)
 
 body = next(o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name.startswith('Teapot ceramic body'))
@@ -43,7 +46,7 @@ bm = bmesh.new()
 bm.from_mesh(mesh)
 bmesh.ops.triangulate(bm, faces=bm.faces[:])
 areas = sorted(f.calc_area() for f in bm.faces)
-thin = [f for f in bm.faces if f.calc_area() < 1e-12]
+thin = [f for f in bm.faces if f.calc_area() < floor]
 bmesh.ops.delete(bm, geom=thin, context='FACES')
 bm.to_mesh(mesh)
 bm.free()
@@ -72,7 +75,7 @@ report = {
     'vertices_after': len(mesh.vertices), 'polygons_after': len(mesh.polygons),
     'removed_zero_area_faces': len(thin),
     'min_area_m2_before': areas[0], 'min_area_m2_after': min_area_after,
-    'area_threshold_m2': 1e-12,
+    'area_threshold_m2': floor,
     'source_faces_per_material': material_faces,
     'surface_error_mm': {
         'a_to_b': max(B.find_nearest(q)[3] for q in src[0]) * 1000,

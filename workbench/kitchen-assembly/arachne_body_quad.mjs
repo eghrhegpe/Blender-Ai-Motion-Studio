@@ -2,7 +2,11 @@
 // and report what came back. No production dependency; run from a checkout of
 // Arachne at 98fadbc.
 //
-//   node workbench/kitchen-assembly/arachne_body_quad.mjs <arachne-root> <dir>
+//   node workbench/kitchen-assembly/arachne_body_quad.mjs <arachne-root> <dir> [targetFaces]
+//
+// targetFaces defaults to 0 (fewest quads). A positive target makes Arachne
+// refine past quadPatch until the face count reaches it, which yields smaller,
+// less warped quads.
 //
 // <dir> must contain body-export.glb written by arachne_body_export.py --single.
 import fs from 'node:fs';
@@ -12,6 +16,7 @@ import {createHash} from 'node:crypto';
 
 const root = path.resolve(process.argv[2]);
 const dir = path.resolve(process.argv[3]) + path.sep;
+const targetFaces = Number(process.argv[4] ?? 0);
 const src = path.join(root, 'workbench', 'console');
 const {unpack, loadPart, boundary} = await import(pathToFileURL(path.join(src, 'mesh-glb.mjs')));
 const {evaluateMesh, meshHistory} = await import(pathToFileURL(path.join(src, 'hard-surface.mjs')));
@@ -39,8 +44,9 @@ for (const [ni, node] of file.doc.nodes.entries()) {
       row.faces_before = part.faces.size;
       row.boundary_before = boundary([...part.faces.values()]).length;
       const t1 = performance.now();
-      const r = await evaluateMesh(buf, {operation: {type: 'autoQuad', node: ni, primitive: pi, targetFaces: 0, curvature: 0, protect: true, symmetry: false}});
+      const r = await evaluateMesh(buf, {operation: {type: 'autoQuad', node: ni, primitive: pi, targetFaces, curvature: 0, protect: true, symmetry: false}});
       row.quad_ms = +(performance.now() - t1).toFixed(2);
+      row.target_faces = targetFaces;
       out[tag] = row;
       fs.writeFileSync(dir + `${tag}-quad.glb`, r.bytes);
       const back = unpack(r.bytes);

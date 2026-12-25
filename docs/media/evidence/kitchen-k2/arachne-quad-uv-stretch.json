@@ -1,0 +1,168 @@
+{
+ "uv_stretch_44906": {
+  "source_triangle_mesh": {
+   "triangles": 22287,
+   "degenerate_skipped": 9,
+   "area_m2": 0.09771196,
+   "K_area_weighted_mean": 1.2,
+   "K_p50": 1.166,
+   "K_p90": 1.433,
+   "K_p95": 1.492,
+   "K_p99": 1.62,
+   "K_max": 4.66,
+   "K_gt2_area_pct": 0.0,
+   "K_gt4_area_pct": 0.0
+  },
+  "quad_mesh_rendered_triangles": {
+   "triangles": 89687,
+   "degenerate_skipped": 125,
+   "area_m2": 0.09771196,
+   "K_area_weighted_mean": 1.2,
+   "K_p50": 1.166,
+   "K_p90": 1.433,
+   "K_p95": 1.492,
+   "K_p99": 1.62,
+   "K_max": 634.896,
+   "K_gt2_area_pct": 0.0,
+   "K_gt4_area_pct": 0.0
+  },
+  "paired_at_source_centroids": {
+   "pairs": 22268,
+   "src_K_area_weighted": 1.2,
+   "quad_K_area_weighted": 1.204,
+   "src_K_median": 1.212,
+   "quad_K_median": 1.212,
+   "median_delta": 0.0,
+   "abs_delta_p95": 0.001,
+   "corr": 0.692,
+   "quad_K_over_src_ratio_p90": 1.0
+  }
+ },
+ "uv_stretch_60008": {
+  "source_triangle_mesh": {
+   "triangles": 22262,
+   "degenerate_skipped": 0,
+   "area_m2": 0.09771196,
+   "K_area_weighted_mean": 1.2,
+   "K_p50": 1.166,
+   "K_p90": 1.433,
+   "K_p95": 1.492,
+   "K_p99": 1.62,
+   "K_max": 1.748,
+   "K_gt2_area_pct": 0.0,
+   "K_gt4_area_pct": 0.0
+  },
+  "quad_mesh_rendered_triangles": {
+   "triangles": 120016,
+   "degenerate_skipped": 0,
+   "area_m2": 0.09771196,
+   "K_area_weighted_mean": 1.2,
+   "K_p50": 1.166,
+   "K_p90": 1.433,
+   "K_p95": 1.492,
+   "K_p99": 1.62,
+   "K_max": 707.58,
+   "K_gt2_area_pct": 0.0,
+   "K_gt4_area_pct": 0.0
+  },
+  "paired_at_source_centroids": {
+   "pairs": 22262,
+   "src_K_area_weighted": 1.2,
+   "quad_K_area_weighted": 1.2,
+   "src_K_median": 1.212,
+   "quad_K_median": 1.212,
+   "median_delta": -0.0,
+   "abs_delta_p95": 0.0,
+   "corr": 1.0,
+   "quad_K_over_src_ratio_p90": 1.0
+  }
+ },
+ "rebuild_44906": {
+  "faces": 44906,
+  "face_kinds": {
+   "4": 44906
+  },
+  "vertices": 44932,
+  "vertex_ids_arachne": 44932,
+  "seam_corners_arachne": 8028,
+  "seam_vertices_blender": 4061,
+  "degenerate_faces": 0,
+  "boundary_edges": 76,
+  "nonmanifold_edges": 0,
+  "boundary_edges_arachne": 76,
+  "surface_error_mm": {
+   "source_to_quad": 1.8636413301464927e-05,
+   "quad_to_source": 0.01457769758417271
+  },
+  "source_celadon_area_pct": 4.46,
+  "reattributed_celadon_area_pct": 4.46,
+  "celadon_precision_pct": 100.0,
+  "celadon_recall_pct": 100.0,
+  "uv_layer": "UVMap",
+  "bounds_mm_quad": [
+   240.103,
+   126.96,
+   115.186
+  ],
+  "bounds_mm_src": [
+   240.103,
+   126.96,
+   115.186
+  ]
+ },
+ "rebuild_60008": {
+  "faces": 60008,
+  "face_kinds": {
+   "4": 60008
+  },
+  "vertices": 60084,
+  "vertex_ids_arachne": 60084,
+  "seam_corners_arachne": 9028,
+  "seam_vertices_blender": 4561,
+  "degenerate_faces": 0,
+  "boundary_edges": 190,
+  "nonmanifold_edges": 0,
+  "boundary_edges_arachne": 190,
+  "surface_error_mm": {
+   "source_to_quad": 1.862645149230957e-05,
+   "quad_to_source": 0.01457769758417271
+  },
+  "source_celadon_area_pct": 4.46,
+  "reattributed_celadon_area_pct": 4.46,
+  "celadon_precision_pct": 100.0,
+  "celadon_recall_pct": 100.0,
+  "uv_layer": "UVMap",
+  "bounds_mm_quad": [
+   240.103,
+   126.96,
+   115.186
+  ],
+  "bounds_mm_src": [
+   240.103,
+   126.96,
+   115.186
+  ]
+ },
+ "glb_roundtrip_44906": {
+  "Teapot body cleaned": {
+   "triangles": 22287,
+   "degenerate_skipped": 9,
+   "K_mean": 1.2,
+   "K_p50": 1.166,
+   "K_p90": 1.433,
+   "K_p95": 1.492,
+   "K_p99": 1.62,
+   "quads_lost": true
+  },
+  "自动四边面 1": {
+   "triangles": 89691,
+   "degenerate_skipped": 121,
+   "K_mean": 1.2,
+   "K_p50": 1.166,
+   "K_p90": 1.433,
+   "K_p95": 1.492,
+   "K_p99": 1.62,
+   "quads_lost": true
+  }
+ }
+}
