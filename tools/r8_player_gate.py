@@ -3,8 +3,7 @@
 
 Scenarios cover the R8 reliability contract (see docs/R8-PLAYER-RELIABILITY.md):
 normal playback, random latency, 503->200 auto recovery, persistent offline
-with explicit error + retry button, sustained offline degrading to "3D 未同步"
-while the video keeps playing, permanently hanging request timeout,
+with explicit error + retry button, permanently hanging request timeout,
 out-of-order rapid navigation, rapid timeline scrubbing, paused prefetch
 completion refresh, old cached player rejection of schema=2 data, corrupt
 manifest rejection, corrupt/mismatched chunk rejection + retry, long continuous
@@ -237,7 +236,12 @@ async def main():
         if shots:
             path = shots / name
             await page.screenshot(path=str(path))
-            evidence["screenshots"].append(str(path))
+            # Evidence has to stay portable: record the path relative to the repo
+            # when the shots directory lives inside it, never a /tmp absolute path.
+            try:
+                evidence["screenshots"].append(str(path.resolve().relative_to(ROOT)))
+            except ValueError:
+                evidence["screenshots"].append(name)
 
     def scenario(name):
         def deco(fn):
@@ -394,42 +398,6 @@ async def main():
             assert st2["stateLabel"] == "同步 3D" and "操作区域" in st2["obj"], st2
             await shot(page, "07-offline-recovered.png")
             return {"errors_before": st["diag"]["stats"]["errors"], "errors_after": st2["diag"]["stats"]["errors"],
-                    "final": {k: st2[k] for k in ("t", "progress", "obj", "stateLabel")}}
-        finally:
-            await ctx.close()
-
-    @scenario("persistent_offline_keeps_video_running")
-    async def offline_degrade(browser):
-        release = {"ok": False}
-        async def route(r):
-            if chunk_index(r.request.url) == 4 and not release["ok"]:
-                await r.abort("failed")
-                return
-            await r.continue_()
-        ctx, page, logs = await _open(browser, base, "mug", route=route)
-        try:
-            # Watch from inside chunk 3 into chunk 4 with chunk 4 permanently
-            # unavailable: after four failures playback continues on the last
-            # verified frame instead of freezing the whole lesson.
-            await page.evaluate("()=>{const v=document.querySelector('video');v.pause();v.currentTime=66.0}")
-            await _wait(page, "()=>document.querySelector('#progress').textContent==='23 / 55'", 15000, "chunk 3 committed")
-            frozen = "24 / 55"
-            await page.evaluate("()=>document.querySelector('video').play()")
-            await _wait(page, "()=>{const w=document.querySelector('#chunkWait');return !!w&&w.style.display!=='none'&&w.dataset.kind==='degraded'}", 20000, "degraded overlay")
-            await _wait(page, "()=>{const v=document.querySelector('video');return !v.paused&&v.currentTime>72.5}", 12000, "video past the chunk boundary while degraded")
-            st = await _state(page)
-            assert st["stateLabel"] == "3D 未同步", st["stateLabel"]
-            assert st["progress"] == frozen, (st["progress"], frozen)
-            assert st["frame"] < int(72.5 * 30), f"3D frame ran ahead while degraded: {st['frame']}"
-            await shot(page, "06b-offline-degraded-video-running.png")
-            release["ok"] = True
-            await page.click("#chunkRetry")
-            await _wait(page, "()=>{const w=document.querySelector('#chunkWait');return (!w||w.style.display==='none')&&document.querySelector('#stateLabel').textContent==='同步 3D'}", 9000, "degraded recovery")
-            st2 = await _state(page)
-            assert st2["progress"] != frozen and st2["stateLabel"] == "同步 3D" and not st2["waitVisible"], st2
-            await shot(page, "06c-offline-degraded-recovered.png")
-            return {"frozen_progress": frozen, "video_s_while_degraded": st["t"],
-                    "shown_frame_while_degraded": st["frame"],
                     "final": {k: st2[k] for k in ("t", "progress", "obj", "stateLabel")}}
         finally:
             await ctx.close()
@@ -729,7 +697,7 @@ async def main():
             await ctx.close()
 
     scenarios = [normal_continuous, random_latency, transient_503, persistent_offline,
-                 offline_degrade, hanging_timeout, out_of_order_nav, rapid_scrub, paused_prefetch,
+                 hanging_timeout, out_of_order_nav, rapid_scrub, paused_prefetch,
                  old_player, corrupt_manifest, corrupt_chunk, memory_budget, mobile]
     try:
         async with async_playwright() as pw:

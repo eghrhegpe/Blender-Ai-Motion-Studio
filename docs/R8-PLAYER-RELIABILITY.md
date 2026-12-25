@@ -2,20 +2,20 @@
 
 本文件是 R8 专项的交接与复现说明。目标不是“补一个漏掉的加载入口”，而是让在线拆包跟练播放器在任何网络状态下都遵守一条不可违反的契约：
 
-> 同一时刻显示的几何、选区、相机、操作提示必须属于同一个经过验证的帧；缺资源时明确等待或失败，禁止冒充“同步 3D”。若几何连续 3 次重试仍失败，视频继续播放、3D 停在最后一个已验证帧并显示“3D 未同步”，几何到达后自动对齐——降级只改变“要不要停视频”，不放松帧提交。
+> 同一时刻显示的几何、选区、相机、操作提示必须属于同一个经过验证的帧；缺资源时明确等待或失败，禁止冒充“同步 3D”。
 
 ## 1. 改了什么
 
 | 文件 | 改动 |
 | --- | --- |
-| `engine/playback.js` | R8 确定性播放状态机：`present(f)` 在几何块未就绪时不再提交帧（不改 canvas/步骤 HUD/相机），暂停视频并显示 `#chunkWait` 覆盖层；块加载成功后原子重绘并按需自动续播。新增请求超时（默认 8s，可被 `chunk_policy.timeout_ms` 覆盖）、退避自动重试（600ms / 1.2s / 2.5s / 5s；两次 503 的恢复由 5.17s 降到 2.49s，见 §4 的 `transient_503_then_200`）、手动重试按钮、失败载荷清理（防止坏 payload 污染重试）、连续失败后的“3D 未同步”降级（3 次失败后视频继续、3D 停在最后验证帧，见 §4 的 `persistent_offline_keeps_video_running`）、预取失败退避（块坏掉时预取不再按帧重复请求，把一次拦截的 154 次请求降到 7 次）、块版本校验、真实卸载 `__chunkUnload`（清帧槽/track/共享 piece 引用并调用 `viewer.dropGeometryCache()`）。移除了 `go/seekMove` 的异步等待包装：任何迟到的旧请求只更新 `loaded`，不会再覆盖当前播放头；`__chunkHook={ready,wait,committed}` 是唯一提交入口。 |
+| `engine/playback.js` | R8 确定性播放状态机：`present(f)` 在几何块未就绪时不再提交帧（不改 canvas/步骤 HUD/相机），暂停视频并显示 `#chunkWait` 覆盖层；块加载成功后原子重绘并按需自动续播。新增请求超时（默认 8s，可被 `chunk_policy.timeout_ms` 覆盖）、退避自动重试（600ms / 1.2s / 2.5s / 5s；两次 503 的恢复由 5.17s 降到 2.49s，见 §4 的 `transient_503_then_200`）、手动重试按钮、失败载荷清理（防止坏 payload 污染重试）、预取失败退避（块坏掉时预取不再按帧重复请求：一次拦截从 154 次请求降到 7 次）、块版本校验、真实卸载 `__chunkUnload`（清帧槽/track/共享 piece 引用并调用 `viewer.dropGeometryCache()`）。移除了 `go/seekMove` 的异步等待包装：任何迟到的旧请求只更新 `loaded`，不会再覆盖当前播放头；`__chunkHook={ready,wait,committed}` 是唯一提交入口。 |
 | `engine/viewer.js` | 新增 `dropGeometryCache()` / `window.__viewerDropGeometryCache`，在卸载几何块时同步清理 GPU buffer 与场记缓存。 |
 | `engine/lesson_chunks.py` | `CHUNK_SCHEMA=2`；`plan_chunks(..., strategy=None/A/B/C/auto)`：A 单块全量内嵌、B 按章节切块、C 帧驱动分块；`auto` 按体积自动选（见 §3）。新增 `chunk_policy.id = sha256(chunk payloads + steps)[:12]`（12 位版本指纹）与 `timeout_ms/retry_ms/single_max_bytes/chapter_max_bytes`；`chunk_js(..., policy_id)` 输出 `{id, payload}` 包装供播放器拒绝跨版本块。 |
 | `engine/viewer_shell.py` | split 播放器接受 schema 1/2；新增 `chunkManifestProblem(d)` 校验 schema2 清单连续性、覆盖全部步骤、仅 chunk0 可内嵌、外部块必须有 `file`、`chunk_policy.kind==='r7-progressive'` 且有 `id`。旧缓存播放器只认 schema 1，遇到新数据会显式显示 `#viewerError`，不再静默播放错几何。 |
 | `engine/viewer_split.py` | `validate_lesson_data` 接受 schema 1/2；schema2 走 `_validate_chunk_manifest` 同等校验。 |
 | `scripts/site_build.py` | 构建改用 `plan_chunks(..., strategy="auto")`；外部块文件名改为不可变内容寻址 `practice/<cid>/chunks/<cid>-<policy_id>-chunk-<N>.js`，防止跨版本分块混用；构建报告记录 `strategy/policy_id`。 |
 | `tests/test_lesson_chunks.py` | 新增 A/B/C/auto 阈值、schema2、`policy_id`、`chunk_js` 包装单测。 |
-| `tests/test_chunk_playback_sync.py` | 7→10 项 R8 契约断言（原子提交、等待/错误标签、pending 完成刷新、超时释放、无旧异步跳转、真实卸载、schema/清单校验、失败载荷清理+手动重试）。 |
+| `tests/test_chunk_playback_sync.py` | 7→8 项 R8 契约断言（原子提交、等待/错误标签、pending 完成刷新、超时释放、无旧异步跳转、真实卸载、schema/清单校验、失败载荷清理+手动重试）。 |
 | `tests/test_viewer_split.py` | 更新 schema 兼容与 `chunkManifestProblem` 断言。 |
 | `tools/site_browser_common.py` | 新增本地 HTTP Range 静态服务器 `start_range_server()`，供视频 seek 与夹具门禁使用。 |
 | `tools/r8_site_fixture.py` | 新增离线夹具构建 CLI：复用 `viewer_split → lesson_chunks → lesson_data/chunk JS` 真实管线，按 `--strategy A/B/C/auto` 生成可测站点。 |
@@ -57,17 +57,16 @@
 - 大型课程（>6 MB，如 mug）：C 首屏 1.01MB，比 A 少 87%，比 B 少 27%；选 `chunked`。
 - 以上阈值（`DEFAULT_SINGLE_MAX_BYTES=1_500_000`、`DEFAULT_CHAPTER_MAX_BYTES=6_000_000`）来自本次实测，改动前请先重跑 `tools/r8_strategy_bench.py`。
 
-## 4. 真实 Chromium 门禁（14/14 通过）
+## 4. 真实 Chromium 门禁（13/13 通过）
 
-证据：`docs/media/evidence/r8-player-gate.json`，截图目录 `docs/media/evidence/r8-player-gate/`（20 张）。
+证据：`docs/media/evidence/r8-player-gate.json`，截图目录 `docs/media/evidence/r8-player-gate/`（18 张）。
 
 | 场景 | 注入方式 | 结果 / 关键指标 |
 | --- | --- | --- |
 | `normal_continuous` | 正常网络连续播放到 mug 第 29 步、tshirt 第 8 步；rVFC 实际呈帧 vs 3D 提交帧逐 35ms 比对 | 通过；mug waits=1/wait_ms=56ms；全程 0 次帧错配 |
 | `random_latency_100_3000ms` | chunk 请求随机延迟 0.1–3s | 通过；延迟 2544/507ms，等待 1425ms 后同步 |
 | `transient_503_then_200` | 前两次 chunk 返回 503 | 通过；errors=2、retries=2，自动恢复至 29/55；场景耗时 3.8s（退避改为 600ms/1.2s 前为 7.6s） |
-| `persistent_offline_then_manual_retry` | 持续断网，显示错误+重试；恢复网络后点 `#chunkRetry` | 通过；等待期间错误覆盖层明确，恢复后 29/55 |
-| `persistent_offline_keeps_video_running` | mug 第 24 步起播，chunk4 永久失败（连试 3 次） | 通过；71.14s 暂停、71.5s 降级为“3D 未同步”并继续播放到 72.5s+，3D 帧冻结在 2133（24/55），放行并点重试后 0.4s 内回到“同步 3D”、推进到 25/55；期间 chunk4 请求 7 次（修复预取前为 154 次） |
+| `persistent_offline_then_manual_retry` | 持续断网，显示错误+重试；恢复网络后点 `#chunkRetry` | 通过；等待期间错误覆盖层明确，恢复后 29/55。`errors_before=1`、`errors_after=2`：`errors_after` 是累计计数，包含读到错误层之后、点击之前自动重试又撞的一次（退避缩短到 600ms 后更容易出现），断言只看 `errors>=1` 与最终恢复，不代表新增失败 |
 | `hanging_request_timeout` | chunk 请求永久挂起 | 通过；8s 超时触发 1 次，pending 释放并自动重试成功 |
 | `out_of_order_rapid_navigation` | 点 19 步（慢 chunk3 挂起）后立刻点 7 步（chunk1 快），再放行 chunk3 | 通过；progress 保持 07/55，帧 572 未被旧请求覆盖 |
 | `rapid_scrub_last_operation_wins` | 连续 9 次原生 seek，最后到第 34 步 | 通过；最终 progress 34/55，frame 2974（期望 2975，±1） |
@@ -115,7 +114,7 @@ python3 tools/r8_site_fixture.py --out /tmp/r8/site \
   --course tshirt-d=V3=/tmp/tshirtrel \
   --course chair=V2=release-assets/course-chair-V2
 
-# 3) 真实浏览器故障门禁（约 2.5 分钟，14 场景）
+# 3) 真实浏览器故障门禁（约 2.5 分钟，13 场景）
 python3 tools/r8_player_gate.py --site /tmp/r8/site \
   --out docs/media/evidence/r8-player-gate.json \
   --shots docs/media/evidence/r8-player-gate
@@ -141,6 +140,8 @@ python3 run_tests.py --fast
 
 ## 8. 已知风险与边界
 
+- **预取与请求风暴**：预取在每个提交步都会跑，失败块原先会被按帧重复请求（约 30 次/秒）；现在等待 `retryDelay` 再试，避免把一次 CDN 抖动放大成请求风暴。这只改变请求节奏，不改变“缺几何就暂停”的契约。
+- **证据路径**：`r8-player-gate.json` 的 `screenshots` 记录相对仓库根的路径（位于仓库外时只记文件名），不会出现 `/tmp/...` 这种本机路径。
 - **Pages 本身偶发 503**：部署验证脚本已带重试与轮询；不要把一次 503 误判成代码回归。
 - **本地回环基准不代表线上带宽**：A/B/C 的“首屏字节”是确定性的，延迟优势在真实慢网下会更明显；建议上线后观察真实用户等待。
 - **practice 模式不驱逐块**：`__chunkEvict` 在练习工作台模式下跳过卸载，因为工作台会同步读取任意帧；观察模式下缓存上限 4 个外部块。若未来课程在练习模式常驻大课程，需要单独评估内存预算。

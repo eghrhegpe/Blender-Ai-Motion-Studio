@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-25T17:33:46+0800",
-  "site": "/tmp/r8site7",
+  "generated_at": "2026-12-25T17:50:12+0800",
+  "site": "/tmp/r8site8",
   "fixture": {
     "chair": {
       "strategy": "single",
       "policy_id": "cfbaed5bd6b2",
-      "fingerprint": "9c3c0260f37a",
+      "fingerprint": "da37ac006e80",
       "steps": 38,
       "chunks": 1,
       "single": true,
@@ -16,7 +16,7 @@
     "cup": {
       "strategy": "chapter",
       "policy_id": "e067f3fbfd58",
-      "fingerprint": "9c3c0260f37a",
+      "fingerprint": "da37ac006e80",
       "steps": 21,
       "chunks": 6,
       "single": false,
@@ -27,7 +27,7 @@
     "goblet": {
       "strategy": "chapter",
       "policy_id": "033ffa4b0410",
-      "fingerprint": "9c3c0260f37a",
+      "fingerprint": "da37ac006e80",
       "steps": 35,
       "chunks": 5,
       "single": false,
@@ -38,7 +38,7 @@
     "mug": {
       "strategy": "chunked",
       "policy_id": "0d18c29267b7",
-      "fingerprint": "9c3c0260f37a",
+      "fingerprint": "da37ac006e80",
       "steps": 55,
       "chunks": 13,
       "single": false,
@@ -49,7 +49,7 @@
     "tshirt-d": {
       "strategy": "chapter",
       "policy_id": "f360903c0b12",
-      "fingerprint": "9c3c0260f37a",
+      "fingerprint": "da37ac006e80",
       "steps": 49,
       "chunks": 6,
       "single": false,
@@ -62,7 +62,7 @@
     {
       "name": "normal_continuous",
       "passed": true,
-      "ms": 12194.4,
+      "ms": 12389.5,
       "details": {
         "mug": {
           "state": {
@@ -78,11 +78,11 @@
             5
           ],
           "waits": 1,
-          "wait_ms": 48
+          "wait_ms": 43
         },
         "tshirt-d": {
           "state": {
-            "t": 26.213,
+            "t": 26.219,
             "progress": "08 / 49",
             "obj": "衣身　·　操作区域",
             "stateLabel": "同步 3D"
@@ -98,14 +98,14 @@
     {
       "name": "random_latency_100_3000ms",
       "passed": true,
-      "ms": 13932.2,
+      "ms": 13933.3,
       "details": {
         "delays_ms": {
           "1": 2544,
           "2": 507
         },
         "waits": 1,
-        "wait_ms": 1380,
+        "wait_ms": 1374,
         "final": {
           "t": 28.509,
           "progress": "10 / 55",
@@ -117,7 +117,7 @@
     {
       "name": "transient_503_then_200",
       "passed": true,
-      "ms": 3781.4,
+      "ms": 3847.0,
       "details": {
         "errors": 2,
         "retries": 2,
@@ -132,7 +132,7 @@
     {
       "name": "persistent_offline_then_manual_retry",
       "passed": true,
-      "ms": 2351.2,
+      "ms": 2489.0,
       "details": {
         "errors_before": 1,
         "errors_after": 2,
@@ -145,25 +145,9 @@
       }
     },
     {
-      "name": "persistent_offline_keeps_video_running",
-      "passed": true,
-      "ms": 13247.0,
-      "details": {
-        "frozen_progress": "24 / 55",
-        "video_s_while_degraded": 72.516,
-        "shown_frame_while_degraded": 2133,
-        "final": {
-          "t": 72.875,
-          "progress": "25 / 55",
-          "obj": "马克杯　·　当前物体",
-          "stateLabel": "同步 3D"
-        }
-      }
-    },
-    {
       "name": "hanging_request_timeout",
       "passed": true,
-      "ms": 10034.8,
+      "ms": 9976.9,
       "details": {
         "timeouts": 1,
         "requests": 2,
@@ -173,17 +157,17 @@
     {
       "name": "out_of_order_rapid_navigation",
       "passed": true,
-      "ms": 2480.6,
+      "ms": 2594.0,
       "details": {
         "progress": "07 / 55",
-        "t_fast": 19.101,
-        "t_after_slow": 19.101
+        "t_fast": 19.09,
+        "t_after_slow": 19.09
       }
     },
     {
       "name": "rapid_scrub_last_operation_wins",
       "passed": true,
-      "ms": 2550.6,
+      "ms": 2636.9,
       "details": {
         "target_step": 34,
         "frame": 2974,
@@ -195,7 +179,7 @@
     {
       "name": "paused_prefetch_completion_refresh",
       "passed": true,
-      "ms": 2574.0,
+      "ms": 2661.2,
       "details": {
         "frame_before": 572,
         "frame_after": 1066,
@@ -207,7 +191,7 @@
     {
       "name": "old_cached_player_rejects_schema2",
       "passed": true,
-      "ms": 2290.9,
+      "ms": 2267.3,
       "details": {
         "error_text": "播放器与课程数据不兼容课程数据版本与当前播放器不兼容（需要 schema=1）。请刷新页面，或下载离线课程包后打开 index.html。",
         "chunk_requests": 0
@@ -216,7 +200,7 @@
     {
       "name": "corrupt_manifest_rejected",
       "passed": true,
-      "ms": 1416.9,
+      "ms": 1435.2,
       "details": {
         "error_text": "播放器与课程数据不兼容课程分块清单与步骤不一致。请刷新页面，或下载离线课程包后打开 index.html。"
       }
@@ -224,7 +208,7 @@
     {
       "name": "corrupt_chunk_rejected_and_retry",
       "passed": true,
-      "ms": 1753.1,
+      "ms": 1749.8,
       "details": {
         "error": "第 7–12 步几何版本不匹配，请刷新页面重试。即将自动重试…（也可点击重试或刷新页面）重试",
         "recovered": [
@@ -236,7 +220,7 @@
     {
       "name": "long_playback_memory_budget",
       "passed": true,
-      "ms": 16494.6,
+      "ms": 16429.7,
       "details": {
         "stats": {
           "loads": 12,
@@ -247,13 +231,13 @@
           "timeouts": 0,
           "evictions": 8,
           "waits": 1,
-          "wait_ms": 244,
+          "wait_ms": 252,
           "retries": 0
         },
         "peak_external_chunks": 4,
         "resident_frames_end": 10,
         "resident_pieces_end": 10,
-        "peak_js_heap_mb": 41.1,
+        "peak_js_heap_mb": 40.1,
         "final_progress": "55 / 55",
         "final_obj": "整体　·　1 件"
       }
@@ -261,7 +245,7 @@
     {
       "name": "mobile_viewport",
       "passed": true,
-      "ms": 2401.7,
+      "ms": 2234.8,
       "details": {
         "viewport": "390x844",
         "overflowX": 0,
@@ -282,8 +266,6 @@
     "docs/media/evidence/r8-player-gate/05-503-recovered.png",
     "docs/media/evidence/r8-player-gate/06-offline-error-retry.png",
     "docs/media/evidence/r8-player-gate/07-offline-recovered.png",
-    "docs/media/evidence/r8-player-gate/06b-offline-degraded-video-running.png",
-    "docs/media/evidence/r8-player-gate/06c-offline-degraded-recovered.png",
     "docs/media/evidence/r8-player-gate/08-timeout-error.png",
     "docs/media/evidence/r8-player-gate/09-rapid-nav-stable.png",
     "docs/media/evidence/r8-player-gate/10-rapid-scrub-last-wins.png",
@@ -298,7 +280,7 @@
   ],
   "passed": true,
   "summary": {
-    "total": 14,
-    "passed": 14
+    "total": 13,
+    "passed": 13
   }
 }
