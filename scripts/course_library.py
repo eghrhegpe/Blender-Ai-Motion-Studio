@@ -103,6 +103,11 @@ def load_catalog(courses, extra=()):
             if status not in statuses:
                 raise ValueError("unknown course status")
             meta = {"status": status, "rank": statuses[status], "hidden": False, "superseded_by": ""}
+            if "subtitle" in entry:
+                subtitle = entry["subtitle"]
+                if not isinstance(subtitle, str) or not subtitle.strip():
+                    raise ValueError("invalid course subtitle")
+                meta["subtitle"] = subtitle.strip()
             hidden = entry.get("hidden", False)
             if not isinstance(hidden, bool):
                 raise ValueError("invalid hidden flag")

@@ -122,7 +122,8 @@ def theme_css():
 
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
                  geometry_path=None, poster_path=None, poster_binding=None,
-                 intro_path=None, intro_binding=None, intro_frames=None, attribution=None):
+                 intro_path=None, intro_binding=None, intro_frames=None, attribution=None,
+                 display_title=None, display_subtitle=None):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -145,9 +146,18 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     if intro is not None:
         cuts.insert(0, {"id": "intro", "label": "完整教学（含片头）",
                         "src": intro["file"], "leadFrames": intro["leadFrames"]})
+    # Public presentation is independent of the digest-bound original course.
+    title = display_title or course["title"]
+    subtitle_html = (f'<p class="course-subtitle">{html.escape(display_subtitle)}</p>'
+                     if display_subtitle else "")
+    original_html = ""
+    if display_subtitle or title != course["title"]:
+        original_html = (f'<p class="hash">原始课程：{html.escape(str(course["title"]))}</p>'
+                         + (f'<p class="hash">{html.escape(str(course["summary"]))}</p>'
+                            if course.get("summary") else ""))
     # Only fields that the player consumes; complete original bytes are also bundled.
     data = {
-        "title": course["title"],
+        "title": title,
         "sourceName": Path(course["evidence"]["script"]["file"]).name,
         "scriptSha256": course["evidence"]["script"]["sha256"],
         "source": script_lines,
@@ -163,7 +173,9 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         "cuts": cuts,
     }
     template = Path(__file__).with_name("procedural_player_template.html").read_text(encoding="utf-8")
-    replacements = {"__TITLE__": html.escape(str(course["title"]), quote=True),
+    replacements = {"__TITLE__": html.escape(str(title), quote=True),
+                    "__SUBTITLE__": subtitle_html,
+                    "__ORIGINAL_COURSE__": original_html,
                     "__VIDEO__": html.escape(cuts[0]["src"], quote=True),
                     "__THEME__": theme_css(),
                     "__ATTRIBUTION_SUMMARY__": render_attribution_summary(attribution, "credit-summary muted"),
@@ -174,7 +186,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}
     # Replace in a single scan; never reinterpret a marker inside title or source.
-    page = re.sub(r"__TITLE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__VIDEO__|__THEME__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__",
+    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__VIDEO__|__THEME__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__",
                   lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
     geometry_metrics_verified = None

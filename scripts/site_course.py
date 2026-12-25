@@ -430,4 +430,4 @@ def render_course_page(plan, info, categories, assignments, infos=None):
     parts.append('</div></div>')
     description = info["summary"] or info["subtitle"] or None
     return render_shell(plan, out, title, "\n".join(parts), source=f"courses/{cid}/{cid}.json",
-                        description=description, main_class="course-detail")
+                        description=description, noindex=bool(info.get("archived")), main_class="course-detail")

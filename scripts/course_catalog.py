@@ -166,13 +166,13 @@ def read(courses, extra=()):
             raise ValueError(f"{entry}: invalid sidecar path")
         row = _strict_json(entry)
         if (not isinstance(row, dict) or not {"category", "status", "hidden"} <= set(row)
-                or set(row)-{"category", "display", "status", "hidden", "superseded_by"}):
+                or set(row)-{"category", "display", "subtitle", "status", "hidden", "superseded_by"}):
             raise ValueError(f"{entry}: invalid sidecar fields")
         if (not isinstance(row.get("category"), str) or row["category"] not in valid
                 or row.get("status", "formal") not in ("formal", "baseline", "experiment")
                 or not isinstance(row.get("hidden", False), bool)
                 or any(k in row and (not isinstance(row[k], str) or not row[k].strip())
-                       for k in ("display", "superseded_by"))):
+                       for k in ("display", "subtitle", "superseded_by"))):
             raise ValueError(f"{entry}: invalid course metadata")
         if row.get("superseded_by") and (row["superseded_by"] not in ids or row["superseded_by"] == cid):
             raise ValueError(f"{entry}: invalid superseded_by course")

@@ -276,7 +276,7 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         elif online:
             chips.append(f'线上 {len(online)} 个版本')
     lede = info["subtitle"] or info["summary"]
-    titles = (f'<h3 class="sr-only">{escape(info["title"])}</h3>' if title_frame_cover(plan, cid)
+    titles = (f'<h3 class="sr-only">{escape(info["title"])}</h3>' if title_frame_cover(plan, cid) and not info.get("display_title_changed")
               else f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
     entry = ""
     selection = info.get("selection")

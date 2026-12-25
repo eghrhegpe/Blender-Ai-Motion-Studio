@@ -200,6 +200,16 @@ class CourseLibraryTest(unittest.TestCase):
             self.assertTrue(load_catalog(courses)[3]["secret"]["hidden"])
             self.assertEqual(hidden_courses(base), {"secret"})
             self.assertEqual(set(read(courses)["courses"]), {"normal", "secret"})
+            renamed = json.loads(valid) | {"display": "作品名", "subtitle": "学习目标"}
+            secret.write_text(json.dumps(renamed))
+            self.assertEqual(load_catalog(courses)[2]["secret"], "作品名")
+            self.assertEqual(load_catalog(courses)[3]["secret"]["subtitle"], "学习目标")
+            for bad in (" ", 123, None):
+                secret.write_text(json.dumps(renamed | {"subtitle": bad}))
+                with self.assertRaises(ValueError):
+                    read(courses)
+            secret.write_text(valid)
+
             for value in ('{"category":"vessel","status":"experiment"}',
                           '{"category":"vessel","hidden":true}',
                           '{"category":"vessel","status":"experiment","hidden":"false"}',

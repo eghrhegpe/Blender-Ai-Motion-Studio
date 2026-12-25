@@ -18,6 +18,52 @@ import course_artifacts
 
 
 class ProceduralSiteTests(unittest.TestCase):
+    def test_public_name_and_subtitle_only_change_presentation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = SiteBuildCase().make_root(tmp)
+            course, media = fixture(root)
+            cid = "test-procedural"
+            folder = course.parent
+            (root / "courses/manifest.json").write_text(json.dumps({"schema": 1, "courses": [cid]}))
+            (root / "courses/catalog.json").write_text(json.dumps({"schema": 2, "categories": [
+                {"id": "apparel", "title": "服饰"}]}))
+            title, subtitle = "海风 & <百褶裙>", "从收腰到 <折褶>"
+            (folder / "catalog-entry.json").write_text(json.dumps({
+                "category": "apparel", "status": "experiment", "hidden": False,
+                "display": title, "subtitle": subtitle}))
+            original = course.read_bytes()
+            no_stage = site_build.build(root, use_releases=False)
+            prefix = f"courses/{cid}/"
+            self.assertIn("海风 &amp; &lt;百褶裙&gt;", no_stage[prefix+"index.html"].decode())
+            self.assertIn("从收腰到 &lt;折褶&gt;", no_stage[prefix+"index.html"].decode())
+            staged = root / "release-assets"
+            bundle = staged / f"course-{cid}-V1"
+            build_player(course, bundle)
+            index = course_artifacts.record(None, cid, "V1", bundle, "ci-artifacts")
+            course_artifacts.write_manifest(root / "artifacts.index.json", index)
+            config = root / "site.json"
+            settings = json.loads(config.read_text()); settings["artifacts_index"] = "artifacts.index.json"
+            config.write_text(json.dumps(settings))
+            public = site_build.build(root, use_releases=False, release_assets=staged)
+            card = public["courses/index.html"].decode()
+            html = public[prefix+"index.html"].decode()
+            import re
+            self.assertIn("海风 &amp; &lt;百褶裙&gt;", card)
+            self.assertIn("从收腰到 &lt;折褶&gt;", card)
+            self.assertIn("<title>海风 &amp; &lt;百褶裙&gt; · 建模回放</title>", html)
+            self.assertIn('<h1 id="title">海风 &amp; &lt;百褶裙&gt;</h1>', html)
+            self.assertIn('<p class="course-subtitle">从收腰到 &lt;折褶&gt;</p>', html)
+            player_data = json.loads(re.search(r'<script type="application/json" id="player-data">(.*?)</script>', html, re.S).group(1))
+            self.assertEqual(player_data["title"], title)
+            self.assertIn("原始课程：SYNTHETIC PLAYER TEST / 合成测试", html)
+            self.assertEqual(public[prefix+"course.json"], (bundle/"course.json").read_bytes())
+            self.assertEqual(json.loads(public[prefix+"course.json"]), json.loads(original))
+            self.assertEqual(public[prefix+"lesson.mp4"], media.read_bytes())
+            self.assertEqual(course.read_bytes(), original)
+            standalone = root / "standalone"
+            build_player(course, standalone)
+            self.assertIn('<h1 id="title">SYNTHETIC PLAYER TEST / 合成测试</h1>', (standalone/"index.html").read_text())
+
     def test_registered_course_uses_verified_staged_artifact_not_local_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = SiteBuildCase().make_root(tmp)

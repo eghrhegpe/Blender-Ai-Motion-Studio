@@ -431,6 +431,10 @@ def course_info(root, cid, display=None, meta=None):
     info["load"] = load
     if isinstance(data.get("subtitle"), str):
         info["subtitle"] = data["subtitle"]
+    if meta.get("subtitle"):
+        info["subtitle"] = meta["subtitle"]
+        # Old title-frame pixels are immutable evidence, not the new HTML heading.
+        info["display_title_changed"] = bool(display and display != title)
     if isinstance(data.get("summary"), str):
         info["summary"] = data["summary"]
     if isinstance(data.get("closing"), str):
@@ -1365,6 +1369,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                                                              "source_sha256": intro["source_sha256"]} if intro else None,
                                               intro_frames=intro["lead"] if intro else None,
                                               attribution=plan.attributions.get(cid),
+                                              display_title=info["title"],
+                                              display_subtitle=info["subtitle"] if metas.get(cid, {}).get("subtitle") else None,
                                               course_index_href=rel_url(out, plan.course_index_out),
                                               source_repo_href=source_repo_href)
                         payload = {p.name: p.read_bytes() for p in folder.iterdir() if p.is_file()}
@@ -1383,8 +1389,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             info["procedural_ready"] = False
             procedural_reports[cid] = {"state": state}
             body = ('<p class="small"><a href="' + escape(rel_url(out, plan.course_index_out), quote=True)
-                    + '">返回全部课程</a></p><h1>' + escape(info["title"]) + '</h1><p>'
-                    + escape(info["summary"]) + '</p>'
+                    + '">返回全部课程</a></p><h1>' + escape(info["title"]) + '</h1>'
+                    + (f'<p class="lede">{escape(info["subtitle"])}</p>' if info["subtitle"] else "")
+                    + '<details class="small"><summary>原始课程与证据</summary><p>'
+                    + escape(info["summary"]) + '</p></details>'
                     + render_attribution_summary(plan.attributions.get(cid)) + render_attribution_details(plan.attributions.get(cid))
                     + f'<p class="small">{info["steps"]} 个记录事件 · {info.get("shots", 0)} 个拍摄点'
                     + (f' · {escape(library.status_label(info))}' if library.status_label(info) else "")
