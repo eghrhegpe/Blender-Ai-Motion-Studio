@@ -23,6 +23,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -53,13 +55,112 @@ def collect(root: Path, keep: set[str] | None = None) -> list[Path]:
     return out
 
 
-def build(root: Path, keep: set[str] | None = None, previous: dict | None = None) -> dict:
+# Markdown trees that may cite evidence. build/ and _site/ are copies; counting
+# them would make every file look referenced.
+MD_SKIP_DIRS = {"build", "_site", ".git", "node_modules", "release-assets"}
+ARCHIVE_DIR = "docs/archive"
+
+
+def _walk(repo: Path, suffix: str):
+    """Yield files with `suffix` under `repo`, pruning skipped directories.
+
+    `rglob` descends into `build/` and `_site/`, which hold tens of thousands of
+    copies; pruning at the directory level takes this scan from a minute to a
+    second.
+    """
+    for dirpath, dirnames, filenames in os.walk(repo):
+        dirnames[:] = [d for d in dirnames if d not in MD_SKIP_DIRS]
+        for name in filenames:
+            if name.endswith(suffix):
+                yield Path(dirpath) / name
+
+
+def _normalise(md_path: Path, target: str, repo: Path) -> str | None:
+    """Repository-relative path a markdown link points at, or None for external links."""
+    target = target.split("#")[0].strip()
+    if not target or target.startswith(("http://", "https://", "mailto:", "<")):
+        return None
+    try:
+        resolved = (md_path.parent / target).resolve()
+        return resolved.relative_to(repo).as_posix()
+    except (ValueError, OSError):
+        return None
+
+
+def scan_usage(root: Path, repo: Path | None = None) -> dict[str, dict[str, list[str]]]:
+    """Who cites each evidence file under `root`.
+
+    Three buckets, because "cited" is not one thing:
+
+    - `live`      a markdown link from a document outside `docs/archive/`
+    - `archived`  a markdown link from an archived experiment log
+    - `mention`   the bare filename appears in prose, inside backticks or a table
+    - `tests`     a test or workbench script names the file (tests read json
+                  reports directly, so a report with only a `tests` citation is
+                  still load-bearing)
+
+    Only `live` means a page actually shows the file. `mention` still counts as
+    traceable evidence: `BODY-GT-E3.md` says
+    "归档证据：`docs/media/evidence/body-gt/e3_compare.webp`" without an image
+    link, and dropping that screenshot would break the record.
+    """
+    root = Path(root).resolve()
+    repo = repo or repo_root(root)
+    wanted = {rel.as_posix() for rel in collect(root)}
+    usage = {rel: {"live": [], "archived": [], "mention": [], "tests": []}
+             for rel in wanted}
+    by_name = {rel.rsplit("/", 1)[-1]: rel for rel in wanted}
+    token = re.compile(r"[A-Za-z0-9_.\-/]+\.(?:webp|png|jpg|jpeg|gif|json)")
+    prefix = root.relative_to(repo).as_posix() + "/"
+    link = re.compile(r"\]\(([^)\s]+)\)")
+    for md in sorted(_walk(repo, ".md")):
+        rel_md = md.relative_to(repo)
+        try:
+            text = md.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        bucket = "archived" if rel_md.as_posix().startswith(ARCHIVE_DIR) else "live"
+        linked = set()
+        for target in link.findall(text):
+            resolved = _normalise(md, target, repo)
+            if resolved is None or not resolved.startswith(prefix):
+                continue
+            key = resolved[len(prefix):]
+            linked.add(key)
+            if key in usage and rel_md.as_posix() not in usage[key][bucket]:
+                usage[key][bucket].append(rel_md.as_posix())
+        named = {Path(tok).name for tok in token.findall(text)} & by_name.keys()
+        for name in named:
+            key = by_name[name]
+            if key in linked:
+                continue
+            if rel_md.as_posix() not in usage[key]["mention"]:
+                usage[key]["mention"].append(rel_md.as_posix())
+    for py in sorted(_walk(repo, ".py")):
+        rel_py = py.relative_to(repo).as_posix()
+        if not (rel_py.startswith("tests/") or rel_py.startswith("workbench/")):
+            continue
+        try:
+            text = py.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        named = {Path(tok).name for tok in token.findall(text)} & by_name.keys()
+        for name in named:
+            key = by_name[name]
+            if rel_py not in usage[key]["tests"]:
+                usage[key]["tests"].append(rel_py)
+    return dict(sorted(usage.items()))
+
+
+def build(root: Path, keep: set[str] | None = None, previous: dict | None = None,
+          with_usage: bool = True) -> dict:
     """Manifest for `root`.
 
     Live files are re-hashed. Entries previously marked `archived` survive even
     though the file no longer sits under `root`, so a rebuild never silently
     drops evidence that was moved elsewhere.
     """
+    root = Path(root).resolve()
     prev_files = (previous or {}).get("files", {})
     files = {}
     for rel in collect(root, keep):
@@ -70,6 +171,11 @@ def build(root: Path, keep: set[str] | None = None, previous: dict | None = None
         if rel in files or not old.get("archived"):
             continue
         files[rel] = old
+    usage = scan_usage(root) if with_usage else {}
+    for rel, entry in files.items():
+        cited = usage.get(rel)
+        if cited and any(cited.values()):
+            entry["used_by"] = cited
     return {
         "schema": SCHEMA,
         "root": root.as_posix(),
@@ -80,6 +186,7 @@ def build(root: Path, keep: set[str] | None = None, previous: dict | None = None
 
 
 def load(root: Path) -> dict:
+    root = Path(root).resolve()
     path = root / MANIFEST_NAME
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schema") != SCHEMA:
@@ -117,6 +224,7 @@ def resolve(root: Path, rel: str, data: dict | None = None) -> Path:
 
 
 def check(root: Path) -> list[str]:
+    root = Path(root).resolve()
     """Problems found: missing files, size drift, digest drift, unlisted extras."""
     data = load(root)
     problems = []
@@ -159,18 +267,32 @@ def archive(root: Path, rel: str, target: str) -> None:
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def orphans(root: Path) -> list[str]:
+    """Evidence with no live citation: only archived logs point at it, or nobody does."""
+    data = load(root)
+    out = []
+    for rel, entry in data["files"].items():
+        cited = entry.get("used_by") or {}
+        if not any(cited.values()):
+            out.append(rel)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--write", metavar="DIR", help="rebuild DIR/manifest.json")
     parser.add_argument("--check", metavar="DIR", help="verify DIR against its manifest")
+    parser.add_argument("--orphans", metavar="DIR",
+                        help="list evidence with no live citation (process screenshots)")
     parser.add_argument("--archive", nargs=2, metavar=("DIR", "REL"),
                         help="mark DIR/REL as archived; requires --to")
     parser.add_argument("--to", metavar="PATH",
                         help="repository-relative location of the archived file")
     args = parser.parse_args(argv)
-    if not args.write and not args.check and not args.archive:
-        parser.error("pass --write DIR, --check DIR or --archive DIR REL --to PATH")
+    if not args.write and not args.check and not args.archive and not args.orphans:
+        parser.error("pass --write DIR, --check DIR, --archive DIR REL --to PATH "
+                     "or --orphans DIR")
 
     if args.archive:
         if not args.to:
@@ -188,6 +310,17 @@ def main(argv: list[str] | None = None) -> int:
         (root / MANIFEST_NAME).write_text(
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"{root / MANIFEST_NAME}: {len(data['files'])} entries")
+
+    if args.orphans:
+        root = Path(args.orphans)
+        data = load(root)
+        rows = orphans(root)
+        for rel in rows:
+            cited = data["files"][rel].get("used_by") or {}
+            marker = (" ".join(f"{k} x{len(v)}" for k, v in cited.items() if v)
+                      if cited else "uncited")
+            print(f"{rel}\t{marker}")
+        print(f"{len(rows)}/{len(data['files'])} entries have no live citation", file=sys.stderr)
 
     if args.check:
         problems = check(Path(args.check))

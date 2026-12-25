@@ -9,6 +9,7 @@
 | [BODY-LINE.md](../BODY-LINE.md) | 当前入口 | 人体与膝部整条线的结论页：E1-E9 素体、X1-X3 靴子三条路、R10-R12 膝部 26 份实验各摘一段结论，附索引表、关键图与失败记录；原文在 `docs/archive/body-line/` |
 | [ZERO-RULE-LINE.md](../ZERO-RULE-LINE.md) | 当前入口 | 零规则 21 轮研究一张表：每轮的标题、关键测量与原文链接；原文留在 `docs/` 原位未搬（测试逐份读取） |
 | [HOSTING-BENCH.md](../HOSTING-BENCH.md) | 实验记录 | 交付基线竞争实验：用真实网络数据决定视频与几何分块由谁交付，三路对照与测量口径 |
+| [pleated-skirt-art/README.md](../../workbench/pleated-skirt-art/README.md) | 实验记录 | 按角色尺度拼的百褶裙：参数化裙身加独立腰头替换原 700 三角的 Skirt（原对象只隐藏不覆盖），不是把 n29 缩放上去 |
 | [FURNITURE-SCALE-AUDIT.md](../FURNITURE-SCALE-AUDIT.md) | 当前事实源 | 家具资产尺度审计：原生实测外廓、单位/整体缩放/结构比例三分归因（chair 必须改结构、lamp 可等比）、装配距离契约的穿透盲区 |
 | [L0 代码→模型原型](../../workbench/l0-code-film/README.md) | 实验记录 | 原始 Blender 构建与代码同步纪录片：事件分段缓存、累计几何签名与复现 |
 | [kitchen/README.md](../../workbench/kitchen/README.md) | 实验记录 | 日式现代厨房场景第一阶段：全房间可编辑 .blend、三套 Scene（白模/日景/夜景）与概念布局 |
