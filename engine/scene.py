@@ -152,6 +152,10 @@ def compile_step(row,r):
  elif op in primitives:
   keys=['Shift+A','网格',primitives[op]]
   hints=hints or ['打开添加菜单','展开网格','选'+primitives[op]]
+  sides=row.get('vertices')
+  if op in ('CYL','CIRC') and sides is not None and int(sides)!=32:
+   keys=keys+['F9','顶点数',str(int(sides)),'Enter']
+   hints=hints+['调整上一步操作','点「顶点数」输入框','输入 '+str(int(sides))+' 边','确认']
  elif op=='CHECKER' and args:
   if len(args)!=1 or not args[0].isdigit() or not 2<=int(args[0])<=32:raise ValueError('invalid command or arguments: '+cmd)
   stride=int(args[0]);args=[str(stride)]
