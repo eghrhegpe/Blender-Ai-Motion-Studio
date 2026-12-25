@@ -97,8 +97,9 @@ class SiteNavContract(unittest.TestCase):
             self.assertIn(cover, card.group(0), cid)
 
     def test_procedural_cards_say_which_engine_built_the_geometry(self):
-        # "代码建模"统一之后，Arachne 课和 Blender 脚本课在卡上长得一样；引擎必须单独占一个标签，
-        # 否则只能从每门都相同的副标题句子里猜。
+        # "代码建模"统一之后，Arachne 课和 Blender 课在卡上长得一样；引擎必须单独占一个标签，
+        # 否则只能从每门都相同的副标题句子里猜。标签只写引擎名（Arachne / Blender），
+        # 加"脚本"两个字会让这张卡的三个标签在 272px 卡宽上多折一行。
         courses = self.files["courses/index.html"].decode("utf-8")
         expected = {
             "n26-native-boots": "Arachne",
@@ -106,7 +107,7 @@ class SiteNavContract(unittest.TestCase):
             "n29-native-pleated-skirt": "Arachne",
             "n30-native-neckerchief": "Arachne",
             "n31-native-pleated-shorts": "Arachne",
-            "quarry-procedural": "Blender 脚本",
+            "quarry-procedural": "Blender",
         }
         for cid, chip in expected.items():
             card = re.search(rf'<article class="course-card"[^>]*>(?:(?!</article>).)*{re.escape(cid)}/index\.html(?:(?!</article>).)*</article>',

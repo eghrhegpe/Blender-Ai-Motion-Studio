@@ -168,7 +168,8 @@ python3 -m pytest tests/test_site_nav.py -q          # 顺序、命名、无绝�
 ### 程序化课的引擎标签
 
 程序化课的卡片第一个标签写清几何是谁生成的：`Arachne`（构建脚本经 `native_studio` 驱动
-Arachne 官方 CLI）或 `Blender 脚本`，取不到依据时写 `程序化`。判断只看
+Arachne 官方 CLI）或 `Blender`，取不到依据时写 `程序化`。标签只写引擎名：加上「脚本」
+两个字会让这张卡的三个标签在 272px 卡宽上折成两行。判断只看
 `source.script` 自身，不新加课程字段——原先统一成「代码建模」之后，Arachne 课和 Blender
 脚本课在目录里长得一样，只有每门都相同的副标题提到 Arachne，等于认不出来。
 

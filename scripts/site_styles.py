@@ -110,7 +110,8 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .card-lede{margin:0;color:var(--soft);font-size:.9rem}
 .card-body .chips{margin:.35rem 0 .1rem}
-.card-body .chips li{font-size:.76rem;padding:.08rem .55rem}
+.card-body .chips{gap:.3rem}
+.card-body .chips li{font-size:.76rem;padding:.08rem .5rem}
 .card-foot{margin:auto 0 0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem .6rem;padding-top:.4rem;border-top:1px solid var(--line)}
 .card-meta{margin:0;color:var(--faint);font-size:.78rem}
 .card-actions{margin:0;font-size:.88rem;font-weight:600}

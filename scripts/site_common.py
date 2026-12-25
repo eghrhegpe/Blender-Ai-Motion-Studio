@@ -247,7 +247,7 @@ def cover_html(plan, out, cid, title, category_title, href, eager=False):
 
 ENGINE_CHIP = {
     "arachne": "Arachne",
-    "blender": "Blender 脚本",
+    "blender": "Blender",
     None: "程序化",
 }
 
