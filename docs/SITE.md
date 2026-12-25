@@ -17,9 +17,21 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 `_site/` 与 `build/site-preview/` 都是可重新生成的临时预览，不是公开发布出口；公开门户的唯一出口是 GitHub Pages。默认构建会把本机 `releases/` 归档链接写进页面，仅供本机预览；对外预览/验收统一使用 `--no-releases --release-assets release-assets`，页面不出现任何本机归档链接。`scripts/course_library.py` 生成的 `releases/index.html` 只用于浏览本地历史归档，不是公开课程库。产物全部用相对链接，整个输出目录可以离线拷贝（在线跟练页需要的 `lesson.mp4` 在 ready 时一并复制进 `practice/<id>/`）。
 
+## 三种学习入口与证据边界
+
+| 学习者目的 | 实际入口 | 可以声称什么 | 不应混称 |
+| --- | --- | --- | --- |
+| 开始跟练 | `practice/index.html` → `learn/<id>/index.html` → `practice/<id>/index.html`（DSL 课程、镜像 ready） | Blender 实际执行的快照与按键/选区教学演示；可在 Blender 跟做 | 网页不会读取或校验学员本地 Blender 的实际操作 |
+| 查看制作过程 | `courses/<id>/index.html`（`kind=procedural`） | 原始脚本、事件和采样时间轴与成片绑定；可定位源码、跳转成片 | 不等于原生键鼠录制或已证明的 GUI 快捷键等价操作；仅有摘要记录不能称完整过程 |
+| 观看作品成片 | `arachne/index.html`（作品画廊） | 按已登记的原生工程与素材展示短片、部件阶段或已核验全片 | 派生部件顺序不等于原始全局操作栈；没有全片证据不显示全量影片 |
+
+程序化课程在课程库可见性仍由 `courses/manifest.json`、`catalog-entry.json` 控制，使用 `tools/build_procedural_player.py` 与 `engine/procedural_contract.py` 校验。无匹配媒体则显示 unavailable；校验失败显示 invalid_evidence，并明确不提供播放；不生成虚构的跟练入口。Arachne 画廊由 `scripts/site_arachne.py` 从 `docs/media/arachne/catalog.json` 及 `full-releases.json` 派生；已有短片与对应完整影片独立登记，无完整媒体的项目不冒称已上线全片。
+
+横屏/竖屏、短片/完整片、源码分屏/纯操作画面都是**同一作品的展示变体**，并非新增课程类型。来源、步骤覆盖及时间对应有差异时分别标示，不以长宽比或视觉风格决定证据等级。每种入口可以使用现有独立播放器，不强行合并渲染器。
+
 ## 收敛后的学习入口与界面预览
 
-主导航只保留三个入口（`index` / `courses` / `projects`）：首页负责发现作品与开始学习，课程库是唯一课程总目录，作品实践承接独立变体任务。学习路线不再是独立整页，而是内嵌在课程库顶部的轻量顺序推荐（旧地址 `/paths/index.html` 保留为跳转壳）；课程详情是每门课的唯一说明与学习决策页；跟练中心只列已发布的 ready 课程，学习者从首页、课程详情或跟练中心进入 `learn/<id>/index.html` 播放器壳；`界面预览` 固定放在页脚（`presentation/index.html`）；`docs/LEARN.md` 仍输出为 `learn/index.html`，但不再占主导航。
+主导航保留首页、课程库、知识中心、作品实践与 Arachne 画廊（由 `site.json.nav` 声明）：首页负责发现作品与开始学习，课程库负责课程总目录，作品实践承接独立变体任务。学习路线不再是独立整页，而是内嵌在课程库顶部的轻量顺序推荐（旧地址 `/paths/index.html` 保留为跳转壳）；课程详情是每门课的唯一说明与学习决策页；跟练中心只列已发布的 ready 课程，学习者从首页、课程详情或跟练中心进入 `learn/<id>/index.html` 播放器壳；`界面预览` 固定放在页脚（`presentation/index.html`）；`docs/LEARN.md` 输出为 `learn/index.html`，即知识中心。
 
 | 入口 | 输出 | 唯一事实源 |
 | --- | --- | --- |

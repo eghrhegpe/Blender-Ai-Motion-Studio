@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [静态站](SITE.md) · [云主机交接](CLOUD_DEV.md) · [构建与打包课程](../README.md#构建与打包课程) · [课程节奏](COURSE-PACING.md)
 
-仓库里只有可复现的课程源码；`releases/` 下的成片、离线 ZIP 与回执不入 Git。本页是 Runner、工作流、缓存键、发布清单生产、资产传递/回源、BuildID/断点恢复与发布判据的唯一详细说明属主；镜像三态的页面表现与生成契约见 [SITE.md](SITE.md)，教学门户的设计基线见 [LEARNING-SITE.md](LEARNING-SITE.md)。线上自动构建由三块拼成：
+Blender 跟练课的源码入 Git，`releases/` 下的成片、离线 ZIP 与回执不入 Git；程序化课程和原生作品画廊另有实际源与资产登记路径，见下文。本页是 Runner、工作流、缓存键、发布清单生产、资产传递/回源、BuildID/断点恢复与发布判据的唯一详细说明属主；镜像三态的页面表现与生成契约见 [SITE.md](SITE.md)，教学门户的设计基线见 [LEARNING-SITE.md](LEARNING-SITE.md)。下面先介绍 Blender 正式跟练课程的线上自动构建（其他作品类型见下一节）：
 
 | 层 | 位置 | 做什么 |
 | --- | --- | --- |
@@ -11,9 +11,39 @@
 
 Pages 工作流本身不跑 Blender，保持无渲染静态构建（全量 11 门含 split 派生本机约 11s）；成片构建由独立的 `course-release.yml` 作业在 GitHub 托管 `ubuntu-24.04` runner 上临时安装 Blender 5.2.5、FFmpeg、CJK 字体与 Xvfb（llvmpipe 软件渲染）完成，产物挂到 GitHub Release。静态站再从提交进仓库的 `releases.index.json` 读出下载链接展示到课程页，并在构建时从 Release 拉取通过 SHA-256 校验的跟练资产镜像到 Pages（失败则显式降级）。
 
+## 作品制作与发布规范
+
+**统一证据和制作习惯，不强行统一执行器、渲染器和播放器。** 建模时先产生可编辑工程，再预览，最后发布。不应为每轮改一个参数都重渲完整视频。
+
+### 输入、回放与验收
+
+1. 保留同一构建的可编辑原生工程（Blender 的 `.blend`、Arachne 的 `.arcd`）、原始建模源码及所需依赖、能获得的真实操作日志、执行环境版本和最终工程哈希；保留原始文件，不以新构建覆盖历史证据。课程内的 README/报告应由本课 `DOCS.md` 三列表登记，见[课程文档](../courses/README.md)。
+2. 日常创作只渲必要的关键帧或连续小段用于看形、取景和验证变更；正式发布按明确覆盖范围生成完整时间轴及影片，记录帧数、时长、采样点与 SHA-256。视频若只采样部分事件，标明覆盖量；不把零件数、事务数、拍摄镜头数、教学步骤数或编码帧数当成同一指标。
+3. 每次正式出片由固定版本的源码、日志/时间轴、项目与渲染环境绑定。同一作品的横竖屏、短片与全片应复用原始几何证据；若时间轴或覆盖范围不同，分别保存对应回执。记录运行时间、验证条件和未核验边界。源工程本身不一定保存原始全局操作顺序、键鼠、选区、相机及材料变化；从最终工程恢复前缀或依结构重建的阶段应标注实际来源。
+4. 发布前检查源码可复现、原生项目能打开、实际视频与采样状态对应，测试关键位置（起、中、末，含跨章节）和窄屏阅读；失败先收口，不发布伪造的 GUI 快捷键或未核验全片。当前程序化契约校验脚本、事件、时间轴和主视频，**尚未自动校验 ARCD、运行时版本或全部辅助文件**；这些事实须随课程复现说明、工程包及校验记录保存，不要声称已全部机器验证。
+5. 现有仓库拥有多条独立发布链，选择适合当前成果的一条：
+
+| 类型 | 源和发布路径 | 门禁与边界 |
+| --- | --- | --- |
+| Blender DSL 跟练 | `courses/<id>/<id>.json` → `studio.py check/build/pack` → `course-release.yml` → `releases.index.json` | 使用 BuildID 和正式发布回执；可在线跟练 |
+| 程序化源码同步课程 | `tools/import_build_film.py` 导入真实事件+时间轴+原始脚本 → `tools/build_procedural_player.py` → `artifacts.index.json` | `engine/procedural_contract.py` 与 `studio.py check <id>`；不进入 Blender DSL 编译/批量发布矩阵；当前需要在外部实际完成建模和成片，不是 Pages 自动生产视频 |
+| Arachne 作品画廊 | `docs/media/arachne/catalog.json` 登记原始工程/媒体；`arachne-full-release.yml` 全片、`arachne-publish-existing.yml` 验收既有成片 | 已核验全片绑定源码提交、原始 archive/source/tutorial ZIP、视频哈希及覆盖步数，通过 `scripts/arachne_release_index.py` 与 `full-releases.json` 登记 |
+
+程序化课程示例（已有源目录及实测同源 MP4）：
+
+```sh
+python studio.py check n28-native-sailor
+python tools/build_procedural_player.py --course courses/n28-native-sailor/n28-native-sailor.json --mp4 /path/to/verified/lesson.mp4 --out /path/to/new-player
+python scripts/course_artifacts.py record --course n28-native-sailor --version V1 --folder /path/to/new-player --source-ref ci-artifacts --source-path course-n28-native-sailor-V1
+```
+
+最后一条仅更新本地清单；真实资产必须先上传至相应 ref/path，再提交清单、通过 Pages 构建和实际网页播放验收。上述 V1 是已发布示例的输入布局，重新出片应提升版本并按新证据登记，不覆盖旧版本。仓库只登记实际可获取的资产。
+
+Arachne 画廊日常可用 `python scripts/arachne_preview.py --scene n19 --plan` 查源与覆盖而不渲染；`--sample` 按有界连续区间显式渲染到新的临时目录。云端 **Arachne native V8 full lesson** 工作流默认 `mode=smoke`、`publish=false`；完整片需要手动指定 `mode=full` 和一个 `format`，不自动在每次改建模源码时全量渲染。已有成功全片可用 **Publish existing verified Arachne full lesson** 按 run_id、scene、format 进行校验和登记，无需重复渲染；不自动发布另一方向或其他场景。这条链目前支持已登记画廊项目，不能直接作为新程序化课程自动出片工具。
+
 ## Tag 驱动的正式课程发布（Commit-driven Course Release）
 
-正式发布继续复用现有 `course-release.yml`，不新建第二套构建流水线。已确认的设计方向：
+Blender DSL 课程正式发布继续复用现有 `course-release.yml`，不新建第二套构建流水线。已确认的设计方向：
 
 | 决策 | 采用方案 |
 | --- | --- |

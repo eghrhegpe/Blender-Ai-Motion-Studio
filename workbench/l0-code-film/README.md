@@ -7,11 +7,12 @@
 
 ## 跑
 
+从仓库根目录运行。
+
 ```sh
-cd workbench/l0-code-film
-blender -b --factory-startup --python pilot_build.py   # 帧 → frames_raw/
-python3 pilot_compose.py                               # 叠加代码面板 → frames/
-ffmpeg -y -framerate 30 -i frames/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 pilot.mp4
+blender -b --factory-startup --python workbench/l0-code-film/pilot_build.py
+python3 workbench/l0-code-film/pilot_compose.py
+ffmpeg -y -framerate 30 -i workbench/l0-code-film/frames/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 workbench/l0-code-film/pilot.mp4
 ```
 
 `pilot_build.py` 需要 Blender（5.2.5 实测），`pilot_compose.py` 只需要 Pillow。

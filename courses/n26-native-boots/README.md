@@ -7,10 +7,10 @@
 - `native_studio.py`、`native_rows.mjs`：原生 CLI 和逻辑顶点行辅助。
 - `events.json`、`timeline.json`、`n26-native-boots.json`：真实事务、采样帧和课程绑定。
 
-复现需要官方 Arachne 0.4.0 Linux resources（`workspace/workbench/console/arachne`、`runtime/node/bin/node`、`runtime/browser/chrome-headless-shell`）。在本目录运行，输出目录必须不存在：
+复现需要官方 Arachne 0.4.0 Linux resources（`workspace/workbench/console/arachne`、`runtime/node/bin/node`、`runtime/browser/chrome-headless-shell`）。在仓库根目录运行，输出目录必须不存在：
 
 ```bash
-python create_boots.py --runtime /path/to/arachne/resources --out /path/to/new-output
+python courses/n26-native-boots/create_boots.py --runtime /path/to/arachne/resources --out /path/to/new-output
 ```
 
 原始源码 SHA-256：`804cd40139f313e14929a5f1a2d31a420a541a7f93f271cc0b4bf95ae5c64e62`。影片 SHA-256：`44a2f7e07aea46dea5f8f100d41aedbc1e59523d28e07de259134412ed7ddf45`。运行结果将生成新项目；历史影片及已保存的原始事件不应由新运行覆盖。

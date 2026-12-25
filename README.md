@@ -8,7 +8,13 @@
 
 [看完整 78 步课程源](courses/bow/bow.json) · [在 Blender 里重跑这个蝴蝶结](#复现这个蝴蝶结)
 
-Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课程。它交付的不只是一份 `.blend`：浏览器里能看到每一步按了什么键、选了哪里、模型怎么变；离线包里还有独立回放脚本，能让 Blender 按原步骤重新生成可编辑模型。
+Motion Studio 让 AI 的建模作品与制作过程可以被观察、复现和学习。现有三类入口按学习者需要选择，不要求所有作品使用同一种渲染器：
+
+- **开始跟练：**[Blender 跟练中心](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/index.html)。课程记录可核查的操作顺序、选区与几何变化，支持浏览器回看及原生 Blender 独立回放。
+- **查看制作过程：**[程序化课程示例（水手衫）](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/n28-native-sailor/index.html)。视频与原始源码、构建事件和采样时间轴绑定；并非快捷键跟练，需保留对应的可编辑项目与复现说明。
+- **观看作品成片：**[Arachne 作品画廊](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/arachne/index.html)。雨夜书店、午夜钟表工坊、玻璃穹顶植物温室等作品的横竖屏影片、真实部件阶段和已登记的原生工程包；成片或派生部件顺序不自动等于原始完整操作历史。
+
+制作规范与发布路径见[发布与 CI](docs/RELEASE-CI.md)，页面入口与显示边界见[静态站](docs/SITE.md)。以下跟练操作说明特指 Blender 课程。
 
 - **想学建模：**解压离线包，打开 `index.html`。可以逐帧回看、旋转视角、切换线框，对照操作前后的几何与拓扑，再回 Blender 跟做。
 - **想复现或继续改：**打开 `model.blend` 继续编辑，或用 `replay.py` 在 Blender 中从空场景重跑。正式构建与独立回放使用同一份冻结的课程步骤和执行代码。
@@ -16,8 +22,6 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 演示画面由 Blender 执行后的快照重绘，不是原生界面录屏；跟练页也不会读取你在 Blender 里的操作。
 
 **本页结构：** [一、看课与跟练](#一看课与跟练) · [二、写课程](#二写课程) · [三、构建、发布与维护](#三构建发布与维护) · [四、项目原则与致谢](#四项目原则与致谢)
-
-**Arachne 场景作品：** [在线作品专区](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/arachne/index.html) · 雨夜书店、午夜钟表工坊、玻璃穹顶植物温室。横竖屏阶段播放、参数跟练和原生 ARCD/离线包独立于 Blender 课程。
 
 **按任务找入口：**[逐帧跟练](#逐帧跟练) · [课程库](#查看与存放课程) · [原生重放](#复现这个蝴蝶结) · [写课程](#写一节课) · [命令参考](docs/COMMANDS.md) · [构建与打包](#构建与打包课程) · [生成分享素材](#分享素材) · [派生静态站](#静态站)。
 

@@ -7,6 +7,7 @@
 | 文档 | 状态 | 职责 |
 | --- | --- | --- |
 | [FURNITURE-SCALE-AUDIT.md](../FURNITURE-SCALE-AUDIT.md) | 当前事实源 | 家具资产尺度审计：原生实测外廓、单位/整体缩放/结构比例三分归因（chair 必须改结构、lamp 可等比）、装配距离契约的穿透盲区 |
+| [L0 代码→模型原型](../../workbench/l0-code-film/README.md) | 实验记录 | 原始 Blender 构建与代码同步纪录片：事件分段缓存、累计几何签名与复现 |
 | [kitchen/README.md](../../workbench/kitchen/README.md) | 实验记录 | 日式现代厨房场景第一阶段：全房间可编辑 .blend、三套 Scene（白模/日景/夜景）与概念布局 |
 | [sink-tutorial.md](../../workbench/kitchen/sink-tutorial.md) | 实验记录 | 水槽建模教程：圆角盆腔、排水孔与 1.2 mm 钢板厚度的原生 Blender 操作步骤 |
 | [INPUT-FORMAT-NOTES.md](../INPUT-FORMAT-NOTES.md) | 研究资料（观点记录，未验证） | 第三方观点：三视图一致性差、不适合 AI 360° 理解，建议改用环绕视频 + 正面图；记录其采集方法、与本项目管线的边界，以及要变成可验证结论所需的三组读数 |
