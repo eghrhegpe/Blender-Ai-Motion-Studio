@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil
 from arachne_v8_bundle import source,video_probe,require,sha
 from arachne_director_plan import verify_teaching_plan
+from arachne_glb_bounds import verified_document,step_world_bounds
 
 def _values(x,n):
     require(isinstance(x,list) and len(x)==n and all(isinstance(v,(int,float)) and math.isfinite(v) for v in x),'invalid detail numeric vector')
@@ -93,6 +94,26 @@ def _schedule_transition(j, count, w=1280, h=720):
     return {'holdIndex':j,'holdCount':count,'phase':phase,'ease':ease,
             'popupOpacity':opacity,'contextTransform':ctx}
 
+def _is_span(plan):
+    return plan['sourceGroup'].get('kind')=='verified-native-chapter-span'
+
+def _group_representatives(plan):
+    group=plan['sourceGroup']
+    return group['repSteps'] if _is_span(plan) else group['layout']['repSteps']
+
+def _planned_range(plan,data,digests):
+    if not _is_span(plan):return 1,plan['sourceStepCount'],plan['sourceStepCount']
+    group=plan['sourceGroup']
+    start,end,count=group.get('start'),group.get('end'),plan.get('sourceStepCount')
+    require(all(type(x) is int for x in (start,end,count))
+            and 1<=start<=end<=len(data['steps']) and count==end-start+1
+            and plan.get('sourceStart')==start and plan.get('prebuiltContextCount')==start-1,
+            'chapter span count/range/prebuilt context mismatch')
+    require(plan.get('glbSha256')==digests['glbSha256'],'chapter plan not bound to verified GLB')
+    expected=[i+1 for i,row in enumerate(data['steps']) if row['chapter']==group['chapter']]
+    require(expected==list(range(start,end+1)),'span does not equal original source chapter')
+    return start,end,count
+
 def _transition_records(plan,m,selected,required=False):
     """Reject missing/tampered schedule or false fade claims before pixel decoding."""
     rows=plan['frames'];frames=m['frames']
@@ -102,7 +123,7 @@ def _transition_records(plan,m,selected,required=False):
         return {}
     require(bool(selected),'unrequested detail transitions')
     if required:
-        require(selected==plan['sourceGroup']['layout']['repSteps'][:3],
+        require(selected==_group_representatives(plan)[:3],
                 'auto-transition representatives disagree with proven layout')
     wanted={}
     for st in selected:
@@ -226,7 +247,42 @@ def _detail_crop_error(source,actual,w,pop):
     require(err<=12,f'encoded detail region differs from native source crop {err:.3f}')
     return err
 
-def _verify_details(data,plan,m,render,require_transition=False):
+def _verify_detail_bounds(step,bounds,source_geometry=None):
+    require(isinstance(bounds,list) and len(bounds)==2,'invalid detail world bounds')
+    p=step['params']
+    if source_geometry is not None:
+        expected_bounds=step_world_bounds(*source_geometry,step)
+    else:
+        require(p['shape']=='cube' and not any(p['rotation']),'unverified detail geometry type')
+        expected_bounds=[[v+side*sz/2 for v,sz in zip(p['position'],p['size'])] for side in (-1,1)]
+    for k,expected in enumerate(expected_bounds):
+        require(_same(_values(bounds[k],3),expected,2e-5),'native detail bbox disagrees with source geometry')
+    return bounds
+
+def _prefix_triangles(doc,steps,end):
+    # Verified root-node GLB membership plus actual index accessor counts must
+    # agree with the original archived teaching geometry for every visible part.
+    prefix=[0];seen=set()
+    for st in steps[:end]:
+        n=st['node'];require(type(n) is int and 0<=n<len(doc['nodes']) and n not in seen,
+                               'invalid/duplicate visible prefix node')
+        seen.add(n);node=doc['nodes'][n]
+        require(node['name']==st['name'],'visible prefix node mismatch')
+        mesh=doc['meshes'][node['mesh']];triangles=0
+        for prim in mesh['primitives']:
+            require(prim.get('mode',4)==4,'nontriangle visible prefix primitive')
+            a=doc['accessors'][prim['indices']]
+            count=a['count']
+            require(a['type']=='SCALAR' and a['componentType'] in (5121,5123,5125)
+                    and type(count) is int and count>0 and count%3==0,'invalid visible prefix indices')
+            triangles+=count//3
+        teaching=st['teaching']['geometry']
+        require(teaching['mesh']==node['mesh'] and teaching['triangles']==triangles,
+                'archived teaching triangle count disagrees with GLB')
+        prefix.append(prefix[-1]+triangles)
+    return prefix
+
+def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None):
     """Verify actual second-camera/native RGBA evidence without trusting self-reported overlap."""
     selected=m.get('detailSteps',[]);captures=m.get('detailCaptures',[])
     transition=_transition_records(plan,m,selected,require_transition)
@@ -248,11 +304,8 @@ def _verify_details(data,plan,m,render,require_transition=False):
         require(c['restoredWideSha256']==base['nativeCaptureSha256'] and c['nativeSha256']!=base['nativeCaptureSha256'],'native detail capture/restoration mismatch')
         require(c['file']==f'native-detail/detail-{st:06d}.png','native detail path mismatch')
         path=render/c['file'];_raw_evidence(path,c['nativeSha256'],w,h);detail_paths.append(path)
-        require(p['shape']=='cube' and not any(p['rotation']),'unverified detail geometry type')
-        bounds=c['worldBounds'];require(len(bounds)==2,'invalid detail world bounds')
-        for k,side in enumerate((-1,1)):
-            expected=[v+side*sz/2 for v,sz in zip(p['position'],p['size'])]
-            require(_same(_values(bounds[k],3),expected,2e-5),'native detail bbox disagrees with source geometry')
+        if _is_span(plan):require(source_geometry is not None,'missing verified GLB geometry for span detail')
+        bounds=_verify_detail_bounds(s,c['worldBounds'],source_geometry if _is_span(plan) else None)
         _camera_check(c['actualCamera'],c['camera'])
         center=[(x+y)/2 for x,y in zip(*bounds)]
         require(_same(c['camera']['target'],center,2e-5),'native detail camera not centered on target')
@@ -365,22 +418,32 @@ def _verify_details(data,plan,m,render,require_transition=False):
 
 def verify(input_dir,render,out,require_transition=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
-    verify_teaching_plan(data,plan)
+    span=_is_span(plan);source_geometry=None
+    start,end,count=_planned_range(plan,data,digests)
+    if span:
+        glb=(input_dir/'model.glb').read_bytes()
+        source_geometry=verified_document(glb,proof)
+        verify_teaching_plan(data,plan,glb=glb,proof=proof)
+        prefix_triangles=_prefix_triangles(source_geometry[0],data['steps'],end)
+    else:
+        verify_teaching_plan(data,plan)
     m=json.loads((render/'frame-manifest.json').read_text(encoding='utf-8'));rows=plan['frames'];n=len(rows)
     require(m['schema']=='arachne-directed-preview-v1' and m['status']=='passed' and m['renderer']=='arachne-native-v8' and m['complete'] is False,'not a passed directed preview')
     require(m['source']==digests and m['totalParts']==len(data['steps']) and m['totalSteps']==total,'source mismatch')
     require(m['cameraPlanSHA256']==sha(input_dir/'camera-plan.json') and m['cameraPlanStepsSHA256']==digests['stepsSha256'],'plan/source mismatch')
     prov=m['provenance'];require(prov['runtimeVersion']=='0.4.0' and prov['v8Commit']=='853a9a6f6cd2e38b01aee0f79e3d8037efdcc359','runtime pins mismatch')
     require(prov['projectOpen']['opened'] is True,'native open missing')
-    end=plan['sourceStepCount'];factor=24//plan['fps'];enc=n*factor
-    require(m['range']=={'start':1,'end':end} and m['renderedSteps']==m['renderedDistinctStates']==end and m['frameCount']==len(m['frames'])==n,'state coverage mismatch')
+    factor=24//plan['fps'];enc=n*factor
+    require(m['range']=={'start':start,'end':end} and m['renderedSteps']==m['renderedDistinctStates']==count and m['frameCount']==len(m['frames'])==n,'state coverage mismatch')
+    if span:require(m.get('prebuiltContextCount')==start-1,'manifest prebuilt native context count mismatch')
     require(m['encodedFrameCount']==enc and abs(m['durationSeconds']-n/plan['fps'])<1e-8,'timing mismatch')
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     anchors=0;anchored_steps=set();representative_steps={r["sourceStep"] for r in rows if r["representative"]};states=set();actual_cameras=[]
     for i,(r,f) in enumerate(zip(rows,m['frames'],strict=True)):
-        st=r['sourceStep'];s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
+        st=r['sourceStep'];require(start<=st<=end,'source frame outside claimed rendered span');s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
         require(r['frame']==f['outputFrame']==i and f['file']==f'frames/{i+1:06d}.png','frame identity')
         require(f['step']==f['visible']==st and f['node']==s['node'] and f['name']==s['name'] and not f['glassApplied'] and f['hasHistoricalKeys'] is False,'native source identity mismatch')
+        if span:require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
         require(file.is_file() and sha(file)==f['sha256'],'capture digest mismatch')
         raw=file.read_bytes()[:24];require(raw[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',raw[16:24])==(w,h),'PNG dimensions')
         a=f['actualCamera'];c=r['camera'];actual_cameras.append(a)
@@ -392,10 +455,14 @@ def verify(input_dir,render,out,require_transition=False):
             require(r['representative'] and all(math.isfinite(v) and 0<=v<=1 for v in f['screenAnchor']),'unverified or invalid anchor')
             anchors+=1;anchored_steps.add(st)
         states.add(st)
-    require(states==set(range(1,end+1)),'missing source state')
+    require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
-    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,require_transition)
-    if detail_report:require(anchored_steps==representative_steps,'representative anchor regression')
+    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,require_transition or span,source_geometry)
+    if detail_report:
+        if span:
+            require(set(detail_report['requestedSteps'])<=anchored_steps,'requested native detail missing wide ray anchor')
+        else:
+            require(anchored_steps==representative_steps,'representative anchor regression')
     require(len({tuple(x['eye']) for x in actual_cameras})>1,'static camera')
     video=render/'lesson.mp4';require(sha(video)==m['video']['sha256'] and video.stat().st_size==m['video']['bytes'],'video digest')
     video_probe(video,enc,w,h)
@@ -408,7 +475,7 @@ def verify(input_dir,render,out,require_transition=False):
     worst=max(sum(abs(a-b) for a,b in zip(actual[i*k:(i+1)*k],ref[(i//factor)*k:(i//factor+1)*k]))/k for i in range(enc))
     require(worst<=6,f'encoded/capture thumbnail parity {worst:.3f}')
     out.mkdir(parents=True,exist_ok=False)
-    keep=[0,n-1]+[next(i for i,r in enumerate(rows) if r['sourceStep']==st) for st in plan['sourceGroup']['layout']['repSteps']]
+    keep=[0,n-1]+[next(i for i,r in enumerate(rows) if r['sourceStep']==st) for st in _group_representatives(plan)]
     if detail_report:
         keep+=(detail_report.get('editorialTransition') or {}).get('sampleFrameIndices',[])
         # Export representative inset frames and independently checked native capture evidence.
@@ -419,7 +486,9 @@ def verify(input_dir,render,out,require_transition=False):
         shutil.copyfile(path,out/path.name)
     (out/'samples').mkdir()
     for i in sorted(set(keep)):shutil.copyfile(render/'frames'/f'{i+1:06d}.png',out/'samples'/f'{i+1:06d}.png')
-    report={'schema':'arachne-directed-preview-proof-v1','status':'passed','publicReleaseEligible':False,'source':digests,'sourceSteps':end,'nativeCaptures':n,'encodedFrames':enc,'captureFPS':plan['fps'],'fps':24,'durationSeconds':n/plan['fps'],'actualCameraReadbacks':n,'verifiedAnchorFrames':anchors,'uniqueAnchoredSteps':len(anchored_steps),'representativeSteps':sorted(representative_steps),'missingRepresentativeSteps':sorted(representative_steps-anchored_steps),'maxThumbnailMeanRGB8Error':worst,'threshold':6,'runtimeSourceCommit':prov['runtimeSourceCommit'],'renderSeconds':m['renderSeconds'],'encodeSeconds':m['encodeSeconds'],'video':m['video']}
+    report={'schema':'arachne-directed-preview-proof-v1','status':'passed','publicReleaseEligible':False,'source':digests,'sourceSteps':count,'nativeCaptures':n,'encodedFrames':enc,'captureFPS':plan['fps'],'fps':24,'durationSeconds':n/plan['fps'],'actualCameraReadbacks':n,'verifiedAnchorFrames':anchors,'uniqueAnchoredSteps':len(anchored_steps),'representativeSteps':sorted(representative_steps),'missingRepresentativeSteps':sorted(representative_steps-anchored_steps),'maxThumbnailMeanRGB8Error':worst,'threshold':6,'runtimeSourceCommit':prov['runtimeSourceCommit'],'renderSeconds':m['renderSeconds'],'encodeSeconds':m['encodeSeconds'],'video':m['video']}
+    if span:report.update(sourceRange={'start':start,'end':end},prebuiltContextCount=start-1,
+                         detailBoundsBasis='verified original GLB decoded POSITION world vertex extrema')
     if detail_report:report['nativeDetail']=detail_report
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))

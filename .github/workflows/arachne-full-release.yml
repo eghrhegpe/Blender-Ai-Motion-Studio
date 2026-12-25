@@ -65,28 +65,38 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" != refs/heads/exp/director-native-preview || "$MODE" != smoke || ( "$SCENE" != n20 && "$SCENE" != n19 && "$SCENE" != n19,n20 ) || "$LAYOUT" != landscape || "$PUBLISH" != false ]]; then
-            echo '::error::Experimental native director only: exp/director-native-preview, n19 or n20 or n19,n20, smoke, landscape, publish=false'; exit 1
+          if [[ "$GITHUB_REF" != refs/heads/exp/director-native-preview || "$MODE" != smoke || ( "$SCENE" != n20 && "$SCENE" != n19 && "$SCENE" != n19,n20 && "$SCENE" != n20-lamp ) || "$LAYOUT" != landscape || "$PUBLISH" != false ]]; then
+            echo '::error::Experimental native director only: exp/director-native-preview, n19 or n20 or n19,n20 or n20-lamp, smoke, landscape, publish=false'; exit 1
           fi
           python -m pip install numpy==2.2.6
           python tests/test_arachne_director_plan.py
           node --test tests/test_arachne_hud.mjs tests/test_arachne_native_detail.mjs
           python tests/test_arachne_director_transition_verify.py
-          IFS=',' read -ra SCENES <<< "$SCENE"
-          for scene in "${SCENES[@]}"; do
-            python scripts/arachne_full.py --root . --scene "$scene" --out "$RUNNER_TEMP/v8-inputs/$scene"
-            python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/$scene/steps.json" "$RUNNER_TEMP/v8-inputs/$scene/camera-plan.json"
-          done
+          python tests/test_arachne_glb_bounds.py
+          if [[ "$SCENE" == n20-lamp ]]; then
+            python scripts/arachne_full.py --root . --scene n20 --out "$RUNNER_TEMP/v8-inputs/n20"
+            python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n20/steps.json" "$RUNNER_TEMP/v8-inputs/n20/camera-plan.json" --span-start 397 --span-end 417
+          else
+            IFS=',' read -ra SCENES <<< "$SCENE"
+            for scene in "${SCENES[@]}"; do
+              python scripts/arachne_full.py --root . --scene "$scene" --out "$RUNNER_TEMP/v8-inputs/$scene"
+              python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/$scene/steps.json" "$RUNNER_TEMP/v8-inputs/$scene/camera-plan.json"
+            done
+          fi
           python - <<'PYPLAN'
           import json, os, pathlib
-          temp=pathlib.Path(os.environ['RUNNER_TEMP']); scenes=os.environ['SCENE'].split(','); matrix={'include':[]}
+          temp=pathlib.Path(os.environ['RUNNER_TEMP']); lamp=os.environ['SCENE']=='n20-lamp'; scenes=['n20'] if lamp else os.environ['SCENE'].split(','); matrix={'include':[]}
           bounds={'n19':(58,292),'n20':(71,310)}
           for scene in scenes:
               p=json.loads((temp/'v8-inputs'/scene/'camera-plan.json').read_text())
-              end,frames=bounds[scene]
-              assert p['sourceStepCount']==end and len(p['frames'])==frames
-              matrix['include'].append({'scene':scene,'start':1,'end':end,'id':f'{scene}-director-000001-{end:06d}'})
-              print(f"Native preview {scene}: {frames} captures, {end} states")
+              if lamp:
+                  start,end=397,417;frames=len(p['frames'])
+                  assert p['sourceStart']==start and p['sourceStepCount']==21 and p['prebuiltContextCount']==396 and 50<=frames<=300
+              else:
+                  start=1;end,frames=bounds[scene]
+                  assert p['sourceStepCount']==end and len(p['frames'])==frames
+              matrix['include'].append({'scene':scene,'start':start,'end':end,'id':f'{scene}-director-{start:06d}-{end:06d}'})
+              print(f"Native preview {scene}: {frames} captures, {end-start+1} states")
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               for k,v in [('matrix',json.dumps(matrix,separators=(',',':'))),('scenes',json.dumps(scenes)),('mode','directed-preview'),('layout','landscape'),('width',1280),('height',720)]:
                   print(f'{k}={v}',file=f)

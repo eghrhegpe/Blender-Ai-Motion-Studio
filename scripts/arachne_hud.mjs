@@ -37,6 +37,8 @@ export function layoutCue(group,step){
 export const directorReason=why=>({
  'boundary primitive':'前序构件','first cross-section':'截面代表件',
  'layout representative':'布局代表件','dimension extreme':'尺寸极值',
- 'first material variant':'首次材质变体','batch completion':'原生批次完成'
+ 'first material variant':'首次材质变体','batch completion':'原生批次完成',
+ 'chapter span entry':'章节起点','first rotated primitive':'首次旋转部件','first primitive shape':'新几何类型','geometry growth':'连续装配'
 })[why]||'当前原生状态';
+
 
