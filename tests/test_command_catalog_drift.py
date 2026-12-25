@@ -32,7 +32,6 @@ SCENE = ROOT / "engine" / "scene.py"
 MODE_SKIP = {"RAD", "CRAD"}
 SYNTHETIC_STEPS = {
     "PS": {"cmd": "PS 0.9 0.3", "title": "PS"},
-    "PGF": {"cmd": "PGF 0.02 0.012", "title": "PGF"},
     "SPLIT": {"cmd": "SPLIT", "title": "SPLIT"},
     "ARRAY": {"cmd": "ARRAY X 2 1", "title": "ARRAY"},
     "MATNEW": {"cmd": "MATNEW 1", "title": "MATNEW"},
@@ -41,6 +40,7 @@ SYNTHETIC_STEPS = {
     "MAT": {"cmd": "MAT 1", "title": "MAT"},
     "LINKMAT": {"cmd": "LINKMAT 1", "title": "LINKMAT"},
     "SPIN": {"cmd": "SPIN 180 24 0.09 0 0.22 Y", "title": "SPIN"},
+    "PGF": {"cmd": "PGF 0.02 0.012", "title": "PGF"},
 }
 DEFAULT_PROBES = {
     "BEVEL": (["ADD", "TAB", "ALL", "BEVEL", "EXIT"], ["0.06", "3"]),

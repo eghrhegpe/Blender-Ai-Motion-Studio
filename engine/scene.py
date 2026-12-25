@@ -24,6 +24,10 @@ if 'cursor' in L:
   raise ValueError('cursor must contain three finite coordinates')
 if 'colors' in L and (not isinstance(L['colors'],dict) or any(not isinstance(k,str) or not isinstance(v,list) or len(v)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not 0<=x<=1 for x in v) for k,v in L['colors'].items())):
  raise ValueError('colors must map object names to three 0-1 values')
+if 'brand' in L:
+ b=L['brand']
+ if not isinstance(b,str) or not b.strip() or len(b)>24:raise ValueError('brand must be a non-empty string of at most 24 characters')
+ if b.strip().lower()=='blender':raise ValueError('brand must not be "Blender": a lesson film is not Blender itself')
 primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环','CIRC':'圆环','PLANE':'平面'}
 presets={
  'APPLY':('Ctrl+A 缩放',['打开应用菜单','点击「缩放」']),
