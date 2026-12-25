@@ -147,6 +147,8 @@ def scene_group(plan, out):
     Scenes are tutorials with chapters and a portable player, so they belong in the course
     catalog next to the Blender subjects instead of a separate top-level nav entry. They keep
     their own detail page (native ARCD, landscape/portrait films) at ``plan.gallery_out``.
+    Cards reuse the course-card grammar so a scene reads like its sibling subjects: a cover
+    image, title, one-line lede, chips and a single action.
     """
     works = ordered_works(plan.gallery_works)
     if not works or not plan.gallery_out:
@@ -157,18 +159,19 @@ def scene_group(plan, out):
         wid = item["id"]
         poster = e(register_asset(plan, out, f"{ASSET_ROOT}/{wid}/poster.png"), quote=True)
         detail = e(rel_url(out, plan.gallery_out), quote=True) + "#" + wid
+        chips = ["原生 Arachne", f'{item["chapters"]} 章', f'{item["duration"]:g} 秒', f'{item["parts"]} 件']
         cards.append(
-            f'<article class="scene-card"><a class="scene-thumb" href="{detail}">'
-            f'<img src="{poster}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="480" height="360"></a>'
-            f'<div class="scene-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>'
-            f'<h3><a href="{detail}">{e(item["title"])}</a></h3>'
-            f'<p class="small">{e(item["description"])}</p>'
-            f'<p class="arachne-meta">{item["chapters"]} 章 · {item["duration"]:g} 秒 · {item["parts"]} 件</p>'
-            f'<div class="cta-row"><a class="btn small" href="{detail}">原生场景与章节跟练 →</a></div>'
-            f'</div></article>')
+            f'<article class="course-card scene-card" data-level="native">'
+            f'<a class="card-cover scene-cover" href="{detail}" tabindex="-1" aria-hidden="true">'
+            f'<img src="{poster}" alt="" loading="lazy"></a>'
+            f'<div class="card-body"><h3><a href="{detail}">{e(item["title"])}</a></h3>'
+            f'<p class="card-lede">{e(item["subtitle"])}：{e(item["description"])}</p>'
+            f'<ul class="chips">{"".join(f"<li>{e(chip)}</li>" for chip in chips)}</ul>'
+            f'<div class="card-foot"><p class="card-meta">原生场景 · Arachne 生成几何</p>'
+            f'<p class="card-actions"><a href="{detail}">查看场景 →</a></p></div></div></article>')
     intro = ('几何由 Arachne 原生生成、不经过 Blender 的场景教程：同样按章节跟练、看参数、取工程，'
              '所以和上面三个题材并列，但不计入 Blender 课程数。')
     return (f'<section class="group" id="{SCENE_GROUP_ID}">'
             f'<h2>{SCENE_GROUP_TITLE} <small>{len(cards)} 件</small></h2>'
             f'<p class="small">{e(intro)}</p>'
-            f'<div class="scene-grid">{"".join(cards)}</div></section>')
+            f'<div class="course-grid">{"".join(cards)}</div></section>')

@@ -576,18 +576,9 @@ def _learn_lab_css():
 .arachne-downloads .cta-row{margin-top:.6rem;gap:.5rem}
 @media(max-width:640px){.arachne-gallery{grid-template-columns:1fr}.arachne-copy{padding:.9rem}}
 
-/* 原生场景 subject group inside the course catalog. */
-.scene-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;margin:.9rem 0 0}
-.scene-card{min-width:0;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.9rem;border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:.75rem;align-items:start}
-.scene-thumb{display:block;border-radius:.5rem;overflow:hidden;background:var(--panel);line-height:0}
-.scene-thumb img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block}
-.scene-copy{min-width:0}
-.scene-copy .eyebrow{margin:0}
-.scene-copy h3{margin:.2rem 0 .35rem;font-size:1rem;line-height:1.35}
-.scene-copy h3 a{color:var(--fg)}
-.scene-copy .small{margin:.25rem 0 .35rem;font-size:.86rem;color:var(--soft)}
-.scene-copy .arachne-meta{margin:.2rem 0 .5rem;font-size:.82rem}
-@media(max-width:640px){.scene-card{grid-template-columns:6.5rem minmax(0,1fr);gap:.7rem;padding:.6rem}}
+/* 原生场景 uses the course-card grammar; the poster is 4:3, so letterbox it on the 16:9 cover. */
+.scene-cover img{object-fit:contain;background:var(--panel)}
+.scene-cover{background:var(--panel)}
 """
 
 
