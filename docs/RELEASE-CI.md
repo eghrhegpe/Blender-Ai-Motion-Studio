@@ -37,7 +37,23 @@ python tools/build_procedural_player.py --course courses/n28-native-sailor/n28-n
 python scripts/course_artifacts.py record --course n28-native-sailor --version V1 --folder /path/to/new-player --source-ref ci-artifacts --source-path course-n28-native-sailor-V1
 ```
 
-最后一条仅更新本地清单；真实资产必须先上传至相应 ref/path，再提交清单、通过 Pages 构建和实际网页播放验收。上述 V1 是已发布示例的输入布局，重新出片应提升版本并按新证据登记，不覆盖旧版本。仓库只登记实际可获取的资产。
+最后一条仅更新本地清单；真实资产必须先上传至相应 ref/path，再提交清单、通过 Pages 构建和实际网页播放验收。
+
+程序化课程的成片也可以挂在 GitHub Release 上，由 Pages 构建按写死的 tag 取回并逐个校验 SHA-256，而不是把 MP4 提交进仓库（`quarry-procedural` 即此形态）：
+
+```json
+{
+  "course": "quarry-procedural",
+  "version": "V1",
+  "source": {"kind": "github-release", "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+             "tag": "course-quarry-procedural-V1"},
+  "assets": {"index.html": {"sha256": "4216…2ee", "size": 253008},
+             "lesson.mp4": {"sha256": "7d87…e8f", "size": 1860423}},
+  "viewer": {"html": "index.html", "video": "lesson.mp4"}
+}
+```
+
+`source.tag` 必须等于 `course-<课程>-<版本>`，`latest`、分支名、别的课程的 tag 一律拒绝；下载 4xx 视为资产缺失，字节不符则丢弃并记为 mismatch。Pages 工作流的 `verify --strict-release` 只对 release 来源的条目判死：成片缺失或摘要不符时构建失败，不会上线一个没有视频的课程页。上述 V1 是已发布示例的输入布局，重新出片应提升版本并按新证据登记，不覆盖旧版本。仓库只登记实际可获取的资产。
 
 Arachne 画廊日常可用 `python scripts/arachne_preview.py --scene n19 --plan` 查源与覆盖而不渲染；`--sample` 按有界连续区间显式渲染到新的临时目录。云端 **Arachne native V8 full lesson** 工作流默认 `mode=smoke`、`publish=false`；完整片需要手动指定 `mode=full` 和一个 `format`，不自动在每次改建模源码时全量渲染。已有成功全片可用 **Publish existing verified Arachne full lesson** 按 run_id、scene、format 进行校验和登记，无需重复渲染；不自动发布另一方向或其他场景。这条链目前支持已登记画廊项目，不能直接作为新程序化课程自动出片工具。
 

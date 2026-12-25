@@ -34,7 +34,7 @@ jobs:
       - name: Stage Pages course assets and verify SHA-256
         run: |
           python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root . --git-fetch
-          python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets
+          python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets --strict-release
       - name: Fetch viewer assets from GitHub Releases (verify SHA-256)
         run: |
           mkdir -p release-assets

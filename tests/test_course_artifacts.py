@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -287,3 +288,92 @@ class CourseArtifactsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ReleaseSourceTest(unittest.TestCase):
+    """A Pages artifact may come from a pinned GitHub Release instead of a git branch."""
+
+    def release_manifest(self, folder, tag="course-quarry-procedural-V1"):
+        return {
+            "schema": 1,
+            "artifacts": [{
+                "course": "quarry-procedural", "version": "V1",
+                "source": {"kind": "github-release", "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+                           "tag": tag},
+                "assets": {name: meta for name, meta in assets_meta(folder).items()
+                           if name != "cover.jpg"},
+                "viewer": {"html": "index.html", "video": "lesson.mp4"},
+            }],
+        }
+
+    def test_validation_accepts_pinned_tag_and_refuses_movable_refs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_files(tmp)
+            data = self.release_manifest(tmp)
+            course_artifacts.validate_manifest(data)
+            for bad in ("latest", "course-quarry-procedural-latest", "master", "refs/heads/x",
+                        "course-quarry-procedural-V2", ""):
+                broken = copy.deepcopy(data)
+                broken["artifacts"][0]["source"]["tag"] = bad
+                with self.assertRaises(ValueError, msg=bad):
+                    course_artifacts.validate_manifest(broken)
+            broken = copy.deepcopy(data)
+            broken["artifacts"][0]["source"]["repo"] = "no-slash"
+            with self.assertRaises(ValueError):
+                course_artifacts.validate_manifest(broken)
+
+    def test_stage_downloads_from_release_then_trusts_verified_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "built"
+            write_files(source)
+            manifest = self.release_manifest(source)
+            assets = Path(tmp) / "release-assets"
+            calls = []
+
+            def fake(repo, tag, name, timeout=120):
+                calls.append((repo, tag, name))
+                data = (source / name).read_bytes()
+                return data if name != "cover.jpg" else None
+
+            with unittest.mock.patch.object(course_artifacts, "_download_release", fake):
+                report = course_artifacts.stage(Path(tmp), manifest, assets)
+                self.assertEqual(report["quarry-procedural"]["state"], "ready")
+                self.assertEqual(report["quarry-procedural"]["actions"],
+                                 {"index.html": "fetched + verified", "lesson.mp4": "fetched + verified"})
+                self.assertIn(("eghrhegpe/Blender-Ai-Motion-Studio", "course-quarry-procedural-V1",
+                               "lesson.mp4"), calls)
+                calls.clear()
+                again = course_artifacts.stage(Path(tmp), manifest, assets)
+                self.assertEqual(again["quarry-procedural"]["actions"],
+                                 {"index.html": "cached", "lesson.mp4": "cached"})
+                self.assertEqual(calls, [])
+
+    def test_missing_release_asset_fails_strict_release_but_still_reports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "built"
+            write_files(source)
+            manifest = self.release_manifest(source)
+            index = Path(tmp) / "artifacts.index.json"
+            course_artifacts.write_manifest(index, manifest)
+            assets = Path(tmp) / "release-assets"
+            with unittest.mock.patch.object(course_artifacts, "_download_release",
+                                            lambda *a, **k: None):
+                course_artifacts.stage(Path(tmp), manifest, assets)
+                out, err = StringIO(), StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    code = course_artifacts.main(["verify", "--manifest", str(index),
+                                                  "--assets-dir", str(assets), "--strict-release"])
+            self.assertEqual(code, 1)
+            self.assertIn("release asset missing or mismatched", err.getvalue())
+
+    def test_mismatched_release_bytes_are_discarded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "built"
+            write_files(source)
+            manifest = self.release_manifest(source)
+            assets = Path(tmp) / "release-assets"
+            with unittest.mock.patch.object(course_artifacts, "_download_release",
+                                            lambda *a, **k: b"tampered"):
+                report = course_artifacts.stage(Path(tmp), manifest, assets)
+            self.assertNotEqual(report["quarry-procedural"]["state"], "ready")
+            self.assertEqual(report["quarry-procedural"]["actions"]["lesson.mp4"], "mismatch")
+            self.assertFalse((assets / "course-quarry-procedural-V1" / "lesson.mp4").exists())

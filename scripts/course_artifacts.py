@@ -21,11 +21,15 @@ Commands (stdlib only):
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -35,7 +39,7 @@ import releases_index  # noqa: E402
 
 INDEX = "artifacts.index.json"
 SCHEMA = 1
-SOURCE_KINDS = ("git-branch",)
+SOURCE_KINDS = ("git-branch", "github-release")
 REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
 
 
@@ -43,7 +47,7 @@ def _fail(origin, message):
     raise ValueError(f"{origin}: {message}")
 
 
-def _validate_source(source, origin, index):
+def _validate_source(source, origin, index, course=None, version=None):
     if not isinstance(source, dict):
         _fail(origin, f"artifacts[{index}].source must be an object")
     kind = source.get("kind")
@@ -56,6 +60,20 @@ def _validate_source(source, origin, index):
             _fail(origin, f"artifacts[{index}].source.ref is not a valid branch name: {ref!r}")
         if not isinstance(path, str) or not path or path.startswith("/") or ".." in path.split("/"):
             _fail(origin, f"artifacts[{index}].source.path must stay inside the branch: {path!r}")
+    if kind == "github-release":
+        # A release source pins one tag. `latest` is refused on purpose: an old
+        # course must keep the video it was recorded against.
+        repo = source.get("repo")
+        tag = source.get("tag")
+        if not isinstance(repo, str) or not releases_index.REPO.fullmatch(repo):
+            _fail(origin, f"artifacts[{index}].source.repo must be owner/name: {repo!r}")
+        if not isinstance(tag, str) or not releases_index.RELEASE_TAG.fullmatch(tag):
+            _fail(origin, f"artifacts[{index}].source.tag must pin a release tag: {tag!r}")
+        expected = releases_index.tag_name(course, version)
+        if tag != expected:
+            # A tag that is not this course's own version can be moved or reused by
+            # another course; the video would silently change under a frozen page.
+            _fail(origin, f"artifacts[{index}].source.tag must be {expected!r}, got {tag!r}")
 
 
 def validate_manifest(data, origin=INDEX):
@@ -81,7 +99,7 @@ def validate_manifest(data, origin=INDEX):
         if (course, version) in seen:
             _fail(origin, f"duplicate artifact {course} {version}")
         seen.add((course, version))
-        _validate_source(entry.get("source"), origin, index)
+        _validate_source(entry.get("source"), origin, index, course, version)
         if "course_sha256" in entry and (not isinstance(entry["course_sha256"], str)
                 or not releases_index.HEX64.fullmatch(entry["course_sha256"])):
             _fail(origin, f"{where}.course_sha256 must be a sha256 hex digest")
@@ -170,6 +188,30 @@ def _read_from_git(root, ref, path, name):
     return None
 
 
+def _download_release(repo, tag, name, timeout=120):
+    """Bytes of one release asset, or None when the release or the asset is absent.
+
+    Public releases need no token; a token is sent when present so a private
+    mirror works too. Any 4xx is reported as "missing" rather than raising: the
+    caller turns that into the same degraded state a lost git branch produces,
+    and `verify --strict-release` is what makes a published course fail.
+    """
+    url = f"https://github.com/{repo}/releases/download/{tag}/{urllib.parse.quote(name)}"
+    request = urllib.request.Request(url, headers={"User-Agent": "course-artifacts"})
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        if error.code in (403, 404):
+            return None
+        raise
+    except urllib.error.URLError:
+        return None
+
+
 def _fetch_refs(root, refs, log):
     for ref in sorted(refs):
         proc = _git(root, "fetch", "--no-tags", "--depth", "1", "origin",
@@ -244,11 +286,16 @@ def stage(root, manifest, assets_dir, fetch_refs=False, course=None, log=None):
         source = entry["source"]
         for name in pending[cid]:
             data = None
+            where = ""
             if source["kind"] == "git-branch":
                 data = _read_from_git(root, source["ref"], source["path"], name)
+                where = f"{source['ref']}/{source['path']}"
+            elif source["kind"] == "github-release":
+                data = _download_release(source["repo"], source["tag"], name)
+                where = f"{source['repo']}@{source['tag']}"
             if data is None:
                 actions[cid][name] = "missing"
-                say(f"{entry['tag']}/{name}: missing (source {source['kind']}:{source['ref']}/{source['path']})")
+                say(f"{entry['tag']}/{name}: missing (source {source['kind']}:{where})")
                 continue
             status = _write_verified(folder / name, data, entry["assets"][name])
             if status == "ok":
@@ -353,6 +400,8 @@ def main(argv=None):
         sub.add_argument("--course", help="limit to one course id")
         sub.add_argument("--json", action="store_true")
         sub.add_argument("--strict", action="store_true", help="exit 1 if any artifact is not ready")
+        sub.add_argument("--strict-release", action="store_true",
+                         help="exit 1 if a github-release-sourced artifact is not ready")
         if name == "stage":
             sub.add_argument("--git-fetch", action="store_true",
                              help="fetch missing git-branch sources from origin before reading")
@@ -404,6 +453,18 @@ def main(argv=None):
             print(f"{cid}: {info['version']} {info['state']}{extra}")
     if args.strict and any(info["state"] != "ready" for info in report.values()):
         return 1
+    if args.strict_release:
+        released = {cid for cid, entry in artifact_entries(manifest).items()
+                    if entry["source"]["kind"] == "github-release"}
+        if args.course:
+            released &= {args.course}
+        broken = sorted(cid for cid in released
+                        if report.get(cid, {}).get("state") != "ready")
+        if broken:
+            for cid in broken:
+                print(f"{cid}: release asset missing or mismatched ({report.get(cid, {}).get('state')})",
+                      file=sys.stderr)
+            return 1
     return 0
 
 

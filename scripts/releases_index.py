@@ -51,6 +51,8 @@ LEGACY_SCHEMA = 1
 COURSE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 VERSION = re.compile(r"^V[0-9]+(?:\.[0-9]+)*$")
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+# Tags a Page artifact may be pinned to. No `latest`, no branch, no movable ref.
+RELEASE_TAG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 VIEWER_REQUIRED = ("html", "video")
 VIEWER_ROLES = ("html", "video", "poster")

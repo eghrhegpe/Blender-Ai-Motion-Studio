@@ -143,6 +143,29 @@
         "html": "index.html",
         "video": "lesson.mp4"
       }
+    },
+    {
+      "course": "quarry-procedural",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-quarry-procedural-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "421614ae4b1891c5740a406e2bb87f01ae1eb3b626c9c825a686cd88386562ee",
+          "size": 253008
+        },
+        "lesson.mp4": {
+          "sha256": "7d8756a8b921df7b8c849a79f3a73ef03db27cc8f40d7d13ad0caf5c1f50ae8f",
+          "size": 1860423
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4"
+      }
     }
   ]
 }
