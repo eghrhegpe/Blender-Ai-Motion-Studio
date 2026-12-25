@@ -1,0 +1,228 @@
+{
+  "kind": "procedural",
+  "title": "N29 · 原生折返百褶裙",
+  "subtitle": "Arachne 原生事务 · 实际代码行与存档复现",
+  "summary": "原生事务当场记录代码行，存档原生前缀逐状态对照；非原始键鼠录屏",
+  "closing": "N29 · 原生折返百褶裙",
+  "source": {
+    "script": "courses/n29-native-pleated-skirt/n29-native-pleated-skirt_build.py",
+    "entry": "make",
+    "parts": 4,
+    "triangles": 1976,
+    "steps": 12,
+    "buildSeconds": 4.000343053999984,
+    "observationMs": 4587.2
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 13.25,
+    "frames": 318,
+    "fps": 24,
+    "shots": 12
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n29-native-pleated-skirt/n29-native-pleated-skirt_build.py",
+      "sha256": "58f5b7a536d979ee11cbc17106a3cd5cc790ce65f1df565194a79850374a7ee5",
+      "bytes": 7370
+    },
+    "events": {
+      "file": "courses/n29-native-pleated-skirt/events.json",
+      "sha256": "3c7bd41e10d72c3abea41cae4b053cedb7083741866f586eede07a24251872bd",
+      "bytes": 17445
+    },
+    "timeline": {
+      "file": "courses/n29-native-pleated-skirt/timeline.json",
+      "sha256": "9204aae880eb9fe2a10224ef3da9d2d217767ba7b258deb69a9f01e51b7de5c5",
+      "bytes": 4130
+    },
+    "film": {
+      "file": "build/n29-native-pleated-skirt/output/n29-native-pleated-skirt/lesson.mp4",
+      "sha256": "a8ee7d375904f3b20ccde70a21060f038dab452f5ffddaa2840c46ba04d57db3",
+      "bytes": 82014
+    }
+  },
+  "chapters": [
+    {
+      "title": "原生放样 · 收腰至展开下摆",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 1280,
+      "sourceLine": 96,
+      "steps": [
+        0,
+        0
+      ],
+      "shots": 1
+    },
+    {
+      "title": "单向褶皱起形 · 先塑造较浅的折返",
+      "at": 1.25,
+      "firstFrame": 30,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 1280,
+      "sourceLine": 101,
+      "steps": [
+        1,
+        1
+      ],
+      "shots": 1
+    },
+    {
+      "title": "加深16个真实折返 · 腰部释放至展开下摆",
+      "at": 2.5,
+      "firstFrame": 60,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 1280,
+      "sourceLine": 102,
+      "steps": [
+        2,
+        2
+      ],
+      "shots": 1
+    },
+    {
+      "title": "全裙实际网格 · 海军蓝面料",
+      "at": 3.75,
+      "firstFrame": 90,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 1280,
+      "sourceLine": 103,
+      "steps": [
+        3,
+        3
+      ],
+      "shots": 1
+    },
+    {
+      "title": "下摆织带：分配64个实际面组",
+      "at": 4.375,
+      "firstFrame": 105,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 1280,
+      "sourceLine": 104,
+      "steps": [
+        4,
+        4
+      ],
+      "shots": 1
+    },
+    {
+      "title": "第二道细织带：再次查询实际面组",
+      "at": 5.0,
+      "firstFrame": 120,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 1280,
+      "sourceLine": 107,
+      "steps": [
+        5,
+        5
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生放样 · 独立腰头覆盖折褶上缘",
+      "at": 5.625,
+      "firstFrame": 135,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 2,
+      "trianglesTo": 1664,
+      "sourceLine": 111,
+      "steps": [
+        6,
+        6
+      ],
+      "shots": 1
+    },
+    {
+      "title": "腰头赋海军蓝",
+      "at": 6.875,
+      "firstFrame": 165,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 1664,
+      "sourceLine": 112,
+      "steps": [
+        7,
+        7
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生放样 · 腰头带短扣脚黄铜扣 ",
+      "at": 7.5,
+      "firstFrame": 180,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 3,
+      "trianglesTo": 1820,
+      "sourceLine": 120,
+      "steps": [
+        8,
+        8
+      ],
+      "shots": 1
+    },
+    {
+      "title": "黄铜扣赋色 ",
+      "at": 8.75,
+      "firstFrame": 210,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 1820,
+      "sourceLine": 121,
+      "steps": [
+        9,
+        9
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生放样 · 腰头带短扣脚黄铜扣 ",
+      "at": 9.375,
+      "firstFrame": 225,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 4,
+      "trianglesTo": 1976,
+      "sourceLine": 120,
+      "steps": [
+        10,
+        10
+      ],
+      "shots": 1
+    },
+    {
+      "title": "黄铜扣赋色 ",
+      "at": 10.625,
+      "firstFrame": 255,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 1976,
+      "sourceLine": 121,
+      "steps": [
+        11,
+        11
+      ],
+      "shots": 1
+    }
+  ]
+}

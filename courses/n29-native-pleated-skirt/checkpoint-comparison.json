@@ -1,0 +1,104 @@
+{
+  "status": "passed",
+  "statesMatched": 13,
+  "sourceOnlyFinalArchiveSha256": "90d47a08841eaf016744528b7fc9c21b33776272f6e202b4c9c97282c65c522d",
+  "initialSha256": "b108f80d2c8d42c04d34e27fcef4637fd03d297cd939960fd371a91adec4befb",
+  "comparisons": [
+    {
+      "index": 1,
+      "match": true,
+      "sha256": "73d6abef76b4e3a9b381b0c6a359f158823df1b1259e3b02ca7ce0d5b5ec9d77",
+      "requestSha256": "5678c9be8136a2d0f28f346aa05700bfa579ec325ef7431134636ffd56affb1e",
+      "receiptSha256": "61d82f46b7e3b26426419f7e5cd709338512c0af56d29e0d7839241621a66434",
+      "sourceLine": 96
+    },
+    {
+      "index": 2,
+      "match": true,
+      "sha256": "18a2dd3f56063862cfeb461c353d9150b36fc95631c8f8dfd09d81dc7f1cf37c",
+      "requestSha256": "a6c1306a116b6ee31435411e89753102b6c350ae0b9252b472f8964fe3bfe4db",
+      "receiptSha256": "9875099379565a46e97285f8e7b062182f69f3f5407129756c4f753f172c6650",
+      "sourceLine": 101
+    },
+    {
+      "index": 3,
+      "match": true,
+      "sha256": "999a9cc9bd38ebaf2b58b2a626d21fb882c18020ee28f4df6e643cba8f8a8c77",
+      "requestSha256": "a5c55175d68efb1cda2430cb89a1e4cbd9c0e36237b1593645ee16543c1e8bd6",
+      "receiptSha256": "05f93c55b3b1aa16e15b0d1b38ca951b9b30321a4cb93aa519ce6f8e1573d076",
+      "sourceLine": 102
+    },
+    {
+      "index": 4,
+      "match": true,
+      "sha256": "79fb07d794f56ddb11bc3422e2a92ada3013c836de8b795e7ecceeace9807318",
+      "requestSha256": "382067430d5005b25b22ad145c53f6e49470f348e87b217d7b0144791980582d",
+      "receiptSha256": "8d82c9eda50e4bee9d494abd20f1d0597b31dd24be2ee99ecc40c202fe4fb606",
+      "sourceLine": 103
+    },
+    {
+      "index": 5,
+      "match": true,
+      "sha256": "a6e829426024d244edfd564a98f87ae6da0a6df6bc78af3e45d3e68e0359f088",
+      "requestSha256": "1fdf8ce34c28db308888cee321eb17ca6ba5fee4ac622ab2acb67840d3f441e4",
+      "receiptSha256": "8ea43186994d2f28090d1d685035f386c7725111b3f362866440d16cb26599c9",
+      "sourceLine": 104
+    },
+    {
+      "index": 6,
+      "match": true,
+      "sha256": "f816651c6cc743dcd7570c929063e9d0e31788fe9bbaa0180a95351bb8440583",
+      "requestSha256": "7543b7c450f2fbd1418cc2ed56a38dda2d61adc28afb243ba45ff3710bde8e2e",
+      "receiptSha256": "e9bcf5ff2ccd904716bf1f396ec34965a1ec585eaebe400202ad0ac902e119ff",
+      "sourceLine": 107
+    },
+    {
+      "index": 7,
+      "match": true,
+      "sha256": "514c7f8e79512ce3d7be43ab6f23d036b6aed90811b4300d1106a50af1e8d873",
+      "requestSha256": "633adbd485484f757c57fedab8c6ef6b0ae5a0f4a60b4cc47859a86f029e3b12",
+      "receiptSha256": "d76480a71fd48baf3087e50a214595f1646fd0214c2a4c2d71e154f41fb524b0",
+      "sourceLine": 111
+    },
+    {
+      "index": 8,
+      "match": true,
+      "sha256": "f83298f4e3ee8a1b733a2f70236dc1cdacc33ae46e3758328ce75fa3db13b581",
+      "requestSha256": "3e9e004e8f8c60f102a38dcc1dba750f90996bcc9520f47a5f4eb101fec07c1e",
+      "receiptSha256": "85a6a03826b97fbe8c0ad4d95320e6288b4ac98229acff52af6af5cd7ab21d97",
+      "sourceLine": 112
+    },
+    {
+      "index": 9,
+      "match": true,
+      "sha256": "0a9cbbbf4f6ecb88085985749deaeddc819c91aeeb82d8b78856a80ee876b0c9",
+      "requestSha256": "aaae03a4aa59fe2a88bfd2587a822a682ca6fe660604d88609a988656de9dceb",
+      "receiptSha256": "958a33b5707e247498405c4b45736eb9837df7f10e5779aeac4cf717f9259d3b",
+      "sourceLine": 120
+    },
+    {
+      "index": 10,
+      "match": true,
+      "sha256": "06d56e1d44ecc01d520c025eb34bb22131f51a76d2fd165140e3630665ed16a5",
+      "requestSha256": "5b09280c310e7dca4d324e5950fd999bbb366ba872b3bc75c6938793e3ae08b6",
+      "receiptSha256": "86a5dc0554f5612a75ad98dbcecd53ff843607c9b4494a18c518b48f477cd01d",
+      "sourceLine": 121
+    },
+    {
+      "index": 11,
+      "match": true,
+      "sha256": "d399f01ba18242787ced84a40bfc347b2234b6edd88a9220c4057df656547278",
+      "requestSha256": "a57109b2eb533f7aa7fa5dfaf68009c053156af7203164939bac73830ada1fce",
+      "receiptSha256": "be76f0c6c685f3c12c7ef557b675b70cda8e8f43d569d6b08112df1bdc42e692",
+      "sourceLine": 120
+    },
+    {
+      "index": 12,
+      "match": true,
+      "sha256": "27329197614e597d911db32dcd67de8df7af0afbee4cc3e17b0e6e74c6b311d3",
+      "requestSha256": "7dec2aa3ccdb9dbf9ec2ccd9ea6e68fa6518a76290905bb5f178075ec450ed4c",
+      "receiptSha256": "f25008c8d1be4dd2869fc8eeb0935aafd6df615645f7f8c76c45d3e76ea6a927",
+      "sourceLine": 121
+    }
+  ]
+}

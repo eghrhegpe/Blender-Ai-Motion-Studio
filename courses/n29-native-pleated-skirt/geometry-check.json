@@ -1,0 +1,177 @@
+{
+  "status": "pass",
+  "scope": "1um position weld within each node; actual GLB topology, ring geometry and sampled cross-sections; not proof of full continuous collision freedom or body fit",
+  "parts": [
+    {
+      "vertices1umWelded": 704,
+      "triangles": 1280,
+      "materialTriangles": {
+        "Midnight blue sailor cloth": 1024,
+        "Sea-glass braid": 128,
+        "Soft ivory detail": 128
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [
+        {
+          "vertices": 64,
+          "heightRange": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "vertices": 64,
+          "heightRange": [
+            0.3449999988079071,
+            0.3449999988079071
+          ]
+        }
+      ],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          -0.25,
+          0.0,
+          -0.1770000010728836
+        ],
+        [
+          0.25,
+          0.3449999988079071,
+          0.1770000010728836
+        ]
+      ]
+    },
+    {
+      "vertices1umWelded": 256,
+      "triangles": 384,
+      "materialTriangles": {
+        "Midnight blue sailor cloth": 384
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [
+        {
+          "vertices": 64,
+          "heightRange": [
+            0.32199999690055847,
+            0.32199999690055847
+          ]
+        },
+        {
+          "vertices": 64,
+          "heightRange": [
+            0.39399999380111694,
+            0.39399999380111694
+          ]
+        }
+      ],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          -0.16500000655651093,
+          0.32199999690055847,
+          -0.08699999749660492
+        ],
+        [
+          0.16500000655651093,
+          0.39399999380111694,
+          0.08699999749660492
+        ]
+      ]
+    },
+    {
+      "vertices1umWelded": 80,
+      "triangles": 156,
+      "materialTriangles": {
+        "Brushed warm gold": 156
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          -0.039000000804662704,
+          0.36899998784065247,
+          -0.08665935695171356
+        ],
+        [
+          -0.028999999165534973,
+          0.3790000081062317,
+          -0.08165935426950455
+        ]
+      ]
+    },
+    {
+      "vertices1umWelded": 80,
+      "triangles": 156,
+      "materialTriangles": {
+        "Brushed warm gold": 156
+      },
+      "zeroAreaTriangles": 0,
+      "nonManifoldEdges": 0,
+      "sameDirectionSharedEdges": 0,
+      "boundaryLoops": [],
+      "boundaryNonCycleVertices": 0,
+      "bounds": [
+        [
+          0.028999999165534973,
+          0.36899998784065247,
+          -0.08665935695171356
+        ],
+        [
+          0.039000000804662704,
+          0.3790000081062317,
+          -0.08165935426950455
+        ]
+      ]
+    }
+  ],
+  "totalTriangles": 1976,
+  "foldbacksEachRing": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+  ],
+  "maxReverseAnglesDegreesPerRing": [
+    -11.128333536796557,
+    -11.141170282903,
+    -11.142236373497632,
+    -11.143200773088292,
+    -11.156454664643201,
+    -11.181270823366985,
+    -11.430655159105564,
+    -11.541847631690851,
+    -11.52036077379554,
+    -11.112369540762232,
+    -10.975576013887565
+  ],
+  "sampledStripSectionsWithoutProperCrossings": 70,
+  "sampledOverlapSectionsWithoutCrossings": 25,
+  "minSampledSkirtWaistbandClearanceMm": 3.2281475764498557,
+  "buttonExteriorSamples": [
+    {
+      "sampleCount": 704,
+      "minOutwardZGapMm": 0.5235634816374152,
+      "maxOutwardZGapMm": 6.333258810129805
+    },
+    {
+      "sampleCount": 704,
+      "minOutwardZGapMm": 0.5189422515973069,
+      "maxOutwardZGapMm": 6.325006370351424
+    }
+  ],
+  "physicalBoundary": "separate non-welded waistband and skirt with overlapping heights; button shanks slightly offset outside thin shell, not intersecting sampled surface"
+}

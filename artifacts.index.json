@@ -74,6 +74,29 @@
         "html": "index.html",
         "video": "lesson.mp4"
       }
+    },
+    {
+      "course": "n29-native-pleated-skirt",
+      "version": "V1",
+      "source": {
+        "kind": "git-branch",
+        "ref": "ci-artifacts",
+        "path": "course-n29-native-pleated-skirt-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "30eed6fff9571b3caa77cbbb5fb45976cac2d5ef73d65575fbb06db346aac9b0",
+          "size": 27726
+        },
+        "lesson.mp4": {
+          "sha256": "a8ee7d375904f3b20ccde70a21060f038dab452f5ffddaa2840c46ba04d57db3",
+          "size": 82014
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4"
+      }
     }
   ]
 }

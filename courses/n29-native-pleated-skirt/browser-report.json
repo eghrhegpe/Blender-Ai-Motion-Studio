@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "sampledSteps": [
+    {
+      "event": 1,
+      "frame": 0,
+      "line": 96,
+      "name": "原生放样 · 收腰至展开下摆",
+      "browserDecodedSha256": "404a04f29c9da457225eff9398943643b2d6d4b91f110c3a9b47ad6b76750ccd",
+      "thumbMAE": 0.21079282407407407
+    },
+    {
+      "event": 5,
+      "frame": 105,
+      "line": 104,
+      "name": "下摆织带：分配64个实际面组",
+      "browserDecodedSha256": "6e252fb4b3605288c01b4bbcc1b5762b0e4252a9fceab89c7945e71ee62bb08b",
+      "thumbMAE": 0.30005787037037035
+    },
+    {
+      "event": 9,
+      "frame": 180,
+      "line": 120,
+      "name": "原生放样 · 腰头带短扣脚黄铜扣 1",
+      "browserDecodedSha256": "ee944f24ff20a3698be7044fdb012f2329e2b6933e4241a144104d3c1ee9ebc6",
+      "thumbMAE": 0.2980324074074074
+    },
+    {
+      "event": 12,
+      "frame": 255,
+      "line": 121,
+      "name": "黄铜扣赋色 2",
+      "browserDecodedSha256": "4bab7e0ae1e8925a778d71a0959aa10c7ed637cb7c6e36a42a31bcc0fef695c1",
+      "thumbMAE": 0.2973090277777778
+    }
+  ],
+  "widths": [
+    320,
+    390,
+    480,
+    1280
+  ],
+  "errors": [],
+  "directFile": true,
+  "httpRange206": true
+}

@@ -1,0 +1,446 @@
+{
+  "events": [
+    {
+      "index": 0,
+      "name": "原生放样 · 收腰至展开下摆",
+      "line": 96,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 1,
+      "nativeRevision": 1,
+      "nativeType": "loft",
+      "sourceFile": "create_skirt.py",
+      "sourceText": " s.op('原生放样 · 收腰至展开下摆',{'type':'loft','sections':sections,'segments':SEG,'count':1,'twist':0,'cap':False,'position':[0,0,0]})",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 96,
+      "directNativeOperationText": " s.op('原生放样 · 收腰至展开下摆',{'type':'loft','sections':sections,'segments':SEG,'count':1,'twist':0,'cap':False,'position':[0,0,0]})",
+      "checkpointSha256": "73d6abef76b4e3a9b381b0c6a359f158823df1b1259e3b02ca7ce0d5b5ec9d77",
+      "requestSha256": "5678c9be8136a2d0f28f346aa05700bfa579ec325ef7431134636ffd56affb1e",
+      "receiptSha256": "61d82f46b7e3b26426419f7e5cd709338512c0af56d29e0d7839241621a66434",
+      "observationMs": 1724.7000000000698,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 96,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "单向褶皱起形 · 先塑造较浅的折返",
+      "line": 101,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 2,
+      "nativeRevision": 2,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_skirt.py",
+      "sourceText": " patch_profile(s,node,baseline,partial,'单向褶皱起形 · 先塑造较浅的折返')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 81,
+      "directNativeOperationText": " s.op(label,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "18a2dd3f56063862cfeb461c353d9150b36fc95631c8f8dfd09d81dc7f1cf37c",
+      "requestSha256": "a6c1306a116b6ee31435411e89753102b6c350ae0b9252b472f8964fe3bfe4db",
+      "receiptSha256": "9875099379565a46e97285f8e7b062182f69f3f5407129756c4f753f172c6650",
+      "observationMs": 229.40000000002328,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 81,
+          "function": "patch_profile"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 101,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "加深16个真实折返 · 腰部释放至展开下摆",
+      "line": 102,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 3,
+      "nativeRevision": 3,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_skirt.py",
+      "sourceText": " patch_profile(s,node,partial,final,'加深16个真实折返 · 腰部释放至展开下摆')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 81,
+      "directNativeOperationText": " s.op(label,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "999a9cc9bd38ebaf2b58b2a626d21fb882c18020ee28f4df6e643cba8f8a8c77",
+      "requestSha256": "a5c55175d68efb1cda2430cb89a1e4cbd9c0e36237b1593645ee16543c1e8bd6",
+      "receiptSha256": "05f93c55b3b1aa16e15b0d1b38ca951b9b30321a4cb93aa519ce6f8e1573d076",
+      "observationMs": 223.79999999993015,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 81,
+          "function": "patch_profile"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 102,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "全裙实际网格 · 海军蓝面料",
+      "line": 103,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 4,
+      "nativeRevision": 4,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_skirt.py",
+      "sourceText": " paint(s,node,'navy','全裙实际网格 · 海军蓝面料')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 65,
+      "directNativeOperationText": " s.op(label,op);s.materials.add(name)",
+      "checkpointSha256": "79fb07d794f56ddb11bc3422e2a92ada3013c836de8b795e7ecceeace9807318",
+      "requestSha256": "382067430d5005b25b22ad145c53f6e49470f348e87b217d7b0144791980582d",
+      "receiptSha256": "8d82c9eda50e4bee9d494abd20f1d0597b31dd24be2ee99ecc40c202fe4fb606",
+      "observationMs": 209.30000000004657,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 65,
+          "function": "paint"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 103,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "下摆织带：分配64个实际面组",
+      "line": 104,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 5,
+      "nativeRevision": 5,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_skirt.py",
+      "sourceText": " paint_band(s,node,1,final,'mint','下摆织带：分配64个实际面组')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 65,
+      "directNativeOperationText": " s.op(label,op);s.materials.add(name)",
+      "checkpointSha256": "a6e829426024d244edfd564a98f87ae6da0a6df6bc78af3e45d3e68e0359f088",
+      "requestSha256": "1fdf8ce34c28db308888cee321eb17ca6ba5fee4ac622ab2acb67840d3f441e4",
+      "receiptSha256": "8ea43186994d2f28090d1d685035f386c7725111b3f362866440d16cb26599c9",
+      "observationMs": 190.5,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 65,
+          "function": "paint"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 92,
+          "function": "paint_band"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 104,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "第二道细织带：再次查询实际面组",
+      "line": 107,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 6,
+      "nativeRevision": 6,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_skirt.py",
+      "sourceText": " paint_band(s,node,3,final,'ivory','第二道细织带：再次查询实际面组')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 65,
+      "directNativeOperationText": " s.op(label,op);s.materials.add(name)",
+      "checkpointSha256": "f816651c6cc743dcd7570c929063e9d0e31788fe9bbaa0180a95351bb8440583",
+      "requestSha256": "7543b7c450f2fbd1418cc2ed56a38dda2d61adc28afb243ba45ff3710bde8e2e",
+      "receiptSha256": "e9bcf5ff2ccd904716bf1f396ec34965a1ec585eaebe400202ad0ac902e119ff",
+      "observationMs": 206.59999999997672,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 65,
+          "function": "paint"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 92,
+          "function": "paint_band"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 107,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "原生放样 · 独立腰头覆盖折褶上缘",
+      "line": 111,
+      "parts": 2,
+      "triangles": 1664,
+      "nativeStateIndex": 7,
+      "nativeRevision": 7,
+      "nativeType": "loft",
+      "sourceFile": "create_skirt.py",
+      "sourceText": " s.op('原生放样 · 独立腰头覆盖折褶上缘',{'type':'loft','sections':[[0,0,y*1000,rx*1000,rz*1000] for y,rx,rz in belt_profile],'segments':SEG,'count':1,'twist':0,'cap':False,'position':[0,0,0]})",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 111,
+      "directNativeOperationText": " s.op('原生放样 · 独立腰头覆盖折褶上缘',{'type':'loft','sections':[[0,0,y*1000,rx*1000,rz*1000] for y,rx,rz in belt_profile],'segments':SEG,'count':1,'twist':0,'cap':False,'position':[0,0,0]})",
+      "checkpointSha256": "514c7f8e79512ce3d7be43ab6f23d036b6aed90811b4300d1106a50af1e8d873",
+      "requestSha256": "633adbd485484f757c57fedab8c6ef6b0ae5a0f4a60b4cc47859a86f029e3b12",
+      "receiptSha256": "d76480a71fd48baf3087e50a214595f1646fd0214c2a4c2d71e154f41fb524b0",
+      "observationMs": 379.9000000000233,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 111,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "腰头赋海军蓝",
+      "line": 112,
+      "parts": 2,
+      "triangles": 1664,
+      "nativeStateIndex": 8,
+      "nativeRevision": 8,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_skirt.py",
+      "sourceText": " paint(s,belt,'navy','腰头赋海军蓝');s.parts['独立腰头']=belt",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 65,
+      "directNativeOperationText": " s.op(label,op);s.materials.add(name)",
+      "checkpointSha256": "f83298f4e3ee8a1b733a2f70236dc1cdacc33ae46e3758328ce75fa3db13b581",
+      "requestSha256": "3e9e004e8f8c60f102a38dcc1dba750f90996bcc9520f47a5f4eb101fec07c1e",
+      "receiptSha256": "85a6a03826b97fbe8c0ad4d95320e6288b4ac98229acff52af6af5cd7ab21d97",
+      "observationMs": 182.30000000004657,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 65,
+          "function": "paint"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 112,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "原生放样 · 腰头带短扣脚黄铜扣 1",
+      "line": 120,
+      "parts": 3,
+      "triangles": 1820,
+      "nativeStateIndex": 9,
+      "nativeRevision": 9,
+      "nativeType": "loft",
+      "sourceFile": "create_skirt.py",
+      "sourceText": "  s.op('原生放样 · 腰头带短扣脚黄铜扣 '+str(i),{'type':'loft','sections':sec,'segments':20,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 120,
+      "directNativeOperationText": "  s.op('原生放样 · 腰头带短扣脚黄铜扣 '+str(i),{'type':'loft','sections':sec,'segments':20,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "checkpointSha256": "0a9cbbbf4f6ecb88085985749deaeddc819c91aeeb82d8b78856a80ee876b0c9",
+      "requestSha256": "aaae03a4aa59fe2a88bfd2587a822a682ca6fe660604d88609a988656de9dceb",
+      "receiptSha256": "958a33b5707e247498405c4b45736eb9837df7f10e5779aeac4cf717f9259d3b",
+      "observationMs": 425.4000000000233,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 120,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "黄铜扣赋色 1",
+      "line": 121,
+      "parts": 3,
+      "triangles": 1820,
+      "nativeStateIndex": 10,
+      "nativeRevision": 10,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_skirt.py",
+      "sourceText": "  paint(s,n,'gold','黄铜扣赋色 '+str(i));s.parts['腰头黄铜扣 '+str(i)]=n",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 65,
+      "directNativeOperationText": " s.op(label,op);s.materials.add(name)",
+      "checkpointSha256": "06d56e1d44ecc01d520c025eb34bb22131f51a76d2fd165140e3630665ed16a5",
+      "requestSha256": "5b09280c310e7dca4d324e5950fd999bbb366ba872b3bc75c6938793e3ae08b6",
+      "receiptSha256": "86a5dc0554f5612a75ad98dbcecd53ff843607c9b4494a18c518b48f477cd01d",
+      "observationMs": 269.79999999993015,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 65,
+          "function": "paint"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 121,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "原生放样 · 腰头带短扣脚黄铜扣 2",
+      "line": 120,
+      "parts": 4,
+      "triangles": 1976,
+      "nativeStateIndex": 11,
+      "nativeRevision": 11,
+      "nativeType": "loft",
+      "sourceFile": "create_skirt.py",
+      "sourceText": "  s.op('原生放样 · 腰头带短扣脚黄铜扣 '+str(i),{'type':'loft','sections':sec,'segments':20,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 120,
+      "directNativeOperationText": "  s.op('原生放样 · 腰头带短扣脚黄铜扣 '+str(i),{'type':'loft','sections':sec,'segments':20,'count':1,'twist':0,'cap':True,'position':[0,0,0]})",
+      "checkpointSha256": "d399f01ba18242787ced84a40bfc347b2234b6edd88a9220c4057df656547278",
+      "requestSha256": "a57109b2eb533f7aa7fa5dfaf68009c053156af7203164939bac73830ada1fce",
+      "receiptSha256": "be76f0c6c685f3c12c7ef557b675b70cda8e8f43d569d6b08112df1bdc42e692",
+      "observationMs": 348,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 120,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "黄铜扣赋色 2",
+      "line": 121,
+      "parts": 4,
+      "triangles": 1976,
+      "nativeStateIndex": 12,
+      "nativeRevision": 12,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_skirt.py",
+      "sourceText": "  paint(s,n,'gold','黄铜扣赋色 '+str(i));s.parts['腰头黄铜扣 '+str(i)]=n",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 65,
+      "directNativeOperationText": " s.op(label,op);s.materials.add(name)",
+      "checkpointSha256": "27329197614e597d911db32dcd67de8df7af0afbee4cc3e17b0e6e74c6b311d3",
+      "requestSha256": "7dec2aa3ccdb9dbf9ec2ccd9ea6e68fa6518a76290905bb5f178075ec450ed4c",
+      "receiptSha256": "f25008c8d1be4dd2869fc8eeb0935aafd6df615645f7f8c76c45d3e76ea6a927",
+      "observationMs": 197.5,
+      "sourceCallStack": [
+        {
+          "file": "create_skirt.py",
+          "line": 65,
+          "function": "paint"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 121,
+          "function": "make"
+        },
+        {
+          "file": "create_skirt.py",
+          "line": 133,
+          "function": "<module>"
+        }
+      ]
+    }
+  ],
+  "parts": 4,
+  "triangles": 1976,
+  "buildSeconds": 4.000343053999984,
+  "sourceSha256": "58f5b7a536d979ee11cbc17106a3cd5cc790ce65f1df565194a79850374a7ee5",
+  "scope": "actual committed native operations; source-line recorded during authoring, later native archive-prefix replay exact against author checkpoints",
+  "sourceArchiveSha256": "90d47a08841eaf016744528b7fc9c21b33776272f6e202b4c9c97282c65c522d",
+  "authorReportSha256": "e0ae47bffdc5ca463e8ada38d09b652d25cb4959dc4cfec92a1e594efa515bee",
+  "replayReportSha256": "115e0db051141d9228c9852a8e2aeca40e88c1ae52169982e5e05c7cf8de770a",
+  "nativeEvidence": {
+    "archiveSha256": "90d47a08841eaf016744528b7fc9c21b33776272f6e202b4c9c97282c65c522d",
+    "registeredGlbSha256": "27329197614e597d911db32dcd67de8df7af0afbee4cc3e17b0e6e74c6b311d3",
+    "runtimeVersion": "0.4.0",
+    "runtimeCommit": "9b5084f59ce06e45e129710192a976996c4f2f61",
+    "nativeCliSha256": "bb0eb8c4604c41898e68c60eead2d24fc43152a7bb79542beb6dcade09c58852",
+    "checkpointCount": 13,
+    "sourceOnlyReplay": true,
+    "allCheckpointsByteExact": true,
+    "captureReportSha256": "ac7ce6b65b9dc72b9860804a7d3b10a05a53bd88e090880203f38e89cfc1317c",
+    "checkpointComparisonSha256": "628a65ca525deda58211458e73e2847020a5521b5357e66e6c6168050229ca50"
+  }
+}

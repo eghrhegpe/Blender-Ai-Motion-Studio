@@ -1,0 +1,142 @@
+{
+  "fps": 24,
+  "frames": 318,
+  "seconds": 13.25,
+  "shots": [
+    {
+      "shot": 0,
+      "frame": 0,
+      "step": 0,
+      "name": "原生放样 · 收腰至展开下摆",
+      "line": 96,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 1,
+      "nativeCaptureSha256": "581e8b539a8ad4c02359e4137ea0074ba86abea1ba082925a961a02c66cb2576"
+    },
+    {
+      "shot": 1,
+      "frame": 30,
+      "step": 1,
+      "name": "单向褶皱起形 · 先塑造较浅的折返",
+      "line": 101,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 2,
+      "nativeCaptureSha256": "13bbb47ec60802ce1a6433d7ed5daa93d50257ff90a7c6952ebcf1c0a40e0026"
+    },
+    {
+      "shot": 2,
+      "frame": 60,
+      "step": 2,
+      "name": "加深16个真实折返 · 腰部释放至展开下摆",
+      "line": 102,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 3,
+      "nativeCaptureSha256": "604579860330cb9037727df02d14540618ec4e33b61f91454390d3492aeafb2b"
+    },
+    {
+      "shot": 3,
+      "frame": 90,
+      "step": 3,
+      "name": "全裙实际网格 · 海军蓝面料",
+      "line": 103,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 4,
+      "nativeCaptureSha256": "0c1f86279478f9c52875d62d89cb5c73e84a4a12c8ced30120c6c048de5f4698"
+    },
+    {
+      "shot": 4,
+      "frame": 105,
+      "step": 4,
+      "name": "下摆织带：分配64个实际面组",
+      "line": 104,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 5,
+      "nativeCaptureSha256": "8e9038a1db03508043f3872eb40616756bd26fcdee88ae71fca493bbb93cbce7"
+    },
+    {
+      "shot": 5,
+      "frame": 120,
+      "step": 5,
+      "name": "第二道细织带：再次查询实际面组",
+      "line": 107,
+      "parts": 1,
+      "triangles": 1280,
+      "nativeStateIndex": 6,
+      "nativeCaptureSha256": "6ca06b3d0fa405866a6bf99379cec048f1a0aa65253f01f00f07612f84ac92b0"
+    },
+    {
+      "shot": 6,
+      "frame": 135,
+      "step": 6,
+      "name": "原生放样 · 独立腰头覆盖折褶上缘",
+      "line": 111,
+      "parts": 2,
+      "triangles": 1664,
+      "nativeStateIndex": 7,
+      "nativeCaptureSha256": "7f451cafdb9020f4b5fe6f414fdc9ce84438592019c06e3b7a31e74a1e8a551b"
+    },
+    {
+      "shot": 7,
+      "frame": 165,
+      "step": 7,
+      "name": "腰头赋海军蓝",
+      "line": 112,
+      "parts": 2,
+      "triangles": 1664,
+      "nativeStateIndex": 8,
+      "nativeCaptureSha256": "3ce99694c472ec02ed999afa93f39725ef6763d63d6de280ae9bc252580585de"
+    },
+    {
+      "shot": 8,
+      "frame": 180,
+      "step": 8,
+      "name": "原生放样 · 腰头带短扣脚黄铜扣 1",
+      "line": 120,
+      "parts": 3,
+      "triangles": 1820,
+      "nativeStateIndex": 9,
+      "nativeCaptureSha256": "689f61cd484a78718d2962b0d005a014999c56a0ec0fa0ca7f8cf470a84e3829"
+    },
+    {
+      "shot": 9,
+      "frame": 210,
+      "step": 9,
+      "name": "黄铜扣赋色 1",
+      "line": 121,
+      "parts": 3,
+      "triangles": 1820,
+      "nativeStateIndex": 10,
+      "nativeCaptureSha256": "f1b0856a7d32b819a2f760535ef1ad42c57ea7cc8d446139cb0edd50223ec945"
+    },
+    {
+      "shot": 10,
+      "frame": 225,
+      "step": 10,
+      "name": "原生放样 · 腰头带短扣脚黄铜扣 2",
+      "line": 120,
+      "parts": 4,
+      "triangles": 1976,
+      "nativeStateIndex": 11,
+      "nativeCaptureSha256": "51a19d93ca919789f34d11801f7ebadf945ee386dd460cc1162302081c93fd9c"
+    },
+    {
+      "shot": 11,
+      "frame": 255,
+      "step": 11,
+      "name": "黄铜扣赋色 2",
+      "line": 121,
+      "parts": 4,
+      "triangles": 1976,
+      "nativeStateIndex": 12,
+      "nativeCaptureSha256": "cad96e3ea691bcc0a4e9dc8e5bcd2d8e5b0650fab234af1c12a211129c00cffb"
+    }
+  ],
+  "scope": "one later native captured state per true author operation; identical fixed safe display crop and resampling; discrete holds, not original live recording",
+  "focusReportSha256": "d066b4d9969a97b76bfe7404ccd14732e75cec44744a67a317435936376bdeb8",
+  "nativeReportSha256": "ac7ce6b65b9dc72b9860804a7d3b10a05a53bd88e090880203f38e89cfc1317c"
+}
