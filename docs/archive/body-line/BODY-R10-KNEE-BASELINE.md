@@ -25,9 +25,9 @@
 
 对照 Anny（E8 `base`，原生 LBS，未加修正）：90° `s2_min .066 / s2_p05 .397 / s1_max 2.352 / s2<0.3 .021`，120° `.172 / .316 / 2.594 / .042`。
 
-![R-line 膝部 0–120°，上排侧视、下排 3/4](media/evidence/body-gt/r10_knee_panel.jpg)
+![R-line 膝部 0–120°，上排侧视、下排 3/4](media/r10_knee_panel.jpg)
 
-![R-line 与 Anny 的同口径对比：s1_max、s2_p05、膝带自交](media/evidence/body-gt/r10_vs_anny.png)
+![R-line 与 Anny 的同口径对比：s1_max、s2_p05、膝带自交](media/r10_vs_anny.png)
 
 ## 2. 资产与坐标系
 

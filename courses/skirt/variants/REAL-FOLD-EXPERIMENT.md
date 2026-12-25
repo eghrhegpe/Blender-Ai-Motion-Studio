@@ -69,4 +69,4 @@ Action 默认仅保留 JSON 证据；`--keep-local-blend` 会在指定本地目�
 真实骨盆运动、跨 Blender 版本、未见体型的全帧碰撞。优先尝试可逆原生
 骨骨驱动搭配有条件的局部避让/褶皱恢复，不继续提高全局刚度或角度上限。
 
-后续：[Character01 裙装重复适配、腰部以下组装实验](../../../docs/BODY-CHARACTER01-ASSEMBLY.md)。
+后续：[Character01 裙装重复适配、腰部以下组装实验](../../../docs/archive/body-line/BODY-CHARACTER01-ASSEMBLY.md)。

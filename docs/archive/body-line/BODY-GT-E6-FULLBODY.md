@@ -70,7 +70,7 @@
 - 视觉（下图）：完整人体 rest 中右小腿明显更粗、踝更细，风格化已整合进同一个连续人体；脚背/脚趾完整。膝 90°（无红）与 combo 侧视轮廓连续、无红极端面、无可见塌陷。
 - 但足部实体着色显示：**脚趾根部 3–4 / 4–5 趾缝有窄红折叠四边面**（2 个翘曲 >90°），小腿前侧另有 1 个长宽比红条；细分后表面看起来平滑，但几何折叠仍在。结论：膝 90° 外观可以接受，**脚趾根部仍需修靶/局部拓扑处理**；不能拿“0 翻转 + 0 自交”当生产放行。
 
-![E6 Blender 原生渲染证据：完整人体 rest、膝 90°、组合姿态、足部极端四边面与五趾特写](media/evidence/body-gt/e6_native_panel.webp)
+![E6 Blender 原生渲染证据：完整人体 rest、膝 90°、组合姿态、足部极端四边面与五趾特写](media/e6_native_panel.webp)
 
 ## 4. 同一个风格化完整人体穿 E5 袜筒
 
@@ -86,7 +86,7 @@
 
 读法：袜筒腰带离体 4.35–4.41 mm，静态无内部点、最差间隙 1.13 mm，说明**同一风格化人体可以生成并静置穿上 E5 派生袜筒**；但屈膝 60° 起膝窝处袜筒权重跟人体皮肤一样弯折，把外侧厚度压进皮肤（1.35 mm 穿入、60 对三角相交），90° 进一步出现袜筒自交。combo 的髋 30°/踝 20° 不改变膝局部相对关系，所以与 knee_60 同值。**“能穿上”只成立于静态；动态适配需要单独处理袜筒在膝部的形变/权重或留出膝窝余量，不能直接宣称已适配。** 下一轮方向：袜筒不要直接复制人体 `surface_interp` 权重做刚体 LBS，改为膝部独立蒙皮（例如膝部加宽间隙场、按姿态重解局部偏移或引入布料/矫正形变）。注：rebase 上游同时带入 E5-D（Laplacian 权重平滑 + DQS）在 E5 中性人体上的动态达标报告；本轮 E6 袜筒仍用 `surface_interp` 基线，未接入 DQS，上述失败只针对 E6 当前基线，下一轮应直接用 E5-D 方案在风格化人体上复验。
 
-![E6 风格化完整人体穿袜筒三姿态：静态、膝 90°、髋膝踝组合（橙色为袜筒）](media/evidence/body-gt/e6_sock_panel.webp)
+![E6 风格化完整人体穿袜筒三姿态：静态、膝 90°、髋膝踝组合（橙色为袜筒）](media/e6_sock_panel.webp)
 
 ### 4.1 接入远端 E5-D（DQS/Laplacian）与 LBS 对照
 
@@ -114,7 +114,7 @@ rebase 到上游 `cba2946` 后，按 `docs/BODY-GT-E5-INDEPENDENT-SOCK.md` §7.3
   - 结论：6.0mm + LBS k4 只能算“几何清碰可行解”，**视觉/变形验收未通过**；下一步应放弃整体加宽容差，改为膝部局部余量、角度驱动 corrective shape/膝部辅助骨或姿态后重建袜面，并把膝 90° 特写和体积/主拉伸门禁纳入验收。
 - 复现：`e6_sock_e5d.py` → `out/e6/sock_e5d_report.json`（C0/D4）；`e6_sock_lbs_k4.py --target-mm 6.0 --k 4` → `out/e6/sock_e5d_lbs_target6.0_report.json`；Blender 图 `e6_sock_e5d_blender.py`（D4/C0 失败基线）与 `e6_sock_lbs_blender.py`（LBS k4 通过版 5 图）。归档：`docs/media/evidence/body-gt/sock_e5d_report.json`、`sock_e5d_lbs_k4.json`、`sock_e5d_lbs_target5.5_report.json`、`sock_e5d_lbs_target6.0_report.json`。
 
-![E6-D 袜筒对比：上排 LBS+smooth k4 6.0mm 四姿态通过；下排 4.0mm 基线（D4 static、C0 knee90 白色皮肤穿出、D4 knee90 膝部穿插、D4 combo）](media/evidence/body-gt/e6_sock_e5d_panel.webp)
+![E6-D 袜筒对比：上排 LBS+smooth k4 6.0mm 四姿态通过；下排 4.0mm 基线（D4 static、C0 knee90 白色皮肤穿出、D4 knee90 膝部穿插、D4 combo）](../../media/evidence/body-gt/e6_sock_e5d_panel.webp)
 
 ## 5. 复现
 

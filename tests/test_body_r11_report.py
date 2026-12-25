@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "docs/media/evidence/body-gt/r11_knee_report.json"
 R10 = ROOT / "docs/media/evidence/body-gt/r10_knee_report.json"
-DOC = ROOT / "docs/BODY-R11-KNEE-CORRECTIVE.md"
+DOC = ROOT / "docs/archive/body-line/BODY-R11-KNEE-CORRECTIVE.md"
 
 
 class R11ReportTest(unittest.TestCase):

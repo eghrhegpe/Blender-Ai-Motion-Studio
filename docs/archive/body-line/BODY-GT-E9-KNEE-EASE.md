@@ -35,7 +35,7 @@
 
 ## 3. 膝窝余量实验（`workbench/body-gt/e9_sock_slack.py`）
 
-![E9 措施矩阵：左=余量对最小间隙，中=余量对袜筒自交，右=各措施在 90°/120° 的自交数（间隙、壁厚、余量、Surface Deform）](media/evidence/body-gt/e9_remedy_matrix.png)
+![E9 措施矩阵：左=余量对最小间隙，中=余量对袜筒自交，右=各措施在 90°/120° 的自交数（间隙、壁厚、余量、Surface Deform）](media/e9_remedy_matrix.png)
 
 - 作用域：后侧（`posterior < 0`）且膝高附近（σ=55mm）的顶点，最大权重 0.941；只沿**朝外**法向平移，rest 空间烘焙，因此 0° 静态只是局部鼓包 0–4mm。
 - 结果见上表；`e9_slack_sweep.json` 保存全部 25 个姿态读数（含 `min_edge_stretch`）。余量增大时最小边长拉伸从 0.389 降到 0.343（30° 侧），说明后膝布在屈曲时被更多地压薄。
@@ -43,7 +43,7 @@
 
 ## 4. 可编辑样本：T2 人体 + 2mm 余量袜筒
 
-![E9 hero：T2 目标人体（上排 60°/120°）与 2mm 膝窝余量袜筒（side 0/30/60/120、inner 60/120）](media/evidence/body-gt/e9_hero_panel.jpg)
+![E9 hero：T2 目标人体（上排 60°/120°）与 2mm 膝窝余量袜筒（side 0/30/60/120、inner 60/120）](media/e9_hero_panel.jpg)
 
 - 场景 `out/e9/e8_hero.blend`：E6 人体 + `E8_Knee120_T2` shape key + `gap2_wall2_ease2` 袜筒的 Surface Deform 绑定 + 1–49 帧屈膝 Action（24fps，0→120→0）。连续动画：`e9_flexion.webp`。
 - 同口径几何（Surface Deform 绑定到 T2 人体）：0° `+2.022mm/0/0`、30° `+2.022mm/0/0`、60° `+0.933mm/0/**198**`、90° `−6.642mm/452/741`、120° `−6.867mm/676/863`。

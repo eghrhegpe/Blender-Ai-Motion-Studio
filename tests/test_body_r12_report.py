@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs/media/evidence/body-gt"
-DOC = ROOT / "docs/BODY-R12-KNEE-SKINNING.md"
+DOC = ROOT / "docs/archive/body-line/BODY-R12-KNEE-SKINNING.md"
 
 
 class R12ReportTest(unittest.TestCase):
