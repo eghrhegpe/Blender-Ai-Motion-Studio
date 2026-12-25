@@ -38,3 +38,13 @@ workbench/body-gt/__pycache__/
 !docs/media/arachne/*/landscape.mp4
 !docs/media/arachne/*/portrait.mp4
 !docs/media/arachne/*/poster.png
+
+# L0 code film: rendered and composited output stays local
+workbench/l0-code-film/frames_raw/
+workbench/l0-code-film/frames/
+workbench/l0-code-film/*.png
+workbench/l0-code-film/*.mp4
+workbench/l0-code-film/stats.json
+workbench/l0-code-film/camera_track.json
+workbench/l0-code-film/render_manifest.json
+workbench/l0-code-film/compose_manifest.json
