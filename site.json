@@ -5,7 +5,7 @@
   "lang": "zh-CN",
   "output": "_site",
   "releases_index": "releases.index.json",
-  "artifacts_index": "artifacts.index.json",
+  "artifacts_index": "releases.index.json",
   "description": "让 AI 建模过程可观察、可复现，并为有操作证据的课程提供跟练。",
   "base_url": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio",
   "repository": "eghrhegpe/Blender-Ai-Motion-Studio",

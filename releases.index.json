@@ -6394,5 +6394,429 @@
         "poster": "cover.jpg"
       }
     }
+  ],
+  "artifacts": [
+    {
+      "course": "n26-native-boots",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n26-native-boots-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "543afaa69179e5f17d92b17438ca0b8b261bff459fb0984114582dd0b30182b6",
+          "size": 52327
+        },
+        "lesson.mp4": {
+          "sha256": "44a2f7e07aea46dea5f8f100d41aedbc1e59523d28e07de259134412ed7ddf45",
+          "size": 209979
+        },
+        "lesson-geometry.mp4": {
+          "size": 506008,
+          "sha256": "d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6"
+        },
+        "lesson-intro.mp4": {
+          "sha256": "ce2023728c35132ebdffe2adf7fbe2850e90fb571f4e64fa5e0024390fad9e39",
+          "size": 690896
+        },
+        "intro-frame0.webp": {
+          "size": 209812,
+          "sha256": "de2396a0a9964695c0039407390099dffcf6317246becbd7c07c0ff3872e7e98"
+        },
+        "intro-frame0.webp.json": {
+          "sha256": "1dd068e9cf5502cd4d7dbfb764b93db02fb909c43262cd1ab94cb9769d5483a4",
+          "size": 455
+        },
+        "source-evidence.zip": {
+          "sha256": "02920a402ee0dd5149cee9c57698967567a0fc291a27d07dd3001349a1341294",
+          "size": 39916
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "intro-frame0.webp",
+        "geometry": "lesson-geometry.mp4",
+        "intro": "lesson-intro.mp4"
+      },
+      "intro_frames": 72,
+      "intro_source_sha256": "d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n26-native-boots",
+        "release": "V1",
+        "sourceVideoSha256": "ce2023728c35132ebdffe2adf7fbe2850e90fb571f4e64fa5e0024390fad9e39",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "de2396a0a9964695c0039407390099dffcf6317246becbd7c07c0ff3872e7e98",
+        "pixelSha256": "0e5d0311b58351cfb0212a3ec10cb2891ec1185701515f67deea16296bc99b1a"
+      },
+      "course_sha256": "562e5337726fdf839da5e0273d12746789729771cb6fed0bb9968017a96ec2e2",
+      "publication_kind": "procedural",
+      "attachments": [
+        "intro-frame0.webp.json",
+        "source-evidence.zip"
+      ],
+      "native_archive_in_release": false
+    },
+    {
+      "course": "n28-native-sailor",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n28-native-sailor-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "8aa330aafffa44fd70ed649d0b33ac473def63dc58eeca07f1460d7019e05813",
+          "size": 45458
+        },
+        "lesson.mp4": {
+          "sha256": "e5b0f0829a66a6c2037d7b123d548da9d4491baeafc74a74dce600912737b179",
+          "size": 129806
+        },
+        "completion-frame.webp": {
+          "sha256": "4b675702fab5c56ca23dc254fd7d7c6d2d120b71e30a97193952e24b2f4b6f2b",
+          "size": 112248
+        },
+        "completion-frame.webp.json": {
+          "sha256": "f6f5ad6b3ed58c417f93070de04e74ac23134cfb923b136e2a4ced7971711e66",
+          "size": 488
+        },
+        "source-evidence.zip": {
+          "sha256": "ca6583002415228cddef6122df7d48670687db00612bf93d85fbd9961a06748c",
+          "size": 32670
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "completion-frame.webp"
+      },
+      "course_sha256": "d0666416a18ce112685dce08e51625e9dc409dd805ff2cd1f40595ccde4d043e",
+      "publication_kind": "procedural",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n28-native-sailor",
+        "release": "V1",
+        "sourceVideoSha256": "e5b0f0829a66a6c2037d7b123d548da9d4491baeafc74a74dce600912737b179",
+        "frame": 614,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "4b675702fab5c56ca23dc254fd7d7c6d2d120b71e30a97193952e24b2f4b6f2b",
+        "pixelSha256": "dbf0cf40f8c0ac98b16b5e4daa382f25993d66ba38ef6bafb9d6b67465222242",
+        "frame_role": "completion"
+      },
+      "attachments": [
+        "completion-frame.webp.json",
+        "source-evidence.zip"
+      ],
+      "native_archive_in_release": false
+    },
+    {
+      "course": "n29-native-pleated-skirt",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n29-native-pleated-skirt-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "30eed6fff9571b3caa77cbbb5fb45976cac2d5ef73d65575fbb06db346aac9b0",
+          "size": 27726
+        },
+        "lesson.mp4": {
+          "sha256": "a8ee7d375904f3b20ccde70a21060f038dab452f5ffddaa2840c46ba04d57db3",
+          "size": 82014
+        },
+        "completion-frame.webp": {
+          "sha256": "b8ff9e75604c2ee581b78648341ae82f420c7ead2c9bfddd58e3531bf5615223",
+          "size": 115942
+        },
+        "completion-frame.webp.json": {
+          "sha256": "5c61a08117fc5b09b802a13d572a8931aa97ce5f34c3ab5d8968c65ca26cbaf9",
+          "size": 495
+        },
+        "final.arcd": {
+          "sha256": "90d47a08841eaf016744528b7fc9c21b33776272f6e202b4c9c97282c65c522d",
+          "size": 65894
+        },
+        "final.glb": {
+          "sha256": "27329197614e597d911db32dcd67de8df7af0afbee4cc3e17b0e6e74c6b311d3",
+          "size": 263744
+        },
+        "hem-section-proof.png": {
+          "sha256": "382e98828a5e2f30e9d081e96c4080d892f908c8db1c57f507bfbf2303d26eda",
+          "size": 50043
+        },
+        "source-evidence.zip": {
+          "sha256": "30a3d9c8b720823af9ddf1055b788bcbe2ce191f9232e71da98f3a8749867221",
+          "size": 49124
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "completion-frame.webp"
+      },
+      "course_sha256": "26cb6f1f5e4d7470e87eadf41b1377bd4c8c8c1a6df4c93560baf0a5b6bc7281",
+      "publication_kind": "procedural",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n29-native-pleated-skirt",
+        "release": "V1",
+        "sourceVideoSha256": "a8ee7d375904f3b20ccde70a21060f038dab452f5ffddaa2840c46ba04d57db3",
+        "frame": 317,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "b8ff9e75604c2ee581b78648341ae82f420c7ead2c9bfddd58e3531bf5615223",
+        "pixelSha256": "2a9e2b4e82d84a48a108e7aad15e0ac01c09a65c9621f0825f16a91683fbab56",
+        "frame_role": "completion"
+      },
+      "attachments": [
+        "completion-frame.webp.json",
+        "final.arcd",
+        "final.glb",
+        "hem-section-proof.png",
+        "source-evidence.zip"
+      ],
+      "native_archive_in_release": true
+    },
+    {
+      "course": "n30-native-neckerchief",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n30-native-neckerchief-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "bb6661f37d5456f275ed2be8dff4d4a7fde8c34b0642aa57009962dd3fa743eb",
+          "size": 33960
+        },
+        "lesson.mp4": {
+          "sha256": "25eba2f897e9fadfa2d4731cede14309dcaa3591ec0b591ea060fafeae9bbbdf",
+          "size": 143030
+        },
+        "completion-frame.webp": {
+          "sha256": "077ce0673ff185c14cdf78e62ee414c91588ca716b1d1f1bc89cc32bc3bf9e04",
+          "size": 111458
+        },
+        "completion-frame.webp.json": {
+          "sha256": "711501711bb9262c2807b2e7d574c78c628c1afba0a8e46586b568063b471c54",
+          "size": 493
+        },
+        "final.arcd": {
+          "sha256": "99356d44765398e4105f2d3166ab96584cc13b815526c02f75f77b10f6f534e7",
+          "size": 59364
+        },
+        "final.glb": {
+          "sha256": "4b7f8f427bf17a657d3378b14c280d0de8cc93760f51c2103db4bbc2ffdc1b14",
+          "size": 197556
+        },
+        "hero.png": {
+          "sha256": "b4bffef6c4fac536b9c3416c496dd4a0ac09cdec58515f162b59c7e51d748d1b",
+          "size": 143302
+        },
+        "section-proof.png": {
+          "sha256": "003cb4763164f709d85b6c667350cefa7003f981a19279377c2d690ce693ad82",
+          "size": 41420
+        },
+        "source-evidence.zip": {
+          "sha256": "2f749c94774c6254144aa11ae4b51d120abec124a58138cf4afad24b667accd2",
+          "size": 72789
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "completion-frame.webp"
+      },
+      "course_sha256": "e5866960dfc0f5a19ee451b96b5ee5ff1d42107bcb67aca5af5f2eb4f13bbb97",
+      "publication_kind": "procedural",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n30-native-neckerchief",
+        "release": "V1",
+        "sourceVideoSha256": "25eba2f897e9fadfa2d4731cede14309dcaa3591ec0b591ea060fafeae9bbbdf",
+        "frame": 512,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "077ce0673ff185c14cdf78e62ee414c91588ca716b1d1f1bc89cc32bc3bf9e04",
+        "pixelSha256": "9d41ee4bd1a15d21000f9a2d4cb9675f2a472ba584a96d14c7b387ee33a41703",
+        "frame_role": "completion"
+      },
+      "attachments": [
+        "completion-frame.webp.json",
+        "final.arcd",
+        "final.glb",
+        "hero.png",
+        "section-proof.png",
+        "source-evidence.zip"
+      ],
+      "native_archive_in_release": true
+    },
+    {
+      "course": "n31-native-pleated-shorts",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n31-native-pleated-shorts-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "821cb28b46d14210c5500ed90f8a7e1597fc04ef129f881d9bd69a6d0285eed8",
+          "size": 31758
+        },
+        "lesson.mp4": {
+          "sha256": "bfbc11673fd223daa6e4df29da100b9e8fc1eb664d272a5bed26cdd36aa2f680",
+          "size": 109426
+        },
+        "completion-frame.webp": {
+          "sha256": "0dbd1928d5e2e0726b6327ea5ffae73fbdb0384b0bc440e481f685bc629fe8ed",
+          "size": 104656
+        },
+        "completion-frame.webp.json": {
+          "sha256": "938edd59a1ad3c584a5a580f62e91f1e1b4809da290a843b0083cf73bc91e347",
+          "size": 496
+        },
+        "bridge-bottom.png": {
+          "sha256": "f92b55f2eec74f9ad218decd577d2c3378cc8817a0de4859eb766ff4165f6259",
+          "size": 29744
+        },
+        "final.arcd": {
+          "sha256": "25cddaf36d6760611fee1fc3e6e09a0aeaec7d9b4052b088c1622e669e55193d",
+          "size": 36355
+        },
+        "final.glb": {
+          "sha256": "72b965920fec366f568c5f66192a250d75c4c981e100cd295b57fc06f3d26938",
+          "size": 135168
+        },
+        "hero.png": {
+          "sha256": "efac28265a1e0a5ef85a21a9a716c960607200caf11790226dcc494664c8ea53",
+          "size": 87697
+        },
+        "pleat-proof.png": {
+          "sha256": "b37981d10d1a2aec78e555614d14122371e56cd6e73a27bf61e7b04cca4ad7cb",
+          "size": 55339
+        },
+        "topology-proof.png": {
+          "sha256": "85de6049043996a90408f905dd66b31ec9112398f0ad08bf75f4e500886dfb5d",
+          "size": 92844
+        },
+        "source-evidence.zip": {
+          "sha256": "92375b5de6f1319f3b761b87378ca8c27378f00747cc71b204cc15569985e42e",
+          "size": 64359
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "completion-frame.webp"
+      },
+      "course_sha256": "c7b02f41948d76acbbbb36e7dab4519c501e003e54306a2b04f3ade2965ba7de",
+      "publication_kind": "procedural",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n31-native-pleated-shorts",
+        "release": "V1",
+        "sourceVideoSha256": "bfbc11673fd223daa6e4df29da100b9e8fc1eb664d272a5bed26cdd36aa2f680",
+        "frame": 464,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "0dbd1928d5e2e0726b6327ea5ffae73fbdb0384b0bc440e481f685bc629fe8ed",
+        "pixelSha256": "7473753566dad64e34b9273e7a0f8d59888b83cde7586a4be7532a2ab48b2338",
+        "frame_role": "completion"
+      },
+      "attachments": [
+        "completion-frame.webp.json",
+        "bridge-bottom.png",
+        "final.arcd",
+        "final.glb",
+        "hero.png",
+        "pleat-proof.png",
+        "topology-proof.png",
+        "source-evidence.zip"
+      ],
+      "native_archive_in_release": true
+    },
+    {
+      "course": "quarry-procedural",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-quarry-procedural-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "421614ae4b1891c5740a406e2bb87f01ae1eb3b626c9c825a686cd88386562ee",
+          "size": 253008
+        },
+        "lesson.mp4": {
+          "sha256": "7d8756a8b921df7b8c849a79f3a73ef03db27cc8f40d7d13ad0caf5c1f50ae8f",
+          "size": 1860423
+        },
+        "lesson-geometry.mp4": {
+          "sha256": "a0764c4d814fd4ac61b795654a5e82c58ec7dd682dfa3a6ddff5ef14745ecd0f",
+          "size": 909628
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson-geometry.mp4"
+      },
+      "course_sha256": "4f888e37db12ecd18a4bf48d90be42607721d93c5048fd1aa5b702532f0d658b",
+      "publication_kind": "procedural"
+    }
+  ],
+  "arachne_full": [
+    {
+      "scene": "n19",
+      "format": "landscape",
+      "runId": 51583327696,
+      "sourceCommit": "4114926635995ed6b8661fe84390cb29904d29d7",
+      "workflowId": 466754579,
+      "repository": "eghrhegpe/Blender-Ai-Motion-Studio",
+      "artifactId": 17767134520,
+      "artifactName": "arachne-v8-n19-full-landscape",
+      "artifactDigest": "sha256:5c339bea3dae9f55a39a04b36e2a7999df43b02c03e10f811452454e0e61496b",
+      "artifactBytes": 16134224,
+      "tag": "arachne-full-v8-n19-landscape-4114926635995ed6b8661fe84390cb29904d29d7",
+      "complete": true,
+      "video": {
+        "file": "n19-full-landscape.mp4",
+        "bytes": 12971599,
+        "sha256": "51d52603da563e6d9eb81408a683da0b851b84f013e1c7cf1ee8b5e17956d52c"
+      },
+      "totalSteps": 829,
+      "renderedSteps": 829,
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 829,
+      "sourceZipSha256": "b0ca2d7323c67c9c214f13fd4bc563493e9a18eaeb019f69e3e03f473ba8d971",
+      "sourceArchiveSha256": "5b82579795a4b289dab7ae426d15628b149bfa9800976cf21f36b2fc0218066c",
+      "sourceTutorialZipSha256": "e460345a77f1f01f84187f77c8e20a11d8d877ce4ba3af6f97bdc3e485d8993d",
+      "manifestSHA256": "237d4873cf4272059268d2c962abe83c9b54badc01e00148f8a62a9b26b38137",
+      "checksumManifestSHA256": "1f3ea2c12342ddf009591b03c2536732973a08071f8a4d0263097fd90ee641d3",
+      "url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/arachne-full-v8-n19-landscape-4114926635995ed6b8661fe84390cb29904d29d7",
+      "releaseId": 496241591,
+      "registeredAt": "2026-12-24T14:47:55Z",
+      "publicationVerified": true
+    }
   ]
 }
