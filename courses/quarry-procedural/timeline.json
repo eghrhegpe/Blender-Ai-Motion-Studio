@@ -1,0 +1,2536 @@
+{
+ "fps": 30,
+ "frames": 900,
+ "seconds": 30.0,
+ "shots": [
+  {
+   "shot": 0,
+   "frame": 0,
+   "step": 0,
+   "parts": 1,
+   "triangles": 180000,
+   "line": 136,
+   "name": "terrain"
+  },
+  {
+   "shot": 1,
+   "frame": 6,
+   "step": 1,
+   "parts": 2,
+   "triangles": 180012,
+   "line": 118,
+   "name": "rock01 坯体"
+  },
+  {
+   "shot": 2,
+   "frame": 20,
+   "step": 2,
+   "parts": 2,
+   "triangles": 180108,
+   "line": 122,
+   "name": "rock01 倒角"
+  },
+  {
+   "shot": 3,
+   "frame": 34,
+   "step": 3,
+   "parts": 2,
+   "triangles": 180116,
+   "line": 125,
+   "name": "rock01 内插"
+  },
+  {
+   "shot": 4,
+   "frame": 48,
+   "step": 4,
+   "parts": 2,
+   "triangles": 180116,
+   "line": 128,
+   "name": "rock01 落位"
+  },
+  {
+   "shot": 5,
+   "frame": 62,
+   "step": 5,
+   "parts": 3,
+   "triangles": 180148,
+   "line": 118,
+   "name": "tower01 坯体"
+  },
+  {
+   "shot": 6,
+   "frame": 76,
+   "step": 6,
+   "parts": 3,
+   "triangles": 180364,
+   "line": 122,
+   "name": "tower01 倒角"
+  },
+  {
+   "shot": 7,
+   "frame": 90,
+   "step": 7,
+   "parts": 3,
+   "triangles": 180382,
+   "line": 125,
+   "name": "tower01 内插"
+  },
+  {
+   "shot": 8,
+   "frame": 104,
+   "step": 8,
+   "parts": 3,
+   "triangles": 180382,
+   "line": 128,
+   "name": "tower01 落位"
+  },
+  {
+   "shot": 9,
+   "frame": 118,
+   "step": 9,
+   "parts": 4,
+   "triangles": 180394,
+   "line": 118,
+   "name": "slab01 坯体"
+  },
+  {
+   "shot": 10,
+   "frame": 132,
+   "step": 10,
+   "parts": 4,
+   "triangles": 180490,
+   "line": 122,
+   "name": "slab01 倒角"
+  },
+  {
+   "shot": 11,
+   "frame": 146,
+   "step": 11,
+   "parts": 4,
+   "triangles": 180498,
+   "line": 125,
+   "name": "slab01 内插"
+  },
+  {
+   "shot": 12,
+   "frame": 160,
+   "step": 12,
+   "parts": 4,
+   "triangles": 180498,
+   "line": 128,
+   "name": "slab01 落位"
+  },
+  {
+   "shot": 13,
+   "frame": 174,
+   "step": 22,
+   "parts": 14,
+   "triangles": 180698,
+   "line": 151,
+   "name": "part0012"
+  },
+  {
+   "shot": 14,
+   "frame": 177,
+   "step": 32,
+   "parts": 24,
+   "triangles": 180914,
+   "line": 151,
+   "name": "part0022"
+  },
+  {
+   "shot": 15,
+   "frame": 180,
+   "step": 42,
+   "parts": 34,
+   "triangles": 181130,
+   "line": 151,
+   "name": "part0032"
+  },
+  {
+   "shot": 16,
+   "frame": 183,
+   "step": 52,
+   "parts": 44,
+   "triangles": 181322,
+   "line": 151,
+   "name": "part0042"
+  },
+  {
+   "shot": 17,
+   "frame": 186,
+   "step": 62,
+   "parts": 54,
+   "triangles": 181542,
+   "line": 151,
+   "name": "part0052"
+  },
+  {
+   "shot": 18,
+   "frame": 189,
+   "step": 72,
+   "parts": 64,
+   "triangles": 181746,
+   "line": 151,
+   "name": "part0062"
+  },
+  {
+   "shot": 19,
+   "frame": 192,
+   "step": 82,
+   "parts": 74,
+   "triangles": 181958,
+   "line": 151,
+   "name": "part0072"
+  },
+  {
+   "shot": 20,
+   "frame": 195,
+   "step": 92,
+   "parts": 84,
+   "triangles": 182186,
+   "line": 151,
+   "name": "part0082"
+  },
+  {
+   "shot": 21,
+   "frame": 198,
+   "step": 102,
+   "parts": 94,
+   "triangles": 182402,
+   "line": 151,
+   "name": "part0092"
+  },
+  {
+   "shot": 22,
+   "frame": 201,
+   "step": 112,
+   "parts": 104,
+   "triangles": 182590,
+   "line": 151,
+   "name": "part0102"
+  },
+  {
+   "shot": 23,
+   "frame": 204,
+   "step": 122,
+   "parts": 114,
+   "triangles": 182822,
+   "line": 151,
+   "name": "part0112"
+  },
+  {
+   "shot": 24,
+   "frame": 207,
+   "step": 132,
+   "parts": 124,
+   "triangles": 183026,
+   "line": 151,
+   "name": "part0122"
+  },
+  {
+   "shot": 25,
+   "frame": 210,
+   "step": 142,
+   "parts": 134,
+   "triangles": 183222,
+   "line": 151,
+   "name": "part0132"
+  },
+  {
+   "shot": 26,
+   "frame": 213,
+   "step": 152,
+   "parts": 144,
+   "triangles": 183442,
+   "line": 151,
+   "name": "part0142"
+  },
+  {
+   "shot": 27,
+   "frame": 216,
+   "step": 162,
+   "parts": 154,
+   "triangles": 183626,
+   "line": 151,
+   "name": "part0152"
+  },
+  {
+   "shot": 28,
+   "frame": 219,
+   "step": 172,
+   "parts": 164,
+   "triangles": 183834,
+   "line": 151,
+   "name": "part0162"
+  },
+  {
+   "shot": 29,
+   "frame": 222,
+   "step": 182,
+   "parts": 174,
+   "triangles": 184074,
+   "line": 151,
+   "name": "part0172"
+  },
+  {
+   "shot": 30,
+   "frame": 225,
+   "step": 192,
+   "parts": 184,
+   "triangles": 184246,
+   "line": 151,
+   "name": "part0182"
+  },
+  {
+   "shot": 31,
+   "frame": 228,
+   "step": 202,
+   "parts": 194,
+   "triangles": 184434,
+   "line": 151,
+   "name": "part0192"
+  },
+  {
+   "shot": 32,
+   "frame": 231,
+   "step": 212,
+   "parts": 204,
+   "triangles": 184662,
+   "line": 151,
+   "name": "part0202"
+  },
+  {
+   "shot": 33,
+   "frame": 234,
+   "step": 222,
+   "parts": 214,
+   "triangles": 184862,
+   "line": 151,
+   "name": "part0212"
+  },
+  {
+   "shot": 34,
+   "frame": 237,
+   "step": 232,
+   "parts": 224,
+   "triangles": 185062,
+   "line": 151,
+   "name": "part0222"
+  },
+  {
+   "shot": 35,
+   "frame": 240,
+   "step": 242,
+   "parts": 234,
+   "triangles": 185282,
+   "line": 151,
+   "name": "part0232"
+  },
+  {
+   "shot": 36,
+   "frame": 243,
+   "step": 252,
+   "parts": 244,
+   "triangles": 185470,
+   "line": 151,
+   "name": "part0242"
+  },
+  {
+   "shot": 37,
+   "frame": 246,
+   "step": 262,
+   "parts": 254,
+   "triangles": 185658,
+   "line": 151,
+   "name": "part0252"
+  },
+  {
+   "shot": 38,
+   "frame": 249,
+   "step": 272,
+   "parts": 264,
+   "triangles": 185890,
+   "line": 151,
+   "name": "part0262"
+  },
+  {
+   "shot": 39,
+   "frame": 252,
+   "step": 282,
+   "parts": 274,
+   "triangles": 186078,
+   "line": 151,
+   "name": "part0272"
+  },
+  {
+   "shot": 40,
+   "frame": 255,
+   "step": 292,
+   "parts": 284,
+   "triangles": 186282,
+   "line": 151,
+   "name": "part0282"
+  },
+  {
+   "shot": 41,
+   "frame": 258,
+   "step": 302,
+   "parts": 294,
+   "triangles": 186522,
+   "line": 151,
+   "name": "part0292"
+  },
+  {
+   "shot": 42,
+   "frame": 261,
+   "step": 312,
+   "parts": 304,
+   "triangles": 186726,
+   "line": 151,
+   "name": "part0302"
+  },
+  {
+   "shot": 43,
+   "frame": 264,
+   "step": 322,
+   "parts": 314,
+   "triangles": 186918,
+   "line": 151,
+   "name": "part0312"
+  },
+  {
+   "shot": 44,
+   "frame": 267,
+   "step": 332,
+   "parts": 324,
+   "triangles": 187138,
+   "line": 151,
+   "name": "part0322"
+  },
+  {
+   "shot": 45,
+   "frame": 270,
+   "step": 342,
+   "parts": 334,
+   "triangles": 187354,
+   "line": 151,
+   "name": "part0332"
+  },
+  {
+   "shot": 46,
+   "frame": 273,
+   "step": 352,
+   "parts": 344,
+   "triangles": 187550,
+   "line": 151,
+   "name": "part0342"
+  },
+  {
+   "shot": 47,
+   "frame": 276,
+   "step": 362,
+   "parts": 354,
+   "triangles": 187774,
+   "line": 151,
+   "name": "part0352"
+  },
+  {
+   "shot": 48,
+   "frame": 279,
+   "step": 372,
+   "parts": 364,
+   "triangles": 187970,
+   "line": 151,
+   "name": "part0362"
+  },
+  {
+   "shot": 49,
+   "frame": 282,
+   "step": 382,
+   "parts": 374,
+   "triangles": 188190,
+   "line": 151,
+   "name": "part0372"
+  },
+  {
+   "shot": 50,
+   "frame": 285,
+   "step": 392,
+   "parts": 384,
+   "triangles": 188374,
+   "line": 151,
+   "name": "part0382"
+  },
+  {
+   "shot": 51,
+   "frame": 288,
+   "step": 402,
+   "parts": 394,
+   "triangles": 188554,
+   "line": 151,
+   "name": "part0392"
+  },
+  {
+   "shot": 52,
+   "frame": 291,
+   "step": 412,
+   "parts": 404,
+   "triangles": 188770,
+   "line": 151,
+   "name": "part0402"
+  },
+  {
+   "shot": 53,
+   "frame": 294,
+   "step": 422,
+   "parts": 414,
+   "triangles": 188994,
+   "line": 151,
+   "name": "part0412"
+  },
+  {
+   "shot": 54,
+   "frame": 297,
+   "step": 432,
+   "parts": 424,
+   "triangles": 189206,
+   "line": 151,
+   "name": "part0422"
+  },
+  {
+   "shot": 55,
+   "frame": 300,
+   "step": 442,
+   "parts": 434,
+   "triangles": 189390,
+   "line": 151,
+   "name": "part0432"
+  },
+  {
+   "shot": 56,
+   "frame": 303,
+   "step": 452,
+   "parts": 444,
+   "triangles": 189606,
+   "line": 151,
+   "name": "part0442"
+  },
+  {
+   "shot": 57,
+   "frame": 306,
+   "step": 462,
+   "parts": 454,
+   "triangles": 189826,
+   "line": 151,
+   "name": "part0452"
+  },
+  {
+   "shot": 58,
+   "frame": 309,
+   "step": 472,
+   "parts": 464,
+   "triangles": 190002,
+   "line": 151,
+   "name": "part0462"
+  },
+  {
+   "shot": 59,
+   "frame": 312,
+   "step": 482,
+   "parts": 474,
+   "triangles": 190242,
+   "line": 151,
+   "name": "part0472"
+  },
+  {
+   "shot": 60,
+   "frame": 315,
+   "step": 492,
+   "parts": 484,
+   "triangles": 190442,
+   "line": 151,
+   "name": "part0482"
+  },
+  {
+   "shot": 61,
+   "frame": 318,
+   "step": 502,
+   "parts": 494,
+   "triangles": 190638,
+   "line": 151,
+   "name": "part0492"
+  },
+  {
+   "shot": 62,
+   "frame": 321,
+   "step": 512,
+   "parts": 504,
+   "triangles": 190842,
+   "line": 151,
+   "name": "part0502"
+  },
+  {
+   "shot": 63,
+   "frame": 324,
+   "step": 522,
+   "parts": 514,
+   "triangles": 191054,
+   "line": 151,
+   "name": "part0512"
+  },
+  {
+   "shot": 64,
+   "frame": 327,
+   "step": 532,
+   "parts": 524,
+   "triangles": 191262,
+   "line": 151,
+   "name": "part0522"
+  },
+  {
+   "shot": 65,
+   "frame": 330,
+   "step": 542,
+   "parts": 534,
+   "triangles": 191458,
+   "line": 151,
+   "name": "part0532"
+  },
+  {
+   "shot": 66,
+   "frame": 333,
+   "step": 552,
+   "parts": 544,
+   "triangles": 191670,
+   "line": 151,
+   "name": "part0542"
+  },
+  {
+   "shot": 67,
+   "frame": 336,
+   "step": 562,
+   "parts": 554,
+   "triangles": 191862,
+   "line": 151,
+   "name": "part0552"
+  },
+  {
+   "shot": 68,
+   "frame": 339,
+   "step": 572,
+   "parts": 564,
+   "triangles": 192070,
+   "line": 151,
+   "name": "part0562"
+  },
+  {
+   "shot": 69,
+   "frame": 342,
+   "step": 582,
+   "parts": 574,
+   "triangles": 192242,
+   "line": 151,
+   "name": "part0572"
+  },
+  {
+   "shot": 70,
+   "frame": 345,
+   "step": 592,
+   "parts": 584,
+   "triangles": 192434,
+   "line": 151,
+   "name": "part0582"
+  },
+  {
+   "shot": 71,
+   "frame": 348,
+   "step": 602,
+   "parts": 594,
+   "triangles": 192670,
+   "line": 151,
+   "name": "part0592"
+  },
+  {
+   "shot": 72,
+   "frame": 351,
+   "step": 612,
+   "parts": 604,
+   "triangles": 192874,
+   "line": 151,
+   "name": "part0602"
+  },
+  {
+   "shot": 73,
+   "frame": 354,
+   "step": 622,
+   "parts": 614,
+   "triangles": 193074,
+   "line": 151,
+   "name": "part0612"
+  },
+  {
+   "shot": 74,
+   "frame": 357,
+   "step": 632,
+   "parts": 624,
+   "triangles": 193294,
+   "line": 151,
+   "name": "part0622"
+  },
+  {
+   "shot": 75,
+   "frame": 360,
+   "step": 642,
+   "parts": 634,
+   "triangles": 193490,
+   "line": 151,
+   "name": "part0632"
+  },
+  {
+   "shot": 76,
+   "frame": 363,
+   "step": 652,
+   "parts": 644,
+   "triangles": 193678,
+   "line": 151,
+   "name": "part0642"
+  },
+  {
+   "shot": 77,
+   "frame": 366,
+   "step": 662,
+   "parts": 654,
+   "triangles": 193902,
+   "line": 151,
+   "name": "part0652"
+  },
+  {
+   "shot": 78,
+   "frame": 369,
+   "step": 672,
+   "parts": 664,
+   "triangles": 194082,
+   "line": 151,
+   "name": "part0662"
+  },
+  {
+   "shot": 79,
+   "frame": 372,
+   "step": 682,
+   "parts": 674,
+   "triangles": 194274,
+   "line": 151,
+   "name": "part0672"
+  },
+  {
+   "shot": 80,
+   "frame": 375,
+   "step": 692,
+   "parts": 684,
+   "triangles": 194514,
+   "line": 151,
+   "name": "part0682"
+  },
+  {
+   "shot": 81,
+   "frame": 378,
+   "step": 702,
+   "parts": 694,
+   "triangles": 194706,
+   "line": 151,
+   "name": "part0692"
+  },
+  {
+   "shot": 82,
+   "frame": 381,
+   "step": 712,
+   "parts": 704,
+   "triangles": 194898,
+   "line": 151,
+   "name": "part0702"
+  },
+  {
+   "shot": 83,
+   "frame": 384,
+   "step": 722,
+   "parts": 714,
+   "triangles": 195134,
+   "line": 151,
+   "name": "part0712"
+  },
+  {
+   "shot": 84,
+   "frame": 387,
+   "step": 732,
+   "parts": 724,
+   "triangles": 195310,
+   "line": 151,
+   "name": "part0722"
+  },
+  {
+   "shot": 85,
+   "frame": 390,
+   "step": 742,
+   "parts": 734,
+   "triangles": 195502,
+   "line": 151,
+   "name": "part0732"
+  },
+  {
+   "shot": 86,
+   "frame": 393,
+   "step": 752,
+   "parts": 744,
+   "triangles": 195754,
+   "line": 151,
+   "name": "part0742"
+  },
+  {
+   "shot": 87,
+   "frame": 396,
+   "step": 762,
+   "parts": 754,
+   "triangles": 195938,
+   "line": 151,
+   "name": "part0752"
+  },
+  {
+   "shot": 88,
+   "frame": 399,
+   "step": 772,
+   "parts": 764,
+   "triangles": 196150,
+   "line": 151,
+   "name": "part0762"
+  },
+  {
+   "shot": 89,
+   "frame": 402,
+   "step": 782,
+   "parts": 774,
+   "triangles": 196402,
+   "line": 151,
+   "name": "part0772"
+  },
+  {
+   "shot": 90,
+   "frame": 405,
+   "step": 792,
+   "parts": 784,
+   "triangles": 196574,
+   "line": 151,
+   "name": "part0782"
+  },
+  {
+   "shot": 91,
+   "frame": 408,
+   "step": 802,
+   "parts": 794,
+   "triangles": 196778,
+   "line": 151,
+   "name": "part0792"
+  },
+  {
+   "shot": 92,
+   "frame": 411,
+   "step": 812,
+   "parts": 804,
+   "triangles": 197014,
+   "line": 151,
+   "name": "part0802"
+  },
+  {
+   "shot": 93,
+   "frame": 414,
+   "step": 822,
+   "parts": 814,
+   "triangles": 197214,
+   "line": 151,
+   "name": "part0812"
+  },
+  {
+   "shot": 94,
+   "frame": 417,
+   "step": 832,
+   "parts": 824,
+   "triangles": 197414,
+   "line": 151,
+   "name": "part0822"
+  },
+  {
+   "shot": 95,
+   "frame": 420,
+   "step": 842,
+   "parts": 834,
+   "triangles": 197642,
+   "line": 151,
+   "name": "part0832"
+  },
+  {
+   "shot": 96,
+   "frame": 423,
+   "step": 852,
+   "parts": 844,
+   "triangles": 197850,
+   "line": 151,
+   "name": "part0842"
+  },
+  {
+   "shot": 97,
+   "frame": 426,
+   "step": 862,
+   "parts": 854,
+   "triangles": 198042,
+   "line": 151,
+   "name": "part0852"
+  },
+  {
+   "shot": 98,
+   "frame": 429,
+   "step": 872,
+   "parts": 864,
+   "triangles": 198254,
+   "line": 151,
+   "name": "part0862"
+  },
+  {
+   "shot": 99,
+   "frame": 432,
+   "step": 882,
+   "parts": 874,
+   "triangles": 198462,
+   "line": 151,
+   "name": "part0872"
+  },
+  {
+   "shot": 100,
+   "frame": 435,
+   "step": 892,
+   "parts": 884,
+   "triangles": 198662,
+   "line": 151,
+   "name": "part0882"
+  },
+  {
+   "shot": 101,
+   "frame": 438,
+   "step": 902,
+   "parts": 894,
+   "triangles": 198898,
+   "line": 151,
+   "name": "part0892"
+  },
+  {
+   "shot": 102,
+   "frame": 441,
+   "step": 912,
+   "parts": 904,
+   "triangles": 199122,
+   "line": 151,
+   "name": "part0902"
+  },
+  {
+   "shot": 103,
+   "frame": 444,
+   "step": 922,
+   "parts": 914,
+   "triangles": 199318,
+   "line": 151,
+   "name": "part0912"
+  },
+  {
+   "shot": 104,
+   "frame": 447,
+   "step": 932,
+   "parts": 924,
+   "triangles": 199550,
+   "line": 151,
+   "name": "part0922"
+  },
+  {
+   "shot": 105,
+   "frame": 450,
+   "step": 942,
+   "parts": 934,
+   "triangles": 199726,
+   "line": 151,
+   "name": "part0932"
+  },
+  {
+   "shot": 106,
+   "frame": 453,
+   "step": 952,
+   "parts": 944,
+   "triangles": 199930,
+   "line": 151,
+   "name": "part0942"
+  },
+  {
+   "shot": 107,
+   "frame": 456,
+   "step": 962,
+   "parts": 954,
+   "triangles": 200134,
+   "line": 151,
+   "name": "part0952"
+  },
+  {
+   "shot": 108,
+   "frame": 459,
+   "step": 972,
+   "parts": 964,
+   "triangles": 200318,
+   "line": 151,
+   "name": "part0962"
+  },
+  {
+   "shot": 109,
+   "frame": 462,
+   "step": 982,
+   "parts": 974,
+   "triangles": 200510,
+   "line": 151,
+   "name": "part0972"
+  },
+  {
+   "shot": 110,
+   "frame": 465,
+   "step": 992,
+   "parts": 984,
+   "triangles": 200742,
+   "line": 151,
+   "name": "part0982"
+  },
+  {
+   "shot": 111,
+   "frame": 468,
+   "step": 1002,
+   "parts": 994,
+   "triangles": 200942,
+   "line": 151,
+   "name": "part0992"
+  },
+  {
+   "shot": 112,
+   "frame": 471,
+   "step": 1012,
+   "parts": 1004,
+   "triangles": 201126,
+   "line": 151,
+   "name": "part1002"
+  },
+  {
+   "shot": 113,
+   "frame": 474,
+   "step": 1022,
+   "parts": 1014,
+   "triangles": 201346,
+   "line": 151,
+   "name": "part1012"
+  },
+  {
+   "shot": 114,
+   "frame": 477,
+   "step": 1032,
+   "parts": 1024,
+   "triangles": 201534,
+   "line": 151,
+   "name": "part1022"
+  },
+  {
+   "shot": 115,
+   "frame": 480,
+   "step": 1042,
+   "parts": 1034,
+   "triangles": 201718,
+   "line": 151,
+   "name": "part1032"
+  },
+  {
+   "shot": 116,
+   "frame": 483,
+   "step": 1052,
+   "parts": 1044,
+   "triangles": 201926,
+   "line": 151,
+   "name": "part1042"
+  },
+  {
+   "shot": 117,
+   "frame": 486,
+   "step": 1062,
+   "parts": 1054,
+   "triangles": 202138,
+   "line": 151,
+   "name": "part1052"
+  },
+  {
+   "shot": 118,
+   "frame": 489,
+   "step": 1072,
+   "parts": 1064,
+   "triangles": 202362,
+   "line": 151,
+   "name": "part1062"
+  },
+  {
+   "shot": 119,
+   "frame": 492,
+   "step": 1082,
+   "parts": 1074,
+   "triangles": 202594,
+   "line": 151,
+   "name": "part1072"
+  },
+  {
+   "shot": 120,
+   "frame": 495,
+   "step": 1092,
+   "parts": 1084,
+   "triangles": 202814,
+   "line": 151,
+   "name": "part1082"
+  },
+  {
+   "shot": 121,
+   "frame": 498,
+   "step": 1102,
+   "parts": 1094,
+   "triangles": 203010,
+   "line": 151,
+   "name": "part1092"
+  },
+  {
+   "shot": 122,
+   "frame": 501,
+   "step": 1112,
+   "parts": 1104,
+   "triangles": 203250,
+   "line": 151,
+   "name": "part1102"
+  },
+  {
+   "shot": 123,
+   "frame": 504,
+   "step": 1122,
+   "parts": 1114,
+   "triangles": 203454,
+   "line": 151,
+   "name": "part1112"
+  },
+  {
+   "shot": 124,
+   "frame": 507,
+   "step": 1132,
+   "parts": 1124,
+   "triangles": 203646,
+   "line": 151,
+   "name": "part1122"
+  },
+  {
+   "shot": 125,
+   "frame": 510,
+   "step": 1142,
+   "parts": 1134,
+   "triangles": 203874,
+   "line": 151,
+   "name": "part1132"
+  },
+  {
+   "shot": 126,
+   "frame": 513,
+   "step": 1152,
+   "parts": 1144,
+   "triangles": 204050,
+   "line": 151,
+   "name": "part1142"
+  },
+  {
+   "shot": 127,
+   "frame": 516,
+   "step": 1162,
+   "parts": 1154,
+   "triangles": 204258,
+   "line": 151,
+   "name": "part1152"
+  },
+  {
+   "shot": 128,
+   "frame": 519,
+   "step": 1172,
+   "parts": 1164,
+   "triangles": 204474,
+   "line": 151,
+   "name": "part1162"
+  },
+  {
+   "shot": 129,
+   "frame": 522,
+   "step": 1182,
+   "parts": 1174,
+   "triangles": 204686,
+   "line": 151,
+   "name": "part1172"
+  },
+  {
+   "shot": 130,
+   "frame": 525,
+   "step": 1192,
+   "parts": 1184,
+   "triangles": 204898,
+   "line": 151,
+   "name": "part1182"
+  },
+  {
+   "shot": 131,
+   "frame": 528,
+   "step": 1202,
+   "parts": 1194,
+   "triangles": 205110,
+   "line": 151,
+   "name": "part1192"
+  },
+  {
+   "shot": 132,
+   "frame": 531,
+   "step": 1212,
+   "parts": 1204,
+   "triangles": 205310,
+   "line": 151,
+   "name": "part1202"
+  },
+  {
+   "shot": 133,
+   "frame": 534,
+   "step": 1222,
+   "parts": 1214,
+   "triangles": 205494,
+   "line": 151,
+   "name": "part1212"
+  },
+  {
+   "shot": 134,
+   "frame": 537,
+   "step": 1232,
+   "parts": 1224,
+   "triangles": 205702,
+   "line": 151,
+   "name": "part1222"
+  },
+  {
+   "shot": 135,
+   "frame": 540,
+   "step": 1242,
+   "parts": 1234,
+   "triangles": 205914,
+   "line": 151,
+   "name": "part1232"
+  },
+  {
+   "shot": 136,
+   "frame": 543,
+   "step": 1252,
+   "parts": 1244,
+   "triangles": 206126,
+   "line": 151,
+   "name": "part1242"
+  },
+  {
+   "shot": 137,
+   "frame": 546,
+   "step": 1262,
+   "parts": 1254,
+   "triangles": 206346,
+   "line": 151,
+   "name": "part1252"
+  },
+  {
+   "shot": 138,
+   "frame": 549,
+   "step": 1272,
+   "parts": 1264,
+   "triangles": 206534,
+   "line": 151,
+   "name": "part1262"
+  },
+  {
+   "shot": 139,
+   "frame": 552,
+   "step": 1282,
+   "parts": 1274,
+   "triangles": 206726,
+   "line": 151,
+   "name": "part1272"
+  },
+  {
+   "shot": 140,
+   "frame": 555,
+   "step": 1292,
+   "parts": 1284,
+   "triangles": 206978,
+   "line": 151,
+   "name": "part1282"
+  },
+  {
+   "shot": 141,
+   "frame": 558,
+   "step": 1302,
+   "parts": 1294,
+   "triangles": 207178,
+   "line": 151,
+   "name": "part1292"
+  },
+  {
+   "shot": 142,
+   "frame": 561,
+   "step": 1312,
+   "parts": 1304,
+   "triangles": 207390,
+   "line": 151,
+   "name": "part1302"
+  },
+  {
+   "shot": 143,
+   "frame": 564,
+   "step": 1322,
+   "parts": 1314,
+   "triangles": 207610,
+   "line": 151,
+   "name": "part1312"
+  },
+  {
+   "shot": 144,
+   "frame": 567,
+   "step": 1332,
+   "parts": 1324,
+   "triangles": 207826,
+   "line": 151,
+   "name": "part1322"
+  },
+  {
+   "shot": 145,
+   "frame": 570,
+   "step": 1342,
+   "parts": 1334,
+   "triangles": 208018,
+   "line": 151,
+   "name": "part1332"
+  },
+  {
+   "shot": 146,
+   "frame": 573,
+   "step": 1352,
+   "parts": 1344,
+   "triangles": 208242,
+   "line": 151,
+   "name": "part1342"
+  },
+  {
+   "shot": 147,
+   "frame": 576,
+   "step": 1362,
+   "parts": 1354,
+   "triangles": 208434,
+   "line": 151,
+   "name": "part1352"
+  },
+  {
+   "shot": 148,
+   "frame": 579,
+   "step": 1372,
+   "parts": 1364,
+   "triangles": 208642,
+   "line": 151,
+   "name": "part1362"
+  },
+  {
+   "shot": 149,
+   "frame": 582,
+   "step": 1382,
+   "parts": 1374,
+   "triangles": 208878,
+   "line": 151,
+   "name": "part1372"
+  },
+  {
+   "shot": 150,
+   "frame": 585,
+   "step": 1392,
+   "parts": 1384,
+   "triangles": 209078,
+   "line": 151,
+   "name": "part1382"
+  },
+  {
+   "shot": 151,
+   "frame": 588,
+   "step": 1402,
+   "parts": 1394,
+   "triangles": 209286,
+   "line": 151,
+   "name": "part1392"
+  },
+  {
+   "shot": 152,
+   "frame": 591,
+   "step": 1412,
+   "parts": 1404,
+   "triangles": 209514,
+   "line": 151,
+   "name": "part1402"
+  },
+  {
+   "shot": 153,
+   "frame": 594,
+   "step": 1422,
+   "parts": 1414,
+   "triangles": 209738,
+   "line": 151,
+   "name": "part1412"
+  },
+  {
+   "shot": 154,
+   "frame": 597,
+   "step": 1432,
+   "parts": 1424,
+   "triangles": 209950,
+   "line": 151,
+   "name": "part1422"
+  },
+  {
+   "shot": 155,
+   "frame": 600,
+   "step": 1442,
+   "parts": 1434,
+   "triangles": 210170,
+   "line": 151,
+   "name": "part1432"
+  },
+  {
+   "shot": 156,
+   "frame": 603,
+   "step": 1452,
+   "parts": 1444,
+   "triangles": 210350,
+   "line": 151,
+   "name": "part1442"
+  },
+  {
+   "shot": 157,
+   "frame": 606,
+   "step": 1462,
+   "parts": 1454,
+   "triangles": 210566,
+   "line": 151,
+   "name": "part1452"
+  },
+  {
+   "shot": 158,
+   "frame": 609,
+   "step": 1472,
+   "parts": 1464,
+   "triangles": 210802,
+   "line": 151,
+   "name": "part1462"
+  },
+  {
+   "shot": 159,
+   "frame": 612,
+   "step": 1482,
+   "parts": 1474,
+   "triangles": 210998,
+   "line": 151,
+   "name": "part1472"
+  },
+  {
+   "shot": 160,
+   "frame": 615,
+   "step": 1492,
+   "parts": 1484,
+   "triangles": 211206,
+   "line": 151,
+   "name": "part1482"
+  },
+  {
+   "shot": 161,
+   "frame": 618,
+   "step": 1502,
+   "parts": 1494,
+   "triangles": 211414,
+   "line": 151,
+   "name": "part1492"
+  },
+  {
+   "shot": 162,
+   "frame": 621,
+   "step": 1512,
+   "parts": 1504,
+   "triangles": 211586,
+   "line": 151,
+   "name": "part1502"
+  },
+  {
+   "shot": 163,
+   "frame": 624,
+   "step": 1522,
+   "parts": 1514,
+   "triangles": 211786,
+   "line": 151,
+   "name": "part1512"
+  },
+  {
+   "shot": 164,
+   "frame": 627,
+   "step": 1532,
+   "parts": 1524,
+   "triangles": 211998,
+   "line": 151,
+   "name": "part1522"
+  },
+  {
+   "shot": 165,
+   "frame": 630,
+   "step": 1542,
+   "parts": 1534,
+   "triangles": 212182,
+   "line": 151,
+   "name": "part1532"
+  },
+  {
+   "shot": 166,
+   "frame": 633,
+   "step": 1552,
+   "parts": 1544,
+   "triangles": 212382,
+   "line": 151,
+   "name": "part1542"
+  },
+  {
+   "shot": 167,
+   "frame": 636,
+   "step": 1562,
+   "parts": 1554,
+   "triangles": 212590,
+   "line": 151,
+   "name": "part1552"
+  },
+  {
+   "shot": 168,
+   "frame": 639,
+   "step": 1572,
+   "parts": 1564,
+   "triangles": 212766,
+   "line": 151,
+   "name": "part1562"
+  },
+  {
+   "shot": 169,
+   "frame": 642,
+   "step": 1582,
+   "parts": 1574,
+   "triangles": 212966,
+   "line": 151,
+   "name": "part1572"
+  },
+  {
+   "shot": 170,
+   "frame": 645,
+   "step": 1592,
+   "parts": 1584,
+   "triangles": 213202,
+   "line": 151,
+   "name": "part1582"
+  },
+  {
+   "shot": 171,
+   "frame": 648,
+   "step": 1602,
+   "parts": 1594,
+   "triangles": 213398,
+   "line": 151,
+   "name": "part1592"
+  },
+  {
+   "shot": 172,
+   "frame": 651,
+   "step": 1612,
+   "parts": 1604,
+   "triangles": 213586,
+   "line": 151,
+   "name": "part1602"
+  },
+  {
+   "shot": 173,
+   "frame": 654,
+   "step": 1622,
+   "parts": 1614,
+   "triangles": 213786,
+   "line": 151,
+   "name": "part1612"
+  },
+  {
+   "shot": 174,
+   "frame": 657,
+   "step": 1632,
+   "parts": 1624,
+   "triangles": 213994,
+   "line": 151,
+   "name": "part1622"
+  },
+  {
+   "shot": 175,
+   "frame": 660,
+   "step": 1642,
+   "parts": 1634,
+   "triangles": 214198,
+   "line": 151,
+   "name": "part1632"
+  },
+  {
+   "shot": 176,
+   "frame": 663,
+   "step": 1652,
+   "parts": 1644,
+   "triangles": 214410,
+   "line": 151,
+   "name": "part1642"
+  },
+  {
+   "shot": 177,
+   "frame": 666,
+   "step": 1662,
+   "parts": 1654,
+   "triangles": 214582,
+   "line": 151,
+   "name": "part1652"
+  },
+  {
+   "shot": 178,
+   "frame": 669,
+   "step": 1672,
+   "parts": 1664,
+   "triangles": 214774,
+   "line": 151,
+   "name": "part1662"
+  },
+  {
+   "shot": 179,
+   "frame": 672,
+   "step": 1682,
+   "parts": 1674,
+   "triangles": 214990,
+   "line": 151,
+   "name": "part1672"
+  },
+  {
+   "shot": 180,
+   "frame": 675,
+   "step": 1692,
+   "parts": 1684,
+   "triangles": 215174,
+   "line": 151,
+   "name": "part1682"
+  },
+  {
+   "shot": 181,
+   "frame": 678,
+   "step": 1702,
+   "parts": 1694,
+   "triangles": 215374,
+   "line": 151,
+   "name": "part1692"
+  },
+  {
+   "shot": 182,
+   "frame": 681,
+   "step": 1712,
+   "parts": 1704,
+   "triangles": 215586,
+   "line": 151,
+   "name": "part1702"
+  },
+  {
+   "shot": 183,
+   "frame": 684,
+   "step": 1722,
+   "parts": 1714,
+   "triangles": 215794,
+   "line": 151,
+   "name": "part1712"
+  },
+  {
+   "shot": 184,
+   "frame": 687,
+   "step": 1732,
+   "parts": 1724,
+   "triangles": 215994,
+   "line": 151,
+   "name": "part1722"
+  },
+  {
+   "shot": 185,
+   "frame": 690,
+   "step": 1742,
+   "parts": 1734,
+   "triangles": 216214,
+   "line": 151,
+   "name": "part1732"
+  },
+  {
+   "shot": 186,
+   "frame": 693,
+   "step": 1752,
+   "parts": 1744,
+   "triangles": 216394,
+   "line": 151,
+   "name": "part1742"
+  },
+  {
+   "shot": 187,
+   "frame": 696,
+   "step": 1762,
+   "parts": 1754,
+   "triangles": 216582,
+   "line": 151,
+   "name": "part1752"
+  },
+  {
+   "shot": 188,
+   "frame": 699,
+   "step": 1772,
+   "parts": 1764,
+   "triangles": 216782,
+   "line": 151,
+   "name": "part1762"
+  },
+  {
+   "shot": 189,
+   "frame": 702,
+   "step": 1782,
+   "parts": 1774,
+   "triangles": 216990,
+   "line": 151,
+   "name": "part1772"
+  },
+  {
+   "shot": 190,
+   "frame": 705,
+   "step": 1792,
+   "parts": 1784,
+   "triangles": 217182,
+   "line": 151,
+   "name": "part1782"
+  },
+  {
+   "shot": 191,
+   "frame": 708,
+   "step": 1802,
+   "parts": 1794,
+   "triangles": 217410,
+   "line": 151,
+   "name": "part1792"
+  },
+  {
+   "shot": 192,
+   "frame": 711,
+   "step": 1812,
+   "parts": 1804,
+   "triangles": 217602,
+   "line": 151,
+   "name": "part1802"
+  },
+  {
+   "shot": 193,
+   "frame": 714,
+   "step": 1822,
+   "parts": 1814,
+   "triangles": 217802,
+   "line": 151,
+   "name": "part1812"
+  },
+  {
+   "shot": 194,
+   "frame": 717,
+   "step": 1832,
+   "parts": 1824,
+   "triangles": 218006,
+   "line": 151,
+   "name": "part1822"
+  },
+  {
+   "shot": 195,
+   "frame": 720,
+   "step": 1842,
+   "parts": 1834,
+   "triangles": 218210,
+   "line": 151,
+   "name": "part1832"
+  },
+  {
+   "shot": 196,
+   "frame": 723,
+   "step": 1852,
+   "parts": 1844,
+   "triangles": 218410,
+   "line": 151,
+   "name": "part1842"
+  },
+  {
+   "shot": 197,
+   "frame": 726,
+   "step": 1862,
+   "parts": 1854,
+   "triangles": 218654,
+   "line": 151,
+   "name": "part1852"
+  },
+  {
+   "shot": 198,
+   "frame": 729,
+   "step": 1872,
+   "parts": 1864,
+   "triangles": 218854,
+   "line": 151,
+   "name": "part1862"
+  },
+  {
+   "shot": 199,
+   "frame": 732,
+   "step": 1882,
+   "parts": 1874,
+   "triangles": 219054,
+   "line": 151,
+   "name": "part1872"
+  },
+  {
+   "shot": 200,
+   "frame": 735,
+   "step": 1892,
+   "parts": 1884,
+   "triangles": 219270,
+   "line": 151,
+   "name": "part1882"
+  },
+  {
+   "shot": 201,
+   "frame": 738,
+   "step": 1902,
+   "parts": 1894,
+   "triangles": 219454,
+   "line": 151,
+   "name": "part1892"
+  },
+  {
+   "shot": 202,
+   "frame": 740,
+   "step": 1912,
+   "parts": 1904,
+   "triangles": 219670,
+   "line": 151,
+   "name": "part1902"
+  },
+  {
+   "shot": 203,
+   "frame": 742,
+   "step": 1922,
+   "parts": 1914,
+   "triangles": 219882,
+   "line": 151,
+   "name": "part1912"
+  },
+  {
+   "shot": 204,
+   "frame": 744,
+   "step": 1932,
+   "parts": 1924,
+   "triangles": 220050,
+   "line": 151,
+   "name": "part1922"
+  },
+  {
+   "shot": 205,
+   "frame": 746,
+   "step": 1942,
+   "parts": 1934,
+   "triangles": 220250,
+   "line": 151,
+   "name": "part1932"
+  },
+  {
+   "shot": 206,
+   "frame": 748,
+   "step": 1952,
+   "parts": 1944,
+   "triangles": 220466,
+   "line": 151,
+   "name": "part1942"
+  },
+  {
+   "shot": 207,
+   "frame": 750,
+   "step": 1962,
+   "parts": 1954,
+   "triangles": 220686,
+   "line": 151,
+   "name": "part1952"
+  },
+  {
+   "shot": 208,
+   "frame": 752,
+   "step": 1972,
+   "parts": 1964,
+   "triangles": 220894,
+   "line": 151,
+   "name": "part1962"
+  },
+  {
+   "shot": 209,
+   "frame": 754,
+   "step": 1982,
+   "parts": 1974,
+   "triangles": 221114,
+   "line": 151,
+   "name": "part1972"
+  },
+  {
+   "shot": 210,
+   "frame": 756,
+   "step": 1992,
+   "parts": 1984,
+   "triangles": 221318,
+   "line": 151,
+   "name": "part1982"
+  },
+  {
+   "shot": 211,
+   "frame": 758,
+   "step": 2002,
+   "parts": 1994,
+   "triangles": 221518,
+   "line": 151,
+   "name": "part1992"
+  },
+  {
+   "shot": 212,
+   "frame": 760,
+   "step": 2012,
+   "parts": 2004,
+   "triangles": 221746,
+   "line": 151,
+   "name": "part2002"
+  },
+  {
+   "shot": 213,
+   "frame": 762,
+   "step": 2022,
+   "parts": 2014,
+   "triangles": 221942,
+   "line": 151,
+   "name": "part2012"
+  },
+  {
+   "shot": 214,
+   "frame": 764,
+   "step": 2032,
+   "parts": 2024,
+   "triangles": 222154,
+   "line": 151,
+   "name": "part2022"
+  },
+  {
+   "shot": 215,
+   "frame": 766,
+   "step": 2042,
+   "parts": 2034,
+   "triangles": 222398,
+   "line": 151,
+   "name": "part2032"
+  },
+  {
+   "shot": 216,
+   "frame": 769,
+   "step": 2052,
+   "parts": 2044,
+   "triangles": 222594,
+   "line": 151,
+   "name": "part2042"
+  },
+  {
+   "shot": 217,
+   "frame": 771,
+   "step": 2062,
+   "parts": 2054,
+   "triangles": 222782,
+   "line": 151,
+   "name": "part2052"
+  },
+  {
+   "shot": 218,
+   "frame": 773,
+   "step": 2072,
+   "parts": 2064,
+   "triangles": 223018,
+   "line": 151,
+   "name": "part2062"
+  },
+  {
+   "shot": 219,
+   "frame": 775,
+   "step": 2082,
+   "parts": 2074,
+   "triangles": 223230,
+   "line": 151,
+   "name": "part2072"
+  },
+  {
+   "shot": 220,
+   "frame": 777,
+   "step": 2092,
+   "parts": 2084,
+   "triangles": 223454,
+   "line": 151,
+   "name": "part2082"
+  },
+  {
+   "shot": 221,
+   "frame": 779,
+   "step": 2102,
+   "parts": 2094,
+   "triangles": 223710,
+   "line": 151,
+   "name": "part2092"
+  },
+  {
+   "shot": 222,
+   "frame": 782,
+   "step": 2112,
+   "parts": 2104,
+   "triangles": 223898,
+   "line": 151,
+   "name": "part2102"
+  },
+  {
+   "shot": 223,
+   "frame": 784,
+   "step": 2122,
+   "parts": 2114,
+   "triangles": 224098,
+   "line": 151,
+   "name": "part2112"
+  },
+  {
+   "shot": 224,
+   "frame": 786,
+   "step": 2132,
+   "parts": 2124,
+   "triangles": 224326,
+   "line": 151,
+   "name": "part2122"
+  },
+  {
+   "shot": 225,
+   "frame": 788,
+   "step": 2142,
+   "parts": 2134,
+   "triangles": 224534,
+   "line": 151,
+   "name": "part2132"
+  },
+  {
+   "shot": 226,
+   "frame": 790,
+   "step": 2152,
+   "parts": 2144,
+   "triangles": 224718,
+   "line": 151,
+   "name": "part2142"
+  },
+  {
+   "shot": 227,
+   "frame": 792,
+   "step": 2162,
+   "parts": 2154,
+   "triangles": 224950,
+   "line": 151,
+   "name": "part2152"
+  },
+  {
+   "shot": 228,
+   "frame": 794,
+   "step": 2172,
+   "parts": 2164,
+   "triangles": 225146,
+   "line": 151,
+   "name": "part2162"
+  },
+  {
+   "shot": 229,
+   "frame": 796,
+   "step": 2182,
+   "parts": 2174,
+   "triangles": 225330,
+   "line": 151,
+   "name": "part2172"
+  },
+  {
+   "shot": 230,
+   "frame": 798,
+   "step": 2192,
+   "parts": 2184,
+   "triangles": 225542,
+   "line": 151,
+   "name": "part2182"
+  },
+  {
+   "shot": 231,
+   "frame": 800,
+   "step": 2202,
+   "parts": 2194,
+   "triangles": 225718,
+   "line": 151,
+   "name": "part2192"
+  },
+  {
+   "shot": 232,
+   "frame": 802,
+   "step": 2212,
+   "parts": 2204,
+   "triangles": 225926,
+   "line": 151,
+   "name": "part2202"
+  },
+  {
+   "shot": 233,
+   "frame": 804,
+   "step": 2222,
+   "parts": 2214,
+   "triangles": 226118,
+   "line": 151,
+   "name": "part2212"
+  },
+  {
+   "shot": 234,
+   "frame": 806,
+   "step": 2232,
+   "parts": 2224,
+   "triangles": 226322,
+   "line": 151,
+   "name": "part2222"
+  },
+  {
+   "shot": 235,
+   "frame": 808,
+   "step": 2242,
+   "parts": 2234,
+   "triangles": 226502,
+   "line": 151,
+   "name": "part2232"
+  },
+  {
+   "shot": 236,
+   "frame": 810,
+   "step": 2252,
+   "parts": 2244,
+   "triangles": 226730,
+   "line": 151,
+   "name": "part2242"
+  },
+  {
+   "shot": 237,
+   "frame": 812,
+   "step": 2262,
+   "parts": 2254,
+   "triangles": 226930,
+   "line": 151,
+   "name": "part2252"
+  },
+  {
+   "shot": 238,
+   "frame": 814,
+   "step": 2272,
+   "parts": 2264,
+   "triangles": 227134,
+   "line": 151,
+   "name": "part2262"
+  },
+  {
+   "shot": 239,
+   "frame": 816,
+   "step": 2282,
+   "parts": 2274,
+   "triangles": 227370,
+   "line": 151,
+   "name": "part2272"
+  },
+  {
+   "shot": 240,
+   "frame": 818,
+   "step": 2292,
+   "parts": 2284,
+   "triangles": 227570,
+   "line": 151,
+   "name": "part2282"
+  },
+  {
+   "shot": 241,
+   "frame": 820,
+   "step": 2302,
+   "parts": 2294,
+   "triangles": 227774,
+   "line": 151,
+   "name": "part2292"
+  },
+  {
+   "shot": 242,
+   "frame": 822,
+   "step": 2312,
+   "parts": 2304,
+   "triangles": 227990,
+   "line": 151,
+   "name": "part2302"
+  },
+  {
+   "shot": 243,
+   "frame": 824,
+   "step": 2322,
+   "parts": 2314,
+   "triangles": 228206,
+   "line": 151,
+   "name": "part2312"
+  },
+  {
+   "shot": 244,
+   "frame": 826,
+   "step": 2332,
+   "parts": 2324,
+   "triangles": 228394,
+   "line": 151,
+   "name": "part2322"
+  },
+  {
+   "shot": 245,
+   "frame": 828,
+   "step": 2342,
+   "parts": 2334,
+   "triangles": 228610,
+   "line": 151,
+   "name": "part2332"
+  },
+  {
+   "shot": 246,
+   "frame": 830,
+   "step": 2352,
+   "parts": 2344,
+   "triangles": 228798,
+   "line": 151,
+   "name": "part2342"
+  },
+  {
+   "shot": 247,
+   "frame": 832,
+   "step": 2362,
+   "parts": 2354,
+   "triangles": 228986,
+   "line": 151,
+   "name": "part2352"
+  },
+  {
+   "shot": 248,
+   "frame": 834,
+   "step": 2372,
+   "parts": 2364,
+   "triangles": 229210,
+   "line": 151,
+   "name": "part2362"
+  },
+  {
+   "shot": 249,
+   "frame": 836,
+   "step": 2382,
+   "parts": 2374,
+   "triangles": 229406,
+   "line": 151,
+   "name": "part2372"
+  },
+  {
+   "shot": 250,
+   "frame": 838,
+   "step": 2392,
+   "parts": 2384,
+   "triangles": 229606,
+   "line": 151,
+   "name": "part2382"
+  },
+  {
+   "shot": 251,
+   "frame": 840,
+   "step": 2402,
+   "parts": 2394,
+   "triangles": 229838,
+   "line": 151,
+   "name": "part2392"
+  },
+  {
+   "shot": 252,
+   "frame": 842,
+   "step": 2412,
+   "parts": 2404,
+   "triangles": 230054,
+   "line": 151,
+   "name": "part2402"
+  },
+  {
+   "shot": 253,
+   "frame": 844,
+   "step": 2422,
+   "parts": 2414,
+   "triangles": 230250,
+   "line": 151,
+   "name": "part2412"
+  },
+  {
+   "shot": 254,
+   "frame": 846,
+   "step": 2432,
+   "parts": 2424,
+   "triangles": 230466,
+   "line": 151,
+   "name": "part2422"
+  },
+  {
+   "shot": 255,
+   "frame": 848,
+   "step": 2442,
+   "parts": 2434,
+   "triangles": 230666,
+   "line": 151,
+   "name": "part2432"
+  },
+  {
+   "shot": 256,
+   "frame": 850,
+   "step": 2452,
+   "parts": 2444,
+   "triangles": 230854,
+   "line": 151,
+   "name": "part2442"
+  },
+  {
+   "shot": 257,
+   "frame": 852,
+   "step": 2462,
+   "parts": 2454,
+   "triangles": 231078,
+   "line": 151,
+   "name": "part2452"
+  },
+  {
+   "shot": 258,
+   "frame": 854,
+   "step": 2472,
+   "parts": 2464,
+   "triangles": 231290,
+   "line": 151,
+   "name": "part2462"
+  },
+  {
+   "shot": 259,
+   "frame": 856,
+   "step": 2482,
+   "parts": 2474,
+   "triangles": 231494,
+   "line": 151,
+   "name": "part2472"
+  },
+  {
+   "shot": 260,
+   "frame": 858,
+   "step": 2492,
+   "parts": 2484,
+   "triangles": 231718,
+   "line": 151,
+   "name": "part2482"
+  },
+  {
+   "shot": 261,
+   "frame": 860,
+   "step": 2502,
+   "parts": 2494,
+   "triangles": 231902,
+   "line": 151,
+   "name": "part2492"
+  },
+  {
+   "shot": 262,
+   "frame": 862,
+   "step": 2512,
+   "parts": 2504,
+   "triangles": 232102,
+   "line": 151,
+   "name": "part2502"
+  },
+  {
+   "shot": 263,
+   "frame": 864,
+   "step": 2522,
+   "parts": 2514,
+   "triangles": 232326,
+   "line": 151,
+   "name": "part2512"
+  },
+  {
+   "shot": 264,
+   "frame": 866,
+   "step": 2532,
+   "parts": 2524,
+   "triangles": 232534,
+   "line": 151,
+   "name": "part2522"
+  },
+  {
+   "shot": 265,
+   "frame": 868,
+   "step": 2542,
+   "parts": 2534,
+   "triangles": 232730,
+   "line": 151,
+   "name": "part2532"
+  },
+  {
+   "shot": 266,
+   "frame": 870,
+   "step": 2552,
+   "parts": 2544,
+   "triangles": 232954,
+   "line": 151,
+   "name": "part2542"
+  },
+  {
+   "shot": 267,
+   "frame": 872,
+   "step": 2562,
+   "parts": 2554,
+   "triangles": 233146,
+   "line": 151,
+   "name": "part2552"
+  },
+  {
+   "shot": 268,
+   "frame": 874,
+   "step": 2572,
+   "parts": 2564,
+   "triangles": 233326,
+   "line": 151,
+   "name": "part2562"
+  },
+  {
+   "shot": 269,
+   "frame": 876,
+   "step": 2582,
+   "parts": 2574,
+   "triangles": 233546,
+   "line": 151,
+   "name": "part2572"
+  },
+  {
+   "shot": 270,
+   "frame": 878,
+   "step": 2592,
+   "parts": 2584,
+   "triangles": 233742,
+   "line": 151,
+   "name": "part2582"
+  },
+  {
+   "shot": 271,
+   "frame": 880,
+   "step": 2602,
+   "parts": 2594,
+   "triangles": 233934,
+   "line": 151,
+   "name": "part2592"
+  },
+  {
+   "shot": 272,
+   "frame": 882,
+   "step": 2612,
+   "parts": 2604,
+   "triangles": 234154,
+   "line": 151,
+   "name": "part2602"
+  },
+  {
+   "shot": 273,
+   "frame": 884,
+   "step": 2622,
+   "parts": 2614,
+   "triangles": 234362,
+   "line": 151,
+   "name": "part2612"
+  },
+  {
+   "shot": 274,
+   "frame": 886,
+   "step": 2632,
+   "parts": 2624,
+   "triangles": 234574,
+   "line": 151,
+   "name": "part2622"
+  },
+  {
+   "shot": 275,
+   "frame": 888,
+   "step": 2642,
+   "parts": 2634,
+   "triangles": 234794,
+   "line": 151,
+   "name": "part2632"
+  },
+  {
+   "shot": 276,
+   "frame": 890,
+   "step": 2652,
+   "parts": 2644,
+   "triangles": 234974,
+   "line": 151,
+   "name": "part2642"
+  },
+  {
+   "shot": 277,
+   "frame": 892,
+   "step": 2662,
+   "parts": 2654,
+   "triangles": 235170,
+   "line": 151,
+   "name": "part2652"
+  },
+  {
+   "shot": 278,
+   "frame": 894,
+   "step": 2672,
+   "parts": 2664,
+   "triangles": 235382,
+   "line": 151,
+   "name": "part2662"
+  },
+  {
+   "shot": 279,
+   "frame": 896,
+   "step": 2682,
+   "parts": 2674,
+   "triangles": 235570,
+   "line": 151,
+   "name": "part2672"
+  },
+  {
+   "shot": 280,
+   "frame": 898,
+   "step": 2683,
+   "parts": 2675,
+   "triangles": 235582,
+   "line": 151,
+   "name": "part2673"
+  }
+ ]
+}

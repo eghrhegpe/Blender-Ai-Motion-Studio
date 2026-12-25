@@ -1,73 +1,273 @@
 {
   "kind": "procedural",
-  "title": "地形与 2,674 个零件",
-  "subtitle": "一行循环生成两千多个零件",
-  "summary": "地形用位移，零件用循环散布；每个零件一步，影片长度由帧预算决定",
-  "closing": "地形与 2,674 个零件",
+  "title": "代码 → 模型 · 矿坑零件成批生长",
+  "subtitle": "",
+  "summary": "",
+  "closing": "代码 → 模型 · 矿坑零件成批生长",
   "source": {
     "script": "courses/quarry-procedural/quarry-procedural_build.py",
     "entry": "build",
     "parts": 2675,
-    "triangles": 235140,
-    "steps": 2675,
-    "buildSeconds": 486.688,
-    "observationMs": 720.7
+    "triangles": 235582,
+    "steps": 2684,
+    "buildSeconds": 262.417,
+    "observationMs": 872.7
   },
   "film": {
     "file": "lesson.mp4",
-    "seconds": 26.0,
-    "frames": 780,
+    "seconds": 30.0,
+    "frames": 900,
     "fps": 30,
-    "shots": 535
+    "shots": 281
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/quarry-procedural/quarry-procedural_build.py",
+      "sha256": "ba1226aea2631c1a389d67f20f4c9a32dcf0c0805dc43b80861f64b6a0e139ad",
+      "bytes": 5825
+    },
+    "events": {
+      "file": "courses/quarry-procedural/events.json",
+      "sha256": "0ba9c801b637011c1117a6d9dd7cf4d899b111076696dcea8ca227c53e91be73",
+      "bytes": 1182034
+    },
+    "timeline": {
+      "file": "courses/quarry-procedural/timeline.json",
+      "sha256": "a069b933ef3babb89ac8d770bab5e187c0a4d4b51286768823cccf9916b758af",
+      "bytes": 38776
+    },
+    "film": {
+      "file": "build/quarry-procedural/output/quarry-procedural/lesson.mp4",
+      "sha256": "7d8756a8b921df7b8c849a79f3a73ef03db27cc8f40d7d13ad0caf5c1f50ae8f",
+      "bytes": 1860423
+    }
   },
   "chapters": [
     {
       "title": "terrain",
       "at": 0.0,
+      "firstFrame": 0,
       "count": 1,
+      "partsDelta": 1,
       "partsTo": 1,
       "trianglesTo": 180000,
-      "sourceLine": 78,
+      "sourceLine": 136,
       "steps": [
         0,
         0
-      ]
+      ],
+      "shots": 1
     },
     {
-      "title": "part 6–1001",
-      "at": 0.133,
-      "count": 996,
-      "partsTo": 1001,
-      "trianglesTo": 200628,
-      "sourceLine": 82,
+      "title": "rock01 坯体",
+      "at": 0.2,
+      "firstFrame": 6,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 2,
+      "trianglesTo": 180012,
+      "sourceLine": 118,
+      "steps": [
+        1,
+        1
+      ],
+      "shots": 1
+    },
+    {
+      "title": "rock01 倒角",
+      "at": 0.6666666666666666,
+      "firstFrame": 20,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 180108,
+      "sourceLine": 122,
+      "steps": [
+        2,
+        2
+      ],
+      "shots": 1
+    },
+    {
+      "title": "rock01 内插",
+      "at": 1.1333333333333333,
+      "firstFrame": 34,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 180116,
+      "sourceLine": 125,
+      "steps": [
+        3,
+        3
+      ],
+      "shots": 1
+    },
+    {
+      "title": "rock01 落位",
+      "at": 1.6,
+      "firstFrame": 48,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 180116,
+      "sourceLine": 128,
+      "steps": [
+        4,
+        4
+      ],
+      "shots": 1
+    },
+    {
+      "title": "tower01 坯体",
+      "at": 2.066666666666667,
+      "firstFrame": 62,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 3,
+      "trianglesTo": 180148,
+      "sourceLine": 118,
       "steps": [
         5,
-        1000
-      ]
+        5
+      ],
+      "shots": 1
     },
     {
-      "title": "part 1006–2001",
-      "at": 12.9,
-      "count": 996,
-      "partsTo": 2001,
-      "trianglesTo": 221248,
-      "sourceLine": 82,
+      "title": "tower01 倒角",
+      "at": 2.533333333333333,
+      "firstFrame": 76,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 180364,
+      "sourceLine": 122,
       "steps": [
-        1005,
-        2000
-      ]
+        6,
+        6
+      ],
+      "shots": 1
     },
     {
-      "title": "part 2006–2671",
-      "at": 20.733,
-      "count": 666,
-      "partsTo": 2671,
-      "trianglesTo": 235068,
-      "sourceLine": 82,
+      "title": "tower01 内插",
+      "at": 3.0,
+      "firstFrame": 90,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 180382,
+      "sourceLine": 125,
       "steps": [
-        2005,
-        2670
-      ]
+        7,
+        7
+      ],
+      "shots": 1
+    },
+    {
+      "title": "tower01 落位",
+      "at": 3.466666666666667,
+      "firstFrame": 104,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 180382,
+      "sourceLine": 128,
+      "steps": [
+        8,
+        8
+      ],
+      "shots": 1
+    },
+    {
+      "title": "slab01 坯体",
+      "at": 3.933333333333333,
+      "firstFrame": 118,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 4,
+      "trianglesTo": 180394,
+      "sourceLine": 118,
+      "steps": [
+        9,
+        9
+      ],
+      "shots": 1
+    },
+    {
+      "title": "slab01 倒角",
+      "at": 4.4,
+      "firstFrame": 132,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 180490,
+      "sourceLine": 122,
+      "steps": [
+        10,
+        10
+      ],
+      "shots": 1
+    },
+    {
+      "title": "slab01 内插",
+      "at": 4.866666666666666,
+      "firstFrame": 146,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 180498,
+      "sourceLine": 125,
+      "steps": [
+        11,
+        11
+      ],
+      "shots": 1
+    },
+    {
+      "title": "slab01 落位",
+      "at": 5.333333333333333,
+      "firstFrame": 160,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 180498,
+      "sourceLine": 128,
+      "steps": [
+        12,
+        12
+      ],
+      "shots": 1
+    },
+    {
+      "title": "part 14–2022",
+      "at": 5.8,
+      "firstFrame": 174,
+      "count": 2009,
+      "partsDelta": 2009,
+      "partsTo": 2013,
+      "trianglesTo": 221930,
+      "sourceLine": 151,
+      "steps": [
+        13,
+        2021
+      ],
+      "shots": 200
+    },
+    {
+      "title": "part 2023–2684",
+      "at": 25.4,
+      "firstFrame": 762,
+      "count": 662,
+      "partsDelta": 662,
+      "partsTo": 2675,
+      "trianglesTo": 235582,
+      "sourceLine": 151,
+      "steps": [
+        2022,
+        2683
+      ],
+      "shots": 68
     }
   ]
 }

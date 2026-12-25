@@ -17,6 +17,7 @@ import bpy
 from mathutils import Euler, Vector
 
 PARTS = int(os.environ.get("PARTS", "2674"))
+DETAIL = os.environ.get("DETAIL", "1") == "1"
 SIDE = int(os.environ.get("SIDE", "300"))
 SPREAD = float(os.environ.get("SPREAD", "12.0"))
 
@@ -39,7 +40,7 @@ def terrain(nb, side, size):
     return part
 
 
-def rock(nb, rng, x, y, z):
+def rock(nb, rng, x, y, z, seal=True):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     size = 0.10 + rng.random() * 0.18
@@ -48,10 +49,12 @@ def rock(nb, rng, x, y, z):
                         rng.random() * 1.6),
                    scale=(size, size * rng.uniform(0.7, 1.1), size * 0.72))
     nb.created(part, bm.faces[:])
-    nb.seal(part)
+    if seal:
+        nb.seal(part)
+    return part
 
 
-def tower(nb, rng, x, y, z):
+def tower(nb, rng, x, y, z, seal=True):
     bm = bmesh.new()
     radius = 0.035 + rng.random() * 0.055
     depth = 0.25 + rng.random() * 0.75
@@ -61,30 +64,91 @@ def tower(nb, rng, x, y, z):
     part = nb.part(bm, "Tower", loc=(x, y, z + depth * 0.5),
                    rot=(0, 0, rng.random() * 3.0))
     nb.created(part, bm.faces[:])
-    nb.seal(part)
+    if seal:
+        nb.seal(part)
+    return part
 
 
-def slab(nb, rng, x, y, z):
+def slab(nb, rng, x, y, z, seal=True):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     part = nb.part(bm, "Slab", loc=(x, y, z + 0.012),
                    rot=(0, 0, rng.random() * 1.6),
                    scale=(rng.uniform(0.16, 0.42), rng.uniform(0.10, 0.26), 0.024))
     nb.created(part, bm.faces[:])
-    nb.seal(part)
+    if seal:
+        nb.seal(part)
+    return part
+
+
+# --- 首个零件的完整构造 ----------------------------------------------------
+# 只对每种零件的第一个做多步：坯体 -> 倒角 -> 内插。其余零件仍然一步一个。
+# 完整口径（含"倒角不报被重塑面""挤出的源面要手删"）在 asset_bmesh.py，
+# 这里只留这个资产用得到的两步。
+def bevel_all(nb, part, offset=0.03, segments=2):
+    edges = list(part.bm.edges)
+    result = bmesh.ops.bevel(part.bm, geom=edges, offset=offset,
+                             offset_type="OFFSET", segments=segments,
+                             profile=0.5, affect="EDGES", clamp_overlap=True)
+    nb.created(part, result["faces"])
+
+
+def inset_top(nb, part, thickness=0.12, depth=-0.05):
+    top = max((face for face in part.bm.faces if face.normal.z > 0.9),
+              key=lambda face: face.calc_center_median().z)
+    # depth < 0 pushes the ring down: a coplanar inset is only visible while its
+    # faces are still lit as new geometry, and the shape should stay readable.
+    ring = bmesh.ops.inset_region(part.bm, faces=[top], thickness=thickness,
+                                  depth=depth, use_even_offset=True)
+    nb.created(part, ring["faces"])
+
+
+LIFT = 0.6          # how high the first part of each kind starts out
+
+
+def detail(nb, kind, rng, x, y, z):
+    """Build the first part of a kind in four steps, framed on its own.
+
+    The part starts LIFT above its final spot and the last step drops it.  A
+    step that only seals the mesh changes no face, and a 14-frame close-up of a
+    model that does not move reads as a stall; dropping it gives the step
+    something to show.
+    """
+    name = ("rock", "tower", "slab")[kind]
+    with nb.step("%s01 坯体" % name):
+        part = (rock, tower, slab)[kind](nb, rng, x, y, z, seal=False)
+        part.obj.location.z += LIFT
+        nb.focus(part)
+    with nb.step("%s01 倒角" % name):
+        nb.focus(part)
+        bevel_all(nb, part, offset=0.02 if kind != 1 else 0.008)
+    with nb.step("%s01 内插" % name):
+        nb.focus(part)
+        inset_top(nb, part, thickness=0.16)
+    with nb.step("%s01 落位" % name):
+        nb.focus(part)
+        part.obj.location.z -= LIFT
+        nb.modified(part, part.bm.faces[:])
+        nb.seal(part)
 
 
 def build(nb):
     with nb.step("terrain"):
         terrain(nb, SIDE, SPREAD)
     rng = random.Random(11)
+    detailed = set()
     for index in range(PARTS):
+        angle = rng.random() * math.tau
+        radius = math.sqrt(rng.random()) * SPREAD * 0.46
+        x, y = radius * math.cos(angle), radius * math.sin(angle)
+        z = height(x, y)
+        kind = index % 3
+        if DETAIL and kind not in detailed:
+            # 第一次出现的这种零件：多步建完，镜头贴着它
+            detailed.add(kind)
+            detail(nb, kind, rng, x, y, z)
+            continue
         with nb.step("part%04d" % index):
-            angle = rng.random() * math.tau
-            radius = math.sqrt(rng.random()) * SPREAD * 0.46
-            x, y = radius * math.cos(angle), radius * math.sin(angle)
-            z = height(x, y)
-            kind = index % 3
             if kind == 0:
                 rock(nb, rng, x, y, z)
             elif kind == 1:
