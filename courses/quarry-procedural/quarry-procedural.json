@@ -1,0 +1,73 @@
+{
+  "kind": "procedural",
+  "title": "地形与 2,674 个零件",
+  "subtitle": "一行循环生成两千多个零件",
+  "summary": "地形用位移，零件用循环散布；每个零件一步，影片长度由帧预算决定",
+  "closing": "地形与 2,674 个零件",
+  "source": {
+    "script": "courses/quarry-procedural/quarry-procedural_build.py",
+    "entry": "build",
+    "parts": 2675,
+    "triangles": 235140,
+    "steps": 2675,
+    "buildSeconds": 486.688,
+    "observationMs": 720.7
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 26.0,
+    "frames": 780,
+    "fps": 30,
+    "shots": 535
+  },
+  "chapters": [
+    {
+      "title": "terrain",
+      "at": 0.0,
+      "count": 1,
+      "partsTo": 1,
+      "trianglesTo": 180000,
+      "sourceLine": 78,
+      "steps": [
+        0,
+        0
+      ]
+    },
+    {
+      "title": "part 6–1001",
+      "at": 0.133,
+      "count": 996,
+      "partsTo": 1001,
+      "trianglesTo": 200628,
+      "sourceLine": 82,
+      "steps": [
+        5,
+        1000
+      ]
+    },
+    {
+      "title": "part 1006–2001",
+      "at": 12.9,
+      "count": 996,
+      "partsTo": 2001,
+      "trianglesTo": 221248,
+      "sourceLine": 82,
+      "steps": [
+        1005,
+        2000
+      ]
+    },
+    {
+      "title": "part 2006–2671",
+      "at": 20.733,
+      "count": 666,
+      "partsTo": 2671,
+      "trianglesTo": 235068,
+      "sourceLine": 82,
+      "steps": [
+        2005,
+        2670
+      ]
+    }
+  ]
+}

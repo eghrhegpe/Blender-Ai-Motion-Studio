@@ -162,6 +162,91 @@ def explain_compile_error(message, data):
     return message, "按报错修正课程 JSON 后重跑 python studio.py check <id>；" + DOC_POINTER
 
 
+PROCEDURAL = "procedural"
+
+
+def procedural_issues(data, source):
+    """Checks for a course whose steps come from a build script, not from `cmd`.
+
+    The lesson is still the teaching contract: every chapter must point at a real
+    line of a real script, and the chapter times must stay inside the film. What it
+    cannot check here is whether the geometry matches - that needs the builder, and
+    the builder is what produced the film in the first place.
+    """
+    issues = []
+    repo = Path(source).resolve().parents[2]
+
+    def error(message, hint):
+        issues.append({"level": "error", "message": message, "hint": hint})
+
+    block = data.get("source") if isinstance(data, dict) else None
+    script, entry = None, None
+    if not isinstance(block, dict):
+        error("kind=procedural 的课程缺 source（构建脚本）",
+              "加 source: {\"script\": \"courses/<id>/<id>_build.py\", \"entry\": \"build\"}")
+    else:
+        script = block.get("script")
+        entry = block.get("entry")
+        if not isinstance(script, str) or not script:
+            error("source.script 必须是相对仓库根的脚本路径",
+                  "例如 courses/quarry-procedural/quarry-procedural_build.py")
+        elif not (repo / script).exists():
+            error(f"source.script 不存在：{script}",
+                  "把生成影片的那份构建脚本拷进课程目录，片子才可复现")
+        if not isinstance(entry, str) or not entry:
+            error("source.entry 必须是脚本里的入口函数名", "例如 build")
+
+    film = data.get("film") if isinstance(data, dict) else None
+    seconds = 0.0
+    if not isinstance(film, dict):
+        error("kind=procedural 的课程缺 film（成片元信息）",
+              "加 film: {\"file\": \"lesson.mp4\", \"seconds\": …, \"frames\": …, \"fps\": …}")
+    else:
+        seconds = film.get("seconds") if isinstance(film.get("seconds"), (int, float)) else 0
+        if seconds <= 0:
+            error("film.seconds 必须大于 0", "填成片的秒数，例如 26.0")
+        if not isinstance(film.get("frames"), int) or film.get("frames", 0) <= 0:
+            error("film.frames 必须是正整数", "填成片总帧数，例如 780")
+        if not isinstance(film.get("fps"), int) or film.get("fps", 0) <= 0:
+            error("film.fps 必须是正整数", "一般是 30")
+
+    chapters = data.get("chapters") if isinstance(data, dict) else None
+    if not isinstance(chapters, list) or not chapters:
+        error("kind=procedural 的课程至少要有 1 个章节", "章节由构建事件分组生成，至少一章")
+        return issues
+
+    last = -1.0
+    for index, chapter in enumerate(chapters, 1):
+        where = f"章 {index}"
+        if not isinstance(chapter, dict):
+            error(f"{where} 不是对象", "章节必须是 dict")
+            continue
+        title = chapter.get("title")
+        if not isinstance(title, str) or not title.strip():
+            error(f"{where} 缺 title", "章节标题会显示在时间轴上，例如「岩石 401–800」")
+        at = chapter.get("at")
+        if not isinstance(at, (int, float)):
+            error(f"{where} 缺 at（该章首帧在成片中的秒数）", "用 tools/import_build_film.py 生成，不要手填")
+        elif seconds and at > seconds:
+            error(f"{where} 的 at={at}s 超出成片长度 {seconds}s", "重新导入，别手改")
+        elif isinstance(at, (int, float)) and at < last:
+            error(f"{where} 的 at={at}s 小于上一章（时间轴必须递增）", "重新导入，别手改")
+        elif isinstance(at, (int, float)):
+            last = at
+        for key in ("count", "partsTo", "trianglesTo"):
+            if not isinstance(chapter.get(key), int) or chapter.get(key, -1) < 0:
+                error(f"{where} 的 {key} 必须是非负整数",
+                      "count 是该章新增零件数，partsTo/trianglesTo 是章末累计")
+        line = chapter.get("sourceLine")
+        if not isinstance(line, int) or line <= 0:
+            error(f"{where} 的 sourceLine 必须是脚本里的行号", "重新导入，别手改")
+        elif script and (repo / script).exists():
+            total = len((repo / script).read_text(encoding="utf8").splitlines())
+            if line > total:
+                error(f"{where} 的 sourceLine={line} 超出脚本行数 {total}", "重新导入，别手改")
+    return issues
+
+
 def reference_issues(data):
     """Object-reference checks the compiler does not perform. Returns list of dicts."""
     issues = []
@@ -254,11 +339,15 @@ def check_course(source):
     if read_error:
         message, hint = explain_compile_error(read_error, None)
         return {"ok": False, "message": message, "hint": hint, "warnings": [], "summary": ""}
-    cause = compile_error(source)
+    # A procedural course has no `cmd` list by design: its steps are the events the
+    # build script reported, so running the DSL compiler on it would only produce
+    # "each step must be an object".
+    procedural = isinstance(data, dict) and data.get("kind") == PROCEDURAL
+    cause = None if procedural else compile_error(source)
     if cause:
         message, hint = explain_compile_error(cause, data)
         return {"ok": False, "message": message, "hint": hint, "warnings": [], "summary": ""}
-    issues = reference_issues(data)
+    issues = procedural_issues(data, source) if procedural else reference_issues(data)
     errors = [item for item in issues if item["level"] == "error"]
     warnings = [item for item in issues if item["level"] == "warning"]
     if errors:
@@ -266,6 +355,14 @@ def check_course(source):
         hint = errors[0]["hint"] + "；改完重跑 python studio.py check <id>"
         return {"ok": False, "message": message, "hint": hint, "warnings": warnings, "summary": ""}
     chapters = data.get("chapters", []) if isinstance(data, dict) else []
+    if procedural:
+        parts = (data.get("source") or {}).get("parts", 0)
+        steps = (data.get("source") or {}).get("steps", 0)
+        film = data.get("film") or {}
+        summary = (f"{len(chapters)} chapters | {steps} steps, {parts} parts | "
+                   f"film {film.get('seconds', 0)}s / {film.get('frames', 0)} frames "
+                   f"(procedural: steps come from the build script, not from cmd)")
+        return {"ok": True, "message": "", "hint": "", "warnings": warnings, "summary": summary}
     step_count = sum(len(ch.get("steps", [])) for ch in chapters if isinstance(ch, dict))
     ops = sorted({str(step.get("cmd", "")).split()[0] for _, _, _, step in _steps_by_number(chapters)
                   if isinstance(step, dict) and str(step.get("cmd", "")).split()})
