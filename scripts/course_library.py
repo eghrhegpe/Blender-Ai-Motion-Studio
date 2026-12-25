@@ -170,6 +170,9 @@ def source_meta(path):
         return title, steps, load
     if isinstance(lesson.get("title"), str) and lesson["title"].strip():
         title = lesson["title"]
+    if lesson.get("kind") == "procedural":
+        # These are recorded build events, not manual keypress training load.
+        return title, int(lesson.get("source", {}).get("steps", 0)), 0
     chapters = lesson.get("chapters")
     if isinstance(chapters, list):
         steps = sum(len(chapter["steps"]) for chapter in chapters
@@ -541,8 +544,15 @@ def release_folders(dest):
 def render(courses, dest):
     catalog, categories_of, displays, metas = load_catalog(courses)
     sources = {}
+    procedural_courses = set()
     for path in course_catalog.source_paths(courses):
         sources[path.stem] = source_meta(path)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError):
+            data = {}
+        if isinstance(data, dict) and data.get("kind") == "procedural":
+            procedural_courses.add(path.stem)
     versions = release_folders(dest)
 
     grouped = defaultdict(list)
@@ -556,7 +566,9 @@ def render(courses, dest):
         title, steps, load = sources.get(course, (course, 0, 0))
         title = displays.get(course, title)
         bits = [course]
-        if steps:
+        if course in procedural_courses:
+            bits += [f"{steps} 个记录事件", "程序化回放（非按键跟练）"]
+        elif steps:
             bits += [difficulty(load), f"{steps} 步", f"操作量 {load}"]
         note = status_label(meta)
         if note:

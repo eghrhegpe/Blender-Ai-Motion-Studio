@@ -28,6 +28,10 @@ SITE_EXACT = {
     "artifacts.index.json",
     "releases.index.json",
     "courses/catalog.json",
+    "courses/manifest.json",
+    "tools/build_procedural_player.py",
+    "tools/procedural_player_template.html",
+    "engine/procedural_contract.py",
     "courses/paths.json",
     "courses/projects.json",
     "scripts/course_projects.py",
@@ -60,7 +64,14 @@ SITE_PREFIXES = ("docs/", "engine/themes/", "scripts/site_")
 
 def course_sources(root):
     root = Path(root)
-    return [path.stem for path in course_catalog.source_paths(root / "courses")]
+    # The normal production matrix is for DSL/Blender courses only.
+    # Procedural records already bind a separately rendered film.
+    out = []
+    for path in course_catalog.source_paths(root / "courses"):
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        if data.get("kind") != "procedural":
+            out.append(path.stem)
+    return out
 
 
 def hidden_courses(root):

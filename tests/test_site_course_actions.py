@@ -99,6 +99,14 @@ class CourseDetailActionContractTest(unittest.TestCase):
             with self.subTest(course=cid):
                 self.assertNotIn('id="start-learning"', page)
                 self.assertNotIn('class="entry-grid"', page)
+                source = json.loads((ROOT / "courses" / cid / f"{cid}.json").read_text(encoding="utf-8"))
+                if source.get("kind") == "procedural":
+                    # No staged media in this build. The procedural page must
+                    # explicitly fail closed; no DSL practice action is created.
+                    self.assertIn("返回课程库", page)
+                    self.assertIn("暂不提供播放", page)
+                    self.assertNotIn(f"practice/{cid}/index.html", self.files)
+                    continue
                 self.assertEqual(page.count('class="course-rail-actions"'), 1)
                 rail_start = page.index('class="course-rail-actions"')
                 rail_end = page.index("</p>", rail_start)

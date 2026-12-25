@@ -116,6 +116,9 @@ def _add(declared, course, semantic, source):
 
 
 def _lesson_layers(course, data, declared):
+    # Procedural chapters use inclusive event ranges, not DSL instructions.
+    if data.get("kind") == "procedural":
+        return
     for chapter in data.get("chapters", []):
         if chapter.get("relations"):
             _add(declared, course, "assembly", "lesson")
@@ -223,10 +226,12 @@ def build_ledger(root=ROOT, extra_courses=()):
     declared = {}
     course_meta = {}
     for cid, data, folder in courses:
+        procedural = data.get("kind") == "procedural"
         course_meta[cid] = {
             "title": data.get("title", cid),
-            "steps": sum(len(ch.get("steps", [])) for ch in data.get("chapters", [])),
+            "steps": data["source"]["steps"] if procedural else sum(len(ch.get("steps", [])) for ch in data.get("chapters", [])),
             "chapters": len(data.get("chapters", [])),
+            **({"kind": "procedural"} if procedural else {}),
         }
         _lesson_layers(cid, data, declared)
         _judgment_layers(folder, declared)
@@ -360,7 +365,8 @@ def render_markdown(ledger):
     ]
     for row in rows:
         counts = [len(row["layers"][name]) for name in ("lesson", "step", "judgment", "structure", "vessel")]
-        lines.append(f"| {row['id']} | {row['steps']} | {row['chapters']} | " +
+        label = row["id"] + ("（程序化事件，非 DSL）" if row.get("kind") == "procedural" else "")
+        lines.append(f"| {label} | {row['steps']} | {row['chapters']} | " +
                      " | ".join(str(c) for c in counts) + " |")
     lines.append("")
     return "\n".join(lines)

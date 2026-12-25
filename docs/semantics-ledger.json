@@ -1171,6 +1171,39 @@
       }
     },
     {
+      "id": "n26-native-boots",
+      "title": "N26 COCOA LACE · 可可系带短靴",
+      "steps": 51,
+      "chapters": 48,
+      "kind": "procedural",
+      "declared": {},
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "assembly",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "nightstand",
       "title": "双抽床头柜",
       "steps": 48,
@@ -1954,7 +1987,7 @@
     }
   ],
   "summary": {
-    "courses": 31,
+    "courses": 32,
     "semantics": 16,
     "shared_semantics": [
       "envelope",
@@ -1982,6 +2015,7 @@
     "courses_without_lesson_expect": [
       "boot-sole",
       "cup",
+      "n26-native-boots",
       "skirt"
     ],
     "courses_without_topology_rule": [
@@ -1990,6 +2024,7 @@
       "cup",
       "fan-linked",
       "louver-copy",
+      "n26-native-boots",
       "skirt"
     ],
     "layer_courses": {

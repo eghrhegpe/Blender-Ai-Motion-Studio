@@ -1,0 +1,1933 @@
+{
+  "events": [
+    {
+      "index": 0,
+      "name": "截面放样 · 浅色鞋垫",
+      "line": 216,
+      "parts": 1,
+      "triangles": 124,
+      "nativeStateIndex": 1,
+      "nativeRevision": 1,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('浅色鞋垫',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 116,
+      "directNativeOperationText": "        self.s.op('截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':1,",
+      "checkpointSha256": "9b49808d53e7588ec919f9e86f67287ba4ca688d3c2557fc72f2e02ba53d385a",
+      "requestSha256": "780d22ea74f0c7b3e750b459560e81bb8d4691d0b17cb8c53149e80586f6c96b",
+      "receiptSha256": "95d4faa141d21f7be4d6745fd6c2c26006dcde0546c1ea892bb1c15654e93e5c",
+      "observationMs": 9039.200000000186,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 116,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 216,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "逐环塑形 · 浅色鞋垫",
+      "line": 216,
+      "parts": 1,
+      "triangles": 124,
+      "nativeStateIndex": 2,
+      "nativeRevision": 2,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('浅色鞋垫',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 133,
+      "directNativeOperationText": "        self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "c3340fd1f419c12911972f32a031ad0742f96982e1c3e892649646bb79ec0568",
+      "requestSha256": "b8df998d51f76e02369e3c9fa598054a612f5cef14f4aaee9a02413a77a4baf1",
+      "receiptSha256": "5e3f1c2d1f4ecf138e7e6c0e23e50cd52cb2c5e57b890a889cb17e345599e667",
+      "observationMs": 419.5,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 133,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 216,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "截面放样 · 前掌橡胶外底",
+      "line": 220,
+      "parts": 2,
+      "triangles": 312,
+      "nativeStateIndex": 3,
+      "nativeRevision": 3,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('前掌橡胶外底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 116,
+      "directNativeOperationText": "        self.s.op('截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':1,",
+      "checkpointSha256": "7fb50e06544e05b2e034ef3be03a70cc119001c0b94d6d03bc240ebcb715bdc6",
+      "requestSha256": "a38b170fbc7e34c189a6923435e27ebe2520a32d0ef10e3e8d0ff47975da3f6d",
+      "receiptSha256": "bd3415c0bdb04dd374d6cf269849500fc965ec08ce5e4406212d302aeb46f718",
+      "observationMs": 394.59999999962747,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 116,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 220,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "逐环塑形 · 前掌橡胶外底",
+      "line": 220,
+      "parts": 2,
+      "triangles": 312,
+      "nativeStateIndex": 4,
+      "nativeRevision": 4,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('前掌橡胶外底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 133,
+      "directNativeOperationText": "        self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "98e0df4458f733557811e5ecfa6fe5049cfd35583ef0f9f382b854777eba730b",
+      "requestSha256": "9f6d2630445d7f2c05e2ca78b6a18e1f83d3034c00d48fef7222649c81908019",
+      "receiptSha256": "5e913e1bc66738f577f0bcfa3b50e515cb2fb58d12e81aa08c406d42c75f34aa",
+      "observationMs": 691.6000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 133,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 220,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "材质 · 前掌橡胶外底",
+      "line": 220,
+      "parts": 2,
+      "triangles": 312,
+      "nativeStateIndex": 5,
+      "nativeRevision": 5,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('前掌橡胶外底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "21edf6494dcdcf05ac58dfe795bff69903cdd093522e150076285978b0d66966",
+      "requestSha256": "ea2e0880842efbf326b27ae02606a729270b614a2e4295bf47f2dd20c9d7a68e",
+      "receiptSha256": "88e7856b8027c7a96bc8652b1139a2bbf8a74ccd7a28c240db9eeaa390858d7d",
+      "observationMs": 755.1999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 134,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 220,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "截面放样 · 独立厚跟防滑底",
+      "line": 224,
+      "parts": 3,
+      "triangles": 500,
+      "nativeStateIndex": 6,
+      "nativeRevision": 6,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('独立厚跟防滑底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 116,
+      "directNativeOperationText": "        self.s.op('截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':1,",
+      "checkpointSha256": "596e8f38db212ef332d22315a49c003ec8dcafa235f56998897cfa19e9652daa",
+      "requestSha256": "20f6fa6811a3b475614b1a28f2c18a6a8242104efe9947bd9a8d4722a66316c3",
+      "receiptSha256": "e471192fb3ddaf4f862d8e7410db1e0697c3313ac88712b4bd26709e27382764",
+      "observationMs": 777.2999999998137,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 116,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 224,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "逐环塑形 · 独立厚跟防滑底",
+      "line": 224,
+      "parts": 3,
+      "triangles": 500,
+      "nativeStateIndex": 7,
+      "nativeRevision": 7,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('独立厚跟防滑底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 133,
+      "directNativeOperationText": "        self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "d7f08cb60a1d800a4619674c1d1c2449eda48727572fc40b5deed40d63fa9e46",
+      "requestSha256": "35937edc3375e514dda09f62afd11231d666fc2e5a7613ad960eb4107447f827",
+      "receiptSha256": "af5dd823eb232eacdf70d8e865c21f20b99a9838882618884d86238157a30404",
+      "observationMs": 568.6000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 133,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 224,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "材质 · 独立厚跟防滑底",
+      "line": 224,
+      "parts": 3,
+      "triangles": 500,
+      "nativeStateIndex": 8,
+      "nativeRevision": 8,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('独立厚跟防滑底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "fdb34844752f4aa555484d42244ca14d9ecd1a007010d4b173937c5a3ddbdc72",
+      "requestSha256": "f04217926c886410c007a28d3b3bb2adb10827495dbb7062a43f17aa2df1c94f",
+      "receiptSha256": "47393e4ca79c602a2117efa0c34b230c7a7f8b6f6291100978b9babed6c15df9",
+      "observationMs": 672.1999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 134,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 224,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "截面放样 · 连续深色支撑底",
+      "line": 229,
+      "parts": 4,
+      "triangles": 816,
+      "nativeStateIndex": 9,
+      "nativeRevision": 9,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('连续深色支撑底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 116,
+      "directNativeOperationText": "        self.s.op('截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':1,",
+      "checkpointSha256": "ba967dde5fb4e50105c5952394299f436e0be877a01eb3b17714e0ca70a88a21",
+      "requestSha256": "1dd8d5ea5197ef12f204e2a5be133b45af15ee9dd244d26db7e4cc5e6d581844",
+      "receiptSha256": "532b40d39ad5be48b543964e678b68acd82e1bdf7ea05d49e8c0d5894436ce75",
+      "observationMs": 586.1000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 116,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 229,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "逐环塑形 · 连续深色支撑底",
+      "line": 229,
+      "parts": 4,
+      "triangles": 816,
+      "nativeStateIndex": 10,
+      "nativeRevision": 10,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('连续深色支撑底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 133,
+      "directNativeOperationText": "        self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "27f269ab2e712b230c3d0bf3cff8cee5352dd7b0648d8ea37f854af9a3336642",
+      "requestSha256": "3259f018d57cd625d63451953e510ef007ef7cb5f04b23ed24cdabe2729edac6",
+      "receiptSha256": "1273f08010e2abf2210f2a7b12ffd72dbd09664ee8bbd091f8a5225cba58c4e6",
+      "observationMs": 1260.3000000002794,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 133,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 229,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "材质 · 连续深色支撑底",
+      "line": 229,
+      "parts": 4,
+      "triangles": 816,
+      "nativeStateIndex": 11,
+      "nativeRevision": 11,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('连续深色支撑底',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "76859668e6edce10c01197ccddaaca6df913de1a37a7c65f17c25971b628cd2b",
+      "requestSha256": "0422b8988028efdf7dba8f50b85d6ab3b3ce02010fbdba1643cdfc291ec08aa7",
+      "receiptSha256": "a314393e436c95e66746ddcd186436f90e3121148324ef884b593a8d854d576f",
+      "observationMs": 764.1000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 134,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 229,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "截面放样 · 浅色撞色沿条",
+      "line": 232,
+      "parts": 5,
+      "triangles": 1132,
+      "nativeStateIndex": 12,
+      "nativeRevision": 12,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('浅色撞色沿条',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 116,
+      "directNativeOperationText": "        self.s.op('截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':1,",
+      "checkpointSha256": "9618a11f9fb3a6d872a33e6e90f1a639e327e82d51fd7a61f49777a9ab54a66a",
+      "requestSha256": "c368be32024fac91c790fa8749909066c8b7b8a1ca94ecda0a85aacc4bde6632",
+      "receiptSha256": "891b28e2ae710298fdd1938d6e8e8818b94a0f609022f5e294d5076e7c844ef0",
+      "observationMs": 870.6999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 116,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 232,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "逐环塑形 · 浅色撞色沿条",
+      "line": 232,
+      "parts": 5,
+      "triangles": 1132,
+      "nativeStateIndex": 13,
+      "nativeRevision": 13,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('浅色撞色沿条',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 133,
+      "directNativeOperationText": "        self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "f8d280546e1da57bb87140569aa91b3fc1eb221362299a1ad50c6c7b8f4007f1",
+      "requestSha256": "1028ab3b5d401a8714e2df48aefdad9fee5ecd85f270bc68bad1777e3971294d",
+      "receiptSha256": "81923d3879e6620c56878d458238319d73bb904aec534f0e384fb64493572573",
+      "observationMs": 673.4000000003725,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 133,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 232,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "材质 · 浅色撞色沿条",
+      "line": 232,
+      "parts": 5,
+      "triangles": 1132,
+      "nativeStateIndex": 14,
+      "nativeRevision": 14,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('浅色撞色沿条',[",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "13bc481f1995a5bc4e98a478c30cb28e5c3aaf1fcb1e683b9220f1a0b7a5abbf",
+      "requestSha256": "23c0bf27294e84875fc85c4d1ee0d2670f1ef519aa52313235fa29042470e4b7",
+      "receiptSha256": "c64a48bda0bfb31df0f9e0d1e525945645f188c4630193ab680bed4c0f3e6151",
+      "observationMs": 759.6999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 134,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 232,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "截面放样 · 立体鞋面与真实内腔",
+      "line": 235,
+      "parts": 6,
+      "triangles": 2568,
+      "nativeStateIndex": 15,
+      "nativeRevision": 15,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('立体鞋面与真实内腔',UPPER,'leather',SEGS,True)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 116,
+      "directNativeOperationText": "        self.s.op('截面放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':1,",
+      "checkpointSha256": "73eebb0d5df9b3d2116a19cba553ee140608bb57b32b9d51de3c678e155c61b8",
+      "requestSha256": "1f056a369936f2503a575b24a5515210d0bc9c806343762d71f2a253b76be603",
+      "receiptSha256": "a96fc99359e9c61bf5ebcd9b227d49364b74bd17edc80786944c19baadd4083b",
+      "observationMs": 888.5999999996275,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 116,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 235,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "逐环塑形 · 立体鞋面与真实内腔",
+      "line": 235,
+      "parts": 6,
+      "triangles": 2568,
+      "nativeStateIndex": 16,
+      "nativeRevision": 16,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('立体鞋面与真实内腔',UPPER,'leather',SEGS,True)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 133,
+      "directNativeOperationText": "        self.s.op('逐环塑形 · '+name,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "7b1f5d99f989ac9e4ce8194b1b347d68689b66373446499e7a33a88399f6f101",
+      "requestSha256": "f06863115023f4728138e057d0100d57add2b2b86c0c624f31c49ee2232390ae",
+      "receiptSha256": "4c513b1596e859c494d352ee3dc67c8185534ee8d8e09dd0b1a6600d741979ee",
+      "observationMs": 1163.2000000001863,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 133,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 235,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "材质 · 立体鞋面与真实内腔",
+      "line": 235,
+      "parts": 6,
+      "triangles": 2568,
+      "nativeStateIndex": 17,
+      "nativeRevision": 17,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.rings('立体鞋面与真实内腔',UPPER,'leather',SEGS,True)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "c21c2f24f134dd529d06e4fc0179dff43609ee061250bdb6e8f4e73c254c03f2",
+      "requestSha256": "8c9dd1b9c4fb3765ef6babd4e0967db3181742d5bef789984b6bd309fd83e9d2",
+      "receiptSha256": "262c055a94954dacd429ef7e726801dd84c3d50e19937f56a27c62ca1a3df55e",
+      "observationMs": 859.6999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 134,
+          "function": "rings"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 235,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "name": "新增圆环 · 鞋口卷边压条",
+      "line": 238,
+      "parts": 7,
+      "triangles": 3848,
+      "nativeStateIndex": 18,
+      "nativeRevision": 18,
+      "nativeType": "addPrimitive",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.cuff('鞋口卷边压条')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 149,
+      "directNativeOperationText": "        self.s.op('新增圆环 · '+name,{'type':'addPrimitive','shape':'torus','position':[p[0],-p[2],p[1]],'scale':.06,'segments':40})",
+      "checkpointSha256": "33c5a77bcdd81148b3a780607f82b3ad02a4a8500ccc838b096f9dd09fc57513",
+      "requestSha256": "a6d39b8aadff44ba0688dd71892e4ab69682ed5367702205e5ef3363ae55d9cd",
+      "receiptSha256": "c9a9a24eb4941709f12123131ec100811a80a6bc64f60e954370d6c4c21a70db",
+      "observationMs": 714.5,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 149,
+          "function": "cuff"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 238,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "name": "压圆鞋口的闭合软边 · 鞋口卷边压条",
+      "line": 238,
+      "parts": 7,
+      "triangles": 3848,
+      "nativeStateIndex": 19,
+      "nativeRevision": 19,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.cuff('鞋口卷边压条')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 161,
+      "directNativeOperationText": "        self.s.op('压圆鞋口的闭合软边 · '+name,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "7716703ef3039fbb49dbabfe6d1e81159568baae63cfcf882127adf7daa1922f",
+      "requestSha256": "1289344e6c0849c36787b32b9f1121c077f0897d3a5a1a53fbe81e916b4d158e",
+      "receiptSha256": "5d2c007468634d9bbac398ab7a5a62319be931284f6b3ea116db022d976f8d1b",
+      "observationMs": 901.9000000003725,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 161,
+          "function": "cuff"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 238,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "name": "材质 · 鞋口卷边压条",
+      "line": 238,
+      "parts": 7,
+      "triangles": 3848,
+      "nativeStateIndex": 20,
+      "nativeRevision": 20,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.cuff('鞋口卷边压条')",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "7dc508a6df48ac346479788573a297892430cb443cca107916a7d0350e03ffa9",
+      "requestSha256": "f4b3fe8a483ce7abb8e3021e175204be2d24e2e220c8c8a97fcf2cf1c4ba67f8",
+      "receiptSha256": "54db7652382ac5d495e663d2af92d6bcd36ba849d27b4aef470946a598bdf679",
+      "observationMs": 718.1000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 162,
+          "function": "cuff"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 238,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "name": "新增圆环 · 左列底部黄铜眼扣",
+      "line": 250,
+      "parts": 8,
+      "triangles": 4616,
+      "nativeStateIndex": 21,
+      "nativeRevision": 21,
+      "nativeType": "addPrimitive",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    first=a.eye('左列底部黄铜眼扣',eyes[0][0])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 168,
+      "directNativeOperationText": "        self.s.op('新增圆环 · '+name,{'type':'addPrimitive','shape':'torus','position':[p[0],-p[2],p[1]],'scale':.009,'segments':24})",
+      "checkpointSha256": "3b23c72aee6c7ed0a0ccd79ce6e76c4a709e0d8df1d83590915ad751b76e9d79",
+      "requestSha256": "4f63695b7235d6b7c8f1e9b4e8481be521ae1c9bbafa6467081d5816eed91158",
+      "receiptSha256": "3f27aa814578df7ceba6292441daef769afd650963ae79fdc8f0c1ba19dab159",
+      "observationMs": 963,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 168,
+          "function": "eye"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 250,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "name": "设定孔径、线径和朝向 · 左列底部黄铜眼扣",
+      "line": 250,
+      "parts": 8,
+      "triangles": 4616,
+      "nativeStateIndex": 22,
+      "nativeRevision": 22,
+      "nativeType": "vertexPatch",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    first=a.eye('左列底部黄铜眼扣',eyes[0][0])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 182,
+      "directNativeOperationText": "        self.s.op('设定孔径、线径和朝向 · '+name,{'type':'vertexPatch','node':node,'primitive':0,'moves':moves})",
+      "checkpointSha256": "23de5a9a42a88d628228f2b02fe3d5f07fc90d20b8c45aa5ef74317e1374b34e",
+      "requestSha256": "29775b8c275d57265ae88b6392f4178903da66f7b496cdd566b4848bf394e1f3",
+      "receiptSha256": "58ef4846355a53444adf3a72ceacdaaf5825641a0894b2cae79eded97e8fca64",
+      "observationMs": 1808.1000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 182,
+          "function": "eye"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 250,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "name": "材质 · 左列底部黄铜眼扣",
+      "line": 250,
+      "parts": 8,
+      "triangles": 4616,
+      "nativeStateIndex": 23,
+      "nativeRevision": 23,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    first=a.eye('左列底部黄铜眼扣',eyes[0][0])",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "2e16fbcf7ec2437f81a4b012fede465c7f76fdebac9175fdf6ee422f4389f825",
+      "requestSha256": "bdce0571442a3d7db216d22491d8141b84d2235da3773eeef9060a7894c00fba",
+      "receiptSha256": "91cab1a63c5f954e9d301b7d8696f13036119d7ba76e7dde6a2e0744ef64806b",
+      "observationMs": 1338,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 183,
+          "function": "eye"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 250,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "name": "复制眼扣定位 · 黄铜眼扣 1-2",
+      "line": 254,
+      "parts": 9,
+      "triangles": 5384,
+      "nativeStateIndex": 24,
+      "nativeRevision": 24,
+      "nativeType": "duplicateObjects",
+      "sourceFile": "create_boots.py",
+      "sourceText": "            a.duplicate('黄铜眼扣 %s-%s'%(j+1,k+1),first,p)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 188,
+      "directNativeOperationText": "        self.s.op('复制眼扣定位 · '+name,{'type':'duplicateObjects','node':src,'nodes':[src],",
+      "checkpointSha256": "e3eaa9fa750be2d9a61ff9188a738428e9c83cbebb690a45ea115953b16895bd",
+      "requestSha256": "199ba5f74a11aef89a5d265143954de5f158a995dfc9b9f8a3d8262aa949a5c2",
+      "receiptSha256": "4229c21ca2b7a3d192805895be05efd839af20be4f593bebb97bee37f98a6876",
+      "observationMs": 2461.3000000002794,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 188,
+          "function": "duplicate"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 254,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "name": "复制眼扣定位 · 黄铜眼扣 2-1",
+      "line": 254,
+      "parts": 10,
+      "triangles": 6152,
+      "nativeStateIndex": 25,
+      "nativeRevision": 25,
+      "nativeType": "duplicateObjects",
+      "sourceFile": "create_boots.py",
+      "sourceText": "            a.duplicate('黄铜眼扣 %s-%s'%(j+1,k+1),first,p)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 188,
+      "directNativeOperationText": "        self.s.op('复制眼扣定位 · '+name,{'type':'duplicateObjects','node':src,'nodes':[src],",
+      "checkpointSha256": "b267db3357222ef9baa7554e2bc01e35d0f075c177a779de9fba7ea220dae634",
+      "requestSha256": "f2bac49539820e7b24ea5037afe2d39847104c5ca4b85d59d99b6c8bea3b1b1f",
+      "receiptSha256": "84cc44dc74073d879769a2871e4b49a9d455c88abb804179ecb409ba2703c91b",
+      "observationMs": 2416.7000000001863,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 188,
+          "function": "duplicate"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 254,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "name": "复制眼扣定位 · 黄铜眼扣 2-2",
+      "line": 254,
+      "parts": 11,
+      "triangles": 6920,
+      "nativeStateIndex": 26,
+      "nativeRevision": 26,
+      "nativeType": "duplicateObjects",
+      "sourceFile": "create_boots.py",
+      "sourceText": "            a.duplicate('黄铜眼扣 %s-%s'%(j+1,k+1),first,p)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 188,
+      "directNativeOperationText": "        self.s.op('复制眼扣定位 · '+name,{'type':'duplicateObjects','node':src,'nodes':[src],",
+      "checkpointSha256": "b91422c37a5b4db004a78b825eac2ead5f9f6ae71bb87455e92eb3a3c3146dcc",
+      "requestSha256": "7ca7040b5c39d7dc96fddf778070486c2bfedba459218a355bf255e2df9575dd",
+      "receiptSha256": "43c6c22d8e93700b1bf94d57d7507248e150e2dd5876df234cdef012e2376f05",
+      "observationMs": 3087.5,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 188,
+          "function": "duplicate"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 254,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "name": "复制眼扣定位 · 黄铜眼扣 3-1",
+      "line": 254,
+      "parts": 12,
+      "triangles": 7688,
+      "nativeStateIndex": 27,
+      "nativeRevision": 27,
+      "nativeType": "duplicateObjects",
+      "sourceFile": "create_boots.py",
+      "sourceText": "            a.duplicate('黄铜眼扣 %s-%s'%(j+1,k+1),first,p)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 188,
+      "directNativeOperationText": "        self.s.op('复制眼扣定位 · '+name,{'type':'duplicateObjects','node':src,'nodes':[src],",
+      "checkpointSha256": "e8a8f8ccfbe92085f25d6c537c5e4895152a8b0f2d83622b37d8a61eb8ec9139",
+      "requestSha256": "e2b85b9aa898e981ed4450d3c995509637b572e747c876f071581284107d2964",
+      "receiptSha256": "0fd9244fc2872a8d1cc069358fa323fdb78ad7322824f2c03525621ba972954c",
+      "observationMs": 4153.600000000093,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 188,
+          "function": "duplicate"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 254,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "name": "复制眼扣定位 · 黄铜眼扣 3-2",
+      "line": 254,
+      "parts": 13,
+      "triangles": 8456,
+      "nativeStateIndex": 28,
+      "nativeRevision": 28,
+      "nativeType": "duplicateObjects",
+      "sourceFile": "create_boots.py",
+      "sourceText": "            a.duplicate('黄铜眼扣 %s-%s'%(j+1,k+1),first,p)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 188,
+      "directNativeOperationText": "        self.s.op('复制眼扣定位 · '+name,{'type':'duplicateObjects','node':src,'nodes':[src],",
+      "checkpointSha256": "c03e0692e66ea48eced9326b915ea0c92002b147b3bb96b3ed058986d55a4abc",
+      "requestSha256": "fb05c797f427e39df68958632f53b82edf73e204b88caed5cae7ed96d6f09c61",
+      "receiptSha256": "b0ffe9039198caf5bd0f03f4ac552364b9af34a8fd3a29759a0b03a2e62b691f",
+      "observationMs": 2103,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 188,
+          "function": "duplicate"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 254,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "name": "复制眼扣定位 · 黄铜眼扣 4-1",
+      "line": 254,
+      "parts": 14,
+      "triangles": 9224,
+      "nativeStateIndex": 29,
+      "nativeRevision": 29,
+      "nativeType": "duplicateObjects",
+      "sourceFile": "create_boots.py",
+      "sourceText": "            a.duplicate('黄铜眼扣 %s-%s'%(j+1,k+1),first,p)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 188,
+      "directNativeOperationText": "        self.s.op('复制眼扣定位 · '+name,{'type':'duplicateObjects','node':src,'nodes':[src],",
+      "checkpointSha256": "30722e2eb3d5e8b76bed297ce018e8ab74e8953d77f646feb94c36bc37ceacd4",
+      "requestSha256": "9f3f4166011149ed14f60f42ebb4f70ae8c3d0f220e0620e57e6fed9db4637d5",
+      "receiptSha256": "4758009cfa02ba63196953eb9d75c4d58af5489923b1b9016307de883189930c",
+      "observationMs": 930.2000000001863,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 188,
+          "function": "duplicate"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 254,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "name": "复制眼扣定位 · 黄铜眼扣 4-2",
+      "line": 254,
+      "parts": 15,
+      "triangles": 9992,
+      "nativeStateIndex": 30,
+      "nativeRevision": 30,
+      "nativeType": "duplicateObjects",
+      "sourceFile": "create_boots.py",
+      "sourceText": "            a.duplicate('黄铜眼扣 %s-%s'%(j+1,k+1),first,p)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 188,
+      "directNativeOperationText": "        self.s.op('复制眼扣定位 · '+name,{'type':'duplicateObjects','node':src,'nodes':[src],",
+      "checkpointSha256": "618f814b515470e3b16bad4fba7e1f63516bfc07205ddb7fd3d524c52b7b98f4",
+      "requestSha256": "76ee37dc9bc00c5b00520c612b58f146352c17427a8c5c71f82dcd7097e734e7",
+      "receiptSha256": "921e19ebf9e3094139a70868250cd184e0014998e800a4381c83ef159fc1d7a8",
+      "observationMs": 2281.1999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 188,
+          "function": "duplicate"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 254,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "name": "曲线放样 · 鞋眼压皮 · 1",
+      "line": 260,
+      "parts": 16,
+      "triangles": 10372,
+      "nativeStateIndex": 31,
+      "nativeRevision": 31,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('鞋眼压皮 · '+str(side+1),points,.0015,'trim',segments=12,count=3,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "92d5269f66fd9462e364706e14bbda590795b05df35f0b22849de32e1c0bf510",
+      "requestSha256": "f3a7d6337791ba9197a2ebc3c6b04e28a37fe1d733b5154b4d9ffe9fbd3fb861",
+      "receiptSha256": "5ba3bf2098fd840af8d8b0b20fbdf122266e153ba09461084a7e2aa96d755be9",
+      "observationMs": 2966.600000000093,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 260,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "name": "材质 · 鞋眼压皮 · 1",
+      "line": 260,
+      "parts": 16,
+      "triangles": 10372,
+      "nativeStateIndex": 32,
+      "nativeRevision": 32,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('鞋眼压皮 · '+str(side+1),points,.0015,'trim',segments=12,count=3,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "464c069aef274f8ce550dbfc7d9255189a23e4247ed97d34de55ba0a8ffdb61f",
+      "requestSha256": "df5c495be7c37465a82ac349652c68b3dabc55a7a12bc1f9f57f4bbffaa86ba5",
+      "receiptSha256": "2e3951f754107419c9b5320ba5f41019016300ad9a66ed8aa308d2471a0f00fc",
+      "observationMs": 1440.9000000003725,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 260,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "name": "曲线放样 · 鞋眼压皮 · 2",
+      "line": 260,
+      "parts": 17,
+      "triangles": 10752,
+      "nativeStateIndex": 33,
+      "nativeRevision": 33,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('鞋眼压皮 · '+str(side+1),points,.0015,'trim',segments=12,count=3,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "0faf6e685c8efca998233615b53e561eaf2cf0c84fb7095fffd9ab01822d23a8",
+      "requestSha256": "1506dfe7638173ba97bc7e22821510617729eafd4950f756b303c5340f93504b",
+      "receiptSha256": "ee9bf60ab5c8f759acb246153cb9cd874bfd85d371955e5ec082f67a42b6e588",
+      "observationMs": 2336.6999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 260,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "name": "材质 · 鞋眼压皮 · 2",
+      "line": 260,
+      "parts": 17,
+      "triangles": 10752,
+      "nativeStateIndex": 34,
+      "nativeRevision": 34,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('鞋眼压皮 · '+str(side+1),points,.0015,'trim',segments=12,count=3,",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "bd0833b4847ca8e13ef5e2db70fd825d5a0f67900bf518f82709444b180a7d27",
+      "requestSha256": "abebee857a1eb3f3b8b4bacb7a1d6e724fdffbd37b4a987a1d6dad6bf1df4373",
+      "receiptSha256": "ea87412750db2ed217f75a0e7c44bc5f20578bf008efa5410fd62d3b2f4a4ad5",
+      "observationMs": 1996.2000000001863,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 260,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "name": "曲线放样 · 穿绕交叉鞋带 · 1",
+      "line": 274,
+      "parts": 18,
+      "triangles": 11204,
+      "nativeStateIndex": 35,
+      "nativeRevision": 35,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('穿绕交叉鞋带 · '+str(strand+1),pts,.0017,'lace',12,3)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "b74dfe40579b809de9fe4f9abcdc27da9fa57e588f51548d1217f0b38ef69f60",
+      "requestSha256": "3c8dde70d76f6d92460aaa1e058a221f53ae8314f583ba7482c08d10710e1e7c",
+      "receiptSha256": "be7aa03f09d2edd0152434d446a146acd751b3153ca010a2c741ce648c990608",
+      "observationMs": 2190,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 274,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "name": "材质 · 穿绕交叉鞋带 · 1",
+      "line": 274,
+      "parts": 18,
+      "triangles": 11204,
+      "nativeStateIndex": 36,
+      "nativeRevision": 36,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('穿绕交叉鞋带 · '+str(strand+1),pts,.0017,'lace',12,3)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "ff4ae3d7d44349c9a978cee5ccf89cf4715f4cf648c3610197a607be9571e871",
+      "requestSha256": "e66f54a877d5e4bbc22d529e4b4ee24c20396d1b1a7918f59fea9269c7c9eab7",
+      "receiptSha256": "2abfb360b68a638df6c658b623990b2a0b618bf3a3d4e2b9ad3a1e7596973627",
+      "observationMs": 2011.7000000001863,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 274,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "name": "曲线放样 · 穿绕交叉鞋带 · 2",
+      "line": 274,
+      "parts": 19,
+      "triangles": 11656,
+      "nativeStateIndex": 37,
+      "nativeRevision": 37,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('穿绕交叉鞋带 · '+str(strand+1),pts,.0017,'lace',12,3)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "ed2b477723aa9c86a3879ce7bf72850381cc4624925ce955e98771c057e5e2c3",
+      "requestSha256": "5658f1087cd4e18c80f7db6bb352e904a350a0502142f7f377c2335fd16d175a",
+      "receiptSha256": "d7ac054e4db5faf25c6963e4ecd1ff66f9c64cdecdca9c4c7bf89c82e33d1297",
+      "observationMs": 1710.5,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 274,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "name": "材质 · 穿绕交叉鞋带 · 2",
+      "line": 274,
+      "parts": 19,
+      "triangles": 11656,
+      "nativeStateIndex": 38,
+      "nativeRevision": 38,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('穿绕交叉鞋带 · '+str(strand+1),pts,.0017,'lace',12,3)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "4cd2225141285a1c83503893ac075d23f53f1d551fb6bdb8351946801adc8da2",
+      "requestSha256": "51eb383921a8749e14c362606a1341f93e6ca168ee17b230440c5974e0a5c0d9",
+      "receiptSha256": "2c186a54b682e86df8af58a63346edcfb352737eac96fda756bc1410570d6794",
+      "observationMs": 1251.9000000003725,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 274,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "name": "曲线放样 · 系带蝴蝶结 · 左环",
+      "line": 286,
+      "parts": 20,
+      "triangles": 12036,
+      "nativeStateIndex": 39,
+      "nativeRevision": 39,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('系带蝴蝶结 · '+('左环' if side<0 else '右环'),points,.0022,'rose',12,3)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "231e098bd429210d5cd2fc3e29f7b531398f958822d0be041fe45a364561a094",
+      "requestSha256": "39546d9cfcaeb3274a9dfadd616b930ef8e2e7d168361bae055460fbf65376b4",
+      "receiptSha256": "455c682c2b158a4d052376f02320c3d49ff86e09375549b926f37d2811b82999",
+      "observationMs": 953.8000000002794,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 286,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "name": "材质 · 系带蝴蝶结 · 左环",
+      "line": 286,
+      "parts": 20,
+      "triangles": 12036,
+      "nativeStateIndex": 40,
+      "nativeRevision": 40,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('系带蝴蝶结 · '+('左环' if side<0 else '右环'),points,.0022,'rose',12,3)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "5225d2435e5a816cd177b45c281ff4007e537a3086fc51b80c6723991b908ab5",
+      "requestSha256": "601814b3603b6ff0b4a69a2e81cc09b8e40d98fc73e7a8494edca9c44bcbe3df",
+      "receiptSha256": "4bd0db174bd5a5ace3a005a012189ed37e683661fbce0e41d9582caea33da60d",
+      "observationMs": 1582.1000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 286,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "name": "曲线放样 · 系带蝴蝶结 · 右环",
+      "line": 286,
+      "parts": 21,
+      "triangles": 12416,
+      "nativeStateIndex": 41,
+      "nativeRevision": 41,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('系带蝴蝶结 · '+('左环' if side<0 else '右环'),points,.0022,'rose',12,3)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "90e36519b9e172d9787618c40b3c63a5bf71be37cc3c49ba9b2d301c731b879e",
+      "requestSha256": "f073af8e6f6fff0daa7b127cbabd02414bd6a1d7a5f60cc90116f18d6bbaae5c",
+      "receiptSha256": "59049ba9f8efd241ec5acfbbf70d9b2f0a25e61547abcc68726c8921aeab4059",
+      "observationMs": 1024.1000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 286,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "name": "材质 · 系带蝴蝶结 · 右环",
+      "line": 286,
+      "parts": 21,
+      "triangles": 12416,
+      "nativeStateIndex": 42,
+      "nativeRevision": 42,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('系带蝴蝶结 · '+('左环' if side<0 else '右环'),points,.0022,'rose',12,3)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "4f9ea0c86a94cc8a9175956fc65bab87e0aba5957ee76b37fbdc960db696ca7c",
+      "requestSha256": "235251534b934753506f1ed09118cb1d3005e3ff5d30a7f4ef53c2d17bc8b3a4",
+      "receiptSha256": "9315ab869f387115d044c78a3af29b8877d92c88298f5fa308787d48f3532cca",
+      "observationMs": 1040.9000000003725,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 286,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "name": "曲线放样 · 打结前的鞋带端 · 1",
+      "line": 288,
+      "parts": 22,
+      "triangles": 12512,
+      "nativeStateIndex": 43,
+      "nativeRevision": 43,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('打结前的鞋带端 · '+str(k+1),",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "1e48858acbee7656295423013a59ae766db725584ee8b5db3f7aa5ed741874d4",
+      "requestSha256": "2ff9a68f06289da65501edbdd943cdf6518adaaf7a8a12ad4589d02624114ad6",
+      "receiptSha256": "fd57b224dce3022d6eea7aa6308f6d496284a83b00db30c77d0cb633bb2eead2",
+      "observationMs": 1201.8000000002794,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 288,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "name": "材质 · 打结前的鞋带端 · 1",
+      "line": 288,
+      "parts": 22,
+      "triangles": 12512,
+      "nativeStateIndex": 44,
+      "nativeRevision": 44,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('打结前的鞋带端 · '+str(k+1),",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "e3f90f02f016b91bb8d83603e9a6a6507bce5d72c919f95b8256693870f50151",
+      "requestSha256": "7ec5762484c20d9fe29ad385ff4aa97381e9fad2d479e030af4cdde7cbc0b170",
+      "receiptSha256": "6f1b29e380e229ac2f23d0934ed2b84f3dae23e1d1ec7d9281d7b137e6573963",
+      "observationMs": 1795.6999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 288,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "name": "曲线放样 · 打结前的鞋带端 · 2",
+      "line": 288,
+      "parts": 23,
+      "triangles": 12608,
+      "nativeStateIndex": 45,
+      "nativeRevision": 45,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('打结前的鞋带端 · '+str(k+1),",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "fea0841a57830aeb4d970d086864443af832e3fc4465fde13908d1e427d0b341",
+      "requestSha256": "c03019067463ed803f1986b28325588e99eb5985e3f914c4c633bd1b71ddecb8",
+      "receiptSha256": "28851dd18bf33e401746eb96258f6d69e3aea55b1f1ec024e9d90d5a521b5960",
+      "observationMs": 2480,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 288,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "name": "材质 · 打结前的鞋带端 · 2",
+      "line": 288,
+      "parts": 23,
+      "triangles": 12608,
+      "nativeStateIndex": 46,
+      "nativeRevision": 46,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "        a.tube('打结前的鞋带端 · '+str(k+1),",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "1d6e26e9fc730cb30a5bfb37287ad842a6d07f396873eaaf1e325c92eea8568c",
+      "requestSha256": "c21b2d6a1fbdaec1bcc04c8fe82cd90590f69f4175ec934dfddd50d14bf554cf",
+      "receiptSha256": "493e6536d62f8f22a1d9b286009ca67313cfa153cd1c50d68875b4da79262da6",
+      "observationMs": 2518.6999999997206,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 288,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "name": "曲线放样 · 蝴蝶结中心扣",
+      "line": 290,
+      "parts": 24,
+      "triangles": 12676,
+      "nativeStateIndex": 47,
+      "nativeRevision": 47,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.tube('蝴蝶结中心扣',[(BASE_X-.004,.174,-.028),(BASE_X+.004,.174,-.028)],.0035,'rose',12,2)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "92f2051064d0f88b3dc448809b62b3c8dc951e46b140f47fc71f3e0f7a4ade97",
+      "requestSha256": "0af4663ffa4b0e24238cbbb00736d8116e63ff02fd75fc07fd13f0d8c5e5dcc8",
+      "receiptSha256": "cc0bda9f8fe0119ef15375fa84a22398b220ddd47caedc5072f586002a87c455",
+      "observationMs": 1475,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 290,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "name": "材质 · 蝴蝶结中心扣",
+      "line": 290,
+      "parts": 24,
+      "triangles": 12676,
+      "nativeStateIndex": 48,
+      "nativeRevision": 48,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.tube('蝴蝶结中心扣',[(BASE_X-.004,.174,-.028),(BASE_X+.004,.174,-.028)],.0035,'rose',12,2)",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "84fdf150e3b88db2a32ad23346a7de57200ef87eed67ec4f47ba46dbcb397960",
+      "requestSha256": "0c51cc3dd845dda2a6fd921960e5d5fd6cb9a4a293f103bc3682e5fb59a19a8f",
+      "receiptSha256": "f544e126dbc67225c9829fec2baf572b46855f9a58001c95b51746ff990977d1",
+      "observationMs": 1090.5,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 290,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "name": "曲线放样 · 后跟提环",
+      "line": 293,
+      "parts": 25,
+      "triangles": 13080,
+      "nativeStateIndex": 49,
+      "nativeRevision": 49,
+      "nativeType": "loft",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.tube('后跟提环',[(BASE_X,.162,.094),(BASE_X,.183,.099),(BASE_X,.198,.095),",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 142,
+      "directNativeOperationText": "        self.s.op('曲线放样 · '+name,{'type':'loft','sections':sections,'segments':segments,'count':count,",
+      "checkpointSha256": "d25d56d339390c0a9389be053afd65faa34371107d5820cd6955325fb200769d",
+      "requestSha256": "5e26ad01e58f15bbd56b055e5aaab7ecad443b08cf8850f7d9ed9be624d53166",
+      "receiptSha256": "1a24ab038ce081c84339ade67698dad40216fe9aa4dfd269c9ea36c3b51b2dc7",
+      "observationMs": 1247.5,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 142,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 293,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "name": "材质 · 后跟提环",
+      "line": 293,
+      "parts": 25,
+      "triangles": 13080,
+      "nativeStateIndex": 50,
+      "nativeRevision": 50,
+      "nativeType": "assignMaterial",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.tube('后跟提环',[(BASE_X,.162,.094),(BASE_X,.183,.099),(BASE_X,.198,.095),",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 105,
+      "directNativeOperationText": "            self.s.op('材质 · '+name,request); self.s.materials.add(label)",
+      "checkpointSha256": "f27552673b03c866d8475e087396994ce776e8001600814da1972eefbd5d3775",
+      "requestSha256": "0d9ab2ee61ac3246e9be585e7c7ab161e73d7564aef411d5e3a19e5bb0888730",
+      "receiptSha256": "d46361480119e88ab9b985dd4354b6e27f61b75deed08b5d872363ecbf2ddd61",
+      "observationMs": 1044.1000000000931,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 105,
+          "function": "color"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 145,
+          "function": "tube"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 293,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "name": "整靴批量复制 · 对称中性鞋楦成双",
+      "line": 297,
+      "parts": 50,
+      "triangles": 26160,
+      "nativeStateIndex": 51,
+      "nativeRevision": 51,
+      "nativeType": "duplicateObjects",
+      "sourceFile": "create_boots.py",
+      "sourceText": "    a.duplicate_pair()",
+      "sourceLineOrigin": "actually recorded outer build call; direct native operation line retained",
+      "directNativeOperationLine": 196,
+      "directNativeOperationText": "        self.s.op('整靴批量复制 · 对称中性鞋楦成双',{'type':'duplicateObjects','node':src[0],'nodes':src,'offset':[.176,0,0]})",
+      "checkpointSha256": "b0e963fa41a2b0eee79dc874dd14759552a1b6f6bbb1d18c57e2762a66485168",
+      "requestSha256": "d3e4a597f8045f4d439284d3f53242d542000369dbf6f0782f63352dc5312a1d",
+      "receiptSha256": "9b14a3333b59c7ec86d6a7ed6db3a9c14efdb31148a622ef114b7a493aa8520c",
+      "observationMs": 1513.5,
+      "sourceCallStack": [
+        {
+          "file": "create_boots.py",
+          "line": 196,
+          "function": "duplicate_pair"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 297,
+          "function": "make"
+        },
+        {
+          "file": "create_boots.py",
+          "line": 312,
+          "function": "<module>"
+        }
+      ]
+    }
+  ],
+  "parts": 50,
+  "triangles": 26160,
+  "buildSeconds": 22.08304676700027,
+  "sourceSha256": "804cd40139f313e14929a5f1a2d31a420a541a7f93f271cc0b4bf95ae5c64e62",
+  "scope": "actual committed native operations; source-line recorded during authoring, later native archive-prefix replay exact against author checkpoints",
+  "sourceArchiveSha256": "e3ddd12841a98a5f647723d45b8953dfe2ddac499c55b6682c759d4a59a27bf2",
+  "authorReportSha256": "a1b64b759921c5a0eb871305201c3be5b0fe04c11927a98708009f8c5bdd425a",
+  "replayReportSha256": "39bbbaa35197e30581195dffaafb2a18195319faa9bfad50c1c3ea328e337be0"
+}

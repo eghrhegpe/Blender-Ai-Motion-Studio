@@ -213,7 +213,20 @@ class CourseCheckTest(unittest.TestCase):
             with self.subTest(course=path.stem):
                 report = course_check.check_course(path)
                 self.assertTrue(report["ok"], f"{path.stem}: {report['message']}")
-                self.assertEqual(report["warnings"], [], f"{path.stem}: {report['warnings']}")
+                data = json.loads(path.read_text(encoding="utf-8-sig"))
+                if data.get("kind") == "procedural":
+                    # Clean CI has no local build video; publication independently
+                    # validates the staged video. Legacy summary-only data is not
+                    # an acceptable registered course.
+                    self.assertIn("evidence", data)
+                    allowed = {
+                        "程序化记录与源码已核验，但本地无影片，尚未校验影片 SHA-256",
+                        "影片 SHA-256 已核验，但 ffprobe 不可用，未核验实际帧数/帧率/时长",
+                    }
+                    self.assertTrue(all(x["message"] in allowed for x in report["warnings"]),
+                                    f"{path.stem}: {report['warnings']}")
+                else:
+                    self.assertEqual(report["warnings"], [], f"{path.stem}: {report['warnings']}")
 
 
 if __name__ == "__main__":

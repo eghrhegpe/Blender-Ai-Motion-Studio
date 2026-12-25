@@ -57,6 +57,8 @@ def course_verbs(root=ROOT):
     for path in quickref.course_sources(root):
         import json
         data = json.loads(path.read_text(encoding="utf-8-sig"))
+        if data.get("kind") == "procedural":
+            continue  # event ranges are not DSL commands
         for chapter in data.get("chapters", []):
             for step in chapter.get("steps", []):
                 verbs.add(step["cmd"].split()[0])

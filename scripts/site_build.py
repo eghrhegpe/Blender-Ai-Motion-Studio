@@ -1298,7 +1298,13 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     from tools.build_procedural_player import build_player
                     with tempfile.TemporaryDirectory(prefix="bams-procedural-") as tmp:
                         folder = Path(tmp) / "player"
-                        report = build_player(course_file, folder, media_path=media)
+                        repository = manifest.get("repository") or ""
+                        source_repo_href = (f"https://github.com/{repository}/tree/master/courses/{cid}"
+                                            if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)
+                                            else None)
+                        report = build_player(course_file, folder, media_path=media,
+                                              course_index_href=rel_url(out, plan.course_index_out),
+                                              source_repo_href=source_repo_href)
                         payload = {p.name: p.read_bytes() for p in folder.iterdir() if p.is_file()}
                     pages[out] = payload.pop("index.html").decode("utf-8")
                     for name, content in payload.items():

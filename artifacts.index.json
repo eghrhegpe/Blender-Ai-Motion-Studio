@@ -28,6 +28,29 @@
         "video": "lesson.mp4",
         "poster": "cover.jpg"
       }
+    },
+    {
+      "course": "n26-native-boots",
+      "version": "V1",
+      "source": {
+        "kind": "git-branch",
+        "ref": "ci-artifacts",
+        "path": "course-n26-native-boots-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "543afaa69179e5f17d92b17438ca0b8b261bff459fb0984114582dd0b30182b6",
+          "size": 52327
+        },
+        "lesson.mp4": {
+          "sha256": "44a2f7e07aea46dea5f8f100d41aedbc1e59523d28e07de259134412ed7ddf45",
+          "size": 209979
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4"
+      }
     }
   ]
 }

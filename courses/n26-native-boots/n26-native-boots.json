@@ -1,0 +1,768 @@
+{
+  "kind": "procedural",
+  "title": "N26 COCOA LACE · 可可系带短靴",
+  "subtitle": "Arachne 原生事务 · 实际代码行与存档复现",
+  "summary": "原生事务当场记录代码行，存档原生前缀逐状态对照；非原始键鼠录屏",
+  "closing": "N26 COCOA LACE · 可可系带短靴",
+  "source": {
+    "script": "courses/n26-native-boots/n26-native-boots_build.py",
+    "entry": "make",
+    "parts": 50,
+    "triangles": 26160,
+    "steps": 51,
+    "buildSeconds": 22.08304676700027,
+    "observationMs": 79893.3
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 31.875,
+    "frames": 765,
+    "fps": 24,
+    "shots": 51
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n26-native-boots/n26-native-boots_build.py",
+      "sha256": "804cd40139f313e14929a5f1a2d31a420a541a7f93f271cc0b4bf95ae5c64e62",
+      "bytes": 16834
+    },
+    "events": {
+      "file": "courses/n26-native-boots/events.json",
+      "sha256": "7daf0e712b82140635364d8f4026003ed11e9dd2a1ca6bcf4fbf04ab9c488a72",
+      "bytes": 70241
+    },
+    "timeline": {
+      "file": "courses/n26-native-boots/timeline.json",
+      "sha256": "56b59ff6bd9fc84c4661f3d87498ddba8ec846b1481e06dcb88680de0e766699",
+      "bytes": 16132
+    },
+    "film": {
+      "file": "build/n26-native-boots/output/n26-native-boots/lesson.mp4",
+      "sha256": "44a2f7e07aea46dea5f8f100d41aedbc1e59523d28e07de259134412ed7ddf45",
+      "bytes": 209979
+    }
+  },
+  "chapters": [
+    {
+      "title": "截面放样 · 浅色鞋垫",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 124,
+      "sourceLine": 216,
+      "steps": [
+        0,
+        0
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 浅色鞋垫",
+      "at": 0.75,
+      "firstFrame": 18,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 124,
+      "sourceLine": 216,
+      "steps": [
+        1,
+        1
+      ],
+      "shots": 1
+    },
+    {
+      "title": "截面放样 · 前掌橡胶外底",
+      "at": 1.5,
+      "firstFrame": 36,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 2,
+      "trianglesTo": 312,
+      "sourceLine": 220,
+      "steps": [
+        2,
+        2
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 前掌橡胶外底",
+      "at": 2.25,
+      "firstFrame": 54,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 312,
+      "sourceLine": 220,
+      "steps": [
+        3,
+        3
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 前掌橡胶外底",
+      "at": 3.0,
+      "firstFrame": 72,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 312,
+      "sourceLine": 220,
+      "steps": [
+        4,
+        4
+      ],
+      "shots": 1
+    },
+    {
+      "title": "截面放样 · 独立厚跟防滑底",
+      "at": 3.375,
+      "firstFrame": 81,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 3,
+      "trianglesTo": 500,
+      "sourceLine": 224,
+      "steps": [
+        5,
+        5
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 独立厚跟防滑底",
+      "at": 4.125,
+      "firstFrame": 99,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 500,
+      "sourceLine": 224,
+      "steps": [
+        6,
+        6
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 独立厚跟防滑底",
+      "at": 4.875,
+      "firstFrame": 117,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 3,
+      "trianglesTo": 500,
+      "sourceLine": 224,
+      "steps": [
+        7,
+        7
+      ],
+      "shots": 1
+    },
+    {
+      "title": "截面放样 · 连续深色支撑底",
+      "at": 5.25,
+      "firstFrame": 126,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 4,
+      "trianglesTo": 816,
+      "sourceLine": 229,
+      "steps": [
+        8,
+        8
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 连续深色支撑底",
+      "at": 6.0,
+      "firstFrame": 144,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 816,
+      "sourceLine": 229,
+      "steps": [
+        9,
+        9
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 连续深色支撑底",
+      "at": 6.75,
+      "firstFrame": 162,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 4,
+      "trianglesTo": 816,
+      "sourceLine": 229,
+      "steps": [
+        10,
+        10
+      ],
+      "shots": 1
+    },
+    {
+      "title": "截面放样 · 浅色撞色沿条",
+      "at": 7.125,
+      "firstFrame": 171,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 5,
+      "trianglesTo": 1132,
+      "sourceLine": 232,
+      "steps": [
+        11,
+        11
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 浅色撞色沿条",
+      "at": 7.875,
+      "firstFrame": 189,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 5,
+      "trianglesTo": 1132,
+      "sourceLine": 232,
+      "steps": [
+        12,
+        12
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 浅色撞色沿条",
+      "at": 8.625,
+      "firstFrame": 207,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 5,
+      "trianglesTo": 1132,
+      "sourceLine": 232,
+      "steps": [
+        13,
+        13
+      ],
+      "shots": 1
+    },
+    {
+      "title": "截面放样 · 立体鞋面与真实内腔",
+      "at": 9.0,
+      "firstFrame": 216,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 6,
+      "trianglesTo": 2568,
+      "sourceLine": 235,
+      "steps": [
+        14,
+        14
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐环塑形 · 立体鞋面与真实内腔",
+      "at": 9.75,
+      "firstFrame": 234,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 6,
+      "trianglesTo": 2568,
+      "sourceLine": 235,
+      "steps": [
+        15,
+        15
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 立体鞋面与真实内腔",
+      "at": 10.5,
+      "firstFrame": 252,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 6,
+      "trianglesTo": 2568,
+      "sourceLine": 235,
+      "steps": [
+        16,
+        16
+      ],
+      "shots": 1
+    },
+    {
+      "title": "新增圆环 · 鞋口卷边压条",
+      "at": 10.875,
+      "firstFrame": 261,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 7,
+      "trianglesTo": 3848,
+      "sourceLine": 238,
+      "steps": [
+        17,
+        17
+      ],
+      "shots": 1
+    },
+    {
+      "title": "压圆鞋口的闭合软边 · 鞋口卷边压条",
+      "at": 11.625,
+      "firstFrame": 279,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 7,
+      "trianglesTo": 3848,
+      "sourceLine": 238,
+      "steps": [
+        18,
+        18
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 鞋口卷边压条",
+      "at": 12.375,
+      "firstFrame": 297,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 7,
+      "trianglesTo": 3848,
+      "sourceLine": 238,
+      "steps": [
+        19,
+        19
+      ],
+      "shots": 1
+    },
+    {
+      "title": "新增圆环 · 左列底部黄铜眼扣",
+      "at": 12.75,
+      "firstFrame": 306,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 8,
+      "trianglesTo": 4616,
+      "sourceLine": 250,
+      "steps": [
+        20,
+        20
+      ],
+      "shots": 1
+    },
+    {
+      "title": "设定孔径、线径和朝向 · 左列底部黄铜眼扣",
+      "at": 13.5,
+      "firstFrame": 324,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 8,
+      "trianglesTo": 4616,
+      "sourceLine": 250,
+      "steps": [
+        21,
+        21
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 左列底部黄铜眼扣",
+      "at": 14.25,
+      "firstFrame": 342,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 8,
+      "trianglesTo": 4616,
+      "sourceLine": 250,
+      "steps": [
+        22,
+        22
+      ],
+      "shots": 1
+    },
+    {
+      "title": "复制眼扣定位 · 黄铜眼扣 1-",
+      "at": 14.625,
+      "firstFrame": 351,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 9,
+      "trianglesTo": 5384,
+      "sourceLine": 254,
+      "steps": [
+        23,
+        23
+      ],
+      "shots": 1
+    },
+    {
+      "title": "复制眼扣定位 · 黄铜眼扣 2- 25–26",
+      "at": 15.125,
+      "firstFrame": 363,
+      "count": 2,
+      "partsDelta": 2,
+      "partsTo": 11,
+      "trianglesTo": 6920,
+      "sourceLine": 254,
+      "steps": [
+        24,
+        25
+      ],
+      "shots": 2
+    },
+    {
+      "title": "复制眼扣定位 · 黄铜眼扣 3- 27–28",
+      "at": 16.125,
+      "firstFrame": 387,
+      "count": 2,
+      "partsDelta": 2,
+      "partsTo": 13,
+      "trianglesTo": 8456,
+      "sourceLine": 254,
+      "steps": [
+        26,
+        27
+      ],
+      "shots": 2
+    },
+    {
+      "title": "复制眼扣定位 · 黄铜眼扣 4- 29–30",
+      "at": 17.125,
+      "firstFrame": 411,
+      "count": 2,
+      "partsDelta": 2,
+      "partsTo": 15,
+      "trianglesTo": 9992,
+      "sourceLine": 254,
+      "steps": [
+        28,
+        29
+      ],
+      "shots": 2
+    },
+    {
+      "title": "曲线放样 · 鞋眼压皮 · ",
+      "at": 18.125,
+      "firstFrame": 435,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 16,
+      "trianglesTo": 10372,
+      "sourceLine": 260,
+      "steps": [
+        30,
+        30
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 鞋眼压皮 · ",
+      "at": 18.875,
+      "firstFrame": 453,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 16,
+      "trianglesTo": 10372,
+      "sourceLine": 260,
+      "steps": [
+        31,
+        31
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 鞋眼压皮 · ",
+      "at": 19.25,
+      "firstFrame": 462,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 17,
+      "trianglesTo": 10752,
+      "sourceLine": 260,
+      "steps": [
+        32,
+        32
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 鞋眼压皮 · ",
+      "at": 20.0,
+      "firstFrame": 480,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 17,
+      "trianglesTo": 10752,
+      "sourceLine": 260,
+      "steps": [
+        33,
+        33
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 穿绕交叉鞋带 · ",
+      "at": 20.375,
+      "firstFrame": 489,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 18,
+      "trianglesTo": 11204,
+      "sourceLine": 274,
+      "steps": [
+        34,
+        34
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 穿绕交叉鞋带 · ",
+      "at": 21.125,
+      "firstFrame": 507,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 18,
+      "trianglesTo": 11204,
+      "sourceLine": 274,
+      "steps": [
+        35,
+        35
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 穿绕交叉鞋带 · ",
+      "at": 21.5,
+      "firstFrame": 516,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 19,
+      "trianglesTo": 11656,
+      "sourceLine": 274,
+      "steps": [
+        36,
+        36
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 穿绕交叉鞋带 · ",
+      "at": 22.25,
+      "firstFrame": 534,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 19,
+      "trianglesTo": 11656,
+      "sourceLine": 274,
+      "steps": [
+        37,
+        37
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 系带蝴蝶结 · 左环",
+      "at": 22.625,
+      "firstFrame": 543,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 20,
+      "trianglesTo": 12036,
+      "sourceLine": 286,
+      "steps": [
+        38,
+        38
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 系带蝴蝶结 · 左环",
+      "at": 23.375,
+      "firstFrame": 561,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 20,
+      "trianglesTo": 12036,
+      "sourceLine": 286,
+      "steps": [
+        39,
+        39
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 系带蝴蝶结 · 右环",
+      "at": 23.75,
+      "firstFrame": 570,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 21,
+      "trianglesTo": 12416,
+      "sourceLine": 286,
+      "steps": [
+        40,
+        40
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 系带蝴蝶结 · 右环",
+      "at": 24.5,
+      "firstFrame": 588,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 21,
+      "trianglesTo": 12416,
+      "sourceLine": 286,
+      "steps": [
+        41,
+        41
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 打结前的鞋带端 · ",
+      "at": 24.875,
+      "firstFrame": 597,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 22,
+      "trianglesTo": 12512,
+      "sourceLine": 288,
+      "steps": [
+        42,
+        42
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 打结前的鞋带端 · ",
+      "at": 25.625,
+      "firstFrame": 615,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 22,
+      "trianglesTo": 12512,
+      "sourceLine": 288,
+      "steps": [
+        43,
+        43
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 打结前的鞋带端 · ",
+      "at": 26.0,
+      "firstFrame": 624,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 23,
+      "trianglesTo": 12608,
+      "sourceLine": 288,
+      "steps": [
+        44,
+        44
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 打结前的鞋带端 · ",
+      "at": 26.75,
+      "firstFrame": 642,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 23,
+      "trianglesTo": 12608,
+      "sourceLine": 288,
+      "steps": [
+        45,
+        45
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 蝴蝶结中心扣",
+      "at": 27.125,
+      "firstFrame": 651,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 24,
+      "trianglesTo": 12676,
+      "sourceLine": 290,
+      "steps": [
+        46,
+        46
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 蝴蝶结中心扣",
+      "at": 27.875,
+      "firstFrame": 669,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 24,
+      "trianglesTo": 12676,
+      "sourceLine": 290,
+      "steps": [
+        47,
+        47
+      ],
+      "shots": 1
+    },
+    {
+      "title": "曲线放样 · 后跟提环",
+      "at": 28.25,
+      "firstFrame": 678,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 25,
+      "trianglesTo": 13080,
+      "sourceLine": 293,
+      "steps": [
+        48,
+        48
+      ],
+      "shots": 1
+    },
+    {
+      "title": "材质 · 后跟提环",
+      "at": 29.0,
+      "firstFrame": 696,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 25,
+      "trianglesTo": 13080,
+      "sourceLine": 293,
+      "steps": [
+        49,
+        49
+      ],
+      "shots": 1
+    },
+    {
+      "title": "整靴批量复制 · 对称中性鞋楦成双",
+      "at": 29.375,
+      "firstFrame": 705,
+      "count": 1,
+      "partsDelta": 25,
+      "partsTo": 50,
+      "trianglesTo": 26160,
+      "sourceLine": 297,
+      "steps": [
+        50,
+        50
+      ],
+      "shots": 1
+    }
+  ]
+}

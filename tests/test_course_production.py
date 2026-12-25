@@ -72,6 +72,17 @@ class CourseProductionPlanTest(unittest.TestCase):
         ])
         self.assertEqual(result["skipped"], [])
 
+    def test_registered_procedural_source_is_site_only(self):
+        write(self.root / "courses" / "proc" / "proc.json",
+              json.dumps({"kind": "procedural", "title": "Recorded build"}))
+        write(self.root / "courses" / "catalog.json",
+              json.dumps({"courses": {"alpha": {}, "beta": {}, "hidden": {"hidden": True}, "proc": {}}}))
+        result = course_production.plan(self.root, ["courses/proc/proc.json"])
+        self.assertEqual(result["matrix"], [])
+        self.assertTrue(result["impact"]["site_changed"])
+        shared = course_production.plan(self.root, ["engine/mesh_ops.py"])
+        self.assertNotIn("proc", shared["candidates"])
+
     def test_readme_only_produces_nothing(self):
         self.write_index([self.index_entry("alpha", "V1")])
         result = course_production.plan(self.root, ["README.md", "docs/SITE.md"])
