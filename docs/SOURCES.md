@@ -12,17 +12,26 @@
 | 中文字体 | [构建说明](../README.md#构建与打包课程)记录运行时选用的系统字体或用户指定字体；未发现字体文件随当前仓库追踪。 | 如需随离线包附带字体文件，另查该字体的许可证和附带声明，不能因能本地渲染就默认可以分发字体文件。 |
 | 项目灵感 | [AI All-Round Bench](https://github.com/Wendystar0628/AI-All-Round-Bench)和 [README 原始演示链接](../README.md#灵感来源)。 | 灵感引用不等于复制或授权；以后若纳入外部代码、题面或素材，逐项记入。 |
 
+## 一节课有四个来源维度，分别如实记录
 
-## 成片顶栏标的是来源，不是出品方
+课程成片涉及的"谁做的"不是一件事，是四件。四维可以不同，不能互相顶替：
 
-课程成片的顶栏显示哪个名字，由这一课的几何实际来自哪里决定，字段是课程 JSON 的 `brand`，`engine/film.py` 里默认取 `Blender`：
-
-| 顶栏 | 含义 | 依据 |
+| 维度 | Blender 课 | Arachne 课 |
 | --- | --- | --- |
-| `Blender` | 每一步操作在 Blender 里执行，几何与快照由 Blender 真实运行后导出，视频按快照重绘 | `engine/export.py` 写 `topology.json` / `mesh.json`，`engine/film.py` 重绘 |
-| `Arachne` | 几何由 Arachne 的事务指令生成，再翻译成按键序列 | 课程 JSON 声明 `"brand": "Arachne"`，翻译记录在该课 README |
+| 几何生产者 | Blender 真实执行：`engine/export.py` 在 Blender 进程内跑，导出 `mesh.json` / `topology.json` | Arachne 原生事务：arac 指令生成几何，本仓库只翻译不改几何 |
+| 内容验证 | Blender 进程内的几何检查（`studio.py` 的 geometry-check，`call(..., "check")`） | Arachne 事务证据加顶点对账（`workbench/arachne-course/analyze_vertex_patch.py` 等） |
+| 视频生产 | `engine/film.py` 用 PIL 按快照重绘，**不调用 Blender 渲染** | 打包的 Arachne 原生 viewport：`scripts/arachne_native_render.mjs` 驱动 ARCD/V8，不复制 GPL 视觉代码、不自造按键事件 |
+| 项目出品方 | Motion Studio | Motion Studio |
 
-顶栏那个名字只说明操作与几何来自哪个软件，**不代表 Blender 或 Arachne 官方出品**，画面是按快照重绘的仿真界面，不打包也不分发对方本体。谁渲染就写谁：把 Blender 换成别的名字会让学习者以为要装另一个建模软件，也掩盖了课程几何的真实出处。
+成片顶栏那个名字只承担第一维（几何生产者）。字段是课程 JSON 的 `brand`，`engine/film.py` 默认取 `Blender`：
+
+```python
+brand=L.get('brand','Blender')
+```
+
+所以 Blender 执行几何的课写 Blender，Arachne 生成几何的课写 Arachne，两者都不需要靠删掉对方的名字来腾位置：把 Blender 换成别的名字，会让学习者以为要装另一个建模软件，同时掩盖了课程几何的真实出处。顶栏名字也不代表对方官方出品——画面是按快照重绘的仿真界面，不打包、不再分发对方本体。
+
+四个维度里只有第一维随 `brand` 变；验证、出片、出品三栏与 `brand` 无关，改 `brand` 不会改变任何一栏的实际实现。
 
 Blender、FFmpeg 及 [Python 依赖](../pyproject.toml)按各自项目的许可使用。Manim 在独立参考目录中只读查看，本仓库未因此引入其代码、素材或依赖。
 
