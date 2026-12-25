@@ -196,8 +196,8 @@ class SiteVisualContractTest(SiteBuildCase):
             self.assertIn(".table-scroll td::before{content:attr(data-label)", css)
             self.assertIn("details.nav-more{position:static", css)
             self.assertIn('<div class="nav-docs">', guide)
-            self.assertIn("header.top details.nav-more{position:relative;margin:0;padding:0;border:0", css)
-            self.assertIn("@media (max-width:980px)", css)
+            self.assertIn("details.nav-more{position:relative;margin:0;padding:0;border:0", css)
+            self.assertIn("@media (max-width:720px)", css)
 
             dev = files["dev/index.html"].decode("utf-8")
             self.assertIn('class="hub-head"', dev)

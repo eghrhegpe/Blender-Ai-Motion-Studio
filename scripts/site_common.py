@@ -64,7 +64,7 @@ def _footer_html(plan, out, note):
         links.append(f'<a href="{escape(rel_url(out, plan.dev_out), quote=True)}">开发者文档</a>')
     courses = plan.course_index_out
     if out != courses:
-        links.append(f'<a href="{escape(rel_url(out, courses), quote=True)}">课程库</a>')
+        links.append(f'<a href="{escape(rel_url(out, courses), quote=True)}">全部课程</a>')
     if plan.presentation_out and out != plan.presentation_out:
         links.append(f'<a href="{escape(rel_url(out, plan.presentation_out), quote=True)}">{escape(plan.page_titles.get("presentation") or "界面预览")}</a>')
     repo = plan.manifest.get("repository")

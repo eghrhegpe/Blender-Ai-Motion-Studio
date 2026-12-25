@@ -166,7 +166,7 @@ def main():
                 filter_ok = (filtered["levels"] == ["beginner"]
                              and filtered["visible"] == filtered["expected"] >= 1
                              and restored == filtered["total"])
-                ok = (library_title.strip() == "课程库" and paths_embed == 1
+                ok = (library_title.strip() == "全部课程" and paths_embed == 1
                       and level_filter == 4 and cards >= 1 and filter_ok and paths_strip["ok"])
                 print(f"{width:4d} clicks    {'PASS' if ok else 'FAIL'} home -> {href} ({library_title.strip()}) "
                       f"pathsEmbed={paths_embed} levelFilters={level_filter} cards={cards} "

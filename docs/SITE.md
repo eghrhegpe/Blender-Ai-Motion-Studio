@@ -136,6 +136,27 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 线上 GitHub Pages 部署首轮收敛提交后用 `python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium` 实测通过（390 / 420 / 1280）：`home → learn` 壳、`course → shell`、`practice → shell` 与 `projects` 链接全部命中；`learn` 壳 iframe 加载真实 viewer，视频 103.2s / 1440×810，步骤 00→01→02→01 正常，页面无横向溢出，Range 206 可用。
 
+## 顶栏排列与校验
+
+顶栏只有三段，顺序固定：
+
+`品牌` | `首页 · 全部课程 · 知识中心 · 作品实践 · Arachne 作品` | `开发者 ▾ · 参考 ▾`
+
+- `Arachne 作品` 固定收尾：它指向独立的场景作品画廊，不属于课程类入口，插在课程类和作品实践之间会让人以为它也是课程。
+- `全部课程` 就是课程总目录 `courses/index.html`。旧名「课程库」与「知识中心」并排时看不出哪个是课程清单、哪个是概念文档，所以导航文案、课程目录页 H1、页脚链接、404 与课程页的返回链接统一叫「全部课程」。
+- 断点只有一个（`max-width:720px`）。宽度不够时整条导航（主链接 + 文档菜单）一起换行：`header.top nav` 用 `min-width:max-content` 把两者当成一个整体，换行发生在品牌之外，而不是导航内部先断一行、把品牌夹在两组文字中间。
+- 主链接不做横向滚动兜底（旧规则的 `overflow-x:auto` 会静默裁掉最后一项），`.nav-docs` 也不再绝对定位压在主链接那一行上。
+- 通用 `details` 是卡片样式，导航菜单用 `details.nav-more` 显式清掉边框/底色/内边距，否则「开发者 / 参考」会渲染成两个独立按钮，和旁边的纯文字链接对不齐。
+
+校验与证据：
+
+```
+python3 tools/site_header_probe.py --label after     # 11 档宽度：1440 / 1280 / 1100 / 1024 / 980 / 900 / 820 / 768 / 640 / 480 / 390
+python3 -m pytest tests/test_site_nav.py -q          # 顺序、命名、无绝对定位、无滚动裁切、只有一个断点
+```
+
+探针会构建站点、逐档判定「整页横向溢出 / 主链接被裁 / 主链接与文档菜单矩形相交 / 品牌被夹在两行之间」并截图，结果写到 `docs/media/evidence/site-header/after.json` 与 `after-<宽度>.png`；改前基线用 `git worktree add /tmp/ms-before <base>` 在该工作树里跑同一脚本，产物存成 `before*`，可直接对照。
+
 ## 声明文件 `site.json`
 
 | 字段 | 作用 |
@@ -143,7 +164,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | `redirects` | 已合并旧页 → 新页的输出 slug 映射（`"docs/INDEX": "dev/index"`、`"paths/index": "courses/index"`），生成 `noindex` + `canonical` + `meta refresh` 跳转壳且不进 sitemap |
 | `title` / `lang` | 站点名与 `<html lang>` |
 | `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug，默认「开始选课 → courses」「直接在线跟练 → practice」）、`showcase_title` / `showcase_lead`、`featured`（课程 id 顺序）、`compare`（`strip.frames[]` 三帧对比：`image` / `step` / `label`；`sheet` 真实过程图：`image` / `title` / `note` / `alt` / `badge` / `course`）、`why`、`practice_title` / `practice_lead` / `practice_image` + `practice_alt` + `practice_caption`、`projects_title` |
-| `nav` | 顶栏分组；带 `"primary": true` 的组平铺为首页 / 课程库 / 作品实践，其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`practice`、`presentation`、`projects`、`learn`、`dev`；`paths` 仍可作为旧 slug 解析，但不再单独生成页面） |
+| `nav` | 顶栏分组；带 `"primary": true` 的组平铺为 首页 / 全部课程 / 知识中心 / 作品实践 / Arachne 作品（`Arachne 作品` 固定收尾，见上节），其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`practice`、`presentation`、`projects`、`learn`、`dev`；`paths` 仍可作为旧 slug 解析，但不再单独生成页面） |
 | `docs` | 公开的 Markdown 页面清单（**白名单**）；`slug` 决定输出路径，`nav` 覆盖导航文案 |
 | `courses` / `paths` / `projects` / `practice` / `presentation` / `dev` | 各入口标题、描述与（路线/实践）数据源路径；`presentation` 可带 `image` / `image_alt` / `image_caption` 实拍图 |
 | `exclude` | 仓库相对路径或通配符；命中目标的链接降级为纯文本、资源不拷贝 |

@@ -99,7 +99,7 @@ def render_dev_index(plan):
 
     repo = plan.manifest.get("repository")
     actions = [f'<a class="btn primary" href="{escape(rel_url(out, "index.html"), quote=True)}">← 返回首页</a>',
-               f'<a class="btn" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览课程库</a>']
+               f'<a class="btn" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览全部课程</a>']
     repo_html = ""
     if repo:
         repo_url = f"https://github.com/{repo}"

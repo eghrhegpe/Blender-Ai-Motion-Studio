@@ -67,7 +67,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     template = Path(__file__).with_name("procedural_player_template.html").read_text(encoding="utf-8")
     replacements = {"__TITLE__": html.escape(str(course["title"]), quote=True),
                     "__PLAYER_DATA__": json_script(data),
-                    "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回课程库</a>'
+                    "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回全部课程</a>'
                                       if course_index_href else ""),
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}

@@ -276,7 +276,7 @@ class Plan:
 
         self.page_titles = {
             "index": "首页",
-            "courses": courses_conf.get("title") or "课程库",
+            "courses": courses_conf.get("title") or "全部课程",
         }
         if self.paths_conf:
             self.page_titles["paths"] = self.paths_conf.get("title") or "学习路线"
@@ -746,11 +746,11 @@ def render_practice_index(plan, infos, categories, assignments):
     course_index_href = escape(rel_url(out, plan.course_index_out), quote=True)
     if ready:
         parts.append(f'<h2>可立即跟练 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
-        parts.append(f'<p class="small">尚未上线的课程只在<a href="{course_index_href}">课程库</a>'
+        parts.append(f'<p class="small">尚未上线的课程只在<a href="{course_index_href}">全部课程</a>'
                      '与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。</p>')
     else:
         parts.append('<h2>可立即跟练</h2><p class="small">还没有完成资产校验的在线跟练页；'
-                     f'尚未上线的课程在<a href="{course_index_href}">课程库</a>与对应课程详情中说明学习方式，'
+                     f'尚未上线的课程在<a href="{course_index_href}">全部课程</a>与对应课程详情中说明学习方式，'
                      '这里不重复维护未发布课程目录。</p>')
     body = "\n".join(parts)
     return render_shell(plan, out, title, body, source=plan.manifest.get("releases_index"),
@@ -943,7 +943,7 @@ def render_404(plan):
     body = ('<h1>404 · 页面不存在</h1>'
             '<p>你打开的地址没有对应页面，可能是链接过期或路径拼写有误。</p>'
             f'<ul><li><a href="{escape(home, quote=True)}">返回首页</a></li>'
-            f'<li><a href="{escape(courses, quote=True)}">浏览课程库</a></li>{practice}'
+            f'<li><a href="{escape(courses, quote=True)}">浏览全部课程</a></li>{practice}'
             f'<li><a href="{escape(docs_href, quote=True)}">阅读文档：{escape(docs_title)}</a></li></ul>')
     return render_shell(plan, "404.html", "页面不存在", body, noindex=True)
 
@@ -1317,7 +1317,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             info["procedural_ready"] = False
             procedural_reports[cid] = {"state": state}
             body = ('<p class="small"><a href="' + escape(rel_url(out, plan.course_index_out), quote=True)
-                    + '">返回课程库</a></p><h1>' + escape(info["title"]) + '</h1><p>'
+                    + '">返回全部课程</a></p><h1>' + escape(info["title"]) + '</h1><p>'
                     + escape(info["summary"]) + '</p><p>程序化建模记录（非快捷键跟练）。当前没有可核验的'
                     '完整源码、事件、拍摄时间轴和匹配成片，暂不提供播放。请使用原始证据重新导入并发布。</p>')
             pages[out] = render_shell(plan, out, info["title"], body,

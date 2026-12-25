@@ -37,7 +37,7 @@ class ProceduralSiteTests(unittest.TestCase):
             self.assertNotIn(prefix + "lesson.mp4", no_stage)
             public = site_build.build(root, use_releases=False, release_assets=staged)
             self.assertIn('id="player-data"', public[prefix + "index.html"].decode())
-            self.assertIn("返回课程库", public[prefix + "index.html"].decode())
+            self.assertIn("返回全部课程", public[prefix + "index.html"].decode())
             self.assertEqual(public[prefix + "lesson.mp4"], (folder / "lesson.mp4").read_bytes())
             self.assertNotIn(f"practice/{cid}/index.html", public)
             self.assertEqual(json.loads(public["site-manifest.json"])["procedural"][cid]["state"], "ready")

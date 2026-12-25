@@ -91,7 +91,7 @@ class SiteManifestContractTest(SiteBuildCase):
                     "docs/media/presentation-settings.webp"):
             self.assertIn(rel, files, rel)
         redirect = files["paths/index.html"].decode("utf-8")
-        self.assertIn("已合并：课程库", redirect)
+        self.assertIn("已合并：全部课程", redirect)
         self.assertIn('content="0; url=../courses/index.html"', redirect)
         manifest = json.loads(files["site-manifest.json"])
         for key in ("courses/paths.json", "courses/projects.json", "docs/LEARN.md", "site.json",

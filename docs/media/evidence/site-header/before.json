@@ -1,0 +1,734 @@
+{
+ "label": "before",
+ "root": "/tmp/ms-before",
+ "page": "index.html",
+ "widths": [
+  {
+   "width": 1440,
+   "rows": 1,
+   "clientW": 1440,
+   "scrollW": 1440,
+   "overflowX": false,
+   "headerH": 61,
+   "brand": {
+    "l": 40,
+    "r": 228,
+    "t": 18,
+    "b": 42
+   },
+   "primBox": {
+    "l": 242,
+    "r": 1258,
+    "t": 14,
+    "b": 47
+   },
+   "docsBox": {
+    "l": 1272,
+    "r": 1400,
+    "t": 14,
+    "b": 46
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 242,
+     "r": 291,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "课程库",
+     "l": 293,
+     "r": 357,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "知识中心",
+     "l": 359,
+     "r": 437,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "作品实践",
+     "l": 439,
+     "r": 518,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 520,
+     "r": 625,
+     "t": 14,
+     "b": 47
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-1440.webp"
+  },
+  {
+   "width": 1280,
+   "rows": 1,
+   "clientW": 1280,
+   "scrollW": 1280,
+   "overflowX": false,
+   "headerH": 61,
+   "brand": {
+    "l": 40,
+    "r": 228,
+    "t": 18,
+    "b": 42
+   },
+   "primBox": {
+    "l": 242,
+    "r": 1098,
+    "t": 14,
+    "b": 47
+   },
+   "docsBox": {
+    "l": 1112,
+    "r": 1240,
+    "t": 14,
+    "b": 46
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 242,
+     "r": 291,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "课程库",
+     "l": 293,
+     "r": 357,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "知识中心",
+     "l": 359,
+     "r": 437,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "作品实践",
+     "l": 439,
+     "r": 518,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 520,
+     "r": 625,
+     "t": 14,
+     "b": 47
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-1280.webp"
+  },
+  {
+   "width": 1100,
+   "rows": 1,
+   "clientW": 1100,
+   "scrollW": 1100,
+   "overflowX": false,
+   "headerH": 61,
+   "brand": {
+    "l": 40,
+    "r": 228,
+    "t": 18,
+    "b": 42
+   },
+   "primBox": {
+    "l": 242,
+    "r": 918,
+    "t": 14,
+    "b": 47
+   },
+   "docsBox": {
+    "l": 932,
+    "r": 1060,
+    "t": 14,
+    "b": 46
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 242,
+     "r": 291,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "课程库",
+     "l": 293,
+     "r": 357,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "知识中心",
+     "l": 359,
+     "r": 437,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "作品实践",
+     "l": 439,
+     "r": 518,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 520,
+     "r": 625,
+     "t": 14,
+     "b": 47
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-1100.webp"
+  },
+  {
+   "width": 1024,
+   "rows": 1,
+   "clientW": 1024,
+   "scrollW": 1024,
+   "overflowX": false,
+   "headerH": 61,
+   "brand": {
+    "l": 40,
+    "r": 228,
+    "t": 18,
+    "b": 42
+   },
+   "primBox": {
+    "l": 242,
+    "r": 842,
+    "t": 14,
+    "b": 47
+   },
+   "docsBox": {
+    "l": 856,
+    "r": 984,
+    "t": 14,
+    "b": 46
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 242,
+     "r": 291,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "课程库",
+     "l": 293,
+     "r": 357,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "知识中心",
+     "l": 359,
+     "r": 437,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "作品实践",
+     "l": 439,
+     "r": 518,
+     "t": 14,
+     "b": 47
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 520,
+     "r": 625,
+     "t": 14,
+     "b": 47
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-1024.webp"
+  },
+  {
+   "width": 980,
+   "rows": 1,
+   "clientW": 980,
+   "scrollW": 980,
+   "overflowX": false,
+   "headerH": 84,
+   "brand": {
+    "l": 39,
+    "r": 205,
+    "t": 10,
+    "b": 32
+   },
+   "primBox": {
+    "l": 39,
+    "r": 941,
+    "t": 39,
+    "b": 74
+   },
+   "docsBox": {
+    "l": 823,
+    "r": 941,
+    "t": 8,
+    "b": 37
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 39,
+     "r": 83,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "课程库",
+     "l": 84,
+     "r": 142,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "知识中心",
+     "l": 143,
+     "r": 214,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "作品实践",
+     "l": 216,
+     "r": 287,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 288,
+     "r": 384,
+     "t": 39,
+     "b": 72
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-980.webp"
+  },
+  {
+   "width": 900,
+   "rows": 1,
+   "clientW": 900,
+   "scrollW": 900,
+   "overflowX": false,
+   "headerH": 84,
+   "brand": {
+    "l": 36,
+    "r": 202,
+    "t": 10,
+    "b": 32
+   },
+   "primBox": {
+    "l": 36,
+    "r": 864,
+    "t": 39,
+    "b": 74
+   },
+   "docsBox": {
+    "l": 747,
+    "r": 864,
+    "t": 8,
+    "b": 37
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 36,
+     "r": 80,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "课程库",
+     "l": 81,
+     "r": 138,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "知识中心",
+     "l": 140,
+     "r": 211,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "作品实践",
+     "l": 213,
+     "r": 284,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 285,
+     "r": 381,
+     "t": 39,
+     "b": 72
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-900.webp"
+  },
+  {
+   "width": 820,
+   "rows": 1,
+   "clientW": 820,
+   "scrollW": 820,
+   "overflowX": false,
+   "headerH": 84,
+   "brand": {
+    "l": 33,
+    "r": 198,
+    "t": 10,
+    "b": 32
+   },
+   "primBox": {
+    "l": 33,
+    "r": 787,
+    "t": 39,
+    "b": 74
+   },
+   "docsBox": {
+    "l": 670,
+    "r": 787,
+    "t": 8,
+    "b": 37
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 33,
+     "r": 76,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "课程库",
+     "l": 78,
+     "r": 135,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "知识中心",
+     "l": 137,
+     "r": 208,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "作品实践",
+     "l": 209,
+     "r": 280,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 282,
+     "r": 378,
+     "t": 39,
+     "b": 72
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-820.webp"
+  },
+  {
+   "width": 768,
+   "rows": 1,
+   "clientW": 768,
+   "scrollW": 768,
+   "overflowX": false,
+   "headerH": 84,
+   "brand": {
+    "l": 31,
+    "r": 196,
+    "t": 10,
+    "b": 32
+   },
+   "primBox": {
+    "l": 31,
+    "r": 737,
+    "t": 39,
+    "b": 74
+   },
+   "docsBox": {
+    "l": 620,
+    "r": 737,
+    "t": 8,
+    "b": 37
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 31,
+     "r": 74,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "课程库",
+     "l": 76,
+     "r": 133,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "知识中心",
+     "l": 135,
+     "r": 206,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "作品实践",
+     "l": 207,
+     "r": 278,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 280,
+     "r": 376,
+     "t": 39,
+     "b": 72
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-768.webp"
+  },
+  {
+   "width": 640,
+   "rows": 1,
+   "clientW": 640,
+   "scrollW": 640,
+   "overflowX": false,
+   "headerH": 84,
+   "brand": {
+    "l": 26,
+    "r": 191,
+    "t": 10,
+    "b": 32
+   },
+   "primBox": {
+    "l": 26,
+    "r": 614,
+    "t": 39,
+    "b": 74
+   },
+   "docsBox": {
+    "l": 497,
+    "r": 614,
+    "t": 8,
+    "b": 37
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 26,
+     "r": 69,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "课程库",
+     "l": 71,
+     "r": 128,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "知识中心",
+     "l": 130,
+     "r": 201,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "作品实践",
+     "l": 202,
+     "r": 273,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 275,
+     "r": 371,
+     "t": 39,
+     "b": 72
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-640.webp"
+  },
+  {
+   "width": 480,
+   "rows": 1,
+   "clientW": 480,
+   "scrollW": 480,
+   "overflowX": false,
+   "headerH": 84,
+   "brand": {
+    "l": 19,
+    "r": 185,
+    "t": 10,
+    "b": 32
+   },
+   "primBox": {
+    "l": 19,
+    "r": 461,
+    "t": 39,
+    "b": 74
+   },
+   "docsBox": {
+    "l": 343,
+    "r": 461,
+    "t": 8,
+    "b": 37
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 19,
+     "r": 63,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "课程库",
+     "l": 64,
+     "r": 122,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "知识中心",
+     "l": 123,
+     "r": 194,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "作品实践",
+     "l": 196,
+     "r": 267,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 268,
+     "r": 364,
+     "t": 39,
+     "b": 72
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-480.webp"
+  },
+  {
+   "width": 390,
+   "rows": 1,
+   "clientW": 390,
+   "scrollW": 390,
+   "overflowX": false,
+   "headerH": 84,
+   "brand": {
+    "l": 16,
+    "r": 182,
+    "t": 10,
+    "b": 32
+   },
+   "primBox": {
+    "l": 16,
+    "r": 374,
+    "t": 39,
+    "b": 74
+   },
+   "docsBox": {
+    "l": 257,
+    "r": 374,
+    "t": 8,
+    "b": 37
+   },
+   "links": [
+    {
+     "label": "首页",
+     "l": 16,
+     "r": 60,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "课程库",
+     "l": 61,
+     "r": 118,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "知识中心",
+     "l": 120,
+     "r": 191,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "作品实践",
+     "l": 193,
+     "r": 264,
+     "t": 39,
+     "b": 72
+    },
+    {
+     "label": "Arachne 作品",
+     "l": 265,
+     "r": 361,
+     "t": 39,
+     "b": 72
+    }
+   ],
+   "hits": [],
+   "problems": [],
+   "screenshot": "../../home/user/motion-studio/docs/media/evidence/site-header/before-390.webp"
+  }
+ ],
+ "failed": []
+}

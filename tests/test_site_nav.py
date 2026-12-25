@@ -1,0 +1,74 @@
+"""站点顶栏契约：一行三段（品牌 / 主链接 / 文档菜单），课程库指代明确，Arachne 收尾。
+
+这组断言直接读仓库自身的 site.json 与真实构建产物，而不是 fixture：
+顶栏顺序和命名是学习者的入口约定，改动必须在真实清单上成立。
+"""
+import json
+import re
+import unittest
+from pathlib import Path
+
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import site_build  # noqa: E402
+
+
+def _primary_links(html):
+    block = re.search(r'<div class="nav-primary">(.*?)</div>', html, re.S)
+    if not block:
+        return []
+    return [(m.group(1), m.group(2)) for m in re.finditer(r'<a href="([^"]+)"[^>]*>([^<]+)</a>', block.group(1))]
+
+
+class SiteNavContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = site_build.build(ROOT, use_releases=False)
+        cls.index = cls.files["index.html"].decode("utf-8")
+        cls.css = cls.files["site.css"].decode("utf-8")
+        cls.manifest = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
+
+    def test_primary_order_puts_arachne_last(self):
+        labels = [label for _, label in _primary_links(self.index)]
+        self.assertEqual(labels, ["首页", "全部课程", "知识中心", "作品实践", "Arachne 作品"])
+
+    def test_course_catalog_label_names_its_referent(self):
+        # 旧名"课程库"与"知识中心"并排时分不清指向课程目录还是概念文档。
+        labels = [label for _, label in _primary_links(self.index)]
+        self.assertNotIn("课程库", labels)
+        courses = self.files["courses/index.html"].decode("utf-8")
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", courses, re.S)
+        self.assertIsNotNone(h1)
+        self.assertEqual(re.sub(r"<[^>]+>", "", h1.group(1)).strip(), "全部课程")
+
+    def test_docs_menus_live_inside_the_nav_row(self):
+        header = re.search(r"<header class=\"top\">(.*?)</header>", self.index, re.S).group(1)
+        nav = re.search(r"<nav[^>]*>(.*?)</nav>", header, re.S).group(1)
+        self.assertIn('<div class="nav-docs">', nav)
+        self.assertLess(nav.index('class="nav-primary"'), nav.index('class="nav-docs"'))
+
+    def test_no_pinned_overlay_or_clipped_link_strip(self):
+        # 旧规则在 ≤980px 把 .nav-docs 绝对定位到主链接那一行上方，并让 .nav-primary
+        # 横向滚动，于是不同窗口宽度下顶栏在"一行/两行/被裁掉最后一项"之间跳。
+        self.assertNotRegex(self.css, r"\.nav-docs\{[^}]*position:absolute")
+        self.assertNotRegex(self.css, r"\.nav-primary\{[^}]*overflow-x:auto")
+        self.assertNotIn(".nav-primary::-webkit-scrollbar", self.css)
+
+    def test_single_nav_breakpoint(self):
+        # 顶栏只允许一个窄屏断点；多个断点叠在一起是这次错位的直接原因。
+        blocks = re.findall(r"@media\s*\(([^)]*)\)\s*\{", self.css)
+        nav_breakpoints = set()
+        for match in re.finditer(r"@media\s*\(([^)]*)\)", self.css):
+            start = match.end()
+            chunk = self.css[start:start + 900]
+            if "header.top nav" in chunk or ".nav-primary" in chunk or ".nav-docs" in chunk:
+                nav_breakpoints.add(match.group(1))
+        self.assertLessEqual(len(nav_breakpoints), 1, nav_breakpoints)
+        self.assertIn("max-width:720px", nav_breakpoints)
+        self.assertGreater(len(blocks), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

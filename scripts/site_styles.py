@@ -16,19 +16,27 @@ STYLE = """
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f8fa;--panel:#eaeff3;--surface:#ffffff;--surface2:#fbfdfe;--code:#eceff2;--pre:#f1f4f6;--th:#eaeff3;--line:#d5dde3;--line2:#cfd8df;--fg:#16232b;--soft:#33444e;--muted:#5b6b75;--faint:#66757f;--link:#0b6e66;--accent:#b4611a;--accent-soft:#f7ead9;--lead:#9db3bd;--ok:#137a52;--warn:#a45a12;--bad:#a13a3a}}
 *{box-sizing:border-box}body{margin:0}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-header.top{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.4rem;padding:.85rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);background:var(--panel);position:relative}
-.brand{font-weight:700;letter-spacing:.08em;color:var(--fg);font-size:.92rem;white-space:nowrap}
-header.top nav{display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;flex:1}
-.nav-primary{display:flex;flex-wrap:wrap;gap:.35rem .2rem;align-items:center}
-.nav-primary a{padding:.28rem .6rem;border-radius:.45rem;font-size:.92rem;color:var(--soft)}
+/* 顶栏只有三段：品牌 / 主链接 / 文档菜单。三者都在同一行内换行，不绝对定位、
+   不做横向滚动条，所以任何宽度下最后一项（Arachne 作品）都不会被裁掉。 */
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem;padding:.8rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;letter-spacing:.08em;color:var(--fg);font-size:.94rem;white-space:nowrap}
+/* min-width:max-content 让"主链接 + 文档菜单"作为一个整体换行：放不下时整条导航下移，
+   而不是导航内部先断一行，把品牌夹在两组文字中间。 */
+header.top nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center;flex:1 1 auto;min-width:max-content}
+.nav-primary{display:flex;flex-wrap:wrap;gap:.1rem;align-items:center;min-width:0}
+.nav-primary a{display:inline-block;padding:.3rem .55rem;border-radius:.45rem;font-size:.92rem;line-height:1.5;color:var(--soft);white-space:nowrap}
 .nav-primary a:hover{background:var(--surface);text-decoration:none;color:var(--fg)}
 .nav-primary a[aria-current]{color:var(--fg);background:var(--surface);font-weight:600}
-details.nav-more{position:relative;margin-left:auto}
-details.nav-more+details.nav-more{margin-left:0}
-details.nav-more>summary{cursor:pointer;color:var(--muted);font-size:.85rem;list-style:none;padding:.28rem .6rem;border:1px solid var(--line);border-radius:.45rem}
+.nav-docs{display:flex;align-items:center;gap:.15rem;margin-left:auto;flex:none}
+/* 通用 details 是卡片样式（边框/底色/内边距），导航里的菜单必须把这层壳清掉，
+   否则"开发者 / 参考"会渲染成两个独立按钮，和旁边的纯文字链接对不齐。 */
+details.nav-more{position:relative;margin:0;padding:0;border:0;border-radius:0;background:none}
+details.nav-more>summary{display:inline-flex;align-items:center;gap:.2rem;cursor:pointer;color:var(--soft);font-size:.92rem;line-height:1.5;list-style:none;padding:.3rem .55rem;border:1px solid transparent;border-radius:.45rem;white-space:nowrap}
 details.nav-more>summary::-webkit-details-marker{display:none}
-details.nav-more[open]>summary{color:var(--fg);border-color:var(--line2)}
-.nav-more-body{position:absolute;right:0;top:calc(100% + .35rem);z-index:20;background:var(--panel);border:1px solid var(--line2);border-radius:.6rem;padding:.6rem .8rem;min-width:15rem;display:grid;gap:.5rem;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+details.nav-more>summary:hover{background:var(--surface);color:var(--fg)}
+details.nav-more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--surface)}
+details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(--link);background:var(--surface);font-weight:600}
+.nav-more-body{position:absolute;right:0;top:calc(100% + .3rem);z-index:20;background:var(--panel);border:1px solid var(--line2);border-radius:.6rem;padding:.6rem .8rem;min-width:16rem;max-width:min(92vw,26rem);display:grid;gap:.5rem;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .nav-group{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:baseline}
 .nav-group span{color:var(--faint);font-size:.76rem;letter-spacing:.08em}
 .nav-group a{font-size:.88rem}
@@ -230,7 +238,7 @@ main.learn-page{max-width:88rem;padding-top:1rem}
 .dev-card h3{margin:0 0 .2rem;font-size:1rem}
 .dev-card p{margin:0;color:var(--muted);font-size:.8rem}
 @media (max-width:900px){.hero,.play-card{grid-template-columns:minmax(0,1fr)}.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.why{grid-template-columns:minmax(0,1fr)}header.top{gap:.4rem .8rem}.brand{font-size:.84rem}main{padding-top:1.1rem}.hero{padding-top:.6rem}.nav-primary a{padding:.24rem .45rem;font-size:.88rem}details.nav-more{margin-left:0}.nav-more-body{left:0;right:auto;min-width:0;width:min(86vw,18rem)}h1{font-size:1.55rem}}
+@media (max-width:640px){.why{grid-template-columns:minmax(0,1fr)}main{padding-top:1.1rem}.hero{padding-top:.6rem}h1{font-size:1.55rem}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media print{:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--surface2:#ffffff;--code:#f2f2f2;--pre:#f7f7f7;--th:#f2f2f2;--line:#bbbbbb;--line2:#bbbbbb;--fg:#000000;--soft:#222222;--muted:#444444;--faint:#444444;--link:#000000;--accent:#000000;--lead:#999999}
 header.top,footer,.pager,.toc,a.anchor{display:none!important}
@@ -296,14 +304,6 @@ h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
   .home-page .why{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
-  header.top{gap:.45rem .7rem;padding:.6rem .95rem}
-  .brand{flex:0 0 100%;font-size:.86rem;letter-spacing:.06em}
-  header.top nav{flex:1 1 100%;min-width:0;gap:.4rem .5rem}
-  .nav-primary{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:.1rem;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .nav-primary::-webkit-scrollbar{display:none}
-  .nav-primary a{white-space:nowrap;padding:.3rem .55rem;font-size:.86rem}
-  details.nav-more{margin-left:0}
-  details.nav-more>summary{padding:.24rem .55rem;font-size:.8rem}
   .home-page .hero{padding-top:.5rem;gap:1.1rem}
   .home-page .hero h1{font-size:clamp(1.72rem,8vw,2.1rem)}
   .home-page .hero .cta-row .btn{flex:1 1 auto;text-align:center}
@@ -324,7 +324,6 @@ h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
 /* ---- Developer / reference hubs, docs pages, responsive tables ---- */
 details.nav-more>summary::after{content:"▾";display:inline-block;margin-left:.3rem;font-size:.72em;opacity:.75;line-height:1}
 details.nav-more[open]>summary::after{transform:rotate(180deg)}
-details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(--link);background:var(--surface)}
 .hub-head{padding:.35rem 0 .15rem}
 .hub-head h1{font-size:clamp(1.85rem,4vw,2.55rem);line-height:1.18;letter-spacing:-.015em;margin:.1rem 0 .55rem}
 .hub-head .lede{max-width:46rem;color:var(--soft);font-size:1.02rem}
@@ -373,9 +372,6 @@ details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(-
 .card-cover.fallback::after{content:"";position:absolute;right:-1.2rem;top:-1.6rem;width:9rem;height:9rem;border-radius:50%;border:1px solid rgba(140,228,219,.3);box-shadow:0 0 0 1.2rem rgba(140,228,219,.05),0 0 0 2.4rem rgba(140,228,219,.035)}
 .card-cover.fallback span,.card-cover.fallback strong{position:relative;z-index:1}
 @media (max-width:640px){
-  header.top{position:relative}
-  details.nav-more{position:static;margin-left:0}
-  .nav-more-body{left:.95rem;right:.95rem;top:100%;width:auto;min-width:0;max-height:70vh;overflow:auto}
   .hub-head{padding-top:.2rem}
   .hub-actions .btn{flex:1 1 auto;text-align:center}
   .courses-head-actions{width:100%}
@@ -403,28 +399,17 @@ details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(-
   .doc-page .table-scroll[data-wide] td::before{display:none}
   .course-card .card-cover.fallback{aspect-ratio:auto;min-height:6.2rem}
 }
-/* ---- Header navigation: inline docs menus, no orphaned pill buttons ---- */
-header.top{gap:.5rem .9rem}
-header.top nav{display:flex;flex-wrap:nowrap;align-items:center;gap:.35rem .9rem;flex:1;min-width:0}
-.nav-primary{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .15rem;flex:1 1 auto;min-width:0}
-.nav-docs{display:flex;align-items:center;gap:.1rem;margin-left:auto;flex:none}
-header.top details.nav-more{position:relative;margin:0;padding:0;border:0;border-radius:0;background:transparent;flex:none}
-header.top details.nav-more>summary{display:inline-flex;align-items:center;gap:.2rem;padding:.28rem .5rem;border:1px solid transparent;border-radius:.45rem;color:var(--soft);font-size:.92rem;font-weight:500;line-height:1.4;background:transparent;white-space:nowrap}
-header.top details.nav-more>summary:hover{background:var(--surface);color:var(--fg);text-decoration:none}
-header.top details.nav-more[open]>summary{background:var(--surface);color:var(--fg);border-color:var(--line)}
-header.top details.nav-more>summary[aria-current="true"]{background:var(--surface);color:var(--fg);border-color:var(--line2);font-weight:600}
-header.top details.nav-more>summary::after{content:"▾";margin-left:0;font-size:.7em;opacity:.7}
-@media (max-width:980px){
-  header.top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .75rem;padding:.6rem clamp(1rem,4vw,2.5rem)}
-  .brand{flex:0 1 auto;min-width:0;max-width:calc(100% - 7.2rem);overflow:hidden;text-overflow:ellipsis;font-size:.86rem;letter-spacing:.05em}
-  header.top nav{flex:1 1 100%;display:flex;flex-wrap:nowrap;min-width:0;gap:0}
-  .nav-primary{flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;gap:.1rem;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .nav-primary::-webkit-scrollbar{display:none}
-  .nav-primary a{white-space:nowrap;padding:.3rem .5rem;font-size:.86rem}
-  .nav-docs{position:absolute;top:.5rem;right:clamp(1rem,4vw,2.5rem);margin:0;gap:.1rem}
+/* ---- 顶栏窄屏：只保留一个断点。导航整体换到第二行，下拉面板贴着这一行铺开 ---- */
+@media (max-width:720px){
+  header.top{gap:.45rem .6rem;padding:.6rem clamp(1rem,4vw,2.5rem)}
+  .brand{font-size:.86rem;letter-spacing:.05em}
+  header.top nav{flex:1 1 100%;min-width:0;gap:.3rem .5rem}
+  .nav-primary{flex:1 1 100%;gap:.05rem}
+  .nav-primary a{padding:.3rem .5rem;font-size:.88rem}
+  .nav-docs{flex:1 1 100%;justify-content:flex-start;margin-left:0;gap:.25rem;position:relative}
   header.top details.nav-more{position:static}
-  header.top details.nav-more>summary{padding:.26rem .48rem;font-size:.82rem}
-  .nav-more-body{left:clamp(1rem,4vw,2.5rem);right:clamp(1rem,4vw,2.5rem);top:100%;width:auto;min-width:0;max-height:70vh;overflow:auto}
+  header.top details.nav-more>summary{padding:.28rem .5rem;font-size:.86rem}
+  .nav-more-body{left:0;right:auto;width:min(100%,22rem);min-width:0;max-height:60vh;overflow:auto}
 }
 
 /* ---- Desktop density: use wide screens instead of a column-width layout ---- */
