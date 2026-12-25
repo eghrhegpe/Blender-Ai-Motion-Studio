@@ -6981,6 +6981,218 @@
       "releaseId": 497395384,
       "registeredAt": "2026-12-25T14:19:52Z",
       "publicationVerified": true
+    },
+    {
+      "scene": "n21",
+      "format": "landscape",
+      "runId": 51617058883,
+      "sourceCommit": "95bc47726c3243e165bb2517d82a7cd0dcc82aaa",
+      "workflowId": 466754579,
+      "repository": "eghrhegpe/Blender-Ai-Motion-Studio",
+      "artifactId": 17781633829,
+      "artifactName": "arachne-v8-n21-full-landscape",
+      "artifactDigest": "sha256:cbbfd51038e0571dcecb65eec070153ae419731cd297cb945162ff8b43910b5a",
+      "artifactBytes": 27986966,
+      "tag": "arachne-full-v8-n21-landscape-95bc47726c3243e165bb2517d82a7cd0dcc82aaa",
+      "complete": true,
+      "video": {
+        "file": "n21-full-landscape.mp4",
+        "bytes": 23592425,
+        "sha256": "cee1fb6024320c0e26322a0adff99dd54a1132e16a07cbe40e70e75e9cc4a9ff"
+      },
+      "totalSteps": 1505,
+      "renderedSteps": 1505,
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 1505.0,
+      "sourceZipSha256": "31479aea6641e375e91c95c8057773a57e6567ff62116d6280445adf87a591a3",
+      "sourceArchiveSha256": "1d401544d5e1e53bf9ce4fd3ceaf6d449258ffa3bf984ffa8dbe73ced8631f69",
+      "sourceTutorialZipSha256": "c588e190557127a2c134ae3c32a81ec33f428e0bfa4959fdb348a64cabd3e595",
+      "manifestSHA256": "993749bf9be3af9ecbd6b0b29d5b3d19d651e9a4596a8d993867fa9462527485",
+      "checksumManifestSHA256": "c1396897b250d4b712ec0ed4abf924e7f07675395d3210723e938aec40cae940",
+      "retainedSampleMediaParity": {
+        "method": "independently decoded retained shard PNG first+midpoint parity; sparse, not exhaustive",
+        "sampledSteps": [
+          1,
+          126,
+          250,
+          251,
+          376,
+          500,
+          501,
+          626,
+          750,
+          751,
+          876,
+          1000,
+          1001,
+          1126,
+          1250,
+          1251,
+          1376,
+          1500,
+          1501,
+          1503,
+          1505
+        ],
+        "samplesPerState": 2,
+        "maxMeanAbsoluteRGB8Error": 1.779964,
+        "thresholdRGB8": 6.0,
+        "evidence": [
+          {
+            "step": 1,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.534015,
+              1.537294
+            ]
+          },
+          {
+            "step": 126,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.587256,
+              1.587256
+            ]
+          },
+          {
+            "step": 250,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.617348,
+              1.617413
+            ]
+          },
+          {
+            "step": 251,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.621463,
+              1.621721
+            ]
+          },
+          {
+            "step": 376,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.696502,
+              1.698431
+            ]
+          },
+          {
+            "step": 500,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.713284,
+              1.71277
+            ]
+          },
+          {
+            "step": 501,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.702289,
+              1.702546
+            ]
+          },
+          {
+            "step": 626,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.69901,
+              1.70081
+            ]
+          },
+          {
+            "step": 750,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.693609,
+              1.694573
+            ]
+          },
+          {
+            "step": 751,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.685121,
+              1.687243
+            ]
+          },
+          {
+            "step": 876,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.732767,
+              1.735082
+            ]
+          },
+          {
+            "step": 1000,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.747428,
+              1.747878
+            ]
+          },
+          {
+            "step": 1001,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.733218,
+              1.733861
+            ]
+          },
+          {
+            "step": 1126,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.757909,
+              1.759259
+            ]
+          },
+          {
+            "step": 1250,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.767618,
+              1.767233
+            ]
+          },
+          {
+            "step": 1251,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.76106,
+              1.76286
+            ]
+          },
+          {
+            "step": 1376,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.776106,
+              1.777263
+            ]
+          },
+          {
+            "step": 1500,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.779835,
+              1.779964
+            ]
+          },
+          {
+            "step": 1501,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.760995,
+              1.760352
+            ]
+          },
+          {
+            "step": 1503,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.759452,
+              1.759002
+            ]
+          },
+          {
+            "step": 1505,
+            "firstAndMidpointMeanAbsoluteRGB8Error": [
+              1.743377,
+              1.74222
+            ]
+          }
+        ]
+      },
+      "url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/arachne-full-v8-n21-landscape-95bc47726c3243e165bb2517d82a7cd0dcc82aaa",
+      "releaseId": 497395658,
+      "registeredAt": "2026-12-25T14:20:22Z",
+      "publicationVerified": true
     }
   ]
 }
