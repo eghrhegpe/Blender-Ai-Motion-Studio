@@ -186,16 +186,14 @@ class ProceduralSiteTests(unittest.TestCase):
             card = card.split("</article>", 1)[0]
             self.assertIn('data-level="procedural"', card)
             self.assertIn("6 次构建", card)
-            self.assertIn("源码同步", card)
-            self.assertIn("视频教程", card)
+            self.assertIn("源码 + 视频", card)
             self.assertNotIn("拍摄点", card)
             self.assertNotIn("可在线跟练", card)
             self.assertNotIn('data-level="beginner"', card)
             missing = next(part for part in public["courses/index.html"].decode().split("<article")
                            if "test-procedural/index.html" in part).split("</article>", 1)[0]
             self.assertIn("成片未核验", missing)
-            self.assertNotIn("视频教程", missing)
-            self.assertNotIn("源码同步", missing)
+            self.assertNotIn("源码 + 视频", missing)
             self.assertIn("个拍摄点", public[prefix+"index.html"].decode())
             self.assertIn('id="level-unrated"', catalog)
             self.assertEqual(local["courses/cup/index.html"], base["courses/cup/index.html"])

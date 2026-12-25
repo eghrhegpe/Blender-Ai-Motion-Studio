@@ -267,7 +267,9 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         # 引擎单独占一个标签并排在最前：Arachne 课和 Blender 脚本课在卡上必须一眼能分开。
         chips = [ENGINE_CHIP.get(info.get("engine"), ENGINE_CHIP[None]), f'{info["steps"]:,} 次构建']
         if info.get("procedural_ready"):
-            chips.extend(("源码同步", "视频教程"))
+            # 源码同步与视频教程是同一门课的两样交付物，合成一个标签，卡片标签数才和
+            # 快捷键课一致（引擎 + 构建次数 + 交付物），窄卡宽下也不会多换一行。
+            chips.append("源码 + 视频")
         else:
             chips.append("成片未核验")
         outcome = False
