@@ -12,6 +12,7 @@ object names, duplicate ``object`` names and ``colors`` keys.  Geometry values
 and frames are NOT evaluated here: run ``studio.py preview <id>`` for that.
 """
 import json
+import math
 import re
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from pathlib import Path
 
 import command_catalog
 from errors import extract_cause
+from procedural_contract import in_repo, load_bound
 
 COMPILER = Path(__file__).with_name("scene.py")
 
@@ -174,10 +176,30 @@ def procedural_issues(data, source):
     the builder is what produced the film in the first place.
     """
     issues = []
-    repo = Path(source).resolve().parents[2]
+    source = Path(source).resolve()
+    repo = source.parents[2]
 
     def error(message, hint):
         issues.append({"level": "error", "message": message, "hint": hint})
+
+    def warning(message, hint):
+        issues.append({"level": "warning", "message": message, "hint": hint})
+
+    hint = "使用原始构建事件、拍摄时间轴、构建脚本和影片重新运行 tools/import_build_film.py"
+    if "evidence" in data or any((source.parent / name).exists() for name in ("events.json", "timeline.json")):
+        try:
+            report = load_bound(source)
+            if not report["media_verified"]:
+                warning("程序化记录与源码已核验，但本地无影片，尚未校验影片 SHA-256", hint)
+            elif not report["media_metrics_verified"]:
+                warning("影片 SHA-256 已核验，但 ffprobe 不可用，未核验实际帧数/帧率/时长", hint)
+        except (OSError, ValueError, SyntaxError, KeyError, TypeError, OverflowError) as exc:
+            error(f"程序化证据校验失败：{exc}", hint)
+        return issues
+
+    # Historical summary-only courses remain readable/checkable. A successful
+    # legacy preflight is not a verified event-to-frame binding.
+    warning("旧程序化课程只有概要：缺少原始事件/时间轴/影片摘要，未验证同步或完整覆盖", hint)
 
     block = data.get("source") if isinstance(data, dict) else None
     script, entry = None, None
@@ -190,9 +212,14 @@ def procedural_issues(data, source):
         if not isinstance(script, str) or not script:
             error("source.script 必须是相对仓库根的脚本路径",
                   "例如 courses/quarry-procedural/quarry-procedural_build.py")
-        elif not (repo / script).exists():
-            error(f"source.script 不存在：{script}",
-                  "把生成影片的那份构建脚本拷进课程目录，片子才可复现")
+        else:
+            try:
+                script = in_repo(repo, script)
+                if not script.is_file():
+                    raise ValueError(f"source.script 不存在：{script}")
+            except ValueError as exc:
+                error(str(exc), "使用仓库内真实构建脚本")
+                script = None
         if not isinstance(entry, str) or not entry:
             error("source.entry 必须是脚本里的入口函数名", "例如 build")
 
@@ -202,12 +229,12 @@ def procedural_issues(data, source):
         error("kind=procedural 的课程缺 film（成片元信息）",
               "加 film: {\"file\": \"lesson.mp4\", \"seconds\": …, \"frames\": …, \"fps\": …}")
     else:
-        seconds = film.get("seconds") if isinstance(film.get("seconds"), (int, float)) else 0
+        seconds = film.get("seconds") if type(film.get("seconds")) in (int, float) and math.isfinite(film["seconds"]) else 0
         if seconds <= 0:
             error("film.seconds 必须大于 0", "填成片的秒数，例如 26.0")
-        if not isinstance(film.get("frames"), int) or film.get("frames", 0) <= 0:
+        if type(film.get("frames")) is not int or film.get("frames", 0) <= 0:
             error("film.frames 必须是正整数", "填成片总帧数，例如 780")
-        if not isinstance(film.get("fps"), int) or film.get("fps", 0) <= 0:
+        if type(film.get("fps")) is not int or film.get("fps", 0) <= 0:
             error("film.fps 必须是正整数", "一般是 30")
 
     chapters = data.get("chapters") if isinstance(data, dict) else None
@@ -225,7 +252,7 @@ def procedural_issues(data, source):
         if not isinstance(title, str) or not title.strip():
             error(f"{where} 缺 title", "章节标题会显示在时间轴上，例如「岩石 401–800」")
         at = chapter.get("at")
-        if not isinstance(at, (int, float)):
+        if type(at) not in (int, float) or not math.isfinite(at) or at < 0:
             error(f"{where} 缺 at（该章首帧在成片中的秒数）", "用 tools/import_build_film.py 生成，不要手填")
         elif seconds and at > seconds:
             error(f"{where} 的 at={at}s 超出成片长度 {seconds}s", "重新导入，别手改")
@@ -234,14 +261,14 @@ def procedural_issues(data, source):
         elif isinstance(at, (int, float)):
             last = at
         for key in ("count", "partsTo", "trianglesTo"):
-            if not isinstance(chapter.get(key), int) or chapter.get(key, -1) < 0:
+            if type(chapter.get(key)) is not int or chapter.get(key, -1) < 0:
                 error(f"{where} 的 {key} 必须是非负整数",
                       "count 是该章新增零件数，partsTo/trianglesTo 是章末累计")
         line = chapter.get("sourceLine")
-        if not isinstance(line, int) or line <= 0:
+        if type(line) is not int or line <= 0:
             error(f"{where} 的 sourceLine 必须是脚本里的行号", "重新导入，别手改")
-        elif script and (repo / script).exists():
-            total = len((repo / script).read_text(encoding="utf8").splitlines())
+        elif isinstance(script, Path) and script.is_file():
+            total = len(script.read_text(encoding="utf8").splitlines())
             if line > total:
                 error(f"{where} 的 sourceLine={line} 超出脚本行数 {total}", "重新导入，别手改")
     return issues
@@ -361,7 +388,7 @@ def check_course(source):
         film = data.get("film") or {}
         summary = (f"{len(chapters)} chapters | {steps} steps, {parts} parts | "
                    f"film {film.get('seconds', 0)}s / {film.get('frames', 0)} frames "
-                   f"(procedural: steps come from the build script, not from cmd)")
+                   f"(procedural: {'bound records / ' + str(film.get('shots', 0)) + ' sampled shots' if data.get('evidence') else 'legacy summary, UNVERIFIED'})")
         return {"ok": True, "message": "", "hint": "", "warnings": warnings, "summary": summary}
     step_count = sum(len(ch.get("steps", [])) for ch in chapters if isinstance(ch, dict))
     ops = sorted({str(step.get("cmd", "")).split()[0] for _, _, _, step in _steps_by_number(chapters)

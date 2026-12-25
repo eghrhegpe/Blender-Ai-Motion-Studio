@@ -1,0 +1,273 @@
+{
+  "kind": "procedural",
+  "title": "L0 · 皮卡逐部件构建",
+  "subtitle": "真实源代码与原生渲染同步",
+  "summary": "既有 BAMS L0 皮卡代码，28 个真实零件，336 个原始 Blender Workbench 帧；每个事件一个实际拍摄点。网页只显示原始模型视频与动态源代码，不是 GUI 跟练。",
+  "closing": "L0 · 皮卡逐部件构建",
+  "source": {
+    "script": "courses/l0-pickup-procedural/l0-pickup-procedural_build.py",
+    "entry": "build",
+    "parts": 28,
+    "triangles": 848,
+    "steps": 28,
+    "buildSeconds": 0,
+    "observationMs": 0
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 11.2,
+    "frames": 336,
+    "fps": 30,
+    "shots": 28
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/l0-pickup-procedural/l0-pickup-procedural_build.py",
+      "sha256": "d59ee8b96578a28330e0583da84fa5c84de5d72c0a5e59b6dfb2aeb39c799d47",
+      "bytes": 2509
+    },
+    "events": {
+      "file": "courses/l0-pickup-procedural/events.json",
+      "sha256": "7a19aef790d963f988bf80d16665282d2df6058337c911f02471a5c8300166ea",
+      "bytes": 3461
+    },
+    "timeline": {
+      "file": "courses/l0-pickup-procedural/timeline.json",
+      "sha256": "5e48f9cd47f9002b85b0035274ae3733c9257c3bd2c5cd959b683b1d0975abe7",
+      "bytes": 4490
+    },
+    "film": {
+      "file": "build/l0-pickup-procedural/output/l0-pickup-procedural/lesson.mp4",
+      "sha256": "d186ad9f5f651a0f3debc4c1111071af91bf7ae4a00c77cbe2924d2e5db42c35",
+      "bytes": 302756
+    }
+  },
+  "chapters": [
+    {
+      "title": "chassis",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 12,
+      "sourceLine": 26,
+      "steps": [
+        0,
+        0
+      ],
+      "shots": 1
+    },
+    {
+      "title": "wheels 2–5",
+      "at": 0.4,
+      "firstFrame": 12,
+      "count": 4,
+      "partsDelta": 4,
+      "partsTo": 5,
+      "trianglesTo": 396,
+      "sourceLine": 33,
+      "steps": [
+        1,
+        4
+      ],
+      "shots": 4
+    },
+    {
+      "title": "axles 6–7",
+      "at": 2.0,
+      "firstFrame": 60,
+      "count": 2,
+      "partsDelta": 2,
+      "partsTo": 7,
+      "trianglesTo": 492,
+      "sourceLine": 39,
+      "steps": [
+        5,
+        6
+      ],
+      "shots": 2
+    },
+    {
+      "title": "cab",
+      "at": 2.8,
+      "firstFrame": 84,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 8,
+      "trianglesTo": 504,
+      "sourceLine": 44,
+      "steps": [
+        7,
+        7
+      ],
+      "shots": 1
+    },
+    {
+      "title": "cab roof",
+      "at": 3.2,
+      "firstFrame": 96,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 9,
+      "trianglesTo": 516,
+      "sourceLine": 49,
+      "steps": [
+        8,
+        8
+      ],
+      "shots": 1
+    },
+    {
+      "title": "windshield",
+      "at": 3.6,
+      "firstFrame": 108,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 10,
+      "trianglesTo": 528,
+      "sourceLine": 54,
+      "steps": [
+        9,
+        9
+      ],
+      "shots": 1
+    },
+    {
+      "title": "bed floor",
+      "at": 4.0,
+      "firstFrame": 120,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 11,
+      "trianglesTo": 540,
+      "sourceLine": 59,
+      "steps": [
+        10,
+        10
+      ],
+      "shots": 1
+    },
+    {
+      "title": "bed ribs 12–17",
+      "at": 4.4,
+      "firstFrame": 132,
+      "count": 6,
+      "partsDelta": 6,
+      "partsTo": 17,
+      "trianglesTo": 612,
+      "sourceLine": 65,
+      "steps": [
+        11,
+        16
+      ],
+      "shots": 6
+    },
+    {
+      "title": "bed walls 18–20",
+      "at": 6.8,
+      "firstFrame": 204,
+      "count": 3,
+      "partsDelta": 3,
+      "partsTo": 20,
+      "trianglesTo": 648,
+      "sourceLine": 70,
+      "steps": [
+        17,
+        19
+      ],
+      "shots": 3
+    },
+    {
+      "title": "headboard",
+      "at": 8.0,
+      "firstFrame": 240,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 21,
+      "trianglesTo": 660,
+      "sourceLine": 77,
+      "steps": [
+        20,
+        20
+      ],
+      "shots": 1
+    },
+    {
+      "title": "bumper",
+      "at": 8.4,
+      "firstFrame": 252,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 22,
+      "trianglesTo": 672,
+      "sourceLine": 82,
+      "steps": [
+        21,
+        21
+      ],
+      "shots": 1
+    },
+    {
+      "title": "headlights 23–24",
+      "at": 8.8,
+      "firstFrame": 264,
+      "count": 2,
+      "partsDelta": 2,
+      "partsTo": 24,
+      "trianglesTo": 696,
+      "sourceLine": 88,
+      "steps": [
+        22,
+        23
+      ],
+      "shots": 2
+    },
+    {
+      "title": "mirrors 25–26",
+      "at": 9.6,
+      "firstFrame": 288,
+      "count": 2,
+      "partsDelta": 2,
+      "partsTo": 26,
+      "trianglesTo": 720,
+      "sourceLine": 94,
+      "steps": [
+        24,
+        25
+      ],
+      "shots": 2
+    },
+    {
+      "title": "exhaust",
+      "at": 10.4,
+      "firstFrame": 312,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 27,
+      "trianglesTo": 768,
+      "sourceLine": 99,
+      "steps": [
+        26,
+        26
+      ],
+      "shots": 1
+    },
+    {
+      "title": "fuel tank",
+      "at": 10.8,
+      "firstFrame": 324,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 28,
+      "trianglesTo": 848,
+      "sourceLine": 104,
+      "steps": [
+        27,
+        27
+      ],
+      "shots": 1
+    }
+  ]
+}

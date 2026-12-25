@@ -1,0 +1,259 @@
+{
+  "fps": 30,
+  "frames": 336,
+  "seconds": 11.2,
+  "shots": [
+    {
+      "shot": 0,
+      "frame": 0,
+      "step": 0,
+      "name": "chassis",
+      "line": 26,
+      "parts": 1,
+      "triangles": 12
+    },
+    {
+      "shot": 1,
+      "frame": 12,
+      "step": 1,
+      "name": "wheels · 1/4",
+      "line": 33,
+      "parts": 2,
+      "triangles": 108
+    },
+    {
+      "shot": 2,
+      "frame": 24,
+      "step": 2,
+      "name": "wheels · 2/4",
+      "line": 33,
+      "parts": 3,
+      "triangles": 204
+    },
+    {
+      "shot": 3,
+      "frame": 36,
+      "step": 3,
+      "name": "wheels · 3/4",
+      "line": 33,
+      "parts": 4,
+      "triangles": 300
+    },
+    {
+      "shot": 4,
+      "frame": 48,
+      "step": 4,
+      "name": "wheels · 4/4",
+      "line": 33,
+      "parts": 5,
+      "triangles": 396
+    },
+    {
+      "shot": 5,
+      "frame": 60,
+      "step": 5,
+      "name": "axles · 1/2",
+      "line": 39,
+      "parts": 6,
+      "triangles": 444
+    },
+    {
+      "shot": 6,
+      "frame": 72,
+      "step": 6,
+      "name": "axles · 2/2",
+      "line": 39,
+      "parts": 7,
+      "triangles": 492
+    },
+    {
+      "shot": 7,
+      "frame": 84,
+      "step": 7,
+      "name": "cab",
+      "line": 44,
+      "parts": 8,
+      "triangles": 504
+    },
+    {
+      "shot": 8,
+      "frame": 96,
+      "step": 8,
+      "name": "cab roof",
+      "line": 49,
+      "parts": 9,
+      "triangles": 516
+    },
+    {
+      "shot": 9,
+      "frame": 108,
+      "step": 9,
+      "name": "windshield",
+      "line": 54,
+      "parts": 10,
+      "triangles": 528
+    },
+    {
+      "shot": 10,
+      "frame": 120,
+      "step": 10,
+      "name": "bed floor",
+      "line": 59,
+      "parts": 11,
+      "triangles": 540
+    },
+    {
+      "shot": 11,
+      "frame": 132,
+      "step": 11,
+      "name": "bed ribs · 1/6",
+      "line": 65,
+      "parts": 12,
+      "triangles": 552
+    },
+    {
+      "shot": 12,
+      "frame": 144,
+      "step": 12,
+      "name": "bed ribs · 2/6",
+      "line": 65,
+      "parts": 13,
+      "triangles": 564
+    },
+    {
+      "shot": 13,
+      "frame": 156,
+      "step": 13,
+      "name": "bed ribs · 3/6",
+      "line": 65,
+      "parts": 14,
+      "triangles": 576
+    },
+    {
+      "shot": 14,
+      "frame": 168,
+      "step": 14,
+      "name": "bed ribs · 4/6",
+      "line": 65,
+      "parts": 15,
+      "triangles": 588
+    },
+    {
+      "shot": 15,
+      "frame": 180,
+      "step": 15,
+      "name": "bed ribs · 5/6",
+      "line": 65,
+      "parts": 16,
+      "triangles": 600
+    },
+    {
+      "shot": 16,
+      "frame": 192,
+      "step": 16,
+      "name": "bed ribs · 6/6",
+      "line": 65,
+      "parts": 17,
+      "triangles": 612
+    },
+    {
+      "shot": 17,
+      "frame": 204,
+      "step": 17,
+      "name": "bed walls · 1/3",
+      "line": 70,
+      "parts": 18,
+      "triangles": 624
+    },
+    {
+      "shot": 18,
+      "frame": 216,
+      "step": 18,
+      "name": "bed walls · 2/3",
+      "line": 71,
+      "parts": 19,
+      "triangles": 636
+    },
+    {
+      "shot": 19,
+      "frame": 228,
+      "step": 19,
+      "name": "bed walls · 3/3",
+      "line": 72,
+      "parts": 20,
+      "triangles": 648
+    },
+    {
+      "shot": 20,
+      "frame": 240,
+      "step": 20,
+      "name": "headboard",
+      "line": 77,
+      "parts": 21,
+      "triangles": 660
+    },
+    {
+      "shot": 21,
+      "frame": 252,
+      "step": 21,
+      "name": "bumper",
+      "line": 82,
+      "parts": 22,
+      "triangles": 672
+    },
+    {
+      "shot": 22,
+      "frame": 264,
+      "step": 22,
+      "name": "headlights · 1/2",
+      "line": 88,
+      "parts": 23,
+      "triangles": 684
+    },
+    {
+      "shot": 23,
+      "frame": 276,
+      "step": 23,
+      "name": "headlights · 2/2",
+      "line": 88,
+      "parts": 24,
+      "triangles": 696
+    },
+    {
+      "shot": 24,
+      "frame": 288,
+      "step": 24,
+      "name": "mirrors · 1/2",
+      "line": 94,
+      "parts": 25,
+      "triangles": 708
+    },
+    {
+      "shot": 25,
+      "frame": 300,
+      "step": 25,
+      "name": "mirrors · 2/2",
+      "line": 94,
+      "parts": 26,
+      "triangles": 720
+    },
+    {
+      "shot": 26,
+      "frame": 312,
+      "step": 26,
+      "name": "exhaust",
+      "line": 99,
+      "parts": 27,
+      "triangles": 768
+    },
+    {
+      "shot": 27,
+      "frame": 324,
+      "step": 27,
+      "name": "fuel tank",
+      "line": 104,
+      "parts": 28,
+      "triangles": 848
+    }
+  ]
+}

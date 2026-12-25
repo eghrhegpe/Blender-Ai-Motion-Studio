@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__ · 代码建模回放</title>
+<style>
+:root{color-scheme:dark;--bg:#10161c;--surface:#182028;--border:#2d3a46;--fg:#e4e9ee;--muted:#a7b5c2;--accent:#ffc47a;--accent-bg:#493b2c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:20px clamp(12px,2vw,32px)}header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px;flex-wrap:wrap}
+h1{margin:0 0 4px;font-size:clamp(20px,2.5vw,30px);line-height:1.25}.eyebrow{font-size:12px;color:var(--accent);letter-spacing:.08em}p{margin:0}.muted{color:var(--muted)}.summary{font-size:13px;max-width:70ch}.layout{display:grid;grid-template-columns:minmax(220px,30fr) minmax(0,70fr);gap:16px;align-items:start}
+.panel{border:1px solid var(--border);background:var(--surface);border-radius:10px;min-width:0;overflow:hidden}.panelhead{padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}h2{font-size:14px;margin:0}.tag{color:var(--accent);font-size:12px;overflow-wrap:anywhere}.sourcepath{word-break:break-all}
+#code{background:#11181f;max-height:66vh;min-height:220px;overflow:auto;padding:10px 0;scrollbar-color:#607180 #17212a;tab-size:4;font:12px/1.65 ui-monospace,Consolas,monospace}
+.code-row{display:flex;min-width:0;border-left:3px solid transparent}.code-row.active{background:var(--accent-bg);border-left-color:var(--accent);color:#fff}.line-number{color:#8899a8;display:inline-block;flex:0 0 6ch;text-align:right;padding:0 10px 0 5px;user-select:none}.line-text{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1;padding-right:12px}.code-row.active .line-number{color:var(--accent);font-weight:700}
+.media{padding:12px 12px 16px}.stage{background:#0b0e10;border-radius:6px;overflow:hidden}.stage video{display:block;width:100%;height:auto;max-height:72vh;aspect-ratio:16/9;object-fit:contain}
+.controls{display:grid;gap:12px;padding-top:14px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.nav{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:10px;align-items:center}.nav input[type=range]{width:100%;min-width:0;accent-color:var(--accent)}button,select,input{font:inherit;color:var(--fg);background:#202b35;border:1px solid #475968;border-radius:6px}button{padding:8px 11px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{max-width:100%;min-width:0;padding:8px}input[type=number]{width:90px;padding:8px}.counter{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.event{padding:13px;background:#111a22;border-radius:7px;min-height:90px}.event-title{font-size:17px;overflow-wrap:anywhere;margin-bottom:4px}.event-title b{color:var(--accent)}.metrics{display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.gap{color:var(--muted);font-size:13px;margin-top:7px}.notice{color:#ffce96;font-size:13px;overflow-wrap:anywhere}.notice:empty{display:none}.mobile-current{display:none}.mobile-current[hidden]{display:none}.details{border-top:1px solid var(--border);padding:12px 14px}.details summary{cursor:pointer;color:var(--muted)}.details a{display:inline-block;margin:9px 10px 0 0;color:#a9d7ff}.hash{margin-top:7px;overflow-wrap:anywhere;font-size:11px;color:var(--muted)}footer{margin-top:15px;color:var(--muted);font-size:12px}
+@media(max-width:760px){main{padding:12px}.layout{grid-template-columns:minmax(0,1fr);gap:12px}.media-panel{order:-1}.source-panel{order:1}header{margin-bottom:12px}#code{max-height:34vh;min-height:150px}.media{padding:9px}.controls{padding-top:9px;gap:8px}.event{min-height:0;padding:10px}.panelhead{padding:9px 12px}.mobile-current{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;margin-top:8px;padding:8px;background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:4px;font:12px/1.5 ui-monospace,Consolas,monospace}.mobile-current span{white-space:nowrap;color:var(--accent)}.mobile-current code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;color:#fff}.stage video{max-height:55vh}.nav{gap:6px}.nav button{padding:7px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">PROCEDURAL BUILD · 原始代码与拍摄点</div><h1 id="title">__TITLE__</h1><p class="summary muted" id="summary"></p></div></header>
+<div class="layout">
+<section class="panel source-panel" aria-labelledby="source-heading">
+<div class="panelhead"><h2 id="source-heading">源代码 <span class="muted sourcepath" id="source-name"></span></h2><span class="tag" id="line-label">—</span></div>
+<div id="code" role="region" aria-label="完整源代码" tabindex="0"></div>
+<details class="details"><summary>原始文件与校验</summary><a href="source.py" download>源代码</a><a href="events.json" download>完整事件</a><a href="timeline.json" download>拍摄时间轴</a><a href="course.json" download>课程记录</a><a href="lesson.mp4" download>原始成片</a><p class="hash" id="script-hash"></p></details>
+</section>
+<section class="panel media-panel" aria-labelledby="video-heading">
+<div class="panelhead"><h2 id="video-heading">实际模型成片</h2><span class="tag" id="media-label">读取影片中…</span></div>
+<div class="media">
+<div class="stage"><video id="film" src="lesson.mp4" controls preload="metadata" playsinline></video></div>
+<div id="mobile-current" class="mobile-current" hidden><span id="mobile-line-number"></span><code id="mobile-line"></code></div>
+<div class="controls">
+<div class="nav"><button id="previous" type="button">‹ 前一拍</button><input id="shot-range" type="range" min="0" max="0" step="1" value="0" aria-label="选择实际拍摄点"><button id="next" type="button">后一拍 ›</button></div>
+<div class="row"><span id="shot-counter" class="counter">—</span><label for="chapter">章节</label><select id="chapter"></select><button id="chapter-start" type="button">跳到章首</button></div>
+<form class="row" id="lookup"><label for="step-number">事件序号</label><input id="step-number" type="number" min="1" step="1" value="1" required><button type="submit">查找拍摄点</button></form>
+<p class="notice" id="lookup-notice" aria-live="polite"></p>
+<div class="event"><div class="event-title" id="event-title">暂无拍摄点</div><div class="metrics" id="event-metrics"></div><p class="gap" id="gap-notice"></p></div>
+</div>
+</div>
+</section>
+</div>
+<footer>这里播放的是原始构建影片。代码高亮与数字来自已绑定的拍摄日志；没有拍摄的事件不会被伪装成独立帧。不是可交互几何或完整的键鼠跟练。</footer>
+</main>
+<script type="application/json" id="player-data">__PLAYER_DATA__</script>
+<script>
+"use strict";
+const d=JSON.parse(document.getElementById("player-data").textContent);
+const el=id=>document.getElementById(id), video=el("film"), code=el("code"), range=el("shot-range"), chapter=el("chapter"), lookup=el("lookup");
+const shots=d.shots, events=d.events, shotByStep=new Map(), shotByFrame=new Map(), eventOrd=new Map();
+events.forEach((ev,i)=>eventOrd.set(ev.index,i+1));
+shots.forEach((s,i)=>{if(!shotByStep.has(s.step))shotByStep.set(s.step,i);shotByFrame.set(s.frame,i)});
+el("title").textContent=d.title;
+el("source-name").textContent=d.sourceName;
+el("script-hash").textContent="脚本 SHA-256："+d.scriptSha256;
+el("summary").textContent=events.length.toLocaleString()+" 个真实事件 · "+shots.length.toLocaleString()+" 个拍摄点 · "+shotByStep.size.toLocaleString()+" 个独立采样事件 · "+(events.length-shotByStep.size).toLocaleString()+" 个未单独拍摄";
+range.max=String(shots.length-1);
+el("step-number").max=String(events.length);
+const lines=document.createDocumentFragment();
+d.source.forEach((line,i)=>{
+ const row=document.createElement("div"), number=document.createElement("span"), text=document.createElement("span");
+ row.className="code-row";row.id="source-line-"+(i+1);
+ number.className="line-number";number.textContent=i+1;text.className="line-text";text.textContent=line||" ";
+ row.append(number,text);lines.append(row);
+});
+code.append(lines);
+let activeLine=0, current=-2, pending=-1, ready=false;
+function centerActive(){
+ if(!activeLine)return;const row=el("source-line-"+activeLine);if(!row)return;
+ code.scrollTop+=row.getBoundingClientRect().top-code.getBoundingClientRect().top-code.clientHeight/2+row.offsetHeight/2;
+}
+function activateLine(line){
+ if(line===activeLine)return;
+ if(activeLine)el("source-line-"+activeLine)?.classList.remove("active");
+ activeLine=line;
+ el("line-label").textContent=line?"第 "+line+" 行":"—";
+ el("mobile-current").hidden=!line;
+ el("mobile-line-number").textContent=line?"第 "+line+" 行":"";
+ el("mobile-line").textContent=line?d.source[line-1]:"";
+ if(!line)return;
+ const row=el("source-line-"+line);if(!row)return;
+ row.classList.add("active");
+ centerActive();
+}
+// A viewport rotation or responsive stack changes the code pane height/line wrapping.
+if("ResizeObserver" in window)new ResizeObserver(()=>centerActive()).observe(code);
+function stepGap(i){
+ const prev=i>0?eventOrd.get(shots[i-1].step):0;
+ const ord=eventOrd.get(shots[i].step);
+ const skipped=Math.max(0,ord-prev-1);
+ const tail=i===shots.length-1?events.length-ord:0;
+ const out=[];
+ if(skipped)out.push("与上一拍之间有 "+skipped+" 个事件未单独拍摄");
+ if(tail)out.push("其后 "+tail+" 个事件没有单独拍摄");
+ return out.length?out.join("；")+"。":"当前为已记录的实际拍摄点。";
+}
+function updateChapter(i){
+ const step=shots[i].step;
+ const j=d.chapters.findIndex(c=>step>=c.steps[0]&&step<=c.steps[1]);
+ if(j>=0)chapter.value=String(j);
+}
+function render(i){
+ if(i===current)return;
+ current=i;
+ el("previous").disabled=!ready||i<=0;
+ el("next").disabled=!ready||i>=shots.length-1;
+ if(i<0){
+   activateLine(0);el("shot-counter").textContent="尚未到第一个拍摄点";
+   el("event-title").textContent="尚未到第一个拍摄点";el("event-metrics").textContent="";el("gap-notice").textContent="开头画面未绑定到构建事件。";return;
+ }
+ const s=shots[i];range.value=String(i);activateLine(s.line);updateChapter(i);
+ el("shot-counter").textContent="拍摄点 "+(i+1)+" / "+shots.length+" · 帧 "+s.frame;
+ el("event-title").textContent="事件 "+eventOrd.get(s.step)+" / "+events.length+" · "+s.name;
+ el("event-metrics").textContent="零件 "+s.parts.toLocaleString()+" · 三角面 "+s.triangles.toLocaleString()+" · 第 "+s.line+" 行";
+ el("gap-notice").textContent=stepGap(i);
+}
+function sampleAt(t){
+ const frame=Math.min(d.frames-1,Math.max(0,Math.floor(t*d.fps+1e-5)));
+ let lo=0,hi=shots.length;
+ while(lo<hi){const m=(lo+hi)>>1;if(shots[m].frame<=frame)lo=m+1;else hi=m}
+ return lo-1;
+}
+function sync(t=video.currentTime){
+ if(!ready||!Number.isFinite(t))return;
+ if(pending>=0){
+   if(video.seeking)return;
+   // A media frame callback may still refer to a frame from before the seek.
+   if(Math.abs(t-video.currentTime)>1/d.fps)return;
+   pending=-1;
+ }
+ render(sampleAt(t));
+}
+function seek(i){
+ if(!ready||i<0||i>=shots.length)return;
+ const s=shots[i];video.pause();pending=i;
+ // A very small offset protects against floating-point times landing before a frame boundary.
+ // It remains within the exact sampled frame, not a neighbouring event.
+ video.currentTime=s.frame/d.fps + Math.min(0.00001,0.1/d.fps);
+ range.value=String(i);
+}
+d.chapters.forEach((c,i)=>{
+ const option=document.createElement("option");option.value=i;option.textContent=c.title+" · "+c.count+" 事件"+(c.firstFrame===null?"（无拍摄点）":"");
+ if(c.firstFrame===null||!shotByFrame.has(c.firstFrame))option.disabled=true;
+ chapter.append(option);
+});
+function jumpChapter(){const c=d.chapters[Number(chapter.value)];if(c&&shotByFrame.has(c.firstFrame)){el("lookup-notice").textContent="";seek(shotByFrame.get(c.firstFrame))}}
+chapter.addEventListener("change",jumpChapter);el("chapter-start").addEventListener("click",jumpChapter);
+range.addEventListener("change",()=>{el("lookup-notice").textContent="";seek(Number(range.value))});
+el("previous").addEventListener("click",()=>{el("lookup-notice").textContent="";seek(current-1)});
+el("next").addEventListener("click",()=>{el("lookup-notice").textContent="";seek(current+1)});
+lookup.addEventListener("submit",e=>{
+ e.preventDefault();
+ const ord=Number(el("step-number").value),ev=events[ord-1];
+ if(!Number.isInteger(ord)||!ev)return;
+ if(shotByStep.has(ev.index)){
+   el("lookup-notice").textContent="";seek(shotByStep.get(ev.index));return;
+ }
+ // Crucially, neither source highlight nor media playhead moves for an unsampled event.
+ const available=shots.map(s=>eventOrd.get(s.step));
+ const before=available.filter(n=>n<ord).at(-1),after=available.find(n=>n>ord);
+ el("lookup-notice").textContent="事件 "+ord+" 未单独拍摄；影片保持当前画面。"+
+ (before?"前一采样事件 "+before+"。":"")+(after?"后一采样事件 "+after+"。":"");
+});
+const loaded=()=>{
+ // Media must have enough duration to contain the declared last frame; matching bytes
+ // were verified by the builder. The one-frame tolerance accounts for container rounding.
+ if(!Number.isFinite(video.duration)||Math.abs(video.duration-d.seconds)>Math.max(1/d.fps,0.02)){
+   el("media-label").textContent="影片时长与记录不符";return;
+ }
+ ready=true;
+ el("media-label").textContent=d.seconds.toFixed(2)+" 秒 · "+d.frames+" 帧 · "+d.fps+" fps";
+ range.disabled=false;chapter.disabled=false;el("chapter-start").disabled=false;el("step-number").disabled=false;lookup.querySelector("button").disabled=false;
+ sync();
+};
+range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true;
+el("previous").disabled=true;el("next").disabled=true;
+video.addEventListener("loadedmetadata",loaded);
+video.addEventListener("error",()=>{ready=false;el("media-label").textContent="无法读取已绑定影片";range.disabled=true;chapter.disabled=true;el("chapter-start").disabled=true;el("previous").disabled=true;el("next").disabled=true;el("step-number").disabled=true;lookup.querySelector("button").disabled=true});
+video.addEventListener("timeupdate",()=>{if(video.paused||!("requestVideoFrameCallback" in video))sync()});
+video.addEventListener("seeked",()=>{pending=-1;sync()});
+video.addEventListener("ended",()=>sync());
+if("requestVideoFrameCallback" in video){
+ const onframe=(_,meta)=>{sync(meta.mediaTime);video.requestVideoFrameCallback(onframe)};
+ video.requestVideoFrameCallback(onframe);
+}
+if(video.readyState>=1)loaded();
+</script>
+</body>
+</html>

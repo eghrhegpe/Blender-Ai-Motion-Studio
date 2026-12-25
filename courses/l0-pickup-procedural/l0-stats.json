@@ -1,0 +1,7437 @@
+{
+ "fps": 30,
+ "frames": 336,
+ "framePerEvent": 12,
+ "events": [
+  {
+   "index": 0,
+   "line": 26,
+   "label": "chassis",
+   "op": 0,
+   "triangles": 12,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -0.17499999701976776
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     0.17499999701976776
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.304721162105353
+   }
+  },
+  {
+   "index": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "op": 1,
+   "triangles": 108,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -0.20999999344348907
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     0.20999999344348907
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.306286019585012
+   }
+  },
+  {
+   "index": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "op": 1,
+   "triangles": 204,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -0.20999999344348907
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     0.20999999344348907
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.306286019585012
+   }
+  },
+  {
+   "index": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "op": 1,
+   "triangles": 300,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -0.20999999344348907
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     0.20999999344348907
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.306286019585012
+   }
+  },
+  {
+   "index": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "op": 1,
+   "triangles": 396,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -0.20999999344348907
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     0.20999999344348907
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.306286019585012
+   }
+  },
+  {
+   "index": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "op": 2,
+   "triangles": 444,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "op": 2,
+   "triangles": 492,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 7,
+   "line": 44,
+   "label": "cab",
+   "op": 3,
+   "triangles": 504,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 8,
+   "line": 49,
+   "label": "cab roof",
+   "op": 4,
+   "triangles": 516,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 9,
+   "line": 54,
+   "label": "windshield",
+   "op": 5,
+   "triangles": 528,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 10,
+   "line": 59,
+   "label": "bed floor",
+   "op": 6,
+   "triangles": 540,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "op": 7,
+   "triangles": 552,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "op": 7,
+   "triangles": 564,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "op": 7,
+   "triangles": 576,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "op": 7,
+   "triangles": 588,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "op": 7,
+   "triangles": 600,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "op": 7,
+   "triangles": 612,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "op": 8,
+   "triangles": 624,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "op": 8,
+   "triangles": 636,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "op": 8,
+   "triangles": 648,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 20,
+   "line": 77,
+   "label": "headboard",
+   "op": 9,
+   "triangles": 660,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 21,
+   "line": 82,
+   "label": "bumper",
+   "op": 10,
+   "triangles": 672,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "op": 11,
+   "triangles": 684,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "op": 11,
+   "triangles": 696,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "op": 12,
+   "triangles": 708,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "op": 12,
+   "triangles": 720,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 26,
+   "line": 99,
+   "label": "exhaust",
+   "op": 13,
+   "triangles": 768,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  },
+  {
+   "index": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "op": 14,
+   "triangles": 848,
+   "frameBounds": {
+    "low": [
+     -4.099999904632568,
+     -1.2999999523162842,
+     -1.25
+    ],
+    "high": [
+     4.099999904632568,
+     1.2999999523162842,
+     1.25
+    ],
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 4.479118136948864
+   }
+  }
+ ],
+ "totalParts": 28,
+ "totalTriangles": 848,
+ "render": {
+  "renderedFrames": 336,
+  "reusedFrames": 0,
+  "segments": 28,
+  "reusedSegments": 0
+ },
+ "perFrame": [
+  {
+   "frame": 0,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 1,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 2,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 3,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 4,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 5,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 6,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 7,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 8,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 9,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 10,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 11,
+   "step": 0,
+   "line": 26,
+   "label": "chassis",
+   "parts": 1,
+   "triangles": 12,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.91416348631606
+   }
+  },
+  {
+   "frame": 12,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 13,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.167,
+    "target": [
+     -0.4518403112888336,
+     -0.20918533205986023,
+     0.10375592857599258
+    ],
+    "distance": 11.963972296987903
+   }
+  },
+  {
+   "frame": 14,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.529,
+    "target": [
+     -1.4288561344146729,
+     -0.6615074872970581,
+     0.32810771465301514
+    ],
+    "distance": 9.899219314737508
+   }
+  },
+  {
+   "frame": 15,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.875,
+    "target": [
+     -2.363290309906006,
+     -1.0941158533096313,
+     0.5426815152168274
+    ],
+    "distance": 7.924455566580352
+   }
+  },
+  {
+   "frame": 16,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     -2.700000047683716,
+     -1.25,
+     0.6200000047683716
+    ],
+    "distance": 7.212878196492812
+   }
+  },
+  {
+   "frame": 17,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     -2.700000047683716,
+     -1.25,
+     0.6200000047683716
+    ],
+    "distance": 7.212878196492812
+   }
+  },
+  {
+   "frame": 18,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     -2.700000047683716,
+     -1.25,
+     0.6200000047683716
+    ],
+    "distance": 7.212878196492812
+   }
+  },
+  {
+   "frame": 19,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.995,
+    "target": [
+     -2.685410976409912,
+     -1.2432458400726318,
+     0.6166499257087708
+    ],
+    "distance": 7.243709627874629
+   }
+  },
+  {
+   "frame": 20,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.806,
+    "target": [
+     -2.1759815216064453,
+     -1.0073988437652588,
+     0.4996698200702667
+    ],
+    "distance": 8.320300285604972
+   }
+  },
+  {
+   "frame": 21,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.468,
+    "target": [
+     -1.2628529071807861,
+     -0.5846541523933411,
+     0.2899884581565857
+    ],
+    "distance": 10.250038257008413
+   }
+  },
+  {
+   "frame": 22,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.144,
+    "target": [
+     -0.3896508514881134,
+     -0.18039390444755554,
+     0.08947537839412689
+    ],
+    "distance": 12.095399021565065
+   }
+  },
+  {
+   "frame": 23,
+   "step": 1,
+   "line": 33,
+   "label": "wheels · 1/4",
+   "parts": 2,
+   "triangles": 108,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 24,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 25,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 26,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 27,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 28,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 29,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 30,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 31,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 32,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 33,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 34,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 35,
+   "step": 2,
+   "line": 33,
+   "label": "wheels · 2/4",
+   "parts": 3,
+   "triangles": 204,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 36,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 37,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.167,
+    "target": [
+     0.4016358554363251,
+     -0.20918533205986023,
+     0.10375592857599258
+    ],
+    "distance": 11.963972186355411
+   }
+  },
+  {
+   "frame": 38,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.529,
+    "target": [
+     1.270094394683838,
+     -0.6615074872970581,
+     0.32810771465301514
+    ],
+    "distance": 9.899218964883973
+   }
+  },
+  {
+   "frame": 39,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.875,
+    "target": [
+     2.1007025241851807,
+     -1.0941158533096313,
+     0.5426815152168274
+    ],
+    "distance": 7.924454987931872
+   }
+  },
+  {
+   "frame": 40,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     2.4000000953674316,
+     -1.25,
+     0.6200000047683716
+    ],
+    "distance": 7.212877535401405
+   }
+  },
+  {
+   "frame": 41,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     2.4000000953674316,
+     -1.25,
+     0.6200000047683716
+    ],
+    "distance": 7.212877535401405
+   }
+  },
+  {
+   "frame": 42,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     2.4000000953674316,
+     -1.25,
+     0.6200000047683716
+    ],
+    "distance": 7.212877535401405
+   }
+  },
+  {
+   "frame": 43,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.995,
+    "target": [
+     2.3870320320129395,
+     -1.2432458400726318,
+     0.6166499257087708
+    ],
+    "distance": 7.243708970355333
+   }
+  },
+  {
+   "frame": 44,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.806,
+    "target": [
+     1.9342057704925537,
+     -1.0073988437652588,
+     0.4996698200702667
+    ],
+    "distance": 8.320299752818823
+   }
+  },
+  {
+   "frame": 45,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.468,
+    "target": [
+     1.1225359439849854,
+     -0.5846541523933411,
+     0.2899884581565857
+    ],
+    "distance": 10.25003794780055
+   }
+  },
+  {
+   "frame": 46,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.144,
+    "target": [
+     0.3463563024997711,
+     -0.18039390444755554,
+     0.08947537839412689
+    ],
+    "distance": 12.095398926159595
+   }
+  },
+  {
+   "frame": 47,
+   "step": 3,
+   "line": 33,
+   "label": "wheels · 3/4",
+   "parts": 4,
+   "triangles": 300,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 48,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 49,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 50,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 51,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 52,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 53,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 54,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 55,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 56,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 57,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 58,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 59,
+   "step": 4,
+   "line": 33,
+   "label": "wheels · 4/4",
+   "parts": 5,
+   "triangles": 396,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 12.918858058755035
+   }
+  },
+  {
+   "frame": 60,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 61,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 62,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 63,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 64,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 65,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 66,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 67,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 68,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 69,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 70,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 71,
+   "step": 5,
+   "line": 39,
+   "label": "axles · 1/2",
+   "parts": 6,
+   "triangles": 444,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 72,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 73,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 74,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 75,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 76,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 77,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 78,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 79,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 80,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 81,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 82,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 83,
+   "step": 6,
+   "line": 39,
+   "label": "axles · 2/2",
+   "parts": 7,
+   "triangles": 492,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 84,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 85,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 86,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 87,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 88,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 89,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 90,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 91,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 92,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 93,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 94,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 95,
+   "step": 7,
+   "line": 44,
+   "label": "cab",
+   "parts": 8,
+   "triangles": 504,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 96,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 97,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 98,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 99,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 100,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 101,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 102,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 103,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 104,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 105,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 106,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 107,
+   "step": 8,
+   "line": 49,
+   "label": "cab roof",
+   "parts": 9,
+   "triangles": 516,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 108,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 109,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 110,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 111,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 112,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 113,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 114,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 115,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 116,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 117,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 118,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 119,
+   "step": 9,
+   "line": 54,
+   "label": "windshield",
+   "parts": 10,
+   "triangles": 528,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 120,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 121,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 122,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 123,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 124,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 125,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 126,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 127,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 128,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 129,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 130,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 131,
+   "step": 10,
+   "line": 59,
+   "label": "bed floor",
+   "parts": 11,
+   "triangles": 540,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 132,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 133,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 134,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 135,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 136,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 137,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 138,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 139,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 140,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 141,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 142,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 143,
+   "step": 11,
+   "line": 65,
+   "label": "bed ribs · 1/6",
+   "parts": 12,
+   "triangles": 552,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 144,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 145,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 146,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 147,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 148,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 149,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 150,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 151,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 152,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 153,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 154,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 155,
+   "step": 12,
+   "line": 65,
+   "label": "bed ribs · 2/6",
+   "parts": 13,
+   "triangles": 564,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 156,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 157,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 158,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 159,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 160,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 161,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 162,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 163,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 164,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 165,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 166,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 167,
+   "step": 13,
+   "line": 65,
+   "label": "bed ribs · 3/6",
+   "parts": 14,
+   "triangles": 576,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 168,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 169,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 170,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 171,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 172,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 173,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 174,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 175,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 176,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 177,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 178,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 179,
+   "step": 14,
+   "line": 65,
+   "label": "bed ribs · 4/6",
+   "parts": 15,
+   "triangles": 588,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 180,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 181,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 182,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 183,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 184,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 185,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 186,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 187,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 188,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 189,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 190,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 191,
+   "step": 15,
+   "line": 65,
+   "label": "bed ribs · 5/6",
+   "parts": 16,
+   "triangles": 600,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 192,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 193,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 194,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 195,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 196,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 197,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 198,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 199,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 200,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 201,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 202,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 203,
+   "step": 16,
+   "line": 65,
+   "label": "bed ribs · 6/6",
+   "parts": 17,
+   "triangles": 612,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 204,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 205,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 206,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 207,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 208,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 209,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 210,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 211,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 212,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 213,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 214,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 215,
+   "step": 17,
+   "line": 70,
+   "label": "bed walls · 1/3",
+   "parts": 18,
+   "triangles": 624,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 216,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 217,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 218,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 219,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 220,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 221,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 222,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 223,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 224,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 225,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 226,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 227,
+   "step": 18,
+   "line": 71,
+   "label": "bed walls · 2/3",
+   "parts": 19,
+   "triangles": 636,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 228,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 229,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 230,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 231,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 232,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 233,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 234,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 235,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 236,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 237,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 238,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 239,
+   "step": 19,
+   "line": 72,
+   "label": "bed walls · 3/3",
+   "parts": 20,
+   "triangles": 648,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 240,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 241,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 242,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 243,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 244,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 245,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 246,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 247,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 248,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 249,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 250,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 251,
+   "step": 20,
+   "line": 77,
+   "label": "headboard",
+   "parts": 21,
+   "triangles": 660,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 252,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 253,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 254,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 255,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 256,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 257,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 258,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 259,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 260,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 261,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 262,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 263,
+   "step": 21,
+   "line": 82,
+   "label": "bumper",
+   "parts": 22,
+   "triangles": 672,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 264,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 265,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 266,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 267,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 268,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 269,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 270,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 271,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 272,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 273,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 274,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 275,
+   "step": 22,
+   "line": 88,
+   "label": "headlights · 1/2",
+   "parts": 23,
+   "triangles": 684,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 276,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 277,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 278,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 279,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 280,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 281,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 282,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 283,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 284,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 285,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 286,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 287,
+   "step": 23,
+   "line": 88,
+   "label": "headlights · 2/2",
+   "parts": 24,
+   "triangles": 696,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 288,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 289,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 290,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 291,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 292,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 293,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 294,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 295,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 296,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 297,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 298,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 299,
+   "step": 24,
+   "line": 94,
+   "label": "mirrors · 1/2",
+   "parts": 25,
+   "triangles": 708,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 300,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 301,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.167,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 302,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.529,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 303,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.875,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 304,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 305,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 306,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 1.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 307,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.995,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 308,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.806,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 309,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.468,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 310,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.144,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 311,
+   "step": 25,
+   "line": 94,
+   "label": "mirrors · 2/2",
+   "parts": 26,
+   "triangles": 720,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "wide",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 312,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 313,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.167,
+    "target": [
+     0.19245047867298126,
+     0.1706952303647995,
+     0.3932684063911438
+    ],
+    "distance": 11.944428450029719
+   }
+  },
+  {
+   "frame": 314,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.529,
+    "target": [
+     0.6085867881774902,
+     0.5397900938987732,
+     1.2436339855194092
+    ],
+    "distance": 8.716269173498993
+   }
+  },
+  {
+   "frame": 315,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.875,
+    "target": [
+     1.0065865516662598,
+     0.8927985429763794,
+     2.0569376945495605
+    ],
+    "distance": 5.6288044901342555
+   }
+  },
+  {
+   "frame": 316,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     1.1499998569488525,
+     1.0199999809265137,
+     2.3499999046325684
+    ],
+    "distance": 4.516281535589924
+   }
+  },
+  {
+   "frame": 317,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     1.1499998569488525,
+     1.0199999809265137,
+     2.3499999046325684
+    ],
+    "distance": 4.516281535589924
+   }
+  },
+  {
+   "frame": 318,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     1.1499998569488525,
+     1.0199999809265137,
+     2.3499999046325684
+    ],
+    "distance": 4.516281535589924
+   }
+  },
+  {
+   "frame": 319,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.995,
+    "target": [
+     1.143786072731018,
+     1.0144885778427124,
+     2.3373019695281982
+    ],
+    "distance": 4.564485253942449
+   }
+  },
+  {
+   "frame": 320,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.806,
+    "target": [
+     0.9268068075180054,
+     0.822037398815155,
+     1.8939096927642822
+    ],
+    "distance": 6.247691985524761
+   }
+  },
+  {
+   "frame": 321,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.468,
+    "target": [
+     0.5378817319869995,
+     0.47707778215408325,
+     1.0991497039794922
+    ],
+    "distance": 9.264760655342112
+   }
+  },
+  {
+   "frame": 322,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.144,
+    "target": [
+     0.1659623682498932,
+     0.14720141887664795,
+     0.33914053440093994
+    ],
+    "distance": 12.149908913685667
+   }
+  },
+  {
+   "frame": 323,
+   "step": 26,
+   "line": 99,
+   "label": "exhaust",
+   "parts": 27,
+   "triangles": 768,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 324,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  },
+  {
+   "frame": 325,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.167,
+    "target": [
+     0.01673482544720173,
+     -0.22089970111846924,
+     0.13722558319568634
+    ],
+    "distance": 12.166683869228079
+   }
+  },
+  {
+   "frame": 326,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.529,
+    "target": [
+     0.052920594811439514,
+     -0.6985518336296082,
+     0.43394890427589417
+    ],
+    "distance": 9.419108300178621
+   }
+  },
+  {
+   "frame": 327,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.875,
+    "target": [
+     0.0875292643904686,
+     -1.1553863286972046,
+     0.717739999294281
+    ],
+    "distance": 6.791281787407351
+   }
+  },
+  {
+   "frame": 328,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     0.09999999403953552,
+     -1.3199999332427979,
+     0.8199999928474426
+    ],
+    "distance": 5.844382756700979
+   }
+  },
+  {
+   "frame": 329,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     0.09999999403953552,
+     -1.3199999332427979,
+     0.8199999928474426
+    ],
+    "distance": 5.844382756700979
+   }
+  },
+  {
+   "frame": 330,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 1.0,
+    "target": [
+     0.09999999403953552,
+     -1.3199999332427979,
+     0.8199999928474426
+    ],
+    "distance": 5.844382756700979
+   }
+  },
+  {
+   "frame": 331,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.995,
+    "target": [
+     0.09945966303348541,
+     -1.312867522239685,
+     0.815569281578064
+    ],
+    "distance": 5.8854102734798515
+   }
+  },
+  {
+   "frame": 332,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.806,
+    "target": [
+     0.08059190213680267,
+     -1.0638130903244019,
+     0.6608536243438721
+    ],
+    "distance": 7.318034037424149
+   }
+  },
+  {
+   "frame": 333,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.468,
+    "target": [
+     0.04677232727408409,
+     -0.617394745349884,
+     0.3835331201553345
+    ],
+    "distance": 9.885944557701663
+   }
+  },
+  {
+   "frame": 334,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.144,
+    "target": [
+     0.014431511051952839,
+     -0.19049595296382904,
+     0.11833839863538742
+    ],
+    "distance": 12.341573970209955
+   }
+  },
+  {
+   "frame": 335,
+   "step": 27,
+   "line": 104,
+   "label": "fuel tank",
+   "parts": 28,
+   "triangles": 848,
+   "totalParts": 28,
+   "totalTriangles": 848,
+   "camera": {
+    "mode": "close",
+    "push": 0.0,
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "distance": 13.437354410846593
+   }
+  }
+ ]
+}

@@ -202,7 +202,13 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     category = category_title or names.get(assignments.get(cid, ""), library.UNCATEGORIZED[1])
     tier, _meaning = difficulty_text(info["load"])
     level_key = LEVEL_KEYS.get(tier, "beginner")
-    chips = [tier, f'{info["steps"]} 步', f'{len(info["chapters"])} 章']
+    procedural = info.get("kind") == "procedural"
+    if procedural:
+        chips = ["程序化", f'{info["steps"]} 个记录事件', f'{info.get("shots", 0)} 个拍摄点',
+                 "可播放" if info.get("procedural_ready") else "成片未核验"]
+        outcome = False
+    else:
+        chips = [tier, f'{info["steps"]} 步', f'{len(info["chapters"])} 章']
     note = library.status_label(info)
     if note:
         chips.append(note)
@@ -228,9 +234,10 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     # "学完能" + "能够…" would read "学完能能够…"; when the outcome already starts with 能, use "学完" + "能够…".
     outcome_prefix = "学完" if _meaning.startswith("能") else "学完能"
     outcome_html = (f'<p class="card-outcome"><span>{outcome_prefix}</span>{escape(_meaning)}</p>' if outcome else "")
+    card_meta = f'程序化记录 · {escape(category)}' if procedural else f'操作量 {info["load"]} · {escape(category)}'
     body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
-            f'<div class="card-foot"><p class="card-meta">操作量 {info["load"]} · {escape(category)}</p>'
+            f'<div class="card-foot"><p class="card-meta">{card_meta}</p>'
             f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div></div>')
     return (f'<article class="course-card" data-level="{level_key}">{cover_html(plan, out, cid, info["title"], category, href, eager=eager)}{body}'
             f'</article>')

@@ -16,7 +16,9 @@ frames plus the code panel), so this tool does not touch Blender.
         --summary   "地形用位移，零件用循环散布，每个零件一步"
 
 It writes courses/<slug>/<slug>.json, courses/<slug>/<slug>_build.py,
-courses/<slug>/catalog-entry.json and build/<slug>/output/<slug>/lesson.mp4.
+courses/<slug>/catalog-entry.json, events.json, timeline.json and
+build/<slug>/output/<slug>/lesson.mp4. Event/timeline files are kept exactly as
+recorded; input records and output bindings must agree before import succeeds.
 Existing course files are never overwritten unless --force is passed.
 """
 from __future__ import annotations
@@ -26,78 +28,15 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DIGITS = re.compile(r"^(.*?)(\d+)$")
-
-
-def group(name):
-    """`part0417` -> `part`; anything without a number is its own group."""
-    match = DIGITS.match(name or "")
-    if match is None:
-        return name or "step"
-    return match.group(1) or name
-
-
-def load(film_json, timeline):
-    payload = json.loads(Path(film_json).read_text(encoding="utf8"))
-    shots = json.loads(Path(timeline).read_text(encoding="utf8"))
-    events = payload["events"]
-    by_index = {event["index"]: event for event in events}
-    # The timeline was written by the composer, so a shot's frame/time is exact;
-    # recomputing it here from the frame budget would drift.
-    rows = []
-    for shot in shots["shots"]:
-        event = by_index.get(shot["step"])
-        if event is None:
-            continue
-        rows.append(dict(shot=shot["shot"], frame=shot["frame"], step=shot["step"],
-                         name=shot["name"] or event["name"], line=shot["line"] or event["line"],
-                         parts=shot["parts"], triangles=shot["triangles"]))
-    return payload, shots, rows
-
-
-def chunk(rows, per_chapter):
-    """Consecutive chapters of at most `per_chapter` shots, split on name groups."""
-    chapters, current = [], []
-    for row in rows:
-        if current and (len(current) >= per_chapter
-                        or group(row["name"]) != group(current[0]["name"])):
-            chapters.append(current)
-            current = []
-        current.append(row)
-    if current:
-        chapters.append(current)
-    return chapters
-
-
-def label(block):
-    base = group(block[0]["name"])
-    first, last = block[0]["parts"], block[-1]["parts"]
-    if len(block) == 1 and first == last:
-        return base
-    return "%s %d–%d" % (base, first, last)
-
-
-def build_chapters(rows, fps, per_chapter):
-    chapters = []
-    for block in chunk(rows, per_chapter):
-        lines = [row["line"] for row in block if row["line"]]
-        line = max(set(lines), key=lines.count) if lines else 0
-        chapters.append({
-            "title": label(block),
-            # Time of the chapter's first frame; the site uses it as a timeline mark.
-            "at": round(block[0]["frame"] / fps, 3),
-            "count": block[-1]["parts"] - block[0]["parts"] + 1,
-            "partsTo": block[-1]["parts"],
-            "trianglesTo": block[-1]["triangles"],
-            "sourceLine": line,
-            "steps": [block[0]["step"], block[-1]["step"]],
-        })
-    # A chapter that adds nothing (the camera moving over a finished part) still
-    # belongs in the timeline; count 0 is legal, the checker only wants a title.
-    return chapters
+sys.path.insert(0, str(ROOT / "engine"))
+from procedural_contract import (  # noqa: E402
+    VERSION, build_chapters, file_record, load_bound, read_json,
+    validate_records,
+)
 
 
 def main(argv=None):
@@ -122,61 +61,85 @@ def main(argv=None):
 
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.slug):
         parser.error("slug must be lowercase letters, digits and hyphens")
-    payload, shots, rows = load(args.film_json, args.timeline)
-    if not rows:
-        parser.error("timeline has no shots that match the event log")
-    fps = shots.get("fps") or 30
-    chapters = build_chapters(rows, fps, max(1, args.per_chapter))
-
+    # Validate before writing (including --force); keep the original sidecar
+    # bytes, rather than a reconstructed subset of the sampled events.
     folder = ROOT / "courses" / args.slug
     course_file = folder / ("%s.json" % args.slug)
-    if course_file.exists() and not args.force:
-        parser.error("course already exists: %s (pass --force to rewrite)" % course_file)
-
     script_target = folder / ("%s_build.py" % args.slug)
-    lesson = {
-        "kind": "procedural",
-        "title": args.title,
-        "subtitle": args.subtitle,
-        "summary": args.summary,
-        "closing": args.title,
-        "source": {
-            "script": str(script_target.relative_to(ROOT)),
-            "entry": args.entry,
-            "parts": payload.get("parts", 0),
-            "triangles": payload.get("triangles", 0),
-            "steps": len(payload.get("events", [])),
-            "buildSeconds": payload.get("buildSeconds", 0),
-            "observationMs": round(sum(event.get("observationMs", 0)
-                                       for event in payload.get("events", [])), 1),
-        },
-        "film": {
-            "file": "lesson.mp4",
-            "seconds": shots.get("seconds", 0),
-            "frames": shots.get("frames", 0),
-            "fps": fps,
-            "shots": len(rows),
-        },
-        "chapters": chapters,
-    }
-
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "catalog-entry.json").write_text(json.dumps({
-        "category": args.category,
-        "status": args.status,
-        "hidden": not args.visible,
-    }, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
-    shutil.copyfile(args.script, script_target)
-    course_file.write_text(json.dumps(lesson, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
-
-    film_dir = ROOT / "build" / args.slug / "output" / args.slug
-    film_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(args.mp4, film_dir / "lesson.mp4")
+    event_target, timeline_target = folder / "events.json", folder / "timeline.json"
+    catalog_target = folder / "catalog-entry.json"
+    film_target = ROOT / "build" / args.slug / "output" / args.slug / "lesson.mp4"
+    targets = (course_file, script_target, event_target, timeline_target, catalog_target, film_target)
+    if not args.force and any(path.exists() for path in targets):
+        parser.error("course or evidence already exists (pass --force to rewrite)")
+    try:
+        payload, timeline = read_json(args.film_json), read_json(args.timeline)
+        script = args.script.read_text(encoding="utf-8-sig")
+        events, shots = validate_records(payload, timeline, script, args.entry)
+        chapters = build_chapters(events, shots, timeline["fps"], args.per_chapter)
+        source_files = {
+            "script": (args.script, script_target),
+            "events": (args.film_json, event_target),
+            "timeline": (args.timeline, timeline_target),
+            "film": (args.mp4, film_target),
+        }
+        evidence = {"version": VERSION}
+        for role, (source, target) in source_files.items():
+            evidence[role] = file_record(source, target.relative_to(ROOT))
+        lesson = {
+            "kind": "procedural",
+            "title": args.title,
+            "subtitle": args.subtitle,
+            "summary": args.summary,
+            "closing": args.title,
+            "source": {
+                "script": str(script_target.relative_to(ROOT)),
+                "entry": args.entry,
+                "parts": payload["parts"],
+                "triangles": payload["triangles"],
+                "steps": len(events),
+                "buildSeconds": payload.get("buildSeconds", 0),
+                "observationMs": round(sum(event.get("observationMs", 0) for event in events), 1),
+            },
+            "film": {
+                "file": "lesson.mp4",
+                "seconds": timeline["seconds"],
+                "frames": timeline["frames"],
+                "fps": timeline["fps"],
+                "shots": len(shots),
+            },
+            "evidence": evidence,
+            "chapters": chapters,
+        }
+        # Stage and verify all bytes first. Existing courses are untouched if
+        # validation or capture-file copying fails. No Blender invocation.
+        with tempfile.TemporaryDirectory(prefix=".procedural-import-", dir=ROOT) as stage_dir:
+            stage = Path(stage_dir)
+            for source, target in source_files.values():
+                staged = stage / target.relative_to(ROOT)
+                staged.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, staged)
+            staged_course = stage / course_file.relative_to(ROOT)
+            staged_course.write_text(json.dumps(lesson, ensure_ascii=False, indent=2, allow_nan=False)
+                                     + "\n", encoding="utf8")
+            (stage / catalog_target.relative_to(ROOT)).write_text(json.dumps({
+                "category": args.category,
+                "status": args.status,
+                "hidden": not args.visible,
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+            load_bound(staged_course, require_media=True)
+            for target in targets:
+                target.parent.mkdir(parents=True, exist_ok=True)
+            # Publish course metadata last; consumers verify all bound files.
+            for target in (*targets[1:], course_file):
+                (stage / target.relative_to(ROOT)).replace(target)
+    except (OSError, ValueError, SyntaxError, KeyError, TypeError, OverflowError) as exc:
+        parser.error(str(exc))
 
     print(json.dumps({
         "course": str(course_file.relative_to(ROOT)),
         "chapters": len(chapters),
-        "film": str((film_dir / "lesson.mp4").relative_to(ROOT)),
+        "film": str(film_target.relative_to(ROOT)),
         "seconds": lesson["film"]["seconds"],
         "steps": lesson["source"]["steps"],
         "parts": lesson["source"]["parts"],

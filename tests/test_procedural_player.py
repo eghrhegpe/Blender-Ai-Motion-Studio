@@ -1,0 +1,232 @@
+# test-suite: unit order=95
+"""Procedural player contract and optional actual Chromium/FFmpeg smoke tests.
+
+Set BAMS_BROWSER_QA=1 to exercise HTTP playback and an unpacked file:// bundle.
+The movie in this fixture is deliberately synthetic; production rendering is
+verified independently by source/film binding and its original evidence.
+"""
+from __future__ import annotations
+
+import functools
+import http.server
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+from build_procedural_player import build_player, json_script  # noqa: E402
+from engine.procedural_contract import build_chapters, file_record  # noqa: E402
+
+
+def fixture(root: Path, real_movie=True):
+    cid = "test-procedural"
+    folder = root / "courses" / cid
+    folder.mkdir(parents=True)
+    script = folder / f"{cid}_build.py"
+    script.write_text('def build(nb):\n    # </script><img id="bad-image" src=x>\n    nb.terrain()\n    nb.part()\n    nb.finish()\n', encoding="utf-8")
+    rows = [
+        ("terrain", 3, 1, 80),
+        ("part001", 4, 2, 90),
+        ("part002", 4, 3, 102),
+        ("verify", 5, 3, 102),  # no sampled frame in this chapter
+        ("detail004", 4, 4, 120),
+        ("finish", 5, 4, 120),  # unsampled trailing event
+    ]
+    events = [dict(index=i, name=n, line=line, parts=p, triangles=t)
+              for i, (n, line, p, t) in enumerate(rows)]
+    payload = {"events": events, "parts": 4, "triangles": 120, "buildSeconds": 1.0}
+    shots = [{"shot": i, "frame": frame, "step": step,
+              **{k: events[step][k] for k in ("name", "line", "parts", "triangles")}}
+             for i, (frame, step) in enumerate([(0, 0), (10, 2), (20, 2), (30, 4)])]
+    timeline = {"fps": 10, "frames": 40, "seconds": 4.0, "shots": shots}
+    event_path = folder / "events.json"
+    timeline_path = folder / "timeline.json"
+    event_path.write_text(json.dumps(payload), encoding="utf-8")
+    timeline_path.write_text(json.dumps(timeline), encoding="utf-8")
+    media = root / "build" / cid / "output" / cid / "lesson.mp4"
+    media.parent.mkdir(parents=True)
+    if real_movie:
+        # Synthetic video of varying pixels to measure real seeking. No audio.
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                        "testsrc2=size=320x180:rate=10:duration=4", "-an", "-c:v", "libx264",
+                        "-pix_fmt", "yuv420p", "-threads", "1", str(media)], check=True)
+    else:
+        media.write_bytes(b"synthetic bytes for non-playback unit test")
+    evidence = {"version": 1}
+    for role, path in (("script", script), ("events", event_path),
+                       ("timeline", timeline_path), ("film", media)):
+        evidence[role] = file_record(path, path.relative_to(root))
+    lesson = {
+        "kind": "procedural", "title": "SYNTHETIC PLAYER TEST / 合成测试",
+        "source": {"script": evidence["script"]["file"], "entry": "build", "parts": 4,
+                   "triangles": 120, "steps": 6, "buildSeconds": 1.0, "observationMs": 0},
+        "film": {"file": "lesson.mp4", "seconds": 4.0, "frames": 40, "fps": 10, "shots": 4},
+        "chapters": build_chapters(events, shots, 10, 200), "evidence": evidence}
+    path = folder / f"{cid}.json"
+    path.write_text(json.dumps(lesson), encoding="utf-8")
+    return path, media
+
+
+class ProceduralPlayerTest(unittest.TestCase):
+    def test_embed_escaping(self):
+        value = {"source": "</script><img>\u2028&"}
+        encoded = json_script(value)
+        self.assertNotIn("</script", encoded)
+        self.assertEqual(json.loads(encoded), value)
+
+    def test_bundle_bound_bytes_and_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            out = root / "bundle"
+            report = build_player(course, out)
+            self.assertEqual((report["events"], report["shots"], report["sampled_events"]), (6, 4, 3))
+            self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
+            self.assertEqual((out / "source.py").read_bytes(), course.with_name("test-procedural_build.py").read_bytes())
+            self.assertNotIn("</script><img", (out / "index.html").read_text())
+            with self.assertRaises(FileExistsError):
+                build_player(course, out)
+
+    def test_missing_or_changed_movie_and_legacy_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            out = root / "bundle"
+            movie.write_bytes(b"wrong version")
+            with self.assertRaises(ValueError):
+                build_player(course, out)
+            self.assertFalse(out.exists())
+            data = json.loads(course.read_bytes())
+            del data["evidence"]
+            course.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                build_player(course, out)
+            self.assertFalse(out.exists())
+
+
+class RangeFixtureHandler(http.server.SimpleHTTPRequestHandler):
+    """Serve the tiny movie with HTTP byte ranges like a static media host.
+
+    Python's default handler ignores Range, so Chromium cannot reliably seek
+    over HTTP. This handler is a test fixture only, not a production server.
+    """
+    def send_head(self):
+        requested = self.headers.get("Range")
+        if not requested or self.path != "/lesson.mp4":
+            return super().send_head()
+        path = Path(self.translate_path(self.path))
+        size = path.stat().st_size
+        match = re.fullmatch(r"bytes=(\d+)-(\d*)", requested)
+        if not match:
+            self.send_error(416)
+            return None
+        first = int(match.group(1))
+        last = min(size - 1, int(match.group(2))) if match.group(2) else size - 1
+        if not 0 <= first <= last:
+            self.send_error(416)
+            return None
+        stream = path.open("rb")
+        stream.seek(first)
+        self.send_response(206)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Range", f"bytes {first}-{last}/{size}")
+        self.send_header("Content-Length", str(last-first+1))
+        self.end_headers()
+        self._range_length = last-first+1
+        return stream
+
+    def copyfile(self, source, outputfile):
+        remaining = getattr(self, "_range_length", None)
+        if remaining is None:
+            return super().copyfile(source, outputfile)
+        while remaining:
+            chunk = source.read(min(65536, remaining))
+            if not chunk:
+                break
+            outputfile.write(chunk)
+            remaining -= len(chunk)
+
+
+@unittest.skipUnless(os.environ.get("BAMS_BROWSER_QA") == "1", "set BAMS_BROWSER_QA=1 for Chromium test")
+class ProceduralPlayerBrowserTest(unittest.TestCase):
+    def test_actual_playback_http_and_file(self):
+        from playwright.sync_api import sync_playwright
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, _ = fixture(root, real_movie=True)
+            out = root / "bundle"
+            build_player(course, out)
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", 0),
+                         functools.partial(RangeFixtureHandler, directory=str(out)))
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as p:
+                    executable = os.environ.get("BAMS_CHROMIUM") or shutil.which("chromium") or shutil.which("chromium-browser")
+                    browser = p.chromium.launch(executable_path=executable,
+                                                args=["--no-sandbox"])
+                    try:
+                        page = browser.new_page(viewport={"width": 1000, "height": 720})
+                        errors = []
+                        page.on("pageerror", lambda e: errors.append(str(e)))
+                        page.goto(f"http://127.0.0.1:{server.server_port}/index.html")
+                        page.wait_for_function("document.querySelector('#film').readyState >= 2 && !document.querySelector('#shot-range').disabled")
+                        self.assertIn("6 个真实事件", page.locator("#summary").inner_text())
+                        self.assertIn("4 个拍摄点", page.locator("#summary").inner_text())
+                        self.assertIn("3 个独立采样事件", page.locator("#summary").inner_text())
+                        self.assertEqual(page.locator("#bad-image").count(), 0)
+                        self.assertIn("</script><img", page.locator("#source-line-2").inner_text())
+                        frames = []
+                        for number, shot, frame, line in [(1, 1, 0, 3), (3, 2, 10, 4), (5, 4, 30, 4)]:
+                            page.locator("#step-number").fill(str(number))
+                            page.locator("#lookup button").click()
+                            page.wait_for_function(
+                                f"document.querySelector('#shot-counter').textContent.includes('拍摄点 {shot} / 4 · 帧 {frame}') && !document.querySelector('#film').seeking && Math.abs(document.querySelector('#film').currentTime - {frame/10}) < 0.03")
+                            self.assertEqual(page.locator(".code-row.active").get_attribute("id"), f"source-line-{line}")
+                            frames.append(page.evaluate("""() => {const v=document.querySelector('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c.toDataURL()}"""))
+                        self.assertEqual(len(set(frames)), 3, "decoded frames must differ")
+                        before = page.locator("#film").evaluate("v=>v.currentTime")
+                        page.locator("#step-number").fill("4")  # not sampled
+                        page.locator("#lookup button").click()
+                        self.assertIn("未单独拍摄", page.locator("#lookup-notice").inner_text())
+                        self.assertEqual(before, page.locator("#film").evaluate("v=>v.currentTime"))
+                        self.assertIn("其后 1 个事件", page.locator("#gap-notice").inner_text())
+                        self.assertEqual(page.locator("#chapter option[disabled]").count(), 2)
+                        page.locator("#previous").click()
+                        page.wait_for_function("document.querySelector('#shot-counter').textContent.includes('拍摄点 3 / 4 · 帧 20')")
+                        page.locator("#chapter-start").click()
+                        page.wait_for_function("document.querySelector('#shot-counter').textContent.includes('拍摄点 2 / 4 · 帧 10')")
+                        for width in (320, 390, 480, 1000):
+                            page.set_viewport_size({"width": width, "height": 720})
+                            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                            page.wait_for_function("""() => {const r=document.querySelector('.code-row.active').getBoundingClientRect(),c=document.querySelector('#code').getBoundingClientRect();return r.top>=c.top-1&&r.bottom<=c.bottom+1}""")
+                            if width<=760:
+                                self.assertTrue(page.locator("#mobile-current").is_visible())
+                                self.assertIn("nb.part()", page.locator("#mobile-line").inner_text())
+                        self.assertFalse(errors, errors)
+                        direct = browser.new_page()
+                        direct.goto((out / "index.html").as_uri())
+                        direct.wait_for_function("document.querySelector('#film').readyState >= 2 && !document.querySelector('#shot-range').disabled")
+                        direct.locator("#next").click()
+                        direct.wait_for_function("document.querySelector('#shot-counter').textContent.includes('拍摄点 2 / 4 · 帧 10')")
+                    finally:
+                        browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(2)
+
+
+if __name__ == "__main__":
+    unittest.main()

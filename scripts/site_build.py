@@ -428,6 +428,16 @@ def course_info(root, cid, display=None, meta=None):
     if isinstance(number, (str, int)) and not isinstance(number, bool):
         info["number"] = str(number).strip()
     chapters = data.get("chapters")
+    if data.get("kind") == "procedural":
+        source = data.get("source") or {}
+        film = data.get("film") or {}
+        info["kind"] = "procedural"
+        info["steps"] = source.get("steps", 0) if type(source.get("steps")) is int else 0
+        info["shots"] = film.get("shots", 0) if type(film.get("shots")) is int else 0
+        info["load"] = 0  # not comparable with DSL command difficulty
+        info["chapters"] = [{"title": ch.get("title", ""), "steps": []}
+                            for ch in chapters or [] if isinstance(ch, dict)]
+        return info
     if isinstance(chapters, list):
         for chapter in chapters:
             if not isinstance(chapter, dict):
@@ -1209,6 +1219,21 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         course_artifacts.artifact_entries(plan.artifacts_index),
     )
     plan.mirror = play_mirror.inspect_entries(mirror_entries, release_assets) if mirror_entries else {}
+    # Procedural recordings never enter the DSL practice/learn mirror. A release
+    # video may serve as the exact bound media instead; explicit local extra
+    # courses may use their local build, but CI (--no-releases) cannot.
+    procedural_media = {}
+    for cid, info in infos.items():
+        if info.get("kind") != "procedural":
+            continue
+        recorded = plan.mirror.pop(cid, None) or {}
+        video = (recorded.get("roles") or {}).get("video", {})
+        if video.get("status") == "ok":
+            procedural_media[cid] = Path(video["path"])
+        elif use_releases and cid in extra_courses:
+            local = root / "build" / cid / "output" / cid / "lesson.mp4"
+            if local.is_file():
+                procedural_media[cid] = local
     apply_mirror_budget(plan, infos)
     for cid, mirror in plan.mirror.items():
         if mirror["state"] == "ready":
@@ -1254,9 +1279,43 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         pages[out] = render_shell(plan, out, title, body, source=source, description=description)
 
     # 2) Course pages + index (after docs so titles are known for nav)
+    procedural_reports = {}
     plan.titles[plan.course_index_out] = plan.page_titles["courses"]
     for cid in plan.course_ids:
         if infos[cid]["hidden"]:
+            continue
+        info = infos[cid]
+        if info.get("kind") == "procedural":
+            out = plan.course_out[cid]
+            course_file = root / "courses" / cid / f"{cid}.json"
+            media = procedural_media.get(cid)
+            state = "unavailable"
+            if media is not None:
+                try:
+                    # Import lazily so a DSL-only site build is unchanged.
+                    if str(ROOT) not in sys.path:
+                        sys.path.insert(0, str(ROOT))
+                    from tools.build_procedural_player import build_player
+                    with tempfile.TemporaryDirectory(prefix="bams-procedural-") as tmp:
+                        folder = Path(tmp) / "player"
+                        report = build_player(course_file, folder, media_path=media)
+                        payload = {p.name: p.read_bytes() for p in folder.iterdir() if p.is_file()}
+                    pages[out] = payload.pop("index.html").decode("utf-8")
+                    for name, content in payload.items():
+                        files[posixpath.join(posixpath.dirname(out), name)] = content
+                    info["procedural_ready"] = True
+                    procedural_reports[cid] = {k: v for k, v in report.items() if k != "output"} | {"state": "ready"}
+                    continue
+                except (ValueError, OSError) as exc:
+                    state = "invalid_evidence"
+            info["procedural_ready"] = False
+            procedural_reports[cid] = {"state": state}
+            body = ('<p class="small"><a href="' + escape(rel_url(out, plan.course_index_out), quote=True)
+                    + '">返回课程库</a></p><h1>' + escape(info["title"]) + '</h1><p>'
+                    + escape(info["summary"]) + '</p><p>程序化建模记录（非快捷键跟练）。当前没有可核验的'
+                    '完整源码、事件、拍摄时间轴和匹配成片，暂不提供播放。请使用原始证据重新导入并发布。</p>')
+            pages[out] = render_shell(plan, out, info["title"], body,
+                                      source=f"courses/{cid}/{cid}.json")
             continue
         selection = resolve_selection(plan, root, cid, displays, metas)
         if selection is not None:
@@ -1473,6 +1532,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                              "player_state": mirror.get("player_state"), **(mirror.get("published") or {})}
                       for cid, mirror in sorted(plan.mirror.items()) if mirror["state"] == "ready"},
         **({"split": dict(sorted(split_reports.items()))} if plan.split_viewer else {}),
+        **({"procedural": procedural_reports} if procedural_reports else {}),
         "outputs": {path: sha256(data).hexdigest() for path, data in sorted(files.items())},
     }
     files[MANIFEST] = (json.dumps(manifest_doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
