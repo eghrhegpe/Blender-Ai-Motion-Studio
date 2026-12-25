@@ -20,7 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from engine.procedural_contract import load_bound  # noqa: E402
+from engine.procedural_contract import load_bound, verify_media_metrics  # noqa: E402
+from engine import presentation  # noqa: E402
 
 
 def json_script(value):
@@ -38,8 +39,64 @@ def copy_bound(source: Path, destination: Path, binding):
         raise ValueError(f"artifact changed before/during player build: {source.name}")
 
 
+def player_event(event, script_lines):
+    """Expose recorded facts, not guessed GUI actions or unrecorded parameters."""
+    row = {key: event[key] for key in ("index", "name", "line", "parts", "triangles")}
+    if isinstance(event.get("nativeType"), str) and event["nativeType"]:
+        row["nativeType"] = event["nativeType"]
+        revision = event.get("nativeRevision")
+        if type(revision) is int and revision >= 0:
+            row["nativeRevision"] = revision
+        receipt = event.get("receiptSha256")
+        if isinstance(receipt, str) and re.fullmatch(r"[0-9a-f]{64}", receipt):
+            row["receiptSha256"] = receipt
+        direct = event.get("directNativeOperationLine")
+        if (type(direct) is int and 1 <= direct <= len(script_lines)
+                and event.get("directNativeOperationText") == script_lines[direct-1]):
+            row["directLine"] = direct
+    # Deltas are informative only when actually recorded, never generated from a
+    # source-code guess. Counts may be zero.
+    for key in ("addedFaces", "movedFaces", "removedFaces"):
+        value = event.get(key)
+        if type(value) is int and value >= 0:
+            row[key] = value
+    return row
+
+
+def poster_record(path, binding):
+    """A cover is presentation evidence distinct from the source-bound movie."""
+    if path is None and binding is None:
+        return None
+    if path is None or not isinstance(binding, dict):
+        raise ValueError("poster_path and verified poster_binding must be provided together")
+    path = Path(path)
+    suffix = path.suffix.lower()
+    if suffix == ".jpeg":
+        suffix = ".jpg"
+    size, digest = binding.get("size"), binding.get("sha256")
+    if (suffix not in (".png", ".jpg", ".webp") or type(size) is not int or size <= 0
+            or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+        raise ValueError("invalid poster binding; expect PNG/JPEG/WebP and sha256/size")
+    with path.open("rb") as stream:
+        header = stream.read(12)
+    if not {".png": header.startswith(b"\x89PNG\r\n\x1a\n"),
+            ".jpg": header.startswith(b"\xff\xd8\xff"),
+            ".webp": header.startswith(b"RIFF") and header[8:12] == b"WEBP"}[suffix]:
+        raise ValueError("poster bytes do not match image format")
+    return {"file": "poster" + suffix, "sha256": digest, "size": size}
+
+
+def theme_css():
+    # Same design tokens as the ordinary player, without its geometry runtime.
+    colors = json.loads((ROOT / "engine/themes/studio.json").read_text(encoding="utf-8"))["colors"]
+    if not all(re.fullmatch(r"#[0-9a-fA-F]{6}", colors.get(key, "")) for key in presentation.COLOR_KEYS):
+        raise ValueError("invalid studio theme palette")
+    return ":root{" + ";".join(f"{key}:{value}" for key, value in
+                                presentation.color_css_vars(colors).items()) + "}"
+
+
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
-                 geometry_path=None):
+                 geometry_path=None, poster_path=None, poster_binding=None):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -50,17 +107,20 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     events = event_data["events"] if isinstance(event_data, dict) else event_data
     timeline = bound["timeline"]
     media = bound["media_path"]
-    cuts = ([{"id": "geometry", "label": "只看模型", "src": "lesson-geometry.mp4"}]
+    poster = poster_record(poster_path, poster_binding)
+    script_lines = script.splitlines()
+    cuts = ([{"id": "geometry", "label": "原生操作教学" if any(e.get("nativeType") for e in events) else "只看模型",
+              "src": "lesson-geometry.mp4"}]
             if geometry_path is not None else [])
-    cuts.append({"id": "full", "label": "完整版（含代码面板）", "src": "lesson.mp4"})
+    cuts.append({"id": "full", "label": "原始成片", "src": "lesson.mp4"})
     # Only fields that the player consumes; complete original bytes are also bundled.
     data = {
         "title": course["title"],
         "sourceName": Path(course["evidence"]["script"]["file"]).name,
         "scriptSha256": course["evidence"]["script"]["sha256"],
-        "source": script.splitlines(),
-        "events": [{key: event[key] for key in ("index", "name", "line", "parts", "triangles")}
-                   for event in events],
+        "source": script_lines,
+        "events": [player_event(event, script_lines) for event in events],
+        "poster": poster,
         "shots": [{key: shot[key] for key in ("shot", "frame", "step", "name", "line", "parts", "triangles")}
                   for shot in timeline["shots"]],
         "chapters": course["chapters"],
@@ -72,15 +132,17 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     template = Path(__file__).with_name("procedural_player_template.html").read_text(encoding="utf-8")
     replacements = {"__TITLE__": html.escape(str(course["title"]), quote=True),
                     "__VIDEO__": html.escape(cuts[0]["src"], quote=True),
+                    "__THEME__": theme_css(),
                     "__PLAYER_DATA__": json_script(data),
                     "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回全部课程</a>'
                                       if course_index_href else ""),
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}
     # Replace in a single scan; never reinterpret a marker inside title or source.
-    page = re.sub(r"__TITLE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__VIDEO__",
+    page = re.sub(r"__TITLE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__VIDEO__|__THEME__",
                   lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
+    geometry_metrics_verified = None
     with tempfile.TemporaryDirectory(prefix=".procedural-player-", dir=output.parent) as stage:
         folder = Path(stage) / "bundle"
         folder.mkdir()
@@ -90,7 +152,12 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         # A panel-free cut of the same frames. It is a presentation asset, not bound
         # evidence: the bound film stays lesson.mp4 and keeps its recorded SHA-256.
         if geometry_path is not None:
-            shutil.copyfile(Path(geometry_path), folder / "lesson-geometry.mp4")
+            cut_file = folder / "lesson-geometry.mp4"
+            shutil.copyfile(Path(geometry_path), cut_file)
+            geometry_metrics_verified = verify_media_metrics(cut_file, timeline)
+        if poster is not None:
+            copy_bound(Path(poster_path), folder / poster["file"],
+                       {"sha256": poster["sha256"], "bytes": poster["size"]})
         for role, name in names.items():
             original = media if role == "film" else root / course["evidence"][role]["file"]
             copy_bound(original, folder / name, course["evidence"][role])
@@ -102,7 +169,8 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         folder.rename(output)
     return {"output": str(output), "events": len(events), "shots": len(data["shots"]),
             "sampled_events": len({shot["step"] for shot in data["shots"]}),
-            "source_sha256": data["scriptSha256"]}
+            "source_sha256": data["scriptSha256"], "poster": poster,
+            "geometry_metrics_verified": geometry_metrics_verified}
 
 
 def main(argv=None):

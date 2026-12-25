@@ -32,13 +32,14 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
-from build_procedural_player import build_player, json_script  # noqa: E402
+from build_procedural_player import build_player, json_script, player_event  # noqa: E402
 from engine.procedural_contract import build_chapters, file_record, load_bound  # noqa: E402
 
 
 from tests.procedural_player_fixture import MP4_BASE64  # noqa: E402
 
 FIXTURE_SHA256 = "4df7da5d0ee41ec551ca1e822adda72b96fc2d5316c03e5e9f128d45a2144242"
+PNG_FIXTURE = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO5m58sAAAAASUVORK5CYII=")
 
 
 def fixture(root: Path):
@@ -147,6 +148,43 @@ class ProceduralPlayerTest(unittest.TestCase):
                 build_player(course, out)
                 self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
 
+    def test_verified_cover_has_independent_identity_and_bound_movie_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            # A genuine tiny PNG only as a transport fixture, not an artwork.
+            cover = root / "hero.png"
+            cover.write_bytes(PNG_FIXTURE)
+            binding = {"sha256": hashlib.sha256(cover.read_bytes()).hexdigest(),
+                       "size": cover.stat().st_size}
+            out = root / "bundle"
+            report = build_player(course, out, poster_path=cover, poster_binding=binding)
+            self.assertEqual(report["poster"], {"file": "poster.png", **binding})
+            self.assertEqual((out / "poster.png").read_bytes(), cover.read_bytes())
+            self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
+            page = (out / "index.html").read_text()
+            self.assertIn("不是第 1 步的画面", page)
+            self.assertIn('id="source-panel" aria-labelledby="source-heading" hidden', page)
+            for kwargs in ({"poster_path": cover},
+                           {"poster_path": cover, "poster_binding": {**binding, "sha256": "0"*64}}):
+                bad = root / "bad"
+                with self.assertRaises(ValueError):
+                    build_player(course, bad, **kwargs)
+                self.assertFalse(bad.exists())
+
+    def test_only_recorded_native_fields_and_exact_source_line(self):
+        event = {"index": 0, "name": "截面", "line": 1, "parts": 1, "triangles": 2,
+                 "nativeType": "loft", "nativeRevision": 1, "receiptSha256": "c"*64,
+                 "directNativeOperationLine": 2, "directNativeOperationText": "loft()",
+                 "addedFaces": 7, "movedFaces": 0, "removedFaces": -1,
+                 "keys": ["A"]}  # arbitrary sidecar keys may never be presented as GUI actions
+        row = player_event(event, ["make()", "loft()"])
+        self.assertEqual((row["nativeType"], row["nativeRevision"], row["directLine"]), ("loft", 1, 2))
+        self.assertEqual((row["addedFaces"], row["movedFaces"]), (7, 0))
+        self.assertNotIn("removedFaces", row)
+        self.assertNotIn("keys", row)
+        self.assertNotIn("directLine", player_event(event, ["make()", "different()"]))
+
     def test_missing_or_changed_movie_and_legacy_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -172,7 +210,7 @@ class RangeFixtureHandler(http.server.SimpleHTTPRequestHandler):
     """
     def send_head(self):
         requested = self.headers.get("Range")
-        if not requested or self.path != "/lesson.mp4":
+        if not requested or self.path not in ("/lesson.mp4", "/lesson-geometry.mp4"):
             return super().send_head()
         path = Path(self.translate_path(self.path))
         size = path.stat().st_size
@@ -217,7 +255,10 @@ class ProceduralPlayerBrowserTest(unittest.TestCase):
             root = Path(tmp)
             course, _ = fixture(root)
             out = root / "bundle"
-            build_player(course, out)
+            cover = root / "hero.png"
+            cover.write_bytes(PNG_FIXTURE)
+            build_player(course, out, poster_path=cover, poster_binding={
+                "sha256": hashlib.sha256(PNG_FIXTURE).hexdigest(), "size": len(PNG_FIXTURE)})
             server = http.server.ThreadingHTTPServer(("127.0.0.1", 0),
                          functools.partial(RangeFixtureHandler, directory=str(out)))
             thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -232,11 +273,22 @@ class ProceduralPlayerBrowserTest(unittest.TestCase):
                         errors = []
                         page.on("pageerror", lambda e: errors.append(str(e)))
                         page.goto(f"http://127.0.0.1:{server.server_port}/index.html")
+                        page.wait_for_function("document.querySelector('#preview-image').naturalWidth > 0")
+                        self.assertTrue(page.locator("#preview").is_visible())
+                        self.assertFalse(page.locator("#playback").is_visible())
+                        self.assertIn("不是第 1 步", page.locator("#preview").inner_text())
+                        page.locator("#start-lesson").click()
                         page.wait_for_function("document.querySelector('#film').readyState >= 2 && !document.querySelector('#shot-range').disabled")
                         self.assertIn("6 个真实事件", page.locator("#summary").inner_text())
                         self.assertIn("4 个拍摄点", page.locator("#summary").inner_text())
                         self.assertIn("3 个独立采样事件", page.locator("#summary").inner_text())
                         self.assertEqual(page.locator("#bad-image").count(), 0)
+                        self.assertFalse(page.locator("#source-panel").is_visible())
+                        self.assertTrue(page.locator("#film").is_visible())
+                        focused_width = page.locator(".media-panel").bounding_box()["width"]
+                        page.locator("#source-toggle").click()
+                        self.assertTrue(page.locator("#source-panel").is_visible())
+                        self.assertGreater(focused_width, page.locator(".media-panel").bounding_box()["width"])
                         self.assertIn("</script><img", page.locator("#source-line-2").inner_text())
                         frames = []
                         for number, shot, frame, line in [(1, 1, 0, 3), (3, 2, 10, 4), (5, 4, 30, 4)]:
@@ -266,8 +318,15 @@ class ProceduralPlayerBrowserTest(unittest.TestCase):
                                 self.assertTrue(page.locator("#mobile-current").is_visible())
                                 self.assertIn("nb.part()", page.locator("#mobile-line").inner_text())
                         self.assertFalse(errors, errors)
+                        saved_time = page.locator("#film").evaluate("v=>v.currentTime")
+                        page.locator("#preview-open").click()
+                        self.assertTrue(page.locator("#preview").is_visible())
+                        self.assertFalse(page.locator("#source-panel").is_visible())
+                        page.locator("#start-lesson").click()
+                        self.assertEqual(saved_time, page.locator("#film").evaluate("v=>v.currentTime"))
                         direct = browser.new_page()
                         direct.goto((out / "index.html").as_uri())
+                        direct.locator("#start-lesson").click()
                         direct.wait_for_function("document.querySelector('#film').readyState >= 2 && !document.querySelector('#shot-range').disabled")
                         direct.locator("#next").click()
                         direct.wait_for_function("document.querySelector('#shot-counter').textContent.includes('拍摄点 2 / 4 · 帧 10')")

@@ -1,0 +1,884 @@
+{
+  "schema": "bams-native-transaction-v8-composite-v1",
+  "status": "passed",
+  "renderer": "existing exact V8 background + overlay; original native RGBA",
+  "v8GitBlob": "590ad52aaef95db5e66cc5150ce9d190803174a6",
+  "planSha256": "acfdf327f0fca34f34b91180d23c19665ec1b4d69bf8008613c2acfd556940f3",
+  "sourceArchiveSha256": "e3ddd12841a98a5f647723d45b8953dfe2ddac499c55b6682c759d4a59a27bf2",
+  "sourceCourseSha256": "562e5337726fdf839da5e0273d12746789729771cb6fed0bb9968017a96ec2e2",
+  "sourceEventsSha256": "7daf0e712b82140635364d8f4026003ed11e9dd2a1ca6bcf4fbf04ab9c488a72",
+  "sourceTimelineSha256": "56b59ff6bd9fc84c4661f3d87498ddba8ec846b1481e06dcb88680de0e766699",
+  "nativeReportSha256": "f0c5eacd5b17ac42b92b77dadbec280abad6f544919474b905a24f2a4a4c367d",
+  "width": 960,
+  "height": 540,
+  "fps": 24,
+  "frames": 765,
+  "seconds": 31.875,
+  "sourceEventCount": 51,
+  "heroSeparate": true,
+  "historicalKeys": false,
+  "holds": [
+    {
+      "state": 1,
+      "eventIndex": 0,
+      "sourceFrame": 0,
+      "hold": 18,
+      "nativeCaptureSha256": "eec038310c6eafc1e377f88b340e249df8714ded83f44b134f0856b60940a90a",
+      "checkpointSha256": "9b49808d53e7588ec919f9e86f67287ba4ca688d3c2557fc72f2e02ba53d385a",
+      "frameSha256": "8be4be20be8b368013321583dcfb3fc697383ca2acfdd54e230c6c811bfaa1cf",
+      "activeAnchor": [
+        558.5,
+        332.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 216,
+      "presentationCrop": {
+        "left": 364,
+        "top": 200,
+        "width": 400,
+        "height": 225,
+        "factor": 2.4,
+        "scope": "same source pixels, no new geometry detail"
+      }
+    },
+    {
+      "state": 2,
+      "eventIndex": 1,
+      "sourceFrame": 18,
+      "hold": 18,
+      "nativeCaptureSha256": "960a9020c8c8f3c8e561e9d0b4b81603f214c60610d247b130bf747a51f06f17",
+      "checkpointSha256": "c3340fd1f419c12911972f32a031ad0742f96982e1c3e892649646bb79ec0568",
+      "frameSha256": "2ee1ec66ea5a01bec5276c73adc0ff39091f625fac0c9b1638ea82c272d40a68",
+      "activeAnchor": [
+        572.5,
+        314.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 216,
+      "presentationCrop": {
+        "left": 364,
+        "top": 200,
+        "width": 400,
+        "height": 225,
+        "factor": 2.4,
+        "scope": "same source pixels, no new geometry detail"
+      }
+    },
+    {
+      "state": 3,
+      "eventIndex": 2,
+      "sourceFrame": 36,
+      "hold": 18,
+      "nativeCaptureSha256": "d9576968f16f7fda5d48be66f1458d1d318ebf0201bd5bd9b5e05f7cde21b77a",
+      "checkpointSha256": "7fb50e06544e05b2e034ef3be03a70cc119001c0b94d6d03bc240ebcb715bdc6",
+      "frameSha256": "10d4ea45ad35216c1890dcb89c57856ac3354f2db6af5225bc539245c847c499",
+      "activeAnchor": [
+        546.5,
+        337.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 220,
+      "presentationCrop": null
+    },
+    {
+      "state": 4,
+      "eventIndex": 3,
+      "sourceFrame": 54,
+      "hold": 18,
+      "nativeCaptureSha256": "e2cb00fac14ba50f603235914377ce54f9bce9a67d1db5a4b407440606f76eba",
+      "checkpointSha256": "98e0df4458f733557811e5ecfa6fe5049cfd35583ef0f9f382b854777eba730b",
+      "frameSha256": "d7bcdb9d88334cfef70e65927ac2fffb3a8e5a9698ebbcdadd7f49ad9533d09c",
+      "activeAnchor": [
+        610.5,
+        362.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 220,
+      "presentationCrop": null
+    },
+    {
+      "state": 5,
+      "eventIndex": 4,
+      "sourceFrame": 72,
+      "hold": 9,
+      "nativeCaptureSha256": "aadd2b28b2bdceeed4d413e1777c13fb5ffb90546b83dc2436094110a2d6ab9c",
+      "checkpointSha256": "21edf6494dcdcf05ac58dfe795bff69903cdd093522e150076285978b0d66966",
+      "frameSha256": "d61298d2f5905383a045e346b11829140940bbbed2c39ddd9b1e51f698549a17",
+      "activeAnchor": [
+        610.5,
+        362.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 220,
+      "presentationCrop": null
+    },
+    {
+      "state": 6,
+      "eventIndex": 5,
+      "sourceFrame": 81,
+      "hold": 18,
+      "nativeCaptureSha256": "10cefd4fa5cdf712e4dfb361da2ee54e3df405d4e94bdf4a248215322ac62b42",
+      "checkpointSha256": "596e8f38db212ef332d22315a49c003ec8dcafa235f56998897cfa19e9652daa",
+      "frameSha256": "66c7e43caacd394f0ab9264656b75a39ce401d47ae6e6fe89b45aad6156745dc",
+      "activeAnchor": [
+        546.5,
+        337.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 224,
+      "presentationCrop": null
+    },
+    {
+      "state": 7,
+      "eventIndex": 6,
+      "sourceFrame": 99,
+      "hold": 18,
+      "nativeCaptureSha256": "ebb054631956a8cc69e546bb5096132fa45bf0ef3bed2b4e11214903a1ff0015",
+      "checkpointSha256": "d7f08cb60a1d800a4619674c1d1c2449eda48727572fc40b5deed40d63fa9e46",
+      "frameSha256": "21195f281d74c201d6fbaa6e752557edee27022bf0415ad497b9dd16e9468725",
+      "activeAnchor": [
+        508.5,
+        317.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 224,
+      "presentationCrop": null
+    },
+    {
+      "state": 8,
+      "eventIndex": 7,
+      "sourceFrame": 117,
+      "hold": 9,
+      "nativeCaptureSha256": "b6e14448b848d98e5f2628ff3565828df9e784d866dd53e6c145766a665604fd",
+      "checkpointSha256": "fdb34844752f4aa555484d42244ca14d9ecd1a007010d4b173937c5a3ddbdc72",
+      "frameSha256": "b148c42b1c22f215bfaf1a5698b43718389aafbaa3d314020f944ab8dffbbe5d",
+      "activeAnchor": [
+        508.5,
+        317.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 224,
+      "presentationCrop": null
+    },
+    {
+      "state": 9,
+      "eventIndex": 8,
+      "sourceFrame": 126,
+      "hold": 18,
+      "nativeCaptureSha256": "0fca7d1e0531bf6151b89ac4a0c00da500bf00f12a722d5ed01e3c02ae4f3784",
+      "checkpointSha256": "ba967dde5fb4e50105c5952394299f436e0be877a01eb3b17714e0ca70a88a21",
+      "frameSha256": "7b3ae0752d49368853a1ad112234298e6f29cfc79283ac5aacba7d37a6b7702c",
+      "activeAnchor": [
+        542.5,
+        335.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 229,
+      "presentationCrop": null
+    },
+    {
+      "state": 10,
+      "eventIndex": 9,
+      "sourceFrame": 144,
+      "hold": 18,
+      "nativeCaptureSha256": "dc920d388c79d01ffe530b4c42c1b41c8c0169d5ef886fef2d775863404b0d94",
+      "checkpointSha256": "27f269ab2e712b230c3d0bf3cff8cee5352dd7b0648d8ea37f854af9a3336642",
+      "frameSha256": "d74225e2cec0694f91ed431f44227930969e0837ef0d256a82f203b257ffdf50",
+      "activeAnchor": [
+        538.5,
+        348.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 229,
+      "presentationCrop": null
+    },
+    {
+      "state": 11,
+      "eventIndex": 10,
+      "sourceFrame": 162,
+      "hold": 9,
+      "nativeCaptureSha256": "84b460d603b961abe6ea144ef79d7e3c7efab06582052f2dd6bc96aa0d239b6c",
+      "checkpointSha256": "76859668e6edce10c01197ccddaaca6df913de1a37a7c65f17c25971b628cd2b",
+      "frameSha256": "0a8e33677b07371ddf434cf750051940a963bb68b3c3e057842670eac9943761",
+      "activeAnchor": [
+        538.5,
+        348.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 229,
+      "presentationCrop": null
+    },
+    {
+      "state": 12,
+      "eventIndex": 11,
+      "sourceFrame": 171,
+      "hold": 18,
+      "nativeCaptureSha256": "16e954a317283e0f7ba9ae329503985f42b06a8e70350a9f400425c48f97f721",
+      "checkpointSha256": "9618a11f9fb3a6d872a33e6e90f1a639e327e82d51fd7a61f49777a9ab54a66a",
+      "frameSha256": "3eb068a7c628dd90ff1bdc1bff9fecf5218873ab48bc47227c875a245f512c7d",
+      "activeAnchor": [
+        542.5,
+        335.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 232,
+      "presentationCrop": null
+    },
+    {
+      "state": 13,
+      "eventIndex": 12,
+      "sourceFrame": 189,
+      "hold": 18,
+      "nativeCaptureSha256": "77ec6fdf3f4c63f5c777a61cb2b52fd994638a8dfbbc100f7f91b1c2acfb8058",
+      "checkpointSha256": "f8d280546e1da57bb87140569aa91b3fc1eb221362299a1ad50c6c7b8f4007f1",
+      "frameSha256": "9d92f2c4886de0f314fc74f1944e8b66823a47cbedd920f122d2292e2e610935",
+      "activeAnchor": [
+        540.5,
+        342.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 232,
+      "presentationCrop": null
+    },
+    {
+      "state": 14,
+      "eventIndex": 13,
+      "sourceFrame": 207,
+      "hold": 9,
+      "nativeCaptureSha256": "2af1e6fcedfeec3b00b3fd18cddf8a0cb87fcece382e5265a5367c8faf7f37a2",
+      "checkpointSha256": "13bc481f1995a5bc4e98a478c30cb28e5c3aaf1fcb1e683b9220f1a0b7a5abbf",
+      "frameSha256": "7b2407d1f475303714e4ca3bdbf2549c45924223fbe2af8f9f1d6e4f472c0f73",
+      "activeAnchor": [
+        540.5,
+        342.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 232,
+      "presentationCrop": null
+    },
+    {
+      "state": 15,
+      "eventIndex": 14,
+      "sourceFrame": 216,
+      "hold": 18,
+      "nativeCaptureSha256": "44cffe7653ea44d23a891055b29fa48000713bde357f0339d8ee9a3a9b871b77",
+      "checkpointSha256": "73eebb0d5df9b3d2116a19cba553ee140608bb57b32b9d51de3c678e155c61b8",
+      "frameSha256": "e607beff93277c41275a5e65f63798a3f0a68dcd3ec69b4c106dd5d7a1c89147",
+      "activeAnchor": [
+        546.5,
+        244.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 235,
+      "presentationCrop": null
+    },
+    {
+      "state": 16,
+      "eventIndex": 15,
+      "sourceFrame": 234,
+      "hold": 18,
+      "nativeCaptureSha256": "07c6bc3616ed3bb4abbdabed915f33bf35e5d0b81aa127362a390d092a679122",
+      "checkpointSha256": "7b1f5d99f989ac9e4ce8194b1b347d68689b66373446499e7a33a88399f6f101",
+      "frameSha256": "5172291e791797c61c50a2b89c1b511c1e3e17635890dc9f72ec02ffb096ba68",
+      "activeAnchor": [
+        533.5,
+        215.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 235,
+      "presentationCrop": null
+    },
+    {
+      "state": 17,
+      "eventIndex": 16,
+      "sourceFrame": 252,
+      "hold": 9,
+      "nativeCaptureSha256": "80929655892cc2282b60621a52d978df0b89b3ed1aba00ad3679a2a26959b497",
+      "checkpointSha256": "c21c2f24f134dd529d06e4fc0179dff43609ee061250bdb6e8f4e73c254c03f2",
+      "frameSha256": "dae0d64fe996a5585e4741bfced2080cf3cf98bca745441b1593102c0cb8f6b5",
+      "activeAnchor": [
+        533.5,
+        212.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 235,
+      "presentationCrop": null
+    },
+    {
+      "state": 18,
+      "eventIndex": 17,
+      "sourceFrame": 261,
+      "hold": 18,
+      "nativeCaptureSha256": "dd2d181620d452c0f1680d78ae57fda5654466311de46aa3aa9d5c4c0e9428f2",
+      "checkpointSha256": "33c5a77bcdd81148b3a780607f82b3ad02a4a8500ccc838b096f9dd09fc57513",
+      "frameSha256": "d68b0c76ac5aa831e01efc03ed1852dd018609ce60747a7445c0c2aafa177567",
+      "activeAnchor": [
+        518.5,
+        120.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 238,
+      "presentationCrop": null
+    },
+    {
+      "state": 19,
+      "eventIndex": 18,
+      "sourceFrame": 279,
+      "hold": 18,
+      "nativeCaptureSha256": "c05cc9dc4f5c9a1ca39d1f4b20cd072a57f69199a529b4991274a4e83f4aae67",
+      "checkpointSha256": "7716703ef3039fbb49dbabfe6d1e81159568baae63cfcf882127adf7daa1922f",
+      "frameSha256": "31825c8f1098471637809b93349b63146c5b980007880572ed5b64689b53cdb8",
+      "activeAnchor": [
+        510.5,
+        149.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 238,
+      "presentationCrop": null
+    },
+    {
+      "state": 20,
+      "eventIndex": 19,
+      "sourceFrame": 297,
+      "hold": 9,
+      "nativeCaptureSha256": "2a148a7cfd6f12a90389507ea5fb90966b6946e2916432fef3f23d22e8037e3d",
+      "checkpointSha256": "7dc508a6df48ac346479788573a297892430cb443cca107916a7d0350e03ffa9",
+      "frameSha256": "b0fab27cc4c067304d9865cb2fdb7c51a00c1cf7d3571fdd1ead2db4782b3436",
+      "activeAnchor": [
+        510.5,
+        149.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 238,
+      "presentationCrop": null
+    },
+    {
+      "state": 21,
+      "eventIndex": 20,
+      "sourceFrame": 306,
+      "hold": 18,
+      "nativeCaptureSha256": "3b99d8f025b050f410b448ea0569e475707ff3dea03e24a5f113fc56a80f5c8f",
+      "checkpointSha256": "3b23c72aee6c7ed0a0ccd79ce6e76c4a709e0d8df1d83590915ad751b76e9d79",
+      "frameSha256": "2397ac7bf576cadc11b1be56b1736b294491bbe90942dd6677055085cd6c4840",
+      "activeAnchor": [
+        619.5,
+        263.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 250,
+      "presentationCrop": null
+    },
+    {
+      "state": 22,
+      "eventIndex": 21,
+      "sourceFrame": 324,
+      "hold": 18,
+      "nativeCaptureSha256": "f60807adae022704b4b13055895d9c122ea902018d1dc4e00769e73f8c4c4b1a",
+      "checkpointSha256": "23de5a9a42a88d628228f2b02fe3d5f07fc90d20b8c45aa5ef74317e1374b34e",
+      "frameSha256": "0503c5996538f665648c7adb75fac2f4a802d57bf3d4e091b7d952018d89156a",
+      "activeAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 250,
+      "presentationCrop": null
+    },
+    {
+      "state": 23,
+      "eventIndex": 22,
+      "sourceFrame": 342,
+      "hold": 9,
+      "nativeCaptureSha256": "2bff119e92dd9ff4bc51c5ca4616c02129df1e20ab63d9e8bf9e4a56e49ce5c7",
+      "checkpointSha256": "2e16fbcf7ec2437f81a4b012fede465c7f76fdebac9175fdf6ee422f4389f825",
+      "frameSha256": "946e7b9dae6522c58facf7b6c5487e6a54272d616510456cdd0579182480b84e",
+      "activeAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 250,
+      "presentationCrop": null
+    },
+    {
+      "state": 24,
+      "eventIndex": 23,
+      "sourceFrame": 351,
+      "hold": 12,
+      "nativeCaptureSha256": "8cd5c00f7a5540f21b90677115a7a5048d01badcba8c3171dca9e8cf32580266",
+      "checkpointSha256": "e3eaa9fa750be2d9a61ff9188a738428e9c83cbebb690a45ea115953b16895bd",
+      "frameSha256": "881050b9f5b11bb34bb7ad46deede2c87eb6712eab738773db3434c11d590c2a",
+      "activeAnchor": [
+        578.5,
+        277.5
+      ],
+      "sourceAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceLine": 254,
+      "presentationCrop": null
+    },
+    {
+      "state": 25,
+      "eventIndex": 24,
+      "sourceFrame": 363,
+      "hold": 12,
+      "nativeCaptureSha256": "14006a9060d9b4efa5141a454051d4d26a7c0ef0de5a7f812479ae8714ee0e86",
+      "checkpointSha256": "b267db3357222ef9baa7554e2bc01e35d0f075c177a779de9fba7ea220dae634",
+      "frameSha256": "d420fd9281c80df2cf804e59a763cc704b0b4181f32b470a95e91063da1a1e17",
+      "activeAnchor": [
+        588.5,
+        220.5
+      ],
+      "sourceAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceLine": 254,
+      "presentationCrop": null
+    },
+    {
+      "state": 26,
+      "eventIndex": 25,
+      "sourceFrame": 375,
+      "hold": 12,
+      "nativeCaptureSha256": "cf939a57d30a9a05100715c5b150f2e328ea8abf5ac01e864df9b0d23226dd81",
+      "checkpointSha256": "b91422c37a5b4db004a78b825eac2ead5f9f6ae71bb87455e92eb3a3c3146dcc",
+      "frameSha256": "141c6521564f71fc05f92c02c2821203eb28722961dd56f26d7a3096be4c82bd",
+      "activeAnchor": [
+        547.5,
+        231.5
+      ],
+      "sourceAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceLine": 254,
+      "presentationCrop": null
+    },
+    {
+      "state": 27,
+      "eventIndex": 26,
+      "sourceFrame": 387,
+      "hold": 12,
+      "nativeCaptureSha256": "62408583ddcb814ef62a94b6108b7a45fbacb3bb2fffbbb5e96dbb0e104d4038",
+      "checkpointSha256": "e8a8f8ccfbe92085f25d6c537c5e4895152a8b0f2d83622b37d8a61eb8ec9139",
+      "frameSha256": "2f7ae3e41b86a617767d84ffd5563dccd46315d9f97a9815322c83f00e3e9d48",
+      "activeAnchor": [
+        568.5,
+        184.5
+      ],
+      "sourceAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceLine": 254,
+      "presentationCrop": null
+    },
+    {
+      "state": 28,
+      "eventIndex": 27,
+      "sourceFrame": 399,
+      "hold": 12,
+      "nativeCaptureSha256": "d7f682ef46fca145441655e481804d6ddd174a1e9b337d35b820eb27d66faf69",
+      "checkpointSha256": "c03e0692e66ea48eced9326b915ea0c92002b147b3bb96b3ed058986d55a4abc",
+      "frameSha256": "ffe2c1e79a8f42e4c4a2121d0138e8e575d07bf3440a80b5be0ba6629bfd85cc",
+      "activeAnchor": [
+        541.5,
+        196.5
+      ],
+      "sourceAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceLine": 254,
+      "presentationCrop": null
+    },
+    {
+      "state": 29,
+      "eventIndex": 28,
+      "sourceFrame": 411,
+      "hold": 12,
+      "nativeCaptureSha256": "93101b11c9a2399df1b97def74763667705c98b89ecb6858ff9361e7262079f9",
+      "checkpointSha256": "30722e2eb3d5e8b76bed297ce018e8ab74e8953d77f646feb94c36bc37ceacd4",
+      "frameSha256": "77038bdc8a2c9d92f36ed46698618434f382ffefa9054acd1ac7f79dd080ccb8",
+      "activeAnchor": [
+        575.5,
+        159.5
+      ],
+      "sourceAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceLine": 254,
+      "presentationCrop": null
+    },
+    {
+      "state": 30,
+      "eventIndex": 29,
+      "sourceFrame": 423,
+      "hold": 12,
+      "nativeCaptureSha256": "1278f9a2fbfc44476bf76681cff6a26afced2294398fe52f4cc5dc4f2289ea14",
+      "checkpointSha256": "618f814b515470e3b16bad4fba7e1f63516bfc07205ddb7fd3d524c52b7b98f4",
+      "frameSha256": "015abac1e9b50d57273bed953a508044947d5fdd40e6b853b40c6c4a03aae243",
+      "activeAnchor": [
+        534.5,
+        170.5
+      ],
+      "sourceAnchor": [
+        622.5,
+        265.5
+      ],
+      "sourceLine": 254,
+      "presentationCrop": null
+    },
+    {
+      "state": 31,
+      "eventIndex": 30,
+      "sourceFrame": 435,
+      "hold": 18,
+      "nativeCaptureSha256": "b53a59fc462f8c31e3cdc527c05ab31189e450e8bfa45b1ef9538f980581d8db",
+      "checkpointSha256": "92d5269f66fd9462e364706e14bbda590795b05df35f0b22849de32e1c0bf510",
+      "frameSha256": "b858bce572b7c73ead80f80c17648b220c7249fd82e6eb84d77bac640067eff4",
+      "activeAnchor": [
+        587.5,
+        208.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 260,
+      "presentationCrop": null
+    },
+    {
+      "state": 32,
+      "eventIndex": 31,
+      "sourceFrame": 453,
+      "hold": 9,
+      "nativeCaptureSha256": "38c3b85d2a5c2ee3992efcaf8ab030754dd50913081847a7c87a65b85d251c5d",
+      "checkpointSha256": "464c069aef274f8ce550dbfc7d9255189a23e4247ed97d34de55ba0a8ffdb61f",
+      "frameSha256": "3e55cd8937c8a1ef5a88df8479ea30d1eedf31335462d85759d86b2a3c40d864",
+      "activeAnchor": [
+        585.5,
+        208.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 260,
+      "presentationCrop": null
+    },
+    {
+      "state": 33,
+      "eventIndex": 32,
+      "sourceFrame": 462,
+      "hold": 18,
+      "nativeCaptureSha256": "3cd3948d3926341a1f0c7fbfccd8a4086fbd97b0db504d64e0e15033f612cfa8",
+      "checkpointSha256": "0faf6e685c8efca998233615b53e561eaf2cf0c84fb7095fffd9ab01822d23a8",
+      "frameSha256": "c74d141ce405896d25d40ba6b72926195c69686e0e9beebffd9ea6da381f771b",
+      "activeAnchor": [
+        551.5,
+        220.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 260,
+      "presentationCrop": null
+    },
+    {
+      "state": 34,
+      "eventIndex": 33,
+      "sourceFrame": 480,
+      "hold": 9,
+      "nativeCaptureSha256": "1ea93143308f9b1f9d6d2b9fdcf2a6701e3189b4468e703436f09706ee6133af",
+      "checkpointSha256": "bd0833b4847ca8e13ef5e2db70fd825d5a0f67900bf518f82709444b180a7d27",
+      "frameSha256": "d26fb72f6d0af7bbce2b7aa2991e04ace7564bb52755a9933eed715ebb53f0d2",
+      "activeAnchor": [
+        551.5,
+        220.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 260,
+      "presentationCrop": null
+    },
+    {
+      "state": 35,
+      "eventIndex": 34,
+      "sourceFrame": 489,
+      "hold": 18,
+      "nativeCaptureSha256": "bf2ff203b67acf07c4f1bf9652a5f3d8954aaaacba5b6e3a54196477269d6ead",
+      "checkpointSha256": "b74dfe40579b809de9fe4f9abcdc27da9fa57e588f51548d1217f0b38ef69f60",
+      "frameSha256": "61c31ba7d9acd6e5169e5fe0820a26f105ab5a0deb4538a8a6f08dee28569f45",
+      "activeAnchor": [
+        570.5,
+        209.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 274,
+      "presentationCrop": null
+    },
+    {
+      "state": 36,
+      "eventIndex": 35,
+      "sourceFrame": 507,
+      "hold": 9,
+      "nativeCaptureSha256": "e9f55a545f5d17209372bcab4c6ae328c46e42eb56bb9f0710c59cd92b10d363",
+      "checkpointSha256": "ff4ae3d7d44349c9a978cee5ccf89cf4715f4cf648c3610197a607be9571e871",
+      "frameSha256": "740f4cb28a2106277f300e773e95226f2b727ff2a3d56f1c2ef3917c1281793a",
+      "activeAnchor": [
+        567.5,
+        214.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 274,
+      "presentationCrop": null
+    },
+    {
+      "state": 37,
+      "eventIndex": 36,
+      "sourceFrame": 516,
+      "hold": 18,
+      "nativeCaptureSha256": "24fb778362b58580cf80ac408997e43d9c0500635d63353d343e48a64099d8dc",
+      "checkpointSha256": "ed2b477723aa9c86a3879ce7bf72850381cc4624925ce955e98771c057e5e2c3",
+      "frameSha256": "125fecba101a2fff2bb5c7f01d960206517c4a5075c127d4ddcd656f29f9d46b",
+      "activeAnchor": [
+        571.5,
+        212.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 274,
+      "presentationCrop": null
+    },
+    {
+      "state": 38,
+      "eventIndex": 37,
+      "sourceFrame": 534,
+      "hold": 9,
+      "nativeCaptureSha256": "6da2079de489ae7db5c4bc748c00225fe55c802a4bdf72bf08776750d657e363",
+      "checkpointSha256": "4cd2225141285a1c83503893ac075d23f53f1d551fb6bdb8351946801adc8da2",
+      "frameSha256": "232e6c9a81ecb2a48234742141b48a7a2e1bbd0e5506cbabc5350ff4c9e258a2",
+      "activeAnchor": [
+        573.5,
+        214.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 274,
+      "presentationCrop": null
+    },
+    {
+      "state": 39,
+      "eventIndex": 38,
+      "sourceFrame": 543,
+      "hold": 18,
+      "nativeCaptureSha256": "6b32fe9e0e79f5999509090fb5cbc401dd00e7f5ecf0edbc5b4f040f1a8d313a",
+      "checkpointSha256": "231e098bd429210d5cd2fc3e29f7b531398f958822d0be041fe45a364561a094",
+      "frameSha256": "a3eee365250cf50119a85e06f1c404fcb9372069a51a12776bf8b7c3b5a9ea3c",
+      "activeAnchor": [
+        582.5,
+        162.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 286,
+      "presentationCrop": null
+    },
+    {
+      "state": 40,
+      "eventIndex": 39,
+      "sourceFrame": 561,
+      "hold": 9,
+      "nativeCaptureSha256": "5dd9c700cfa6ffbf924fa7a737b3f44821dc67ca3d3400988a58b388cb0ad720",
+      "checkpointSha256": "5225d2435e5a816cd177b45c281ff4007e537a3086fc51b80c6723991b908ab5",
+      "frameSha256": "8f4c7a2ce3dda42ea8fd39a99ed1add3d8e295c5aea3e399f518c2ada6bc33c5",
+      "activeAnchor": [
+        582.5,
+        162.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 286,
+      "presentationCrop": null
+    },
+    {
+      "state": 41,
+      "eventIndex": 40,
+      "sourceFrame": 570,
+      "hold": 18,
+      "nativeCaptureSha256": "f5013f11b946686929685a285143e22fa3571ab92e4eec202969059ccc9d7c57",
+      "checkpointSha256": "90e36519b9e172d9787618c40b3c63a5bf71be37cc3c49ba9b2d301c731b879e",
+      "frameSha256": "df57d40300b8c04b6540e469a30673f4f0f707c66f9c171071cc79f402b03695",
+      "activeAnchor": [
+        553.5,
+        171.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 286,
+      "presentationCrop": null
+    },
+    {
+      "state": 42,
+      "eventIndex": 41,
+      "sourceFrame": 588,
+      "hold": 9,
+      "nativeCaptureSha256": "77f4630a4e6060a7a4f411b0732fd4d9243093f52633784baff40c472ea4062e",
+      "checkpointSha256": "4f9ea0c86a94cc8a9175956fc65bab87e0aba5957ee76b37fbdc960db696ca7c",
+      "frameSha256": "8e73e48900a8592366c231c6f91fa66aaf3568e323af6b629e5bc012741b768b",
+      "activeAnchor": [
+        552.5,
+        172.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 286,
+      "presentationCrop": null
+    },
+    {
+      "state": 43,
+      "eventIndex": 42,
+      "sourceFrame": 597,
+      "hold": 18,
+      "nativeCaptureSha256": "67b70bf927995581ce56b1d0bac6ba38320b454ecd94a82f49dc6eab13c3bf0a",
+      "checkpointSha256": "1e48858acbee7656295423013a59ae766db725584ee8b5db3f7aa5ed741874d4",
+      "frameSha256": "a81f04889f5fd743e50165ab94d53c6018abb03384ff51641f4b590abcf7fb3a",
+      "activeAnchor": [
+        568.5,
+        162.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 288,
+      "presentationCrop": null
+    },
+    {
+      "state": 44,
+      "eventIndex": 43,
+      "sourceFrame": 615,
+      "hold": 9,
+      "nativeCaptureSha256": "951c65d2e2720fc7ec82fa1d6a11c7064f244c1983351cb9dbc8b83b8ffcea89",
+      "checkpointSha256": "e3f90f02f016b91bb8d83603e9a6a6507bce5d72c919f95b8256693870f50151",
+      "frameSha256": "8c5f90e7bc24f934afc8f28a2c5650c8ec4ea1f030387211303057fb8e36f79a",
+      "activeAnchor": [
+        568.5,
+        162.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 288,
+      "presentationCrop": null
+    },
+    {
+      "state": 45,
+      "eventIndex": 44,
+      "sourceFrame": 624,
+      "hold": 18,
+      "nativeCaptureSha256": "8bf5ef618d20dfe2d3704754e258b220c9dd55ca62963060cfbe0c9a455694c6",
+      "checkpointSha256": "fea0841a57830aeb4d970d086864443af832e3fc4465fde13908d1e427d0b341",
+      "frameSha256": "ad0d86986cf88efc9529be7169f68b7cb8b0fb2ece83c503fbaf47eab9fafc55",
+      "activeAnchor": [
+        549.5,
+        166.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 288,
+      "presentationCrop": null
+    },
+    {
+      "state": 46,
+      "eventIndex": 45,
+      "sourceFrame": 642,
+      "hold": 9,
+      "nativeCaptureSha256": "d62b1c01aa98e41f182d2d4f6ae5206426d9ed698328bd19b8525d2448589929",
+      "checkpointSha256": "1d6e26e9fc730cb30a5bfb37287ad842a6d07f396873eaaf1e325c92eea8568c",
+      "frameSha256": "9f36c7ed522eeb9c346f5fcaffdcc17c2adc7507def20dc308a5679a2b04c523",
+      "activeAnchor": [
+        549.5,
+        167.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 288,
+      "presentationCrop": null
+    },
+    {
+      "state": 47,
+      "eventIndex": 46,
+      "sourceFrame": 651,
+      "hold": 18,
+      "nativeCaptureSha256": "f80e38ce40bd1ebeb36d9d575df11e94a3e656cd9ea44bf706c81e34a3bc7c5b",
+      "checkpointSha256": "92f2051064d0f88b3dc448809b62b3c8dc951e46b140f47fc71f3e0f7a4ade97",
+      "frameSha256": "04b62807936ea64815f6104cae03dfff8c7efd8c684e51ff223f8a4485c20d8b",
+      "activeAnchor": [
+        565.5,
+        166.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 290,
+      "presentationCrop": null
+    },
+    {
+      "state": 48,
+      "eventIndex": 47,
+      "sourceFrame": 669,
+      "hold": 9,
+      "nativeCaptureSha256": "0a91c1ab50465a7afd4434864c0c4a0686ca35c612580e88100c8656816893dd",
+      "checkpointSha256": "84fdf150e3b88db2a32ad23346a7de57200ef87eed67ec4f47ba46dbcb397960",
+      "frameSha256": "b04c559ebc22f840c5782a3b9c732b36db59099f7cf04504e227a7be448f4794",
+      "activeAnchor": [
+        563.5,
+        165.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 290,
+      "presentationCrop": null
+    },
+    {
+      "state": 49,
+      "eventIndex": 48,
+      "sourceFrame": 678,
+      "hold": 18,
+      "nativeCaptureSha256": "9ff0d34da62e81ae18f871112923d906fde786085474f4ffcdca52b1c4faa561",
+      "checkpointSha256": "d25d56d339390c0a9389be053afd65faa34371107d5820cd6955325fb200769d",
+      "frameSha256": "a277842843ea2da72339e8931e83887c12c453d61a3084e027d2abe467670988",
+      "activeAnchor": [
+        479.5,
+        101.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 293,
+      "presentationCrop": null
+    },
+    {
+      "state": 50,
+      "eventIndex": 49,
+      "sourceFrame": 696,
+      "hold": 9,
+      "nativeCaptureSha256": "8bbc35f0bc158979915388e424997b400107d1c34c6adf541000798837433cfd",
+      "checkpointSha256": "f27552673b03c866d8475e087396994ce776e8001600814da1972eefbd5d3775",
+      "frameSha256": "2a5108648eef6b920d6d84e41d3090197402542826ab76bc9d5c055a68ded24e",
+      "activeAnchor": [
+        479.5,
+        101.5
+      ],
+      "sourceAnchor": null,
+      "sourceLine": 293,
+      "presentationCrop": null
+    },
+    {
+      "state": 51,
+      "eventIndex": 50,
+      "sourceFrame": 705,
+      "hold": 60,
+      "nativeCaptureSha256": "005280b8e5dff2a104b77ea933818e750b43ecbc8946eb9e6cfbf8a4b17738ee",
+      "checkpointSha256": "b0e963fa41a2b0eee79dc874dd14759552a1b6f6bbb1d18c57e2762a66485168",
+      "frameSha256": "e4bb93650ca0016a13fa604f743cb354cdb3addc92059eeebe3e8d774d71604a",
+      "activeAnchor": [
+        389.5,
+        262.5
+      ],
+      "sourceAnchor": [
+        555.5,
+        206.5
+      ],
+      "sourceLine": 297,
+      "presentationCrop": null
+    }
+  ],
+  "heroSha256": "fc1d53f11c3271f0e7cc88f2c4ea96453d3bae63af4a80830724a6d4a4c2ee6f",
+  "videoSha256": "d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6",
+  "videoBytes": 506008,
+  "decodedParity": {
+    "samples": 102,
+    "maxMeanAbsoluteRGB8Error": 2.276491769547325,
+    "thresholdRGB8": 8
+  }
+}

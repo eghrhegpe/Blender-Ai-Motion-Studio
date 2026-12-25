@@ -166,6 +166,9 @@ def register_asset(plan, out, rel):
 
 def cover_mirror_path(plan, cid):
     """Use the verified Release/Pages poster (already in output) when no repo cover exists."""
+    procedural = (getattr(plan, "procedural_covers", None) or {}).get(cid)
+    if procedural:
+        return procedural
     mirror = (getattr(plan, "mirror", None) or {}).get(cid) or {}
     if mirror.get("state") != "ready":
         return None

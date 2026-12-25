@@ -184,6 +184,43 @@ class BatchWorkflowContractTest(unittest.TestCase):
         self.assertEqual(text.count("actions/workflows/pages.yml/dispatches"), 2)
         self.assertNotIn("gh workflow run course-release.yml", text)
 
+    def test_rolling_pages_dispatch_accepts_204_but_get_remains_strict(self):
+        # Execute the actual inline Python helper without launching CI or making
+        # a request. The server's dispatch success has no JSON response body.
+        import ast
+        import io
+        import textwrap
+        import urllib.request
+        from unittest.mock import patch
+
+        text = (ROOT / ".github/workflows/course-production.yml").read_text(encoding="utf-8")
+        rolling = text.split("\n  rolling-pages:", 1)[1].split("\n  refresh-pages:", 1)[0]
+        code = textwrap.dedent(rolling.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
+        nodes = [node for node in ast.parse(code).body
+                 if isinstance(node, ast.FunctionDef) and node.name in ("api", "dispatch_pages")]
+        self.assertEqual(len(nodes), 2)
+        ns = {"json": json, "urllib": urllib, "headers": {}, "repo": "owner/repo"}
+        exec(compile(ast.Module(body=nodes, type_ignores=[]), "rolling-pages", "exec"), ns)
+
+        def response(status, body):
+            stream = io.BytesIO(body)
+            stream.status = status
+            return stream
+
+        with patch("urllib.request.urlopen", return_value=response(204, b"")) as call:
+            self.assertIsNone(ns["dispatch_pages"]())
+            req = call.call_args.args[0]
+            self.assertEqual(req.get_method(), "POST")
+            self.assertEqual(req.full_url, "https://api.github.com/repos/owner/repo/actions/workflows/pages.yml/dispatches")
+            self.assertEqual(json.loads(req.data), {"ref": "master"})
+        with patch("urllib.request.urlopen", return_value=response(200, b'{"sha":"ok"}')):
+            self.assertEqual(ns["api"]("/manifest"), {"sha": "ok"})
+        for status, body in ((204, b""), (200, b""), (200, b"not-json")):
+            with self.subTest(status=status, body=body):
+                with patch("urllib.request.urlopen", return_value=response(status, body)):
+                    with self.assertRaises(json.JSONDecodeError):
+                        ns["api"]("/manifest")
+
     def test_reusable_release_can_defer_pages_dispatch_to_batch_coordinator(self):
         text = (ROOT / ".github/workflows/course-release.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_call:", text)

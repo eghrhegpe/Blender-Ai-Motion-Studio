@@ -1230,7 +1230,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     # Procedural recordings never enter the DSL practice/learn mirror. A release
     # video may serve as the exact bound media instead; explicit local extra
     # courses may use their local build, but CI (--no-releases) cannot.
-    procedural_media, procedural_geometry = {}, {}
+    procedural_media, procedural_geometry, procedural_posters = {}, {}, {}
+    plan.procedural_covers = {}
     for cid, info in infos.items():
         if info.get("kind") != "procedural":
             continue
@@ -1239,6 +1240,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         video = roles.get("video", {})
         if video.get("status") == "ok":
             procedural_media[cid] = Path(video["path"])
+        poster = roles.get("poster", {})
+        if poster.get("status") == "ok":
+            procedural_posters[cid] = poster
         # An optional panel-free cut of the same frames; the bound film is still
         # lesson.mp4 and remains the evidence.
         geometry = roles.get("geometry", {})
@@ -1323,14 +1327,19 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         source_repo_href = (f"https://github.com/{repository}/tree/master/courses/{cid}"
                                             if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)
                                             else None)
+                        poster = procedural_posters.get(cid)
                         report = build_player(course_file, folder, media_path=media,
                                               geometry_path=procedural_geometry.get(cid),
+                                              poster_path=Path(poster["path"]) if poster else None,
+                                              poster_binding={"sha256": poster["sha256"], "size": poster["size"]} if poster else None,
                                               course_index_href=rel_url(out, plan.course_index_out),
                                               source_repo_href=source_repo_href)
                         payload = {p.name: p.read_bytes() for p in folder.iterdir() if p.is_file()}
                     pages[out] = payload.pop("index.html").decode("utf-8")
                     for name, content in payload.items():
                         files[posixpath.join(posixpath.dirname(out), name)] = content
+                    if report.get("poster"):
+                        plan.procedural_covers[cid] = posixpath.join(posixpath.dirname(out), report["poster"]["file"])
                     info["procedural_ready"] = True
                     procedural_reports[cid] = {k: v for k, v in report.items() if k != "output"} | {"state": "ready"}
                     continue
@@ -1344,7 +1353,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     '完整源码、事件、拍摄时间轴和匹配成片，暂不提供播放。请使用原始证据重新导入并发布。</p>')
             pages[out] = render_shell(plan, out, info["title"], body,
                                       source=f"courses/{cid}/{cid}.json",
-                                      description=info["summary"] or info["subtitle"] or None)
+                                      description=info["summary"] or info["subtitle"] or (info["title"] + " · 程序化建模回放"))
             continue
         selection = resolve_selection(plan, root, cid, displays, metas)
         if selection is not None:

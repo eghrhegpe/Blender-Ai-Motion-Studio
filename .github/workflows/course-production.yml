@@ -182,6 +182,10 @@ jobs:
                   f"https://api.github.com{path}", data=data, method=method, headers=headers
               )
               with urllib.request.urlopen(req, timeout=30) as resp:
+                  # A successful workflow_dispatch POST returns 204 No Content.
+                  # Keep GET responses strict; their JSON drives release decisions.
+                  if method == "POST" and resp.status == 204:
+                      return None
                   return json.load(resp)
 
           def release_jobs():

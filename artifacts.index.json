@@ -45,11 +45,21 @@
         "lesson.mp4": {
           "sha256": "44a2f7e07aea46dea5f8f100d41aedbc1e59523d28e07de259134412ed7ddf45",
           "size": 209979
+        },
+        "cover.webp": {
+          "sha256": "72a632d331371c29af3b466ca4ecd17ebae402a1fc3a7e49dd906884d08d4745",
+          "size": 15896
+        },
+        "lesson-geometry.mp4": {
+          "size": 506008,
+          "sha256": "d7a589153e16e0e3217ac72bf24c8f6a14b6f2eb6380cc9738e3912bd7b52df6"
         }
       },
       "viewer": {
         "html": "index.html",
-        "video": "lesson.mp4"
+        "video": "lesson.mp4",
+        "poster": "cover.webp",
+        "geometry": "lesson-geometry.mp4"
       }
     },
     {
@@ -68,11 +78,16 @@
         "lesson.mp4": {
           "sha256": "e5b0f0829a66a6c2037d7b123d548da9d4491baeafc74a74dce600912737b179",
           "size": 129806
+        },
+        "cover.webp": {
+          "sha256": "78eb4d925c2f6d7833a53f7507d37d8b5bf8ff8055d30fd0f05f7ea3609fb212",
+          "size": 6200
         }
       },
       "viewer": {
         "html": "index.html",
-        "video": "lesson.mp4"
+        "video": "lesson.mp4",
+        "poster": "cover.webp"
       }
     },
     {
@@ -91,11 +106,16 @@
         "lesson.mp4": {
           "sha256": "a8ee7d375904f3b20ccde70a21060f038dab452f5ffddaa2840c46ba04d57db3",
           "size": 82014
+        },
+        "cover.webp": {
+          "sha256": "d093616db379f63690a40a443896cbc9e31d4ca47029dd65698431878fa4504b",
+          "size": 6968
         }
       },
       "viewer": {
         "html": "index.html",
-        "video": "lesson.mp4"
+        "video": "lesson.mp4",
+        "poster": "cover.webp"
       }
     },
     {
@@ -114,11 +134,16 @@
         "lesson.mp4": {
           "sha256": "25eba2f897e9fadfa2d4731cede14309dcaa3591ec0b591ea060fafeae9bbbdf",
           "size": 143030
+        },
+        "cover.webp": {
+          "sha256": "32e0cb1dc4b5f369ff34584cb7d11a3f1e1147ffc12237cd1df4f36d531b3530",
+          "size": 5742
         }
       },
       "viewer": {
         "html": "index.html",
-        "video": "lesson.mp4"
+        "video": "lesson.mp4",
+        "poster": "cover.webp"
       }
     },
     {
@@ -137,11 +162,16 @@
         "lesson.mp4": {
           "sha256": "bfbc11673fd223daa6e4df29da100b9e8fc1eb664d272a5bed26cdd36aa2f680",
           "size": 109426
+        },
+        "cover.webp": {
+          "sha256": "a3ec8eee773b06b919991f3a4f966f88554b04eb25f1550ce1fb1ce4bd2dbfcc",
+          "size": 4074
         }
       },
       "viewer": {
         "html": "index.html",
-        "video": "lesson.mp4"
+        "video": "lesson.mp4",
+        "poster": "cover.webp"
       }
     },
     {

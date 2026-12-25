@@ -1,5 +1,6 @@
 from lesson_ir import snapshot
 import overlay
+from view_axes import draw_axis_gizmo
 from scene import *
 import gpu
 from camera_track import ViewHistory, run_track
@@ -425,7 +426,7 @@ def frame(t,view=None):
  d.polygon([(226,24),(236,24),(231,30)],muted)
  #txt(24,83,'用户正交视图',16,white,b=False);txt(24,110,(f'({len(a)})  '+objects[-1] if a else '空场景'),16,muted,b=False)
  if edit:overlay.hud(d,txt,rect,info,close)
- for k in [1,0,2]:
-  x,y=vec(*[int(z==k) for z in range(3)]);x=883+x/zoom*50;y=129+y/zoom*50
-  d.line((883,129,x,y),rgb[k],3);d.ellipse((x-12,y-12,x+12,y+12),rgb[k]);txt(x,y,'XYZ'[k],15,'#18202a','mm')
+ # Gizmo uses the same camera basis as the geometry; no second camera or
+ # hard-coded direction. Labels remain readable on axis-aligned views.
+ draw_axis_gizmo(d,right,up,eye,font(15),colors=rgb)
  return canvas

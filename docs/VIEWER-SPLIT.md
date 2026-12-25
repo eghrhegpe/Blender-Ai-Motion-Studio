@@ -108,3 +108,14 @@ window.MOTION_LESSON_DATA = {
 3. **无效/过期资产**：`artifacts.index.json` 仍保留 Goblet V2 条目（V3 已从 `releases.index.json` 胜出），Pages 每次仍 stage/verify 这份约 18 MB 的旧产物，属于清理项。
 4. **已有界面问题未变**：390px 播放器顶部标题/按钮挤压仍留待单独一轮；`lesson.data.js` 的 16.9 MB 主要仍是几何数据，继续压缩需单独评估数据格式而不是继续拆 HTML。
 5. **不新增课程 JSON 字段、不改几何引擎**：本路径完全复用现有课程源、`scene.py` 控件表与 `presentation.py` 结构，没有引入教学 DSL 或课程专用 Python。
+
+## 原生与代码回放的呈现收敛（2026-12-25）
+
+课程类型决定证据和学习方式，不决定配色或是否提供章轴、成品预览、当前操作。现有 `tools/procedural_player_template.html` 复用 `engine/themes/studio.json` 的色彩；默认使模型占主要空间，源代码可按需展开。正式 Blender 的 `engine/viewer_shell.py` 仍负责可交互的几何、按键和跟练校验，不能用程序事务代替 GUI 录制。Arachne 事务的真实 `nativeType`、修订、源码行和回执仅作为原生语义，不产生未验证的快捷键。任意程序的拍摄点仍与未拍摄事件明确区分。
+
+- 课程 `lesson.mp4`、源码、`events.json`、`timeline.json` 是已有绑定证据。可选 `geometry` 角色只是同一时间轴的教学版或去代码版媒体，不能替换原始成片。旧版本不重编码、不删除。
+- 原生作品首屏是已登记且校验 SHA-256/字节数的独立成品预览，不冒充第 1 步。站点从相同版本注册的 `poster` 角色复制给播放器，并将同一图用于目录。缺失或不匹配的封面自动隐藏，不影响通过校验的原始影片。
+- 五门服饰的 `cover.webp` 均来自已有真实原生渲染：N26 全幅 960×540；N28 来自三视图材质行正面一格；N29/N30/N31 为材质行左首视图。后三种与 N28 均由 768×768 真实渲染格缩至 540×540；WebP 保存不改模型，原图仍保留。原始 PNG SHA-256 依次为 `e4c2485f34b1b0237769bea670814cfc6cc5a8b47a1fe7bafb2c225a77cc8185`、`32a30cf296263b939523e1cc2f098a0bf5fcc10bc8c588908a66d1065d38348b`、`119f30e8b1ae633078ecf3e6415f69508da356a8e4304ba8907d7fedc43e9d9c`、`b4bffef6c4fac536b9c3416c496dd4a0ac09cdec58515f162b59c7e51d748d1b`、`efac28265a1e0a5ef85a21a9a716c960607200caf11790226dcc494664c8ea53`。以 `artifacts.index.json` 的媒体摘要为发布准绳。
+- Blender 正式影片原本就有随视角变化的 XYZ，现在正视/俯视的标签重叠通过 `engine/view_axes.py` 修复；只动视口角落，原概念首屏、模型、按键和局部观察均保留。旧发布不因为这一视觉小改动自动重渲。
+
+这一步不把三套回放引擎假称为同一执行器：区别仍有真实原生事务、逐件配方重建、正式 GUI 等效跟练、程序化抽样。持续收敛共享教学表达；每一次发布只针对选定课程，并以实际证据验证切换后的教学内容。
