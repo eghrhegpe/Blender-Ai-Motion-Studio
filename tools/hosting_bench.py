@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Delivery bench for practice pages: compare hosting targets on real networks.
+"""Delivery health bench for the GitHub Pages practice pages.
+
+GitHub Pages is the project's only public egress (README), so this does not
+compare hosts: it measures whether that one path can hand a cold visitor the
+video and the geometry chunks, and repeats the same numbers after a site change.
+Pass one target for a regression run, or two URLs of the same site (before/after)
+for a same-day A/B.
 
 Every run uses a fresh browser context with the HTTP cache cleared, because the
 question is "cold visitor experience", not "warm cache". Targets are measured in
