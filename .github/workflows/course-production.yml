@@ -12,12 +12,19 @@ name: Course production
 #   workflow in one run, with at most two Blender releases in parallel and one Pages refresh.
 
 on:
+  schedule:
+    # 18:07 China time; pilot is a no-op after successful/attempted first releases.
+    - cron: '7 10 * * *'
   workflow_dispatch:
     inputs:
       base:
         description: "Base commit/ref for change analysis (default: HEAD~1)"
         required: false
         default: ""
+      first_release_pilot:
+        description: "Only missing first releases of study-chair and study-scene"
+        type: boolean
+        default: false
       execute:
         description: "Actually create tags and run releases (false = dry run)"
         type: boolean
@@ -55,9 +62,24 @@ jobs:
           INPUT_BASE: ${{ inputs.base }}
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref_name }}
+          FIRST_RELEASE_PILOT: ${{ inputs.first_release_pilot }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
+          if [ "$EVENT_NAME" = schedule ] || [ "$FIRST_RELEASE_PILOT" = true ]; then
+            git fetch --tags origin
+            # Do not race a standalone course-release run. An API error fails closed.
+            ACTIVE="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/course-release.yml/runs?per_page=100" --jq '[.workflow_runs[] | select(.status != "completed")] | length' | awk '{s+=$1} END{print s+0}')"
+            if [ "$ACTIVE" -ne 0 ]; then
+              echo "standalone Course release active; defer first-release pilot" >> "$GITHUB_STEP_SUMMARY"
+              echo 'matrix={"include":[]}' >> "$GITHUB_OUTPUT"
+              echo 'count=0' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            python3 scripts/course_production.py --root . --first-release-pilot --github-summary --github-output
+            exit 0
+          fi
           BASE="${INPUT_BASE:-}"
           if [ -z "$BASE" ] && [ "$EVENT_NAME" = "push" ]; then
             BASE="${REF_NAME#batch-release-}"
@@ -71,7 +93,7 @@ jobs:
   tag:
     name: Create batch release tags
     needs: plan
-    if: ${{ (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
+    if: ${{ (github.event_name == 'push' || github.event_name == 'schedule' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -113,7 +135,7 @@ jobs:
   release:
     name: Release ${{ matrix.course }} ${{ matrix.version }}
     needs: [plan, tag]
-    if: ${{ (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
+    if: ${{ (github.event_name == 'push' || github.event_name == 'schedule' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -131,7 +153,7 @@ jobs:
   rolling-pages:
     name: Publish finished courses incrementally
     needs: [plan, tag]
-    if: ${{ (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
+    if: ${{ (github.event_name == 'push' || github.event_name == 'schedule' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -228,7 +250,7 @@ jobs:
   refresh-pages:
     name: Ensure Pages after batch fallback
     needs: [plan, tag, release, rolling-pages]
-    if: ${{ always() && (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' && needs.rolling-pages.result != 'success' }}
+    if: ${{ always() && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.execute == true) && needs.plan.outputs.count != '0' && needs.rolling-pages.result != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

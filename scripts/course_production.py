@@ -21,9 +21,13 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import asset_budget  # noqa: E402
+import course_artifacts  # noqa: E402
 import course_impact  # noqa: E402
 import release_check  # noqa: E402
 import releases_index  # noqa: E402
+
+# Pilot only: expand explicitly after validating the two full releases.
+FIRST_RELEASE_PILOT = ("study-chair", "study-scene")
 
 VERSION_RE = re.compile(r"^V(?P<major>\d+)(?:\.\d+)*$")
 
@@ -117,6 +121,42 @@ def plan(root, changed, index_path=None):
     }
 
 
+def plan_first_releases(root, courses=FIRST_RELEASE_PILOT):
+    """Build each pilot course at most once; a reserved tag blocks automatic retry.
+
+    Unlike incremental production this ignores engine changes and never upgrades an
+    existing release. Missing/corrupt indexes or failed tag queries fail closed.
+    Checkout must have all tags (fetch-depth: 0 in the production workflow).
+    """
+    root = Path(root).resolve()
+    release_rows = releases_index.load_index(root / releases_index.INDEX)["releases"]
+    artifact_rows = course_artifacts.load_manifest(root / course_artifacts.INDEX)["artifacts"]
+    registered = {row["course"] for row in release_rows + artifact_rows}
+    visible = set(course_impact.course_sources(root)) - course_impact.hidden_courses(root)
+    tags = subprocess.run(
+        ["git", "-C", str(root), "tag", "--list", "course-*-V*"],
+        check=True, capture_output=True, text=True, timeout=30,
+    ).stdout.splitlines()
+    eligible, excluded = [], []
+    for cid in dict.fromkeys(courses):
+        if cid not in visible:
+            excluded.append({"course": cid, "reason": "not a visible Blender course"})
+        elif cid in registered:
+            excluded.append({"course": cid, "reason": "already registered"})
+        elif any(tag.startswith(f"course-{cid}-V") for tag in tags):
+            excluded.append({"course": cid, "reason": "existing release tag; review/retry the same version manually"})
+        else:
+            eligible.append(cid)
+    result = plan(root, [f"courses/{cid}/{cid}.json" for cid in eligible])
+    if any(item["version"] != "V1" for item in result["matrix"]):
+        raise ValueError("first-release pilot must never allocate a version other than V1")
+    if result["budget"]["plan"]["pages_over_limit_after"]:
+        raise ValueError("first-release pilot would exceed the estimated Pages budget")
+    result["first_release_pilot"] = True
+    result["excluded"] = excluded
+    return result
+
+
 def render_summary(result):
     impact = result["impact"]
     lines = [
@@ -160,6 +200,11 @@ def render_summary(result):
         for item in result["skipped"]:
             lines.append(f"- {item['course']}: {item['release']}")
         lines.append("")
+    if result.get("first_release_pilot"):
+        lines.append("### First-release pilot (no automatic retries or upgrades)")
+        for item in result["excluded"]:
+            lines.append(f"- {item['course']}: {item['reason']}")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -169,6 +214,8 @@ def main(argv=None):
     parser.add_argument("--base")
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--files", nargs="*", help="explicit changed paths (for tests/diagnostics)")
+    parser.add_argument("--first-release-pilot", action="store_true",
+                        help="plan only never-published, unreserved study-chair/study-scene V1")
     parser.add_argument("--index", type=Path, help="releases index path (default: <root>/releases.index.json)")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--github-summary", action="store_true",
@@ -176,13 +223,18 @@ def main(argv=None):
     parser.add_argument("--github-output", action="store_true",
                         help="write matrix/count outputs to $GITHUB_OUTPUT")
     args = parser.parse_args(argv)
-    if args.files is not None:
-        changed = args.files
-    elif args.base:
-        changed = course_impact.changed_between(args.root, args.base, args.head)
+    if args.first_release_pilot:
+        if args.files is not None or args.base or args.index:
+            parser.error("--first-release-pilot is independent of changed files/custom indexes")
+        result = plan_first_releases(args.root)
     else:
-        parser.error("pass --files or --base")
-    result = plan(args.root, changed, index_path=args.index)
+        if args.files is not None:
+            changed = args.files
+        elif args.base:
+            changed = course_impact.changed_between(args.root, args.base, args.head)
+        else:
+            parser.error("pass --files or --base")
+        result = plan(args.root, changed, index_path=args.index)
     if args.github_summary:
         summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
         if not summary_path:

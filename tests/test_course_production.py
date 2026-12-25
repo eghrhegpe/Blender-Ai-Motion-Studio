@@ -115,6 +115,54 @@ class CourseProductionPlanTest(unittest.TestCase):
         self.assertIn("Courses to produce", summary.read_text(encoding="utf-8"))
 
 
+    def test_first_release_pilot_never_upgrades_or_retries(self):
+        import subprocess
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        self.write_index([])
+        write(self.root / "artifacts.index.json", '{"schema":1,"artifacts":[]}')
+        self.assertEqual(course_production.plan_first_releases(self.root, ("alpha", "beta", "hidden"))["matrix"],
+                         [{"course": "alpha", "version": "V1"}, {"course": "beta", "version": "V1"}])
+        # A tag is a reservation: even a failed/incomplete release must not become V2.
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "commit", "--allow-empty", "-qm", "fixture"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "tag", "course-beta-V1"], check=True)
+        self.write_index([self.index_entry("alpha", "V1")])
+        write(self.root / "engine" / "mesh_ops.py", "# changed engine")
+        result = course_production.plan_first_releases(self.root, ("alpha", "beta", "hidden"))
+        self.assertEqual(result["matrix"], [])
+        self.assertIn("manually", result["excluded"][1]["reason"])
+
+    def test_first_release_pilot_respects_artifact_index_and_fails_closed(self):
+        import subprocess
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        self.write_index([])
+        manifest = {"schema": 1, "artifacts": [{
+            "course": "alpha", "version": "V1",
+            "source": {"kind": "git-branch", "ref": "ci-artifacts", "path": "course-alpha-V1"},
+            "assets": {name: {"size": 3, "sha256": "a" * 64} for name in ("index.html", "lesson.mp4")},
+            "viewer": {"html": "index.html", "video": "lesson.mp4"},
+        }]}
+        write(self.root / "artifacts.index.json", json.dumps(manifest))
+        result = course_production.plan_first_releases(self.root, ("alpha", "beta"))
+        self.assertEqual(result["matrix"], [{"course": "beta", "version": "V1"}])
+        write(self.root / "artifacts.index.json", "{}")
+        with self.assertRaises(ValueError):
+            course_production.plan_first_releases(self.root, ("alpha", "beta"))
+
+    def test_first_release_pilot_excludes_procedural_and_fails_on_tag_query_error(self):
+        import subprocess
+        from unittest.mock import patch
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        self.write_index([])
+        write(self.root / "artifacts.index.json", '{"schema":1,"artifacts":[]}')
+        write(self.root / "courses" / "alpha" / "alpha.json", '{"kind":"procedural"}')
+        result = course_production.plan_first_releases(self.root, ("alpha", "beta"))
+        self.assertEqual(result["matrix"], [{"course": "beta", "version": "V1"}])
+        with patch.object(course_production.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "git")):
+            with self.assertRaises(subprocess.CalledProcessError):
+                course_production.plan_first_releases(self.root, ("alpha", "beta"))
+
+
 class BatchWorkflowContractTest(unittest.TestCase):
     def test_batch_release_uses_one_workflow_with_bounded_matrix_and_one_pages_dispatch(self):
         path = ROOT / ".github/workflows/course-production.yml"
@@ -123,6 +171,9 @@ class BatchWorkflowContractTest(unittest.TestCase):
                          "batch release must live in the single Course production workflow entry")
         text = path.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", text)
+        self.assertIn("schedule:", text)
+        self.assertIn("--first-release-pilot", text)
+        self.assertIn("github.event_name == 'schedule'", text)
         self.assertIn('"batch-release-*"', text)
         self.assertIn("max-parallel: 2", text)
         self.assertIn("uses: ./.github/workflows/course-release.yml", text)
