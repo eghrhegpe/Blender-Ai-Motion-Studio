@@ -101,6 +101,8 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 35
     env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
       SCENE: ${{ matrix.scene }}
       START: ${{ matrix.start }}
       END: ${{ matrix.end }}
@@ -217,5 +219,8 @@ jobs:
           path: |
             ${{ runner.temp }}/v8-render/frame-manifest.json
             ${{ runner.temp }}/v8-render/native-service.log
+            ${{ runner.temp }}/v8-render/lesson.mp4
+            ${{ runner.temp }}/v8-inputs/n20/camera-plan.json
+            ${{ runner.temp }}/v8-inputs/n20/proof.json
           if-no-files-found: warn
           retention-days: 7

@@ -5,8 +5,8 @@ import argparse, json, math, hashlib, subprocess, struct, shutil
 from arachne_v8_bundle import source,video_probe,require,sha
 
 def verify(input_dir,render,out):
-    data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text())
-    m=json.loads((render/'frame-manifest.json').read_text());rows=plan['frames'];n=len(rows)
+    data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
+    m=json.loads((render/'frame-manifest.json').read_text(encoding='utf-8'));rows=plan['frames'];n=len(rows)
     require(m['schema']=='arachne-directed-preview-v1' and m['status']=='passed' and m['renderer']=='arachne-native-v8' and m['complete'] is False,'not a passed directed preview')
     require(m['source']==digests and m['totalParts']==len(data['steps']) and m['totalSteps']==total,'source mismatch')
     require(m['cameraPlanSHA256']==sha(input_dir/'camera-plan.json') and m['cameraPlanStepsSHA256']==digests['stepsSha256'],'plan/source mismatch')
@@ -52,9 +52,9 @@ def verify(input_dir,render,out):
     (out/'samples').mkdir()
     for i in sorted(set(keep)):shutil.copyfile(render/'frames'/f'{i+1:06d}.png',out/'samples'/f'{i+1:06d}.png')
     report={'schema':'arachne-directed-preview-proof-v1','status':'passed','publicReleaseEligible':False,'source':digests,'sourceSteps':end,'nativeCaptures':n,'encodedFrames':enc,'captureFPS':plan['fps'],'fps':24,'durationSeconds':n/plan['fps'],'actualCameraReadbacks':n,'verifiedAnchorFrames':anchors,'maxThumbnailMeanRGB8Error':worst,'threshold':6,'runtimeSourceCommit':prov['runtimeSourceCommit'],'renderSeconds':m['renderSeconds'],'encodeSeconds':m['encodeSeconds'],'video':m['video']}
-    (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))
-    print(json.dumps(report,ensure_ascii=False))
+    print(json.dumps(report,ensure_ascii=True))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('input','render','out'):p.add_argument('--'+k,type=Path,required=True)
