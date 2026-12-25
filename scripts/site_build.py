@@ -444,6 +444,8 @@ def course_info(root, cid, display=None, meta=None):
         info["summary"] = data["summary"]
     if isinstance(data.get("closing"), str):
         info["closing"] = data["closing"]
+    if meta.get("closing"):
+        info["closing"] = meta["closing"]
     number = data.get("number")
     if isinstance(number, (str, int)) and not isinstance(number, bool):
         info["number"] = str(number).strip()

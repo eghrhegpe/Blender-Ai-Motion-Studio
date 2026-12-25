@@ -108,6 +108,11 @@ def load_catalog(courses, extra=()):
                 if not isinstance(subtitle, str) or not subtitle.strip():
                     raise ValueError("invalid course subtitle")
                 meta["subtitle"] = subtitle.strip()
+            if "closing" in entry:
+                closing = entry["closing"]
+                if not isinstance(closing, str) or not closing.strip():
+                    raise ValueError("invalid course closing display")
+                meta["closing"] = closing.strip()
             hidden = entry.get("hidden", False)
             if not isinstance(hidden, bool):
                 raise ValueError("invalid hidden flag")

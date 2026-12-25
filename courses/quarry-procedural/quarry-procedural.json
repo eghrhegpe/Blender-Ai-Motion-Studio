@@ -1,9 +1,9 @@
 {
   "kind": "procedural",
-  "title": "矿坑零件成批生长",
+  "title": "代码 → 模型 · 矿坑零件成批生长",
   "subtitle": "2,675 个零件逐件生成，30 秒讲清生成规则与规模",
   "summary": "",
-  "closing": "地形、岩块、塔架、板材共 2,675 件一次生成",
+  "closing": "代码 → 模型 · 矿坑零件成批生长",
   "source": {
     "script": "courses/quarry-procedural/quarry-procedural_build.py",
     "entry": "build",

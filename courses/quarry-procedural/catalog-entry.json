@@ -1,5 +1,7 @@
 {
   "category": "procedural",
   "status": "experiment",
-  "hidden": false
+  "hidden": false,
+  "display": "矿坑零件成批生长",
+  "closing": "地形、岩块、塔架、板材共 2,675 件一次生成"
 }

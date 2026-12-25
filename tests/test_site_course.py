@@ -13,6 +13,21 @@ except ImportError:  # direct execution: python tests/test_site_*.py
 
 class SiteCourseContractTest(SiteBuildCase):
 
+    def test_quarry_display_changes_do_not_mutate_bound_release_source(self):
+        import hashlib
+        import json
+        import course_library
+        cid = "quarry-procedural"
+        root=ROOT
+        source=root/"courses"/cid/f"{cid}.json"
+        registry=json.loads((root/"releases.index.json").read_text())
+        row=next(x for x in registry["artifacts"] if x["course"]==cid)
+        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),row["course_sha256"])
+        _,_,displays,metas=course_library.load_catalog(root/"courses")
+        info=site_build.course_info(root,cid,displays[cid],metas[cid])
+        self.assertEqual(info["title"],"矿坑零件成批生长")
+        self.assertEqual(info["closing"],"地形、岩块、塔架、板材共 2,675 件一次生成")
+
     def test_course_project_discovery_validates_ownership_and_stable_ties(self):
         from site_build import course_projects
         with tempfile.TemporaryDirectory() as tmp:
