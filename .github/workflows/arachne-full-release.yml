@@ -3,18 +3,6 @@ name: Arachne native V8 full lesson
 # Everyday modeling and Pages never render long lessons. Only this pipeline's
 # code changes run the five-state smoke; complete rendering is an explicit action.
 on:
-  push:
-    branches: [master]
-    paths:
-      - .github/workflows/arachne-full-release.yml
-      - scripts/arachne_full.py
-      - scripts/arachne_native_render.mjs
-      - scripts/arachne_runtime.py
-      - scripts/arachne_v8_bundle.py
-      - tests/test_arachne_full.py
-      - tests/test_arachne_runtime.py
-      - tests/test_arachne_preview.py
-      - scripts/arachne_preview.py
   workflow_dispatch:
     inputs:
       scene:
@@ -77,20 +65,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$PUBLISH" == true && ( "$MODE" != full || "$GITHUB_REF" != refs/heads/master ) ]]; then
-            echo '::error::Publication requires full mode on master'; exit 1
+          if [[ "$GITHUB_REF" != refs/heads/exp/director-native-preview || "$MODE" != smoke || "$SCENE" != n20 || "$LAYOUT" != landscape || "$PUBLISH" != false ]]; then
+            echo '::error::Experimental native director only: exp/director-native-preview, n20, smoke, landscape, publish=false'; exit 1
           fi
-          python scripts/arachne_v8_bundle.py plan --root . --out "$RUNNER_TEMP/v8-inputs" --scene "$SCENE" --mode "$MODE" --layout "$LAYOUT" --shard-size 250 > "$RUNNER_TEMP/matrix.json"
-          python - <<'PY'
+          python -m pip install numpy==2.2.6
+          python tests/test_arachne_director_plan.py
+          python scripts/arachne_full.py --root . --scene n20 --out "$RUNNER_TEMP/v8-inputs/n20"
+          python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n20/steps.json" "$RUNNER_TEMP/v8-inputs/n20/camera-plan.json"
+          python - <<'PYPLAN'
           import json, os, pathlib
-          temp=pathlib.Path(os.environ['RUNNER_TEMP']); plan=json.loads((temp/'v8-inputs'/'plan.json').read_text()); matrix=json.loads((temp/'matrix.json').read_text())
-          assert matrix['include']==plan['ranges'] and len(matrix['include'])<=256
-          width,height=(1280,720) if plan['layout']=='landscape' else (720,1280)
+          temp=pathlib.Path(os.environ['RUNNER_TEMP']); p=json.loads((temp/'v8-inputs/n20/camera-plan.json').read_text())
+          assert p['sourceStepCount']==71 and len(p['frames'])<=400
+          matrix={'include':[{'scene':'n20','start':1,'end':71,'id':'n20-director-000001-000071'}]}
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              for k,v in [('matrix',json.dumps(matrix,separators=(',',':'))),('scenes',json.dumps(plan['scenes'],separators=(',',':'))),('mode',plan['mode']),('layout',plan['layout']),('width',width),('height',height)]:
+              for k,v in [('matrix',json.dumps(matrix,separators=(',',':'))),('scenes','["n20"]'),('mode','directed-preview'),('layout','landscape'),('width',1280),('height',720)]:
                   print(f'{k}={v}',file=f)
-          print(f"{len(matrix['include'])} native render shard(s)")
-          PY
+          print(f"Native preview: {len(p['frames'])} captures, 71 states")
+          PYPLAN
       - uses: actions/upload-artifact@v4
         with:
           name: v8-derived-inputs
@@ -108,7 +99,7 @@ jobs:
     # Official upstream v0.4.0 ships a checked Windows package. Do not replace
     # open-source runtime release with an unpinned third-party Linux archive.
     runs-on: windows-2022
-    timeout-minutes: 300
+    timeout-minutes: 35
     env:
       SCENE: ${{ matrix.scene }}
       START: ${{ matrix.start }}
@@ -204,109 +195,27 @@ jobs:
           $archive=Join-Path $env:GITHUB_WORKSPACE "docs/media/arachne/$env:SCENE/scene.arcd"
           $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson'
           $out=Join-Path $env:RUNNER_TEMP 'v8-render'
-          node scripts/arachne_native_render.mjs --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1
+          node scripts/arachne_native_render.mjs --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1 --camera-plan (Join-Path $inputDir "camera-plan.json")
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Validate every native frame and stage shard evidence
+      - name: Verify native camera readback, states, captures and encoded movie
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          python scripts/arachne_v8_bundle.py shard --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'v8-shard') --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT"
+          python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: v8-shard-${{ matrix.id }}-${{ needs.plan.outputs.layout }}
-          path: ${{ runner.temp }}/v8-shard/
+          name: arachne-native-directed-preview-n20
+          path: ${{ runner.temp }}/directed-preview/
           if-no-files-found: error
           retention-days: 14
           overwrite: true
-
-  combine:
-    needs: [plan, render]
-    strategy:
-      fail-fast: false
-      matrix:
-        scene: ${{ fromJSON(needs.plan.outputs.scenes) }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    env:
-      SCENE: ${{ matrix.scene }}
-      MODE: ${{ needs.plan.outputs.mode }}
-      LAYOUT: ${{ needs.plan.outputs.layout }}
-      WIDTH: ${{ needs.plan.outputs.width }}
-      HEIGHT: ${{ needs.plan.outputs.height }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/download-artifact@v4
-        with:
-          name: v8-derived-inputs
-          path: ${{ runner.temp }}/v8-inputs
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: v8-shard-${{ matrix.scene }}-*-${{ needs.plan.outputs.layout }}
-          path: ${{ runner.temp }}/v8-shards
-          merge-multiple: false
-      - name: Join verified shards without inventing frames
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v ffmpeg || ! command -v ffprobe; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
-          python scripts/arachne_v8_bundle.py combine --input "$RUNNER_TEMP/v8-inputs/$SCENE" --plan "$RUNNER_TEMP/v8-inputs/plan.json" --shards "$RUNNER_TEMP/v8-shards" --out "$RUNNER_TEMP/v8-bundle" --scene "$SCENE" --layout "$LAYOUT" --mode "$MODE" --width "$WIDTH" --height "$HEIGHT"
-          (cd "$RUNNER_TEMP/v8-bundle" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
+        if: failure()
         with:
-          name: arachne-v8-${{ matrix.scene }}-${{ needs.plan.outputs.mode }}-${{ needs.plan.outputs.layout }}
-          path: ${{ runner.temp }}/v8-bundle/
-          if-no-files-found: error
-          retention-days: 14
-          overwrite: true
-
-  publish:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && inputs.mode == 'full' && github.ref == 'refs/heads/master' }}
-    needs: [plan, combine]
-    strategy:
-      fail-fast: false
-      matrix:
-        scene: ${{ fromJSON(needs.plan.outputs.scenes) }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    concurrency:
-      group: arachne-v8-release-${{ matrix.scene }}-${{ needs.plan.outputs.layout }}-${{ github.sha }}
-      cancel-in-progress: false
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      SCENE: ${{ matrix.scene }}
-      LAYOUT: ${{ needs.plan.outputs.layout }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: arachne-v8-${{ matrix.scene }}-full-${{ needs.plan.outputs.layout }}
-          path: ${{ runner.temp }}/bundle
-      - name: Create draft, verify downloaded assets, then publish
-        working-directory: ${{ runner.temp }}/bundle
-        shell: bash
-        run: |
-          set -euo pipefail
-          sha256sum -c SHA256SUMS
-          TAG="arachne-full-v8-${SCENE}-${LAYOUT}-${GITHUB_SHA}"
-          for endpoint in "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" "repos/$GITHUB_REPOSITORY/releases/tags/$TAG"; do
-            set +e; response=$(gh api --include "$endpoint" 2>&1); result=$?; set -e
-            if [[ $result -eq 0 ]]; then echo "::error::Existing tag or release: $TAG; will not overwrite"; exit 1; fi
-            if ! grep -Eq '^HTTP/[^ ]+ 404([[:space:]]|$)' <<< "$response"; then echo '::error::Cannot confirm absence of existing release'; exit 1; fi
-          done
-          gh release create "$TAG" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --latest=false \
-            --title "Arachne native V8 ${SCENE^^} / ${LAYOUT} (${GITHUB_SHA:0:7})" \
-            --notes "Native archived part-prefix previews rebuilt using the original Arachne viewport and pinned external V8 visuals. This is not historical keyboard or verified GUI capture. GitHub Pages previews are unchanged. A failed verification leaves this release as a draft; inspect manually rather than overwriting."
-          VERIFY="$RUNNER_TEMP/verify-release"; mkdir "$VERIFY"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$VERIFY"
-          cmp SHA256SUMS "$VERIFY/SHA256SUMS"
-          (cd "$VERIFY" && sha256sum -c SHA256SUMS)
-          diff <(find . -maxdepth 1 -type f -printf '%f\n' | sort) <(find "$VERIFY" -maxdepth 1 -type f -printf '%f\n' | sort)
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,tagName,assets
+          name: arachne-native-directed-preview-diagnostic
+          path: |
+            ${{ runner.temp }}/v8-render/frame-manifest.json
+            ${{ runner.temp }}/v8-render/native-service.log
+          if-no-files-found: warn
+          retention-days: 7

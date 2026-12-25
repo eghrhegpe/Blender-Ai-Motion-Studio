@@ -31,6 +31,25 @@ const glassNodes=spec.glassAnnex?.nodeIndices??[];
 const glassNames=glassNodes.map(i=>spec.steps.find(s=>s.node===i)?.name);
 if(spec.glassAnnex&&(!glassNodes.length||new Set(glassNames).size!==glassNodes.length||glassNames.some(x=>!x)||!spec.glassAnnex.opaqueMaterialPbrLinear||!spec.glassAnnex.derivedMaterial))throw Error('Invalid derived glass node/material evidence');
 const count=end-start+1;
+const directorBytes=arg['--camera-plan']?await fs.readFile(path.resolve(arg['--camera-plan'])):null;
+const director=directorBytes?JSON.parse(directorBytes):null;
+if(director){
+ const validVector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+ if(director.stepsSha256!==sha(sb)||!Number.isInteger(director.fps)||director.fps<1||24%director.fps!==0||
+    !Array.isArray(director.frames)||!director.frames.length||start!==1||end!==director.sourceStepCount||
+    end>names.length||width*9!==height*16||JSON.stringify(director.sourceCamera)!==JSON.stringify(spec.renderCamera))throw Error('Invalid derived camera preview source/range/format');
+ let prior=0;
+ for(const [i,row] of director.frames.entries()){
+  const c=row.camera;
+  if(row.frame!==i||!Number.isInteger(row.sourceStep)||row.sourceStep<1||row.sourceStep>end||row.sourceStep<prior||
+     row.sourceStep>prior+1||typeof row.representative!=='boolean'||!c||!validVector(c.eye)||!validVector(c.target)||!validVector(c.up)||
+     Math.hypot(...c.up)<1e-6||Math.hypot(...c.eye.map((x,k)=>x-c.target[k]))<1e-6||
+     c.projection!==spec.renderCamera.projection||!Number.isFinite(c.fov)||c.fov<=5||c.fov>=120||!Number.isFinite(c.orthoHeight)||c.orthoHeight<=0)throw Error('Invalid derived preview camera row '+i);
+  prior=row.sourceStep;
+ }
+ if(prior!==end||director.frames[0].sourceStep!==1)throw Error('Derived preview must retain all source states');
+}
+const captures=director?director.frames.length:count;
 const descriptorFile=arg['--runtime-descriptor']||arg['--runtime-json'];
 const desc=descriptorFile?JSON.parse(await fs.readFile(descriptorFile,'utf8')):null;
 const expectedPlatforms=process.platform==='win32'?['windows-x64','win32-x64']:['linux-x64'];
@@ -53,6 +72,15 @@ if(spec.glassAnnex)phases.push({phase:spec.glassAnnex.chapter??spec.chapters.len
 const title=String(spec.title).split(' · ')[0],themeMap={n19:'室内设计 / RAINY BOOKSHOP',n20:'室内设计 / MIDNIGHT HOROLOGY',n21:'室内设计 / GLASSHOUSE'};
 const plan={W,H,fps,frames:{length:total*seconds*fps},chapters:phases,visual:{title,credit:'DOT · Arachne 原生建模',creditX:Math.min(320,Math.max(155,50+Array.from(title).length*28)),theme:themeMap[spec.scene]||'原生空间设计'}};
 const manifest={schema:'arachne-fixed-part-render-v1',renderer:'arachne-native-v8',status:'rendering',title,source:{stepsSha256:sha(sb),glbSha256:sha(gb),archiveSha256:sha(ab),v8GitBlob:pin},provenance:{teachingEnvironment:{environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',exposure:0,basis:'archived stage capture_stage_views.mjs teaching override; not final hero radiance'},sourceLighting:spec.renderLighting??null,runtimeVersion:build.version,runtimeSourceCommit:build.sourceCommit,v8Commit:'853a9a6f6cd2e38b01aee0f79e3d8037efdcc359',viewport:'Arachne native createViewport, setExcludedObjects, capture',visual:'exact external V8 background/overlay',geometry:'verified original native GLB prefix: no reconstruction or claimed historical individual GUI event'},totalParts:names.length,totalSteps:total,range:{start,end},renderedSteps:count,complete:start===1&&end===total,width,height,fps,secondsPerPart:seconds,frameCount:0,renderedDistinctStates:0,encodedFrameCount:count*seconds*fps,durationSeconds:count*seconds,glassDerivedStep:spec.glassAnnex?total:null,glassObjects:glassNodes.length,visualType:'original native Arachne alpha + exact V8 visual; verified recipe-order reconstruction, not historical GUI recording',frames:[]};
+if(director){
+ manifest.schema='arachne-directed-preview-v1';manifest.complete=false;manifest.cameraSource='derived-from-registered';manifest.cameraPlanStepsSHA256=director.stepsSha256;manifest.cameraPlanSHA256=sha(directorBytes);
+ manifest.encodedFrameCount=captures*fps/director.fps;manifest.durationSeconds=captures/director.fps;
+ manifest.secondsPerPart=null;manifest.visualType='derived teaching camera preview over original verified part states; not historical footage';
+ plan.frames={length:manifest.encodedFrameCount};plan.chapters=[];
+ for(const row of director.frames){const chapter=spec.steps[row.sourceStep-1].chapter;
+  if(!plan.chapters.length||plan.chapters.at(-1).phase!==chapter)plan.chapters.push({phase:chapter,start:row.frame*fps/director.fps,label:String(chapter).padStart(2,'0')});
+ }
+}
 const write=()=>fs.writeFile(path.join(out,'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'};
 const fmt=a=>a.map(x=>Number(Number(x).toFixed(4))).join(' × ');
@@ -83,15 +111,24 @@ async function compositeNative(row){
  const anchor=row.anchor?row.anchor.map((v,k)=>v*(k?scaleY:scaleX)):null;
  const cue=chapterStart&&!derived?String(s.chapterCue||s.chapterTitle).split('；')[0]:candidate?menu.join(' › '):'';
  const f=derived?{kind:'operation',index:(i+1)*seconds*fps-1,phase:spec.glassAnnex.chapter??spec.chapters.length,confirmed:true,op:{title:'玻璃透射材质导入',status:'独立材质派生 · 最终原生工程状态',keys:[],detail:glassNodes.length+' 块采光板 · KHR_materials_transmission'}}:{kind:'operation',index:(i+1)*seconds*fps-1,phase:s.chapter,active:anchor?i:null,activeLabel:'当前新增 · '+(human||source),confirmed:true,op:{title:'添加'+shape+(human?' · '+human:''),status:(spec.perPartReplayVerified?'逐件 CLI 已验证':'原生 CLI 配方')+(candidate?' · 界面候选未核验':' · GUI 等价步骤未核验'),keys:[],cue,detail:anchor?'':dim,annotation:dim}};
+ if(director){
+  const shot=director.frames[row.outputIndex-1];f.index=shot.frame*fps/director.fps;
+  plan.visual.theme=String(s.chapterTitle);
+  f.op.title=shot.mode==='growth'?'连续生成 · '+(labels[p.shape]||p.shape):'新增 '+(labels[p.shape]||p.shape);
+  const reason={'boundary primitive':'边界构造','first cross-section':'截面代表件','layout representative':'排列代表件','dimension extreme':'长度极值','first material variant':'首次材质变体','batch completion':'原生批次完成'};
+  f.op.cue=shot.representative?(reason[shot.why]||'代表参数')+' · '+dim:shot.mode==='growth'?'同截面布局 · 原生逐件 '+(i+1):'原生步骤 '+(i+1);
+  f.op.detail=shot.representative&&!anchor?dim:'';f.activeLabel='当前新增 · '+source;
+ }
  const r={grid:row.grid.map(a=>a.map((v,k)=>v*(k%2?scaleY:scaleX))),anchors:{active:anchor}};
  const native=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(native).metadata();if(meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
  const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer(),hud=await sharp(overlay(f,r,plan)).resize(width,height).png().toBuffer();
- const png=await sharp(bg).composite([{input:native},{input:hud}]).png().toBuffer(),file='frames/'+String(i+1).padStart(6,'0')+'.png',hash=sha(png);
- if(manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
+ const png=await sharp(bg).composite([{input:native},{input:hud}]).png().toBuffer(),file='frames/'+String(director?row.outputIndex:i+1).padStart(6,'0')+'.png',hash=sha(png);
+ if(!director&&manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
  await fs.writeFile(path.join(out,file),png);
  manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false});
- manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=manifest.frameCount;
- if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',count);}
+ if(director){const entry=manifest.frames.at(-1);entry.outputFrame=row.outputIndex-1;entry.actualCamera=row.actualCamera;}
+ manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
+ if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',captures);}
 }
 try{
  await write();
@@ -108,7 +145,7 @@ try{
  await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname==='/native-capture')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#24343c}</style><body></body>'});return route.continue();});
  await page.exposeFunction('writeNativeFrame',compositeNative);await page.goto(base+'/native-capture');
  const t=performance.now();
- const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end})=>{
+ const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director})=>{
   const [{createViewport},{packCamera},paint,THREE]=await Promise.all([import('/viewport3d.mjs'),import('/animation-view.mjs'),import('/sequence-paint.mjs'),import('three')]);
   const doc=await(await fetch('/api/projects/'+encodeURIComponent(project))).json();
   const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);
@@ -166,20 +203,33 @@ try{
     const samples=[box.getCenter(new THREE.Vector3())];for(const mesh of targets.slice(0,4)){const p=mesh.geometry?.attributes?.position;if(!p)continue;for(let i=0;i<Math.min(6,p.count);i++){const k=Math.round(i*(p.count-1)/Math.max(1,Math.min(6,p.count)-1));samples.push(new THREE.Vector3().fromBufferAttribute(p,k).applyMatrix4(mesh.matrixWorld));}}
     for(const s of samples){const v=s.clone().project(o.camera);if(v.x<-1||v.x>1||v.y<-1||v.y>1||v.z<-1||v.z>1)continue;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(v.x,v.y),o.camera);const hit=ray.intersectObjects(o.meshes,false)[0];if(!hit||!target.has(hit.object))continue;const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;if(!mat||mat.transparent||mat.transmission>0||mat.opacity<.999||mat.alphaTest>0)continue;const pt=hit.point.project(o.camera);return [(pt.x+1)*width/2,(1-pt.y)*height/2];}return null;}
    let totalNativeMs=0;
-   for(let n=start;n<=end;n++){
+   function checkCamera(read,c,index){
+    if(read.projection!==c.projection||read.eye.some((x,k)=>Math.abs(x-c.eye[k])>1e-6)||read.target.some((x,k)=>Math.abs(x-c.target[k])>1e-6)||read.up.some((x,k)=>Math.abs(x-c.up[k])>1e-6)||Math.abs(read.fov-c.fov)>1e-6||(c.projection==='orthographic'&&Math.abs(read.orthoHeight-c.orthoHeight)>1e-6))throw Error('Derived camera readback mismatch '+index);
+   }
+   if(director)checkCamera(doc.paint.renderCamera,director.sourceCamera,'archive');
+   const schedule=director?director.frames:Array.from({length:end-start+1},(_,i)=>({sourceStep:start+i}));
+   let previousStep=null;
+   for(const [outputIndex,shot] of schedule.entries()){
+    const n=shot.sourceStep;
+    if(director){
+     view.animationFrame([{kind:'camera',target:'view',values:packCamera(shot.camera)}],false,clip,1);
+     checkCamera(view.readCamera(),shot.camera,outputIndex);
+    }
     const now=performance.now();if(glassState){const needsOpaque=n<=names.length;if(needsOpaque&&!glassOpaque)glassState.opaque();if(!needsOpaque&&glassOpaque)glassState.restore();}
-    view.setExcludedObjects(names.slice(n));const ob=observed();if(ob.byName.size!==Math.min(n,names.length)||names.slice(0,n).some(v=>!ob.byName.has(v)))throw Error('native visibility mismatch '+n+'/'+ob.byName.size);
-    const data=view.capture(),anchor=n<=names.length?verifiedAnchor(ob,names[n-1]):null,ms=performance.now()-now;totalNativeMs+=ms;
+    if(previousStep!==n){view.setExcludedObjects(names.slice(n));previousStep=n;}const ob=observed();if(ob.byName.size!==Math.min(n,names.length)||names.slice(0,n).some(v=>!ob.byName.has(v)))throw Error('native visibility mismatch '+n+'/'+ob.byName.size);
+    const data=view.capture();const drawn=director?observed():ob;
+    const actual=director?view.readCamera():null;if(director)checkCamera(actual,shot.camera,outputIndex);
+    const anchor=n<=names.length&&(!director||shot.representative)?verifiedAnchor(drawn,names[n-1]):null,ms=performance.now()-now;totalNativeMs+=ms;
     const glassMaterial=glassState?.verify(n<=names.length)??null;
     const triangles=ob.meshes.reduce((sum,m)=>sum+Math.floor((m.geometry?.index?.count??m.geometry?.attributes?.position?.count??0)/3),0);
-    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:grid(ob.camera),ms,data,glassMaterial});
+    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:grid(drawn.camera),ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual});
    }
    const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;
    return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof};
   }finally{view.dispose();host.remove();}
- },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end});
- if(manifest.frames.length!==count)throw Error('Missing native captures');manifest.provenance.native=result;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/count;await write();await browser.close();browser=null;
+ },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director});
+ if(manifest.frames.length!==captures)throw Error('Missing native captures');manifest.provenance.native=result;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/count;if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/captures;await write();await browser.close();browser=null;
  const video=path.join(out,'lesson.mp4'),enc=performance.now();
- await run('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(1/seconds),'-start_number',String(start),'-i',path.join(out,'frames','%06d.png'),'-vf','fps=24','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-an','-movflags','+faststart','-frames:v',String(manifest.encodedFrameCount),video],{timeout:600000,maxBuffer:1024*1024});
+ await run('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(director?director.fps:1/seconds),'-start_number',String(director?1:start),'-i',path.join(out,'frames','%06d.png'),'-vf','fps=24','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-an','-movflags','+faststart','-frames:v',String(manifest.encodedFrameCount),video],{timeout:600000,maxBuffer:1024*1024});
  manifest.encodeSeconds=(performance.now()-enc)/1000;manifest.wallSeconds=(performance.now()-began)/1000;manifest.video={file:'lesson.mp4',sha256:sha(await fs.readFile(video)),bytes:(await fs.stat(video)).size};manifest.status='passed';await write();console.log(JSON.stringify({status:'passed',range:manifest.range,frameCount:manifest.frameCount,wallSeconds:manifest.wallSeconds,captureSecondsPerState:manifest.captureSecondsPerState,video:manifest.video}));
 }catch(e){manifest.status='failed';manifest.error=String(e);await write();throw e;}finally{if(browser)await browser.close();service.kill();await log.close();}
