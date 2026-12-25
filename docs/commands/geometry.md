@@ -8,7 +8,7 @@
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
 | `ADD` | 物体 | `ADD`；立方体边长 2 m，中心在原点 | object 命名；新 2 m 坯体会盖住已有模型，先 G 到旁边加工再移回 | — | study-scene, study-chair |
-| `CYL` | 物体 | `CYL`；半径 1、深 2、32 边，中心在原点 | 步骤 vertices 改边数（非默认不演示 F9）；vertices=6 顶点朝 ±Y，X 宽 2R·cos(π/n) | — | lamp, tap |
+| `CYL` | 物体 | `CYL`；半径 1、深 2、32 边，中心在原点 | 步骤 vertices 改边数：非默认时按键补 F9 面板把「顶点数」改成该值；vertices=6 顶点朝 ±Y，X 宽 2R·cos(π/n) | — | lamp, tap |
 | `TOR` | 物体 | `TOR`；主半径 1、次半径 0.25，中心在原点 | 紧后可接 RAD [半径] 调整次半径（RAD 不能插别的命令） | — | cup, umbrella |
 | `CIRC` | 物体 | `CIRC`；半径 1、32 顶点线框圆环；`vertices` 改点数 | 紧后可接 CRAD；用于线框起形（百褶裙） | — | tap, boot-sole |
 | `PLANE` | 物体 | `PLANE`；2×2 m 平面，中心在原点 | 不能作首步；首步必须是 ADD、CYL、TOR 或 CIRC | — | bow, cable-tray |
