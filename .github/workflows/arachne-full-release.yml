@@ -70,9 +70,11 @@ jobs:
           fi
           python -m pip install numpy==2.2.6
           python tests/test_arachne_director_plan.py
-          node --test tests/test_arachne_hud.mjs tests/test_arachne_native_detail.mjs
+          python tests/test_arachne_timing_projection.py
+          python tests/test_arachne_visibility_candidates.py
+          node --test tests/test_arachne_hud.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_hud_backdrop.mjs
           python tests/test_arachne_director_transition_verify.py
-          python tests/test_arachne_glb_bounds.py
+          python tests/test_arachne_hud_scrim_verify.py
           if [[ "$SCENE" == n20-lamp ]]; then
             python scripts/arachne_full.py --root . --scene n20 --out "$RUNNER_TEMP/v8-inputs/n20"
             python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n20/steps.json" "$RUNNER_TEMP/v8-inputs/n20/camera-plan.json" --span-start 397 --span-end 417
@@ -227,7 +229,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview') --require-transition
+          $headerArgs = @()
+          if ([int]${{ matrix.start }} -gt 1) { $headerArgs += '--require-hud-backdrop' }
+          python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview') --require-transition @headerArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
@@ -252,3 +256,4 @@ jobs:
             ${{ runner.temp }}/v8-inputs/${{ matrix.scene }}/proof.json
           if-no-files-found: warn
           retention-days: 7
+

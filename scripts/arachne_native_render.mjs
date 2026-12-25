@@ -3,6 +3,7 @@
  * external V8 visual source. This adapter owns only factual metadata/geometry inputs.
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
+import {HUD_SCRIM,makeHudBackdrop} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason} from './arachne_hud.mjs';
 import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
 import path from 'node:path';
@@ -36,6 +37,7 @@ const count=end-start+1;
 const directorBytes=arg['--camera-plan']?await fs.readFile(path.resolve(arg['--camera-plan'])):null;
 const director=directorBytes?JSON.parse(directorBytes):null;
 const chapterSpan=director?.sourceGroup?.kind==='verified-native-chapter-span';
+const headerBackdrop=chapterSpan?makeHudBackdrop(width,height):null;
 if(director){
  const sourceStart=chapterSpan?director.sourceStart:1;
  const validVector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
@@ -85,7 +87,7 @@ const manifest={schema:'arachne-fixed-part-render-v1',renderer:'arachne-native-v
 if(director){
  manifest.schema='arachne-directed-preview-v1';manifest.complete=false;manifest.cameraSource='derived-from-registered';manifest.cameraPlanStepsSHA256=director.stepsSha256;manifest.cameraPlanSHA256=sha(directorBytes);
  manifest.encodedFrameCount=captures*fps/director.fps;manifest.durationSeconds=captures/director.fps;
- if(chapterSpan){manifest.prebuiltContextCount=director.prebuiltContextCount;manifest.cameraSource='derived-chapter-frame-from-original-GLB';}
+ if(chapterSpan){manifest.hudBackdrop=HUD_SCRIM;manifest.prebuiltContextCount=director.prebuiltContextCount;manifest.cameraSource='derived-chapter-frame-from-original-GLB';}
  manifest.secondsPerPart=null;manifest.visualType='derived teaching camera preview over original verified part states; not historical footage';
  plan.frames={length:manifest.encodedFrameCount};plan.chapters=[];
  for(const row of director.frames){const chapter=spec.steps[row.sourceStep-1].chapter;
@@ -216,14 +218,15 @@ async function compositeNative(row){
   }
  }
  const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer(),hud=await sharp(overlay(f,r,plan)).resize(width,height).png().toBuffer();
- const png=await sharp(bg).composite([{input:displayNative},{input:hud}]).png().toBuffer(),file='frames/'+String(director?row.outputIndex:i+1).padStart(6,'0')+'.png',hash=sha(png);
+ const layers=overlayLayer=>[{input:displayNative},...(headerBackdrop?[headerBackdrop]:[]),{input:overlayLayer}];
+ const png=await sharp(bg).composite(layers(hud)).png().toBuffer(),file='frames/'+String(director?row.outputIndex:i+1).padStart(6,'0')+'.png',hash=sha(png);
  if(detailPopover?.popupOpacity===.5){
   // The independent verifier compares this pre-encode fade against the two
   // same-frame endpoint composites; no extra native capture or camera move.
   const frameNo=String(row.outputIndex).padStart(6,'0');
   const makeReference=async opacity=>{
    const h=await sharp(overlay({...f,popupOpacity:opacity},r,plan)).resize(width,height).png().toBuffer();
-   return sharp(bg).composite([{input:displayNative},{input:h}]).png().toBuffer();
+   return sharp(bg).composite(layers(h)).png().toBuffer();
   };
   const base=await makeReference(0),opaque=await makeReference(1),baseFile='fade-proof/base-'+frameNo+'.png',opaqueFile='fade-proof/opaque-'+frameNo+'.png';
   await fs.writeFile(path.join(out,baseFile),base);await fs.writeFile(path.join(out,opaqueFile),opaque);

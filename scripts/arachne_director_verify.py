@@ -5,6 +5,7 @@ import argparse, json, math, hashlib, subprocess, struct, shutil
 from arachne_v8_bundle import source,video_probe,require,sha
 from arachne_director_plan import verify_teaching_plan
 from arachne_glb_bounds import verified_document,step_world_bounds
+from arachne_timing_projection import from_camera_plan
 
 def _values(x,n):
     require(isinstance(x,list) and len(x)==n and all(isinstance(v,(int,float)) and math.isfinite(v) for v in x),'invalid detail numeric vector')
@@ -190,7 +191,33 @@ def _check_context(original,layout,ctx,w,h):
     require(n>0 and e/n<=5,'context RGB differs from full native source resize')
     return alpha_mae,e/n
 
-def _check_composited_context(layout,actual,w,h):
+HUD_SCRIM={'baseHeight':720,'textThroughY':171,'transparentFromY':205,'rgb':[16,29,36],'topAlpha':237,'textAlpha':230}
+def _scrim_alpha(y,h):
+    py=y*720/h
+    def smooth(u):return u*u*(3-2*u)
+    if py<=171:return math.floor(237-7*smooth(py/171)+.5)
+    if py>=205:return 0
+    return math.floor(230*(1-smooth((py-171)/34))+.5)
+
+def _scrim_rgb(pixel,y,h):
+    a=_scrim_alpha(y,h)
+    return [math.floor((pixel[c]*(255-a)+HUD_SCRIM['rgb'][c]*a)/255+.5) for c in range(3)]
+
+def _verify_header_backdrop(layout,actual,w,h):
+    # Right of the left HUD, below top-right chapter title, above the card.
+    # Use only opaque native pixels; light backgrounds distinguish actual
+    # scrim compositing from a metadata claim with no image modification.
+    e=n=contrast_samples=0
+    for y in range(45,171,4):
+        for x in range(900,1150,4):
+            k=(y*w+x)*4
+            if layout[k+3]>=250:
+                expected=_scrim_rgb(layout[k:k+3],y,h)
+                e+=sum(abs(actual[k+c]-expected[c]) for c in range(3));n+=3
+                if max(layout[k:k+3])-max(expected)>=50:contrast_samples+=1
+    return e,n,contrast_samples
+
+def _check_composited_context(layout,actual,w,h,backdrop=False):
     # HUD is above, progress axis below. Native model should remain visible in
     # the central canvas, aside from the thin locator/outline in settled frames.
     e=n=0
@@ -198,7 +225,8 @@ def _check_composited_context(layout,actual,w,h):
         for x in range(0,w,4):
             k=(y*w+x)*4
             if layout[k+3]>=250:
-                e+=sum(abs(layout[k+c]-actual[k+c]) for c in range(3));n+=3
+                expected=_scrim_rgb(layout[k:k+3],y,h) if backdrop else layout[k:k+3]
+                e+=sum(abs(expected[c]-actual[k+c]) for c in range(3));n+=3
     require(n>=300 and e/n<=5,'final composite does not show transformed native context')
     return e/n
 
@@ -282,7 +310,7 @@ def _prefix_triangles(doc,steps,end):
         prefix.append(prefix[-1]+triangles)
     return prefix
 
-def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None):
+def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None,require_hud_backdrop=False):
     """Verify actual second-camera/native RGBA evidence without trusting self-reported overlap."""
     selected=m.get('detailSteps',[]);captures=m.get('detailCaptures',[])
     transition=_transition_records(plan,m,selected,require_transition)
@@ -298,6 +326,8 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     detail_paths=[];wide_paths=[];magnifications=[];details_rgb_errors=[];context_alpha_errors=[];shown=set();suppressed={};shown_indices=[]
     opaque_seen=set();fade_seen=set();fade_errors=[];context_rgb_errors=[];composite_context_errors=[]
     transition_samples=[];opaque_frames=0;fade_frames=0
+    backed=m.get('hudBackdrop')==HUD_SCRIM;header_error=header_samples=header_contrast=0
+    require(('hudBackdrop' not in m or (backed and _is_span(plan))) and (not require_hud_backdrop or backed),'unexpected HUD scrim policy')
     for st,c in dmap.items():
         s=data['steps'][st-1];p=s['params'];base=first[st]
         require(c['step']==c['visible']==st and c['triangles']==base['mainTriangles'],'native detail source prefix/geometry mismatch')
@@ -330,7 +360,10 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
             alphaerr,rgb=_check_context(original,layout,ctx,w,h)
             context_alpha_errors.append(alphaerr);context_rgb_errors.append(rgb)
             actual_final=_raw_image(render/f['file'],w,h)
-            composite_context_errors.append(_check_composited_context(layout,actual_final,w,h))
+            composite_context_errors.append(_check_composited_context(layout,actual_final,w,h,backed))
+            if backed:
+                he,hn,hc=_verify_header_backdrop(layout,actual_final,w,h)
+                header_error+=he;header_samples+=hn;header_contrast+=hc
             j,H=tr['holdIndex'],tr['holdCount']
             if j in (0,2,4,5,H-1):transition_samples.append(i)
             if j==2:wide_paths.extend((original,layoutpath))
@@ -399,6 +432,9 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         if not tr and sum(1 for j in shown_indices if m['frames'][j]['step']==st)==1:wide_paths.extend((original,layoutpath))
     require(shown==set(selected),'requested detail never visible for some states: '+str(sorted(set(selected)-shown)))
     report={'requestedSteps':selected,'nativeDetailCaptures':len(captures),'shownSteps':sorted(shown),'shownFrames':len(shown_indices),'suppressedFrames':suppressed,'minProjectedMagnification':min(magnifications),'maxContextAlphaMAE':max(context_alpha_errors),'maxInsetRGBMAE':max(details_rgb_errors),'modelOverlapVerified':0,'pixelComparisonSteps':sorted(shown),'proofScope':'independent native detail capture; full raw context transformed (not cropped); selected representative states only'}
+    if backed:
+        require(header_samples>=300 and header_contrast>=100 and header_error/header_samples<=3,'HUD scrim missing or inconsistent with native pixels')
+        report['hudBackdrop']={'verifiedOpaquePixelRGBSamples':header_samples,'lightBackgroundPixels':header_contrast,'meanRGBMAE':header_error/header_samples,'rawNativeUnchanged':True}
     if transition:
         require(opaque_seen==fade_seen==set(selected),'missing actual opaque/fade pixel evidence')
         require(opaque_frames==sum(t['popupOpacity']==1 for t in transition.values())
@@ -416,7 +452,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     return report,list(dict.fromkeys(detail_paths+wide_paths)),shown_indices
 
 
-def verify(input_dir,render,out,require_transition=False):
+def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
     span=_is_span(plan);source_geometry=None
     start,end,count=_planned_range(plan,data,digests)
@@ -434,6 +470,8 @@ def verify(input_dir,render,out,require_transition=False):
     prov=m['provenance'];require(prov['runtimeVersion']=='0.4.0' and prov['v8Commit']=='853a9a6f6cd2e38b01aee0f79e3d8037efdcc359','runtime pins mismatch')
     require(prov['projectOpen']['opened'] is True,'native open missing')
     factor=24//plan['fps'];enc=n*factor
+    timing=from_camera_plan((input_dir/'steps.json').read_bytes(),plan)
+    require(timing['encodedFrameCount']==enc and timing['sourceStart']==start and timing['sourceEnd']==end and not timing['complete'] and len(timing['steps'])==count,'derived step timing differs')
     require(m['range']=={'start':start,'end':end} and m['renderedSteps']==m['renderedDistinctStates']==count and m['frameCount']==len(m['frames'])==n,'state coverage mismatch')
     if span:require(m.get('prebuiltContextCount')==start-1,'manifest prebuilt native context count mismatch')
     require(m['encodedFrameCount']==enc and abs(m['durationSeconds']-n/plan['fps'])<1e-8,'timing mismatch')
@@ -457,7 +495,7 @@ def verify(input_dir,render,out,require_transition=False):
         states.add(st)
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
-    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,require_transition or span,source_geometry)
+    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,require_transition or span,source_geometry,require_hud_backdrop)
     if detail_report:
         if span:
             require(set(detail_report['requestedSteps'])<=anchored_steps,'requested native detail missing wide ray anchor')
@@ -489,6 +527,7 @@ def verify(input_dir,render,out,require_transition=False):
     report={'schema':'arachne-directed-preview-proof-v1','status':'passed','publicReleaseEligible':False,'source':digests,'sourceSteps':count,'nativeCaptures':n,'encodedFrames':enc,'captureFPS':plan['fps'],'fps':24,'durationSeconds':n/plan['fps'],'actualCameraReadbacks':n,'verifiedAnchorFrames':anchors,'uniqueAnchoredSteps':len(anchored_steps),'representativeSteps':sorted(representative_steps),'missingRepresentativeSteps':sorted(representative_steps-anchored_steps),'maxThumbnailMeanRGB8Error':worst,'threshold':6,'runtimeSourceCommit':prov['runtimeSourceCommit'],'renderSeconds':m['renderSeconds'],'encodeSeconds':m['encodeSeconds'],'video':m['video']}
     if span:report.update(sourceRange={'start':start,'end':end},prebuiltContextCount=start-1,
                          detailBoundsBasis='verified original GLB decoded POSITION world vertex extrema')
+    report['stepTimingProjection']={'intervalCount':len(timing['steps']),'firstFrame':timing['steps'][0]['startFrame'],'lastEndFrame':timing['steps'][-1]['endFrame'],'complete':False,'source':'camera-plan.json'}
     if detail_report:report['nativeDetail']=detail_report
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))
@@ -497,5 +536,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('input','render','out'):p.add_argument('--'+k,type=Path,required=True)
     p.add_argument('--require-transition',action='store_true')
-    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition)
+    p.add_argument('--require-hud-backdrop',action='store_true')
+    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop)
 
