@@ -15,7 +15,14 @@ meshes,snaps=json.loads((out/'mesh.json').read_text(encoding='utf8'))
 perf.inc('snapshot.file_parse')
 meshes={k:np.asarray(v) for k,v in meshes.items()}
 mats=[m['color'] for m in L.get('materials',[])]
-view_history=ViewHistory(L['view'],[(st['view'],b) for st,b in zip(S,starts) if st['view']],ease)
+      
+_camera_events=[];_camera_blends=[]
+for _i,(_st,_b) in enumerate(zip(S,starts)):
+    if not _st['view']:continue
+    _room=(starts[_i+1]-_b)*.6 if _i+1<len(starts) else 1.
+    _camera_events.append((_st['view'],_b))
+    _camera_blends.append(min(_st.get('view_dur') or .38,max(_room,.38)))
+view_history=ViewHistory(L['view'],_camera_events,ease,_camera_blends)
 close_steps=[(st['op'],b) for st,b in zip(S,starts) if st['op'] in ('BOUNDARY','LOOP','EXIT')]
 _cursor_pivots=overlay.cursor_pivots
 axis_turn=overlay.axis_turn

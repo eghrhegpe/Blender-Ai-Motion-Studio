@@ -1,5 +1,7 @@
 import hashlib, time
 from lesson_ir import sample
+import director
+director.apply()
 from film import *
 import perf
 import theme

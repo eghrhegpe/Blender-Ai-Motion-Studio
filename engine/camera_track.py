@@ -10,15 +10,23 @@ class ViewHistory:
 
     blend_seconds = .38
 
-    def __init__(self, initial, events, ease):
+    def __init__(self, initial, events, ease, durations=None):
         self.ease = ease
+        self.initial = np.array(initial, dtype=float)
         events = tuple(events)
         # Events arrive in timeline order; equal starts keep their original order.
         self.starts = tuple(start for _, start in events)
         if (any(not isfinite(start) for start in self.starts) or
                 any(a > b for a, b in zip(self.starts, self.starts[1:]))):
             raise ValueError("Camera events need finite chronological start times")
-        self.ends = tuple(start + self.blend_seconds for start in self.starts)
+        if durations is None:
+            self.durs = tuple(self.blend_seconds for _ in self.starts)
+        else:
+            if len(durations) != len(self.starts):
+                raise ValueError("Camera durations need one entry per event")
+            self.durs = tuple(float(d) if d else self.blend_seconds for d in durations)
+        self.variable = any(d != self.blend_seconds for d in self.durs)
+        self.ends = tuple(start + d for start, d in zip(self.starts, self.durs))
         self.targets = tuple(np.array(target, dtype=float) for target, _ in events)
         self.prefix = [np.array(initial, dtype=float)]
         for target in self.targets:
@@ -28,6 +36,21 @@ class ViewHistory:
             self.prefix.append(view)
 
     def sample(self, t):
+        if self.variable:
+            # Unequal blends can overlap, so replay the events in order instead of
+            # resuming from a prefix that assumes each blend has settled.
+            view = self.initial.copy()
+            moving = 0
+            for i, start in enumerate(self.starts):
+                if not t > start:
+                    break
+                fraction = (t - start) / self.durs[i]
+                if fraction >= 1.:
+                    view += (self.targets[i] - view) * self.ease(1.)
+                else:
+                    view += (self.targets[i] - view) * self.ease(fraction)
+                    moving += 1
+            return view, moving
         active_end = bisect_left(self.starts, t)  # legacy test is strictly t > start
         count = min(active_end, bisect_right(self.ends, t))
         # Addition in ends and subtraction in the old expression can round
