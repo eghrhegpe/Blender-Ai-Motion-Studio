@@ -32,6 +32,7 @@
         "paired-support",
         "shelf",
         "sink",
+        "sock-loop",
         "study-chair",
         "study-scene",
         "tap",
@@ -1608,6 +1609,9 @@
       "steps": 59,
       "chapters": 7,
       "declared": {
+        "envelope": [
+          "lesson"
+        ],
         "modifier_stack": [
           "lesson"
         ],
@@ -1622,7 +1626,6 @@
         ]
       },
       "missing": [
-        "envelope",
         "placement",
         "symmetry",
         "profile",
@@ -1637,6 +1640,7 @@
       ],
       "layers": {
         "lesson": [
+          "envelope",
           "modifier_stack",
           "self_intersection",
           "topology"

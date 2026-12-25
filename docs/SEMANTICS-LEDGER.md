@@ -20,7 +20,7 @@
 
 | 语义 | boot-sole | bow | breakfast-tray | cable-tray | chair | cup | desk | dual-axis-lamp | fan-linked | folding-stand | goblet | goblet_cavity | lamp | louver-array | louver-copy | mug | n26-native-boots | n28-native-sailor | n29-native-pleated-skirt | n30-native-neckerchief | n31-native-pleated-shorts | nightstand | paired-support | quarry-procedural | shelf | sink | skirt | sock-loop | study-chair | study-scene | tap | tshirt-b | tshirt-b2 | tshirt-c | tshirt-d | umbrella | umbrella-pleat | 课程数 |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| 尺寸包络 `envelope` | · | L | L | L | L | · | L | L | L | L | LCV | LV | LC | L | L | L | · | · | · | · | · | L | L | · | L | L | · | · | L | L | L | L | L | L | LC | L | L | 27 |
+| 尺寸包络 `envelope` | · | L | L | L | L | · | L | L | L | L | LCV | LV | LC | L | L | L | · | · | · | · | · | L | L | · | L | L | · | L | L | L | L | L | L | L | LC | L | L | 28 |
 | 中心定位 `placement` | · | L | L | L | L | · | L | L | L | L | L | L | L | L | L | L | · | · | · | · | · | L | L | · | L | L | · | · | L | L | L | L | L | L | L | L | L | 27 |
 | 镜像对称 `symmetry` | · | L | · | · | L | · | · | · | L | · | LC | L | LC | L | L | · | · | · | · | · | · | · | · | · | · | · | · | · | L | · | · | L | L | L | LC | L | L | 15 |
 | 轮廓比例 `profile` | · | L | · | · | · | · | · | · | · | · | JV | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 4 |
@@ -51,7 +51,7 @@
 
 ## 共享与缺口
 
-- **跨课程共享**：`envelope`（27 门）、`placement`（27 门）、`symmetry`（15 门）、`profile`（4 门）、`modifier_stack`（16 门）、`ray_section`（8 门）、`topology`（25 门）、`self_intersection`（18 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`assembly`（7 门）、`selection`（17 门）。
+- **跨课程共享**：`envelope`（28 门）、`placement`（27 门）、`symmetry`（15 门）、`profile`（4 门）、`modifier_stack`（16 门）、`ray_section`（8 门）、`topology`（25 门）、`self_intersection`（18 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`assembly`（7 门）、`selection`（17 门）。
 - **单课程语义**：`seam`（仅 tshirt-d）。
 - **未覆盖**：无。
 - **没有任何章节级 `expect` 的课程**：boot-sole、cup、n26-native-boots、n28-native-sailor、n29-native-pleated-skirt、n30-native-neckerchief、n31-native-pleated-shorts、quarry-procedural、skirt。
@@ -88,7 +88,7 @@
 | shelf | 31 | 6 | 3 | 0 | 0 | 0 | 0 |
 | sink | 38 | 4 | 6 | 1 | 0 | 0 | 0 |
 | skirt | 85 | 9 | 0 | 1 | 0 | 0 | 0 |
-| sock-loop | 59 | 7 | 3 | 1 | 0 | 0 | 0 |
+| sock-loop | 59 | 7 | 4 | 1 | 0 | 0 | 0 |
 | study-chair | 82 | 14 | 6 | 0 | 0 | 0 | 0 |
 | study-scene | 183 | 22 | 5 | 0 | 0 | 0 | 0 |
 | tap | 73 | 5 | 5 | 1 | 0 | 0 | 0 |

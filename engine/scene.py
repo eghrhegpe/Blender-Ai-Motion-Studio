@@ -178,6 +178,15 @@ def compile_step(row,r):
   stride=int(args[0]);args=[str(stride)]
   keys=['F3','间隔式弃选','Enter','F9',f'选1 弃{stride-1} 偏{stride-1}']
   hints=hints or ['整圈选中，对齐活动点','输入 间隔式弃选','确认操作','调整上一步操作','核对等角选区与起点']
+ elif op=='FACE':
+  keys=['3','单击面']
+  faces={'+Z':'朝上的顶面（+Z）','-Z':'朝下的底面（-Z）',
+         '+X':'朝 +X 的侧面','-X':'朝 -X 的侧面',
+         '+Y':'朝 +Y 的侧面','-Y':'朝 -Y 的侧面'}
+  if row.get('normal'):target=faces[row['normal']]
+  elif 'near' in row:target='near 坐标所指的面'
+  else:target='目标面'
+  hints=hints or ['面选择','单击'+target]
  elif op in presets:
   keys=presets[op][0].split()
   hints=hints or presets[op][1]

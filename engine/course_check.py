@@ -377,6 +377,21 @@ def check_course(source):
     issues = procedural_issues(data, source) if procedural else reference_issues(data)
     errors = [item for item in issues if item["level"] == "error"]
     warnings = [item for item in issues if item["level"] == "warning"]
+    if not procedural:
+        # 几何契约挂在章末。若前面几章都写了 expect、末章却没有，说明这门的契约
+        # 只覆盖到中途：改尺寸或加步骤时，末态没有任何东西能回答"还对不对"。
+        # 整门课都没契约属于历史遗留，是另一件事，不在这里重复报警。
+        chapters = data.get("chapters") or [] if isinstance(data, dict) else []
+        last = chapters[-1] if chapters and isinstance(chapters[-1], dict) else None
+        earlier = [ch for ch in chapters[:-1] if isinstance(ch, dict) and ch.get("expect")]
+        if last and earlier and not last.get("expect"):
+            warnings.append({
+                "level": "warning",
+                "message": (f"末章「{last.get('title', '')}」没有 expect：几何正确性只在前面几章被约束，"
+                            "改尺寸或加步骤时末态没有门禁"),
+                "hint": ("在末章写 expect: {物体: {size, center, tol}}，数值取 preview 后的实测值；"
+                         + DOC_POINTER),
+            })
     if errors:
         message = "\n".join(f"{index}. {item['message']}" for index, item in enumerate(errors, 1))
         hint = errors[0]["hint"] + "；改完重跑 python studio.py check <id>"
