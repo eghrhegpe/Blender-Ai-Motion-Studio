@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "sampledSteps": [
+    {
+      "event": 1,
+      "frame": 0,
+      "line": 117,
+      "name": "原生腰臀放样 · 保留上下开放环",
+      "browserDecodedSha256": "68ff320d08e5e95f8d8cbe7ff80b82b60e0767aed473cba3d6514cd8813a5fd5",
+      "thumbMAE": 0.2271412037037037
+    },
+    {
+      "event": 6,
+      "frame": 180,
+      "line": 133,
+      "name": "双腿实际裤口窄织带",
+      "browserDecodedSha256": "e4e2bce6ef1fa3d1f7ad885a53bf978e17b14839b5b0be118976f570f600fd08",
+      "thumbMAE": 0.19791666666666666
+    },
+    {
+      "event": 11,
+      "frame": 327,
+      "line": 149,
+      "name": "整件相连裤身 · 海军蓝面料",
+      "browserDecodedSha256": "808f4401402335e998ab309c603ef100a086185c7309ba432c83f2498709d6ab",
+      "thumbMAE": 0.3077256944444444
+    },
+    {
+      "event": 15,
+      "frame": 402,
+      "line": 154,
+      "name": "腰扣赋色",
+      "browserDecodedSha256": "232a05ec7d7968737cf79eeddec46b61fdaeda16b6d95d081bde2ffb6978f3fb",
+      "thumbMAE": 0.3074363425925926
+    }
+  ],
+  "widths": [
+    320,
+    390,
+    480,
+    1280
+  ],
+  "errors": [],
+  "directFile": true,
+  "httpRange206": true
+}

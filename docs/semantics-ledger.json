@@ -1303,6 +1303,39 @@
       }
     },
     {
+      "id": "n31-native-pleated-shorts",
+      "title": "N31 · 原生高腰双褶短裤",
+      "steps": 15,
+      "chapters": 15,
+      "kind": "procedural",
+      "declared": {},
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "assembly",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "nightstand",
       "title": "双抽床头柜",
       "steps": 48,
@@ -2086,7 +2119,7 @@
     }
   ],
   "summary": {
-    "courses": 35,
+    "courses": 36,
     "semantics": 16,
     "shared_semantics": [
       "envelope",
@@ -2118,6 +2151,7 @@
       "n28-native-sailor",
       "n29-native-pleated-skirt",
       "n30-native-neckerchief",
+      "n31-native-pleated-shorts",
       "skirt"
     ],
     "courses_without_topology_rule": [
@@ -2130,6 +2164,7 @@
       "n28-native-sailor",
       "n29-native-pleated-skirt",
       "n30-native-neckerchief",
+      "n31-native-pleated-shorts",
       "skirt"
     ],
     "layer_courses": {

@@ -1,0 +1,1717 @@
+{
+  "status": "passed",
+  "sourceOnly": true,
+  "scope": "actual native Arachne document-free preview of exact recovered GLBs; fixed direction/target and derived safe discrete zoom, no historical video or interpolation",
+  "sourceArchiveSha256": "25cddaf36d6760611fee1fc3e6e09a0aeaec7d9b4052b088c1622e669e55193d",
+  "sourceGLBSha256": "72b965920fec366f568c5f66192a250d75c4c981e100cd295b57fc06f3d26938",
+  "finalReferenceSha256": "72b965920fec366f568c5f66192a250d75c4c981e100cd295b57fc06f3d26938",
+  "replayReportSha256": "24c2b1268ab44969aebe59f3b8d4e507e83d17786d426973deb698c9bcaf6a34",
+  "runtimeCommit": "9b5084f59ce06e45e129710192a976996c4f2f61",
+  "runtimeVersion": "0.4.0",
+  "semanticsSha256": null,
+  "width": 960,
+  "height": 540,
+  "frames": [
+    {
+      "index": 0,
+      "empty": true,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": true,
+        "min": null,
+        "max": null,
+        "meshCount": 0,
+        "triangles": 0
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0,
+          "hy": 0,
+          "extent": 0
+        },
+        "verticalFraction": 0,
+        "horizontalFraction": 0
+      },
+      "nativeMs": 0,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "b108f80d2c8d42c04d34e27fcef4637fd03d297cd939960fd371a91adec4befb",
+      "file": null,
+      "nativeCaptureSha256": null
+    },
+    {
+      "index": 1,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.18299999833106995,
+          0.12999999523162842,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.18299999833106995,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 576
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21108481502346757,
+          "hy": 0.1826557615302188,
+          "extent": 0.3653115230604376
+        },
+        "verticalFraction": 0.7589004197141352,
+        "horizontalFraction": 0.4933225142924075
+      },
+      "nativeMs": 8336.800000000047,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "bee73d7b52a8163f1abbf9e579bda7a3a7efa9a25bb3acbbc679778be6d674c9",
+      "file": "raw/0001.png",
+      "nativeCaptureSha256": "6e72de24b88fb3f33ee9e56df1398352226875ae5befb4c28438933aace755b4"
+    },
+    {
+      "index": 2,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.18299999833106995,
+          0.12999999523162842,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.18299999833106995,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 596
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21108481502346757,
+          "hy": 0.1826557615302188,
+          "extent": 0.3653115230604376
+        },
+        "verticalFraction": 0.7589004197141352,
+        "horizontalFraction": 0.4933225142924075
+      },
+      "nativeMs": 510.79999999981374,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "7e97bcb053184777dea3412ecf44a0d040373222d7bddf7080a24737d004377b",
+      "file": "raw/0002.png",
+      "nativeCaptureSha256": "8d1318fc0a3a56f3059dfe81cbec04d0fecd3aeaa6d73b304fd91f0600195da5"
+    },
+    {
+      "index": 3,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.19200000166893005,
+          0.07500000298023224,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.18299999833106995,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 634
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21913466272793966,
+          "hy": 0.1830538008817191,
+          "extent": 0.3661076017634382
+        },
+        "verticalFraction": 0.760554198540413,
+        "horizontalFraction": 0.5121356681841246
+      },
+      "nativeMs": 516.9000000001397,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "2f6417307835385f7525a75fdbd481eeecfee9cd5bda73b5bee3469a2fce1a4a",
+      "file": "raw/0003.png",
+      "nativeCaptureSha256": "c6fada80c5d685cd1aab509981d436aca6d4e9b2412f71049678974946027a54"
+    },
+    {
+      "index": 4,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.19200000166893005,
+          0.07500000298023224,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.19200000166893005,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 672
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21913466272793966,
+          "hy": 0.1830538008817191,
+          "extent": 0.3661076017634382
+        },
+        "verticalFraction": 0.760554198540413,
+        "horizontalFraction": 0.5121356681841246
+      },
+      "nativeMs": 933.5,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "34709f6ef3411ef9874c26fcc546177fb521cbcc84f6c9c3b1ac29be3306c298",
+      "file": "raw/0004.png",
+      "nativeCaptureSha256": "e0ea2f6a964783418ff4c0b0d78bd551491d9bfad356fd2c184a0cdc01d0df09"
+    },
+    {
+      "index": 5,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.19200000166893005,
+          0.014999999664723873,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.19200000166893005,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 748
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21913466272793966,
+          "hy": 0.1830538008817191,
+          "extent": 0.3661076017634382
+        },
+        "verticalFraction": 0.760554198540413,
+        "horizontalFraction": 0.5121356681841246
+      },
+      "nativeMs": 482,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "4cb4338fab235e2ca88c0c1277b296d488e2d921acdc639dafa09fc8de896535",
+      "file": "raw/0005.png",
+      "nativeCaptureSha256": "cc49793191675362b79a05edf6fbacdf8e5c1864d91d160713a2754a083d8518"
+    },
+    {
+      "index": 6,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.19200000166893005,
+          0.00800000037997961,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.19200000166893005,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 824
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21913466272793966,
+          "hy": 0.1830538008817191,
+          "extent": 0.3661076017634382
+        },
+        "verticalFraction": 0.760554198540413,
+        "horizontalFraction": 0.5121356681841246
+      },
+      "nativeMs": 1562.3000000000466,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "e2b16ef1b4a05d1a894d90ea6bdfa1d0fe2bf7cb3d2d25a9c640e4a4951efd4f",
+      "file": "raw/0006.png",
+      "nativeCaptureSha256": "1a94723cffd7926e981a2b74d248c306834167a6ff62ca7563ef31b9a56b9f82"
+    },
+    {
+      "index": 7,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.19200000166893005,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.19200000166893005,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 900
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21913466272793966,
+          "hy": 0.1830538008817191,
+          "extent": 0.3661076017634382
+        },
+        "verticalFraction": 0.760554198540413,
+        "horizontalFraction": 0.5121356681841246
+      },
+      "nativeMs": 2146.600000000093,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "a355e05132d323b61de90809500e14e6175889dce63301947e10dce97a7fd7d1",
+      "file": "raw/0007.png",
+      "nativeCaptureSha256": "90e29bdde456fcf1e39561abb51aea72bab0be48446cfea65783e117f74b813a"
+    },
+    {
+      "index": 8,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.1889840066432953,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.1889840066432953,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 900
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21643707476909144,
+          "hy": 0.18292041374184087,
+          "extent": 0.36584082748368174
+        },
+        "verticalFraction": 0.76,
+        "horizontalFraction": 0.5058311840162986
+      },
+      "nativeMs": 1512.6000000000931,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "dcc88c2de3d096847cb9c43dbede6e11072f23381cff23ff0469920bb3812dcd",
+      "file": "raw/0008.png",
+      "nativeCaptureSha256": "d61fc477782129dc0ee6eda216dbb87c7a37c2a9b71498a74d478016fbcc985e"
+    },
+    {
+      "index": 9,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.1889840066432953,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.1889840066432953,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 900
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21643707476909144,
+          "hy": 0.18292041374184087,
+          "extent": 0.36584082748368174
+        },
+        "verticalFraction": 0.76,
+        "horizontalFraction": 0.5058311840162986
+      },
+      "nativeMs": 1050.8999999999069,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "937507f63f5cd223870b66989ecc420af17efc3c2943791fc6e2ab369626b3d1",
+      "file": "raw/0009.png",
+      "nativeCaptureSha256": "8b649adff1f7d3146ee27498c4997864f3c1272e1dd6f25402942d3d02e0bba7"
+    },
+    {
+      "index": 10,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.1889840066432953,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.1889840066432953,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 900
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21643707476909144,
+          "hy": 0.18292041374184087,
+          "extent": 0.36584082748368174
+        },
+        "verticalFraction": 0.76,
+        "horizontalFraction": 0.5058311840162986
+      },
+      "nativeMs": 736,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "909ae4dd686604fd45baf6cce64075c725942fb81b49332745d9b4e60163b3a0",
+      "file": "raw/0010.png",
+      "nativeCaptureSha256": "731a1c8b76a15dc0c87c9fe3541c5da3a9ee8b1844d2f013a039a3c66fa7ce75"
+    },
+    {
+      "index": 11,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.1889840066432953,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.1889840066432953,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 1,
+        "triangles": 900
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21643707476909144,
+          "hy": 0.18292041374184087,
+          "extent": 0.36584082748368174
+        },
+        "verticalFraction": 0.76,
+        "horizontalFraction": 0.5058311840162986
+      },
+      "nativeMs": 560.6999999999534,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "601cbdf87e6e4e31c7ab9972f326f587345964cb917980c70384c092aed7ecda",
+      "file": "raw/0011.png",
+      "nativeCaptureSha256": "30d5e15e6830a994e4d0e8c82af9b1f19075659cf6659562f9503f22fea33747"
+    },
+    {
+      "index": 12,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.1889840066432953,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.1889840066432953,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 2,
+        "triangles": 900
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21643707476909144,
+          "hy": 0.18292041374184087,
+          "extent": 0.36584082748368174
+        },
+        "verticalFraction": 0.76,
+        "horizontalFraction": 0.5058311840162986
+      },
+      "nativeMs": 781.7000000001863,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "4c11891975ba40b2ac85183ffd46ae929734d2cb72b5d05176064ea423c3746b",
+      "file": "raw/0012.png",
+      "nativeCaptureSha256": "16c638f75aa7fc7028c152521a8953e2ea8b71d2669a68d38c7957cddee94b2c"
+    },
+    {
+      "index": 13,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.1889840066432953,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.1889840066432953,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 3,
+        "triangles": 900
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21643707476909144,
+          "hy": 0.18292041374184087,
+          "extent": 0.36584082748368174
+        },
+        "verticalFraction": 0.76,
+        "horizontalFraction": 0.5058311840162986
+      },
+      "nativeMs": 508.30000000004657,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "091582747588d1ffa74520623d064aef72f21623bcc67a03f0c324f4b4b3e08d",
+      "file": "raw/0013.png",
+      "nativeCaptureSha256": "b4b1594124c019b62f3c746efb1ec5900936e52075ee296ba22bb02456c56e5d"
+    },
+    {
+      "index": 14,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.1889840066432953,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.1889840066432953,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 4,
+        "triangles": 976
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21643707476909144,
+          "hy": 0.18292041374184087,
+          "extent": 0.36584082748368174
+        },
+        "verticalFraction": 0.76,
+        "horizontalFraction": 0.5058311840162986
+      },
+      "nativeMs": 810.2000000001863,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "037184fdcadf5c263066dcfed9aa6f1a87b7fa1f35e55372f1357affd5e82d3d",
+      "file": "raw/0014.png",
+      "nativeCaptureSha256": "76a1ac1acb022c7a729abf1858fee905346ca5adf764286ddb005b8cc4ffe52c"
+    },
+    {
+      "index": 15,
+      "empty": false,
+      "screenAnchor": null,
+      "geometry": {
+        "empty": false,
+        "min": [
+          -0.1889840066432953,
+          0,
+          -0.10599999874830246
+        ],
+        "max": [
+          0.1889840066432953,
+          0.3319999873638153,
+          0.10599999874830246
+        ],
+        "meshCount": 4,
+        "triangles": 976
+      },
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          0.48962381090565327,
+          0.2748052849942751,
+          -0.9792476218113062
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "framing": {
+        "camera": {
+          "eye": [
+            0.489623810905653,
+            0.274805284994275,
+            -0.979247621811306
+          ],
+          "target": [
+            0,
+            0.16599999368190765,
+            0
+          ],
+          "up": [
+            -0.044226578208684655,
+            0.9950980096954047,
+            0.08845315641736931
+          ],
+          "projection": "orthographic",
+          "fov": 42,
+          "orthoHeight": 0.48136950984694965
+        },
+        "level": 1,
+        "projectedBounds": {
+          "hx": 0.21643707476909144,
+          "hy": 0.18292041374184087,
+          "extent": 0.36584082748368174
+        },
+        "verticalFraction": 0.76,
+        "horizontalFraction": 0.5058311840162986
+      },
+      "nativeMs": 579,
+      "nativeTriangleInventoryMatchesReplay": true,
+      "inputSha256": "72b965920fec366f568c5f66192a250d75c4c981e100cd295b57fc06f3d26938",
+      "file": "raw/0015.png",
+      "nativeCaptureSha256": "c1d895e9f81637e5aa3387a516fcbad30ccc85af742dee8813cd67474d82a451"
+    }
+  ],
+  "camera": {
+    "eye": [
+      0.489623810905653,
+      0.274805284994275,
+      -0.979247621811306
+    ],
+    "target": [
+      0,
+      0.16599999368190765,
+      0
+    ],
+    "up": [
+      -0.044226578208684655,
+      0.9950980096954047,
+      0.08845315641736931
+    ],
+    "projection": "orthographic",
+    "fov": 42,
+    "orthoHeight": 0.48136950984694965
+  },
+  "eyeGuard": {
+    "minStateRadius": 0.23436296279310564,
+    "nativeMaxDistanceFactor": 40,
+    "safetyFraction": 0.9,
+    "maxNativeEye": 8.437066660551803,
+    "minNativeEye": 0.015128099510204697,
+    "frontDepth": 0.19620497141289636,
+    "safeMin": 0.2237106068859958,
+    "eyeDistance": 1.1002254189239777
+  },
+  "cameraPolicy": "Fixed direction, common native-control-safe orthographic eye depth and final-bound center. Normal final fit; discrete zoom-out only to protect actual state bounds, hold initial add + immediate vertex reshaping at same zoom; no camera motion invented.",
+  "cameraByState": [
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0,
+        "hy": 0,
+        "extent": 0
+      },
+      "verticalFraction": 0,
+      "horizontalFraction": 0
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21108481502346757,
+        "hy": 0.1826557615302188,
+        "extent": 0.3653115230604376
+      },
+      "verticalFraction": 0.7589004197141352,
+      "horizontalFraction": 0.4933225142924075
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21108481502346757,
+        "hy": 0.1826557615302188,
+        "extent": 0.3653115230604376
+      },
+      "verticalFraction": 0.7589004197141352,
+      "horizontalFraction": 0.4933225142924075
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21913466272793966,
+        "hy": 0.1830538008817191,
+        "extent": 0.3661076017634382
+      },
+      "verticalFraction": 0.760554198540413,
+      "horizontalFraction": 0.5121356681841246
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21913466272793966,
+        "hy": 0.1830538008817191,
+        "extent": 0.3661076017634382
+      },
+      "verticalFraction": 0.760554198540413,
+      "horizontalFraction": 0.5121356681841246
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21913466272793966,
+        "hy": 0.1830538008817191,
+        "extent": 0.3661076017634382
+      },
+      "verticalFraction": 0.760554198540413,
+      "horizontalFraction": 0.5121356681841246
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21913466272793966,
+        "hy": 0.1830538008817191,
+        "extent": 0.3661076017634382
+      },
+      "verticalFraction": 0.760554198540413,
+      "horizontalFraction": 0.5121356681841246
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21913466272793966,
+        "hy": 0.1830538008817191,
+        "extent": 0.3661076017634382
+      },
+      "verticalFraction": 0.760554198540413,
+      "horizontalFraction": 0.5121356681841246
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21643707476909144,
+        "hy": 0.18292041374184087,
+        "extent": 0.36584082748368174
+      },
+      "verticalFraction": 0.76,
+      "horizontalFraction": 0.5058311840162986
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21643707476909144,
+        "hy": 0.18292041374184087,
+        "extent": 0.36584082748368174
+      },
+      "verticalFraction": 0.76,
+      "horizontalFraction": 0.5058311840162986
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21643707476909144,
+        "hy": 0.18292041374184087,
+        "extent": 0.36584082748368174
+      },
+      "verticalFraction": 0.76,
+      "horizontalFraction": 0.5058311840162986
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21643707476909144,
+        "hy": 0.18292041374184087,
+        "extent": 0.36584082748368174
+      },
+      "verticalFraction": 0.76,
+      "horizontalFraction": 0.5058311840162986
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21643707476909144,
+        "hy": 0.18292041374184087,
+        "extent": 0.36584082748368174
+      },
+      "verticalFraction": 0.76,
+      "horizontalFraction": 0.5058311840162986
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21643707476909144,
+        "hy": 0.18292041374184087,
+        "extent": 0.36584082748368174
+      },
+      "verticalFraction": 0.76,
+      "horizontalFraction": 0.5058311840162986
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21643707476909144,
+        "hy": 0.18292041374184087,
+        "extent": 0.36584082748368174
+      },
+      "verticalFraction": 0.76,
+      "horizontalFraction": 0.5058311840162986
+    },
+    {
+      "camera": {
+        "eye": [
+          0.489623810905653,
+          0.274805284994275,
+          -0.979247621811306
+        ],
+        "target": [
+          0,
+          0.16599999368190765,
+          0
+        ],
+        "up": [
+          -0.044226578208684655,
+          0.9950980096954047,
+          0.08845315641736931
+        ],
+        "projection": "orthographic",
+        "fov": 42,
+        "orthoHeight": 0.48136950984694965
+      },
+      "level": 1,
+      "projectedBounds": {
+        "hx": 0.21643707476909144,
+        "hy": 0.18292041374184087,
+        "extent": 0.36584082748368174
+      },
+      "verticalFraction": 0.76,
+      "horizontalFraction": 0.5058311840162986
+    }
+  ],
+  "unionBounds": {
+    "min": [
+      -0.19200000166893005,
+      0,
+      -0.10599999874830246
+    ],
+    "max": [
+      0.19200000166893005,
+      0.3319999873638153,
+      0.10599999874830246
+    ]
+  },
+  "boundsMs": 276.10000000009313,
+  "wallSeconds": 34.796148201,
+  "nativeRenderer": "Arachne native previewOnly viewport + createViewportModelLoader embedded-only",
+  "distinctCapturedImages": 15
+}

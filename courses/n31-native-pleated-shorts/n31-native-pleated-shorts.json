@@ -1,0 +1,273 @@
+{
+  "kind": "procedural",
+  "title": "N31 · 原生高腰双褶短裤",
+  "subtitle": "Arachne 原生事务 · 实际代码行与存档复现",
+  "summary": "原生事务当场记录代码行，存档原生前缀逐状态对照；非原始键鼠录屏",
+  "closing": "N31 · 原生高腰双褶短裤",
+  "source": {
+    "script": "courses/n31-native-pleated-shorts/n31-native-pleated-shorts_build.py",
+    "entry": "make",
+    "parts": 2,
+    "triangles": 976,
+    "steps": 15,
+    "buildSeconds": 21.445845481000106,
+    "observationMs": 21028.3
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 19.375,
+    "frames": 465,
+    "fps": 24,
+    "shots": 15
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n31-native-pleated-shorts/n31-native-pleated-shorts_build.py",
+      "sha256": "5a481c46589a727726b00b10a343fb79647b1ee010d658f00a82520effcf701f",
+      "bytes": 10039
+    },
+    "events": {
+      "file": "courses/n31-native-pleated-shorts/events.json",
+      "sha256": "44ef4e5ffd517ebebec1c9ad04551038a5a4fce1b8a46f2281646d62d7631904",
+      "bytes": 22666
+    },
+    "timeline": {
+      "file": "courses/n31-native-pleated-shorts/timeline.json",
+      "sha256": "3a91aa090f8b18f4146d4ab65d402351fa87b1d06659095c6a8ddb383d03ac80",
+      "bytes": 5069
+    },
+    "film": {
+      "file": "build/n31-native-pleated-shorts/output/n31-native-pleated-shorts/lesson.mp4",
+      "sha256": "bfbc11673fd223daa6e4df29da100b9e8fc1eb664d272a5bed26cdd36aa2f680",
+      "bytes": 109426
+    }
+  },
+  "chapters": [
+    {
+      "title": "原生腰臀放样 · 保留上下开放环",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 576,
+      "sourceLine": 117,
+      "steps": [
+        0,
+        0
+      ],
+      "shots": 1
+    },
+    {
+      "title": "桥接前后裆部两段真实边 · 形成双腿开口",
+      "at": 1.25,
+      "firstFrame": 30,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 596,
+      "sourceLine": 124,
+      "steps": [
+        1,
+        1
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生边挤出 · 左裤腿轮廓",
+      "at": 3.0,
+      "firstFrame": 72,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 634,
+      "sourceLine": 129,
+      "steps": [
+        2,
+        2
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生边挤出 · 右裤腿轮廓",
+      "at": 4.5,
+      "firstFrame": 108,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 672,
+      "sourceLine": 129,
+      "steps": [
+        3,
+        3
+      ],
+      "shots": 1
+    },
+    {
+      "title": "双腿环同步下拉 · 自然裤长",
+      "at": 6.0,
+      "firstFrame": 144,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 748,
+      "sourceLine": 133,
+      "steps": [
+        4,
+        4
+      ],
+      "shots": 1
+    },
+    {
+      "title": "双腿实际裤口窄织带",
+      "at": 7.5,
+      "firstFrame": 180,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 824,
+      "sourceLine": 133,
+      "steps": [
+        5,
+        5
+      ],
+      "shots": 1
+    },
+    {
+      "title": "双腿末端边环 · 留开口",
+      "at": 9.0,
+      "firstFrame": 216,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 900,
+      "sourceLine": 133,
+      "steps": [
+        6,
+        6
+      ],
+      "shots": 1
+    },
+    {
+      "title": "逐顶点塑形 · 内收裆桥并圆化双腿口",
+      "at": 10.5,
+      "firstFrame": 252,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 900,
+      "sourceLine": 135,
+      "steps": [
+        7,
+        7
+      ],
+      "shots": 1
+    },
+    {
+      "title": "前褶局部三角化 · 保留裆部与腿部原生四边面",
+      "at": 11.75,
+      "firstFrame": 282,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 900,
+      "sourceLine": 145,
+      "steps": [
+        8,
+        8
+      ],
+      "shots": 1
+    },
+    {
+      "title": "前腰双褶 · 每侧真实折返与深度",
+      "at": 12.375,
+      "firstFrame": 297,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 900,
+      "sourceLine": 147,
+      "steps": [
+        9,
+        9
+      ],
+      "shots": 1
+    },
+    {
+      "title": "整件相连裤身 · 海军蓝面料",
+      "at": 13.625,
+      "firstFrame": 327,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 900,
+      "sourceLine": 149,
+      "steps": [
+        10,
+        10
+      ],
+      "shots": 1
+    },
+    {
+      "title": "双裤口同源面组 · 象牙织边",
+      "at": 14.25,
+      "firstFrame": 342,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 900,
+      "sourceLine": 150,
+      "steps": [
+        11,
+        11
+      ],
+      "shots": 1
+    },
+    {
+      "title": "双裤口末端面组 · 薄荷织边",
+      "at": 14.875,
+      "firstFrame": 357,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 1,
+      "trianglesTo": 900,
+      "sourceLine": 151,
+      "steps": [
+        12,
+        12
+      ],
+      "shots": 1
+    },
+    {
+      "title": "原生小放样 · 腰头暖金扣",
+      "at": 15.5,
+      "firstFrame": 372,
+      "count": 1,
+      "partsDelta": 1,
+      "partsTo": 2,
+      "trianglesTo": 976,
+      "sourceLine": 153,
+      "steps": [
+        13,
+        13
+      ],
+      "shots": 1
+    },
+    {
+      "title": "腰扣赋色",
+      "at": 16.75,
+      "firstFrame": 402,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 2,
+      "trianglesTo": 976,
+      "sourceLine": 154,
+      "steps": [
+        14,
+        14
+      ],
+      "shots": 1
+    }
+  ]
+}

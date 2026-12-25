@@ -120,6 +120,29 @@
         "html": "index.html",
         "video": "lesson.mp4"
       }
+    },
+    {
+      "course": "n31-native-pleated-shorts",
+      "version": "V1",
+      "source": {
+        "kind": "git-branch",
+        "ref": "ci-artifacts",
+        "path": "course-n31-native-pleated-shorts-V1"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "821cb28b46d14210c5500ed90f8a7e1597fc04ef129f881d9bd69a6d0285eed8",
+          "size": 31758
+        },
+        "lesson.mp4": {
+          "sha256": "bfbc11673fd223daa6e4df29da100b9e8fc1eb664d272a5bed26cdd36aa2f680",
+          "size": 109426
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4"
+      }
     }
   ]
 }

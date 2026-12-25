@@ -1,0 +1,512 @@
+{
+  "status": "native-modeling-completed",
+  "project": "22775e76-033b-457f-9a1d-d12a4a084c6b",
+  "runtime": {
+    "ok": true,
+    "version": "0.4.0",
+    "packageVersion": "0.4.0",
+    "nativeRuntime": {
+      "api": 2,
+      "version": "0.4.0"
+    },
+    "product": "Arachne",
+    "localOnly": true
+  },
+  "initialFile": "checkpoints/000.glb",
+  "initialSha256": "b108f80d2c8d42c04d34e27fcef4637fd03d297cd939960fd371a91adec4befb",
+  "nativeStackLength": 15,
+  "steps": [
+    {
+      "index": 1,
+      "revision": 1,
+      "label": "原生腰臀放样 · 保留上下开放环",
+      "operation": "loft",
+      "node": null,
+      "file": "checkpoints/001.glb",
+      "archive": "checkpoints/001.arcd",
+      "archiveSha256": "5713b2d6519fa2b82c7c86d715f7acba79e28b750c95679c8e66881d4512ab37",
+      "sha256": "bee73d7b52a8163f1abbf9e579bda7a3a7efa9a25bb3acbbc679778be6d674c9",
+      "bytes": 52684,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 1.1433033929999965,
+      "saveSeconds": 0.04093854200004898,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 117,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 117,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "revision": 2,
+      "label": "桥接前后裆部两段真实边 · 形成双腿开口",
+      "operation": "bridgeEdges",
+      "node": 0,
+      "file": "checkpoints/002.glb",
+      "archive": "checkpoints/002.arcd",
+      "archiveSha256": "efd4909fe8640e77e2fdfb803a1210009f28ef2cc9af89159d299eb99f35b141",
+      "sha256": "7e97bcb053184777dea3412ecf44a0d040373222d7bddf7080a24737d004377b",
+      "bytes": 54656,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.33318022899993593,
+      "saveSeconds": 0.05969226999991406,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 124,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 124,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "revision": 3,
+      "label": "原生边挤出 · 左裤腿轮廓",
+      "operation": "extrudeEdges",
+      "node": 0,
+      "file": "checkpoints/003.glb",
+      "archive": "checkpoints/003.arcd",
+      "archiveSha256": "99d74cc1eb917210c2a968d9b993198dc743756a5de46ac586063c25f99da2d5",
+      "sha256": "2f6417307835385f7525a75fdbd481eeecfee9cd5bda73b5bee3469a2fce1a4a",
+      "bytes": 58336,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.25116121399992153,
+      "saveSeconds": 0.018976726999881066,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 129,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 129,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "revision": 4,
+      "label": "原生边挤出 · 右裤腿轮廓",
+      "operation": "extrudeEdges",
+      "node": 0,
+      "file": "checkpoints/004.glb",
+      "archive": "checkpoints/004.arcd",
+      "archiveSha256": "b63626dc86b13e2a97db988738d47cc6f634ce0ccda15cb97ae9493d952e6710",
+      "sha256": "34709f6ef3411ef9874c26fcc546177fb521cbcc84f6c9c3b1ac29be3306c298",
+      "bytes": 62024,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.19487126399985755,
+      "saveSeconds": 0.019043955999904938,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 129,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 129,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "revision": 5,
+      "label": "双腿环同步下拉 · 自然裤长",
+      "operation": "extrudeEdges",
+      "node": 0,
+      "file": "checkpoints/005.glb",
+      "archive": "checkpoints/005.arcd",
+      "archiveSha256": "a670204f62823dd960d5105e2b6440eb89f2296f5e5bd7f3d06240fa948399d3",
+      "sha256": "4cb4338fab235e2ca88c0c1277b296d488e2d921acdc639dafa09fc8de896535",
+      "bytes": 69380,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.11341822300005333,
+      "saveSeconds": 0.012457407000056264,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 133,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 133,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "revision": 6,
+      "label": "双腿实际裤口窄织带",
+      "operation": "extrudeEdges",
+      "node": 0,
+      "file": "checkpoints/006.glb",
+      "archive": "checkpoints/006.arcd",
+      "archiveSha256": "8161ce2c54f03a78fd07d5ebde43766c4dc580fed705a0dc97723b0113e34cb3",
+      "sha256": "e2b16ef1b4a05d1a894d90ea6bdfa1d0fe2bf7cb3d2d25a9c640e4a4951efd4f",
+      "bytes": 76784,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.09248542199998155,
+      "saveSeconds": 0.010704451000037807,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 133,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 133,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "revision": 7,
+      "label": "双腿末端边环 · 留开口",
+      "operation": "extrudeEdges",
+      "node": 0,
+      "file": "checkpoints/007.glb",
+      "archive": "checkpoints/007.arcd",
+      "archiveSha256": "f6c242315a1086f93c2189c47f00c222071ae067115bee53ac1f8b9ec6c92e20",
+      "sha256": "a355e05132d323b61de90809500e14e6175889dce63301947e10dce97a7fd7d1",
+      "bytes": 84156,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.8362952810000479,
+      "saveSeconds": 0.20846970499997042,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 133,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 133,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "revision": 8,
+      "label": "逐顶点塑形 · 内收裆桥并圆化双腿口",
+      "operation": "vertexPatch",
+      "node": 0,
+      "file": "checkpoints/008.glb",
+      "archive": "checkpoints/008.arcd",
+      "archiveSha256": "c2ad31aba74259ec51ec26376912040da83a309064bf65a5eaff25513858af35",
+      "sha256": "dcc88c2de3d096847cb9c43dbede6e11072f23381cff23ff0469920bb3812dcd",
+      "bytes": 91796,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.25603567699999985,
+      "saveSeconds": 0.03563171600012538,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 58,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 58,
+          "function": "patch"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 135,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "revision": 9,
+      "label": "前褶局部三角化 · 保留裆部与腿部原生四边面",
+      "operation": "triangulateFaces",
+      "node": 0,
+      "file": "checkpoints/009.glb",
+      "archive": "checkpoints/009.arcd",
+      "archiveSha256": "40c73880729a717e2c098d2c5b5d83c8f8837edc112e324edc8c82770448966e",
+      "sha256": "937507f63f5cd223870b66989ecc420af17efc3c2943791fc6e2ab369626b3d1",
+      "bytes": 97152,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.1367167360001531,
+      "saveSeconds": 0.01695464600015839,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 145,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 145,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "revision": 10,
+      "label": "前腰双褶 · 每侧真实折返与深度",
+      "operation": "vertexPatch",
+      "node": 0,
+      "file": "checkpoints/010.glb",
+      "archive": "checkpoints/010.arcd",
+      "archiveSha256": "ffb07b1d266a6f64389d43db33c4b092cea78fe0cea7267c75ded5661f811f45",
+      "sha256": "909ae4dd686604fd45baf6cce64075c725942fb81b49332745d9b4e60163b3a0",
+      "bytes": 105328,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.14158938499986107,
+      "saveSeconds": 0.014865472000110458,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 58,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 58,
+          "function": "patch"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 147,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "revision": 11,
+      "label": "整件相连裤身 · 海军蓝面料",
+      "operation": "assignMaterial",
+      "node": 0,
+      "file": "checkpoints/011.glb",
+      "archive": "checkpoints/011.arcd",
+      "archiveSha256": "c6759182649a135e081777593ad62edc7a00c6a08f1c252b7e4f81b22548e2af",
+      "sha256": "601cbdf87e6e4e31c7ab9972f326f587345964cb917980c70384c092aed7ecda",
+      "bytes": 105712,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.1446998659998826,
+      "saveSeconds": 0.015473036000003049,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 46,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 46,
+          "function": "paint"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 149,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "revision": 12,
+      "label": "双裤口同源面组 · 象牙织边",
+      "operation": "assignMaterial",
+      "node": 0,
+      "file": "checkpoints/012.glb",
+      "archive": "checkpoints/012.arcd",
+      "archiveSha256": "c06b47270fea7de230efa91d2eb30e0a542de3c54a5c71f422d2c89bc27894bb",
+      "sha256": "4c11891975ba40b2ac85183ffd46ae929734d2cb72b5d05176064ea423c3746b",
+      "bytes": 117404,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.20154911500003436,
+      "saveSeconds": 0.030657805000146254,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 46,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 46,
+          "function": "paint"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 114,
+          "function": "assign_bands"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 150,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "revision": 13,
+      "label": "双裤口末端面组 · 薄荷织边",
+      "operation": "assignMaterial",
+      "node": 0,
+      "file": "checkpoints/013.glb",
+      "archive": "checkpoints/013.arcd",
+      "archiveSha256": "f895e09ae88c1c0eac4c1f3c5ad7acba93266538466397139fe504ca12d1c5fb",
+      "sha256": "091582747588d1ffa74520623d064aef72f21623bcc67a03f0c324f4b4b3e08d",
+      "bytes": 128236,
+      "nativeMeshCount": 1,
+      "mutationSeconds": 0.13785098200014545,
+      "saveSeconds": 0.029065578999961872,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 46,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 46,
+          "function": "paint"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 114,
+          "function": "assign_bands"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 151,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "revision": 14,
+      "label": "原生小放样 · 腰头暖金扣",
+      "operation": "loft",
+      "node": null,
+      "file": "checkpoints/014.glb",
+      "archive": "checkpoints/014.arcd",
+      "archiveSha256": "96462b4116aa4fe34fb803fcae1d8e5f32ba4d515861970029c380840477755c",
+      "sha256": "037184fdcadf5c263066dcfed9aa6f1a87b7fa1f35e55372f1357affd5e82d3d",
+      "bytes": 134812,
+      "nativeMeshCount": 2,
+      "mutationSeconds": 0.2587593629998537,
+      "saveSeconds": 0.021468888000072184,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 153,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 153,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "revision": 15,
+      "label": "腰扣赋色",
+      "operation": "assignMaterial",
+      "node": 1,
+      "file": "checkpoints/015.glb",
+      "archive": "checkpoints/015.arcd",
+      "archiveSha256": "25cddaf36d6760611fee1fc3e6e09a0aeaec7d9b4052b088c1622e669e55193d",
+      "sha256": "72b965920fec366f568c5f66192a250d75c4c981e100cd295b57fc06f3d26938",
+      "bytes": 135168,
+      "nativeMeshCount": 2,
+      "mutationSeconds": 0.2244647029999669,
+      "saveSeconds": 0.010585318000039479,
+      "sourceFile": "create_shorts.py",
+      "sourceLine": 46,
+      "sourceCallStack": [
+        {
+          "file": "create_shorts.py",
+          "line": 46,
+          "function": "paint"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 154,
+          "function": "make"
+        },
+        {
+          "file": "create_shorts.py",
+          "line": 163,
+          "function": "<module>"
+        }
+      ]
+    }
+  ],
+  "parts": {
+    "一体三开口双褶裤身": 0,
+    "独立腰头扣": 1
+  },
+  "finalArchiveSha256": "25cddaf36d6760611fee1fc3e6e09a0aeaec7d9b4052b088c1622e669e55193d",
+  "finalGlbSha256": "72b965920fec366f568c5f66192a250d75c4c981e100cd295b57fc06f3d26938",
+  "finalArchive": "final.arcd",
+  "finalGlb": "final.glb",
+  "startupSeconds": 3.2459610710000106,
+  "modelingAndCheckpointSeconds": 21.445845481000106,
+  "mutationSeconds": 4.466380852999691,
+  "checkpointSaveSeconds": 0.5449855180004306,
+  "finalSaveSeconds": 0.012904938000019683,
+  "nativeHistorySeconds": 0.01845824299994092,
+  "heroSeconds": 2.448126479999928,
+  "totalSeconds": 23.894922569000073,
+  "heroSha256": "efac28265a1e0a5ef85a21a9a716c960607200caf11790226dcc494664c8ea53"
+}

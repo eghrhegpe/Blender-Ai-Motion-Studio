@@ -1,0 +1,171 @@
+{
+  "glbSha256": "72b965920fec366f568c5f66192a250d75c4c981e100cd295b57fc06f3d26938",
+  "node": 0,
+  "native": {
+    "vertices": 484,
+    "edges": 1385,
+    "triangles": 900,
+    "chi": -1,
+    "components": [
+      484
+    ],
+    "boundaryLoops": [
+      {
+        "count": 19,
+        "center": [
+          -0.10880007320328762,
+          0.0,
+          0.0
+        ],
+        "bounds": [
+          [
+            -0.1889840066432953,
+            0.0,
+            -0.09349675476551056
+          ],
+          [
+            -0.02461504563689232,
+            0.0,
+            0.09349675476551056
+          ]
+        ]
+      },
+      {
+        "count": 19,
+        "center": [
+          0.10880007320328762,
+          0.0,
+          0.0
+        ],
+        "bounds": [
+          [
+            0.02461504563689232,
+            0.0,
+            -0.09349675476551056
+          ],
+          [
+            0.1889840066432953,
+            0.0,
+            0.09349675476551056
+          ]
+        ]
+      },
+      {
+        "count": 32,
+        "center": [
+          0.0,
+          0.3319999873638153,
+          0.0
+        ],
+        "bounds": [
+          [
+            -0.15199999511241913,
+            0.3319999873638153,
+            -0.07800000160932541
+          ],
+          [
+            0.15199999511241913,
+            0.3319999873638153,
+            0.07800000160932541
+          ]
+        ]
+      }
+    ],
+    "boundaryNonCycleVertices": 0,
+    "nonManifoldEdges": 0,
+    "sameDirectionSharedEdges": 0,
+    "zeroAreaTriangles": 0,
+    "duplicateTriangles": 0,
+    "nonManifoldVertexLinks": 0
+  },
+  "position": {
+    "vertices": 484,
+    "edges": 1385,
+    "triangles": 900,
+    "chi": -1,
+    "components": [
+      484
+    ],
+    "boundaryLoops": [
+      {
+        "count": 19,
+        "center": [
+          -0.10880007320328762,
+          0.0,
+          0.0
+        ],
+        "bounds": [
+          [
+            -0.1889840066432953,
+            0.0,
+            -0.09349675476551056
+          ],
+          [
+            -0.02461504563689232,
+            0.0,
+            0.09349675476551056
+          ]
+        ]
+      },
+      {
+        "count": 19,
+        "center": [
+          0.10880007320328762,
+          0.0,
+          0.0
+        ],
+        "bounds": [
+          [
+            0.02461504563689232,
+            0.0,
+            -0.09349675476551056
+          ],
+          [
+            0.1889840066432953,
+            0.0,
+            0.09349675476551056
+          ]
+        ]
+      },
+      {
+        "count": 32,
+        "center": [
+          0.0,
+          0.3319999873638153,
+          0.0
+        ],
+        "bounds": [
+          [
+            -0.15199999511241913,
+            0.3319999873638153,
+            -0.07800000160932541
+          ],
+          [
+            0.15199999511241913,
+            0.3319999873638153,
+            0.07800000160932541
+          ]
+        ]
+      }
+    ],
+    "boundaryNonCycleVertices": 0,
+    "nonManifoldEdges": 0,
+    "sameDirectionSharedEdges": 0,
+    "zeroAreaTriangles": 0,
+    "duplicateTriangles": 0,
+    "nonManifoldVertexLinks": 0
+  },
+  "contacts": {
+    "candidateTrianglePairs": 6177,
+    "positiveAreaCoplanarPairs": 0,
+    "coplanarExamples": [],
+    "nonCoplanarPairsBeyondSharedVertices": 0,
+    "nonCoplanarExamples": [],
+    "tolerances": {
+      "planeMetres": 1e-07,
+      "projectedOverlapSquareMetres": 1e-12,
+      "sharedVertexMetres": 1e-07
+    },
+    "scope": "AABB broadphase, projected positive-area clipping for near-coplanar triangles, segment/triangle intersections on noncoplanar pairs excluding shared-edge mates; numerical static check, not cloth simulation"
+  }
+}

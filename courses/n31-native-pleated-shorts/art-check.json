@@ -1,0 +1,110 @@
+{
+  "status": "pass",
+  "scope": "actual exported vertices matched uniquely within 1um; front x reversal and depth, true material triangle counts and sampled clasp clearance; this is not cloth physics, fit or exhaustive collision validation",
+  "components": 2,
+  "totalTriangles": 976,
+  "garmentTriangles": 900,
+  "garmentMaterials": {
+    "Midnight blue sailor cloth": 748,
+    "Soft ivory detail": 76,
+    "Sea-glass braid": 76
+  },
+  "garmentBoundsMm": [
+    [
+      -188.9840066432953,
+      0.0,
+      -105.99999874830246
+    ],
+    [
+      188.9840066432953,
+      331.9999873638153,
+      105.99999874830246
+    ]
+  ],
+  "foldRows": [
+    {
+      "yMm": 160.0,
+      "rightReverseAdvanceMm": -30.924376100301743,
+      "leftReverseAdvanceMm": -30.924376100301743,
+      "rightInwardDepthMm": -4.573099315166473,
+      "leftInwardDepthMm": -4.573099315166473,
+      "matchingMaxErrorMm": 7.761207238459885e-06
+    },
+    {
+      "yMm": 200.0,
+      "rightReverseAdvanceMm": -16.830947250127792,
+      "leftReverseAdvanceMm": -16.830947250127792,
+      "rightInwardDepthMm": 1.0447949171066284,
+      "leftInwardDepthMm": 1.0447949171066284,
+      "matchingMaxErrorMm": 6.276111382213147e-06
+    },
+    {
+      "yMm": 239.0,
+      "rightReverseAdvanceMm": 2.8367452323436737,
+      "leftReverseAdvanceMm": 2.8367452323436737,
+      "rightInwardDepthMm": 8.817188441753387,
+      "leftInwardDepthMm": 8.817188441753387,
+      "matchingMaxErrorMm": 9.723415880504437e-06
+    },
+    {
+      "yMm": 268.0,
+      "rightReverseAdvanceMm": 5.675707012414932,
+      "leftReverseAdvanceMm": 5.675707012414932,
+      "rightInwardDepthMm": 9.299136698246002,
+      "leftInwardDepthMm": 9.299136698246002,
+      "matchingMaxErrorMm": 9.353424147101722e-06
+    },
+    {
+      "yMm": 285.0,
+      "rightReverseAdvanceMm": 3.7543922662734985,
+      "leftReverseAdvanceMm": 3.7543922662734985,
+      "rightInwardDepthMm": 7.978193461894989,
+      "leftInwardDepthMm": 7.978193461894989,
+      "matchingMaxErrorMm": 5.036085083355906e-06
+    },
+    {
+      "yMm": 296.0,
+      "rightReverseAdvanceMm": -9.969405829906464,
+      "leftReverseAdvanceMm": -9.969405829906464,
+      "rightInwardDepthMm": 2.5558993220329285,
+      "leftInwardDepthMm": 2.5558993220329285,
+      "matchingMaxErrorMm": 7.262953289696236e-06
+    },
+    {
+      "yMm": 303.0,
+      "rightReverseAdvanceMm": -24.91038292646408,
+      "leftReverseAdvanceMm": -24.91038292646408,
+      "rightInwardDepthMm": -3.0239224433898926,
+      "leftInwardDepthMm": -3.0239224433898926,
+      "matchingMaxErrorMm": 4.783705145132138e-06
+    },
+    {
+      "yMm": 325.0,
+      "rightReverseAdvanceMm": -28.701746836304665,
+      "leftReverseAdvanceMm": -28.701746836304665,
+      "rightInwardDepthMm": -4.49555367231369,
+      "leftInwardDepthMm": -4.49555367231369,
+      "matchingMaxErrorMm": 1.3360391628582558e-05
+    },
+    {
+      "yMm": 332.0,
+      "rightReverseAdvanceMm": -28.514152392745018,
+      "leftReverseAdvanceMm": -28.514152392745018,
+      "rightInwardDepthMm": -4.438646137714386,
+      "leftInwardDepthMm": -4.438646137714386,
+      "matchingMaxErrorMm": 1.3553487717002762e-05
+    }
+  ],
+  "twoTrueFoldbackRows": 3,
+  "maxMeasuredReverseAdvanceMm": 5.675707012414932,
+  "minMeasuredDepthMm": 7.978193461894989,
+  "nativeLogicalFaceGroupsBeforeMaterial": 514,
+  "nativeLogicalVerticesBeforeMaterial": 484,
+  "nativeLogicalEdgesBeforeMaterial": 999,
+  "nativeEulerBeforeMaterial": -1,
+  "claspExteriorSamples": {
+    "samples": 344,
+    "minOutwardGapMm": 0.7272724462445146,
+    "maxOutwardGapMm": 4.462463641759521
+  }
+}

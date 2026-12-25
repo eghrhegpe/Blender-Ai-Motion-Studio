@@ -1,0 +1,175 @@
+{
+  "fps": 24,
+  "frames": 465,
+  "seconds": 19.375,
+  "shots": [
+    {
+      "shot": 0,
+      "frame": 0,
+      "step": 0,
+      "name": "原生腰臀放样 · 保留上下开放环",
+      "line": 117,
+      "parts": 1,
+      "triangles": 576,
+      "nativeStateIndex": 1,
+      "nativeCaptureSha256": "6e72de24b88fb3f33ee9e56df1398352226875ae5befb4c28438933aace755b4"
+    },
+    {
+      "shot": 1,
+      "frame": 30,
+      "step": 1,
+      "name": "桥接前后裆部两段真实边 · 形成双腿开口",
+      "line": 124,
+      "parts": 1,
+      "triangles": 596,
+      "nativeStateIndex": 2,
+      "nativeCaptureSha256": "8d1318fc0a3a56f3059dfe81cbec04d0fecd3aeaa6d73b304fd91f0600195da5"
+    },
+    {
+      "shot": 2,
+      "frame": 72,
+      "step": 2,
+      "name": "原生边挤出 · 左裤腿轮廓",
+      "line": 129,
+      "parts": 1,
+      "triangles": 634,
+      "nativeStateIndex": 3,
+      "nativeCaptureSha256": "c6fada80c5d685cd1aab509981d436aca6d4e9b2412f71049678974946027a54"
+    },
+    {
+      "shot": 3,
+      "frame": 108,
+      "step": 3,
+      "name": "原生边挤出 · 右裤腿轮廓",
+      "line": 129,
+      "parts": 1,
+      "triangles": 672,
+      "nativeStateIndex": 4,
+      "nativeCaptureSha256": "e0ea2f6a964783418ff4c0b0d78bd551491d9bfad356fd2c184a0cdc01d0df09"
+    },
+    {
+      "shot": 4,
+      "frame": 144,
+      "step": 4,
+      "name": "双腿环同步下拉 · 自然裤长",
+      "line": 133,
+      "parts": 1,
+      "triangles": 748,
+      "nativeStateIndex": 5,
+      "nativeCaptureSha256": "cc49793191675362b79a05edf6fbacdf8e5c1864d91d160713a2754a083d8518"
+    },
+    {
+      "shot": 5,
+      "frame": 180,
+      "step": 5,
+      "name": "双腿实际裤口窄织带",
+      "line": 133,
+      "parts": 1,
+      "triangles": 824,
+      "nativeStateIndex": 6,
+      "nativeCaptureSha256": "1a94723cffd7926e981a2b74d248c306834167a6ff62ca7563ef31b9a56b9f82"
+    },
+    {
+      "shot": 6,
+      "frame": 216,
+      "step": 6,
+      "name": "双腿末端边环 · 留开口",
+      "line": 133,
+      "parts": 1,
+      "triangles": 900,
+      "nativeStateIndex": 7,
+      "nativeCaptureSha256": "90e29bdde456fcf1e39561abb51aea72bab0be48446cfea65783e117f74b813a"
+    },
+    {
+      "shot": 7,
+      "frame": 252,
+      "step": 7,
+      "name": "逐顶点塑形 · 内收裆桥并圆化双腿口",
+      "line": 135,
+      "parts": 1,
+      "triangles": 900,
+      "nativeStateIndex": 8,
+      "nativeCaptureSha256": "d61fc477782129dc0ee6eda216dbb87c7a37c2a9b71498a74d478016fbcc985e"
+    },
+    {
+      "shot": 8,
+      "frame": 282,
+      "step": 8,
+      "name": "前褶局部三角化 · 保留裆部与腿部原生四边面",
+      "line": 145,
+      "parts": 1,
+      "triangles": 900,
+      "nativeStateIndex": 9,
+      "nativeCaptureSha256": "8b649adff1f7d3146ee27498c4997864f3c1272e1dd6f25402942d3d02e0bba7"
+    },
+    {
+      "shot": 9,
+      "frame": 297,
+      "step": 9,
+      "name": "前腰双褶 · 每侧真实折返与深度",
+      "line": 147,
+      "parts": 1,
+      "triangles": 900,
+      "nativeStateIndex": 10,
+      "nativeCaptureSha256": "731a1c8b76a15dc0c87c9fe3541c5da3a9ee8b1844d2f013a039a3c66fa7ce75"
+    },
+    {
+      "shot": 10,
+      "frame": 327,
+      "step": 10,
+      "name": "整件相连裤身 · 海军蓝面料",
+      "line": 149,
+      "parts": 1,
+      "triangles": 900,
+      "nativeStateIndex": 11,
+      "nativeCaptureSha256": "30d5e15e6830a994e4d0e8c82af9b1f19075659cf6659562f9503f22fea33747"
+    },
+    {
+      "shot": 11,
+      "frame": 342,
+      "step": 11,
+      "name": "双裤口同源面组 · 象牙织边",
+      "line": 150,
+      "parts": 1,
+      "triangles": 900,
+      "nativeStateIndex": 12,
+      "nativeCaptureSha256": "16c638f75aa7fc7028c152521a8953e2ea8b71d2669a68d38c7957cddee94b2c"
+    },
+    {
+      "shot": 12,
+      "frame": 357,
+      "step": 12,
+      "name": "双裤口末端面组 · 薄荷织边",
+      "line": 151,
+      "parts": 1,
+      "triangles": 900,
+      "nativeStateIndex": 13,
+      "nativeCaptureSha256": "b4b1594124c019b62f3c746efb1ec5900936e52075ee296ba22bb02456c56e5d"
+    },
+    {
+      "shot": 13,
+      "frame": 372,
+      "step": 13,
+      "name": "原生小放样 · 腰头暖金扣",
+      "line": 153,
+      "parts": 2,
+      "triangles": 976,
+      "nativeStateIndex": 14,
+      "nativeCaptureSha256": "76a1ac1acb022c7a729abf1858fee905346ca5adf764286ddb005b8cc4ffe52c"
+    },
+    {
+      "shot": 14,
+      "frame": 402,
+      "step": 14,
+      "name": "腰扣赋色",
+      "line": 154,
+      "parts": 2,
+      "triangles": 976,
+      "nativeStateIndex": 15,
+      "nativeCaptureSha256": "c1d895e9f81637e5aa3387a516fcbad30ccc85af742dee8813cd67474d82a451"
+    }
+  ],
+  "scope": "one later native captured state per true author operation; identical fixed safe display crop and resampling; discrete holds, not original live recording",
+  "focusReportSha256": "69ef52d053c65f99a843a8c57f9d9c4d981041f440ef510d70625a4d571fe652",
+  "nativeReportSha256": "48de55614c36435a8b2fbf6c6a242902c3809107cb940d479e7322e31cc2e93a"
+}

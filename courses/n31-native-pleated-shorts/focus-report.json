@@ -1,0 +1,186 @@
+{
+  "policy": "single fixed 16:9 crop; maximal safe zoom from actual native alpha union; bounded to prior verified N28 zoom; no geometry or new render",
+  "sourceSize": [
+    960,
+    540
+  ],
+  "cropBox": [
+    104,
+    61,
+    856,
+    484
+  ],
+  "cropSize": [
+    752,
+    423
+  ],
+  "scale": 1.2765957446808511,
+  "outputSize": [
+    960,
+    540
+  ],
+  "nativeUnionBox": [
+    278,
+    74,
+    682,
+    471
+  ],
+  "nativeUnionHeightFraction": 0.7351851851851852,
+  "focusedUnionHeightFraction": 0.9385342789598109,
+  "allStatesUnclipped": true,
+  "minNativePixelMargin": 13,
+  "stateBoxes": [
+    {
+      "index": 1,
+      "box": [
+        289,
+        74,
+        671,
+        324
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 2,
+      "box": [
+        289,
+        74,
+        671,
+        324
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 3,
+      "box": [
+        289,
+        74,
+        679,
+        379
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 4,
+      "box": [
+        281,
+        74,
+        679,
+        386
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 5,
+      "box": [
+        281,
+        74,
+        679,
+        453
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 6,
+      "box": [
+        281,
+        74,
+        679,
+        461
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 7,
+      "box": [
+        281,
+        74,
+        679,
+        470
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 8,
+      "box": [
+        278,
+        74,
+        682,
+        471
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 9,
+      "box": [
+        278,
+        74,
+        682,
+        471
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 10,
+      "box": [
+        278,
+        74,
+        682,
+        471
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 11,
+      "box": [
+        278,
+        79,
+        682,
+        471
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 12,
+      "box": [
+        278,
+        79,
+        682,
+        471
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 13,
+      "box": [
+        278,
+        79,
+        682,
+        471
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 14,
+      "box": [
+        278,
+        79,
+        682,
+        471
+      ],
+      "marginPixels": 13
+    },
+    {
+      "index": 15,
+      "box": [
+        278,
+        79,
+        682,
+        471
+      ],
+      "marginPixels": 13
+    }
+  ],
+  "resampling": "Pillow RGBA LANCZOS, same crop all states",
+  "originalNativeReportSha256": "48de55614c36435a8b2fbf6c6a242902c3809107cb940d479e7322e31cc2e93a"
+}
