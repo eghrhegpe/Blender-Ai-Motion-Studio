@@ -17,6 +17,8 @@ about data, answerable in a unit test without a 60-second render.
 """
 
 import hashlib
+import struct
+import zlib
 import json
 import os
 
@@ -30,6 +32,32 @@ def digest_bytes(data):
 def digest_file(path):
     with open(path, "rb") as handle:
         return hashlib.sha256(handle.read()).hexdigest()
+
+
+def digest_pixels(path):
+    """Hash what a PNG shows, not the bytes it took to save it.
+
+    Blender stamps a `tEXt Time` chunk into every frame, so two renders of the same picture
+    differ byte for byte, and any layer keyed on the file bytes rebuilds itself for nothing.
+    The returned digest covers the decompressed image data, filter bytes included, so it
+    changes whenever a pixel does and stays put when only the metadata moves.
+    """
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a png: " + path)
+    parts = []
+    offset = 8
+    while offset + 8 <= len(data):
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        kind = data[offset + 4:offset + 8]
+        body = data[offset + 8:offset + 8 + length]
+        if kind == b"IDAT":
+            parts.append(body)
+        elif kind == b"IEND":
+            break
+        offset += 12 + length
+    return hashlib.sha256(zlib.decompress(b"".join(parts))).hexdigest()
 
 
 def digest_tree(folder, names=("*.py",)):

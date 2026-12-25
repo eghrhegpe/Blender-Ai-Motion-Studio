@@ -7,9 +7,13 @@ after, and a key that looks reusable must still be refused when a file is missin
 bytes changed.
 """
 
+import os
+import shutil
+import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,6 +112,51 @@ class SegmentKeyTests(unittest.TestCase):
                                             frames_for(i, self.distances[i]))
                  for i in range(len(self.parts))]
         self.assertEqual(len(set(before) & set(after)), 0)
+
+
+def make_png(pixel, text=None):
+    """A minimal 1x1 RGB PNG, optionally carrying a tEXt chunk like Blender's."""
+    raw = b"\x00" + bytes(pixel)
+
+    def chunk(kind, body):
+        return (struct.pack(">I", len(body)) + kind + body
+                + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF))
+
+    out = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+    if text:
+        out += chunk(b"tEXt", text)
+    return out + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+class PixelDigestTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def write(self, name, data):
+        path = os.path.join(self.dir, name)
+        with open(path, "wb") as handle:
+            handle.write(data)
+        return path
+
+    def test_same_picture_with_different_metadata_hashes_the_same(self):
+        """Blender writes a tEXt Time chunk: rerenders differ on disk, not on screen."""
+        one = self.write("a.png", make_png((10, 20, 30), b"Time\x0000:00:00:01"))
+        two = self.write("b.png", make_png((10, 20, 30), b"Time\x0000:00:00:09"))
+        self.assertNotEqual(l0_incremental.digest_file(one), l0_incremental.digest_file(two))
+        self.assertEqual(l0_incremental.digest_pixels(one), l0_incremental.digest_pixels(two))
+
+    def test_one_changed_pixel_changes_the_digest(self):
+        one = self.write("a.png", make_png((10, 20, 30)))
+        two = self.write("b.png", make_png((10, 20, 31)))
+        self.assertNotEqual(l0_incremental.digest_pixels(one), l0_incremental.digest_pixels(two))
+
+    def test_not_a_png_is_refused(self):
+        path = self.write("x.png", b"half a png")
+        with self.assertRaises(ValueError):
+            l0_incremental.digest_pixels(path)
 
 
 class ReuseTests(unittest.TestCase):

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import l0_incremental
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -69,14 +70,29 @@ def digest_file(path):
 
 
 previous = {}
+# byte digest -> pixel digest. Decompressing 336 frames costs about 3 s; hashing them costs
+# 0.4 s, so an untouched rerun should not pay for the decompression again.
+pixels = {}
 if os.path.isfile(MANIFEST):
     try:
         with open(MANIFEST) as handle:
             old = json.load(handle)
         if old.get("signature") == SIGNATURE:
             previous = old.get("frames", {})
+            pixels = old.get("pixels", {})
     except (ValueError, KeyError):
         previous = {}
+
+
+def pixel_digest(path):
+    """Pixel digest, memoised on the file bytes: a rerender changes the bytes, not the picture."""
+    raw = digest_file(path)
+    known = pixels.get(raw)
+    if known:
+        return raw, known
+    picture = l0_incremental.digest_pixels(path)
+    pixels[raw] = picture
+    return raw, picture
 
 
 def code_window(line):
@@ -108,7 +124,10 @@ for entry in stats["perFrame"]:
     name = "%04d.png" % frame
     raw_path = os.path.join(RAW, name)
     target = os.path.join(OUT, name)
-    key = frame_key(entry, digest_file(raw_path))
+    # Key on the picture, not on the file: a rerender of the same frame differs in its
+    # tEXt Time chunk, and rebuilding the overlay for an identical picture is pure waste.
+    raw_bytes, picture = pixel_digest(raw_path)
+    key = frame_key(entry, picture)
     old = previous.get(name)
     if old and old.get("key") == key and os.path.isfile(target):
         if digest_file(target) == old.get("sha256"):
@@ -151,10 +170,11 @@ for entry in stats["perFrame"]:
     draw.text((664, 518), label, font=TAG, fill=ACCENT)
 
     canvas.save(target)
-    manifest[name] = dict(key=key, sha256=digest_file(target))
+    manifest[name] = dict(key=key, sha256=digest_file(target), raw=raw_bytes)
     rendered += 1
 
 with open(MANIFEST, "w") as handle:
-    json.dump({"schema": 1, "signature": SIGNATURE, "frames": manifest},
+    json.dump({"schema": 1, "signature": SIGNATURE, "frames": manifest,
+               "pixels": dict(sorted(pixels.items())[-2000:])},
               handle, ensure_ascii=False, indent=1)
 print(f"composited {rendered} frames, reused {skipped} of {len(stats['perFrame'])}")
