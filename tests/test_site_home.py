@@ -74,7 +74,7 @@ class SiteHomeContractTest(SiteBuildCase):
         self.assertIn(".courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr))", css)
         # cards fold meta + CTA into one footer row instead of stacking two blocks
         self.assertIn('<div class="card-foot"><p class="card-meta">操作量 ', courses)
-        self.assertEqual(courses.count('class="card-foot"'), courses.count('class="course-card"'))
+        self.assertEqual(courses.count('class="card-foot"'), courses.count('class="course-card"') + courses.count('class="course-card scene-card"'))
         self.assertIn(".card-foot{margin:auto 0 0;display:flex;", css)
         # teaching-difference puts the frame strip and the process sheet side by side
         self.assertIn('<div class="compare-board">', index)

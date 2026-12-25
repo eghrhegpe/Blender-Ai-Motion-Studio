@@ -566,7 +566,8 @@ def render_courses_index(plan, infos, categories, assignments):
             f'<div class="path-mini-grid">{"".join(mini)}</div></section>')
 
     legend = ("学习难度按练习量分档（入门：认识建模工具 · 进阶：能够控制模型形状 · 挑战：能够处理复杂结构）；"
-              "操作量 = 步数 + 数值输入字符数，作为工程指标列在卡片次要信息里。")
+              "操作量 = 步数 + 数值输入字符数，作为工程指标列在卡片次要信息里。"
+              "代码建模和原生场景按构建事件或部件数展示，不参与人工练习难度分档。")
     nav = []
     sections = []
     shown_categories = 0
@@ -601,6 +602,7 @@ def render_courses_index(plan, infos, categories, assignments):
         '<input type="radio" name="course-level" id="level-beginner"><label for="level-beginner">入门</label>'
         '<input type="radio" name="course-level" id="level-intermediate"><label for="level-intermediate">进阶</label>'
         '<input type="radio" name="course-level" id="level-advanced"><label for="level-advanced">挑战</label>'
+        '<input type="radio" name="course-level" id="level-unrated"><label for="level-unrated">未分级</label>'
         '</div></div>')
     summary = [f'<b>{total}</b> 门课程', f'<b>{shown_categories}</b> 个题材']
     if scene_section:
@@ -1380,7 +1382,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     + '">返回全部课程</a></p><h1>' + escape(info["title"]) + '</h1><p>'
                     + escape(info["summary"]) + '</p>'
                     + render_attribution_summary(plan.attributions.get(cid)) + render_attribution_details(plan.attributions.get(cid))
-                    + '<p>程序化建模记录（非快捷键跟练）。当前没有可核验的'
+                    + f'<p class="small">{info["steps"]} 个记录事件 · {info.get("shots", 0)} 个拍摄点'
+                    + (f' · {escape(library.status_label(info))}' if library.status_label(info) else "")
+                    + '</p><p>程序化建模记录（非快捷键跟练）。当前没有可核验的'
                     '完整源码、事件、拍摄时间轴和匹配成片，暂不提供播放。请使用原始证据重新导入并发布。</p>')
             pages[out] = render_shell(plan, out, info["title"], body,
                                       source=f"courses/{cid}/{cid}.json",
@@ -1394,6 +1398,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         if judgment is not None:
             infos[cid]["judgment"] = judgment
         pages[plan.course_out[cid]] = render_course_page(plan, infos[cid], categories, assignments, infos)
+    # Resolve the same verified release rows before either catalog or gallery uses them.
+    if plan.gallery_out:
+        plan.gallery_full = arachne_release_index.inspect(root, plan.gallery_works, release_assets)
     pages[plan.course_index_out] = render_courses_index(plan, infos, categories, assignments)
 
     # 3) Portal pages derived from site.json declarations
@@ -1503,7 +1510,6 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         files[posixpath.join(posixpath.dirname(plan.presentation_out), PRESENTATION_CSS_FILE)] = (
             presentation_css(plan).encode("utf-8"))
     if plan.gallery_out:
-        plan.gallery_full = arachne_release_index.inspect(root, plan.gallery_works, release_assets)
         for entries in plan.gallery_full.values():
             for entry in entries:
                 if entry["mirror"] is not None:

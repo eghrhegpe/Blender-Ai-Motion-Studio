@@ -246,28 +246,33 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     href = rel_url(out, plan.course_out[cid])
     names = {cid_: title_ for cid_, title_, _ in categories}
     category = category_title or names.get(assignments.get(cid, ""), library.UNCATEGORIZED[1])
-    tier, _meaning = difficulty_text(info["load"])
-    level_key = LEVEL_KEYS.get(tier, "beginner")
     procedural = info.get("kind") == "procedural"
+    note = library.status_label(info)
     if procedural:
-        chips = ["程序化", f'{info["steps"]} 个记录事件', f'{info.get("shots", 0)} 个拍摄点',
-                 "可播放" if info.get("procedural_ready") else "成片未核验"]
+        # Build events are not manual steps; no DSL practice-load difficulty.
+        level_key = "procedural"
+        chips = [f'{info["steps"]} 次构建']
+        if info.get("procedural_ready"):
+            chips.extend(("源码同步", "视频教程"))
+        else:
+            chips.append("成片未核验")
         outcome = False
     else:
+        tier, _meaning = difficulty_text(info["load"])
+        level_key = LEVEL_KEYS.get(tier, "beginner")
         chips = [tier, f'{info["steps"]} 步', f'{len(info["chapters"])} 章']
-    note = library.status_label(info)
-    if note:
-        chips.append(note)
-    releases = plan.releases.get(cid, [])
-    if releases:
-        chips.append(f'本地 {len(releases)} 个版本')
-    online = plan.online.get(cid, [])
-    mirror = plan.mirror.get(cid)
-    if mirror and mirror["state"] == "ready":
-        # "可在线跟练" already implies a published online version; one status chip is enough.
-        chips.append("可在线跟练")
-    elif online:
-        chips.append(f'线上 {len(online)} 个版本')
+        if note:
+            chips.append(note)
+        releases = plan.releases.get(cid, [])
+        if releases:
+            chips.append(f'本地 {len(releases)} 个版本')
+        online = plan.online.get(cid, [])
+        mirror = plan.mirror.get(cid)
+        if mirror and mirror["state"] == "ready":
+            # "可在线跟练" already implies a published online version; one status chip is enough.
+            chips.append("可在线跟练")
+        elif online:
+            chips.append(f'线上 {len(online)} 个版本')
     lede = info["subtitle"] or info["summary"] or cid
     titles = (f'<h3 class="sr-only">{escape(info["title"])}</h3>' if title_frame_cover(plan, cid)
               else f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
@@ -292,7 +297,9 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         # "学完能" + "能够…" would read "学完能能够…"; when the outcome already starts with 能, use "学完" + "能够…".
         outcome_prefix = "学完" if _meaning.startswith("能") else "学完能"
         outcome_html = f'<p class="card-outcome"><span>{outcome_prefix}</span>{escape(_meaning)}</p>'
-    card_meta = f'程序化记录 · {escape(category)}' if procedural else f'操作量 {info["load"]} · {escape(category)}'
+    card_meta = f'代码建模 · {escape(category)}' if procedural else f'操作量 {info["load"]} · {escape(category)}'
+    if procedural and note:
+        card_meta += f' · {escape(note)}'
     credit = render_attribution_summary(getattr(plan, "attributions", {}).get(cid))
     body = (f'<div class="card-body">{titles}{credit}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'

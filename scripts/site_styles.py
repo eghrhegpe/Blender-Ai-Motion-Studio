@@ -178,6 +178,8 @@ main.course-detail{max-width:88rem}
 .courses-page:has(#level-beginner:checked) .group:not(:has(.course-card[data-level="beginner"])){display:none}
 .courses-page:has(#level-intermediate:checked) .group:not(:has(.course-card[data-level="intermediate"])){display:none}
 .courses-page:has(#level-advanced:checked) .group:not(:has(.course-card[data-level="advanced"])){display:none}
+.courses-page:has(#level-unrated:checked) .course-card:not([data-level="procedural"],[data-level="native"]){display:none}
+.courses-page:has(#level-unrated:checked) .group:not(:has(.course-card:is([data-level="procedural"],[data-level="native"]))){display:none}
 .courses-head{padding-bottom:0}
 .courses-title-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.55rem 1rem}
 .courses-head h1{margin:.05rem 0 .25rem}

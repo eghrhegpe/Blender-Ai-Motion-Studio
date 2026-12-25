@@ -146,6 +146,12 @@ class FullPlayerTests(unittest.TestCase):
                 result=site_build.build(ROOT,use_releases=False)
             self.assertEqual(result["arachne/full/n19.html"],outputs["arachne/full/n19.html"])
             self.assertIn(b'full/n19.html',result["arachne/index.html"])
+            catalog = result["courses/index.html"].decode()
+            card = next(piece for piece in catalog.split('<article') if 'arachne/index.html#n19' in piece).split('</article>',1)[0]
+            self.assertIn("完整逐件回放",card)
+            self.assertIn("<li>2 章</li>",card)  # verified navigation, not archived 13 chapters
+            self.assertNotIn("38.5 秒",card)
+
             self.assertEqual(result["arachne/full/n19-landscape.mp4"],movie)
             for scene in ("n19","n20","n21"):
                 for name in ("player.html","player.js","lesson-steps.js","portrait.mp4","landscape.mp4","source.zip","scene.arcd"):

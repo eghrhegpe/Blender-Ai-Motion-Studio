@@ -117,7 +117,7 @@ def render_gallery(plan):
   <h2>{e(item["title"])}</h2><p>{e(item["description"])}</p>
   {render_attribution_summary(getattr(plan,"attributions",{}).get(wid))}
   {render_attribution_details(getattr(plan,"attributions",{}).get(wid))}
-  <p class="arachne-meta">{item["chapters"]} 章 · {item["duration"]:g} 秒 · {item["parts"]} 件</p>
+  <p class="arachne-meta">{item["parts"]} 件 · 阶段导览 {item["chapters"]} 章 / {item["duration"]:g} 秒</p>
   <div class="cta-row"><a class="btn primary" href="{a("player.html")}">在线播放与章节跟练 →</a></div>
   <p class="arachne-evidence">{e(item["geometry"])}</p>{full_entry}
   <details class="arachne-downloads"><summary>工程、成片与离线资料</summary>
@@ -162,7 +162,23 @@ def scene_group(plan, out):
         wid = item["id"]
         poster = e(register_asset(plan, out, f"{ASSET_ROOT}/{wid}/poster.png"), quote=True)
         detail = e(rel_url(out, plan.gallery_out), quote=True) + "#" + wid
-        chips = ["原生 Arachne", f'{item["chapters"]} 章', f'{item["duration"]:g} 秒', f'{item["parts"]} 件']
+        full_rows = getattr(plan, "gallery_full", {}).get(wid, [])
+        ready = arachne_full_player.ready_entries(full_rows)
+        # The archived chapter clip is not the full film. Only advertise the
+        # full capability actually staged and verified for this build.
+        if ready:
+            preferred = sorted(ready, key=lambda e: (e["row"]["format"] != "portrait", e["row"]["format"]))[0]
+            chapters = f'{len(preferred["navigation"]["chapters"])} 章'
+            capability = "完整逐件回放"
+        else:
+            chapters = f'导览 {item["chapters"]} 章'
+            if any(row.get("mirror") is not None for row in full_rows):
+                capability = "完整逐件视频"
+            elif full_rows:
+                capability = "完整视频可下载"
+            else:
+                capability = "章节演示"
+        chips = [f'{item["parts"]} 件', chapters, capability]
         cards.append(
             f'<article class="course-card scene-card" data-level="native">'
             f'<a class="card-cover scene-cover" href="{detail}" tabindex="-1" aria-hidden="true">'
