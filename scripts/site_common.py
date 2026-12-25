@@ -237,8 +237,10 @@ def cover_html(plan, out, cid, title, category_title, href, eager=False):
         klass = "card-cover title-frame-cover" if title_frame_cover(plan, cid) else "card-cover"
         return (f'<a class="{klass}" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
                 f'<img src="{escape(src, quote=True)}" alt=""{loading}></a>')
+    # The title already sits in the card's <h3> right below the plate; repeating it here made a
+    # cover-less card read its own name twice, a 40-character title wrapping to three lines.
     return (f'<a class="card-cover fallback" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
-            f'<span>{escape(category_title)}</span><strong>{escape(title)}</strong></a>')
+            f'<span>{escape(category_title)}</span></a>')
 
 
 def course_card(plan, out, info, categories, assignments, category_title=None, compact=False, outcome=False, eager=False):
@@ -251,7 +253,7 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     if procedural:
         # Build events are not manual steps; no DSL practice-load difficulty.
         level_key = "procedural"
-        chips = [f'{info["steps"]} 次构建']
+        chips = [f'{info["steps"]:,} 次构建']
         if info.get("procedural_ready"):
             chips.extend(("源码同步", "视频教程"))
         else:
@@ -273,7 +275,7 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
             chips.append("可在线跟练")
         elif online:
             chips.append(f'线上 {len(online)} 个版本')
-    lede = info["subtitle"] or info["summary"] or cid
+    lede = info["subtitle"] or info["summary"]
     titles = (f'<h3 class="sr-only">{escape(info["title"])}</h3>' if title_frame_cover(plan, cid)
               else f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
     entry = ""
@@ -300,8 +302,9 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     card_meta = f'代码建模 · {escape(category)}' if procedural else f'操作量 {info["load"]} · {escape(category)}'
     if procedural and note:
         card_meta += f' · {escape(note)}'
+    lede_html = f'<p class="card-lede">{escape(lede)}</p>' if lede else ""
     credit = render_attribution_summary(getattr(plan, "attributions", {}).get(cid))
-    body = (f'<div class="card-body">{titles}{credit}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
+    body = (f'<div class="card-body">{titles}{credit}{lede_html}{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
             f'<div class="card-foot"><p class="card-meta">{card_meta}</p>'
             f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div></div>')

@@ -458,12 +458,12 @@ details.nav-more[open]>summary::after{transform:rotate(180deg)}
   .home-page .course-card .card-lede{font-size:.88rem}
   .home-page .course-card .card-outcome{padding:.3rem .55rem;font-size:.82rem}
   .home-page .course-card .card-cover{aspect-ratio:16/8}
-  .courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr));gap:.9rem}
+  .courses-page .course-grid{grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:.9rem}
   .courses-page .course-card .card-cover{aspect-ratio:16/8}
   .courses-page .course-card .card-body{padding:.8rem .9rem .9rem;gap:.3rem}
 }
 @media (min-width:1200px) and (max-width:1439px){
-  .courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+  .courses-page .course-grid{grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))}
 }
 @media (min-width:1400px){
   .home-page .hero{padding-top:clamp(1.2rem,2.6vw,2.2rem);padding-bottom:clamp(1.2rem,2.4vw,2rem)}
