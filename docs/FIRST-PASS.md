@@ -44,6 +44,7 @@
 - 章节 `expect` 按物体名校验 `size/center/tol/frame/symmetric/waist/notch/modifiers/rays/topology/form`；字段细节见 [COMMANDS.md](COMMANDS.md)。
 - 前几章写了 `expect`、末章没写时 `check` 会警告：契约只覆盖到中途，改尺寸或加步骤后末态没人守。数值取 `preview` 后校验器报出的实测值，不要用渲染里带修改器的包围盒。
 - 同一命令在不同目标上要给得出不同的话：`FACE` 的提示会按 `normal` 写成「朝上的顶面（+Z）」「朝下的底面（-Z）」，没写 `normal` 时只能靠 `near` 坐标描述。
+- 取景由选区决定，作者不用手写 `view`：`FACE`/`I`/`E` 作用在一块局部面上时，引擎按这块面的世界法线与遮挡情况把镜头放到能看见它的那一侧，转角大于默认 0.38 s 时自动放慢；`ALL`、`EXIT`、或选区覆盖过半面时回到课程视角。要让某一步固定用别的机位，才写 `view`（手写优先），也可写 `view_dur` 覆盖过渡秒数。
 
 ## 能力查询（按需三层）
 
