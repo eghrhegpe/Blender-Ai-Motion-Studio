@@ -1,54 +1,56 @@
 {
- "input_sha256": "2674e9ebc1f41b5d521475ec32ef1bde67a1deaa629a5cd87fe4d102b94fca31",
- "n0p0": {
-  "name": "Boot_R for arachne",
-  "primitive": 0,
-  "material": "V02 Leather",
-  "triangles": 2956,
-  "load_ms": 16.39,
-  "faces_before": 2956,
-  "boundary_before": 0,
-  "quad_ms": 287.15,
-  "target_faces": 0,
-  "output": [
-   {
-    "node": 0,
-    "name": "Boot_R for arachne",
-    "triangles": 2956,
-    "faces": 2956,
-    "face_kinds": {
-     "3": 2956
-    },
-    "quad_share_pct": 0,
-    "boundary": 0
-   },
-   {
-    "node": 1,
-    "name": "自动四边面 1",
-    "triangles": 12396,
-    "faces": 6198,
-    "face_kinds": {
-     "4": 6198
-    },
-    "quad_share_pct": 100,
-    "boundary": 0
-   }
-  ],
-  "history": [
-   {
-    "type": "autoQuad",
-    "node": 0,
-    "primitive": 0,
-    "uniqueMaterial": false,
-    "uvLayout": 2,
-    "output": 1,
-    "targetFaces": 0,
-    "curvature": 0,
-    "protect": true,
-    "symmetry": false,
-    "nodeName": "Boot_R for arachne"
-   }
-  ]
+ "source_glb": "n0p0-quad.glb",
+ "mesh_index": 1,
+ "mesh_name": "自动四边面 1",
+ "triangles_in_glb": 12396,
+ "groups": 6198,
+ "group_size_histogram": {
+  "2": 6198
  },
- "input_unchanged": true
+ "faces": 6198,
+ "face_kinds": {
+  "4": 6198
+ },
+ "quad_share_pct": 100.0,
+ "vertices": 6200,
+ "vertex_identity": "arachneVertexGroups",
+ "accessor_vertices": 24792,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "coincident_corners_collapsed": 0,
+ "refused_groups": {},
+ "refused_groups_total": 0,
+ "refused_examples": [],
+ "uv_seam_vertices": 0,
+ "aligned_to_source_node": true,
+ "material": {
+  "material_names": [
+   "V02 Leather",
+   "V02 Sole",
+   "V02 Cuff"
+  ],
+  "faces_per_material": {
+   "V02 Sole": 398,
+   "V02 Leather": 5480,
+   "V02 Cuff": 320
+  },
+  "area_share_src_pct": {
+   "V02 Leather": 76.68,
+   "V02 Sole": 20.592,
+   "V02 Cuff": 2.728
+  },
+  "area_share_quad_pct": {
+   "V02 Leather": 76.669,
+   "V02 Sole": 20.602,
+   "V02 Cuff": 2.729
+  },
+  "mixed_material_groups": 0,
+  "mixed_examples": [],
+  "unresolved_faces": 0,
+  "alignment_shift_m": [
+   -0.102249,
+   -0.0,
+   0.0
+  ]
+ }
 }

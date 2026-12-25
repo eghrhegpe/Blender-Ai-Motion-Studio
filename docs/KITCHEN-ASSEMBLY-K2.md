@@ -512,12 +512,12 @@ node workbench/kitchen-assembly/arachne_body_quad.mjs <arachne-root> <outdir>
 
 | 资产 | 源三角 | 四边 | 四边率 | 边界 | 非流形 | 世界帧 max | 体积差 | 材质 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 茶壶 | 22,296 | 44,906 | 100% | 76 | 0 | 0.0055 mm | 0 | 单，恢复后校验 100%/100% |
-| 上衣 | 2,066 | 4,302 | 100% | 0 | 0 | 1.52 mm | −0.022% | 单 |
-| 身体 | 7,732 | 15,960 | 100% | 284 | 0 | 1.13 mm | −0.015% | 单 |
-| 裙 | 700 | 1,468 | 100% | 120 | 0 | 1.309 mm | −0.096% | 单 |
-| 领片 | 288 | 144 | 100% | 0 | 0 | 0.0001 mm | 0 | 单 |
-| 靴 | 2,956 | 6,198 | 100% | 0 | 0 | 0.534 mm | −0.053% | **3 → 1，归属未证明** |
+| 茶壶 | 22,296 | 44,906 | 100% | 76 | 0 | 0.0055 mm | 0 | 单 |
+| 上衣 | 2,066 | 4,302 | 100% | 0 | 0 | 1.52 mm | −0.022% | 单，100%→100% |
+| 身体 | 7,732 | 15,960 | 100% | 284 | 0 | 1.21 mm | −0.015% | 单，100%→100% |
+| 裙 | 700 | 1,468 | 100% | 120 | 0 | 1.36 mm | −0.096% | 单，100%→100% |
+| 领片 | 288 | 144 | 100% | 0 | 0 | 0.0001 mm | 0 | 单，100%→100% |
+| 靴 | 2,956 | 6,198 | 100% | 0 | 0 | 0.81 mm | −0.053% | 3 材质，面积误差 ≤0.01 个百分点 |
 
 六件的四边率、非流形、拒收都是同一个结果，边界数一律是源的 2 倍或同为 0，这是中点拆分的直接后果。世界帧最大偏差 1.52 mm 出现在上衣，六件的体积差都在 0.1% 以内且同号。
 
@@ -526,7 +526,7 @@ node workbench/kitchen-assembly/arachne_body_quad.mjs <arachne-root> <outdir>
 | 性质 | 判定标准 | 当前结论 |
 | --- | --- | --- |
 | UV 层有信息 | 唯一值 > 2 且 K 可算 | 必须成立；领片原本不成立，重展后成立 |
-| 多材质归属 | 回挂后按源面恢复标签 | **不能证明**，靴子合并成单材质后未恢复 |
+| 多材质归属 | 面积占比逐材质对照，混合面组必须报出来 | 成立；靴子 Leather 76.68→76.669、Sole 20.592→20.602、Cuff 2.728→2.729，mixed 0 |
 
 ### 复现（新增三件）
 
@@ -543,3 +543,74 @@ done
 ```
 
 裙子 700 三角整条链路约 2 秒，靴子约 6 秒，都不需要重编 Rust。领片第一次跑必须用旧版导出脚本才能复现 K 全空的状态：把那版的 `had_uv = len(mesh.uv_layers) > 0` 判据放回去即可。
+### 逐面材质恢复：材质槽数量不是证据（2026-12-26）
+
+靴子在导出时走 `--single`，把 3 个材质槽压成 1 个。改之前只统计了每种材质有多少个面（`material_faces`），这个计数救不回来任何东西：四边化之后一个四边形对应两个源三角，计数无法说明哪个四边形原来是什么材质。
+
+通路改成把标签本身写进 GLB：
+
+- 导出前在 `if single` 之前捕获 `material_names_before` 与 `face_material_before`——放在之后就会被清零成全 0。
+- `arachne_glb_material_extras.py` 的 `annotate_materials()` 解析 GLB，把 `arachneSourceMaterialNames` 与 `arachneSourceTriMaterials` 写进 mesh 0 primitive 的 extras，再重写 GLB。
+- 回挂时对每个输出三角取重心，用 `BVHTree` 查源多边形，拿到源三角的材质索引。
+
+回挂时有一个坐标坑：glTF 是 Y-up，Blender 是 Z-up，重心必须先 `(x, -z, y)` 才能查到源面。不转的时候 Cuff 那 80 个面一个都命中不了，报告出来是 Sole 1533 / Leather 1423，看起来像"材质丢了"，其实是全查错了位置。
+
+对齐方式也要注意：用面积加权质心对齐时受 autoQuad 细分不均影响会偏 5 mm，材质边界处的标签会来回翻；改用包围盒中心。另外 `--align-to-source` 会把 `verts` 变回局部空间，而材质查询要的是世界坐标，所以单独留一份 `verts_world` 只给材质用。
+
+结果：
+
+| 材质 | 源面积占比 | 四边面积占比 |
+| --- | --- | --- |
+| V02 Leather | 76.68% | 76.669% |
+| V02 Sole | 20.592% | 20.602% |
+| V02 Cuff | 2.728% | 2.729% |
+
+`mixed_material_groups` 0、`unresolved_faces` 0、对齐位移 `[-0.102249, 0, 0]`。
+
+跨材质负控在 `tests/test_arachne_glb_quads_materials.py`：三个并排四边形，左全 A、右全 B、中间跨边界，源 6 个三角材质 `[0,0,0,1,1,1]`。断言 3 个面、材质名 `["A","B"]`、`mixed_material_groups == 1`、`unresolved_faces == 0`、面积和 100、A 的 `faces_per_material` 2 与 B 的 1。
+
+中间那块只有两个三角、一个 A 一个 B，投票是平票。平票取第一个三角的材质，并且把它记进 `mixed_examples`——测试把 2/3 这个数字钉住，就是为了让这条规则改动时立刻失败。如果调用方不能接受这种任意归属，看到 `mixed_material_groups > 0` 就应该自己拆面组，而不是相信面积占比。
+
+### 回退：源 mesh 也有 faceGroups，选择判据选错了（2026-12-26）
+
+重跑时领片从 144 面变成 288 面，材质也变成 `None`。Arachne 侧是正常的：输出 mesh 144 个四边面、`face_kinds {4:144}`、边界 0，输出 GLB 的 mesh 1 有 144 组 × 2 三角。
+
+问题在重建时的 mesh 选择。原来的判据是"faceGroups 去重后数量最多的那个"，但 Arachne 现在也会给**源** mesh 写 faceGroups——源是 288 个三角，就是 288 组，比输出的 144 组还多，于是选中了源 mesh 当四边结果，288 个三角各自成面，材质 extras 也不在它的 primitive 上，于是 `material: None`。
+
+判据改成先比"最大的组有几个三角"，再比组数：源 mesh 每组 1 个三角，输出每组 2 个。改完之后领片回到 144 面、材质 100%。
+
+这个 bug 之前没暴露，是因为茶壶（44,906 组 > 22,296 组）和靴子（6,198 > 2,956）按旧的判据碰巧也选对了。领片是所有资产里唯一面数减半的，所以只有它会踩到。
+
+### 六件重跑（2026-12-26）
+
+六件都在同一套四层审计下重跑，全部 100% 四边、非流形 0、拒收 0：
+
+| 资产 | 四边率 | 世界帧 max | 边界边 源→输出 | K 均值 源→输出 | K p95 源→输出 |
+| --- | --- | --- | --- | --- | --- |
+| 茶壶 | 100% | 0.0055 mm | 38→76 | 1.20→1.20 | 1.492→1.492 |
+| 上衣 | 100% | 1.52 mm | 0→0 | 1.688→1.678 | 4.382→4.382 |
+| 身体 | 100% | 1.21 mm | 142→284 | 1.328→1.569 | 1.927→1.915 |
+| 裙 | 100% | 1.36 mm | 60→120 | 1.717→1.712 | 2.32→2.292 |
+| 领片 | 100% | 0.0001 mm | 0→0 | 1.135→1.135 | 1.414→1.414 |
+| 靴 | 100% | 0.81 mm | 0→0 | 1.116→1.116 | 1.327→1.326 |
+
+身体的 K 均值仍从 1.328 升到 1.569，而 p50 到 p99 全部下降。按目前的数据这解释不了，也不打算靠猜：要判断得把面积分成小/中/大三档分别报 `K_area = ΣA_iK_i / ΣA_i`，看是不是极少数小面积三角拉高了算术均值。这条优先级低于材质和多层服饰。
+
+### 复现（材质与领片修复）
+
+```bash
+export PATH=/opt/nodejs/24/bin:$PATH
+blend=/home/user/motion-studio-sockboots/build/collar-knowledge/collar-knowledge-assets.blend
+for obj in Tops Body Skirt Collar_HumanRoute Boot_R; do
+  out=/home/user/arachne-lab/work/$(echo $obj | tr 'A-Z' 'a-z' | sed 's/collar_humanroute/collar/')
+  mkdir -p $out
+  blender -b $blend -P workbench/kitchen-assembly/arachne_asset_export.py -- $obj $out --single
+  node workbench/kitchen-assembly/arachne_body_quad.mjs /home/user/arachne-lab/src $out
+  blender -b --factory-startup -P workbench/kitchen-assembly/arachne_glb_quads.py -- $out/n0p0-quad.glb $out/arachne-quads.blend --align-to-source
+  blender -b --factory-startup -P workbench/kitchen-assembly/arachne_roundtrip_audit.py -- $out/n0p0-quad.glb $out/audit
+done
+python3 tests/test_arachne_glb_quads_negative.py
+python3 tests/test_arachne_glb_quads_materials.py
+```
+
+看 `material` 块里的 `area_share_src_pct` 与 `area_share_quad_pct` 是否逐材质对上；`mixed_material_groups` 不为 0 时，`mixed_examples` 里会给前面 200 条的面号。

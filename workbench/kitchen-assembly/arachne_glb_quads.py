@@ -20,6 +20,7 @@ import bpy, json, struct, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 args = [a for a in sys.argv[sys.argv.index('--') + 1:]]
 flags = [a for a in args if a.startswith('--')]
@@ -112,15 +113,19 @@ def invert(m):
 # pick the mesh that actually carries quad groups
 candidates = [(i, n) for i, n in enumerate(doc['nodes']) if n.get('mesh') is not None]
 if want_mesh is None:
-    best, best_groups = None, -1
+    best, best_score = None, (-1, -1)
     for i, nd in candidates:
         prim = doc['meshes'][nd['mesh']]['primitives'][0]
         g = (prim.get('extras') or {}).get('arachneFaceGroups')
         if g is None:
             continue
-        uniq = len(set(g))
-        if uniq > best_groups:
-            best, best_groups = i, uniq
+        sizes = Counter(g)
+        # Arachne writes a face group for the source mesh too, where every group
+        # holds one triangle. The quad output is the one whose groups hold more
+        # than one, so rank by largest group first and only then by count.
+        score = (max(sizes.values()), len(sizes))
+        if score > best_score:
+            best, best_score = i, score
     node_index = best
 else:
     node_index = [i for i, nd in candidates if nd['mesh'] == doc['meshes'].index(doc['meshes'][want_mesh])][0]
@@ -172,6 +177,9 @@ else:
 src_node = next((i for i, nd in enumerate(doc['nodes'])
                  if nd.get('mesh') is not None and nd['mesh'] != node['mesh']), None)
 src_matrix = world_matrix(src_node) if src_node is not None else None
+# keep a world-space copy: the material lookup compares against the source's
+# world frame, which is what Arachne bakes into the vertices it writes back
+verts_world = [v for v in verts]
 if '--align-to-source' in args and src_matrix is not None:
     inv = invert(src_matrix)
     verts = [apply(inv, v) for v in verts]
@@ -326,6 +334,103 @@ for g, ts in sorted(by_group.items()):
     corner_uvs.append([(u[0], u[1]) for u in corners])
     kinds[len(ring)] += 1
 
+# ---------- per-face material restore (labels) ----------
+# `--single` merges material slots for transport. The labels ride along in the
+# source primitive's extras, so the split is data, not a guess. autoQuad parks
+# its output beside the source, so every lookup is shifted by the centroid
+# difference first.
+face_material = None
+material_report = None
+src_extras = {}
+src_mesh_index = None
+for _i, _nd in enumerate(doc['nodes']):
+    if _nd.get('mesh') is not None and _nd['mesh'] != node['mesh']:
+        _cand = doc['meshes'][_nd['mesh']]['primitives'][0].get('extras') or {}
+        if 'arachneSourceTriMaterials' in _cand:
+            src_extras = _cand
+            src_mesh_index = _nd['mesh']
+            break
+
+if src_extras and polys:
+    mat_names = src_extras['arachneSourceMaterialNames']
+    tri_mats = src_extras['arachneSourceTriMaterials']
+    s_prim = doc['meshes'][src_mesh_index]['primitives'][0]
+    s_pos = read_accessor(s_prim['attributes']['POSITION'])
+    s_idx = [v[0] for v in read_accessor(s_prim['indices'])] if 'indices' in s_prim else list(range(len(s_pos)))
+    s_tris = [(int(s_idx[i]), int(s_idx[i + 1]), int(s_idx[i + 2])) for i in range(0, len(s_idx), 3)]
+    if len(tri_mats) != len(s_tris):
+        material_report = {'error': 'label count %d does not match %d source triangles'
+                                    % (len(tri_mats), len(s_tris))}
+    else:
+        s_bl = [apply(src_matrix, tuple(p)) if src_matrix else tuple(p) for p in s_pos]
+        s_bl = [(p[0], -p[2], p[1]) for p in s_bl]
+        s_tree = BVHTree.FromPolygons(s_bl, s_tris, all_triangles=True)
+
+        def tri_centroid(p0, p1, p2):
+            return Vector(((p0[0] + p1[0] + p2[0]) / 3,
+                           (p0[1] + p1[1] + p2[1]) / 3,
+                           (p0[2] + p1[2] + p2[2]) / 3))
+
+        # Align by bounding box, not centroid: autoQuad subdivides unevenly, so
+        # the area-weighted centroid of the output sits a few millimetres off
+        # and every label near a material border flips.
+        def box(pts, ids):
+            xs = [pts[i][0] for i in ids]
+            ys = [pts[i][1] for i in ids]
+            zs = [pts[i][2] for i in ids]
+            return Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2))
+
+        src_c = box(s_bl, range(len(s_bl)))
+        quad_c = box(verts_world, range(len(verts_world)))
+        shift = src_c - quad_c
+
+        face_material, mixed, unresolved, mixed_faces = [], 0, 0, []
+        for f in polys:
+            votes = Counter()
+            for k in range(1, len(f) - 1):
+                c = tri_centroid(verts_world[f[0]], verts_world[f[k]], verts_world[f[k + 1]]) + shift
+                hit = s_tree.find_nearest(c)
+                if hit is None or hit[2] is None:
+                    unresolved += 1
+                    continue
+                votes[tri_mats[hit[2]]] += 1
+            if not votes:
+                face_material.append(0)
+                unresolved += 1
+                continue
+            if len(votes) > 1:
+                mixed += 1
+                if len(mixed_faces) < 200:
+                    mixed_faces.append([len(face_material),
+                                        {mat_names[k]: v for k, v in votes.items()}])
+            face_material.append(votes.most_common(1)[0][0])
+
+        def tri_area(p0, p1, p2):
+            u = Vector(p1) - Vector(p0)
+            v = Vector(p2) - Vector(p0)
+            return u.cross(v).length / 2
+
+        src_area = Counter()
+        for (a, b, c), m in zip(s_tris, tri_mats):
+            src_area[m] += tri_area(s_bl[a], s_bl[b], s_bl[c])
+        out_area = Counter()
+        for f, m in zip(polys, face_material):
+            for k in range(1, len(f) - 1):
+                out_area[m] += tri_area(verts[f[0]], verts[f[k]], verts[f[k + 1]])
+        s_tot, o_tot = sum(src_area.values()) or 1, sum(out_area.values()) or 1
+        # Area share is the physical check: face counts drift because autoQuad
+        # subdivides unevenly, but the total area per material must survive.
+        material_report = {
+            'material_names': mat_names,
+            'faces_per_material': {mat_names[k]: v for k, v in Counter(face_material).items()},
+            'area_share_src_pct': {mat_names[k]: round(100 * v / s_tot, 3) for k, v in sorted(src_area.items())},
+            'area_share_quad_pct': {mat_names[k]: round(100 * v / o_tot, 3) for k, v in sorted(out_area.items())},
+            'mixed_material_groups': mixed,
+            'mixed_examples': mixed_faces[:20],
+            'unresolved_faces': unresolved,
+            'alignment_shift_m': [round(float(x), 6) for x in shift],
+        }
+
 me = bpy.data.meshes.new('Arachne quads from GLB')
 me.from_pydata(verts, [], polys)
 me.update()
@@ -333,6 +438,13 @@ layer = me.uv_layers.new(name='UVMap')
 for p in me.polygons:
     for k, li in enumerate(p.loop_indices):
         layer.data[li].uv = corner_uvs[p.index][k]
+# ---------- per-face material assign ----------
+if face_material is not None:
+    for name in material_report.get('material_names', []):
+        me.materials.append(bpy.data.materials.get(name) or bpy.data.materials.new(name))
+    for p, m in zip(me.polygons, face_material):
+        p.material_index = m
+
 obj = bpy.data.objects.new('Arachne quads from GLB', me)
 bpy.context.collection.objects.link(obj)
 
@@ -360,6 +472,7 @@ report = {
     'refused_examples': refused_examples,
     'uv_seam_vertices': uv_seam_vertices,
     'aligned_to_source_node': aligned,
+    'material': material_report,
 }
 Path(out_path).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(out_path))

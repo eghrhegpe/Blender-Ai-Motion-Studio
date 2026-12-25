@@ -77,6 +77,10 @@ mesh.update()
 min_area_after = min(p.area for p in mesh.polygons)
 min_area_before = areas[0]
 
+# capture labels before the merge overwrites them
+material_names_before = [m.name for m in mesh.materials] if len(mesh.materials) else ['default']
+face_material_before = [p.material_index for p in mesh.polygons]
+
 if single:
     for p in mesh.polygons:
         p.material_index = 0
@@ -120,5 +124,15 @@ report = {
 }
 bpy.ops.export_scene.gltf(filepath=str(out / 'body-export.glb'), export_format='GLB',
                           use_selection=True, export_apply=True)
+
+# `--single` is a transport requirement of autoQuad, not an edit. Keep the
+# per-face material label in the GLB so the rebuild can restore it instead of
+# guessing; a face group whose triangles disagree is reported, not assigned.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from arachne_glb_material_extras import annotate_materials
+annotated = annotate_materials(out / 'body-export.glb', mesh,
+                               material_names_before, face_material_before)
+if annotated:
+    report['material_extras'] = annotated
 json.dump(report, open(out / 'body-export.json', 'w'), indent=1, ensure_ascii=False)
 print('EXPORT', json.dumps(report, ensure_ascii=False))

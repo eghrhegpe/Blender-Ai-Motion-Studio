@@ -1,4 +1,4 @@
-# test-suite: integration
+# test-suite: blender
 """Negative control for arachne_glb_quads.py face-group assembly.
 
 The audit and the rebuild both report "0 refused groups" on the real assets.
@@ -14,11 +14,15 @@ import struct
 import subprocess
 import tempfile
 import unittest
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engine"))
+from toolchain import find_blender  # noqa: E402
+
 SCRIPT = ROOT / "workbench" / "kitchen-assembly" / "arachne_glb_quads.py"
-BLENDER = Path("/home/user/blender-5.2.5-linux-x64/blender")
+BLENDER = Path(find_blender() or "blender")
 
 # 4 vertices per group, flat z=0 except where a shape needs depth
 GROUPS = {

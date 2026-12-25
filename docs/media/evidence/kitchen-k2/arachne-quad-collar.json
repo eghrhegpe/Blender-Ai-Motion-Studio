@@ -1,54 +1,48 @@
 {
- "input_sha256": "74d76612aa19057afb0e0fdcc9f58f5e502b81c377462efb4523f829bfc7c30c",
- "n0p0": {
-  "name": "Collar_HumanRoute for arachne",
-  "primitive": 0,
-  "material": "MK_Collar_HumanRoute",
-  "triangles": 288,
-  "load_ms": 4.53,
-  "faces_before": 288,
-  "boundary_before": 0,
-  "quad_ms": 38.87,
-  "target_faces": 0,
-  "output": [
-   {
-    "node": 0,
-    "name": "Collar_HumanRoute for arachne",
-    "triangles": 288,
-    "faces": 288,
-    "face_kinds": {
-     "3": 288
-    },
-    "quad_share_pct": 0,
-    "boundary": 0
-   },
-   {
-    "node": 1,
-    "name": "自动四边面 1",
-    "triangles": 288,
-    "faces": 144,
-    "face_kinds": {
-     "4": 144
-    },
-    "quad_share_pct": 100,
-    "boundary": 0
-   }
-  ],
-  "history": [
-   {
-    "type": "autoQuad",
-    "node": 0,
-    "primitive": 0,
-    "uniqueMaterial": false,
-    "uvLayout": 2,
-    "output": 1,
-    "targetFaces": 0,
-    "curvature": 0,
-    "protect": true,
-    "symmetry": false,
-    "nodeName": "Collar_HumanRoute for arachne"
-   }
-  ]
+ "source_glb": "n0p0-quad.glb",
+ "mesh_index": 1,
+ "mesh_name": "自动四边面 1",
+ "triangles_in_glb": 288,
+ "groups": 144,
+ "group_size_histogram": {
+  "2": 144
  },
- "input_unchanged": true
+ "faces": 144,
+ "face_kinds": {
+  "4": 144
+ },
+ "quad_share_pct": 100.0,
+ "vertices": 144,
+ "vertex_identity": "arachneVertexGroups",
+ "accessor_vertices": 576,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "coincident_corners_collapsed": 0,
+ "refused_groups": {},
+ "refused_groups_total": 0,
+ "refused_examples": [],
+ "uv_seam_vertices": 0,
+ "aligned_to_source_node": true,
+ "material": {
+  "material_names": [
+   "MK_Collar_HumanRoute"
+  ],
+  "faces_per_material": {
+   "MK_Collar_HumanRoute": 144
+  },
+  "area_share_src_pct": {
+   "MK_Collar_HumanRoute": 100.0
+  },
+  "area_share_quad_pct": {
+   "MK_Collar_HumanRoute": 100.0
+  },
+  "mixed_material_groups": 0,
+  "mixed_examples": [],
+  "unresolved_faces": 0,
+  "alignment_shift_m": [
+   -0.158076,
+   0.0,
+   0.0
+  ]
+ }
 }
