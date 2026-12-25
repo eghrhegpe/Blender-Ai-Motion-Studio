@@ -74,8 +74,6 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 :target{scroll-margin-top:1rem}
 .method-callout{border:1px solid var(--link);border-radius:.6rem;background:var(--th);padding:.55rem .85rem;margin:.8rem 0}
 .method-callout a{font-weight:700}
-.method-entry{border-left:3px solid var(--link);border-radius:0 .4rem .4rem 0;background:var(--surface2);padding:.35rem .7rem;margin-top:.2rem}
-.method-entry a{font-weight:700}
 .method-combine{border-left:3px solid var(--lead);background:var(--surface2);color:var(--soft);padding:.3rem .8rem;border-radius:0 .4rem .4rem 0}
 .method-selection table th[scope=row]{min-width:8.5rem}
 @media(max-width:640px){.method-selection table,.method-selection thead,.method-selection tbody,.method-selection tr,.method-selection th,.method-selection td{display:block;width:auto}.method-selection table{overflow:visible;font-size:.95rem}.method-selection thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.method-selection tbody tr{border:1px solid var(--line2);border-radius:.7rem;background:var(--surface);margin:.8rem 0;padding:.5rem .8rem}.method-selection tbody th{background:none;border:0;border-bottom:1px solid var(--line);padding:.15rem 0 .45rem;font-size:1.05rem}.method-selection tbody td{border:0;padding:.3rem 0}.method-selection tbody td::before{content:attr(data-label);display:block;font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.03em}.method-selection tbody td:empty{display:none}}

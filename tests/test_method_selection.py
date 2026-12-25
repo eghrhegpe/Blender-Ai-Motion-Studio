@@ -148,14 +148,17 @@ class MethodSelectionTest(unittest.TestCase):
         manifest = json.loads(self.pages["site-manifest.json"].decode("utf-8"))
         self.assertIn("courses/tshirt-d/selection.json", manifest["inputs"])
 
-    def test_courses_index_exposes_method_selection_entry(self):
+    def test_courses_index_leaves_method_selection_to_the_course_page(self):
         index = self.pages["courses/index.html"].decode("utf-8")
-        self.assertEqual(index.count('class="method-entry"'), 1)  # only courses with selection.json
-        self.assertIn('href="tshirt-d/index.html#method-selection"', index)
-        self.assertIn(self.selection["entry"], index)
+        # The catalogue card carries the learner-facing summary only. A wide bar of
+        # internal vocabulary ("整体弯曲 vs 逐列搬点") between the chips and the footer
+        # made this one card taller than its neighbours, so the entry lives on the
+        # course page: overview callout → #method-selection table.
+        self.assertEqual(index.count('class="method-entry"'), 0)
+        self.assertNotIn(self.selection["entry"], index)
+        self.assertIn('href="tshirt-d/index.html"', index)
         contrast = library.contrast_sentence(library.selection_contrast(
             library.resolved_selection(COURSES, "tshirt-d", *library.load_catalog(COURSES)[2:])))
-        # Card entry is a single link; the measured sentence is not repeated in the catalogue intro.
         self.assertNotIn(contrast, index)
         self.assertNotIn("整体弯曲 49 步 · 手动选点 2 步 6 点", index)
         self.assertNotIn("逐列搬点 64 步 · 手动选点 9 步 44 点", index)

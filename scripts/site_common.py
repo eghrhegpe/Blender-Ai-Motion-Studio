@@ -292,13 +292,9 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     # 于是同一排里有的卡正文第一行是标题、有的是"创建"，而且缩略图尺寸下封面上的字只有 10px 左右，
     # 卡片实际上读不到课名。封面是装饰图，课名交给正文，名册才能一眼扫。
     titles = f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>' 
+    # 方法选型不进卡片：对比表属于课程页的 #method-selection（从概览卡那段 callout 点进去），
+    # 放在目录卡里是一条横贯整卡内部术语条，把这张卡撑得比同排高。
     entry = ""
-    selection = info.get("selection")
-    if selection:
-        # Keep card entries to a single action link; the measured comparison lives in
-        # the #method-selection table on the course page, not in card/callout intros.
-        entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
-                 f'{escape(selection["entry"])} →</a></p>')
     # The tier sentence ("能够控制模型形状") is a function of the load tier, so a catalog row of
     # same-tier cards repeats it verbatim and the tier chip already says the same thing. Spend
     # the line on what this course actually produces instead; keep the tier sentence only for
