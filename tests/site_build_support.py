@@ -22,6 +22,7 @@ for module_dir in (ROOT / "engine", ROOT / "scripts", TESTS):
     if str(module_dir) not in sys.path:
         sys.path.insert(0, str(module_dir))
 import site_build  # noqa: E402
+import course_artifacts  # noqa: E402
 import course_catalog  # noqa: E402
 import releases_index  # noqa: E402
 import viewer_shell  # noqa: E402
@@ -30,6 +31,7 @@ import test_docs  # noqa: E402
 import presentation  # noqa: E402
 
 SCRIPT = ROOT / "scripts" / "site_build.py"
+DEFAULT_REPO = course_artifacts.DEFAULT_REPO
 
 README = """# 测试站
 
@@ -266,7 +268,10 @@ class SiteBuildCase(unittest.TestCase):
             "schema": 1,
             "artifacts": [{
                 "course": course, "version": version,
-                "source": source or {"kind": "git-branch", "ref": "ci-artifacts", "path": f"course-{course}-{version}"},
+                # One publishing channel: a pinned GitHub Release tag for this course version.
+                # The retired git-branch source is refused by course_artifacts on purpose.
+                "source": source or {"kind": "github-release", "repo": DEFAULT_REPO,
+                                     "tag": releases_index.tag_name(course, version)},
                 "assets": assets,
                 "viewer": {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"},
             }],
