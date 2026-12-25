@@ -44,6 +44,12 @@ class ChunkPlaybackSyncContractTests(unittest.TestCase):
         self.assertIn("__decodeChunk(i,payload)", self.playback)
         self.assertIn("catch(e){", self.playback)
 
+    def test_retry_backoff_starts_fast_then_spreads(self):
+        # Two 503s used to cost ~4.6s of paused video because the first retries
+        # waited 1.5s and 3s; the first attempts now retry within a second.
+        self.assertIn("const delays=[Math.min(600,__chunkState.retryDelay),1200,2500,5000]", self.playback)
+        self.assertIn("function __scheduleChunkRetry(w)", self.playback)
+
     def test_navigation_does_not_await_stale_chunk_requests(self):
         # go()/seekMove() are no longer async-wrapped; rapid clicks just move
         # the playhead and present() commits only the latest desired frame.

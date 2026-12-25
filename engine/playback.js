@@ -421,7 +421,10 @@ function __waitHide(){
 }
 function __scheduleChunkRetry(w){
   if(!__chunkState||w._timer)return
-  const delays=[__chunkState.retryDelay,3000,5000]
+  // A CDN edge that just answered 503 usually answers the next attempt from a
+  // healthy edge; the policy's 1.5s + 3s kept the video paused ~4.6s for two
+  // blips. Retry the first attempts quickly, then back off.
+  const delays=[Math.min(600,__chunkState.retryDelay),1200,2500,5000]
   const tries=w.tries||0
   const delay=delays[Math.min(tries,delays.length-1)]
   w.tries=tries+1
