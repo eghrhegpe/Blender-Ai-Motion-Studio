@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {deriveCornerFeature} from './corner_feature.mjs';
 
 const [runtime,final,out]=process.argv.slice(2);
 if(!runtime||!final||!out)throw Error('usage: replay.mjs RUNTIME REGISTERED_GLB NEW_STATES_DIR');
@@ -59,8 +60,10 @@ for(const [i,s] of rec.steps.entries()){
     await save(baked,{type:'matrixFrame',nodes:[...seen],nodeName:'存档对象变换',changes:frame.changes},sha(b),{kind:'stored-matrix-frame',recipeAnchor:i,committedMeshOperation:false});
   }
   const before=sha(baked??b),evaluationInputSha256=sha(b);
+  const previous=baked??b;
   const r=await evaluateMesh(b,{operation:op},baked);b=r.bytes;
-  await save(b,s,before,{kind:'recipe-operation',recipeStep:i+1,committedMeshOperation:true,evaluationInputSha256});
+  const corner=op.type==='vertexBevel'?{evaluatedSelection:r.selection??null,cornerFeature:deriveCornerFeature(previous,b,s,r.selection)}:{};
+  await save(b,s,before,{kind:'recipe-operation',recipeStep:i+1,committedMeshOperation:true,evaluationInputSha256,...corner});
 }
 check(b.equals(src),'final archive bytes do not reproduce '+sha(b)+' vs '+sha(src));
 console.log(JSON.stringify({sourceGLBSha256:sha(src),rows,recipeOperations:rec.steps.length,storedMatrixFrames:rec.frames.length,wallMs:performance.now()-start,finalByteExact:true},null,2));

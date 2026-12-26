@@ -12,6 +12,7 @@ import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {floatingHudOverlay,alphaOccupancy} from './arachne_floating_hud.mjs';
 import {makeMeasuredHudBackdrop} from './arachne_hud_backdrop.mjs';
+import {contextTransform,contextPoint,contextRect,detailCrop,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
 const require=createRequire(import.meta.url),sharp=require('sharp'),run=promisify(execFile);
 const PIN='590ad52aaef95db5e66cc5150ce9d190803174a6';
 const check=(v,e)=>{if(!v)throw Error(e)};
@@ -45,17 +46,19 @@ async function main(){
   check(replay.finalByteExact===true&&native.status==='passed'&&replay.sourceGLBSha256===p.sourceGLBSha256&&native.sourceGLBSha256===p.sourceGLBSha256&&replay.rows.length===native.rows.length&&native.rows.length===p.rows.length&&p.rows.at(-1).checkpointSha256===p.sourceGLBSha256,'archive prefix chain differs');
   if(p.recipeOperations!=null){check(p.recipeOperations===replay.recipeOperations&&p.storedMatrixFrames===replay.storedMatrixFrames&&p.recipeOperations+p.storedMatrixFrames===p.rows.length,'archive operation/frame counts differ');for(const [i,r] of p.rows.entries())check(r.nativeType==='matrixFrame'?r.matrixFrameAt===replay.rows[i].recipeAnchor&&r.committedMeshOperation===false:r.recipeStep===replay.rows[i].recipeStep&&r.committedMeshOperation===true,'archive operation/frame basis differs');}
   for(const [i,r] of p.rows.entries())check(r.state===replay.rows[i].index&&r.state===native.rows[i].index&&r.checkpointSha256===replay.rows[i].sha256&&r.checkpointSha256===native.rows[i].inputSha256&&r.nativeCaptureSha256===native.rows[i].nativeCaptureSha256&&r.nativeType===replay.rows[i].operation.type,'archive prefix row identity differs');
+  for(const [i,r] of p.rows.entries())if(r.nativeCornerDetail){const n=native.rows[i],corner=n.cornerDetail;check(corner&&n.inputSha256===r.checkpointSha256&&corner.inputSha256===r.checkpointSha256&&corner.sha256===r.nativeCornerDetail.sha256&&corner.restoredSha256===n.nativeCaptureSha256&&path.basename(corner.file)===path.basename(r.nativeCornerDetail.png),'native corner capture is not bound to archive row and restored context');}
  }
- const {background,overlay}=await import(pathToFileURL(v8file)),rows=p.rows;
+ const {background,overlay,prepareNativePopover}=await import(pathToFileURL(v8file)),rows=p.rows;
  check(p.fps===24&&Number.isInteger(p.sourceFrames)&&[p.width,p.height].every(x=>Number.isInteger(x)&&x>=240&&x%2===0)&&rows.length>0,'unsupported film extent / FPS');
  let cursor=0;
  for(const [i,row] of rows.entries()){
   check(row.state===i+1&&row.eventIndex===i&&row.sourceFrame===cursor&&Number.isInteger(row.hold)&&row.hold>0,'original timing mismatch');
   check(Array.isArray(row.op.keys)&&!row.op.keys.length,'native transaction cannot present historical keys');
+  if(row.nativeCornerDetail)check(archivePrefix&&p.width===960&&p.height===540&&row.committedMeshOperation!==false&&typeof prepareNativePopover==='function'&&!row.presentationCrop,'native corner requires archive source, uncropped context and existing V8 popover');
   cursor+=row.hold;
  }
  check(cursor===p.sourceFrames,'film hold coverage differs');
- for(const src of [planfile,v8file,...rows.map(r=>r.png)]){
+ for(const src of [planfile,v8file,...rows.map(r=>r.png),...rows.filter(r=>r.nativeCornerDetail).map(r=>r.nativeCornerDetail.png)]){
   const rel=path.relative(out,src);
   check(rel.startsWith('..'+path.sep),'output overlaps immutable inputs');
  }
@@ -83,10 +86,62 @@ async function main(){
   const sourceClear=row.anchors.source!=null&&(row.anchors.active==null||Math.abs(r.anchors.active[1]-r.anchors.source[1])>72);
   const f=hero?{kind:'intro',index:0,phase:null}:{kind:'operation',index:row.sourceFrame,phase:row.phase,confirmed:true,op:crop?{...row.op,status:row.op.status+' · 同源像素取景 ×'+crop.factor.toFixed(1)}:row.op,
    active:row.anchors.active?0:null,activeLabel:'操作对象 · '+(row.op.title.split(' · ').slice(1).join(' · ')||row.op.title),source:sourceClear?0:null,sourceLabel:'复制源 · 原生事务',extraSvg:axisSvg(row.axisDirections,W,H)};
+  // A native corner capture is a separate, hash-verified full viewport of
+  // the same archive prefix. Refit the original wide image, never crop it.
+  const corner=hero?null:row.nativeCornerDetail;
+  let detailLayout=null,targetRect=row.targetRect,groupRect=row.nativeAlphaBounds;
+  if(corner){
+   const validRect=q=>Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&q[0]>=0&&q[1]>=0&&q[2]<=p.width&&q[3]<=p.height&&q[0]<q[2]&&q[1]<q[3];
+   check(typeof corner.png==='string'&&typeof corner.sha256==='string'&&/^[0-9a-f]{64}$/.test(corner.sha256)&&validRect(corner.contextRect)&&validRect(corner.detailRect)&&Array.isArray(corner.contextPoint)&&corner.contextPoint.length===2&&corner.contextPoint.every(Number.isFinite)&&corner.contextPoint[0]>=Math.max(0,corner.contextRect[0]-5)&&corner.contextPoint[0]<Math.min(p.width,corner.contextRect[2]+5)&&corner.contextPoint[1]>=Math.max(0,corner.contextRect[1]-5)&&corner.contextPoint[1]<Math.min(p.height,corner.contextRect[3]+5)&&typeof corner.caption==='string'&&corner.caption.trim().length>0&&Array.from(corner.caption).length<=24,'invalid source-bound native corner window');
+   const detail=await fs.readFile(corner.png),dm=await sharp(detail).metadata();
+   check(sha(detail)===corner.sha256&&dm.hasAlpha&&dm.width===p.width&&dm.height===p.height,'native corner pixel identity mismatch');
+   // Archive plan projects a true boundary sample up to 4px inward. Recheck
+   // its actual context opacity instead of inventing a locator outside pixels.
+   const anchorPixel=await sharp(native).extract({left:Math.floor(corner.contextPoint[0]),top:Math.floor(corner.contextPoint[1]),width:1,height:1}).ensureAlpha().raw().toBuffer();
+   check(anchorPixel[3]>=250,'native corner locator is outside the visible context model');
+   if(corner.detailPoint){
+    const q=corner.detailPoint,dr=corner.detailRect;
+    check(Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)&&q[0]>=Math.max(0,dr[0]-5)&&q[0]<Math.min(p.width,dr[2]+5)&&q[1]>=Math.max(0,dr[1]-5)&&q[1]<Math.min(p.height,dr[3]+5),'invalid detail visibility locator');
+    const pixel=await sharp(detail).extract({left:Math.floor(q[0]),top:Math.floor(q[1]),width:1,height:1}).ensureAlpha().raw().toBuffer();
+    check(pixel[3]>=250,'native corner detail locator is outside the visible model');
+   }
+   const t=contextTransform;
+   // Pinned V8 uses logical 1280x720; keep image scaling and anchor mapping
+   // proportional to encoded 960x540 output, including a pixel safety halo.
+   const physical={left:t.left/sx,top:t.top/sy,width:t.width/sx,height:t.height/sy};
+   check(Object.values(physical).every(Number.isInteger),'corner context cannot map to exact encoded pixel bounds');
+   layer=await sharp(native).resize(physical.width,physical.height,{fit:'fill'}).extend({left:physical.left,top:physical.top,right:p.width-physical.left-physical.width,bottom:p.height-physical.top-physical.height,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
+   const logicalNative=await sharp(layer).resize(W,H,{fit:'fill'}).png().toBuffer();
+   const logicalDetail=await sharp(detail).resize(W,H,{fit:'fill'}).png().toBuffer();
+   const target=corner.contextPoint.map((v,k)=>v*(k%2?sy:sx)),rect=corner.contextRect.map((v,k)=>v*(k%2?sy:sx));
+   const detailRect=corner.detailRect.map((v,k)=>v*(k%2?sy:sx));
+   const pop=await prepareNativePopover({sharp,native:logicalNative,detail:logicalDetail,point:contextPoint(target,t),targetRect:contextRect(rect,t),detailRect,label:corner.caption,w:W,h:H});
+   check(pop,'no native corner popover safety candidate');
+   Object.assign(pop,detailPanelPosition);
+   const qx=Math.max(pop.x,Math.min(pop.x+pop.width,pop.point[0])),qy=Math.max(pop.y,Math.min(pop.y+pop.height,pop.point[1]));
+   pop.score=Math.hypot(qx-pop.point[0],qy-pop.point[1])+.18*Math.abs(pop.y+pop.height/2-pop.point[1]);
+   check(verifyReservedPanel(pop,t,W,H),'unsafe native corner reserved panel');
+   const halo=await sharp(logicalNative).extract({left:pop.x-8,top:pop.y-8,width:pop.width+16,height:pop.height+16}).ensureAlpha().raw().toBuffer();
+   check(!hasOccupiedAlpha(halo),'corner panel safety halo overlaps native model');
+   const [left,top,cw,ch]=detailCrop(corner.detailRect,p.width,p.height);
+   const inset=await sharp(detail).extract({left,top,width:cw,height:ch}).resize(pop.rw,pop.rh,{fit:'fill'}).flatten({background:'#182a33'}).png().toBuffer();
+   Object.assign(pop,{sourceCrop:[left,top,cw,ch],png:inset.toString('base64')});
+   f.active=null;f.source=null;f.popover=pop;f.popupOpacity=1;
+   // The captured-corner caption already gives the exact width and segment
+   // count. Do not add a redundant semantic popup for the identical value.
+   const duplicateCue=corner.caption.replace(/^圆角 · /,'').replace(' / ',' · ')===f.op.cue;
+   if(duplicateCue)f.op={...f.op,cue:''};
+   r.grid=r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
+   for(const name of ['active','source'])r.anchors[name]=contextPoint(r.anchors[name],t);
+   const physicalRect=q=>contextRect(q.map((v,k)=>v*(k%2?sy:sx)),t).map((v,k)=>v/(k%2?sy:sx));
+   targetRect=physicalRect(corner.contextRect);groupRect=physicalRect(row.nativeAlphaBounds);
+   const {png,...layout}=pop;
+   detailLayout={...layout,nativeSha256:corner.sha256,contextCaptureSha256:row.nativeCaptureSha256,contextPoint:corner.contextPoint,contextRect:corner.contextRect,detailRect:corner.detailRect,detailPoint:corner.detailPoint??null,contextTransform:{...t},contextTransformEncoded:physical,detailCropEncoded:[left,top,cw,ch],...(duplicateCue?{sourceCue:row.op.cue,cueDisplayedInCaption:true}:{}),modelOverlap:0,popupOpacity:1,activeCalloutSuppressed:true};
+  }
   const bg=await sharp(background(f,r,W,H)).resize(p.width,p.height).png().toBuffer();
   if(archivePrefix&&!hero){
    const scaled=a=>a.map((v,k)=>v*(k%2?sy:sx));
-   const floatingArgs={overlay,render:r,plan,hudEvidence:{level:'procedural',basis:'exact archived recipe prefix, not GUI input'},sourceStep:row.measuredSizeM?{params:{size:row.measuredSizeM}}:null,targetRect:scaled(row.targetRect),groupRect:scaled(row.nativeAlphaBounds),region:[24,H*205/720+12,W-24,H-135],occupied:alphaOccupancy(await sharp(layer).ensureAlpha().raw().toBuffer(),p.width,p.height,W,H)};
+   const floatingArgs={overlay,render:r,plan,hudEvidence:{level:'procedural',basis:'exact archived recipe prefix, not GUI input'},sourceStep:row.measuredSizeM?{params:{size:row.measuredSizeM}}:null,targetRect:scaled(targetRect),groupRect:scaled(groupRect),popoverRect:detailLayout?[detailLayout.x,detailLayout.y,detailLayout.x+detailLayout.width,detailLayout.y+detailLayout.height]:null,region:[24,H*205/720+12,W-24,H-135],occupied:alphaOccupancy(await sharp(layer).ensureAlpha().raw().toBuffer(),p.width,p.height,W,H)};
    let floating=floatingHudOverlay({...floatingArgs,frame:{...f,activeLabel:row.sourceObjectName}});
    let compactTitle=false;
    if(row.nativeType==='assignMaterial'&&floating.popups.some(p=>p.kind==='operation'&&p.mode==='suppressed-no-safe-space')){
@@ -95,7 +150,7 @@ async function main(){
    }
    check(floating.header.operation===''&&floating.header.status==='','archive popup must not bloat header');
    const measured=await makeMeasuredHudBackdrop({sharp,overlay,floating,render:r,plan,width:p.width,height:p.height});
-   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,...(compactTitle?{sourceOperationTitle:row.op.title,compactTitleBasis:'material name preserved in source; exact action and color remain visible'}:{}),popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header});
+   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,...(compactTitle?{sourceOperationTitle:row.op.title,compactTitleBasis:'material name preserved in source; exact action and color remain visible'}:{}),popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header,...(detailLayout?{nativeCornerDetail:detailLayout}:{})});
    const hud=await sharp(floating.svg).resize(p.width,p.height).png().toBuffer();
    return sharp(bg).composite([{input:layer},measured.layer,{input:hud}]).png().toBuffer();
   }

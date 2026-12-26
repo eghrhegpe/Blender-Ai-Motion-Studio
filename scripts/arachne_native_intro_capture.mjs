@@ -10,6 +10,7 @@ import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
+import {introRuntimeAllowed,publishedIntroCommit} from './arachne_native_intro_runtime.mjs';
 
 const run=promisify(execFile);
 const arg=Object.fromEntries(Array.from({length:Math.floor((process.argv.length-2)/2)},(_,i)=>[process.argv[2+i*2],process.argv[3+i*2]]));
@@ -19,13 +20,11 @@ const c=path.join(runtime,'workspace/workbench/console'),node=path.join(runtime,
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,e)=>{if(!v)throw Error(e)};
 const reportBytes=await fs.readFile(nativeReport),source=JSON.parse(reportBytes),raw=await fs.readFile(glb),ab=await fs.readFile(archive),build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
-const pinnedCommit='9b5084f59ce06e45e129710192a976996c4f2f61',pinnedCLI='bb0eb8c4604c41898e68c60eead2d24fc43152a7bb79542beb6dcade09c58852';
+const cliSha256=sha(await fs.readFile(path.join(c,'arachne')));
 const archivePrefix=!!arg['--archive-prefix-plan'];let prefixPlan=null,final;
 if(archivePrefix){
-  // Separate opt-in experimental official CI build; never loosen the existing
-  // published course runtime pin or substitute a different native tool.
-  const ciCommit='fefa56c33d593cef0d112ed7af4baac38e156b97',ciCLI='4efec3282f57abc967b613489c4b1a29265c3161030920e7fa0f262362e71d61';
-  check(build.version==='0.4.0'&&build.sourceCommit===ciCommit&&build.sourceDirty===false&&sha(await fs.readFile(path.join(c,'arachne')))===ciCLI,'wrong archive-prefix runtime');
+  // Only exact opt-in CI tuples; the published-course pin is unchanged.
+  check(introRuntimeAllowed(build,cliSha256,true),'wrong archive-prefix runtime');
   check(arg['--replay-report'],'archive prefix replay report required');
   const planBytes=await fs.readFile(path.resolve(arg['--archive-prefix-plan'])),replayBytes=await fs.readFile(path.resolve(arg['--replay-report'])),plan=JSON.parse(planBytes),replay=JSON.parse(replayBytes);
   check(plan.schema==='bams-native-archive-prefix-v1'&&plan.status==='passed'&&plan.sourceArchiveSha256===sha(ab)&&plan.sourceGLBSha256===sha(raw)&&plan.nativeReportSha256===sha(reportBytes)&&plan.replayReportSha256===sha(replayBytes),'archive prefix source proof mismatch');
@@ -34,8 +33,8 @@ if(archivePrefix){
   final={camera:row.camera,inputSha256:row.inputSha256,geometry:{meshCount:row.meshCount,triangles:row.triangleCount}};
   prefixPlan={sha256:sha(planBytes),replaySha256:sha(replayBytes)};
 }else{
-  check(build.version==='0.4.0'&&build.sourceCommit===pinnedCommit&&build.sourceDirty===false&&sha(await fs.readFile(path.join(c,'arachne')))===pinnedCLI,'wrong native runtime');
-  check(source.status==='passed'&&source.sourceOnly===true&&source.runtimeCommit===pinnedCommit&&source.sourceArchiveSha256===sha(ab)&&source.sourceGLBSha256===sha(raw)&&source.finalReferenceSha256===sha(raw),'source archive / GLB / native report not bound');
+  check(introRuntimeAllowed(build,cliSha256,false),'wrong native runtime');
+  check(source.status==='passed'&&source.sourceOnly===true&&source.runtimeCommit===publishedIntroCommit&&source.sourceArchiveSha256===sha(ab)&&source.sourceGLBSha256===sha(raw)&&source.finalReferenceSha256===sha(raw),'source archive / GLB / native report not bound');
   final=source.frames.at(-1);
 }
 const archiveInfo=await run('unzip',['-Z1',archive],{maxBuffer:1024*1024});
@@ -53,7 +52,7 @@ const log=await fs.open(path.join(out,'service.log'),'w'),port=await new Promise
 const base='http://127.0.0.1:'+port,began=performance.now();
 const env={...process.env,ARACHNE_DATA_DIR:path.join(out,'native-data'),ARACHNE_ALLOW_EXTERNAL_DATA:'1',ARACHNE_BROWSER:browserPath,NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost',ARACHNE_LINUX_BROWSER_FALLBACK:'chromium'};
 const service=spawn(node,[path.join(c,'server.mjs'),'--port',String(port)],{env,stdio:['ignore',log.fd,log.fd]});
-const report={schema:'bams-arachne-native-intro-capture-v1',status:'running',scope:'actual native final GLB viewport capture, camera only; intro separate from source teaching timeline',nativeRuntime:build,sourceArchiveSha256:sha(ab),sourceGLBSha256:sha(raw),sourceNativeReportSha256:sha(reportBytes),fps,frames,seconds:frames/fps,width,height,angleDegrees,rows:[],...(archivePrefix?{archivePrefix:true,sourcePlanSha256:prefixPlan.sha256,sourceReplaySha256:prefixPlan.replaySha256}:{})};
+const report={schema:'bams-arachne-native-intro-capture-v1',status:'running',scope:'actual native final GLB viewport capture, camera only; intro separate from source teaching timeline',nativeRuntime:build,nativeCliSha256:cliSha256,sourceArchiveSha256:sha(ab),sourceGLBSha256:sha(raw),sourceNativeReportSha256:sha(reportBytes),fps,frames,seconds:frames/fps,width,height,angleDegrees,rows:[],...(archivePrefix?{archivePrefix:true,sourcePlanSha256:prefixPlan.sha256,sourceReplaySha256:prefixPlan.replaySha256}:{})};
 const write=()=>fs.writeFile(path.join(out,'capture-report.json'),JSON.stringify(report,null,2)+'\n');
 let browser;
 try{

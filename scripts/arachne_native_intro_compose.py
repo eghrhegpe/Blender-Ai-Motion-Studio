@@ -78,7 +78,13 @@ def archive_intro_text(plan,mesh_count=None):
     check(n>0 and m>=0 and len(rows)==n+m and rows[0]['committedMeshOperation'] is True,'archive prefix event counts differ')
     kinds={r['nativeType'] for r in rows};first=rows[0]['nativeType']
     subtitle={'retopology':'从四边面网格开始','loft':'从截面放样开始'}.get(first,'从首个原生操作开始')
-    hint=' · '.join(word for kind,word in [('retopology','四边面构造'),('loft','截面放样'),('assignMaterial','材质'),('matrixFrame','刚体变换')] if kind in kinds)
+    # The archive plan projects the typed shape from the verified embedded
+    # recipe, rather than inferring a shape from the translated display cue.
+    shape=rows[0].get('nativePrimitiveShape')
+    if shape is not None:
+        check(first=='addPrimitive' and isinstance(shape,str) and bool(shape),'invalid archive primitive shape')
+        subtitle={'plane':'从平面开始'}.get(shape,subtitle)
+    hint=' · '.join(word for kind,word in [('retopology','四边面构造'),('loft','截面放样'),('vertexPatch','顶点调整'),('vertexBevel','顶点倒角'),('extrude','挤出'),('inset','内插'),('assignMaterial','材质'),('matrixFrame','刚体变换')] if kind in kinds)
     footer=f'{n} 次原生操作' + (f' · {m} 个存档变换帧' if m else f' · {mesh_count} 个网格对象' if type(mesh_count) is int and mesh_count>0 else '')
     return {'title':plan['title'],'number':'','meta':'ARACHNE    /    原生建模','subtitle':subtitle,'hint':hint,'footer':footer},n
 

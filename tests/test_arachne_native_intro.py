@@ -36,6 +36,26 @@ class NativeIntroTests(unittest.TestCase):
         self.assertNotIn("按键",str(words))
         with self.assertRaises(ValueError):mod.archive_intro_text({**plan,"recipeOperations":3})
 
+    def test_archive_primitive_opening_uses_typed_shape_not_display_text(self):
+        plan={"schema":"bams-native-archive-prefix-v1","status":"passed","title":"圆角托盘","recipeOperations":5,"storedMatrixFrames":0,
+              "rows":[{"nativeType":"addPrimitive","nativePrimitiveShape":"plane","committedMeshOperation":True,"op":{"cue":"cube"}},
+                       *[{"nativeType":kind,"committedMeshOperation":True} for kind in ("vertexPatch","vertexBevel","extrude","inset")]]}
+        words,n=mod.archive_intro_text(plan,1)
+        self.assertEqual(n,5)
+        self.assertEqual(words["subtitle"],"从平面开始")
+        self.assertEqual(words["hint"],"顶点调整 · 顶点倒角 · 挤出 · 内插")
+        self.assertEqual(words["footer"],"5 次原生操作 · 1 个网格对象")
+        first=plan["rows"][0]
+        first["nativePrimitiveShape"]="unrecognized"
+        self.assertEqual(mod.archive_intro_text(plan)[0]["subtitle"],"从首个原生操作开始")
+        del first["nativePrimitiveShape"]
+        self.assertEqual(mod.archive_intro_text(plan)[0]["subtitle"],"从首个原生操作开始")
+        first.update(nativeType="loft",nativePrimitiveShape="plane")
+        with self.assertRaises(ValueError):
+            mod.archive_intro_text(plan)
+        del first["nativePrimitiveShape"]
+        self.assertEqual(mod.archive_intro_text(plan)[0]["subtitle"],"从截面放样开始")
+
     def test_common_hero_text_extent_respects_most_constrained_frame(self):
         words={"title":"海风 · 椭圆太阳镜","number":"","meta":"ARACHNE / 原生建模","subtitle":"从四边面网格开始","hint":"实际构造与材质","footer":"26 次原生操作"}
         bg=Image.new("RGBA",(960,540),(25,43,48,255))

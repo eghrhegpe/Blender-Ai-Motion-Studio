@@ -384,3 +384,17 @@ The same `replay.mjs` accepts archived append-only primitive creation (its store
 node is an output index, not an edit target) and `archive_prefix_plan.py` translates
 the archived parameters into the existing transaction visual. This is an opt-in
 local geometry experiment, not a published course or release.
+
+The rounded-tray archive now exercises the original transaction visual with an
+actual second-camera corner inset. Its native evaluator returns the *new*
+selection during replay (not the original authoring receipt). The corner
+adapter accepts one unambiguous planar polygon corner, validates the removed
+point, unchanged bystanders and connected generated boundary, then records
+the exact arc coordinates. The capture uses the existing native camera fit,
+restores the original camera and requires identical main RGBA bytes. The plan
+independently checks the position delta and first-visible boundary-adjacent
+samples; unsupported or hidden geometry gets no purported corner locator.
+The retained geometry timing is unchanged; the optional native 72-frame
+title orbit remains a separate prefix and the card is the movie's frame zero.
+Multi-corner, nonplanar, split/split-UV ambiguity, or unmapped selection
+continues without the local inset. This is not a GUI keyboard trace.

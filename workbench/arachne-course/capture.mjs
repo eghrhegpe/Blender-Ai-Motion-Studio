@@ -6,6 +6,7 @@ import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {deriveNativeDetailCamera} from '../../scripts/arachne_native_detail.mjs';
 
 const [runtime,root,profile='cardcase']=process.argv.slice(2);
 const c=path.join(runtime,'workspace/workbench/console');
@@ -74,7 +75,10 @@ try{
     return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight},basis:'common camera fitted to real union of prefix model bounds',bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}};
   },{profile,files:replay.rows.map(r=>r.file),width,height});
   for(const row of replay.rows){
-    const result=await page.evaluate(async ({file,camera})=>{
+    const feature=row.cornerFeature?.status==='verified'?row.cornerFeature:null;
+    if(feature)check(feature.beforeSha256===row.before&&feature.afterSha256===row.sha256,'corner feature state binding');
+    const detailCamera=feature?deriveNativeDetailCamera(cameraPlan.camera,feature.worldBounds,width,height):null;
+    const result=await page.evaluate(async ({file,camera,detailCamera})=>{
       const [{createViewport},{createViewportModelLoader}]=await Promise.all([import('/viewport3d.mjs'),import('/viewport-model-loader.mjs')]);
       const loader=createViewportModelLoader({embeddedOnly:true}),{scene}=await loader.parseAsync(await(await fetch('/'+file)).arrayBuffer(),'');
       const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);
@@ -83,17 +87,33 @@ try{
         view.showPreviewModel(scene);if(host.dataset.state!=='ready')throw Error('native preview not ready '+JSON.stringify(messages));
         view.setDisplay('material',false,false);view.setOverlays(false);
         view.setEnvironment({environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',backgroundColor:'#E5E9DF',exposure:0});
-        view.applyCamera(camera);const png=view.capture(),actual=view.readCamera();
-        if(actual.projection!==camera.projection||actual.eye.some((x,k)=>Math.abs(x-camera.eye[k])>1e-6)||actual.target.some((x,k)=>Math.abs(x-camera.target[k])>1e-6)||Math.abs(actual.orthoHeight-camera.orthoHeight)>1e-6||actual.up.some((x,k)=>Math.abs(x-camera.up[k])>1e-6))throw Error('native camera mismatch '+JSON.stringify(actual));
+        function captureCamera(requested){
+          view.applyCamera(requested);const png=view.capture(),actual=view.readCamera();
+          if(actual.projection!==requested.projection||actual.eye.some((x,k)=>Math.abs(x-requested.eye[k])>1e-6)||actual.target.some((x,k)=>Math.abs(x-requested.target[k])>1e-6)||Math.abs(actual.orthoHeight-requested.orthoHeight)>1e-6||actual.up.some((x,k)=>Math.abs(x-requested.up[k])>1e-6))throw Error('native camera mismatch '+JSON.stringify(actual));
+          return {png,camera:actual};
+        }
+        const {png,camera:actual}=captureCamera(camera);
+        const detail=detailCamera?captureCamera(detailCamera):null;
+        const restored=detail?captureCamera(camera):null;
         let meshes=0,triangles=0;scene.updateMatrixWorld(true);
         scene.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
-        return {png,camera:actual,meshCount:meshes,triangleCount:triangles};
+        return {png,camera:actual,meshCount:meshes,triangleCount:triangles,detail,restored};
       }finally{view.dispose();host.remove();}
-    },{file:row.file,camera:cameraPlan.camera});
+    },{file:row.file,camera:cameraPlan.camera,detailCamera});
     const png=Buffer.from(result.png.split(',')[1],'base64');
     check(png.readUInt32BE(16)===width&&png.readUInt32BE(20)===height&&png[25]===6,'native RGBA dimensions');
     const file=`state-${String(row.index).padStart(3,'0')}.png`;await fs.writeFile(path.join(dir,file),png,{flag:'wx'});
-    delete result.png;rows.push({...result,index:row.index,nativeCaptureSha256:sha(png),inputSha256:row.sha256,file});
+    const detail=result.detail,restored=result.restored;
+    delete result.png;delete result.detail;delete result.restored;
+    if(detail){
+      const dpng=Buffer.from(detail.png.split(',')[1],'base64'),rpng=Buffer.from(restored.png.split(',')[1],'base64');
+      check(dpng.readUInt32BE(16)===width&&dpng.readUInt32BE(20)===height&&dpng[25]===6,'detail native RGBA dimensions');
+      check(rpng.equals(png),'restoring corner camera changed main PNG bytes');
+      const detailFile=`detail-${String(row.index).padStart(3,'0')}.png`;
+      await fs.writeFile(path.join(dir,detailFile),dpng,{flag:'wx'});
+      result.cornerDetail={file:detailFile,sha256:sha(dpng),inputSha256:row.sha256,camera:detail.camera,restoredSha256:sha(rpng),worldBounds:feature.worldBounds};
+    }
+    rows.push({...result,index:row.index,nativeCaptureSha256:sha(png),inputSha256:row.sha256,file});
     console.log(row.index,result.meshCount,result.triangleCount);
   }
   await fs.writeFile(path.join(dir,'capture.json'),JSON.stringify({status:'passed',runtime:build,sourceGLBSha256:replay.sourceGLBSha256,width,height,profile,cameraPlan,rows,wallMs:performance.now()-t},null,2),{flag:'wx'});
