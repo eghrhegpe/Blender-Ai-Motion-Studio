@@ -275,6 +275,132 @@ class CourseProductionPlanTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             course_production.plan_daily(self.root,inventory)
 
+    def test_daily_validates_every_registered_asset_and_shared_required_roles(self):
+        from copy import deepcopy
+        import subprocess
+        import presentation_identity as p
+        from unittest.mock import patch
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Test", "-c",
+                        "user.email=test@example.invalid", "commit", "--allow-empty", "-qm", "fixture"],
+                       check=True)
+        self.sidecar_catalog()
+        self.set_alpha_mode("shared")
+        pin = "a" * 40
+        write(self.root/"studio.py", f'SHARED_FILES=("tools/formal.py",)\nSHARED_PIN="{pin}"\n')
+        write(self.root/"tools/formal.py", "shared")
+        with patch.dict(p.VERIFIED_V8_SHA256, {pin: "b" * 64}):
+            def complete(cid, shared=False):
+                row = self.index_entry(cid, "V1")
+                names = ["index.html", "lesson.mp4", "cover.jpg", "model.blend",
+                         "build-inputs.json", f"{cid}-V1-offline.zip", "extra-proof.json"]
+                if shared:
+                    names += ["cover-source.png", "shared-render-proof.json", "silent.mp4"]
+                row["files"] = {n: f"https://github.com/o/r/releases/download/{row['tag']}/{n}" for n in names}
+                row["assets"] = {n: {"size": 10, "sha256": "a"*64} for n in names}
+                row["viewer"] = {"html":"index.html", "video":"lesson.mp4",
+                                 "poster":"cover-source.png" if shared else "cover.jpg"}
+                return row
+            alpha, beta = complete("alpha", True), complete("beta")
+            write(self.root/"releases.index.json", json.dumps({"schema":2, "releases":[alpha, beta], "artifacts":[]}))
+            inventory = {r["tag"]: {"draft":False, "assets":[
+                {"name":n, "size":a["size"], "state":"uploaded", "digest":"sha256:"+a["sha256"]}
+                for n,a in r["assets"].items()]} for r in (alpha,beta)}
+            self.assertEqual(course_production.plan_daily(self.root, inventory)["matrix"], [])
+            # Extra unregistered remote files cannot cause a version loop.
+            inventory[alpha["tag"]]["assets"].append({"name":"unregistered.txt", "size":1,
+                                                     "state":"uploaded", "digest":"sha256:"+"b"*64})
+            self.assertEqual(course_production.plan_daily(self.root, inventory)["matrix"], [])
+            for name in ("cover-source.png", "shared-render-proof.json", "silent.mp4", "extra-proof.json"):
+                for fault in ("missing", "wrong_digest", "wrong_size", "not_uploaded", "duplicate"):
+                    with self.subTest(name=name, fault=fault):
+                        damaged = deepcopy(inventory)
+                        remote = damaged[alpha["tag"]]["assets"]
+                        asset = next(x for x in remote if x["name"] == name)
+                        if fault == "missing":
+                            remote.remove(asset)
+                        elif fault == "wrong_digest":
+                            asset["digest"] = "sha256:"+"c"*64
+                        elif fault == "wrong_size":
+                            asset["size"] += 1
+                        elif fault == "not_uploaded":
+                            asset["state"] = "starter"
+                        else:
+                            remote.append(deepcopy(asset))
+                        result = course_production.plan_daily(self.root, damaged)
+                        self.assertEqual(result["matrix"], [{"course":"alpha", "version":"V2"}])
+                        self.assertEqual([r["course"] for r in result["skipped"]], ["beta"])
+            # Legacy rows need their own registered assets too, but not shared roles.
+            damaged = deepcopy(inventory)
+            damaged[beta["tag"]]["assets"] = [x for x in damaged[beta["tag"]]["assets"]
+                                              if x["name"] != "extra-proof.json"]
+            self.assertEqual(course_production.plan_daily(self.root, damaged)["matrix"],
+                             [{"course":"beta", "version":"V2"}])
+            for name in ("cover-source.png", "shared-render-proof.json", "silent.mp4"):
+                altered = deepcopy(alpha)
+                del altered["files"][name]
+                del altered["assets"][name]
+                self.assertFalse(course_production.complete_release(altered))
+            # Restoration is a reuse decision, not a needless version upgrade.
+            self.assertEqual(course_production.plan_daily(self.root, inventory)["matrix"], [])
+
+    def test_daily_reuses_only_sha_bound_nonproduction_driver_extension(self):
+        import hashlib
+        import subprocess
+        from copy import deepcopy
+        import course_effective_inputs as e
+        before="""import argparse
+cli = argparse.ArgumentParser()
+cli.add_argument("action", choices=["build","pack"])
+args = cli.parse_args()
+def build():
+    return 1
+"""
+        after=before.replace('["build","pack"]','["build","pack","import-source"]').replace(
+            'args = cli.parse_args()',
+            'cli.add_argument("--offline", action="store_true", help="import-source only: require cached source and npm packages")\n'
+            'args = cli.parse_args()\n'
+            'if args.offline and args.action != "import-source":\n'
+            '    usage_error("--offline only applies to import-source")\n'
+            'if args.action == "import-source":\n'
+            '    from scripts.import_source import import_course\n'
+            '    import_course(args.course, args.offline)\n'
+            '    raise SystemExit(0)')
+        root=self.root
+        write(root/"studio.py",before)
+        subprocess.run(["git","init","-q",str(root)],check=True)
+        subprocess.run(["git","-C",str(root),"add","studio.py"],check=True)
+        subprocess.run(["git","-C",str(root),"-c","user.name=Test","-c","user.email=test@example.invalid",
+                        "commit","-qm","fixture"],check=True)
+        self.sidecar_catalog()
+        def complete(cid):
+            row=self.index_entry(cid,"V1")
+            names=("index.html","lesson.mp4","cover.jpg","model.blend","build-inputs.json",f"{cid}-V1-offline.zip")
+            row["files"]={n:f"https://github.com/o/r/releases/download/{row['tag']}/{n}" for n in names}
+            row["assets"]={n:{"size":10,"sha256":"a"*64} for n in names}
+            row["viewer"]={"html":"index.html","video":"lesson.mp4","poster":"cover.jpg"}
+            subprocess.run(["git","-C",str(root),"tag",row["tag"]],check=True)
+            return row
+        rows=[complete("alpha"),complete("beta")]
+        inv={r["tag"]:{"draft":False,"assets":[{"name":n,"size":10,"digest":"sha256:"+"a"*64,"state":"uploaded"} for n in r["assets"]]} for r in rows}
+        write(root/"releases.index.json",json.dumps({"schema":2,"releases":rows,"artifacts":[]}))
+        write(root/"studio.py",after)
+        self.assertNotEqual(hashlib.sha256(before.encode()).hexdigest(),hashlib.sha256(after.encode()).hexdigest())
+        self.assertTrue(e.historical_pipeline_equivalent(root,after.encode(),rows[0]["tag"],rows[0]["inputs"]["pipeline_sha256"]))
+        result=course_production.plan_daily(root,inv)
+        self.assertEqual(result["matrix"],[])
+        self.assertTrue(all("verified nonproduction CLI equivalence" in r["mode"] for r in result["decisions"]))
+        # Never ignore a real production function change.
+        write(root/"studio.py",after.replace("return 1","return 2"))
+        self.assertEqual(len(course_production.plan_daily(root,inv)["matrix"]),2)
+        write(root/"studio.py",after)
+        self.assertFalse(e.historical_pipeline_equivalent(root,after.encode(),rows[0]["tag"],"0"*64))
+        self.assertFalse(e.historical_pipeline_equivalent(root,after.encode(),"course-missing-V1",rows[0]["inputs"]["pipeline_sha256"]))
+        # A partial CLI extension and a guard with changed semantics fail closed.
+        for bad in (after.replace('choices=["build","pack","import-source"]','choices=["build","pack"]'),
+                    after.replace('if args.offline and args.action != "import-source":','if args.action == "build":')):
+            self.assertFalse(e.historical_pipeline_equivalent(root,bad.encode(),rows[0]["tag"],rows[0]["inputs"]["pipeline_sha256"]))
+
     def test_daily_inventory_invalid_metadata_is_not_a_missing_release(self):
         file = self.root/"inventory.json"
         for malformed in ({}, [], [[{"tag_name":"course-alpha-V1","draft":False,"assets":[None]}]],

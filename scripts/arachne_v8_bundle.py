@@ -275,6 +275,40 @@ def shard(args):
     print(f'verified shard {args.start}-{args.end}: {len(frames)} native captures')
 
 
+def verified_annex_projection(source_bytes, manifest, video, sample, width, height):
+    """Project an already verified singleton material state, never an ADD.
+
+    Call only after verify_manifest checks the original glass owner, archived PBR,
+    restoration and source. Independently compare all 24 decoded thumbnails with
+    the retained PNG; a two-frame legacy receipt is not sufficient at this seam.
+    """
+    data=json.loads(source_bytes); total=len(data['steps'])+1
+    require(bool(data.get('glassAnnex')) and
+            manifest.get('schema')=='arachne-fixed-part-render-v1' and
+            manifest.get('range')=={'start':total,'end':total} and
+            manifest.get('encodedFrameCount')==24 and
+            len(manifest.get('frames',[]))==1,
+            'fixed material annex must be exact final singleton')
+    f=manifest['frames'][0]
+    require(f.get('step')==total and f.get('visible')==total-1 and
+            f.get('node') is None and f.get('glassApplied') is True and
+            f.get('hasHistoricalKeys') is False and
+            sha(sample)==f['sha256'],'material annex identity/capture mismatch')
+    argv,w,h=thumbnail_args(video,width,height,True)
+    actual=subprocess.check_output(argv)
+    ref=subprocess.check_output(['ffmpeg','-v','error','-threads','1','-i',str(sample),
+          '-frames:v','1','-vf',f'scale={w}:{h}:flags=area','-f','rawvideo','-pix_fmt','rgb24','-'])
+    k=w*h*3
+    require(len(actual)==24*k and len(ref)==k,'material annex decoded count mismatch')
+    worst=max(sum(abs(a-b) for a,b in zip(actual[i*k:(i+1)*k],ref))/k for i in range(24))
+    require(worst<=6,'material annex decoded frame differs from native capture')
+    result=dict(manifest,schema=DIRECTED_PART,complete=False,publicReleaseEligible=False,
+                introFrameCount=0,introFrames=[],frames=[dict(f,startFrame=0,endFrame=24,
+                sourceStateKind='fixed-native-material-annex')])
+    from_manifest(source_bytes,result)
+    return result,worst
+
+
 def combine(args):
     scene_id(args.scene)
     data, proof, total, digests=source(args.input)
@@ -286,8 +320,9 @@ def combine(args):
         require(args.mode=='full' and args.layout=='landscape','chapter index proof supports full landscape only')
         require(desc.get('complete') is False and desc.get('sourceStepsSha256')==digests['stepsSha256'] and
                 desc.get('glbSha256')==digests['glbSha256'] and desc.get('sourceTotalSteps')==total,'chapter index source mismatch')
-        require(args.plan.name=='chapter-index.json' and all(e.get('kind')=='director' for e in desc['entries']),
-                'chapter index contains unverified non-director states')
+        require(args.plan.name=='chapter-index.json' and all(e.get('kind') in
+                ('director','fixed-native-material-annex') for e in desc['entries']),
+                'chapter index contains unsupported non-director states')
         from arachne_director_plan import write_or_verify_chapters
         require(write_or_verify_chapters(data,(args.input/'model.glb').read_bytes(),proof,
                 digests['stepsSha256'],args.plan.parent,verify=True)==desc,'chapter index proof mismatch')
@@ -296,7 +331,8 @@ def combine(args):
         require(desc['mode']==args.mode and desc['layout']==args.layout, 'plan differs from requested mode/layout')
         ranges=sorted((r for r in desc['ranges'] if r['scene']==args.scene),key=lambda r:r['start'])
     require(bool(ranges) and ranges[0]['start']==1 and ranges[-1]['end']==target, 'plan coverage mismatch')
-    next_step=1;all_frames=[];shard_reports=[];clips=[];sample_map={};decoded=[]
+    source_bytes=(args.input/'steps.json').read_bytes()
+    next_step=1;all_frames=[];shard_reports=[];clips=[];clip_frames=[];sample_map={};decoded=[]
     directed=None;directed_manifests=[];encoded_cursor=0;decoded_stream=hashlib.sha256()
     for r in ranges:
         start,end=r['start'],r['end']
@@ -306,12 +342,20 @@ def combine(args):
         check_sums(folder)
         manifest=load(folder/'frame-manifest.json');verify_manifest(args.input,manifest,start,end,args.width,args.height)
         current_directed=manifest.get('schema')==DIRECTED_PART
+        is_annex=chapter_index and r.get('kind')=='fixed-native-material-annex'
         if chapter_index:
-            require(current_directed and manifest['encodedFrameCount']==r['encodedFrameCount'] and
-                    sha(folder/'director-camera-plan.json')==r['planSha256'],'chapter stage does not match verified index plan')
-        require(directed is None or directed==current_directed,'mixed fixed/director shard schemas')
-        directed=current_directed
-        if directed:
+            if is_annex:
+                require(bool(data.get('glassAnnex')) and start==end==total==len(data['steps'])+1 and
+                        directed is True and not current_directed and r['encodedFrameCount']==24 and
+                        r['planFile'] is None and r['planSha256'] is None and
+                        not any((folder/k).exists() for k in ('director-camera-plan.json','director-proof.json','director-preview-manifest.json')),
+                        'invalid fixed final material annex in verified chapter index')
+            else:
+                require(current_directed and manifest['encodedFrameCount']==r['encodedFrameCount'] and
+                        sha(folder/'director-camera-plan.json')==r['planSha256'],'chapter stage does not match verified index plan')
+        require(is_annex or directed is None or directed==current_directed,'mixed fixed/director shard schemas')
+        if not is_annex: directed=current_directed
+        if current_directed:
             raw=load(folder/'director-preview-manifest.json'); director_receipt=load(folder/'director-proof.json')
             require(canonicalize_preview(raw,director_receipt,(args.input/'steps.json').read_bytes(),(folder/'director-camera-plan.json').read_bytes())==manifest,'canonical directed manifest differs from verified preview')
             directed_manifests.append(manifest)
@@ -319,28 +363,44 @@ def combine(args):
         require(receipt['verifiedAllPNG'] and receipt['source']==digests and receipt['range']==manifest['range'], 'shard proof mismatch')
         parity=receipt['decodedCaptureParity']
         require(0<=parity['maxMeanAbsoluteRGB8Error']<=parity['thresholdRGB8']==6,'missing/failed decoded parity proof')
-        if directed:
+        if current_directed:
             require(parity.get('method')=='directed-capture-span-v1' and parity.get('decodedFramesCompared')==manifest['encodedFrameCount'] and parity['maxMeanAbsoluteRGB8Error']==director_receipt['maxThumbnailMeanRGB8Error'],'directed exhaustive parity proof mismatch')
         else:require(parity.get('samplesPerState')==2,'legacy parity sample count mismatch')
         require(bool(receipt['samples']), 'missing evidence samples')
+        if is_annex:
+            require(len(receipt['samples'])==1 and receipt['samples'][0].get('step')==total,
+                    'missing unique material annex sample')
         frame_by_step={}
         for f in manifest['frames']:frame_by_step.setdefault(f['step'],f)
         for item in receipt['samples']:
             require(item['file']==f'sample-{item["step"]:06d}.png' and sha(folder/item['file'])==item['sha256']==frame_by_step[item['step']]['sha256'], 'shard sample mismatch')
-            if directed:
+            if current_directed:
                 ref=frame_by_step[item['step']]
                 require((item.get('startFrame'),item.get('endFrame'))==(ref['startFrame'],ref['endFrame']),'sample interval mismatch')
                 item=dict(item,startFrame=item['startFrame']+encoded_cursor,endFrame=item['endFrame']+encoded_cursor)
+            elif is_annex:
+                item=dict(item,startFrame=encoded_cursor,endFrame=encoded_cursor+24)
             sample_map[item['step']]=(folder/item['file'],item)
         v=folder/'lesson.mp4';require(sha(v)==manifest['video']['sha256'] and v.stat().st_size==manifest['video']['bytes'],'shard video changed')
-        video_probe(v,manifest['encodedFrameCount'],args.width,args.height);clips.append(v.resolve())
+        vp=video_probe(v,manifest['encodedFrameCount'],args.width,args.height)
+        if chapter_index:
+            require(manifest.get('encodingPolicy')=='proof-cfr-no-b-v1' and
+                    vp['streams'][0].get('has_b_frames')==0,
+                    'chapter proof requires independently verified no-B-frame encoding')
+        clips.append(v.resolve());clip_frames.append(manifest['encodedFrameCount'])
+        if is_annex:
+            projected,worst=verified_annex_projection(source_bytes,manifest,v,sample_map[total][0],args.width,args.height)
+            directed_manifests.append(projected)
         if directed:decoded_digest(v,args.width,args.height,manifest['encodedFrameCount'],decoded_stream)
         else:
             thumb,w,h=thumbnails(v,args.width,args.height);require(len(thumb)==(end-start+1)*2*w*h*3,'shard decoded sample count');decoded.append(thumb)
         encoded_cursor+=manifest['encodedFrameCount']
         all_frames.extend(manifest['frames']);shard_report={'range':manifest['range'],'manifestSHA256':sha(folder/'frame-manifest.json'),'videoSHA256':sha(v)}
-        if directed:
+        if current_directed:
             shard_report.update(directorPreviewSHA256=sha(folder/'director-preview-manifest.json'),directorProofSHA256=sha(folder/'director-proof.json'),directorCameraPlanSHA256=sha(folder/'director-camera-plan.json'),decodedFramesCompared=manifest['encodedFrameCount'])
+        if is_annex:
+            shard_report.update(kind='fixed-native-material-annex',decodedFramesCompared=24,
+                  maxMeanAbsoluteRGB8Error=worst,shardProofSHA256=sha(folder/'shard-proof.json'))
         shard_reports.append(shard_report)
         next_step=end+1
     if directed:
@@ -349,7 +409,7 @@ def combine(args):
         # Raw per-capture HUD/camera, transition and pixel evidence stays in the verified shard.
         # The public manifest keeps native source identity, timing, digest and the exact shard pointer.
         public_keys={'step','visible','node','name','totalParts','glassApplied','hasHistoricalKeys','guiCandidate',
-                     'glassObjects','glassMaterial','file','sha256','nativeCaptureSha256','startFrame','endFrame'}
+                     'glassObjects','glassMaterial','file','sha256','nativeCaptureSha256','startFrame','endFrame','sourceStateKind'}
         merged_timing['frames']=[dict({k:v for k,v in f.items() if k in public_keys},
             shardId=next(r['id'] for r in ranges if r['start']<=f['step']<=r['end'])) for f in merged_timing['frames']]
     else:
@@ -357,7 +417,10 @@ def combine(args):
     args.out.mkdir(parents=True,exist_ok=False); video=args.out/f'{args.scene}-{args.mode}-{args.layout}.mp4'
     with tempfile.TemporaryDirectory() as t:
         ct=Path(t)/'concat.txt';require(all("'" not in p.as_posix() and '\n' not in p.as_posix() for p in clips), 'unsupported concat path')
-        ct.write_text(''.join(f"file '{p.as_posix()}'\n" for p in clips),encoding='utf-8')
+        # The MP4 format duration may round a 2-frame clip to 84ms rather
+        # than exactly 2/24 seconds. Override the concat demuxer's offset with
+        # the independently verified frame count so a seam cannot drift.
+        ct.write_text(''.join(f"file '{p.as_posix()}'\nduration {n/24:.9f}\n" for p,n in zip(clips,clip_frames)),encoding='utf-8')
         subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-n','-f','concat','-safe','0','-i',str(ct),'-c','copy','-movflags','+faststart',str(video)],check=True)
     probe=video_probe(video,encoded_cursor,args.width,args.height)
     if directed:

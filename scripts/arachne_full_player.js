@@ -151,7 +151,12 @@ function update(){if(!valid||switching||v.seeking)return;
  }
  const s=data.parts[i-1],c=data.chapters.find(x=>x.index===s.chapter);
  if(shown!==i){shown=i;renderHUD(s);$('partName').textContent=s.name;if(document.activeElement!==$('stepInput'))$('stepInput').value=i;
- $('evidence').textContent=s.annex?'独立材质派生 · GUI 未核验':(data.perPartReplayVerified?'逐件 CLI 已验证':'逐件 CLI 配方')+' · GUI 未核验';
+ const fact=s.teachingFact;
+ // The validated fact is authoritative about *original* history, separate
+ // from micro-CLI replay status and the scoped UI-candidate cards.
+ $('evidence').textContent=fact?.granularity==='derived-batch-part'?
+  ('批内派生状态 · '+(data.perPartReplayVerified?'逐件 CLI 已验证':'逐件 CLI 配方')+' · GUI 未核验'):
+  (s.annex?'独立材质派生 · GUI 未核验':(data.perPartReplayVerified?'逐件 CLI 已验证':'逐件 CLI 配方')+' · GUI 未核验');
  $('chapter').value=String(c.index);const b=hasBatches?batchAt(i):null;if(b){$('batch').value=String(b.index);$('batchEnd').textContent=b.kind==='material-annex'?'派生终态':'批次完成态';}renderDetail(s,c,b);} cadence();
 }
 function finishSwitch(){const q=pending;if(!q)return;pending=null;switching=false;disable(false);

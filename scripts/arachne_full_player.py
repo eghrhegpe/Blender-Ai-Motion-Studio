@@ -8,12 +8,16 @@ from html import escape
 import json
 from pathlib import Path
 import re
+import sys
 
 from arachne_native_batch_nav import native_batch_navigation, observation_rates
-from arachne_timing_projection import from_manifest, check_duration, FIXED_MERGED, DIRECTED_MERGED, MAX_EVIDENCE_BYTES
+from arachne_timing_projection import check_duration, FIXED_MERGED, DIRECTED_MERGED, MAX_EVIDENCE_BYTES
 from attribution_display import attribution_summary_text
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from scripts.teaching_facts import native_reveal_fact, native_annex_fact
+from scripts.film_timing_query import project_arachne
 HEX = re.compile(r"[0-9a-f]{64}")
 
 
@@ -63,7 +67,7 @@ def navigation(row, manifest_path, steps_path):
     if manifest["schema"] == DIRECTED_MERGED:
         require(manifest.get("publicReleaseEligible") is True,
                 "directed proof-only artifact is not a verified public film")
-    timing = from_manifest(spec_raw, manifest)
+    timing = project_arachne(spec_raw, manifest)
     require(timing["complete"] and timing["sourceStart"] == 1 and timing["sourceEnd"] == total,
             "wrong projected source range")
     check_duration(row["durationSeconds"], timing["encodedFrameCount"])
@@ -141,6 +145,13 @@ def navigation(row, manifest_path, steps_path):
     require(all(isinstance(c["title"], str) and isinstance(c["cue"], str) for c in chapters)
             and all(isinstance(s["name"], str) for s in parts), "invalid display labels")
     batch_navigation = native_batch_navigation(spec)
+    batch_units = ({u["index"]: u for u in batch_navigation["units"]
+                    if u["kind"] == "native-batch"} if batch_navigation else {})
+    for i, step in enumerate(steps):
+        batch = batch_units[step["provenance"]["batch"]] if batch_units else None
+        parts[i]["teachingFact"] = native_reveal_fact(step, batch)
+    if annex:
+        parts[-1]["teachingFact"] = native_annex_fact(annex)
     return {"scene": row["scene"], "stepsSha256": step_sha, "fps": timing["fps"], "totalSteps": total,
             "timing": timing,
             "coordinateFrame": spec["coordinateFrame"], "perPartReplayVerified": spec["perPartReplayVerified"],

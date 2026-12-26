@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 import presentation
+import theme as theme_engine
 from site_presentation import _load_presentation_themes
 
 HERE = Path(__file__).resolve().parent
@@ -19,10 +20,7 @@ SHORT_JS_OUT = "arachne/scene-player.js"
 
 def shared_assets(root):
     theme = _load_presentation_themes(root)[presentation.DEFAULT_THEME]
-    rules = presentation.color_css_vars(theme["colors"])
-    rules.update({"--radius": str(theme["shape"]["radius"]) + "px",
-                  "--key-radius": str(theme["shape"]["key_radius"]) + "px"})
-    css = ":root{" + ";".join(f"{k}:{v}" for k, v in rules.items()) + "}\n"
+    css = theme_engine.css_text(theme) + "\n"
     return {
         THEME_OUT: css.encode(),
         SHORT_CSS_OUT: (HERE / "arachne_scene_player.css").read_bytes(),
@@ -71,6 +69,8 @@ def short_page(original, item):
          '<div class="row"><label for="sceneChapter">章节</label><select id="sceneChapter" disabled></select></div>')
     once('<a href="tutorial.zip" download style="color:#9bf1dd">下载完整离线跟练包</a>',
          '<a href="tutorial.zip" download>下载完整离线跟练包</a>　<a href="player.html">历史窄窗版</a>')
+    once('<a href="../../../../arachne/index.html" style="color:#9bf1dd">返回作品专区</a>',
+         '<a href="../../../../arachne/index.html">返回作品专区</a>')
     once('<script src="player.js"></script>',
          '<script src="player.js"></script>\n<script src="../../../../arachne/scene-player.js"></script>')
     return original

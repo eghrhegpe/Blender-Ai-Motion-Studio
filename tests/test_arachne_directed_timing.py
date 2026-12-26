@@ -129,4 +129,119 @@ class RealMux(unittest.TestCase):
         bad=self.combine('bad');self.assertNotEqual(bad.returncode,0)
         self.assertIn('canonical directed manifest differs',bad.stderr)
 
+@unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'),'FFmpeg required')
+class MaterialAnnex(unittest.TestCase):
+    def test_mixed_chapter_actual_mux_with_glass_contract(self):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);inp=p/'input';inp.mkdir();(inp/'model.glb').write_bytes(b'fixture')
+            opaque=dict(roughnessFactor=.5,metallicFactor=0,baseColorFactor=[1,1,1,1])
+            derived=dict(pbrMetallicRoughness=dict(roughnessFactor=.2,metallicFactor=0,baseColorFactor=[.5,.6,.7,1]),
+                         extensions={'KHR_materials_transmission':{'transmissionFactor':.9},'KHR_materials_ior':{'ior':1.5}})
+            glass=dict(kind='material-transform-not-native-part-add',nodeIndices=[0],opaqueMaterialPbrLinear=opaque,derivedMaterial=derived)
+            bundle.save(inp/'steps.json',dict(schema='arachne-full-derived-v1',steps=[dict(node=0)],glassAnnex=glass))
+            d=dict(stepsSha256=bundle.sha(inp/'steps.json'),glbSha256=bundle.sha(inp/'model.glb'),
+                   archiveSha256='0'*64,v8GitBlob='590ad52aaef95db5e66cc5150ce9d190803174a6')
+            bundle.save(inp/'proof.json',dict(d,parts=1,allOriginalNodeMappingsVerified=True,scene='n21',
+                         catalogInputs={'scene.arcd':{'sha256':'0'*64}}))
+            final=dict(transmission=.9,roughness=.2,metalness=0,opacity=1,color=[.5,.6,.7],transparent=False,ior=1.5)
+            prior=dict(transmission=0,roughness=.5,metalness=0,opacity=1,color=[1,1,1],transparent=False)
+            plan=dict(stepsSha256=d['stepsSha256'],sourceStart=1,prebuiltContextCount=0,sourceStepCount=1,fps=12,durationSeconds=1/12,
+                      sourceGroup=dict(kind='verified-native-chapter-span',start=1,end=1),frames=[dict(frame=0,sourceStep=1)])
+            bundle.save(inp/'camera-plan.json',plan)
+            plans=inp/'chapter-plans';plans.mkdir();name='chapter-000001-000001.json';shutil.copyfile(inp/'camera-plan.json',plans/name)
+            index=dict(schema='arachne-native-chapter-index-v1',complete=False,sourceStepsSha256=d['stepsSha256'],
+                       glbSha256=d['glbSha256'],sourceTotalSteps=2,entries=[
+                       dict(kind='director',start=1,end=1,planFile=name,planSha256=bundle.sha(plans/name),encodedFrameCount=2),
+                       dict(kind='fixed-native-material-annex',start=2,end=2,planFile=None,planSha256=None,encodedFrameCount=24)])
+            idx=plans/'chapter-index.json';bundle.save(idx,index)
+            shards=p/'shards';shards.mkdir()
+            for i,count,col,material in ((1,2,(70,90,190),prior),(2,24,(180,90,60),final)):
+                r=p/f'render-{i}';(r/'frames').mkdir(parents=True)
+                file=f'frames/{i:06d}.png';png(r/file,col);v=r/'lesson.mp4'
+                subprocess.run(['ffmpeg','-v','error','-loop','1','-framerate','24','-i',str(r/file),
+                     '-frames:v',str(count),'-c:v','libx264','-bf','0','-pix_fmt','yuv420p',str(v)],check=True)
+                video=dict(file='lesson.mp4',sha256=bundle.sha(v),bytes=v.stat().st_size)
+                native=dict(glassProof=dict(displayOnlyOpaqueRestorationVerified=i==1,meshCount=1,materialCount=1,before=[final],restored=[final]))
+                frame=dict(step=i,visible=1,node=0 if i==1 else None,file=file,sha256=bundle.sha(r/file),
+                           nativeCaptureSha256='a'*64,glassApplied=i==2,hasHistoricalKeys=False,glassMaterial=[material])
+                m=dict(schema='arachne-directed-preview-v1' if i==1 else 'arachne-fixed-part-render-v1',
+                       renderer='arachne-native-v8',status='passed',source=d,range=dict(start=i,end=i),complete=False,
+                       encodingPolicy='proof-cfr-no-b-v1',
+                       provenance=dict(runtimeVersion='0.4.0',v8Commit='853a9a6f6cd2e38b01aee0f79e3d8037efdcc359',native=native),
+                       totalParts=1,totalSteps=2,renderedSteps=1,renderedDistinctStates=1,frameCount=1,encodedFrameCount=count,
+                       durationSeconds=count/24,fps=24,width=128,height=72,glassObjects=1,glassDerivedStep=2,frames=[frame],video=video)
+                if i==1:
+                    m['cameraPlanSHA256']=bundle.sha(inp/'camera-plan.json');frame.update(outputFrame=0,startFrame=0,endFrame=2)
+                else:m['secondsPerPart']=1
+                bundle.save(r/'frame-manifest.json',m)
+                folder=shards/f'director-proof-shard-n21-{i:06d}-{i:06d}-landscape'
+                args=types.SimpleNamespace(input=inp,render=r,out=folder,start=i,end=i,width=128,height=72,directed=i==1,v8_dir=p)
+                def verify(inp,src,out,*args):
+                    # Synthetic native geometry and camera only; real pixels are decoded.
+                    actual=subprocess.check_output(bundle.thumbnail_args(v,128,72,True)[0])
+                    expected=subprocess.check_output(['ffmpeg','-v','error','-i',str(r/file),'-vf','scale=96:54:flags=area','-f','rawvideo','-pix_fmt','rgb24','-'])
+                    k=96*54*3;worst=max(sum(abs(a-b) for a,b in zip(actual[j*k:(j+1)*k],expected))/k for j in range(count))
+                    self.assertLessEqual(worst,6);out.mkdir()
+                    bundle.save(out/'preview-proof.json',dict(schema='arachne-directed-preview-proof-v1',status='passed',
+                         publicReleaseEligible=False,source=d,video=video,captureFPS=12,nativeCaptures=1,actualCameraReadbacks=1,
+                         encodedFrames=2,sourceSteps=1,sourceRange=m['range'],threshold=6,maxThumbnailMeanRGB8Error=worst))
+                with patch.dict(sys.modules,{'arachne_director_verify':types.SimpleNamespace(verify=verify)}):bundle.shard(args)
+            args=types.SimpleNamespace(input=inp,plan=idx,shards=shards,out=p/'merged',scene='n21',layout='landscape',mode='full',width=128,height=72)
+            # Chapter planner's GLB interpretation is intentionally stubbed; actual source
+            # binding, glass PBR checks, native receipts, samples and mux are exercised.
+            with patch.dict(sys.modules,{'arachne_director_plan':types.SimpleNamespace(write_or_verify_chapters=lambda *a,**k:index)}):
+                bundle.combine(args)
+            m=bundle.load(args.out/'frame-manifest.json')
+            self.assertEqual(m['encodedFrameCount'],26)
+            self.assertEqual(m['decodedFramesCompared'],26)
+            self.assertFalse(m['publicReleaseEligible'])
+            self.assertEqual(m['frames'][-1]['sourceStateKind'],'fixed-native-material-annex')
+            self.assertEqual((m['frames'][-1]['startFrame'],m['frames'][-1]['endFrame']),(2,26))
+            self.assertEqual(m['shards'][-1]['decodedFramesCompared'],24)
+            # Even a correctly bound fixed-state video may contain B-frames.
+            # The chapter merge refuses it rather than silently clipping time.
+            tail=shards/'director-proof-shard-n21-000002-000002-landscape'
+            v=tail/'lesson.mp4';sample=tail/'sample-000002.png'
+            subprocess.run(['ffmpeg','-v','error','-y','-loop','1','-framerate','24','-i',str(sample),
+                            '-frames:v','24','-c:v','libx264','-bf','3','-pix_fmt','yuv420p',str(v)],check=True)
+            wrong=bundle.load(tail/'frame-manifest.json')
+            wrong['video']=dict(file='lesson.mp4',sha256=bundle.sha(v),bytes=v.stat().st_size)
+            bundle.save(tail/'frame-manifest.json',wrong);bundle.sums(tail)
+            args.out=p/'bad'
+            with patch.dict(sys.modules,{'arachne_director_plan':types.SimpleNamespace(write_or_verify_chapters=lambda *a,**k:index)}):
+                with self.assertRaisesRegex(ValueError,'no-B-frame encoding'):bundle.combine(args)
+
+
+    def test_material_annex_all_frame_parity_and_negative(self):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);capture=p/'capture.png';png(capture,(180,90,60));v=p/'lesson.mp4'
+            source=json.dumps({'schema':'arachne-full-derived-v1','steps':[{'node':0}],
+                'glassAnnex':{'kind':'material-transform-not-native-part-add'}}).encode()
+            digest=hashlib.sha256(source).hexdigest()
+            f={'step':2,'visible':1,'node':None,'glassApplied':True,'hasHistoricalKeys':False,
+               'sha256':bundle.sha(capture)}
+            m={'schema':'arachne-fixed-part-render-v1','source':{'stepsSha256':digest},
+               'renderer':'arachne-native-v8','status':'passed','totalSteps':2,'range':{'start':2,'end':2},
+               'encodedFrameCount':24,'durationSeconds':1,'fps':24,'frameCount':1,'renderedSteps':1,
+               'renderedDistinctStates':1,'complete':False,'frames':[f]}
+            def encode(bad=False):
+                for i in range(24):
+                    png(p/f'{i:06d}.png',(0,240,0) if bad and i==5 else (180,90,60))
+                subprocess.run(['ffmpeg','-v','error','-y','-framerate','24','-start_number','0','-i',
+                    str(p/'%06d.png'),'-c:v','libx264','-pix_fmt','yuv420p',str(v)],check=True)
+            encode()
+            projected,worst=bundle.verified_annex_projection(source,m,v,capture,128,72)
+            self.assertLess(worst,6)
+            self.assertEqual(projected['frames'][0]['sourceStateKind'],'fixed-native-material-annex')
+            self.assertFalse(projected['publicReleaseEligible'])
+            self.assertEqual(from_manifest(source,projected)['steps'],[{'step':2,'startFrame':0,'endFrame':24}])
+            for wrong in ({**m,'range':{'start':1,'end':1}}, {**m,'encodedFrameCount':23},
+                          {**m,'frames':[{**f,'node':0}]}, {**m,'frames':[{**f,'glassApplied':False}]}):
+                with self.assertRaises(ValueError):bundle.verified_annex_projection(source,wrong,v,capture,128,72)
+            encode(bad=True)
+            # This changed frame evades the legacy two-point sample but fails this gate.
+            self.assertLessEqual(len(bundle.thumbnails(v,128,72)[0]),2*96*54*3)
+            with self.assertRaisesRegex(ValueError,'decoded frame differs'):
+                bundle.verified_annex_projection(source,m,v,capture,128,72)
+
 if __name__=='__main__':unittest.main()

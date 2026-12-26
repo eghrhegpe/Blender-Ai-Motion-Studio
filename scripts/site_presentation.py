@@ -3,9 +3,9 @@ from html import escape
 import json
 import posixpath
 from pathlib import Path
-import re
 
 import presentation
+import theme as theme_engine
 from site_common import register_asset, render_shell
 
 
@@ -111,49 +111,20 @@ PRESENTATION_CSS = r"""
 
 
 def _load_presentation_themes(root):
-    """Read declarative theme presets; field names come from engine/presentation.py."""
+    """Read built-in presets using the production theme validator."""
     themes = {}
     for theme_id in presentation.THEME_IDS:
         path = Path(root) / "engine" / "themes" / f"{theme_id}.json"
-        if not path.is_file():
-            raise ValueError(f"presentation preview: missing theme file {path}")
-        try:
-            doc = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, ValueError) as error:
-            raise ValueError(f"presentation preview: unreadable theme {theme_id}: {error}") from error
-        if not isinstance(doc, dict) or doc.get("schema") != presentation.SCHEMA or doc.get("id") != theme_id:
-            raise ValueError(f"presentation preview: theme {theme_id} must declare schema {presentation.SCHEMA} and matching id")
-        colors = doc.get("colors")
-        if not isinstance(colors, dict):
-            raise ValueError(f"presentation preview: theme {theme_id} colors must be an object")
-        clean_colors = {}
-        for key in presentation.COLOR_KEYS:
-            value = colors.get(key)
-            if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
-                raise ValueError(f"presentation preview: theme {theme_id} color {key} must be #rrggbb")
-            clean_colors[key] = value
-        shape = doc.get("shape")
-        if not isinstance(shape, dict):
-            raise ValueError(f"presentation preview: theme {theme_id} shape must be an object")
-        radius, key_radius = shape.get("radius"), shape.get("key_radius")
-        if not isinstance(radius, int) or isinstance(radius, bool) or not 0 <= radius <= 64:
-            raise ValueError(f"presentation preview: theme {theme_id} shape.radius must be 0..64")
-        if not isinstance(key_radius, int) or isinstance(key_radius, bool) or not 0 <= key_radius <= 64:
-            raise ValueError(f"presentation preview: theme {theme_id} shape.key_radius must be 0..64")
-        themes[theme_id] = {
-            "label": str(doc.get("label") or theme_id),
-            "description": str(doc.get("description") or ""),
-            "colors": clean_colors,
-            "shape": {"radius": radius, "key_radius": key_radius},
-        }
+        doc = json.loads(path.read_text(encoding="utf8"))
+        if not isinstance(doc, dict) or doc.get("id") != theme_id:
+            raise ValueError(f"presentation preview: theme {theme_id} has wrong id")
+        themes[theme_id] = theme_engine.validate(doc, base_dir=path.parent)
     return themes
 
 
 def _presentation_theme_rule(theme):
-    decls = [f"{name}:{value}" for name, value in presentation.color_css_vars(theme["colors"], "--p-").items()]
-    decls.append(f"--p-radius:{theme['shape']['radius']}px")
-    decls.append(f"--p-key-radius:{theme['shape']['key_radius']}px")
-    return ";".join(decls)
+    # Scoped site-preview properties are the same production tokens, prefixed.
+    return ";".join(f"--p-{name[2:]}:{value}" for name, value in theme_engine.css_vars(theme).items())
 
 
 def _presentation_preference_css():

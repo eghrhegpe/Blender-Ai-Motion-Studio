@@ -11,6 +11,7 @@ The planner is read-only.  It never builds, tags, uploads or deletes anything;
 ``--github-output`` only emits the GitHub Actions matrix for the caller.
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -248,17 +249,24 @@ def read_release_inventory(path):
 def complete_release(row, inventory=None):
     if row.get("receipt") is not True:
         return False
-    names = ("index.html", "lesson.mp4", "cover.jpg", "model.blend", "build-inputs.json",
-             f'{row["course"]}-{row["version"]}-offline.zip')
+    required = {"index.html", "lesson.mp4", "cover.jpg", "model.blend", "build-inputs.json",
+                f'{row["course"]}-{row["version"]}-offline.zip'}
+    if row.get("inputs", {}).get("presentation"):
+        required.update(("cover-source.png", "shared-render-proof.json", "silent.mp4"))
     assets = row.get("assets") or {}
-    if any(name not in assets or assets[name].get("size", 0) <= 0 for name in names):
+    # The registry is the immutable inventory. Required role checks catch an
+    # incomplete pack; verify every additional registered asset too. Unregistered
+    # remote files do not affect completeness of this published version.
+    if set(assets) != set(row.get("files") or {}):
+        return False
+    if any(name not in assets or assets[name].get("size", 0) <= 0 for name in required):
         return False
     if inventory is None:  # offline diagnostic, never advertised as remote verification
         return True
     live = inventory.get(row["tag"])
     if live is None or live["draft"]:
         return False
-    for name in names:
+    for name in assets:
         matches = [item for item in live["assets"] if item.get("name") == name]
         if len(matches) != 1:
             return False
@@ -293,7 +301,9 @@ def plan_daily(root, inventory=None):
                           check=True, capture_output=True, text=True, timeout=30).stdout.splitlines()
     tags = set(tags) | set(inventory or {})
     engine = release_check.engine_hashes(root / "engine")
-    pipeline = release_check.digest(root / "studio.py")
+    pipeline_raw=(root/"studio.py").read_bytes()
+    pipeline = hashlib.sha256(pipeline_raw).hexdigest()
+    historical_pipeline_cache={}
     matrix, skipped, decisions = [], [], []
     for cid in candidates:
         published = sorted((r for r in rows if r["course"] == cid),
@@ -309,7 +319,15 @@ def plan_daily(root, inventory=None):
         # cannot be proven harmless from a graph built solely from the new tree.
         if latest:
             selected = sorted(set(selected) | (set(latest["inputs"]["engine"]) - set(engine)))
-        fingerprint = course_effective_inputs.fingerprint(current, selected)
+        projected=current
+        if latest and latest["inputs"].get("pipeline_sha256")!=pipeline:
+            if course_effective_inputs.historical_pipeline_equivalent(root,pipeline_raw,latest["tag"],
+                    latest["inputs"].get("pipeline_sha256"),historical_pipeline_cache):
+                # Only the reuse comparison ignores the verified nonproduction
+                # change; formal build/pack continues hashing full studio.py.
+                projected={**current,"pipeline_sha256":latest["inputs"]["pipeline_sha256"]}
+                mode+="; verified nonproduction CLI equivalence"
+        fingerprint = course_effective_inputs.fingerprint(projected, selected)
         registered_versions = {r["version"] for r in published}
         registered_versions.update(r["version"] for r in artifacts if r["course"] == cid)
         prefix = f"course-{cid}-"

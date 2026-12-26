@@ -18,6 +18,8 @@ class NativeRenderEntry(unittest.TestCase):
         self.check_rejected(["--input","missing"],"Explicit --mode legacy-fixed or directed-proof required")
         self.check_rejected(["--mode","directed-proof","--input","missing"],"Directed proof requires --camera-plan")
     def test_incompatible_legacy_and_director_flags_reject_before_source_io(self):
+        self.check_rejected(["--mode","directed-proof","--camera-plan","missing","--material-annex-proof","1"],"Material annex proof requires explicit singleton")
+        self.check_rejected(["--mode","legacy-fixed","--start","1","--end","2","--seconds-per-part","1","--material-annex-proof","1"],"Material annex proof requires explicit singleton")
         self.check_rejected(["--mode","legacy-fixed","--camera-plan","missing"],"Legacy fixed rendering does not accept directed arguments")
         self.check_rejected(["--mode","directed-proof","--camera-plan","missing","--seconds-per-part","1"],"never uses a fixed seconds-per-part override")
         self.check_rejected(["--mode","directed-proof","--mode","legacy-fixed"],"Unknown, duplicate or empty argument")
@@ -35,7 +37,7 @@ class DirectedPlanMatrix(unittest.TestCase):
                 raw=json.dumps({"sourceStart":start,"sourceStepCount":end-start+1}).encode()
                 (d/name).write_bytes(raw)
                 rows.append({"start":start,"end":end,"chapter":chapter,"kind":"director","planFile":name,"planSha256":hashlib.sha256(raw).hexdigest()})
-            if annex:rows.append({"start":5,"end":5,"kind":"fixed-native-material-annex","planFile":None,"planSha256":None})
+            if annex:rows.append({"start":5,"end":5,"kind":"fixed-native-material-annex","planFile":None,"planSha256":None,"encodedFrameCount":24})
             idx={"schema":"arachne-native-chapter-index-v1","complete":False,"sourceTotalSteps":5 if annex else 4,"entries":rows}
             if mutate:mutate(idx)
             (d/"chapter-index.json").write_text(json.dumps(idx))
@@ -59,11 +61,18 @@ class DirectedPlanMatrix(unittest.TestCase):
         ret,values=self.run_matrix("n21",annex=True)
         self.assertEqual(ret.returncode,0,ret.stderr)
         self.assertEqual(values["render"],"false")
-        self.assertIn("fixed-native-material-annex",ret.stdout)
+        self.assertTrue(json.loads(values["matrix"])["include"][-1]["annex"])
         ret,values=self.run_matrix("n21",annex=True,render=True)
-        self.assertNotEqual(ret.returncode,0)
-        self.assertEqual(values,{})
-        self.assertIn("Full directed proof has unsupported states",ret.stderr)
+        self.assertEqual(ret.returncode,0,ret.stderr)
+        self.assertEqual(values["combine"],"true")
+        tail=json.loads(values["matrix"])["include"][-1]
+        self.assertEqual((tail["start"],tail["end"],tail["annex"]),(5,5,True))
+        for change in (lambda idx:idx["entries"][-1].update(encodedFrameCount=23),
+                       lambda idx:idx["entries"][-1].update(planFile="fake.json"),
+                       lambda idx:idx["entries"][-1].update(kind="unverified-state")):
+            ret,values=self.run_matrix("n21",render=True,annex=True,mutate=change)
+            self.assertNotEqual(ret.returncode,0)
+            self.assertEqual(values,{})
     def test_exact_matrix_rejects_gap_and_wrong_plan_hash(self):
         for change in (lambda idx:idx["entries"][1].update(start=4),lambda idx:idx["entries"][1].update(planSha256="0"*64)):
             ret,values=self.run_matrix("n20",render=True,mutate=change)

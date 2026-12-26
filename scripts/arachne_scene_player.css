@@ -1,4 +1,4 @@
-:root{color-scheme:dark;font:15px system-ui,sans-serif;background:var(--bg);color:var(--text)}
+:root{color-scheme:dark;font:15px var(--font-body);background:var(--bg);color:var(--text)}
 *{box-sizing:border-box}body{margin:0}main{width:min(100%,1440px);margin:auto;padding:12px;display:grid;gap:12px}
 .studio-header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0}
 .studio-header h1{font-size:1.35rem;margin:0;line-height:1.2;overflow-wrap:anywhere}

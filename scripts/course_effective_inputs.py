@@ -9,6 +9,8 @@ unknown data assets stay included, except unselected built-in theme presets.
 import ast
 import hashlib
 import json
+import re
+import subprocess
 from pathlib import Path
 
 # The ordinary share=none release stages in studio.py, plus the optional segment
@@ -114,6 +116,91 @@ def dependencies(root, course, engine_names):
         alternatives = {"themes/studio.json", "themes/classroom.json", "themes/minimal.json"}
         selected = {n for n in selected if n not in alternatives or n in theme}
     return sorted(selected), "production stage import closure"
+
+
+def _ast_key(node):
+    return ast.dump(node, include_attributes=False)
+
+
+def production_pipeline_projection(raw):
+    """Planning-only equivalence for the already existing import-source command.
+
+    We deliberately do NOT slice arbitrary functions or guess which newly added
+    code is unreachable. The only removable CLI extension is the exact
+    import-source option/group whose branch cannot run for build/pack. Unknown
+    parser changes, partial extension or other code remain significant.
+    """
+    tree=ast.parse(raw.decode("utf-8-sig"))
+    normalized=[];found=set()
+    offline_arg=_ast_key(ast.parse(
+        'cli.add_argument("--offline", action="store_true", help="import-source only: require cached source and npm packages")').body[0])
+    offline_guard=_ast_key(ast.parse("""if args.offline and args.action != "import-source":
+    usage_error("--offline only applies to import-source")""").body[0])
+    condition=_ast_key(ast.parse('args.action == "import-source"',mode="eval").body)
+    for node in tree.body:
+        key=_ast_key(node)
+        kind=None
+        if key==offline_arg:
+            kind="offline-argument"
+        elif key==offline_guard:
+            kind="offline-guard"
+        elif isinstance(node,ast.If) and not node.orelse and _ast_key(node.test)==condition:
+            kind="import-source-branch"
+        elif isinstance(node,ast.Expr) and isinstance(node.value,ast.Call):
+            call=node.value
+            if (isinstance(call.func,ast.Attribute) and isinstance(call.func.value,ast.Name)
+                    and call.func.value.id=="cli" and call.func.attr=="add_argument"
+                    and len(call.args)==1 and isinstance(call.args[0],ast.Constant)
+                    and call.args[0].value=="action"):
+                choices=next((k for k in call.keywords if k.arg=="choices"),None)
+                if choices and isinstance(choices.value,ast.List):
+                    values=choices.value.elts
+                    matches=[i for i,v in enumerate(values) if isinstance(v,ast.Constant) and v.value=="import-source"]
+                    if len(matches)==1:
+                        del values[matches[0]]
+                        kind="action-choice"
+        if kind:
+            if kind in found:
+                return None
+            found.add(kind)
+            if kind!="action-choice":
+                continue
+        normalized.append(node)
+    if found and found!={"offline-argument","offline-guard","import-source-branch","action-choice"}:
+        return None
+    # AST also ignores comments/formatting while retaining actual code, literals
+    # and complete remaining build/pack semantics.
+    return _ast_key(ast.Module(body=normalized,type_ignores=tree.type_ignores))
+
+
+def historical_pipeline_equivalent(root, current_raw, tag, expected_hash, cache=None):
+    """Read the historical driver's exact tag bytes and compare production AST.
+
+    Never replace a receipt's raw SHA. If the tag, bytes or projection cannot
+    be authenticated, return False and let the normal full hash invalidate it.
+    """
+    if not isinstance(tag,str) or not re.fullmatch(r"course-[A-Za-z0-9_-]+-V[0-9]+(?:\.[0-9]+)*",tag):
+        return False
+    if not isinstance(expected_hash,str) or not re.fullmatch(r"[0-9a-f]{64}",expected_hash):
+        return False
+    try:
+        now=production_pipeline_projection(current_raw)
+        if now is None:
+            return False
+        old=cache.get(expected_hash) if cache is not None else None
+        if old is None:
+            raw=subprocess.run(["git","-C",str(root),"show",f"refs/tags/{tag}:studio.py"],
+                               capture_output=True,check=True,timeout=15).stdout
+            if hashlib.sha256(raw).hexdigest()!=expected_hash:
+                return False
+            old=production_pipeline_projection(raw)
+            if old is None:
+                return False
+            if cache is not None:
+                cache[expected_hash]=old
+        return now==old
+    except (OSError,UnicodeError,SyntaxError,ValueError,subprocess.SubprocessError):
+        return False
 
 
 def fingerprint(inputs, selected):

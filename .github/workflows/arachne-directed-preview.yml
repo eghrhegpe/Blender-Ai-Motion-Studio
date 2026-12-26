@@ -97,6 +97,10 @@ jobs:
               for row in idx['entries']:
                   start,end=row['start'],row['end']; assert start==previous+1 and end>=start
                   previous=end
+                  if row['kind']=='fixed-native-material-annex':
+                      assert start==end==idx['sourceTotalSteps'] and row['encodedFrameCount']==24 and row['planFile'] is None and row['planSha256'] is None
+                      rows.append({'scene':scene,'start':start,'end':end,'id':f'{scene}-{start:06d}-{end:06d}','plan_file':'','full_chapter':True,'annex':True})
+                      continue
                   if row['kind']!='director': unsupported.append(row['kind']); continue
                   name=row['planFile']; assert name==f'chapter-{start:06d}-{end:06d}.json'
                   raw=(d/name).read_bytes(); assert hashlib.sha256(raw).hexdigest()==row['planSha256']
@@ -152,6 +156,7 @@ jobs:
       HEIGHT: ${{ needs.plan.outputs.height }}
       PLAN_FILE: ${{ matrix.plan_file }}
       FULL_CHAPTER: ${{ matrix.full_chapter || false }}
+      MATERIAL_ANNEX: ${{ matrix.annex || false }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -255,10 +260,14 @@ jobs:
           $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson'
           $out=Join-Path $env:RUNNER_TEMP 'v8-render'
           $semanticArgs = @()
-          if ($env:FULL_CHAPTER -eq 'true') {
-            Copy-Item (Join-Path $inputDir "chapter-plans/$env:PLAN_FILE") (Join-Path $inputDir "camera-plan.json")
-          } elseif ($env:SCENE -eq 'n20') { $semanticArgs += "--native-placement"; $semanticArgs += "1" }
-          node scripts/arachne_native_render.mjs --mode directed-proof --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto @semanticArgs
+          if ($env:MATERIAL_ANNEX -eq 'true') {
+            node scripts/arachne_native_render.mjs --mode legacy-fixed --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1 --material-annex-proof 1
+          } else {
+            if ($env:FULL_CHAPTER -eq 'true') {
+              Copy-Item (Join-Path $inputDir "chapter-plans/$env:PLAN_FILE") (Join-Path $inputDir "camera-plan.json")
+            } elseif ($env:SCENE -eq 'n20') { $semanticArgs += "--native-placement"; $semanticArgs += "1" }
+            node scripts/arachne_native_render.mjs --mode directed-proof --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto @semanticArgs
+          }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify native camera readback, states, captures and encoded movie
         shell: pwsh
@@ -268,7 +277,11 @@ jobs:
           $render=Join-Path $env:RUNNER_TEMP 'v8-render'
           $out=Join-Path $env:RUNNER_TEMP 'directed-preview'
           $pinnedV8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson'
-          if ($env:FULL_CHAPTER -eq 'true') {
+          if ($env:MATERIAL_ANNEX -eq 'true') {
+            # Exact final material state: original native fixed capture; combine
+            # independently checks all 24 frames, not only the sparse receipt.
+            python scripts/arachne_v8_bundle.py shard --input "$inputDir" --render "$render" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT"
+          } elseif ($env:FULL_CHAPTER -eq 'true') {
             # Reuse the release bundle's independent directed verifier/staging.
             # Its variable-timing artifact is proof-only; this workflow cannot publish.
             python scripts/arachne_v8_bundle.py shard --directed --input "$inputDir" --render "$render" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --v8-dir "$pinnedV8"

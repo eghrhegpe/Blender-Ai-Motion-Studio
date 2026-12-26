@@ -20,8 +20,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "engine"))
 from engine.procedural_contract import load_bound, verify_media_metrics  # noqa: E402
-from engine import presentation  # noqa: E402
+import theme as theme_engine  # noqa: E402
+from scripts.teaching_facts import procedural_fact
+from scripts.film_timing_query import project_procedural_bound  # noqa: E402
 from scripts.attribution_display import render_attribution_summary, render_attribution_details  # noqa: E402
 
 
@@ -43,6 +46,7 @@ def copy_bound(source: Path, destination: Path, binding):
 def player_event(event, script_lines):
     """Expose recorded facts, not guessed GUI actions or unrecorded parameters."""
     row = {key: event[key] for key in ("index", "name", "line", "parts", "triangles")}
+    row["teachingFact"] = procedural_fact(event, script_lines)
     if isinstance(event.get("nativeType"), str) and event["nativeType"]:
         row["nativeType"] = event["nativeType"]
         revision = event.get("nativeRevision")
@@ -112,12 +116,11 @@ def intro_record(path, binding, lead_frames, timeline):
 
 
 def theme_css():
-    # Same design tokens as the ordinary player, without its geometry runtime.
-    colors = json.loads((ROOT / "engine/themes/studio.json").read_text(encoding="utf-8"))["colors"]
-    if not all(re.fullmatch(r"#[0-9a-fA-F]{6}", colors.get(key, "")) for key in presentation.COLOR_KEYS):
-        raise ValueError("invalid studio theme palette")
-    return ":root{" + ";".join(f"{key}:{value}" for key, value in
-                                presentation.color_css_vars(colors).items()) + "}"
+    path = ROOT / "engine" / "themes" / f"{theme_engine.DEFAULT_THEME}.json"
+    doc = json.loads(path.read_text(encoding="utf8"))
+    if not isinstance(doc, dict) or doc.get("id") != theme_engine.DEFAULT_THEME:
+        raise ValueError("invalid default procedural theme id")
+    return theme_engine.css_text(theme_engine.validate(doc, base_dir=path.parent))
 
 
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
@@ -133,6 +136,10 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     event_data = bound["events"]
     events = event_data["events"] if isinstance(event_data, dict) else event_data
     timeline = bound["timeline"]
+    timing = project_procedural_bound(bound)
+    # The common adapter maps only actual samples. Unknown events retain null,
+    # even if their source operation metadata exists and its log is complete.
+    sampled_frames = {s["step"]: s["sampleFrames"][0] for s in timing["steps"]}
     media = bound["media_path"]
     poster = poster_record(poster_path, poster_binding)
     intro = intro_record(intro_path, intro_binding, intro_frames, timeline)
@@ -161,15 +168,15 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         "sourceName": Path(course["evidence"]["script"]["file"]).name,
         "scriptSha256": course["evidence"]["script"]["sha256"],
         "source": script_lines,
-        "events": [player_event(event, script_lines) for event in events],
+        "events": [{**player_event(event, script_lines), "sampledFrame": sampled_frames.get(event["index"])} for event in events],
         "poster": poster,
         "intro": intro,
         "shots": [{key: shot[key] for key in ("shot", "frame", "step", "name", "line", "parts", "triangles")}
                   for shot in timeline["shots"]],
         "chapters": course["chapters"],
-        "fps": course["film"]["fps"],
-        "frames": course["film"]["frames"],
-        "seconds": course["film"]["seconds"],
+        "fps": timing["fps"],
+        "frames": timing["encodedFrameCount"],
+        "seconds": timing["encodedFrameCount"] / timing["fps"],
         "cuts": cuts,
     }
     template = Path(__file__).with_name("procedural_player_template.html").read_text(encoding="utf-8")

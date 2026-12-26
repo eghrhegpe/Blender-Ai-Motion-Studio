@@ -6,7 +6,7 @@
 <title>__TITLE__ · 建模回放</title>
 <style>
 __THEME__
-:root{color-scheme:dark;font:15px/1.5 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+:root{color-scheme:dark;font:15px/1.5 var(--font-body)}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text)}
 main{max-width:1600px;margin:auto;padding:12px clamp(12px,1.5vw,24px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:10px;flex-wrap:wrap}
@@ -14,22 +14,22 @@ h1{margin:0;font-size:clamp(19px,2vw,28px);line-height:1.3}
 .eyebrow{font-size:12px;color:var(--primary);font-weight:600;letter-spacing:.08em}
 p{margin:0}.muted{color:var(--secondary)}.summary,.credit-summary{font-size:12px;overflow-wrap:anywhere}.credit-summary{margin:2px 0}.course-subtitle{color:var(--secondary);font-size:clamp(12px,1.6vw,15px);margin:3px 0;overflow-wrap:anywhere}.attribution-details ul{margin:5px 0 8px;padding-left:20px;font-size:12px;overflow-wrap:anywhere}.attribution-details p{margin-top:8px;font-size:12px;color:var(--secondary)}.attribution-details li{margin:3px 0}.attribution-details li span{color:var(--secondary)}.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .layout.code-open{grid-template-columns:minmax(210px,30fr) minmax(0,70fr)}
-.panel{border:1px solid var(--rule);background:var(--panel);border-radius:9px;min-width:0;overflow:hidden}
+.panel{border:1px solid var(--rule);background:var(--panel);border-radius:var(--radius);min-width:0;overflow:hidden}
 .panelhead{padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
 h2{font-size:14px;margin:0}.tag{color:var(--primary);font-size:12px;overflow-wrap:anywhere}.sourcepath{word-break:break-all}
-#code{background:var(--bg);max-height:66vh;min-height:220px;overflow:auto;padding:10px 0;scrollbar-color:var(--rule) var(--panel);tab-size:4;font:12px/1.65 ui-monospace,Consolas,monospace}
+#code{background:var(--bg);max-height:66vh;min-height:220px;overflow:auto;padding:10px 0;scrollbar-color:var(--rule) var(--panel);tab-size:4;font:12px/1.65 var(--font-mono)}
 .code-row{display:flex;min-width:0;border-left:3px solid transparent}.code-row.active{background:var(--highlight);border-left-color:var(--primary);color:var(--text)}
 .code-row.direct:not(.active){border-left-color:var(--accent)}
 .line-number{color:var(--secondary);display:inline-block;flex:0 0 6ch;text-align:right;padding:0 10px 0 5px;user-select:none}.line-text{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1;padding-right:12px}.code-row.active .line-number{color:var(--highlight-text);font-weight:700}
-.media{padding:8px 8px 12px}.stage{background:var(--bg);border-radius:5px;overflow:hidden;display:flex;justify-content:center}
+.media{padding:8px 8px 12px}.stage{background:var(--bg);border-radius:var(--radius);overflow:hidden;display:flex;justify-content:center}
 .stage video{display:block;width:100%;height:auto;max-height:min(68dvh,850px);aspect-ratio:var(--media-aspect,16/9);object-fit:contain}
 .stage.square{max-width:min(100%,max(380px,calc(100vh - 220px)));margin-inline:auto}
 .stage.square video{aspect-ratio:1/1;object-fit:contain}
-.preview{position:relative;margin:0;background:var(--bg);border-radius:5px;overflow:hidden}
+.preview{position:relative;margin:0;background:var(--bg);border-radius:var(--radius);overflow:hidden}
 .preview img{display:block;width:100%;height:auto;max-height:min(67dvh,720px);object-fit:contain}
 .preview figcaption{padding:12px clamp(12px,2vw,24px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--rule)}
 .preview strong{font-size:1.1rem;display:block}.preview small{color:var(--secondary)}
-.primary,.cuts button.on,button[aria-pressed=true]{background:var(--primary);color:var(--bg);border-color:var(--primary);font-weight:600}
+.primary,.cuts button.on,button[aria-pressed=true]{background:var(--primary);color:var(--on-accent);border-color:var(--primary);font-weight:600}
 .cuts{display:flex;gap:8px;padding:7px 2px 0;flex-wrap:wrap}.cuts button{padding:5px 9px;font-size:13px}
 .controls{display:grid;gap:7px;padding-top:7px}
 .row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
@@ -41,25 +41,25 @@ h2{font-size:14px;margin:0}.tag{color:var(--primary);font-size:12px;overflow-wra
 .progress input::-moz-range-thumb{height:11px;width:11px;background:var(--primary);border:2px solid var(--bg);transform:rotate(45deg)}
 .ticks{position:absolute;top:9px;left:10px;right:10px;height:4px;pointer-events:none}
 .ticks i{position:absolute;height:4px;width:4px;transform:translateX(-50%) rotate(45deg);background:var(--accent);opacity:.7}
-button,select,input{font:inherit;color:var(--text);background:var(--button);border:1px solid var(--rule);border-radius:6px}
+button,select,input{font:inherit;color:var(--text);background:var(--button);border:1px solid var(--rule);border-radius:var(--key-radius)}
 button{padding:6px 11px;min-height:34px;cursor:pointer}button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled){border-color:var(--primary)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}a{color:var(--primary)}
 select{flex:1;max-width:100%;width:0;min-width:8ch;padding:7px 8px}input[type=number]{width:80px;padding:6px 8px}
 .counter{font-size:12px;color:var(--secondary);letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.event{background:var(--surface);border-left:2px solid var(--primary);border-radius:3px;padding:8px 12px;min-width:0}
+.event{background:var(--surface);border-left:2px solid var(--primary);border-radius:var(--key-radius);padding:8px 12px;min-width:0}
 .event-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 #event-chapter{color:var(--primary);font-size:12px;font-weight:600;overflow-wrap:anywhere}
 .event-title{font-size:16px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
 #event-evidence{color:var(--primary);font-size:12px}
 .metrics,.event-ops{display:flex;gap:6px 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums;color:var(--secondary);font-size:12px}
 .event-ops button{font-size:12px;padding:3px 7px;min-height:27px}
-.operation{color:var(--highlight-text);font:600 12px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.operation{color:var(--highlight-text);font:600 12px/1.5 var(--font-mono);overflow-wrap:anywhere}
 .gap{color:var(--secondary);font-size:12px;margin-top:4px}.notice{color:var(--accent);font-size:13px;overflow-wrap:anywhere}.notice:empty{display:none}
 .mobile-current{display:none}
 .details{border-top:1px solid var(--rule);padding:8px 12px}.details summary{cursor:pointer;color:var(--primary)}.details a{display:inline-block;margin:9px 10px 0 0}.hash{margin-top:7px;overflow-wrap:anywhere;font-size:11px;color:var(--secondary)}
 footer{margin-top:9px;color:var(--secondary);font-size:12px}
 @media(max-width:760px){main{padding:7px}.layout,.layout.code-open{grid-template-columns:minmax(0,1fr);gap:8px}.media-panel{order:-1}.source-panel{order:1}.panelhead{padding:7px 9px}.media{padding:5px 5px 9px}.stage video{max-height:54dvh}.preview img{max-height:52dvh}.preview figcaption{padding:8px}.preview strong{font-size:1rem}
-#code{max-height:34vh;min-height:150px}.controls{gap:6px}.event{padding:6px 8px}.event-title{font-size:15px}.nav{gap:5px}.nav button{padding:5px 7px;font-size:13px}.code-open .mobile-current{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;margin-top:5px;padding:6px;background:var(--highlight);border-left:2px solid var(--primary);border-radius:3px;font:12px/1.5 ui-monospace,Consolas,monospace}.mobile-current span{white-space:nowrap;color:var(--primary)}.mobile-current code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;color:var(--text)}}
+#code{max-height:34vh;min-height:150px}.controls{gap:6px}.event{padding:6px 8px}.event-title{font-size:15px}.nav{gap:5px}.nav button{padding:5px 7px;font-size:13px}.code-open .mobile-current{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;margin-top:5px;padding:6px;background:var(--highlight);border-left:2px solid var(--primary);border-radius:var(--key-radius);font:12px/1.5 var(--font-mono)}.mobile-current span{white-space:nowrap;color:var(--primary)}.mobile-current code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;color:var(--text)}}
 </style>
 </head>
 <body>
@@ -209,12 +209,15 @@ function operation(ev){
  directLine=ev?.directLine??0;
  if(directLine)el("source-line-"+directLine)?.classList.add("direct");
  const fields=ev?["addedFaces","movedFaces","removedFaces"].map((key,i)=>Number.isInteger(ev[key])?["新增面","移动面","删除面"][i]+" "+ev[key]:null).filter(Boolean):[];
- const values=ev?.nativeType?[ev.nativeType,Number.isInteger(ev.nativeRevision)?"修订 "+ev.nativeRevision:null,...fields].filter(Boolean):fields;
+ const fact=ev?.teachingFact;
+ const revision=fact?.source?.nativeRevision;
+ const values=ev?.nativeType?[fact?.operation??ev.nativeType,Number.isInteger(revision)?"修订 "+revision:null,...fields].filter(Boolean):fields;
  el("event-ops").hidden=!values.length;
  el("native-op").textContent=values.join(" · ");
  el("direct-line").hidden=!directLine;
  el("direct-line").textContent=directLine?"查看原生调用 · 第 "+directLine+" 行":"查看原生调用";
- el("event-evidence").textContent=ev?.nativeType?"原生事务记录 · GUI 未核验":"构建事件 · 非 GUI 操作";
+ el("event-evidence").textContent=fact?.granularity==="native-event-record"?"原生事件记录 · GUI 未核验":
+  ev?.nativeType?"原生事件 · 证据不完整":"构建事件 · 非 GUI 操作";
 }
 el("direct-line").addEventListener("click",()=>{
  if(!directLine)return;setCode(true);
@@ -335,8 +338,10 @@ lookup.addEventListener("submit",e=>{
  e.preventDefault();
  const ord=Number(el("step-number").value),ev=events[ord-1];
  if(!Number.isInteger(ord)||!ev)return;
- if(shotByStep.has(ev.index)){
-   el("lookup-notice").textContent="";seek(shotByStep.get(ev.index));return;
+ if(ev.sampledFrame!==null&&ev.sampledFrame!==undefined){
+   const i=shotByStep.get(ev.index);
+   if(!Number.isInteger(i)||shots[i].frame!==ev.sampledFrame){el("lookup-notice").textContent="采样证据与影片时间轴不一致。";return;}
+   el("lookup-notice").textContent="";seek(i);return;
  }
  // Crucially, neither source highlight nor media playhead moves for an unsampled event.
  const available=shots.map(s=>eventOrd.get(s.step));

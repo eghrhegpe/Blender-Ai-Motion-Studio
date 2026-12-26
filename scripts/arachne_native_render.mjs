@@ -16,7 +16,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 const run=promisify(execFile),require=createRequire(import.meta.url);
-const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement']);
+const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement','--material-annex-proof']);
 const argv=process.argv.slice(2),arg={};
 if(argv.length%2)throw Error('Expected flag/value pairs');
 for(let i=0;i<argv.length;i+=2){
@@ -27,6 +27,8 @@ for(let i=0;i<argv.length;i+=2){
 if(!['legacy-fixed','directed-proof'].includes(arg['--mode']))throw Error('Explicit --mode legacy-fixed or directed-proof required (no fallback)');
 if(arg['--mode']==='directed-proof'&&(!arg['--camera-plan']||arg['--seconds-per-part']))throw Error('Directed proof requires --camera-plan and never uses a fixed seconds-per-part override');
 if(arg['--mode']==='legacy-fixed'&&['--camera-plan','--detail-steps','--native-placement'].some(k=>Object.hasOwn(arg,k)))throw Error('Legacy fixed rendering does not accept directed arguments');
+const annexProof=arg['--material-annex-proof']==='1';
+if(Object.hasOwn(arg,'--material-annex-proof')&&(!annexProof||arg['--mode']!=='legacy-fixed'||arg['--seconds-per-part']!=='1'||!arg['--start']||arg['--end']!==arg['--start']))throw Error('Material annex proof requires explicit singleton legacy-fixed range and one-second duration');
 if(arg['--runtime-descriptor']&&arg['--runtime-json'])throw Error('Specify only one runtime descriptor');
 for(const k of ['--input','--archive','--runtime','--v8-dir','--out'])if(!arg[k])throw Error('Missing '+k);
 const sharp=require('sharp');
@@ -44,6 +46,8 @@ if(!Array.isArray(spec.steps)||!spec.steps.length||proof.stepsSha256!==sha(sb)||
 const names=spec.steps.map(s=>s.name);if(new Set(names).size!==names.length)throw Error('Duplicate native object names');
 const total=names.length+(spec.glassAnnex?1:0),end=Number(arg['--end']||0)||total;
 if(!Number.isInteger(end)||end<start||end>total)throw Error('Invalid inclusive range');
+if(annexProof&&(!spec.glassAnnex||spec.glassAnnex.kind!=='material-transform-not-native-part-add'||start!==end||end!==total||end!==names.length+1))throw Error('Material annex proof must be exact final verified material state');
+const proofEncoding=annexProof||arg['--mode']==='directed-proof';
 const glassNodes=spec.glassAnnex?.nodeIndices??[];
 const glassNames=glassNodes.map(i=>spec.steps.find(s=>s.node===i)?.name);
 if(spec.glassAnnex&&(!glassNodes.length||new Set(glassNames).size!==glassNodes.length||glassNames.some(x=>!x)||!spec.glassAnnex.opaqueMaterialPbrLinear||!spec.glassAnnex.derivedMaterial))throw Error('Invalid derived glass node/material evidence');
@@ -600,7 +604,8 @@ try{
  },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy:director?.visibilityClose?.policy===VISIBILITY_PAIR_POLICY?{name:INTERIOR_ANCHOR_POLICY,radius:INTERIOR_RADIUS}:null});
  if(manifest.frames.length!==captures)throw Error('Missing native captures');manifest.provenance.native=result;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/count;if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/captures;await write();await browser.close();browser=null;
  const video=path.join(out,'lesson.mp4'),enc=performance.now();
- await run('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(director?director.fps:1/seconds),'-start_number',String(director?1:start),'-i',path.join(out,'frames','%06d.png'),'-vf','fps=24','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-an','-movflags','+faststart','-frames:v',String(manifest.encodedFrameCount),video],{timeout:600000,maxBuffer:1024*1024});
+ if(proofEncoding){manifest.encodingPolicy='proof-cfr-no-b-v1';manifest.publicReleaseEligible=false;}
+ await run('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(director?director.fps:1/seconds),'-start_number',String(director?1:start),'-i',path.join(out,'frames','%06d.png'),'-vf','fps=24','-c:v','libx264','-preset','veryfast',...(proofEncoding?['-bf','0']:[]),'-crf','20','-pix_fmt','yuv420p','-an','-movflags','+faststart','-frames:v',String(manifest.encodedFrameCount),video],{timeout:600000,maxBuffer:1024*1024});
  manifest.encodeSeconds=(performance.now()-enc)/1000;manifest.wallSeconds=(performance.now()-began)/1000;manifest.video={file:'lesson.mp4',sha256:sha(await fs.readFile(video)),bytes:(await fs.stat(video)).size};manifest.status='passed';await write();console.log(JSON.stringify({status:'passed',range:manifest.range,frameCount:manifest.frameCount,wallSeconds:manifest.wallSeconds,captureSecondsPerState:manifest.captureSecondsPerState,video:manifest.video}));
 }catch(e){manifest.status='failed';manifest.error=String(e);await write();throw e;}finally{if(browser)await browser.close();service.kill();await log.close();}
 
