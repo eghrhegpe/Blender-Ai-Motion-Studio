@@ -13,13 +13,19 @@ local * scale, which is what the film shows.
 
   blender -b --factory-startup -P workbench/quarry-detail-cmd/ref_rebuild.py -- /tmp/ref.json
 """
+import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
 import bmesh
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from inset_rule import tower_inset  # noqa: E402
+
+MODE = "absolute"
 PARTS = {
     "rock01": dict(kind="cube", scale=(0.2664, 0.2361, 0.1918), bevel=0.02),
     "tower01": dict(kind="cone", segments=9, radius=0.0786, depth=0.3206,
@@ -53,7 +59,12 @@ def build(spec):
                               radius2=spec["radius"] * spec["shrink"],
                               depth=spec["depth"])
     bevel_all(bm, spec["bevel"])
-    inset_top(bm)
+    if MODE == "relative" and spec["kind"] == "cone":
+        thickness, depth = tower_inset(spec["radius"], spec["segments"],
+                                       spec["shrink"], spec["bevel"])
+        inset_top(bm, thickness, -depth)
+    else:
+        inset_top(bm)
     sx, sy, sz = spec["scale"]
     scale = Vector((sx, sy, sz))
     verts = [tuple(v.co * scale) for v in bm.verts]
@@ -64,7 +75,14 @@ def build(spec):
 
 
 def main():
-    out = Path(sys.argv[-1])
+    global MODE
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tower-inset", choices=("absolute", "relative"), default="absolute")
+    ap.add_argument("out")
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    args = ap.parse_args(argv)
+    MODE = args.tower_inset
+    out = Path(args.out)
     payload = {}
     for name, spec in PARTS.items():
         payload[name] = build(spec)
