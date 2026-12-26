@@ -460,3 +460,60 @@ The unchanged archive-only preview runner generated a 24.5-second native
 movie (516 teaching frames plus 72 camera-orbit frames, 588/588 decoded
 parity); its caption also includes the verified later loft capability.
 This is a local experiment, not a new Release or GUI-recorded course.
+
+### Folded anchoring strip and two static adjustment positions
+
+The previous threaded-slider archive can be reused without recreating its
+authored script. `folded_slider_probe.py --source THREADED.arcd --runtime RUNTIME
+--out NEW_DIR` checks the exact source GLB, replays fifteen native transactions
+and compares every checkpoint before appending three real operations: a
+second loft, rounded rectangular reprofile, and warm terracotta colour.
+The new 24 × 0.9 mm independent anchor strip wraps the middle bar inside
+the existing 28 × 1.4 mm running strip and returns to two overlapping tails
+underneath it. These are separate editable mesh nodes, not a complete sewn
+bag strap. The second strip has 1264 unique geometric vertices and 2524
+triangles (one closed connected surface).
+
+`slider_adjustment_probe.py --source FOLDED.arcd --runtime RUNTIME --out NEW_DIR`
+reuses the exact folded fixture, preserves all eighteen previous checkpoints,
+then reparameterizes two straight running-strip tails in a native vertexPatch.
+The ends move from −42/+68 mm to −32/+78 mm, with the central region fixed.
+This is a second static state, **not** sliding material-point motion.
+Both actual archives independently replayed byte-exact (18/18 and 19/19).
+The observed native ring centrelines measure 128.671554672 and
+128.671550947 mm (difference < 0.000004 mm); 848 central ring vertices are
+unchanged, the buckle/anchor are exact, and the observed section perimeter
+and area agree. Verification of both three-mesh GLBs uses the earlier
+convex through-slot clipping plus independent cross-mesh separating axes:
+minimum conservative distances are 1 mm between straps and 0.712 mm from
+anchor to buckle. Self-check excludes shared-vertex pairs; two translated
+contact negative controls must fail. Run:
+
+```bash
+python workbench/arachne-course/verify_folded_slider.py A/final.glb \
+  --buckle-ref V5.glb --strap-ref THREADED.glb --out A/fold-geometry-proof.json
+python workbench/arachne-course/verify_folded_slider.py B/final.glb \
+  --buckle-ref V5.glb --strap-ref THREADED.glb --out B/fold-geometry-proof.json
+python workbench/arachne-course/compare_slider_positions.py A B
+RUNTIME/runtime/node/bin/node workbench/arachne-course/verify_fold_static_pose.mjs RUNTIME A B B/static-pose-proof.json
+```
+
+The actual mesh cut (X=0.123 mm) produces a matched-scale section diagram.
+No stitching, lock, load or cloth simulation is claimed. The archive plan
+can now conservatively describe a one-axis paired endpoint redistribution
+when ordered triangle records demonstrate a fixed middle, unchanged
+bystanders, same span, and matching endpoint motion. Otherwise display the
+original vertexPatch description; no GUI route is inferred.
+
+The archive-only preview also has an opt-in `--reference-archive THREADED.arcd`
+to recap already taught knowledge. Embedded native recipe v2 base metadata
+and base BIN, operation and stored transform prefixes, the unique boundary
+checkpoint and actual archive GLB bytes must agree. The renderer verifies
+that reference proof again, retains every state with the original teaching
+clock in the manifest, and changes only the derived holds: earlier states
+8 frames, reused boundary 18, subsequent states unchanged. Missing or
+different reference rejects rather than silently compressing. Default
+preview and release paths are unchanged. On the actual second pose, the
+full film is 29.5 s (72 opening + 636 teaching frames); the opt-in reference
+version is 13.42 s (72 + 250) with all nineteen states, retaining normal
+timing for the four new operations.

@@ -72,3 +72,31 @@ class MaterialSurfaceTests(unittest.TestCase):
         mod.verify_material_surface(faces,owners,shifted,owners)
         for bad in (faces[:,[1,0,2]],faces+0.01):
             with self.assertRaises(ValueError):mod.verify_material_surface(faces,owners,bad,owners)
+
+
+class PairedEndRedistributionTests(unittest.TestCase):
+    def test_two_ends_with_unchanged_middle_not_rigid_movement(self):
+        import numpy as np
+        # Ordered triangle corner records of a long strip and a bystander.
+        old=np.array([[[0,0,-.04],[.001,0,-.04],[0,0,-.03]],
+                      [[0,0,-.01],[.001,0,0],[0,0,.01]],
+                      [[0,0,.03],[.001,0,.05],[0,0,.05]],
+                      [[1,0,0],[1,.01,0],[1,0,.01]]],float)
+        owners=np.array([0,0,0,1])
+        new=old.copy()
+        new[0,:,2]+=[.01,.01,.005]
+        new[2,:,2]+=[.005,.01,.01]
+        p=mod.paired_end_redistribution(old,owners,new,owners,{0})
+        self.assertEqual(p['kind'],'paired-end-redistribution')
+        self.assertAlmostEqual(p['endShiftMm'],10)
+        self.assertAlmostEqual(p['axisSpanBeforeMm'],p['axisSpanAfterMm'])
+        self.assertIn('no material motion claim',p['basis'])
+        bad_cases=[]
+        pure=old.copy();pure[:3,:,2]+=.01;bad_cases.append(pure)
+        center=new.copy();center[1,1,2]+=.005;bad_cases.append(center)
+        unequal=new.copy();unequal[2,1:,2]+=.005;bad_cases.append(unequal)
+        width=new.copy();width[0,0,0]+=.001;bad_cases.append(width)
+        bystander=new.copy();bystander[3,0,0]+=.01;bad_cases.append(bystander)
+        for bad in bad_cases:
+            self.assertIsNone(mod.paired_end_redistribution(old,owners,bad,owners,{0}))
+        self.assertIsNone(mod.paired_end_redistribution(old,owners,new,owners,{0,1}))

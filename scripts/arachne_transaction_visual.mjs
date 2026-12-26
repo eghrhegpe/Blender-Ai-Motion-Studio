@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {floatingHudOverlay,alphaOccupancy} from './arachne_floating_hud.mjs';
@@ -46,8 +46,16 @@ async function main(){
   check(replay.finalByteExact===true&&native.status==='passed'&&replay.sourceGLBSha256===p.sourceGLBSha256&&native.sourceGLBSha256===p.sourceGLBSha256&&replay.rows.length===native.rows.length&&native.rows.length===p.rows.length&&p.rows.at(-1).checkpointSha256===p.sourceGLBSha256,'archive prefix chain differs');
   if(p.recipeOperations!=null){check(p.recipeOperations===replay.recipeOperations&&p.storedMatrixFrames===replay.storedMatrixFrames&&p.recipeOperations+p.storedMatrixFrames===p.rows.length,'archive operation/frame counts differ');for(const [i,r] of p.rows.entries())check(r.nativeType==='matrixFrame'?r.matrixFrameAt===replay.rows[i].recipeAnchor&&r.committedMeshOperation===false:r.recipeStep===replay.rows[i].recipeStep&&r.committedMeshOperation===true,'archive operation/frame basis differs');}
   for(const [i,r] of p.rows.entries())check(r.state===replay.rows[i].index&&r.state===native.rows[i].index&&r.checkpointSha256===replay.rows[i].sha256&&r.checkpointSha256===native.rows[i].inputSha256&&r.nativeCaptureSha256===native.rows[i].nativeCaptureSha256&&r.nativeType===replay.rows[i].operation.type,'archive prefix row identity differs');
+  check(Boolean(p.referencePacing)===Boolean(arg['--reference-archive']),'reference pacing requires explicit reference archive');
+  if(p.referencePacing){
+   await checked('--reference-archive',p.referencePacing.referenceArchiveSha256);
+   const helper=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../workbench/arachne-course/archive_prefix_plan.py');
+   await run('python',[helper,path.resolve(arg['--archive']),path.resolve(arg['--replay-report']),p.title,planfile,
+    '--reference-archive',path.resolve(arg['--reference-archive']),'--verify-reference-pacing']);
+  }
   for(const [i,r] of p.rows.entries())if(r.nativeCornerDetail){const n=native.rows[i],corner=n.cornerDetail;check(corner&&n.inputSha256===r.checkpointSha256&&corner.inputSha256===r.checkpointSha256&&corner.sha256===r.nativeCornerDetail.sha256&&corner.restoredSha256===n.nativeCaptureSha256&&path.basename(corner.file)===path.basename(r.nativeCornerDetail.png),'native corner capture is not bound to archive row and restored context');}
  }
+ if(!archivePrefix)check(!p.referencePacing&&!arg['--reference-archive'],'reference pacing is archive-prefix only');
  const {background,overlay,prepareNativePopover}=await import(pathToFileURL(v8file)),rows=p.rows;
  check(p.fps===24&&Number.isInteger(p.sourceFrames)&&[p.width,p.height].every(x=>Number.isInteger(x)&&x>=240&&x%2===0)&&rows.length>0,'unsupported film extent / FPS');
  let cursor=0;
@@ -69,6 +77,7 @@ async function main(){
  const plan={W,H,fps:p.fps,frames:{length:p.sourceFrames},chapters:p.chapters.map(c=>({...c,start:c.sourceFrame})),visual};
  const report={schema:'bams-native-transaction-v8-composite-v1',status:'rendering',renderer:'existing exact V8 background + overlay; original native RGBA',v8GitBlob:PIN,planSha256:sha(await fs.readFile(planfile)),sourceArchiveSha256:p.sourceArchiveSha256,sourceCourseSha256:p.sourceCourseSha256,sourceEventsSha256:p.sourceEventsSha256,sourceTimelineSha256:p.sourceTimelineSha256,nativeReportSha256:p.nativeReportSha256,width:p.width,height:p.height,fps:p.fps,frames:p.sourceFrames,seconds:p.sourceFrames/p.fps,sourceEventCount:rows.length,heroSeparate:true,historicalKeys:false,holds:[]};
  if(archivePrefix){report.schema='bams-native-archive-prefix-composite-v1';report.sourceKind='archive-only-prefix';report.sourceGLBSha256=p.sourceGLBSha256;report.derivedTeachingTiming=true;report.replayReportSha256=p.replayReportSha256;report.authoringReceipts=false;report.sourceFilm=false;report.recipeOperations=p.recipeOperations??rows.length;report.storedMatrixFrames=p.storedMatrixFrames??0;report.displayStateCount=rows.length;}
+ if(p.referencePacing)report.referencePacing=p.referencePacing;
  const point=a=>a==null?null:[a[0]*sx,a[1]*sy];
  async function composite(row,hero=false){
   const native=await fs.readFile(row.png);
@@ -176,7 +185,7 @@ async function main(){
  for(const row of rows){
   const png=await composite(row),file=path.join(frameDir,String(row.state).padStart(4,'0')+'.png');
   await fs.writeFile(file,png);
-  report.holds.push({state:row.state,eventIndex:row.eventIndex,...(archivePrefix?{recipeStep:row.recipeStep??null,matrixFrameAt:row.matrixFrameAt??null,committedMeshOperation:row.committedMeshOperation??true,matrixAnglesDegrees:row.matrixAnglesDegrees??[],matrixTranslationsMm:row.matrixTranslationsMm??[]}:{}),sourceFrame:row.sourceFrame,hold:row.hold,nativeCaptureSha256:row.nativeCaptureSha256,checkpointSha256:row.checkpointSha256,frameSha256:sha(png),activeAnchor:row.anchors.active,sourceAnchor:row.anchors.source,sourceLine:row.sourceLine,presentationCrop:row.presentationCrop??null});
+  report.holds.push({state:row.state,eventIndex:row.eventIndex,...(archivePrefix?{recipeStep:row.recipeStep??null,matrixFrameAt:row.matrixFrameAt??null,committedMeshOperation:row.committedMeshOperation??true,matrixAnglesDegrees:row.matrixAnglesDegrees??[],matrixTranslationsMm:row.matrixTranslationsMm??[]}:{}),sourceFrame:row.sourceFrame,hold:row.hold,...(p.referencePacing?{uncompressedSourceFrame:row.uncompressedSourceFrame,uncompressedHold:row.uncompressedHold}:{}),nativeCaptureSha256:row.nativeCaptureSha256,checkpointSha256:row.checkpointSha256,frameSha256:sha(png),activeAnchor:row.anchors.active,sourceAnchor:row.anchors.source,sourceLine:row.sourceLine,presentationCrop:row.presentationCrop??null});
  }
  const hero=await composite(rows.at(-1),true); await fs.writeFile(path.join(out,'hero.png'),hero);
  report.heroSha256=sha(hero);

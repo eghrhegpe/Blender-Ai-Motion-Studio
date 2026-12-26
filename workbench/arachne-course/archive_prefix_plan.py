@@ -12,6 +12,12 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts'))
 import arachne_transaction_visual as v
 
 
+TEACHING_HOLD={'retopology':30,'loft':30,'addPrimitive':24,'vertexPatch':36,
+               'vertexBevel':36,'extrude':42,'inset':42,'deleteElements':42,
+               'subdivideEdges':42,'bridgeEdges':42,'solidify':42,
+               'assignMaterial':18,'matrixFrame':48}
+
+
 def glb_document(b):
     v.require(b[:4]==b'glTF' and struct.unpack_from('<I',b,8)[0]==len(b),'invalid GLB')
     size,kind=struct.unpack_from('<II',b,12)
@@ -192,6 +198,40 @@ def verify_material_surface(before_faces,before_owners,after_faces,after_owners)
     v.require(signature(before_faces,before_owners)==signature(after_faces,after_owners),'material operation changed oriented surface geometry')
 
 
+def paired_end_redistribution(before, before_owners, after, after_owners, active):
+    """Conservative world-coordinate description, not material sliding.
+
+    Only same ordered triangle records, one target, unchanged bystanders,
+    one long axis, both end regions and an unchanged middle are supported.
+    A pure translation or any changed width/height falls back to vertexPatch.
+    """
+    tol=1e-8
+    if before is None or after.shape!=before.shape or len(active)!=1 or not np.array_equal(before_owners,after_owners):return None
+    own=after_owners==next(iter(active))
+    if not own.any() or not np.array_equal(before[~own],after[~own]):return None
+    a=before[own].reshape(-1,3);b=after[own].reshape(-1,3)
+    delta=b-a;old_span=np.ptp(a,axis=0);axis=int(np.argmax(old_span))
+    if old_span[axis]<=tol or np.any(np.abs(np.delete(delta,axis,axis=1))>tol):return None
+    along=a[:,axis];other=b[:,axis];changes=delta[:,axis]
+    move=np.abs(changes)>tol;remain=~move
+    if not move.any() or not remain.any():return None
+    lo,hi=along.min(),along.max();nlo,nhi=other.min(),other.max()
+    shift=nlo-lo
+    if abs(shift)<=tol or abs((nhi-hi)-shift)>tol or abs((nhi-nlo)-(hi-lo))>tol:return None
+    keep_lo,keep_hi=along[remain].min(),along[remain].max()
+    if keep_hi-keep_lo<.1*(hi-lo) or not keep_lo<((lo+hi)/2)<keep_hi:return None
+    left=move&(along<keep_lo-tol);right=move&(along>keep_hi+tol)
+    if not left.any() or not right.any() or np.any(move&~(left|right)):return None
+    if np.any(changes[move]*shift<=0) or np.any(np.abs(changes[move])>abs(shift)+tol):return None
+    # Verify measured extrema themselves move; this is an endpoint geometry
+    # statement only, not the trajectory or total centreline length.
+    if np.any(np.abs(changes[np.abs(along-lo)<=tol]-shift)>tol) or np.any(np.abs(changes[np.abs(along-hi)<=tol]-shift)>tol):return None
+    return {'kind':'paired-end-redistribution','worldAxis':'XYZ'[axis],
+            'endShiftMm':float(shift*1000),'axisSpanBeforeMm':float((hi-lo)*1000),
+            'axisSpanAfterMm':float((nhi-nlo)*1000),'unchangedMiddleMm':[float(keep_lo*1000),float(keep_hi*1000)],
+            'basis':'same ordered world triangle records, one axis; no material motion claim'}
+
+
 def build(archive,root,title):
     archive,root=Path(archive).resolve(),Path(root).resolve()
     with zipfile.ZipFile(archive) as z:
@@ -232,26 +272,31 @@ def build(archive,root,title):
         q=projected[np.isin(owners,list(active))].reshape(-1,3);targetRect=[float(q[:,0].min()),float(q[:,1].min()),float(q[:,0].max()),float(q[:,1].max())]
         measured=None;detail='';native_corner=None;topology_metrics=None
         if typ=='retopology':
-            title_op='构造网格 · '+op['nodeName'];cue=f"{len(op['points'])} 顶点 · {len(op['quads'])} 四边面";measured=[float(span[k]/1000) for k in [0,2,1]];hold=30;category='form'
+            title_op='构造网格 · '+op['nodeName'];cue=f"{len(op['points'])} 顶点 · {len(op['quads'])} 四边面";measured=[float(span[k]/1000) for k in [0,2,1]];hold=TEACHING_HOLD[typ];category='form'
         elif typ=='loft':
-            title_op='截面放样 · '+op['nodeName'];cue=f"{len(op['sections'])} 截面 · {op['segments']} 分段";measured=[float(span[k]/1000) for k in [0,2,1]];hold=30;category='form'
+            title_op='截面放样 · '+op['nodeName'];cue=f"{len(op['sections'])} 截面 · {op['segments']} 分段";measured=[float(span[k]/1000) for k in [0,2,1]];hold=TEACHING_HOLD[typ];category='form'
         elif typ=='addPrimitive':
-            shape=op['shape'];title_op='添加基础形体 · '+op['nodeName'];cue='原生形体 '+shape;measured=[float(span[k]/1000) for k in [0,2,1]];hold=24;category='form'
+            shape=op['shape'];title_op='添加基础形体 · '+op['nodeName'];cue='原生形体 '+shape;measured=[float(span[k]/1000) for k in [0,2,1]];hold=TEACHING_HOLD[typ];category='form'
         elif typ=='vertexPatch':
-            title_op='调整顶点 · '+op['nodeName'];cue=f"{len(op['moves'])} 个顶点位置";measured=[float(span[k]/1000) for k in [0,2,1]];hold=36;category='shape'
+            title_op='调整顶点 · '+op['nodeName'];cue=f"{len(op['moves'])} 个顶点位置";measured=[float(span[k]/1000) for k in [0,2,1]];hold=TEACHING_HOLD[typ];category='shape'
+            position_metrics=paired_end_redistribution(prev_faces,prev_owners,faces,owners,active)
+            if position_metrics:
+                title_op='两端长度重分配'
+                cue=f"端点 {position_metrics['endShiftMm']:+.1f} mm · 跨度不变"
+                topology_metrics=position_metrics
         elif typ=='vertexBevel':
-            title_op='顶点倒角 · '+op['nodeName'];cue=f"{op['mm']:g} mm · {op.get('segments',1) if op.get('roundCorners') else 1} 段";hold=36;category='corner'
+            title_op='顶点倒角 · '+op['nodeName'];cue=f"{op['mm']:g} mm · {op.get('segments',1) if op.get('roundCorners') else 1} 段";hold=TEACHING_HOLD[typ];category='corner'
             native_corner=corner_detail(s,c,root,faces,owners,opaque,double,project,alpha,W,H,prev_faces,prev_owners)
             anchor=native_corner['contextPoint'] if native_corner else None
         elif typ in ('extrude','inset'):
-            title_op=('挤出' if typ=='extrude' else '内插')+' · '+op['nodeName'];cue=f"{op['mm']:+g} mm";hold=42;category='surface'
+            title_op=('挤出' if typ=='extrude' else '内插')+' · '+op['nodeName'];cue=f"{op['mm']:+g} mm";hold=TEACHING_HOLD[typ];category='surface'
         elif typ in ('deleteElements','subdivideEdges','bridgeEdges','solidify'):
             v.require(prev_bytes is not None,'missing prior topology checkpoint')
             before_doc,_=glb_document(prev_bytes)
             title_op,cue,detail,topology_metrics=topology_operation_semantic(op,before_doc,d)
-            hold=42;category='surface'
+            hold=TEACHING_HOLD[typ];category='surface'
         elif typ=='assignMaterial':
-            title_op='设置材质 · '+op['name'];hold=18;category='material'
+            title_op='设置材质 · '+op['name'];hold=TEACHING_HOLD[typ];category='material'
             if op.get('parts'):
                 v.require(prev_bytes is not None and active=={op['node']},'partial material target not bound to previous prefix')
                 before_doc,_=glb_document(prev_bytes)
@@ -270,7 +315,7 @@ def build(archive,root,title):
             title_op='存档刚体变换';parts=[f'{len(active)} 个部件'];
             if angles:parts.append('转角 '+ '/'.join(f'{a:g}°' for a in angles))
             if translations:parts.append('平移 '+ '/'.join(f'{a:g}mm' for a in translations))
-            cue=' · '.join(parts);hold=48;category='matrix'
+            cue=' · '.join(parts);hold=TEACHING_HOLD[typ];category='matrix'
         else:raise ValueError('unverified operation in pilot '+typ)
         if measured:detail='尺寸 '+' × '.join(f'{span[k]:.1f}' for k in [0,2,1])+' mm'
         if capture.get('profile','cardcase')=='cardcase':phase=1 if i<=4 else 2 if i<=9 else 3
@@ -285,6 +330,22 @@ def build(archive,root,title):
     return {'schema':'bams-native-archive-prefix-v1','status':'passed','scope':'exact archive-only recipe prefix and stored rigid frame; newly derived teaching duration, no historical GUI or authoring receipts','title':title,'width':W,'height':H,'fps':24,'sourceFrames':cursor,'sourceArchiveSha256':v.sha(archive),'sourceGLBSha256':final,'replayReportSha256':v.sha(rp),'nativeReportSha256':v.sha(cp),'v8GitBlob':v.V8_BLOB,'recipeOperations':len(steps),'storedMatrixFrames':len(frames),'finalMeshObjectCount':len(nodes),'finalPrimitiveCount':primitive_count,'chapters':chapters,'rows':rows}
 
 if __name__=='__main__':
-    archive,root,title,out=sys.argv[1:];p=build(archive,root,title)
-    with Path(out).open('x',encoding='utf-8') as f:json.dump(p,f,ensure_ascii=False,indent=2)
-    print('steps',len(p['rows']),'anchors',sum(r['anchors']['active'] is not None for r in p['rows']),'seconds',p['sourceFrames']/24)
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('archive',type=Path);parser.add_argument('root',type=Path)
+    parser.add_argument('title');parser.add_argument('out',type=Path)
+    parser.add_argument('--reference-archive',type=Path)
+    parser.add_argument('--verify-reference-pacing',action='store_true')
+    a=parser.parse_args()
+    if a.verify_reference_pacing:
+        from archive_prefix_pacing import verify_reference_timing
+        v.require(a.reference_archive is not None,'reference archive required for pacing verification')
+        verify_reference_timing(a.archive,a.reference_archive,a.root if a.root.is_file() else a.root/'replay.json',v.load(a.out))
+        print('verified reference prefix and teaching clocks')
+    else:
+        p=build(a.archive,a.root,a.title)
+        if a.reference_archive is not None:
+            from archive_prefix_pacing import prove_reference_prefix,with_reference_timing
+            p=with_reference_timing(p,prove_reference_prefix(a.archive,a.reference_archive,a.root/'replay.json'))
+        with a.out.open('x',encoding='utf-8') as f:json.dump(p,f,ensure_ascii=False,indent=2)
+        print('steps',len(p['rows']),'anchors',sum(r['anchors']['active'] is not None for r in p['rows']),'seconds',p['sourceFrames']/24)
