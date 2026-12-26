@@ -11,6 +11,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {verifyCompiledBamsEvidence,prepareCompiledBamsSource} from './bams_compiled_evidence.mjs';
 import {floatingHudOverlay} from './arachne_floating_hud.mjs';
+import {verifyHexCupGuiStep9} from './hex_cup_gui_bridge.mjs';
 import {makeMeasuredHudBackdrop,HUD_SCRIM,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 const require=createRequire(import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 const gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
@@ -33,10 +34,12 @@ function sourceGuideOccupancy(rgb,width,height,facts){
   for(let y=t;y<=b;y++)if(lo[y]<=r&&hi[y]>=l)return true;return false;};
  return {occupied:pixels?occupied:null,pixels,axis};
 }
-export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext=null,headerCache=null}){
+export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext=null,headerCache=null,hexGuiInput=null}){
  const result=verifyCompiledBamsEvidence({rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext});
  if(!result.verified)throw Error('BAMS derived-route proof failed: '+result.reason);
- const v=result.verified,facts=JSON.parse(factsBytes),sharp=require('sharp'),meta=await sharp(rawBytes).metadata();
+ const v=result.verified,hexGuiProof=hexGuiInput?verifyHexCupGuiStep9({...hexGuiInput,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,topologyBytes,compiledContext:v}):null;
+ if(hexGuiInput&&!hexGuiProof)throw Error('Scoped real hex-cup GUI proof refused');
+ const facts=JSON.parse(factsBytes),sharp=require('sharp'),meta=await sharp(rawBytes).metadata();
  if(meta.format!=='png'||meta.channels!==3||meta.hasAlpha||meta.width!==v.width||meta.height!==v.height)throw Error('Expected exact camera RGB capture, not generated alpha');
  const rgb=await sharp(rawBytes).raw().toBuffer();if(sha(rgb)!==facts.source.rawPixelSha256)throw Error('RGB pixel digest mismatch');
  const W=v.width,H=v.height;
@@ -53,7 +56,7 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  plan={...plan,visual:layout.plan.visual};
  const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:v.detailVisibility?.status==='suppressed'?'特写暂不可见':'',detail:'',value:''}};
  const guide=sourceGuideOccupancy(rgb,W,H,facts);
- const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,region:[24,118,W-24,H-54],occupied:guide.occupied});
+ const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,hexGuiProof,region:[24,118,W-24,H-54],occupied:guide.occupied});
  const svg=await sharp(h.svg).resize(v.width,v.height,{fit:'fill'}).png().toBuffer();
  const headerKey=JSON.stringify([plan.visual,W,H]);
  let measured=headerCache?.get(headerKey);
@@ -76,7 +79,7 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const png=await sharp(rawBytes).composite([...(applied?[measured.layer]:[]),{input:svg}]).removeAlpha().png().toBuffer();
  const evidence={schema:'bams-shared-floating-frame-v1',visualSourceGitBlob:pin,geometrySource:'original BAMS GPU RGB with embedded detail and axes; no new geometry or camera',
   ...v.source,rawPixelSha256:sha(rgb),compositeSha256:sha(png),width:v.width,height:v.height,logicalCanvas:[W,H],sourceFrame:timing.frame,sourceFps:timing.fps,sourceStep:v.stepIndex,snapshotIndex:facts.snapshotIndex,originalCueIndex:timing.cueIndex,originalCueText:timing.cueText,
-  hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,operation:h.operation,headerLayout:layout.evidence,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,objectName:v.objectName,sourceObjectName:v.sourceObjectName,objectPresent:v.objectPresent,multipleObjects:v.multipleObjects,dimensionBasis:v.dimensionBasis},
+  hud:{level:hexGuiProof?.level??v.level,label:hexGuiProof?.label??v.label,basis:hexGuiProof?.basis??v.basis,...(hexGuiProof?{verifiedGuiScope:hexGuiProof}:{}),header:h.header,operation:h.operation,headerLayout:layout.evidence,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,objectName:v.objectName,sourceObjectName:v.sourceObjectName,objectPresent:v.objectPresent,multipleObjects:v.multipleObjects,dimensionBasis:v.dimensionBasis,...(v.recorded?{recorded:v.recorded,frameVerification:v.frameVerification,programmaticFrameSha256:v.programmaticFrameSha256}:{})},
   geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,objects:v.geometryObjects,guideProtection:{sourcePixels:guide.pixels,axis:guide.axis??null,scope:'floating-popup placements only; existing fixed header and rail unchanged',marginPx:7},...(v.detailVisibility?{detailVisibility:v.detailVisibility}:{}),anchorAuthority:v.detailRect?'embedded source detail projection only; no additional model anchor or ray claim':'no model anchor or ray claim'}};
  return {png,svg:h.svg,evidence};
 }
@@ -103,6 +106,9 @@ async function main(){
   await fs.writeFile(path.join(out,stem+'.json'),JSON.stringify(evidence,null,2)+'\n',{flag:'wx'});results.push(evidence);
  }
  const indices=results.map(e=>e.sourceFrame);const contiguous=indices.every((f,i)=>i===0||f===indices[i-1]+1);
- await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({schema:'bams-shared-floating-batch-v1',sourceFrameCount:results.length,sourceFrames:indices,sourceFps:results[0].sourceFps,contiguous,noInterpolation:true,frames:results},null,2)+'\n',{flag:'wx'});
+ const stepLevels=new Map();
+ for(const row of results){const prev=stepLevels.get(row.sourceStep);if(prev&&prev!==row.hud.level)throw Error('One source step cannot mix evidence levels');stepLevels.set(row.sourceStep,row.hud.level);}
+ const counts={steps:Object.fromEntries([...new Set(stepLevels.values())].map(k=>[k,[...stepLevels.values()].filter(v=>v===k).length])),frames:Object.fromEntries([...new Set(results.map(r=>r.hud.level))].map(k=>[k,results.filter(r=>r.hud.level===k).length]))};
+ await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({schema:'bams-shared-floating-batch-v1',sourceFrameCount:results.length,sourceFrames:indices,sourceFps:results[0].sourceFps,contiguous,noInterpolation:true,frames:results,evidenceLevels:{counts,steps:[...stepLevels].map(([step,level])=>({step,level}))}},null,2)+'\n',{flag:'wx'});
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)main().catch(e=>{console.error(e.message);process.exitCode=1;});

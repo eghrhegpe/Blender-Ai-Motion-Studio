@@ -106,9 +106,16 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
     elif frames is None and a.raw_dir:frames=[r['frame'] for r in json.loads((a.raw_dir/'manifest.json').read_text())['frames']]
     require(frames and len(set(frames))==len(frames) and frames==sorted(frames) and all(n in sample_map for n in frames),'select actual operation frames only, not intro/outro')
     require(a.still_only or frames==list(range(frames[0],frames[-1]+1)),'MP4 requires contiguous original frames; use --still-only for sparse samples')
-    allowed={'ADD','CYL','PLANE','S','APPLY','G','D','TAB','FACE','I','R','E','ALL','BOUNDARY','CLEAR','BEVEL','EXIT','PRE'}
     selected_steps={sample_map[n]['stepIndex'] for n in frames}
-    require(all(compiled[i-1]['op'] in allowed for i in selected_steps),'unsupported operation in selected course; no synthetic route')
+    # Use exactly the same declared capability as the trusted Node verifier.
+    # Unknown legal compiler operations are NOT caught verifier failures.
+    capability_code="""import fs from 'node:fs';import {pathToFileURL} from 'node:url';
+const m=await import(pathToFileURL(process.argv[1]));const steps=JSON.parse(fs.readFileSync(process.argv[2]));
+console.log(JSON.stringify(steps.map((_,i)=>m.declaredBamsRoute(steps,i))));"""
+    capabilities=json.loads(subprocess.check_output([a.node,'--input-type=module','-e',capability_code,
+        str(ROOT/'scripts/bams_compiled_evidence.mjs'),str(files['compiledBytes'])],text=True))
+    require(len(capabilities)==len(compiled) and all(x['level'] in ('equivalent-derived','recorded-programmatic') for x in capabilities),'invalid compiled route capabilities')
+    recorded_frames=[n for n in frames if capabilities[sample_map[n]['stepIndex']-1]['level']=='recorded-programmatic']
     expected={'software':'Blender',**before,'compiledSha256':sha(files['compiledBytes'])}
     # Both the actual renderer and independent first-surface verifier must
     # read the exact same checked camera track, not recompute their own fit.
@@ -153,6 +160,60 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
             require(path.parent==proof_dir and path.name==f"frame-{row['frame']:06d}.detail-proof.json" and sha(path)==row['sha256'],'trusted proof digest/path mismatch')
             detail_receipts[row['frame']]={'detailProofText':path.read_bytes().decode('utf-8'),'detailProofSha256':sha(path)}
         if track:require(sha(track)==expected['cameraTrackSha256'],'checked camera track changed during detail verification')
+    programmatic_receipts={}
+    if recorded_frames:
+        # Re-evaluate real film geometry/camera/overlay independently of raw
+        # capture, using the same source and checked camera track. There is no
+        # rasterization here and no claim of an independent geometry algorithm.
+        programmatic_input=out/'programmatic-frame-input.json'
+        programmatic_output=out/'programmatic-frames.json'
+        write(programmatic_input,recorded_frames)
+        code="""
+import sys,json,hashlib
+from pathlib import Path
+import numpy as np
+course,engine,input_path,output_path=sys.argv[1:]
+sys.argv=[sys.argv[0],course]
+sys.path.insert(0,engine)
+import cut, director, film, overlay, lesson_ir
+from pointer import viewtime
+rows=[]
+for n in json.loads(Path(input_path).read_text()):
+    m=lesson_ir.sample(n)
+    i,q,geometry,_,names=film.data(m.scene_time)
+    if i!=m.step:raise ValueError('programmatic frame differs from lesson IR')
+    vt=viewtime(m.step,m.local,m.phase)
+    right,up,eye,zoom,_,origin,_=film.layout(vt,geometry)
+    model_rect=None
+    if geometry:
+        world=np.vstack(geometry)[:,:3]
+        xy=np.array(origin)+zoom*(world@np.array([right,-up]).T)
+        lo,hi=xy.min(0),xy.max(0)
+        model_rect=[float(lo[0]),float(lo[1]),float(hi[0]-lo[0]),float(hi[1]-lo[1])]
+    info=overlay.editstate(i,q)
+    selection=None
+    if info is not None:
+        mode,pts,edges,faces,sel=info
+        selection={'mode':mode,'vertexCount':len(pts),'edgeCount':len(edges),'faceCount':len(faces),
+                   'selectedVertices':list(map(int,sel[0])),'selectedEdges':list(map(int,sel[1])),'selectedFaces':list(map(int,sel[2]))}
+    rows.append({'frame':n,'stepIndex':i+1,'phase':float(q),'snapshotIndex':lesson_ir.snapshot(i,q),'objectNames':list(names),
+                 'camera':{'right':right.tolist(),'up':up.tolist(),'eye':eye.tolist(),'origin':list(map(float,origin)),'zoom':float(zoom)},
+                 'modelRect':model_rect,'selection':selection})
+receipts=[]
+for row in rows:
+    text=json.dumps(row,ensure_ascii=False,allow_nan=False,separators=(',',':'))
+    receipts.append({'frame':row['frame'],'sha256':hashlib.sha256(text.encode('utf-8')).hexdigest(),'proofText':text})
+Path(output_path).write_text(json.dumps(receipts,ensure_ascii=False,allow_nan=False),encoding='utf8')
+"""
+        subprocess.run([sys.executable,'-c',code,str(course),str(engine),str(programmatic_input),str(programmatic_output)],cwd=capture_cwd,env=capture_env,check=True)
+        programmatic_data=json.loads(programmatic_output.read_text())
+        require([row['frame'] for row in programmatic_data]==recorded_frames,'programmatic frame evaluation omitted or reordered source frames')
+        for row in programmatic_data:
+            text=row['proofText']
+            require(hashlib.sha256(text.encode('utf-8')).hexdigest()==row['sha256'] and json.loads(text)['frame']==row['frame'],'programmatic frame receipt bytes differ')
+            programmatic_receipts[row['frame']]={'programmaticFrameText':text,'programmaticFrameSha256':row['sha256']}
+        if track:require(sha(track)==expected.get('cameraTrackSha256',sha(track)),'checked camera track changed during programmatic evaluation')
+        for k,f in files.items():require(sha(f)==expected[keymap[k]],'source changed during programmatic evaluation: '+k)
     host_rows=[]
     for row in raw_manifest['frames']:
         n=row['frame'];stem=f'frame-{n:06d}'
@@ -166,13 +227,14 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
         require(semantic(json.loads(raw_comp.read_text()))==semantic(compiled[idx]),'captured operation differs from independent compiler')
         require(facts['snapshotIndex']==sample['snapshotIndex'] and abs(facts['actualPhase']-sample['phase'])<1e-8 and facts['timing']['cueIndex']==sample['cueIndex'] and facts['timing']['cueText']==sample['cueText'],'capture frame differs from independent lesson_ir')
         require(all(facts['source'][k]==v for k,v in before.items()),'actual input source binding mismatch')
-        host_rows.append({'frame':n,'expected':{'stepIndex':idx+1,'timing':sample,'factsSha256':sha(raw_json),'rawSha256':sha(raw_png),'compiledStepSha256':sha(raw_comp),**detail_receipts.get(n,{})}})
+        host_rows.append({'frame':n,'expected':{'stepIndex':idx+1,'timing':sample,'factsSha256':sha(raw_json),'rawSha256':sha(raw_png),'compiledStepSha256':sha(raw_comp),**detail_receipts.get(n,{}),**programmatic_receipts.get(n,{})}})
     host=out/'trusted-host-manifest.json'
     write(host,{'files':{k:str(v.resolve()) for k,v in files.items()},'expected':expected,'frames':host_rows})
     shared=out/'shared'
     subprocess.run([a.node,str(ROOT/'scripts/blender_dsl_floating_hud.mjs'),str(host),str(raw),str(v8),str(shared)],cwd=out,env=env,check=True) # exactly one Node batch
     manifest=json.loads((shared/'manifest.json').read_text())
     require(manifest['sourceFrames']==frames and manifest['sourceFrameCount']==len(frames) and manifest['sourceFps']==ti['fps'] and manifest['noInterpolation'] is True,'composition changed source timeline')
+    require(all(row['hud']['level']==capabilities[row['sourceStep']-1]['level'] for row in manifest['frames']),'composed evidence level differs from declared route')
     video=None
     if not a.still_only:
         video=out/'shared.mp4'
@@ -186,6 +248,8 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
     if a.verified_detail and track:require(sha(track)==expected['cameraTrackSha256'],'checked camera track changed during composition')
     write(out/'result.json',{'schema':'bams-opt-in-shared-proof-v1','scope':scope,'source':expected,'sourceFrames':frames,'sourceSteps':sorted(selected_steps),'fps':ti['fps'],'visualGitBlob':PIN,
           'rawManifestSha256':sha(raw/'manifest.json'),'sharedManifestSha256':sha(shared/'manifest.json'),'videoSha256':sha(video) if video else None,
+          'evidenceLevels':manifest['evidenceLevels'],
+          **({'programmaticFrameReceiptsSha256':sha(programmatic_output)} if recorded_frames else {}),
           **({'detailVerificationManifestSha256':sha(out/'detail-verification'/'manifest.json')} if a.verified_detail else {}),
           'verifiedGui':False,'presentation':'derived BAMS recipe with actual GPU source, not GUI historical keys'})
     print('Shared proof:'+str(out)+' | frames '+str(len(frames)))

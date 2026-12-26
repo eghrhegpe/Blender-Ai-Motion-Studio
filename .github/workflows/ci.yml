@@ -67,4 +67,4 @@ jobs:
         with:
           node-version: '24.22.3'
       - name: Shared geometry and HUD fast checks
-        run: node --test tests/test_actual_plane_routes.mjs tests/test_actual_pre_routes.mjs tests/test_actual_edit_move_routes.mjs tests/test_selected_detail_contract.mjs tests/test_arachne_hud.mjs tests/test_bams_compiled_evidence.mjs
+        run: node --test tests/test_actual_plane_routes.mjs tests/test_actual_pre_routes.mjs tests/test_actual_edit_move_routes.mjs tests/test_recorded_programmatic.mjs tests/test_hex_cup_gui_bridge.mjs tests/test_selected_detail_contract.mjs tests/test_arachne_hud.mjs tests/test_bams_compiled_evidence.mjs

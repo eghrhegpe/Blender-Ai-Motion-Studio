@@ -151,6 +151,51 @@ export function verifyEdgeModeClear(before,after){
  assert(equal(before.v,after.v)&&equal(before.e,after.e)&&equal(before.f,after.f),'edge-mode clear changed actual cage');
  assert(after.sel.every(g=>g.length===0),'edge-mode clear left selected geometry');
 }
+// Capability is decided solely by the authoritative compiler's operation and
+// parameter shape, before any geometry receipt is examined. A geometry failure
+// of a declared equivalent route must NEVER become a recorded route.
+const equivalentOps=new Set(['ADD','CYL','PLANE','S','APPLY','G','D','TAB','FACE','I','R','E','ALL','BOUNDARY','CLEAR','BEVEL','EXIT','PRE']);
+export function declaredBamsRoute(compiled,idx){
+ const c=compiled[idx];assert(c&&typeof c.op==='string'&&Array.isArray(c.args),'missing compiled operation');
+ const a=c.args;let reason=null;
+ if(!equivalentOps.has(c.op))reason='operation-not-implemented';
+ else if(c.op==='S'){
+  if(a.length===2&&!/^[XYZ]$/.test(a[0]))reason='scale-axis-variant-not-implemented';
+  else if(c.in_edit&&a.length!==2)reason='edit-scale-uniform-not-implemented';
+  else if(c.in_edit&&compiled.slice(0,idx).filter(x=>x.op==='PIVOT').at(-1)?.args[0]==='CURSOR')reason='cursor-pivot-scale-not-implemented';
+ }else if(c.op==='R'&&!c.in_edit)reason='object-rotation-not-implemented';
+ else if(c.op==='D'&&(c.in_edit||a.length!==2))reason='duplicate-variant-not-implemented';
+ else if(c.op==='FACE'&&!c.normal)reason='face-target-variant-not-implemented';
+ else if(c.op==='BEVEL'&&a.length!==2)reason='bevel-variant-not-implemented';
+ else if(c.op==='CYL'&&c.segments>128)reason='cylinder-segment-variant-not-implemented';
+ else if(c.op==='E'&&a.length!==2)reason='extrude-variant-not-implemented';
+ return Object.freeze({level:reason?'recorded-programmatic':'equivalent-derived',reason});
+}
+function recordedRoute(d,idx,capability){
+ const c=d.compiled[idx],o=d.original[idx],old=d.snaps[idx].at(-1),active=d.snaps[idx+1].at(-1);
+ assert(typeof o.cmd==='string'&&o.cmd.split(' ')[0]===c.op,'recorded operation differs from original course');
+ assert(typeof c.title==='string'&&c.title&&c.args.every(a=>typeof a==='string'),'invalid recorded operation parameters');
+ // Only compiler fields, not generated/handwritten hints. Keep the unabridged
+ // parameters in evidence; the card presents the actual concise recipe.
+ const keys=['axis','normal','near','where'].filter(k=>c[k]!==undefined&&c[k]!==null);
+ if(c.normal)keys.push('normal_tol');
+ if(c.where==='open-chains')keys.push('every');
+ if(c.boundary)keys.push('boundary');
+ if(c.op==='CUT')keys.push('cuts');
+ if(['CYL','CIRC','CRAD','SEG'].includes(c.op))keys.push('segments');
+ if(c.op==='D')keys.push('linked');
+ if(c.name)keys.push('name');
+ const parameters=Object.fromEntries(keys.map(k=>[k,Array.isArray(c[k])?Object.freeze([...c[k]]):c[k]]));
+ const command=[c.op,...c.args].join(' ');
+ const axis=c.axis&&!c.args.includes(c.axis)?' · '+c.axis+'轴':'';
+ const objectName=active?.[4]??old?.[4]??null;
+ const dimension=command+axis+(objectName?' · '+objectName:'');
+ return {title:c.title,keys:[],sequence:[],menu:'',dimension,dimensionBasis:'original course command and bound compiler parameters; no human input or equivalent geometry rule verified',
+  topology:{before:topologyState(d.topology[idx-1]),after:topologyState(d.topology[idx])},
+  geometryObjects:{activeBefore:old?.[4]??null,activeAfter:objectName,bystanders:[],added:null,scope:'source identities only; no bystander equivalence claim'},
+  geometryEvidence:'same-source evaluated frame projection and selection; operation equivalence not verified',
+  recorded:Object.freeze({reason:capability.reason,originalCommand:o.cmd,compiledCommand:command,args:Object.freeze([...c.args]),parameters:Object.freeze(parameters),inEdit:c.in_edit,sourceBefore:Object.freeze(d.snaps[idx].map(x=>x[4])),sourceAfter:Object.freeze(d.snaps[idx+1].map(x=>x[4]))})};
+}
 function measureRoute(d,idx){
  if(d.routeCache.has(idx))return d.routeCache.get(idx);
  const c=d.compiled[idx],original=d.original[idx],seq=c.keys.split(' → '),arg=c.args,op=c.op,b=d.topology[idx-1]??null,a=d.topology[idx]??null;
@@ -361,7 +406,10 @@ export function verifyCompiledBamsEvidence(input={}){
   assert(prepared.has(context)&&Object.keys(sourceKeys).every(k=>context.source[k]===expected[k]),'untrusted source context');
   for(const [k,v] of Object.entries({factsSha256:factsBytes,rawSha256:rawBytes,compiledStepSha256:compiledStepBytes}))compareSha(k,v,expected);
   assert(expected.software==='Blender'&&Number.isInteger(expected.stepIndex)&&expected.stepIndex>=1,'invalid host course context');
-  const facts=JSON.parse(bytes(factsBytes)),d=privateData.get(context),idx=expected.stepIndex-1,c=d.compiled[idx],route=measureRoute(d,idx);
+  const facts=JSON.parse(bytes(factsBytes)),d=privateData.get(context),idx=expected.stepIndex-1,c=d.compiled[idx];
+  const capability=declaredBamsRoute(d.compiled,idx),programmatic=capability.level==='recorded-programmatic';
+  // Never catch a failed declared equivalent route and downgrade its evidence.
+  const route=programmatic?recordedRoute(d,idx,capability):measureRoute(d,idx);
   for(const k of ['rawSha256','courseSha256','meshSha256','topologySha256','rendererSha256','sceneSha256','lessonIrSha256'])assert(facts.source?.[k]===expected[k],'render binding mismatch '+k);
   const f=facts.step,q=facts.actualPhase,snapshot=facts.snapshotIndex;
   assert(f?.index===idx+1&&facts.actualStepIndex===idx+1&&finite(q),'wrong real step');
@@ -373,8 +421,15 @@ export function verifyCompiledBamsEvidence(input={}){
   const cap=JSON.parse(bytes(compiledStepBytes));
   const withoutDirector=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!['view','view_dur','view_auto'].includes(k)));
   assert(facts.source.compiledStepSha256===expected.compiledStepSha256&&equal(withoutDirector(cap),withoutDirector(c)),'raw compiled-step differs from independent compiler output');
-  assert(f.op===c.op&&equal(f.args,c.args)&&f.title===c.title&&equal(f.hints,c.hints)&&f.chapter===c.chapter+1&&f.guiStatus==='candidate-not-executed'&&equal(f.keys,route.sequence),'raw lesson_ir differs from compiled step');
-  assert(equal(facts.selection??null,selectionAt(d,idx,q)),'raw selection differs from actual topology state');
+  assert(f.op===c.op&&equal(f.args,c.args)&&f.title===c.title&&equal(f.hints,c.hints)&&f.chapter===c.chapter+1&&f.guiStatus==='candidate-not-executed'&&equal(f.keys,programmatic?c.keys.split(' → '):route.sequence),'raw lesson_ir differs from compiled step');
+  let programmaticFrame=null;
+  if(programmatic){
+   assert(typeof expected.programmaticFrameText==='string'&&hex(expected.programmaticFrameSha256)&&sha(Buffer.from(expected.programmaticFrameText,'utf8'))===expected.programmaticFrameSha256,'missing or invalid same-source programmatic frame receipt');
+   const rec=programmaticFrame=JSON.parse(expected.programmaticFrameText);
+   assert(rec&&rec.frame===t.frame&&rec.stepIndex===idx+1&&rec.snapshotIndex===snapshot&&close(rec.phase,q,1e-8),'missing or contradictory same-source programmatic frame check');
+   assert(equal(facts.selection??null,rec.selection??null),'recorded selection differs from independently evaluated frame');
+   assert(equal(facts.objectNames,rec.objectNames),'recorded object identities differ from independently evaluated frame');
+  }else assert(equal(facts.selection??null,selectionAt(d,idx,q)),'raw selection differs from actual topology state');
   assert(equal(facts.objectNames,d.snaps[snapshot].map(o=>o[4])),'raw object identities differ from actual snapshot');
   const w=facts.width,h=facts.height;
   assert(facts.schema==='bams.raw-viewport.v1'&&facts.colorMode==='RGB'&&facts.presentation?.alpha===false&&facts.presentation.oldLessonPanel===false&&facts.presentation.oldTopBar===false&&facts.presentation.oldOpHud===false&&Number.isInteger(w)&&Number.isInteger(h)&&w>=640&&h>=360,'invalid raw RGB extent');
@@ -386,7 +441,20 @@ export function verifyCompiledBamsEvidence(input={}){
   // interpolation, route proof is based on endpoints; only the source-bound
   // actual render footprint is used as a conservative placement guard.
   const stable=q>=1.8||['CYL','ADD','PLANE'].includes(c.op)&&q<.85||c.op==='BEVEL'&&q<.48||['TAB','FACE','ALL','EXIT','APPLY','BOUNDARY','CLEAR','PRE'].includes(c.op);
-  if(['S','G'].includes(c.op)&&c.in_edit){
+  if(programmatic){
+   // An isolated host process re-evaluates the real film source without
+   // rasterizing it. This is a same-source consistency check, NOT a new
+   // independent geometric algorithm or keyboard-equivalence verification.
+   const rec=programmaticFrame;
+   for(const k of ['right','up','eye','origin'])assert(near(cam[k],rec.camera?.[k],1e-8),'recorded camera differs: '+k);
+   assert(close(cam.zoom,rec.camera?.zoom,1e-8),'recorded camera zoom differs');
+   const bound=xyxy(rec.modelRect);
+   assert(bound?rect(modelRect,w,h)&&modelRect.every((v,i)=>Math.abs(v-bound[i])<=2):modelRect===null,'recorded model projection differs from independently evaluated source frame');
+   if(q>=1.8){
+    const endpoint=boxOf(current,project);
+    assert(endpoint?rect(modelRect,w,h)&&modelRect.every((v,i)=>Math.abs(v-endpoint[i])<=2):modelRect===null,'recorded stable endpoint differs from frozen mesh');
+   }
+  }else if(['S','G'].includes(c.op)&&c.in_edit){
    // Source commits at .48, then smoothstep (q-.47)/1.15. Endpoint
    // correspondence was independently proven; check the actual projected
    // interpolation, including unchanged bystanders, not just its envelope.
@@ -415,7 +483,7 @@ export function verifyCompiledBamsEvidence(input={}){
   const detailVisibility=verifySelectedDetailProof(facts,expected,c.op,route.geometryObjects.activeAfter);
   const guards=modelRect?[modelRect]:[],detail=facts.detail,detailRect=xyxy(detail?.panelRect);
   if(detail){
-   assert(['BEVEL','BOUNDARY','CLEAR'].includes(c.op)&&detail.embedded===true&&detail.label==='边缘细节'&&rect(detailRect,w,h)&&detail.featureM===(c.op==='BEVEL'?Number(c.args[0]):null)&&vec(detail.targetWorld,3)&&vec(detail.targetScreen,2)&&project(detail.targetWorld).every((v,k)=>Math.abs(v-detail.targetScreen[k])<1),'bad embedded bevel detail');
+   assert((['BEVEL','BOUNDARY','CLEAR'].includes(c.op)||programmatic&&c.op==='LOOP')&&detail.embedded===true&&detail.label==='边缘细节'&&rect(detailRect,w,h)&&detail.featureM===(c.op==='BEVEL'?Number(c.args[0]):null)&&vec(detail.targetWorld,3)&&vec(detail.targetScreen,2)&&project(detail.targetWorld).every((v,k)=>Math.abs(v-detail.targetScreen[k])<1),'bad embedded bevel detail');
    guards.push(detailRect);assert(rect(detail.labelBounds,w,h),'missing detail title bounds');guards.push(detail.labelBounds);
    const [x,y]=detail.targetScreen,endX=detailRect[0]>cam.origin[0]?detailRect[0]:detailRect[2],endY=(detailRect[1]+detailRect[3])/2;
    guards.push([Math.max(0,Math.min(x,endX)-18),Math.max(0,Math.min(y,endY)-18),Math.min(w,Math.max(x,endX)+18),Math.min(h,Math.max(y,endY)+18)]);
@@ -423,7 +491,7 @@ export function verifyCompiledBamsEvidence(input={}){
   const axisRect=xyxy(facts.axisGizmoRect);assert(rect(axisRect,w,h),'missing actual axis gizmo bounds');guards.push(axisRect);
   for(const g of facts.extraProtectedRects??[]){assert(rect(g,w,h),'invalid extra protected rectangle');guards.push(g);}
   const freezeBox=x=>x?Object.freeze([...x]):null;
-  const v=Object.freeze({kind:'bams-equivalent-derived',level:'equivalent-derived',label:'等效推导',scope:'等效推导 · 未实测',software:'Blender',stepIndex:idx+1,operation:c.op,title:route.title,objectName:route.geometryObjects.activeAfter,sourceObjectName:c.op==='D'?route.geometryObjects.activeBefore:null,objectPresent:facts.objectNames.includes(route.geometryObjects.activeAfter),multipleObjects:d.multipleObjects,courseTitle:d.course.title,chapterTitle:d.course.chapters[c.chapter]?.title??'',keys:Object.freeze(route.keys),sequence:Object.freeze(route.sequence),menu:route.menu,dimension:route.dimension,dimensionBasis:route.dimensionBasis,basis:'bound BAMS DSL compiler operation and '+route.geometryEvidence+'; not executed GUI keys',cueIndex:facts.timing.cueIndex,cueText:facts.timing.cueText,factsSha256:expected.factsSha256,rawSha256:expected.rawSha256,source:Object.freeze({...context.source,factsSha256:expected.factsSha256,rawSha256:expected.rawSha256,compiledStepSha256:expected.compiledStepSha256}),topology:Object.freeze(route.topology),geometryObjects:Object.freeze({...route.geometryObjects,bystanders:Object.freeze([...route.geometryObjects.bystanders])}),guards:Object.freeze(guards.map(freezeBox)),width:w,height:h,modelRect:freezeBox(modelRect),detailRect:freezeBox(detailRect),axisRect:freezeBox(axisRect),detailVisibility});
+  const v=Object.freeze({kind:programmatic?'bams-recorded-programmatic':'bams-equivalent-derived',level:capability.level,label:programmatic?'程序化操作':'等效推导',scope:programmatic?'程序化操作 · 未验证等效':'等效推导 · 未实测',software:'Blender',stepIndex:idx+1,operation:c.op,title:route.title,objectName:route.geometryObjects.activeAfter,sourceObjectName:c.op==='D'?route.geometryObjects.activeBefore:null,objectPresent:facts.objectNames.includes(route.geometryObjects.activeAfter),multipleObjects:d.multipleObjects,courseTitle:d.course.title,chapterTitle:d.course.chapters[c.chapter]?.title??'',keys:Object.freeze(route.keys),sequence:Object.freeze(route.sequence),menu:route.menu,dimension:route.dimension,dimensionBasis:route.dimensionBasis,basis:'bound BAMS DSL compiler operation and '+route.geometryEvidence+'; not executed GUI keys',cueIndex:facts.timing.cueIndex,cueText:facts.timing.cueText,factsSha256:expected.factsSha256,rawSha256:expected.rawSha256,source:Object.freeze({...context.source,factsSha256:expected.factsSha256,rawSha256:expected.rawSha256,compiledStepSha256:expected.compiledStepSha256}),topology:Object.freeze(route.topology),geometryObjects:Object.freeze({...route.geometryObjects,bystanders:Object.freeze([...route.geometryObjects.bystanders])}),guards:Object.freeze(guards.map(freezeBox)),width:w,height:h,modelRect:freezeBox(modelRect),detailRect:freezeBox(detailRect),axisRect:freezeBox(axisRect),detailVisibility,...(programmatic?{recorded:route.recorded,frameVerification:'same-source independent process projection and selection; no equivalence claim',programmaticFrameSha256:expected.programmaticFrameSha256}:{})});
   trusted.add(v);return {verified:v,reason:null};
  }catch(e){return {verified:null,reason:e.message};}
 }

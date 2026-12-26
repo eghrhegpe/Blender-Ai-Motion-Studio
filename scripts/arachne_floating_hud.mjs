@@ -4,6 +4,7 @@ import {nativeCalloutFragment,targetSafeOverlay} from './arachne_target_callout.
 import {equivalentNativeRoute} from './arachne_hud.mjs';
 import {isTrustedGuiVerification} from './arachne_gui_evidence.mjs';
 import {isTrustedCompiledBamsEvidence} from './bams_compiled_evidence.mjs';
+import {isTrustedHexCupGuiStep9} from './hex_cup_gui_bridge.mjs';
 const finite=Number.isFinite;
 const box=(x,y,w,h)=>[x,y,x+w,y+h];
 const sane=(r,w,h)=>Array.isArray(r)&&r.length===4&&r.every(finite)&&r[0]>=0&&r[1]>=0&&r[2]<=w&&r[3]<=h&&r[0]<r[2]&&r[1]<r[3];
@@ -93,9 +94,11 @@ export function alphaOccupancy(data,width,height,W=width,H=height){
  return ii[y1*stride+x1]-ii[y1*stride+x0]-ii[y0*stride+x1]+ii[y0*stride+x0]>0;};
 }
 /** Compact header surface + existing V8 floating fragments. */
-export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null}){
+export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null}){
  const compiled=isTrustedCompiledBamsEvidence(compiledContext);
  if(compiledContext&&!compiled||compiled&&guiProof)throw Error('Invalid or conflicting compiled route evidence');
+ const hexGui=!!hexGuiProof&&isTrustedHexCupGuiStep9(hexGuiProof,compiledContext);
+ if(hexGuiProof&&!hexGui)throw Error('Unverified scoped hex-cup GUI bridge');
  const W=plan.W,H=plan.H,hasTarget=sane(targetRect,W,H),guards=[targetRect,groupRect,popoverRect].filter(r=>sane(r,W,H));
  const unplaced=compiled?(occupied??null):!guiProof&&(!(frame.active!=null&&render.anchors?.active)||popoverRect||!hasTarget&&!sane(groupRect,W,H))?occupied??(()=>true):null;
  if(guiProof&&!isTrustedGuiVerification(verifiedContext,verificationContext))throw Error('Floating GUI panel requires independently verified receipt');
@@ -111,11 +114,11 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const actualKeys=guiProof?verifiedContext.keys:[];
  const mapped=!guiProof&&hudEvidence?.level==='procedural'?equivalentNativeRoute(sourceStep):null;
  const candidateKeys=mapped?sourceStep.gui.menu.slice(1,2):[];
- const scoped=(compiled?{keys:compiledContext.keys,scope:compiledContext.scope,basis:compiledContext.basis,menu:compiledContext.menu,confirmed:false}:actualKeys.length?{keys:actualKeys,scope:'Blender · 已实测',basis:'verified GUI receipt',menu:null,confirmed:true}:candidateKeys.length?{keys:candidateKeys,scope:'形体入口 · 未实测',basis:mapped.basis,menu:sourceStep.gui.menu.slice(2).join(' › '),confirmed:false}:null);
+ const scoped=(compiled?(compiledContext.keys.length?{keys:hexGui?hexGuiProof.keys:compiledContext.keys,scope:hexGui?hexGuiProof.scope:compiledContext.scope,basis:hexGui?hexGuiProof.basis:compiledContext.basis,menu:compiledContext.menu,confirmed:false}:null):actualKeys.length?{keys:actualKeys,scope:'Blender · 已实测',basis:'verified GUI receipt',menu:null,confirmed:true}:candidateKeys.length?{keys:candidateKeys,scope:'形体入口 · 未实测',basis:mapped.basis,menu:sourceStep.gui.menu.slice(2).join(' › '),confirmed:false}:null);
  // Static editorial header: pinned V8 draws empty op strings (no glyphs).
  // The actual operation and credibility remain once in a source-scoped card.
  const opTitle=compiled?compiledContext.title:String(frame.op?.title??'当前操作');
- const opLabel=compiled?compiledContext.label:guiProof?'已实测':hudEvidence?.level==='procedural'?'程序化操作':'待核验';
+ const opLabel=hexGui?'已实测':compiled?compiledContext.label:guiProof?'已实测':hudEvidence?.level==='procedural'?'程序化操作':'待核验';
  const take=(s,n)=>Array.from(String(s)).slice(0,n).join('');
  const opText=label=>take(opTitle,Math.max(1,23-Array.from(label).length-3))+' · '+label;
  const operationTitle=opText(opLabel);
@@ -167,13 +170,13 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   // At real 960px width the original 38px keycaps need their full size.
   // The compiled route's one-line scope already says this is not real input;
   // wheel count is text, not fabricated keycap. Keep the full source hint in evidence.
-  const label=compiled?opTitle+' · 等效推导':operationTitle;
-  const secondary=compiled?(['TAB','EXIT'].includes(compiledContext.operation)?(named?('对象 · '+named):null):(named&&compiledContext.operation==='D'&&compiledContext.sourceObjectName?((menu||'复制')+' · 源 '+compiledContext.sourceObjectName):(menu||null))):guiProof?null:'形体入口未实测 · '+menu;
+  const label=compiled?opTitle+' · '+(hexGui?'已实测':'等效推导'):operationTitle;
+  const secondary=hexGui?'几何回放 · 非GUI录屏':compiled?(['TAB','EXIT'].includes(compiledContext.operation)?(named?('对象 · '+named):null):(named&&compiledContext.operation==='D'&&compiledContext.sourceObjectName?((menu||'复制')+' · 源 '+compiledContext.sourceObjectName):(menu||null))):guiProof?null:'形体入口未实测 · '+menu;
   const focus=compiled?compiledFocus(compiledContext):-1;
   const keyRows=compiled?compiledKeyRows(overlay,f,render,plan,keys,focus):keyFragment(overlay,f,render,plan,keys,confirmed);
   add('keys',cardFragment(overlay,f,render,plan,label,secondary),keyRows,{keys,scope,basis,menu,anchor:null,operation:{title:opTitle,label:opLabel},displayLabel:label,...objectMeta,...(compiled?{compiledSequence:compiledContext.sequence,focusIndex:focus,focusBasis:'original compiled teaching cue, not historical input',cueText:compiledContext.cueText,rows:keyRows?.rows??[]}: {})});
  }
  if(noKeyOperation&&!dimension&&placement?.mode!=='target-safe-card')add('operation',cardFragment(overlay,f,render,plan,operationTitle,null),null,{operation:{title:opTitle,label:opLabel},anchor:null});
  if(frame.op.cue)add('semantic',cardFragment(overlay,f,render,plan,'操作提示',frame.op.cue),null,{value:frame.op.cue,basis:'existing verified semantic cue',anchor:null});
- return {svg:Buffer.from(base),placement,popups,header:{title:plan.visual.title,credit:plan.visual.credit,theme:plan.visual.theme,operation:'',status:'',keys:[],detail:'',cue:'',value:''},operation:{title:opTitle,label:opLabel,basis:compiled?compiledContext.basis:guiProof?'verified GUI receipt':hudEvidence?.basis??'native source; no GUI receipt'},frame:f};
+ return {svg:Buffer.from(base),placement,popups,header:{title:plan.visual.title,credit:plan.visual.credit,theme:plan.visual.theme,operation:'',status:'',keys:[],detail:'',cue:'',value:''},operation:{title:opTitle,label:opLabel,basis:hexGui?hexGuiProof.basis:compiled?compiledContext.basis:guiProof?'verified GUI receipt':hudEvidence?.basis??'native source; no GUI receipt'},frame:f};
 }

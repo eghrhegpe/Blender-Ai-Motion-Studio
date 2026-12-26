@@ -74,6 +74,56 @@ def detail_evidence(operation,camera_sha):
             'manifestSha256':manifest_sha,'manifestText':manifest_text,
             'counts':counts,'receipts':receipts}
 
+def operation_evidence(operation):
+    """Persist evidence levels in the existing formal proof, not another index."""
+    operation=Path(operation)
+    result=read(operation/'result.json')
+    manifest=operation/'shared'/'manifest.json'
+    need(sha(manifest)==result['sharedManifestSha256'],'formal operation manifest differs')
+    data=read(manifest);frames=data['frames']
+    need([f['sourceFrame'] for f in frames]==result['sourceFrames'],'formal operation frame coverage differs')
+    steps={};counts={'steps':{},'frames':{}};recorded={}
+    for f in frames:
+        step=f['sourceStep'];hud=f['hud'];level=hud['level']
+        need(level in ('equivalent-derived','recorded-programmatic') and hud['hasHistoricalKeys'] is False,
+             'formal operation level or historical input claim differs')
+        if step in steps:need(steps[step]==level,'mixed evidence levels within one operation')
+        steps[step]=level
+        counts['frames'][level]=counts['frames'].get(level,0)+1
+        if level=='recorded-programmatic':
+            need(hud['compiledSequence']==[] and not any(p['kind']=='keys' for p in hud['popups'])
+                 and isinstance(hud.get('recorded'),dict) and isinstance(hud.get('programmaticFrameSha256'),str),
+                 'recorded programmatic frame claims keys or lacks record')
+            if step in recorded:need(recorded[step]==hud['recorded'],'recorded parameters differ within one operation')
+            recorded[step]=hud['recorded']
+        else:
+            need('recorded' not in hud,'equivalent frame carries a conflicting recorded claim')
+    for level in steps.values():counts['steps'][level]=counts['steps'].get(level,0)+1
+    levels={'counts':counts,'steps':[{'step':step,'level':level} for step,level in steps.items()]}
+    need(levels==data['evidenceLevels']==result['evidenceLevels'],'formal operation evidence level summary differs')
+    receipt_sha=result.get('programmaticFrameReceiptsSha256')
+    receipt_text=None
+    if recorded:
+        receipt_path=operation/'programmatic-frames.json'
+        receipt_raw=receipt_path.read_bytes()
+        need(hashlib.sha256(receipt_raw).hexdigest()==receipt_sha,'formal programmatic frame receipt list differs')
+        receipt_text=receipt_raw.decode('utf-8')
+        receipts=json.loads(receipt_text)
+        required=[f for f in frames if f['hud']['level']=='recorded-programmatic']
+        need([r['frame'] for r in receipts]==[f['sourceFrame'] for f in required],'formal programmatic frame checks incomplete')
+        for r,f in zip(receipts,required):
+            text=r['proofText']
+            need(isinstance(text,str) and hashlib.sha256(text.encode('utf-8')).hexdigest()==r['sha256']==f['hud']['programmaticFrameSha256'],
+                 'formal programmatic receipt bytes differ from displayed frame')
+            p=json.loads(text)
+            need(p['frame']==f['sourceFrame'] and p['stepIndex']==f['sourceStep'] and p['snapshotIndex']==f['snapshotIndex'],
+                 'formal programmatic receipt references different frame or step')
+    else:need(receipt_sha is None,'unexpected formal programmatic frame receipts')
+    return {**levels,'sharedManifestSha256':result['sharedManifestSha256'],
+            'recorded':[{'step':step,**row} for step,row in recorded.items()],
+            **({'programmaticFrameReceiptsSha256':receipt_sha,'programmaticFrameReceiptsText':receipt_text} if receipt_sha else {}),
+            'scope':'recorded-programmatic proves source frame consistency, not an equivalent human route'}
+
 def render(course,visuals,source_commit):
     work=course.parent
     fresh=work/'output'/course.stem
@@ -91,6 +141,7 @@ def render(course,visuals,source_commit):
     operation=stage/'operations'
     run(sys.executable,tools/'compose_blender_shared.py',course,'--all-operations','--still-only','--verified-detail','--camera-track',work,'--allow-unsealed-export','--v8-visuals',visuals,'--out',operation)
     detail=detail_evidence(operation,read(proof)['cameraTrackSha256'])
+    operation_levels=operation_evidence(operation)
     timeline=read(operation/'compiler-timeline.json')
     samples=timeline['samples'];need(samples and [x['frame'] for x in samples]==list(range(samples[0]['frame'],samples[-1]['frame']+1)),'incomplete source timeline')
     expected={'fps':timeline['fps'],'introEnd':samples[0]['frame'],'outroStart':samples[-1]['frame']+1,'totalFrames':timeline['totalFrames']}
@@ -120,7 +171,7 @@ def render(course,visuals,source_commit):
         im.convert('RGB').save(stage/'cover.jpg',quality=97)
     full=read(composed/'full-proof.json')
     full.update({'schema':'bams.formal.shared.v1','sourceCommit':source_commit,'timeline':expected,'export':read(proof),'verifiedGui':False,'v8Sha256':sha(visuals),
-      'lessonSha256':sha(lesson),'silentSha256':sha(work/'silent.mp4'),'cueSha256':sha(cue),'probe':probe,'detailVerification':detail,
+      'lessonSha256':sha(lesson),'silentSha256':sha(work/'silent.mp4'),'cueSha256':sha(cue),'probe':probe,'detailVerification':detail,'operationEvidence':operation_levels,
       'cover':{'frame':0,'sourcePngSha256':sha(exact),'jpegSha256':sha(stage/'cover.jpg'),'format':'JPEG quality 97 derivative of actual decoded first frame'}})
     need(sha(course)==source[next(iter(source))] and sha(camera)==read(proof)['cameraTrackSha256'] and all(sha(fresh/k)==v for k,v in artifacts.items()),'frozen geometry/camera changed during shared render')
     write(stage/'shared-render-proof.json',full)

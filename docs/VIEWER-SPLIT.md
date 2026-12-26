@@ -203,3 +203,11 @@ python tools/assemble_blender_shared.py bookends/manifest.json all-operations-pr
 共享 Blender 静态顶栏按 pinned SVG 实际字体栅格测量三段文字，软件署名只在碰撞时右移，至少 12 个净空像素；不加高、不新增排版、不压缩文字。对于根本容纳不下的极长标题仍拒绝，而不是裁切。抽屉办公桌实测 creditX 320→345；修复前后 68 行以下 257,859,840 个像素样本一致，既有短标题坐标不变。测试 `test_actual_desk_edit_scale.mjs`、`test_edit_scale_projection.mjs` 使用 `BAMS_DESK_HOST_MANIFEST` 与 `BAMS_DESK_RAW_DIRECTORY`，其中中间帧测试需要真实变化中的第39步；`test_static_header_raster.mjs` 使用 `V8_OVERLAY_TEST`。
 
 温室原生导演入口（手动验证，不是新的发布源）：`.github/workflows/arachne-directed-preview.yml` 只接受 n21-bench-reveal。复用 `scripts/arachne_native_render.mjs --camera-plan` 的同一原生视口，使用既有 Arachne 0.4.0 官方 Windows runtime、固定 V8 视觉模块、真实 GLB 和 ARCD；原逐件固定渲染路径和 full-release workflow 保留。顶栏固定课名、署名和全课主题「室内设计 / GLASSHOUSE」，章节标记仍在轨道。独立校验实际原生首交、完整 3×3 不透明锚点、实测细节尺寸及静态顶栏字形遮罩。此前 Windows 原生实拍的保留素材重新合成 30 张（28 个 reveal + 2 个 detail），全部通过，不等价于本次新 workflow 已在 Windows 跑完。这个入口仅上传 Actions proof；不能写入 Releases 或注册 Pages。
+
+## 合法未知操作的可信分层（2026-12-26）
+
+已编译的合法操作不再因没有等效人类路线而阻断整个共享影片。能力分流只依据独立编译后的明确操作及已声明支持的参数形态：支持的路线仍必须通过原有严格几何/选区/来源核验，任何矛盾都失败，不能捕获验证失败转成低等级。合法未支持的源步骤标为 `recorded-programmatic`（页面语义「程序化操作」），仅展示实际源命令、参数与对象，不显示候选快捷键或声称 GUI 实测。独立进程重算同源帧的相机、投影与选区并核对原始 RGB 绑定；这不是独立几何求解器。稳定端点及真实细节证明仍需通过，源时间轴不省略。原始 UTF-8 单帧检查回执和逐步证据统计内联已有 `shared-render-proof.json`，不是新的发布索引。
+
+实际逐步末帧实验：书房椅 82/82 帧（76 等效、6 程序化），书房角 183/183 帧（177 等效、6 程序化）。全场景等效键卡仅 93/177 帧可安全放置，不能称作整课 GUI 跟练；本轮未切换任何课程的正式 presentation。旧书架 8 个 ADD/G/真实可见倒角代表帧重合成与原 PNG 字节一致。下一阶段针对密集场景应预留稳定信息区域，而非放宽遮挡门禁。
+
+六棱笔筒第9步的局部 GUI 证据桥接仍为 opt-in 实验：同一冻结第8步 Blender 工程，真实 XTEST 按键 `E → Esc → G → Z → -0.075 → Enter` 的结果与课程导出有向面、边、选择和世界坐标一致；旧 `E → Z → -0.075 → Enter` 的计数相同但位移到 −X，被拒绝。通过独立 host、输入与源快照绑定的 `scripts/local_hex9_experiment.mjs` 只提升该步三个真实回放样本的 HUD 为「已实测」，明确标注「几何回放 · 非GUI录屏」。默认正式渲染入口不读取实验 GUI 回执，不把单步结论推广到其他步骤或 Arachne。

@@ -73,3 +73,11 @@ print(mk.exact_intersections(plate, rod, limit=1))
 | mk_lib 关默认平滑，仅四边面平滑 | 8.25 ms | 5 | < 0.000002° |
 
 三组求值后每层均为 224 顶点、198 面，顶点位置双向匹配误差小于 0.0001 mm。法线差衡量高光风险，未做渲染像素对比。旧轮廓 n=7 表示每角点数，公共轮廓 corner_n=6 表示每角分段数。直接复用可免搬运两个资产脚本内的 8 + 16 行函数（本实验动态加载，实际复制为零），仍需检查平滑策略。每层两次几何助手调用不变，行数和调用数只是操作成本代理，未测 AI token 或人工耗时。本样本未显示生成提速，不建议据此批量迁移。
+
+## Arachne 原生薄壳与工程复开（2026-12-26）
+
+官方 Linux 0.4.0 CI 构建（源提交 `fefa56c33d593cef0d112ed7af4baac38e156b97`，并非 v0.4.0 精确 tag）可解包运行 CLI 和同源 Rust paint-tools，见 [官方 CI](https://github.com/AvroraCL/arachne/actions/runs/51912209788)。应核对 build-info、CLI 与 paint-tools 版本及二进制 SHA；不要把不同源提交的内核和工具混用。
+
+单开口卡槽的同源 `solidify direction=out rim=true` 实验中，名义 0.8 mm 产生实际正交厚度 0.529–0.788 mm，名义 1.1 mm 为 0.728–1.084 mm；内表面保持不动、边界封闭，并不等价于等厚。顶点法线偏移在倾斜或转角处会改变实际壁厚。严格尺寸的卡槽优先显式构造内外轮廓及口沿，分别验证厚度、开口、贯穿/包含和实际插拔；薄壳封闭不是堵住使用开口。厚度参数的源代码重算不等于 F9 修改器回改。
+
+经 CLI `project open`、`project save`、全新数据目录复开，带 `asset.extras.arachneHardSurface` 的实际 13 步建模 GLB 在 ARCD 内的 registration/model.glb 字节一致，`mesh --request` 的 history 可读原始完整配方；在副本追加一次 weightedNormals 后，908 个有向三角面的 POSITION、UV、材质一致，真实工程 undo/redo 恢复前后 GLB 字节。导入配方历史与项目撤销历史是两层，不能互称。原归档不因验证而写入。
