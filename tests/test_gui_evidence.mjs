@@ -6,10 +6,10 @@ const {receipt,context,image}=fixture();
 const good=pack(receipt,context,image);
 test('synthetic contract control ONLY, not a real GUI proof',()=>{
  const result=verifyGuiEvidence(good);assert.ok(result);
- assert.ok(isTrustedGuiVerification(result,context));assert.deepEqual(result.keys,['S','0.25','Enter']);
- assert.ok(!isTrustedGuiVerification(JSON.parse(JSON.stringify(result)),context));
- assert.ok(!isTrustedGuiVerification(result,{...context,software:'Arachne'}));
- for(const k of ['blenderVersion','buildHash','case','step','operation'])assert.ok(!isTrustedGuiVerification(result,{...context,[k]:'wrong'}));
+ assert.ok(isTrustedGuiVerification(result,good.expected));assert.deepEqual(result.keys,['S','0.25','Enter']);
+ assert.ok(!isTrustedGuiVerification(JSON.parse(JSON.stringify(result)),good.expected));
+ assert.ok(!isTrustedGuiVerification(result,{...good.expected,software:'Arachne'}));
+ for(const k of ['blenderVersion','buildHash','case','step','operation'])assert.ok(!isTrustedGuiVerification(result,{...good.expected,[k]:'wrong'}));
 });
 test('format correct fake digest, missing raw and tampered bytes rejected',()=>{
  assert.equal(verifyGuiEvidence({...good,expected:{...good.expected,receiptSha256:'a'.repeat(64)}}),null);

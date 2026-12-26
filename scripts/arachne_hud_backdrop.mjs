@@ -125,3 +125,45 @@ export async function makeMeasuredHudBackdrop({sharp,overlay,floating,render,pla
     headerSvg,
   };
 }
+
+/** Reposition the existing pinned credit glyphs using actual font raster bounds,
+ * not a character-count cap. No extra title line, font, or overlay renderer.
+ * Keep the original coordinates when there is already a readable gap. */
+export async function resolveStaticHeaderPlan({sharp,overlay,plan}){
+  if(typeof sharp!=='function'||typeof overlay!=='function'||!Number.isInteger(plan?.W)||
+      !Number.isInteger(plan?.H)||plan.W<640||!plan.visual)throw Error('Invalid static header plan');
+  const {W,H}=plan,frame={kind:'operation',index:0,phase:-1,active:null};
+  async function measure(p){
+    const svg=String(overlay(frame,{grid:[],anchors:{}},p));
+    const footer='<rect width="'+W+'" height="44" x="0" y="'+(H-44)+'" fill="url(#fade)"/>';
+    const end=svg.indexOf(footer);
+    if(end<0)throw Error('Pinned header structure changed');
+    const texts=[...svg.slice(0,end).matchAll(/<text [^>]*>[\s\S]*?<\/text>/g)].map(m=>m[0]);
+    if(texts.length!==3)throw Error('Expected exactly three pinned editorial header texts');
+    const bounds=[];
+    for(const tag of texts){
+      // Use the pinned text element unchanged, in the original top-row
+      // viewBox. The isolated raster measures the fonts actually installed.
+      const src=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="64" viewBox="0 0 '+W+' 64">'+tag+'</svg>');
+      const {data,info}=await sharp(src).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+      let l=W,r=-1,t=64,b=-1;
+      for(let y=0;y<info.height;y++)for(let x=0;x<info.width;x++)if(data[(y*info.width+x)*4+3]){
+        l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+      }
+      if(r<l||b<t||l===0||r===W-1||b===63)throw Error('Editorial header text empty or clipped');
+      bounds.push([l,t,r,b]);
+    }
+    return bounds;
+  }
+  const before=await measure(plan),gap=12;
+  const oldX=plan.visual.creditX??155;
+  // Inclusive pixel bounds: require twelve truly empty pixels.
+  const shift=Math.max(0,before[0][2]+gap+1-before[1][0]);
+  const placed=shift?{...plan,visual:{...plan.visual,creditX:oldX+shift}}:plan;
+  const after=shift?await measure(placed):before;
+  if(after[1][0]-after[0][2]-1<gap||after[2][0]-after[1][2]-1<gap)
+    throw Error('Editorial header cannot fit title, credit and theme in one row');
+  return {plan:placed,evidence:{policy:'pinned-raster-credit-gap-v1',gap,creditX:placed.visual.creditX??155,
+    oldCreditX:oldX,titleBounds:after[0],creditBounds:after[1],themeBounds:after[2],
+    titleCreditGap:after[1][0]-after[0][2]-1,creditThemeGap:after[2][0]-after[1][2]-1}};
+}

@@ -143,15 +143,35 @@ function measureRoute(d,idx){
   assert(verts.length===2*n&&verts.every(v=>close(Math.hypot(v[0],v[1]),1,2e-5)&&close(Math.abs(v[2]),1,2e-5)),'actual cylinder sides/radius/depth mismatch');
   keys=n===32?['Shift+A']:['Shift+A','F9',String(n),'Enter'];menu=n===32?'网格 › 圆柱体':'网格 › 圆柱体；F9 顶点数 '+n;dimension=n+' 边 · 半径 1 m · 高 2 m';
  }else if(op==='S'){
-  actual();one();assert(!c.in_edit&&(arg.length===1||arg.length===2&&/^[XYZ]$/.test(arg[0]))&&equal(seq,['S',...arg,'Enter']),'unsupported scale route');
+  actual();one();assert((arg.length===1||arg.length===2&&/^[XYZ]$/.test(arg[0]))&&equal(seq,['S',...arg,'Enter']),'unsupported scale route');
   const v=positive(arg.at(-1)), factors=arg.length===1?[v,v,v]:axis(arg[0]).map(x=>x?v:1);
-  assert(arg.length===1||near(old[2],[0,0,0]),'axis-specific nonuniform scale requires axis-aligned active object');
-  assert(near(old[1],active[1])&&near(old[2],active[2])&&near(active[3],old[3].map((x,i)=>x*factors[i]))&&equal(d.meshes[old[0]],d.meshes[active[0]]),'active object scale transform or local mesh differs');
-  assert(samePoints(before.map(p=>add(old[1],sub(p,old[1]).map((x,i)=>x*factors[i]))),after),'actual scaled active geometry mismatch');dimension=(arg.length===1?'等比':arg[0]+' 轴')+' × '+v;
+  if(c.in_edit){
+   // Verified route: entirely selected median-pivot cage, positive
+   // axis-aligned transform and exact evaluated triangle correspondence.
+   const pivotStep=d.compiled.slice(0,idx).filter(x=>x.op==='PIVOT').at(-1);
+   assert(arg.length===2&&(!pivotStep||pivotStep.args[0]==='MEDIAN')&&b&&a&&b.mode==='VERT'&&a.mode===b.mode,'unsupported edit scale selection or pivot');
+   assert(equal(b.e,a.e)&&equal(b.f,a.f)&&equal(b.sel,a.sel)&&a.v.length===b.v.length&&b.sel[0].length===b.v.length&&b.sel[1].length===b.e.length&&b.sel[2].length===b.f.length&&b.f.length>0,'edit scale must preserve fully selected cage topology');
+   assert(equal(old.slice(1,4),active.slice(1,4))&&near(old[2],[0,0,0])&&old[3].every(x=>x>0),'edit scale must preserve positive axis-aligned object transform');
+   const pivot=center(b.sel[0].map(i=>b.v[i]));
+   assert(a.v.every((p,i)=>near(p,add(pivot,sub(b.v[i],pivot).map((x,k)=>x*factors[k])))),'actual edit scale differs from world-axis median pivot');
+   assert(Array.isArray(a.origins)&&a.origins.length===b.v.length&&a.origins.every((p,i)=>near(p,b.v[i])),'edit scale source cage correspondence mismatch');
+   // film._evaluate uses these exact triangle indices to animate the surface.
+   // Reject modifier/cage approximations unless the actual evaluated rows
+   // prove correspondence at both endpoints.
+   assert(Array.isArray(a.triangles)&&a.triangles.length===before.length&&before.length===after.length&&a.triangles.length%3===0&&a.triangles.every(i=>Number.isInteger(i)&&i>=0&&i<a.v.length)&&new Set(a.triangles).size===a.v.length,'edit scale evaluated cage triangle correspondence unavailable');
+   assert(a.triangles.every((i,j)=>near(before[j],b.v[i])&&near(after[j],a.v[i])),'edit scale evaluated surface does not match source cage');
+   const faceSets=a.f.map(f=>new Set(f));
+   for(let j=0;j<a.triangles.length;j+=3){const tri=a.triangles.slice(j,j+3);assert(new Set(tri).size===3&&faceSets.some(f=>tri.every(i=>f.has(i))),'edit scale triangle not on cage face');}
+  }else{
+   assert(arg.length===1||near(old[2],[0,0,0]),'axis-specific nonuniform scale requires axis-aligned active object');
+   assert(near(old[1],active[1])&&near(old[2],active[2])&&near(active[3],old[3].map((x,i)=>x*factors[i]))&&equal(d.meshes[old[0]],d.meshes[active[0]]),'active object scale transform or local mesh differs');
+   assert(samePoints(before.map(p=>add(old[1],sub(p,old[1]).map((x,i)=>x*factors[i]))),after),'actual scaled active geometry mismatch');
+  }
+  dimension=(arg.length===1?'等比':arg[0]+' 轴')+' × '+v;
   if(arg.length===2){
    const k='XYZ'.indexOf(arg[0]),coords=after.map(p=>p[k]),span=(Math.max(...coords)-Math.min(...coords))*1000;
    assert(finite(span)&&span>0,'actual active-object dimension unavailable');
-   dimension+=' · '+arg[0]+' '+Number(span.toFixed(4))+' mm';dimensionBasis='bound scale parameter and measured active-object endpoint extent in world axis';
+   dimension+=' · '+arg[0]+' '+Number(span.toFixed(4))+' mm';dimensionBasis=c.in_edit?'bound edit scale parameter, selected cage median-pivot geometry and measured world-axis endpoint extent':'bound scale parameter and measured active-object endpoint extent in world axis';
   }
  }else if(op==='APPLY'){
   noargs();one();same();assert(equal(seq,['Ctrl+A','缩放'])&&near(active[3],[1,1,1])&&near(old[1],active[1])&&near(old[2],active[2]),'apply scale mismatch');keys=['Ctrl+A'];menu='选择「缩放」';dimension='缩放归 1';
@@ -244,7 +264,16 @@ export function verifyCompiledBamsEvidence(input={}){
   // interpolation, route proof is based on endpoints; only the source-bound
   // actual render footprint is used as a conservative placement guard.
   const stable=q>=1.8||['CYL','ADD'].includes(c.op)&&q<.85||c.op==='BEVEL'&&q<.48||['TAB','FACE','ALL','EXIT','APPLY','BOUNDARY','CLEAR'].includes(c.op);
-  if(stable){const bound=boxOf(current,project);assert(bound?rect(modelRect,w,h)&&modelRect.every((v,i)=>Math.abs(v-bound[i])<=2):modelRect===null,'stable model projection mismatch');}
+  if(c.op==='S'&&c.in_edit){
+   // Source commits at .48, then smoothstep (q-.47)/1.15. Endpoint
+   // correspondence was independently proven; check the actual projected
+   // interpolation, including unchanged bystanders, not just its envelope.
+   const pre=d.topology[idx-1],post=d.topology[idx],u0=Math.max(0,Math.min(1,(q-.47)/1.15)),u=q<.48?0:u0*u0*(3-2*u0);
+   const blend=post.triangles.map(i=>add(scale(pre.v[i],1-u),scale(post.v[i],u)));
+   const bystanders=d.snaps[idx].slice(0,-1).flatMap(o=>objectWorld(d,o));
+   const bound=boxOf(bystanders.concat(blend),project);
+   assert(bound&&rect(modelRect,w,h)&&modelRect.every((v,i)=>Math.abs(v-bound[i])<=2),'edit scale intermediate projection differs from verified cage morph');
+  }else if(stable){const bound=boxOf(current,project);assert(bound?rect(modelRect,w,h)&&modelRect.every((v,i)=>Math.abs(v-bound[i])<=2):modelRect===null,'stable model projection mismatch');}
   else if(modelRect){
    assert(rect(modelRect,w,h),'invalid model projection during source interpolation');
    if(c.op!=='R'){

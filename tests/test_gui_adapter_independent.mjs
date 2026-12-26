@@ -27,12 +27,14 @@ async function fixture(){
 function check(r,images,imagePins,anchor=digest(buf(r))){return verifyGuiEvidence({receiptBytes:buf(r),evidenceFiles:artifacts(r,images),expected:{...expected,...imagePins,receiptSha256:anchor}});}
 test('synthetic control validates proof structure, but unbound claims cannot upgrade',async()=>{
  const {r,images,imagePins}=await fixture();
- const v=check(r,images,imagePins);assert(v);assert.equal(isTrustedGuiVerification(v,expected),true);
- assert.equal(isTrustedGuiVerification({...v},expected),false);
- assert.equal(isTrustedGuiVerification(JSON.parse(JSON.stringify(v)),expected),false);
- assert.equal(isTrustedGuiVerification(v,{...expected,software:'Arachne'}),false);
- assert.equal(isTrustedGuiVerification(v,{...expected,operation:'S 0.5'}),false);
- assert.equal(isTrustedGuiVerification(v,{...expected,step:2}),false);
+ const v=check(r,images,imagePins);assert(v);
+ const exactContext={...expected,...imagePins,receiptSha256:digest(buf(r))};
+ assert.equal(isTrustedGuiVerification(v,exactContext),true);
+ assert.equal(isTrustedGuiVerification({...v},exactContext),false);
+ assert.equal(isTrustedGuiVerification(JSON.parse(JSON.stringify(v)),exactContext),false);
+ assert.equal(isTrustedGuiVerification(v,{...exactContext,software:'Arachne'}),false);
+ assert.equal(isTrustedGuiVerification(v,{...exactContext,operation:'S 0.5'}),false);
+ assert.equal(isTrustedGuiVerification(v,{...exactContext,step:2}),false);
  assert.equal(check(r,images,imagePins,'0'.repeat(64)),null);
  // Replaced raw screenshot bytes but receipt remains signed.
  assert.equal(check(r,{...images,'after.png':images['before.png']},imagePins),null);

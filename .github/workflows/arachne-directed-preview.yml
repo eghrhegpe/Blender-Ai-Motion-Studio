@@ -1,0 +1,231 @@
+name: Arachne native directed chapter preview
+# Explicit proof-only native chapter. Never register, publish or replace a full release.
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: Verified native chapter preview
+        type: choice
+        options: [n21-bench-reveal]
+        default: n21-bench-reveal
+permissions:
+  contents: read
+concurrency:
+  group: arachne-directed-preview-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      width: ${{ steps.plan.outputs.width }}
+      height: ${{ steps.plan.outputs.height }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact source and narrow chapter plan
+        id: plan
+        env:
+          SCENE: ${{ inputs.scene }}
+          OPENBLAS_NUM_THREADS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SCENE" == n21-bench-reveal ]]
+          python -m pip install numpy==2.2.6 Pillow==11.3.0
+          python tests/test_arachne_full.py
+          python tests/test_arachne_runtime.py
+          python tests/test_arachne_director_plan.py
+          python tests/test_arachne_visibility_candidates.py
+          python tests/test_arachne_visibility_proof.py
+          python tests/test_arachne_visibility_reveal_verify.py
+          python tests/test_arachne_director_transition_verify.py
+          python tests/test_arachne_static_header_verify.py
+          python scripts/arachne_full.py --root . --scene n21 --out "$RUNNER_TEMP/v8-inputs/n21"
+          python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n21/steps.json" "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json" --span-start 781 --span-end 796 --visibility-auto
+          python tests/test_arachne_visibility_auto.py "$RUNNER_TEMP/v8-inputs/n21"
+          python tests/test_arachne_visibility_reveal_verify.py --inputs "$RUNNER_TEMP/v8-inputs/n21" --plan "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json"
+          python - <<'PYPLAN'
+          import json,os,pathlib
+          p=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'v8-inputs/n21/camera-plan.json').read_text())
+          assert p['sourceStart']==781 and p['sourceStepCount']==16 and p['prebuiltContextCount']==780 and len(p['frames'])==108
+          assert p['visibilityClose']['steps']==[786,787] and sum(r['mode']=='visibility-close' for r in p['frames'])==28
+          matrix={'include':[{'scene':'n21','start':781,'end':796,'id':'n21-director-000781-000796','reveal':True}]}
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('matrix='+json.dumps(matrix,separators=(',',':')),file=f)
+              print('width=1280',file=f);print('height=720',file=f)
+          PYPLAN
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v8-derived-inputs
+          path: ${{ runner.temp }}/v8-inputs/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  render:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    # Official upstream v0.4.0 ships a checked Windows package. Do not replace
+    # open-source runtime release with an unpinned third-party Linux archive.
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      SCENE: ${{ matrix.scene }}
+      START: ${{ matrix.start }}
+      END: ${{ matrix.end }}
+      WIDTH: ${{ needs.plan.outputs.width }}
+      HEIGHT: ${{ needs.plan.outputs.height }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v8-derived-inputs
+          path: ${{ runner.temp }}/v8-inputs
+      - name: Preserve external source byte endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - name: Fetch isolated immutable V8 renderer source
+        uses: actions/checkout@v4
+        with:
+          repository: eghrhegpe/arachne
+          ref: 853a9a6f6cd2e38b01aee0f79e3d8037efdcc359
+          path: .external-v8
+          persist-credentials: false
+          sparse-checkout: workbench/console/scripts/lesson/lesson-visuals.mjs
+          sparse-checkout-cone-mode: false
+      - name: Verify V8 file and install host dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs'
+          $blob=(git hash-object --no-filters "$v8").Trim()
+          if ($LASTEXITCODE -ne 0 -or $blob -ne '590ad52aaef95db5e66cc5150ce9d190803174a6') { throw 'Pinned V8 visual source mismatch' }
+          $env:V8_OVERLAY_TEST=$v8
+          if ('${{ matrix.reveal }}' -eq 'true') {
+            python -m pip install numpy==2.2.6
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $env:OPENBLAS_NUM_THREADS=1
+            "OPENBLAS_NUM_THREADS=1" >> $env:GITHUB_ENV
+          }
+          npm install --no-save --package-lock=false sharp@0.35.6
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test tests/test_arachne_floating_hud.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_visibility_reveal.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --version=7.1.1 --no-progress -y
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install exact open-source CJK visual font families
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $fontDir=Join-Path $env:RUNNER_TEMP 'v8-fonts'
+          New-Item -ItemType Directory -Path $fontDir | Out-Null
+          # Official Noto CJK static release files, frozen at the release commits.
+          $fonts=@(
+            @{ref='523d033d6cb47f4a80c58a35753646f5c3608a78'; family='Sans'; file='NotoSansCJKsc-Regular.otf'; label='Noto Sans CJK SC Regular'; sha='2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b'},
+            @{ref='523d033d6cb47f4a80c58a35753646f5c3608a78'; family='Sans'; file='NotoSansCJKsc-Bold.otf'; label='Noto Sans CJK SC Bold'; sha='b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a'},
+            @{ref='9b0f1436e455d902de067a2501422e5dc71ad16b'; family='Serif'; file='NotoSerifCJKsc-Regular.otf'; label='Noto Serif CJK SC Regular'; sha='2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca'}
+          )
+          foreach($f in $fonts){
+            $file=Join-Path $fontDir $f.file
+            $url="https://raw.githubusercontent.com/notofonts/noto-cjk/$($f.ref)/$($f.family)/OTF/SimplifiedChinese/$($f.file)"
+            $downloaded=$false
+            for($attempt=1;$attempt -le 3;$attempt++){
+              try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $file -ErrorAction Stop; $downloaded=$true; break }
+              catch { if($attempt -eq 3){throw}; Start-Sleep -Seconds (2*$attempt) }
+            }
+            if(-not $downloaded){throw 'Pinned font download failed'}
+            if((Get-FileHash -Algorithm SHA256 $file).Hash.ToLowerInvariant() -ne $f.sha){throw "Font SHA mismatch: $($f.file)"}
+            Copy-Item $file (Join-Path "$env:WINDIR/Fonts" $f.file)
+            New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' -Name "$($f.label) (OpenType)" -Value $f.file -PropertyType String -Force | Out-Null
+          }
+          # Allow libvips/Pango fontconfig lookup as well as the Windows fonts registry.
+          $fontConfig=Join-Path $fontDir 'fonts.conf'
+          $safe=[System.Security.SecurityElement]::Escape($fontDir.Replace('\','/'))
+          $cache="$safe/cache"
+          [IO.File]::WriteAllText($fontConfig,"<?xml version=`"1.0`"?><fontconfig><dir>$safe</dir><cachedir>$cache</cachedir></fontconfig>",[Text.UTF8Encoding]::new($false))
+          "FONTCONFIG_FILE=$fontConfig" >> $env:GITHUB_ENV
+      - name: Install verified official Arachne runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $runtime=Join-Path $env:RUNNER_TEMP 'arachne-v0.4.0'
+          $result=python scripts/arachne_runtime.py --runtime-dir "$runtime" --install --node (Get-Command node).Source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $json=$result -join "`n"
+          $desc=$json | ConvertFrom-Json
+          $descriptor=Join-Path $env:RUNNER_TEMP "arachne-runtime.json"
+          [IO.File]::WriteAllText($descriptor,$json,[Text.UTF8Encoding]::new($false))
+          if (-not (Test-Path $desc.resources)) { throw 'Runtime resources missing' }
+          "ARACHNE_RESOURCES=$($desc.resources)" >> $env:GITHUB_ENV
+          "ARACHNE_RUNTIME_DESCRIPTOR=$descriptor" >> $env:GITHUB_ENV
+      - name: Render exact native checkpoint range with external V8 visuals
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $inputDir=Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE"
+          $archive=Join-Path $env:GITHUB_WORKSPACE "docs/media/arachne/$env:SCENE/scene.arcd"
+          $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson'
+          $out=Join-Path $env:RUNNER_TEMP 'v8-render'
+          node scripts/arachne_native_render.mjs --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1 --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify native camera readback, states, captures and encoded movie
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $headerArgs = @()
+          if ([int]${{ matrix.start }} -gt 1) { $headerArgs += '--require-hud-backdrop' }
+          if ('${{ matrix.reveal }}' -eq 'true') { $headerArgs += '--require-visibility-close'; $headerArgs += '--require-safe-callout' }
+          python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview') --require-transition @headerArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arachne-native-directed-preview-${{ matrix.scene }}
+          path: ${{ runner.temp }}/directed-preview/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: arachne-native-directed-preview-diagnostic-${{ matrix.scene }}
+          path: |
+            ${{ runner.temp }}/v8-render/frame-manifest.json
+            ${{ runner.temp }}/v8-render/native-service.log
+            ${{ runner.temp }}/v8-render/lesson.mp4
+            ${{ runner.temp }}/v8-render/native-detail/
+            ${{ runner.temp }}/v8-render/native-wide/
+            ${{ runner.temp }}/v8-render/native-reveal/
+            ${{ runner.temp }}/v8-render/layout-wide/
+            ${{ runner.temp }}/v8-render/fade-proof/
+            ${{ runner.temp }}/v8-render/static-header.svg
+            ${{ runner.temp }}/v8-render/static-header.png
+            ${{ runner.temp }}/v8-render/static-header-mask.png
+            ${{ runner.temp }}/v8-inputs/${{ matrix.scene }}/camera-plan.json
+            ${{ runner.temp }}/v8-inputs/${{ matrix.scene }}/proof.json
+          if-no-files-found: warn
+          retention-days: 7
+

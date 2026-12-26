@@ -1,0 +1,327 @@
+"""Evidence-derived preview camera plan. All coordinates remain native Y-up.
+The existing Arachne camera packer can consume the camera fields unchanged.
+"""
+import math, json,sys,hashlib
+from pathlib import Path
+from arachne_director_semantics import derive
+def lerp(a,b,u):return a+(b-a)*u
+def smooth(u):
+ u=max(0.,min(1.,u)); return u*u*(3-2*u)
+def normalize(v):
+ import numpy as np
+ length=np.linalg.norm(v)
+ if not np.isfinite(length) or length<1e-9:raise ValueError('degenerate camera vector')
+ return v/length
+def teaching_schedule(spec,group):
+ """One deterministic teaching schedule for both planning and verification."""
+ steps=spec['steps'];reps=group['layout']['repSteps'];first=reps[0];last_rep=reps[-1]
+ holds=[];important={i:'boundary primitive' for i in range(1,first)}
+ for i in reps:important[i]='first cross-section' if i==first else 'layout representative'
+ axis='XYZ'.index(group['layout']['alongAxis']);indices=range(first,group['end']+1)
+ for i in (min(indices,key=lambda i:steps[i-1]['params']['size'][axis]),max(indices,key=lambda i:steps[i-1]['params']['size'][axis])):
+  important.setdefault(i,'dimension extreme')
+ seen=set()
+ for i in indices:
+  key=json.dumps(steps[i-1]['params'].get('material'),sort_keys=True)
+  if key not in seen:seen.add(key);important.setdefault(i,'first material variant')
+  if i==group['end'] or steps[i-1]['provenance']['batch']!=steps[i]['provenance']['batch']:important.setdefault(i,'batch completion')
+ for i in range(1,group['end']+1):
+  if i==1:hold=14
+  elif i in reps:hold=20 if i==first else 18
+  elif i==group['end']:hold=20
+  elif i in important:hold=10
+  else:hold=2
+  holds.append(hold)
+ starts=[0]
+ for hold in holds[:-1]:starts.append(starts[-1]+hold)
+ f0=starts[first-1];f1=starts[reps[1]-1];g0=starts[last_rep-1]+holds[last_rep-1]
+ rows=[]
+ for n,hold,start in zip(range(1,len(holds)+1),holds,starts):
+  for j in range(hold):
+   frame=start+j
+   mode='overview' if frame<f0 else 'focus' if frame<f1 else 'layout' if frame<g0 else 'growth' if n<group['end'] else 'complete'
+   rows.append({'frame':frame,'sourceStep':n,'mode':mode,'representative':n in important,'why':important.get(n,'geometry growth')})
+ return rows,(f0,f1,g0)
+
+def make(spec, group, fps=12):
+ import numpy as np
+ steps=spec['steps'];prefix=steps[:group['end']]
+ if not all(s['params']['shape']=='cube' and not any(s['params']['rotation']) for s in prefix):raise ValueError('directed experiment only supports axis-aligned cube prefixes; retain existing overview')
+ if set((group['layout']['rowAxis'],group['layout']['alongAxis']))!={'X','Z'}:raise ValueError('horizontal layout required; retain existing overview for other axes')
+ def bounds(parts):
+  p=np.array([s['params']['position'] for s in parts]);r=np.array([s['params']['size'] for s in parts])/2
+  return (p-r).min(axis=0),(p+r).max(axis=0)
+ lo,hi=bounds(prefix);center=(lo+hi)/2
+ original=spec['renderCamera'];assert original['projection']=='perspective'
+ y=np.array([0.,1.,0.])
+ # Source camera azimuth preserved; minimum elevation exposes thin horizontal layout.
+ origin=np.array(original['eye'])-np.array(original['target'])
+ horizontal=normalize(origin-origin[1]*y);elevation=max(math.atan2(origin[1],np.linalg.norm(origin-origin[1]*y)),math.radians(32))
+ direction=math.cos(elevation)*horizontal+math.sin(elevation)*y
+ reps=group['layout']['repSteps'];assert len(reps)>=2 and reps==sorted(set(reps));first=reps[0];last_rep=reps[-1]
+ first_target=lerp(center,np.array(steps[first-1]['params']['position']),.28)
+ reps_target=lerp(center,np.mean([steps[i-1]['params']['position'] for i in reps],axis=0),.18)
+ fov=math.radians(original['fov']);aspect=16/9
+ if not math.isfinite(fov) or not 0.09<fov<2.1:raise ValueError('invalid registered fov')
+ corners=np.array([[x,y,z] for x in [lo[0],hi[0]] for y in [lo[1],hi[1]] for z in [lo[2],hi[2]]])
+ def project(points,eye,target):
+  forward=normalize(target-eye);right=normalize(np.cross(forward,y));up=np.cross(right,forward);v=points-eye
+  z=v@forward
+  if min(z)<=0:return np.full((len(points),2),np.inf)
+  return np.column_stack((v@right/(z*math.tan(fov/2)*aspect),v@up/(z*math.tan(fov/2))))
+ def orbit(theta):
+  c,s=math.cos(theta),math.sin(theta);x,yy,z=direction
+  return np.array([c*x+s*z,yy,-s*x+c*z])
+ # Fit all chapter bounding corners at the beginning and end of the orbit.
+ dist=max(np.linalg.norm(hi-lo),1)
+ while any(np.max(np.abs(project(corners,center+orbit(theta)*dist,center)),axis=0).max()>.81 for theta in [0,math.radians(6),math.radians(12)]):dist*=1.04
+ focus=dist*.86
+ scheduled,(f0,f1,g0)=teaching_schedule(spec,group)
+ total=len(scheduled)
+ rows=[]
+ for claim in scheduled:
+   n=claim["sourceStep"];frame=claim["frame"]
+   if frame<f0:target=center;distance=dist
+   elif frame<f1:
+    u=smooth((frame-f0)/(1.2*fps));target=lerp(center,first_target,u);distance=lerp(dist,focus,u)
+   elif frame<g0:
+    u=smooth((frame-f1)/(1.2*fps));target=lerp(first_target,reps_target,u);distance=focus
+   else:
+    u=smooth((frame-g0)/(2*fps));target=lerp(reps_target,center,u);distance=lerp(focus,dist,u)
+   theta=math.radians(12)*frame/max(1,total-1)
+   eye=target+orbit(theta)*distance
+   p=steps[n-1]['params'];focal=np.array(p['position'])
+   npix=project([focal],eye,target)[0]
+   r=np.array(p['size'])/2
+   focal_corners=np.array([focal+[x,yv,z] for x in [-r[0],r[0]] for yv in [-r[1],r[1]] for z in [-r[2],r[2]]])
+   if np.abs(project(focal_corners,eye,target)).max()>0.95:raise ValueError(f'focus outside safe frame at source {n}; retain overview')
+   # Actual native raycast in consumer remains authoritative.
+   rows.append({**claim,
+                'screenCenterCandidate':npix.tolist(),'camera':{**original,'target':target.tolist(),'eye':eye.tolist()},
+                'yawDegrees':math.degrees(theta),'distance':float(distance)})
+ return {'fps':fps,'frames':rows,'sourceGroup':group,'durationSeconds':total/fps,'sourceCamera':original,'sourceStepCount':group['end'],
+         'scope':'derived view; unchanged model and source operations'}
+
+# Chapter-local span from SHA-bound original native registration geometry.
+SPAN_KIND='verified-native-chapter-span'
+def _add(a,b):return [x+y for x,y in zip(a,b)]
+def _sub(a,b):return [x-y for x,y in zip(a,b)]
+def _mul(a,k):return [x*k for x in a]
+def _dot(a,b):return sum(x*y for x,y in zip(a,b))
+def _cross(a,b):return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+def _unit(a):
+ length=math.hypot(*a)
+ if not math.isfinite(length) or length<1e-9:raise ValueError('degenerate span camera vector')
+ return _mul(a,1/length)
+def _corners(bounds):
+ lo,hi=bounds
+ return [[x,y,z] for x in (lo[0],hi[0]) for y in (lo[1],hi[1]) for z in (lo[2],hi[2])]
+
+def _verified_span(spec,doc,binary,start,end):
+ from arachne_glb_bounds import step_world_bounds
+ steps=spec['steps']
+ if type(start) is not int or type(end) is not int or not 1<=start<=end<=len(steps):
+  raise ValueError('invalid absolute source span')
+ if end-start+1>32:raise ValueError('mixed chapter experiment requires at most 32 source states')
+ chapter=steps[start-1]['chapter']
+ c=[x for x in spec['chapters'] if x['index']==chapter and x['endPartCount']==end and x['partCount']==end-start+1]
+ previous=[x for x in spec['chapters'] if x['index']==chapter-1 and x['endPartCount']==start-1]
+ if type(chapter) is not int or chapter<1 or len(c)!=1 or len(previous)!=1 or any(s['chapter']!=chapter for s in steps[start-1:end]):
+  raise ValueError('span must match one complete archived chapter boundary')
+ bounds={i:step_world_bounds(doc,binary,steps[i-1]) for i in range(start,end+1)}
+ shape_first={};rotated=[];rotated_repeated=[]
+ for i in range(start,end+1):
+  s=steps[i-1];shape=s['params']['shape'];seen=shape in shape_first
+  shape_first.setdefault(shape,i)
+  # A real registered nonidentity quaternion, not source -0.0/full-turn angle.
+  q=doc['nodes'][s['node']].get('rotation',[0,0,0,1])
+  if math.hypot(*q[:3])>1e-8:
+   rotated.append(i)
+   if seen:rotated_repeated.append(i)
+ first_rotated=(rotated_repeated or rotated or [None])[0]
+ reps=[start]
+ if first_rotated is not None and first_rotated not in reps:reps.append(first_rotated)
+ present={steps[i-1]['params']['shape'] for i in reps}
+ remaining=[i for shape,i in shape_first.items() if shape not in present]
+ # Largest first occurrence of an unrepresented primitive, measured in world bounds.
+ remaining.sort(key=lambda i:(-max(_sub(bounds[i][1],bounds[i][0])),i))
+ reps.extend(remaining[:3-len(reps)]);reps.sort()
+ return {'kind':SPAN_KIND,'start':start,'end':end,'chapter':chapter,'repSteps':reps},bounds,shape_first,first_rotated
+
+def _span_schedule(spec,group,shape_first,first_rotated):
+ steps=spec['steps'];start,end=group['start'],group['end'];reps=group['repSteps']
+ important={start:'chapter span entry'}
+ if first_rotated is not None:important.setdefault(first_rotated,'first rotated primitive')
+ for i in shape_first.values():important.setdefault(i,'first primitive shape')
+ seen=set()
+ for i in range(start,end+1):
+  key=json.dumps(steps[i-1]['params'].get('material'),sort_keys=True)
+  if key not in seen:seen.add(key);important.setdefault(i,'first material variant')
+  if i==end or steps[i-1]['provenance']['batch']!=steps[i]['provenance']['batch']:important.setdefault(i,'batch completion')
+ rows=[]
+ for i in range(start,end+1):
+  hold=20 if i==reps[0] else 18 if i in reps else 10 if i in important else 3
+  for j in range(hold):
+   rows.append({'frame':len(rows),'sourceStep':i,'mode':'complete' if i==end else 'focus' if i in important else 'growth',
+                'representative':i in important,'why':important.get(i,'geometry growth')})
+ return rows
+
+def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False):
+ """Fit a short original chapter with actual transformed GLB POSITION extrema.
+ The preceding source prefix remains visible; chapter-local framing need not
+ show every prior part. Native raycast/readback remain authoritative.
+ """
+ from arachne_glb_bounds import verified_document
+ if visibility_close and visibility_auto:raise ValueError('visibility policies are mutually exclusive')
+ if type(fps) is not int or not 0<fps<=24 or 24%fps:raise ValueError('capture fps must divide 24')
+ if not isinstance(proof,dict):raise ValueError('span requires verified original GLB proof')
+ doc,binary=verified_document(glb,proof)
+ group,bounds,first_shapes,first_rotated=_verified_span(spec,doc,binary,start,end)
+ scheduled=_span_schedule(spec,group,first_shapes,first_rotated)
+ overall=[[min(b[0][k] for b in bounds.values()) for k in range(3)],
+          [max(b[1][k] for b in bounds.values()) for k in range(3)]]
+ center=_mul(_add(*overall),.5);corners=_corners(overall)
+ original=spec['renderCamera'];y=[0.,1.,0.]
+ if original.get('projection')!='perspective' or original.get('up')!=y:
+  raise ValueError('mixed chapter camera requires registered perspective Y-up source')
+ origin=_sub(original['eye'],original['target']);horizontal=_unit([origin[0],0.,origin[2]])
+ elevation=max(math.atan2(origin[1],math.hypot(origin[0],origin[2])),math.radians(32))
+ if elevation>=math.radians(89):raise ValueError('unsupported near-vertical registered camera')
+ direction=[math.cos(elevation)*horizontal[0],math.sin(elevation),math.cos(elevation)*horizontal[2]]
+ fov=math.radians(original['fov']);aspect=16/9
+ if not math.isfinite(fov) or not .09<fov<2.1:raise ValueError('invalid registered fov')
+ tan=math.tan(fov/2)
+ def orbit(theta):
+  c,s=math.cos(theta),math.sin(theta);x,yy,z=direction
+  return [c*x+s*z,yy,-s*x+c*z]
+ def axes(back):
+  forward=_mul(back,-1);right=_unit(_cross(forward,y));up=_cross(right,forward)
+  return forward,right,up
+ def project(points,eye,back):
+  forward,right,up=axes(back);rows=[]
+  for p in points:
+   v=_sub(p,eye);z=_dot(v,forward)
+   if not math.isfinite(z) or z<=0:raise ValueError('span target behind camera')
+   rows.append([_dot(v,right)/(z*tan*aspect),_dot(v,up)/(z*tan)])
+  return rows
+ total=len(scheduled);angles=[math.radians(12)*r['frame']/max(1,total-1) for r in scheduled]
+ # Exact perspective frustum fit at all planned orbit orientations, with a
+ # moderate chapter framing cushion to retain distinct closeview magnification.
+ distance=.25
+ for theta in angles:
+  back=orbit(theta);_,right,up=axes(back)
+  for p in corners:
+   q=_sub(p,center)
+   distance=max(distance,_dot(q,back)+max(abs(_dot(q,right))/(aspect*tan*.81),abs(_dot(q,up))/(tan*.81),.04))
+ distance*=1.05*1.08
+ rows=[]
+ for r,theta in zip(scheduled,angles):
+  i=r['sourceStep'];back=orbit(theta);eye=_add(center,_mul(back,distance))
+  if max(abs(x) for q in project(corners,eye,back) for x in q)>.81:raise ValueError('chapter outside fitted safe frame')
+  if max(abs(x) for q in project(_corners(bounds[i]),eye,back) for x in q)>.95:raise ValueError('span target outside safe frame')
+  focal=_mul(_add(*bounds[i]),.5)
+  rows.append({**r,'screenCenterCandidate':project([focal],eye,back)[0],
+               'camera':{**original,'target':center.copy(),'eye':eye},'yawDegrees':math.degrees(theta),'distance':distance})
+ plan={'fps':fps,'frames':rows,'sourceGroup':group,'durationSeconds':total/fps,'sourceCamera':original,
+       'sourceStart':start,'sourceStepCount':end-start+1,'prebuiltContextCount':start-1,'glbSha256':proof['glbSha256'],
+       'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
+ if visibility_close or visibility_auto:
+  from arachne_visibility_proof import source_meshes,choose_terminal_close,choose_first_blocked_pair
+  selector=choose_first_blocked_pair if visibility_auto else choose_terminal_close
+  close=selector(plan,source_meshes(doc,binary,spec['steps'],end))
+  shared=close['camera'];back=_unit(_sub(shared['eye'],shared['target']))
+  registered_yaw=math.degrees(math.atan2(origin[0],origin[2]))
+  relative_yaw=(close['yawDegrees']-registered_yaw+180)%360-180
+  for r in rows:
+   i=r['sourceStep']
+   if i not in close['steps']:continue
+   focal=_mul(_add(*bounds[i]),.5)
+   # Intentional hard cut at the first target. Both states retain identical
+   # camera and exact source prefixes, not a continuous flying trajectory.
+   r.update(mode='visibility-close',why='occluded neighboring parts: independent view' if visibility_auto else 'occluded terminal part: independent view',
+            camera=shared.copy(),screenCenterCandidate=project([focal],shared['eye'],back)[0],
+            yawDegrees=relative_yaw,distance=close['distance'])
+  plan['visibilityClose']=close
+  plan['scope']+=('; independent neighboring close shot chosen from original GLB first-hit candidates; native runtime visibility required' if visibility_auto else '; independent terminal close shot chosen from original GLB first-hit candidates; native runtime visibility required')
+ return plan
+
+def _verify_span_plan(spec,plan,glb,proof):
+ if glb is None or proof is None:raise ValueError('span requires verified original GLB and source proof')
+ start=plan.get('sourceStart');count=plan.get('sourceStepCount')
+ if type(start) is not int or type(count) is not int:raise ValueError('invalid span range')
+ visibility='visibilityClose' in plan
+ cfg=plan.get('visibilityClose')
+ if visibility and not isinstance(cfg,dict):raise ValueError('invalid visibility close evidence')
+ auto=bool(visibility and cfg.get('policy')=='first-blocked-pair-v1')
+ if visibility and 'policy' in cfg and not auto:raise ValueError('unknown visibility policy')
+ expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close=visibility and not auto,visibility_auto=auto)
+ fields=('fps','sourceGroup','durationSeconds','sourceCamera','sourceStart','sourceStepCount','prebuiltContextCount','glbSha256','scope')
+ if any(plan.get(k)!=expected[k] for k in fields):raise ValueError('span range or evidence mismatch')
+ if len(plan.get('frames',[]))!=len(expected['frames']):raise ValueError('span frame schedule mismatch')
+ def close(a,b):return type(a) in (int,float) and math.isfinite(a) and abs(a-b)<=1e-8
+ def vec(a,b):return isinstance(a,list) and len(a)==len(b) and all(close(x,y) for x,y in zip(a,b))
+ def evidence_equal(a,b):
+  # All discrete counts/IDs remain exact, while independent platform floating
+  # point camera/projected coordinates may differ at tiny roundoff scale.
+  if type(b) is float:return close(a,b)
+  if type(b) is dict:return type(a) is dict and a.keys()==b.keys() and all(evidence_equal(a[k],b[k]) for k in b)
+  if type(b) is list:return type(a) is list and len(a)==len(b) and all(evidence_equal(x,y) for x,y in zip(a,b))
+  return type(a) is type(b) and a==b
+ if 'visibilityClose' in expected and not evidence_equal(plan.get('visibilityClose'),expected['visibilityClose']):
+  raise ValueError('terminal close visibility evidence mismatch')
+ for a,b in zip(plan['frames'],expected['frames']):
+  if any(a.get(k)!=b[k] for k in ('frame','sourceStep','mode','representative','why')):raise ValueError('span teaching schedule mismatch')
+  if not all(close(a.get(k),b[k]) for k in ('distance','yawDegrees')):raise ValueError('span camera scalar mismatch')
+  if not vec(a.get('screenCenterCandidate'),b['screenCenterCandidate']):raise ValueError('span projected target mismatch')
+  ac,bc=a.get('camera',{}),b['camera']
+  if ac.keys()!=bc.keys():raise ValueError('span camera fields mismatch')
+  for k in bc:
+   if k in ('eye','target','up'):
+    if not vec(ac[k],bc[k]):raise ValueError('span camera vector mismatch')
+   elif ac[k]!=bc[k]:raise ValueError('span camera metadata mismatch')
+ return expected['frames']
+
+def verify_teaching_plan(spec,plan,glb=None,proof=None):
+ """Reject unsupported teaching claims even if geometry/video hashes match.
+ No comparison of platform-dependent floating point camera coordinates.
+ """
+ if plan.get('sourceGroup',{}).get('kind')==SPAN_KIND:
+  return _verify_span_plan(spec,plan,glb,proof)
+ if 'visibilityClose' in plan:raise ValueError('terminal visibility close requires a verified chapter span')
+ if plan['sourceGroup'] not in derive(spec)['groups']:
+  raise ValueError('source group is not supported by original numeric records')
+ if not isinstance(plan['fps'],int) or not 0<plan['fps']<=24 or 24%plan['fps']:
+  raise ValueError('capture fps must divide 24')
+ expected,_=teaching_schedule(spec,plan['sourceGroup'])
+ fields=('frame','sourceStep','mode','representative','why')
+ signature=lambda rows:[tuple(r[k] for k in fields) for r in rows]
+ if plan['sourceStepCount']!=plan['sourceGroup']['end'] or signature(plan['frames'])!=signature(expected):
+  raise ValueError('teaching plan/order does not match derived facts')
+ return expected
+
+
+if __name__=='__main__':
+ import argparse
+ parser=argparse.ArgumentParser();parser.add_argument('steps',type=Path);parser.add_argument('output',type=Path)
+ parser.add_argument('--span-start',type=int);parser.add_argument('--span-end',type=int)
+ visibility=parser.add_mutually_exclusive_group()
+ visibility.add_argument('--visibility-close',action='store_true',help='opt-in verified terminal shared close shot for a chapter span')
+ visibility.add_argument('--visibility-auto',action='store_true',help='opt-in first blocked consecutive representative pair shared close shot')
+ args=parser.parse_args();p=args.steps;d=json.loads(p.read_text(encoding='utf-8'));source_sha=hashlib.sha256(p.read_bytes()).hexdigest()
+ if (args.span_start is None)!=(args.span_end is None):parser.error('both --span-start and --span-end are required')
+ if (args.visibility_close or args.visibility_auto) and args.span_start is None:parser.error('visibility mode requires a chapter span')
+ if args.span_start is not None:
+  proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
+  if proof.get('stepsSha256')!=source_sha:raise ValueError('span steps differ from verified source')
+  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close,visibility_auto=args.visibility_auto)
+ else:
+  g=derive(d)['groups'][0];plan=make(d,g)
+ plan['stepsSha256']=source_sha
+ args.output.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+ pairs=list(zip(plan['frames'],plan['frames'][1:]))
+ if 'visibilityClose' in plan:
+  cuts=[b['frame'] for a,b in pairs if (a['mode']=='visibility-close')!=(b['mode']=='visibility-close')]
+  continuous=[abs(b['yawDegrees']-a['yawDegrees'])*plan['fps'] for a,b in pairs if b['frame'] not in cuts]
+  print('frames',len(plan['frames']),'duration',plan['durationSeconds'],'steps',len({r['sourceStep'] for r in plan['frames']}),'max continuous yaw velocity',max(continuous,default=0),'editorial hard cuts at capture frames',cuts)
+ else:
+  print('frames',len(plan['frames']),'duration',plan['durationSeconds'],'steps',len({r['sourceStep'] for r in plan['frames']}),'max yaw velocity',max(abs(b['yawDegrees']-a['yawDegrees'])*plan['fps'] for a,b in pairs))

@@ -189,3 +189,11 @@ python tools/assemble_blender_shared.py bookends/manifest.json all-operations-pr
 独立跨课几何端点检查还发现：双抽床头柜实际 48/48 步、抽屉办公桌实际 48/57 步通过当前端点适配；办公桌9个拒绝是编辑模式轴向缩放（未假造等效按键）。这些只是在真实 Blender 导出上独立调用端点检查结果，不是完整原生RGB/GUI或影片验收。关联复制负控同步确认：把已有共享实例拆为内容完全相同的独立 mesh key，即使世界几何不变，也必须拒绝；现检查既有名称的共享网格等价分组及新副本的完整归属，而不依赖单个 mesh key 的稳定性。
 
 全量实际验收：2530/2530 真实源帧通过，逐帧比较296,442,734个保护像素样本零变化；93张旧 `cut.viewport` 基准一致。5,159,062个原始轴色样本中，弹窗造成的覆盖为0（固定头/轨原有覆盖独立统计）。2528个键窗可见，2478/2478应有参数窗可见；第24步的源1961、1962两帧因无法安全放置而仅隐藏键窗（0.067秒），参数仍可见，没有整步缺失。关联等价组门禁修复后再次独立绑定2530帧，当前派生可视字段与已经合成的所有帧逐项相同，无需重渲原始几何。
+
+真实 GUI 可信品牌与一次独立授权运行绑定：除软件、构建、案例及操作外，还须匹配 `sessionNonce`、收据 SHA-256、前后截图 SHA-256 以及运行器/观察器/参考程序三个源文件的 SHA-256。同版本、同操作的另一运行不得复用品牌；这些字段来自独立 host context，不能由课程、截图或收据自身事后补造。
+
+办公桌最新跨课证据：原始 57 步各取起/中/尾 171 帧；连续抽屉片段 38–42 步 362 帧（12.0667s）。新增可证明的编辑模式轴向缩放仅限完全选中的 median-pivot cage、正向轴对齐对象变换、前后实际三角顶点对应；本次 9 步真实世界坐标端点误差最大 3.34e-8 m。64 张中间变化帧验证全场投影（不是独立活动对象轮廓或 GUI 实录），任何未验证的变体继续拒绝。按键和尺寸来自原 DSL/真实几何，所有 362 帧键窗可见、保护 RGB 像素 62,976,424 次零变化。
+
+共享 Blender 静态顶栏按 pinned SVG 实际字体栅格测量三段文字，软件署名只在碰撞时右移，至少 12 个净空像素；不加高、不新增排版、不压缩文字。对于根本容纳不下的极长标题仍拒绝，而不是裁切。抽屉办公桌实测 creditX 320→345；修复前后 68 行以下 257,859,840 个像素样本一致，既有短标题坐标不变。测试 `test_actual_desk_edit_scale.mjs`、`test_edit_scale_projection.mjs` 使用 `BAMS_DESK_HOST_MANIFEST` 与 `BAMS_DESK_RAW_DIRECTORY`，其中中间帧测试需要真实变化中的第39步；`test_static_header_raster.mjs` 使用 `V8_OVERLAY_TEST`。
+
+温室原生导演入口（手动验证，不是新的发布源）：`.github/workflows/arachne-directed-preview.yml` 只接受 n21-bench-reveal。复用 `scripts/arachne_native_render.mjs --camera-plan` 的同一原生视口，使用既有 Arachne 0.4.0 官方 Windows runtime、固定 V8 视觉模块、真实 GLB 和 ARCD；原逐件固定渲染路径和 full-release workflow 保留。顶栏固定课名、署名和全课主题「室内设计 / GLASSHOUSE」，章节标记仍在轨道。独立校验实际原生首交、完整 3×3 不透明锚点、实测细节尺寸及静态顶栏字形遮罩。此前 Windows 原生实拍的保留素材重新合成 30 张（28 个 reveal + 2 个 detail），全部通过，不等价于本次新 workflow 已在 Windows 跑完。这个入口仅上传 Actions proof；不能写入 Releases 或注册 Pages。

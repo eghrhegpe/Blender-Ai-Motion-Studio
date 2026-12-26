@@ -11,7 +11,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {verifyCompiledBamsEvidence,prepareCompiledBamsSource} from './bams_compiled_evidence.mjs';
 import {floatingHudOverlay} from './arachne_floating_hud.mjs';
-import {makeMeasuredHudBackdrop,HUD_SCRIM} from './arachne_hud_backdrop.mjs';
+import {makeMeasuredHudBackdrop,HUD_SCRIM,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 const require=createRequire(import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 const gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
 const pin='590ad52aaef95db5e66cc5150ce9d190803174a6';
@@ -43,8 +43,14 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  if(!Number.isInteger(H))throw Error('Logical HUD extent must preserve capture aspect exactly');
  const timing=facts.timing;
  if(!Number.isInteger(timing.frame)||timing.frame<0||!Number.isInteger(timing.totalFrames)||timing.frame>=timing.totalFrames||!Number.isFinite(timing.fps)||timing.fps<=0)throw Error('Invalid original timeline');
- const plan={W,H,fps:timing.fps,frames:{length:timing.totalFrames},chapters:facts.course.chapters,
+ let plan={W,H,fps:timing.fps,frames:{length:timing.totalFrames},chapters:facts.course.chapters,
   visual:{title:v.courseTitle,credit:'Blender · BAMS',creditX:Math.min(320,Math.max(155,50+Array.from(v.courseTitle).length*28)),theme:'网格造形 / 建模练习'}};
+ const layoutKey='layout:'+JSON.stringify([plan.visual,W,H]);
+ let layout=headerCache?.get(layoutKey);
+ if(!layout){layout=await resolveStaticHeaderPlan({sharp,overlay,plan});headerCache?.set(layoutKey,layout);}
+ // The cached layout only supplies static visual coordinates. Keep the
+ // original timeline for this frame, including chapter positions.
+ plan={...plan,visual:layout.plan.visual};
  const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:'',detail:'',value:''}};
  const guide=sourceGuideOccupancy(rgb,W,H,facts);
  const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,region:[24,118,W-24,H-54],occupied:guide.occupied});
@@ -70,7 +76,7 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const png=await sharp(rawBytes).composite([...(applied?[measured.layer]:[]),{input:svg}]).removeAlpha().png().toBuffer();
  const evidence={schema:'bams-shared-floating-frame-v1',visualSourceGitBlob:pin,geometrySource:'original BAMS GPU RGB with embedded detail and axes; no new geometry or camera',
   ...v.source,rawPixelSha256:sha(rgb),compositeSha256:sha(png),width:v.width,height:v.height,logicalCanvas:[W,H],sourceFrame:timing.frame,sourceFps:timing.fps,sourceStep:v.stepIndex,snapshotIndex:facts.snapshotIndex,originalCueIndex:timing.cueIndex,originalCueText:timing.cueText,
-  hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,operation:h.operation,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,objectName:v.objectName,sourceObjectName:v.sourceObjectName,objectPresent:v.objectPresent,multipleObjects:v.multipleObjects,dimensionBasis:v.dimensionBasis},
+  hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,operation:h.operation,headerLayout:layout.evidence,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,objectName:v.objectName,sourceObjectName:v.sourceObjectName,objectPresent:v.objectPresent,multipleObjects:v.multipleObjects,dimensionBasis:v.dimensionBasis},
   geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,objects:v.geometryObjects,guideProtection:{sourcePixels:guide.pixels,axis:guide.axis??null,scope:'floating-popup placements only; existing fixed header and rail unchanged',marginPx:7},anchorAuthority:v.detailRect?'embedded source detail projection only; no additional model anchor or ray claim':'no model anchor or ray claim'}};
  return {png,svg:h.svg,evidence};
 }

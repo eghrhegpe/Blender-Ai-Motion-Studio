@@ -4,7 +4,8 @@
  * run (not from the receipt, course, renderer frame or a user-supplied flag).
  * Nothing here upgrades a Blender receipt to Arachne-native GUI equivalence. */
 import {createHash} from 'node:crypto';
-const checked = new WeakSet();
+// Bind the unforgeable brand to the exact authorized run, not only a demo case.
+const checked = new WeakMap();
 const sourceManifest=o=>o&&typeof o==="object"&&!Array.isArray(o)&&eq(Object.keys(o).sort(),["observer.py","reference.py","run_gui_proof.py"])&&Object.values(o).every(digest);
 const sourceEqual=(a,b)=>sourceManifest(a)&&sourceManifest(b)&&eq(Object.entries(a).sort(),Object.entries(b).sort());
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -76,11 +77,19 @@ export function verifyGuiEvidence({receiptBytes,evidenceFiles,expected}={}){
    assert(eq(before.faces,after.faces)&&eq(before.edges,after.edges)&&eq(before.localVertices,after.localVertices),'unexpected local mesh mutation');
    for(const k of ['activeObject','selectedObjects','selectedVertices','selectedEdges','selectedFaces'])assert(eq(before[k],after[k]),'selection changed: '+k);
    const v=Object.freeze({kind:'gui-replayed',checked:true,sameOperation:true,sameState:true,actualInput:true,software:'Blender',blenderVersion:r.blenderVersion,buildHash:r.buildHash,case:r.case,step:s.id,operation:s.command,evidenceSha256:sha(receiptBytes),beforeFrameSha256:s.images.before.sha256,afterFrameSha256:s.images.after.sha256,keys:Object.freeze(['S','0.25','Enter'])});
-   checked.add(v);return v;
+   checked.set(v,Object.freeze({
+    sessionNonce:r.sessionNonce,
+    receiptSha256:v.evidenceSha256,
+    beforeSha256:v.beforeFrameSha256,
+    afterSha256:v.afterFrameSha256,
+    sourceSha256:Object.freeze({...r.sourceSha256}),
+   }));return v;
  }catch{return null;}
 }
 /** Receipt claims and serialized copies never carry the verifier brand.
  * A verified Blender proof is only accepted on its matching Blender route. */
 export function isTrustedGuiVerification(value,context){
- return checked.has(value)&&context?.software==='Blender'&&context.blenderVersion===value.blenderVersion&&context.buildHash===value.buildHash&&context.case===value.case&&context.step===value.step&&context.operation===value.operation;
+ const binding=checked.get(value);
+ return !!binding&&context?.software==='Blender'&&context.blenderVersion===value.blenderVersion&&context.buildHash===value.buildHash&&context.case===value.case&&context.step===value.step&&context.operation===value.operation&&
+  context.sessionNonce===binding.sessionNonce&&context.receiptSha256===binding.receiptSha256&&context.beforeSha256===binding.beforeSha256&&context.afterSha256===binding.afterSha256&&!!sourceEqual(context.sourceSha256,binding.sourceSha256);
 }
