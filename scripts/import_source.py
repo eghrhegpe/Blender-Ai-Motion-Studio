@@ -110,6 +110,14 @@ def import_course(cid, offline=False):
         shutil.copyfile(manifest, out / "source.json")
         course = json.loads((out / "course.json").read_text())
         practice.attach(course, source, src)
+        modules = sorted(name for name in source["files"] if name.endswith((".js", ".mjs")))
+        scan = subprocess.run(["node", SOURCES / "scan.mjs", work, src],
+                              input=json.dumps(modules), text=True, stdout=subprocess.PIPE,
+                              timeout=30, check=True)
+        course["patterns"] = json.loads(scan.stdout)
+        for match in course["patterns"]:
+            match["sha256"] = source["files"][match["file"]]["sha256"]
+        examples = practice.examples(course["patterns"], source)
         write_json(out / "course.json", course)
         title = escape(source["title"])
         links = []
@@ -122,7 +130,7 @@ def import_course(cid, offline=False):
             f'<!doctype html><meta charset="utf-8"><title>{title}</title>'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<style>{practice.STYLE}</style>'
-            f'<h1>{title}</h1><p>Opus 5.6 作品跟练 · 先预测，再展开答案。练习由 BAMS 推导，不计入原评测。</p>' + ''.join(links) +
+            f'<h1>{title}</h1><p>Opus 5.6 作品跟练 · 先预测，再展开答案。练习由 BAMS 推导，不计入原评测。</p>' + ''.join(links) + examples +
             f'<p>{escape(source["repository"])} · <a href="source.json">来源</a> · '
             '<a href="LICENSE.upstream">MIT</a></p>', encoding="utf-8")
         files = {f.name: digest(f) for f in sorted(out.iterdir())}

@@ -1,0 +1,28 @@
+// Match the loop header and first angle initializer, not the completed geometry.
+const id = (n, name) => n?.type === 'Identifier' && n.name === name;
+const op = (n, sign) => n?.type === 'BinaryExpression' && n.operator === sign;
+
+export function recognize(node) {
+  if (node.type !== 'ForStatement') return null;
+  const {init, test, update, body} = node;
+  if (init?.kind !== 'let' || init.declarations.length !== 1 || !op(test, '<')) return null;
+  const [start] = init.declarations;
+  const index = start.id.name;
+  const count = test.right.value;
+  if (!index || index === 'TAU' || start.init?.value !== 0 || !id(test.left, index) ||
+      !Number.isSafeInteger(count) || count < 2 ||
+      update?.operator !== '++' || !id(update.argument, index)) return null;
+
+  const first = body.type === 'BlockStatement' && body.body[0];
+  if (first?.kind !== 'const') return null;
+  const {id: target, init: product} = first.declarations[0];
+  if (!target.name || !op(product, '*') || !id(product.right, 'TAU')) return null;
+  const ratio = product.left;
+  if (!op(ratio, '/') || ratio.right.value !== count || !id(ratio.left, index)) return null;
+
+  return {
+    title: '整圈等角采样',
+    reason: `若 TAU 表示 2π，${index} 从 0 到 ${count - 1} 时，${target.name} 每次增加 360° / ${count}，不重复整圈端点。这里只检查角度公式。`,
+    parameters: {index, count, angle: target.name, stepDegrees: 360 / count},
+  };
+}

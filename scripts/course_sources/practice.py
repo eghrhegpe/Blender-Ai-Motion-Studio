@@ -54,3 +54,24 @@ section,pre{background:#101b25;border-radius:10px;padding:16px}
 pre{white-space:pre-wrap;word-break:break-word;font:14px/1.6 monospace}
 p{margin:.4em 0 1em}article>details{margin-bottom:1.2em}
 """
+
+
+def examples(matches, source):
+    """Keep structural matches separate from worked answers."""
+    if not matches:
+        return ''
+    groups = {}
+    for match in matches:
+        file = match['file']
+        line = match['start']['line']
+        column = match['start']['column'] + 1
+        url = (f"https://github.com/{source['repository']}/blob/{source['revision']}/"
+               + quote(source['path'] + '/' + file))
+        code = escape(match['excerpt'])
+        groups.setdefault(match['kind'], []).append(
+            f'<details><summary>{escape(match["title"])} · {escape(file)} L{line} 第 {column} 列</summary>'
+            f'<pre>{code}</pre><p>{escape(match["reason"])}</p>'
+            f'<a href="{escape(url)}#L{line}">对照原文件 ↗</a></details>')
+    return ('<article><h2>在源码里找同类写法</h2>'
+            '<p>展开比较参数与公式。这里只识别语法结构，变量含义和实际效果需要结合上下文确认。</p>'
+            + ''.join(''.join(group) for group in groups.values()) + '</article>')
