@@ -1,0 +1,206 @@
+{
+  "commit": "89820b205d515dbbc1fc084b532d5d7e289ab5b1",
+  "moduleStudy": true,
+  "bakeCap": 96,
+  "comments": 1443,
+  "jsFiles": 43,
+  "changedLoadedModules": 11,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "browser": "145.0.7632.6",
+  "tier": "module study",
+  "instancesRecordMatches": true,
+  "instanceMeshNodes": 18,
+  "baseGeometries": 18,
+  "tileRecords": 6,
+  "pairedTileRegions": 6,
+  "gpuLodForcedCoarse": {
+    "width": 860,
+    "height": 510,
+    "changedPixels": 54679,
+    "totalPixels": 438600,
+    "meanChannelDifference": 1.7787574099407204,
+    "maxChannelDifference": 149,
+    "submittedTriangles": [
+      19902,
+      8298
+    ]
+  },
+  "nonUniqueInstanceSlots": 54,
+  "gpuWindOnly": {
+    "width": 860,
+    "height": 510,
+    "changedPixels": 48545,
+    "totalPixels": 438600,
+    "meanChannelDifference": 0.9474768201854386,
+    "maxChannelDifference": 149
+  },
+  "gpuWindRestored": {
+    "width": 860,
+    "height": 510,
+    "changedPixels": 0,
+    "totalPixels": 438600,
+    "meanChannelDifference": 0.0,
+    "maxChannelDifference": 0
+  },
+  "pixelPairs": [
+    {
+      "stop": 0.04,
+      "sample": "base",
+      "width": 860,
+      "height": 510,
+      "changedPixels": 0,
+      "totalPixels": 438600,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "stop": 0.04,
+      "sample": "wind",
+      "width": 860,
+      "height": 510,
+      "changedPixels": 0,
+      "totalPixels": 438600,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "stop": 0.04,
+      "sample": "restored",
+      "width": 860,
+      "height": 510,
+      "changedPixels": 0,
+      "totalPixels": 438600,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "stop": 0.04,
+      "sample": "coarse",
+      "width": 860,
+      "height": 510,
+      "changedPixels": 0,
+      "totalPixels": 438600,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "stop": 0.04,
+      "sample": "coarseRestored",
+      "width": 860,
+      "height": 510,
+      "changedPixels": 0,
+      "totalPixels": 438600,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "stop": 0.96,
+      "sample": "base",
+      "width": 860,
+      "height": 510,
+      "changedPixels": 0,
+      "totalPixels": 438600,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    }
+  ],
+  "representativeCell": {
+    "cell": 3,
+    "hi": 12,
+    "lo": 13,
+    "instances": 4,
+    "matrixEqual": true,
+    "colorEqual": true,
+    "hiTriangles": 2240,
+    "loTriangles": 796
+  },
+  "representativeExample": [
+    {
+      "i": 0,
+      "position": [
+        1.2000000476837158,
+        0,
+        3.5
+      ],
+      "scale": [
+        1.0800000429153442,
+        1.0800000429153442,
+        1.0800000429153442
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "color": [
+        0.9095587134361267,
+        0.9034326076507568,
+        0.8012609481811523
+      ]
+    },
+    {
+      "i": 2,
+      "position": [
+        6.199999809265137,
+        0,
+        5.199999809265137
+      ],
+      "scale": [
+        1.139999980965296,
+        1.1399999856948853,
+        1.139999980965296
+      ],
+      "rotation": [
+        0,
+        0.9092974291902995,
+        0,
+        -0.41614683138035813
+      ],
+      "color": [
+        0.9740155935287476,
+        0.9504936337471008,
+        0.9164626598358154
+      ]
+    },
+    {
+      "i": 3,
+      "position": [
+        4.599999904632568,
+        0,
+        6.900000095367432
+      ],
+      "scale": [
+        0.9999999975927683,
+        1,
+        0.9999999975927683
+      ],
+      "rotation": [
+        0,
+        -0.33498816059481384,
+        0,
+        0.9422223369573146
+      ],
+      "color": [
+        0.981548011302948,
+        0.9638004302978516,
+        0.8327955007553101
+      ]
+    }
+  ],
+  "drawCalls": 10,
+  "submittedTriangles": 19902,
+  "freshRunsSeconds": {
+    "original": 7.865839975999961,
+    "stripped": 13.034486189999939
+  },
+  "audioActivationAttempts": 0,
+  "windInstanceStateExact": true,
+  "moduleScope": "Original Vegetation._bake/_buildSpecies/_add/update and original GPU wind; 18 observer-placed plant transforms on a neutral stand. Not the authored landscape/camera.",
+  "scope": [
+    "Matrix and color counts include distinct draw records across multiple LOD and leaves/wood, not unique plants.",
+    "Renderer counts main scene-pass submitted triangles, not visible pixel counts or GPU timings.",
+    "Only original vegetation construction and shader tested; terrain, water, atmosphere and authored placement are not in scope for the module study.",
+    "GLSL inside JS template strings deliberately not stripped. Not generic parser or cross-GPU equality."
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "controls": {
+    "0": "redundant_nested_wrapper",
+    "1": "selected",
+    "2": "no_visible_geometry",
+    "3": "below_budget",
+    "4": "unsupported_visible_instance_or_geometry"
+  },
+  "originals": {
+    "globe": {
+      "selected": [
+        {
+          "line": 33,
+          "loop": 4,
+          "score": 10.08,
+          "positive": 4,
+          "triangles": 23152
+        },
+        {
+          "line": 24,
+          "loop": 3,
+          "score": 6.96,
+          "positive": 4,
+          "triangles": 3080
+        },
+        {
+          "line": 73,
+          "loop": 8,
+          "score": 6.7127,
+          "positive": 48,
+          "triangles": 2520
+        }
+      ],
+      "counts": {
+        "below_budget": 15,
+        "selected": 3,
+        "redundant_nested_wrapper": 1,
+        "no_visible_geometry": 8
+      },
+      "iterations": 1004,
+      "finalTriangles": 52372,
+      "sameWithoutComments": true,
+      "matchesPreviousEventAndCheckpointTrace": true
+    },
+    "studio": {
+      "selected": [
+        {
+          "line": 17,
+          "loop": 1,
+          "score": 7.2121,
+          "positive": 36,
+          "triangles": 13104
+        },
+        {
+          "line": 29,
+          "loop": 5,
+          "score": 6.4707,
+          "positive": 6,
+          "triangles": 1680
+        },
+        {
+          "line": 101,
+          "loop": 19,
+          "score": 7.0857,
+          "positive": 4,
+          "triangles": 1308
+        }
+      ],
+      "counts": {
+        "redundant_nested_wrapper": 3,
+        "selected": 3,
+        "below_budget": 25,
+        "single_visible_contribution": 2,
+        "no_visible_geometry": 2,
+        "overlaps_selected_ancestor_or_child": 2
+      },
+      "iterations": 422,
+      "finalTriangles": 91362,
+      "sameWithoutComments": true,
+      "matchesPreviousEventAndCheckpointTrace": true
+    },
+    "maple": {
+      "selected": [
+        {
+          "line": 117,
+          "loop": 1,
+          "score": 5.5406,
+          "positive": 11,
+          "triangles": 1320
+        },
+        {
+          "line": 115,
+          "loop": 0,
+          "score": 4.8404,
+          "positive": 3,
+          "triangles": 324
+        }
+      ],
+      "counts": {
+        "selected": 2
+      },
+      "iterations": 14,
+      "finalTriangles": 8824,
+      "sameWithoutComments": true,
+      "matchesIndependentUninstrumentedFinal": true
+    }
+  }
+}

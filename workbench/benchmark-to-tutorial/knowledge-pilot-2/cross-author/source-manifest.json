@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "89820b205d515dbbc1fc084b532d5d7e289ab5b1",
+  "upstream": "https://github.com/StarKnightt/jungle-trail",
+  "upstreamLicense": "MIT Copyright (c) 2026 Prasenjit (StarKnightt)",
+  "upstreamLicenseSha256": "fe0317b05d6938c3804ab94a6e0145e28aae9ab92738cd5e883640c61840f42f",
+  "browser": "145.0.7632.6",
+  "bakeCap": 96,
+  "fileSha256": {
+    "http://localhost/?hud=0": "6d6564c28530d0597edf4151eb53d56d8c5b0d047bbb539a7c864e966055bcda",
+    "http://localhost/module-view.mjs": "1f413770a2e1614c72c9632806b4818f8e639e57c4a01e3ba441d1570e0951dd",
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb",
+    "http://localhost/src/world/vegetation.js": "00a4e2ec3fad7a0c8500dc66b212f395ab23a59ebd05971f59f1ab748588ac0a",
+    "http://localhost/src/gfx/bake.js": "e11c50acf044101eb1c351143e2f3771b34f52b9a0f08acb1685a11ea4140f92",
+    "http://localhost/src/world/plantTex.js": "e08734c529329033981c5621d8ea46a0a470907f457cd96ba12106470464d71b",
+    "http://localhost/src/world/plants.js": "4d9452c11ce5d8bf5af49498bcc53531eacb6126c86c510b10d852b251816d04",
+    "http://localhost/src/world/terrain.js": "28c078b1c7e494b750e188b2e6fcaa9518991f06e7cdbcb39a0603d951fb7310",
+    "http://localhost/src/world/spillway.js": "19b1bc61673db5ded4d9d051ea16d087be68bd6b0eab39a451e50d911da6da34",
+    "http://localhost/src/gfx/glsl.js": "2f09310f1a0fd321717988f645dd9c3f9dd549ab6a2fcdfc76e252825fa9f0c8",
+    "http://localhost/src/world/brook.js": "54bbc6828c90d774d47e51c59e9b020ed57227a1b759ffc7d0e7c7d532bdfbe7",
+    "http://localhost/src/world/noise.js": "9f3d57c06b913b1fa593bae0ffcf6c1551498666ed419d34b39d0182698da43c",
+    "http://localhost/src/world/path.js": "ba6cf5603db3c42a7f0ac4621743029a2179470eae06fa07e61d29d21d83176d",
+    "http://localhost/src/world/groundTex.js": "04d711817ffbf8a45fc934e1a23153d992f68e3cd26ea68952112dfbc91364e5"
+  },
+  "packageLockSha256": "abf26640135f6f33925dd8ab2b668b3363530c5b5f783411b9d4e27bd4835891",
+  "outcomes": {
+    "originalFull": "No __game within 240 s on current SwiftShader, not proven globally unsupported",
+    "fullTextureCap96": "Stopped manually after failing to boot in turnaround window; no frame claimed",
+    "isolatedModule": "Original Vegetation constructors/bucketing/shader rendered, with local placements and a reduced bake size"
+  }
+}

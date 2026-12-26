@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+const [root,file,node]=process.argv.slice(2);
+const {unpack,loadPart}=await import(pathToFileURL(path.join(root,'mesh-glb.mjs')));
+const m=loadPart(unpack(await fs.readFile(file)),Number(node),0,true,true);
+const logical=new Map();
+for(const face of m.faces.values())for(const c of face)logical.set(c.id,c.p.toArray());
+const rows=new Map();
+for(const [row,id] of m.renderIds.entries())if(!rows.has(id))rows.set(id,row);
+if(rows.size!==logical.size||logical.size!==112)throw Error('unexpected native topology');
+console.log(JSON.stringify([...rows].map(([id,row])=>({id,row,pos:logical.get(id)}))));

@@ -1,0 +1,307 @@
+{
+  "files": 43,
+  "comments": 1443,
+  "rows": [
+    {
+      "file": "src/audio/bakeWorker.js",
+      "sha256": "c63f7628029546086766d28da382c17ffa9e90d314b4306d59126d05ffd90bee",
+      "strippedSha256": "4299eff54c9668586a6e678a23977e589f35ad1e19735c6295584eb51e5d523d",
+      "comments": 3,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/bank.js",
+      "sha256": "bbe2bf985574bbd9f12096b87bcd3bed84ad3811d05ec24354a1b79d6640ea98",
+      "strippedSha256": "ec937f1aba04c0c6ce4f36ec8af4c21644b56b6b7c7b326d0f673025ca99fe94",
+      "comments": 7,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/birds.js",
+      "sha256": "318398e0c881d2579bfb6873f765f212843ba6c1e0b040d48c9ea400ee31fa3a",
+      "strippedSha256": "ebcdfbd199edce68500711fd949e0061789f64885b8abe0f6d6432b6e73ef60e",
+      "comments": 28,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/dsp.js",
+      "sha256": "74f6b2562bbf69298e2748c226145396943a93d1de1659bf2dba899e1b04ad3b",
+      "strippedSha256": "bd5c332e1ff38ab2b8d86b0fb2eb8de0ce812e27ec97ae2e12c779f5bbafef5a",
+      "comments": 16,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/engine.js",
+      "sha256": "3366df07d0f20f5e4f52b32186b638f3c2594e3e9caca89a4449f5352cb5cddd",
+      "strippedSha256": "b7de4d4379d09d7817baaf9419823bd411a3534f4dad7f11e7054f5a8ba4ffe4",
+      "comments": 51,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/insects.js",
+      "sha256": "491f1e1d803f8a82195e53c982bc8c4649652e81a91482b302c0c63cd68e1814",
+      "strippedSha256": "ec387f8e189d9536550d50dfdec3a760d6bcd920739e6aecd4b25c3e714159ca",
+      "comments": 12,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/mix.js",
+      "sha256": "35b8d8f63aa9641d16cc30a4452881330e5721f197754af38d2cf0e7f51155c3",
+      "strippedSha256": "dd7d5680772750f8e381c9e41e5ab0c08710d4c8009aa22daac03cdd47f43e4b",
+      "comments": 15,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/score.js",
+      "sha256": "8fb64273fc2b840792c44190c8532c126829e15a0ed7e5e54c3befbf2b789915",
+      "strippedSha256": "2ed631bf867623b8aa336ceb723ba94e7f465c15b99dcf6d2067c370b9babaf4",
+      "comments": 13,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/steps.js",
+      "sha256": "737ea0907c5803e169b3fa538721a203b4feb5efafa1253a92d06ab94056304d",
+      "strippedSha256": "8b5befe344b773eb65081ea0471acf2fe841873b3876084236b81268d22043d1",
+      "comments": 19,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/water.js",
+      "sha256": "6255fa47572348b5525e30da04cfd651a2247f264e4b45d93742e25180336399",
+      "strippedSha256": "7b42712e415bdd3c188959c807831e012f4661cc7fc19248accfc5989e78d4fc",
+      "comments": 15,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/audio/wind.js",
+      "sha256": "176a2275d3a5133cc25b7cc729472d87db2504531cde5b87d64ea71be42a7d2a",
+      "strippedSha256": "520e69239d334099d672d216773a931a5c5d3b22282de03327806d6da364f6e4",
+      "comments": 7,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/debug.js",
+      "sha256": "5c953df3299ef152e974e2718fe77f709be3c1c2a0dcde0e8184ed87363114f0",
+      "strippedSha256": "d1ac7afb12c4de9343095e266817589d0bbcef3c1cbf1dc4c65838845e38cfa0",
+      "comments": 1,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/gfx/bake.js",
+      "sha256": "e11c50acf044101eb1c351143e2f3771b34f52b9a0f08acb1685a11ea4140f92",
+      "strippedSha256": "d871b6ffdef9018d7524f02e0073b7c336953f20157f06a1a2620364f50bb603",
+      "comments": 23,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/gfx/glsl.js",
+      "sha256": "2f09310f1a0fd321717988f645dd9c3f9dd549ab6a2fcdfc76e252825fa9f0c8",
+      "strippedSha256": "84d0943853a4deb9a21a6b8f1372dd9d1662fea0120d496a56e3ef98cafd5cae",
+      "comments": 16,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/main.js",
+      "sha256": "d21ff3d1811a81e04d88bd6590585e5f13f02b3d6af6904b1e49a2964a915ea9",
+      "strippedSha256": "2863e8ecaf66162514000a27358e09dfec4bbea76b0a3a4247a6a789fe2fe7e2",
+      "comments": 57,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/mobile/detect.js",
+      "sha256": "bb5fd467b4abda497079015eebc9f077c9541d1c3b25cff5617cfb0dce3ab06f",
+      "strippedSha256": "50f5b23007f5739238c86e958807d358101785407ab20f994fdd3111381ff721",
+      "comments": 3,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/mobile/gate.js",
+      "sha256": "a96f1a81d84771343873d135ba207981f11979a36cd9647dea4f4a90c4059bcc",
+      "strippedSha256": "9d2e24a19fc09d81f9728d5a0e3579deffcb1cfa442b16e572011062f73acf10",
+      "comments": 4,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/mobile/poster.js",
+      "sha256": "68ce0c9b28a3a41f7d756c4853b2ef7ed449dfb77aa4975e4d33017509063c10",
+      "strippedSha256": "a8e8fdf6b8f03c630f1b17ef3302d9c6287d4777a82afa948dd4316273a747f5",
+      "comments": 1,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/mobile/touch.js",
+      "sha256": "cfbeb6da4f0e2ad3dcb60105957f2888fa7281fb1eab484e9127998068621c04",
+      "strippedSha256": "d009649a945df997cd85bce036bc5e78054322f040ce9ab5fa112bddc79d7765",
+      "comments": 8,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/player/body.js",
+      "sha256": "d6609b808a2f4b1a38da7e8902c1388a7a187ac7ef0eb4100f012ad4b3b04f42",
+      "strippedSha256": "8c284abf92a2cc3a94f4193e9df1939f725acf3189400f0bc0e5f84b8618fed0",
+      "comments": 40,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/player/bodyTex.js",
+      "sha256": "db7a0b21018fbdd63782c3a6015c44ccc494a63e13ee4ea6629581d03a781734",
+      "strippedSha256": "274058f818dd0b775618f67ff91b4409a2b64e7d27d4b0a49b6b725c4a185114",
+      "comments": 2,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/player/collision.js",
+      "sha256": "1ec4fda8620471ccc109dea01ab8ba7236f9121b1abe17bfc1741823a0fc4761",
+      "strippedSha256": "6782ec20c4c6a540b9badf73547266d3c8b4691914e54b2429096ec5228bbf8e",
+      "comments": 4,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/player/controller.js",
+      "sha256": "3c4bd33cf908b71e6a943a75a5ea4fcb95d09a45285faa3fad783cbf5ab25fe8",
+      "strippedSha256": "f50d2540c9e72701c651d123a2a4863ab566f56b64e846ee9e9b25e45d5d8152",
+      "comments": 39,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/player/gait.js",
+      "sha256": "965b8a5b755a1d000412a2a28b15d7faf35af8717a37777db15e7a4f394ab551",
+      "strippedSha256": "d7df8fccfd55467163c54dea4207e0e20e64b89e92e9107f837cedeb44959db9",
+      "comments": 2,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/render/atmosphere.js",
+      "sha256": "819f5a096f1fada62e7adc19ff845818d00281704e4c4a0e437d43512825eb9d",
+      "strippedSha256": "1081ff7057b458aebae4a3f474cd4ac93f954d9a2b4dc7e1dd53158d56db8356",
+      "comments": 38,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/render/canopy.js",
+      "sha256": "84cdfecca42c16c349c1b99c62df083c296cfc9c63f7d7943d90b87513d39cd2",
+      "strippedSha256": "18410367a9b6edadd2db5df422bbd937b84a1154526f4caaca1c0f6c4c1872af",
+      "comments": 30,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/render/field.js",
+      "sha256": "aab20546698f8db0ffb58f47582de2169ab08efcab77d1e5eba1e58e06bb1668",
+      "strippedSha256": "f796722f2be247a3716afc77a71c7acd3153ec79789d8e114e924c188bab1797",
+      "comments": 10,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/render/grade.js",
+      "sha256": "d48e6d1a14ba0227484e1f399a3767e78b1870a5c2a1dabfb3ba684d4e5185d8",
+      "strippedSha256": "48e90ab0e34a0de839b38dd9a85af57bb185fb915c37e88ca7cb02af27e1e8e5",
+      "comments": 46,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/render/mirror.js",
+      "sha256": "1503c617af02d013557f6442f04ee0a700a100b4bafe4f19e4d2748e099dbea2",
+      "strippedSha256": "d20ece17b58eb3288decc9eb3510cc1ecf8c26ce0c9a69dc97fc4cf089a10f3a",
+      "comments": 16,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/render/sky.js",
+      "sha256": "9c49631cfeb79afeacb1bd790741db81fd76fce0cff5a6e776394a713fbce635",
+      "strippedSha256": "68f1479f844855c86b72dd3f3fe0a29d27d437ce8070e6e109917b6085b6b5d0",
+      "comments": 10,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/brook.js",
+      "sha256": "54bbc6828c90d774d47e51c59e9b020ed57227a1b759ffc7d0e7c7d532bdfbe7",
+      "strippedSha256": "10ef104d1b1a377bf6fd80727cf239581ef892921023f9d58b80f958120ee25b",
+      "comments": 41,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/groundTex.js",
+      "sha256": "04d711817ffbf8a45fc934e1a23153d992f68e3cd26ea68952112dfbc91364e5",
+      "strippedSha256": "2863c822e19ed38f038ef7bc509fc98c26a5676024b05653507e4ef3a97a80e2",
+      "comments": 10,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/noise.js",
+      "sha256": "9f3d57c06b913b1fa593bae0ffcf6c1551498666ed419d34b39d0182698da43c",
+      "strippedSha256": "cb2be1999f565dd5e7aeae1a3baa4b0e05b84fe281f9ee5d1f6aba1589fc28b5",
+      "comments": 6,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/path.js",
+      "sha256": "ba6cf5603db3c42a7f0ac4621743029a2179470eae06fa07e61d29d21d83176d",
+      "strippedSha256": "7107d266cd45bdd71c115333386bd675c8027bec48a7a9b3fccd61b354fd8fb4",
+      "comments": 18,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/plantTex.js",
+      "sha256": "e08734c529329033981c5621d8ea46a0a470907f457cd96ba12106470464d71b",
+      "strippedSha256": "8cfab2f575c16c87a6107cc47bc89b686226d1b47f45595891211bc764092e59",
+      "comments": 15,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/plants.js",
+      "sha256": "4d9452c11ce5d8bf5af49498bcc53531eacb6126c86c510b10d852b251816d04",
+      "strippedSha256": "47cd3e1f39ca277cab943b76b8f46e96a4ec5ef430d5bf57fc15db1b35a5fb5d",
+      "comments": 271,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/ruins.js",
+      "sha256": "1445d33ae61d0c7285568a01f37e80e68a14662c4658dbc00a5d4230e98c2f78",
+      "strippedSha256": "f2a9412ff9d7306572707cc4bb16e1a3dbbe104ca87e03a00f61bf5b2e7b1911",
+      "comments": 133,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/spillway.js",
+      "sha256": "19b1bc61673db5ded4d9d051ea16d087be68bd6b0eab39a451e50d911da6da34",
+      "strippedSha256": "b918b81088ee43edac836aff17566ebbb2b79c109eed702c8a3ad8bc9d68e2c7",
+      "comments": 30,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/stoneTex.js",
+      "sha256": "255f02f09570c44ac39d93a0969ef1180a40c2675c258a79fb42d135f645f85a",
+      "strippedSha256": "f18651947aa62c8030e71372c10a294b06c7f42395526c5a8869c6f9ac1d9d26",
+      "comments": 10,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/terrain.js",
+      "sha256": "28c078b1c7e494b750e188b2e6fcaa9518991f06e7cdbcb39a0603d951fb7310",
+      "strippedSha256": "260d25f5c7f66bc1830d27cde363fc00e662d01e46ee15c6bb73025f1738f9fc",
+      "comments": 71,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/vegetation.js",
+      "sha256": "00a4e2ec3fad7a0c8500dc66b212f395ab23a59ebd05971f59f1ab748588ac0a",
+      "strippedSha256": "c61e8cbb9da3766fa8af0b1b17fbfe71e63f77a4f691f4e1192a4c82f03b1c54",
+      "comments": 126,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/water.js",
+      "sha256": "64d233ed1b9bfbd1e76baed5e8e88225e9415d9351cd8c981b15398dc0210167",
+      "strippedSha256": "0dc6fe12656670bb9ee041fe24fc8e0288aaf748d523c53ea6d1abc44174b9ae",
+      "comments": 165,
+      "exactTokenSequence": true
+    },
+    {
+      "file": "src/world/waterTex.js",
+      "sha256": "7269b9391b0221b7886474b4c37ed3719d6a972f6f5c800944f77a144fab572b",
+      "strippedSha256": "2c8c2e851fc2b373cefe6f8b41265873d053a204a01a866b6f7c941a752967d7",
+      "comments": 11,
+      "exactTokenSequence": true
+    }
+  ]
+}

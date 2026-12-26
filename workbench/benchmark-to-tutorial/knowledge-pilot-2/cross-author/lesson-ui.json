@@ -1,0 +1,29 @@
+[
+  {
+    "width": 320,
+    "entry": "file:",
+    "structureRows": true,
+    "twoShaderFrames": true,
+    "noOverflow": true,
+    "externalRequests": [],
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "entry": "file:",
+    "structureRows": true,
+    "twoShaderFrames": true,
+    "noOverflow": true,
+    "externalRequests": [],
+    "pageErrors": []
+  },
+  {
+    "width": 1280,
+    "entry": "file:",
+    "structureRows": true,
+    "twoShaderFrames": true,
+    "noOverflow": true,
+    "externalRequests": [],
+    "pageErrors": []
+  }
+]

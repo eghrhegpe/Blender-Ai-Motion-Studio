@@ -1,0 +1,14 @@
+[
+  {
+    "url": "/control.glb",
+    "m": 1,
+    "t": 220,
+    "drawn": 220
+  },
+  {
+    "url": "/guided.glb",
+    "m": 1,
+    "t": 220,
+    "drawn": 220
+  }
+]
