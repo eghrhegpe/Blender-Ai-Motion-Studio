@@ -166,7 +166,7 @@ def _span_schedule(spec,group,shape_first,first_rotated):
                 'representative':i in important,'why':important.get(i,'geometry growth')})
  return rows
 
-def make_span(spec,glb,proof,start,end,fps=12):
+def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False):
  """Fit a short original chapter with actual transformed GLB POSITION extrema.
  The preceding source prefix remains visible; chapter-local framing need not
  show every prior part. Native raycast/readback remain authoritative.
@@ -221,20 +221,47 @@ def make_span(spec,glb,proof,start,end,fps=12):
   focal=_mul(_add(*bounds[i]),.5)
   rows.append({**r,'screenCenterCandidate':project([focal],eye,back)[0],
                'camera':{**original,'target':center.copy(),'eye':eye},'yawDegrees':math.degrees(theta),'distance':distance})
- return {'fps':fps,'frames':rows,'sourceGroup':group,'durationSeconds':total/fps,'sourceCamera':original,
-         'sourceStart':start,'sourceStepCount':end-start+1,'prebuiltContextCount':start-1,'glbSha256':proof['glbSha256'],
-         'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
+ plan={'fps':fps,'frames':rows,'sourceGroup':group,'durationSeconds':total/fps,'sourceCamera':original,
+       'sourceStart':start,'sourceStepCount':end-start+1,'prebuiltContextCount':start-1,'glbSha256':proof['glbSha256'],
+       'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
+ if visibility_close:
+  from arachne_visibility_proof import source_meshes,choose_terminal_close
+  close=choose_terminal_close(plan,source_meshes(doc,binary,spec['steps'],end))
+  shared=close['camera'];back=_unit(_sub(shared['eye'],shared['target']))
+  registered_yaw=math.degrees(math.atan2(origin[0],origin[2]))
+  relative_yaw=(close['yawDegrees']-registered_yaw+180)%360-180
+  for r in rows:
+   i=r['sourceStep']
+   if i not in close['steps']:continue
+   focal=_mul(_add(*bounds[i]),.5)
+   # Intentional hard cut at the first target. Both states retain identical
+   # camera and exact source prefixes, not a continuous flying trajectory.
+   r.update(mode='visibility-close',why='occluded terminal part: independent view',
+            camera=shared.copy(),screenCenterCandidate=project([focal],shared['eye'],back)[0],
+            yawDegrees=relative_yaw,distance=close['distance'])
+  plan['visibilityClose']=close
+  plan['scope']+='; independent terminal close shot chosen from original GLB first-hit candidates; native runtime visibility required'
+ return plan
 
 def _verify_span_plan(spec,plan,glb,proof):
  if glb is None or proof is None:raise ValueError('span requires verified original GLB and source proof')
  start=plan.get('sourceStart');count=plan.get('sourceStepCount')
  if type(start) is not int or type(count) is not int:raise ValueError('invalid span range')
- expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'])
+ expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close='visibilityClose' in plan)
  fields=('fps','sourceGroup','durationSeconds','sourceCamera','sourceStart','sourceStepCount','prebuiltContextCount','glbSha256','scope')
  if any(plan.get(k)!=expected[k] for k in fields):raise ValueError('span range or evidence mismatch')
  if len(plan.get('frames',[]))!=len(expected['frames']):raise ValueError('span frame schedule mismatch')
  def close(a,b):return type(a) in (int,float) and math.isfinite(a) and abs(a-b)<=1e-8
  def vec(a,b):return isinstance(a,list) and len(a)==len(b) and all(close(x,y) for x,y in zip(a,b))
+ def evidence_equal(a,b):
+  # All discrete counts/IDs remain exact, while independent platform floating
+  # point camera/projected coordinates may differ at tiny roundoff scale.
+  if type(b) is float:return close(a,b)
+  if type(b) is dict:return type(a) is dict and a.keys()==b.keys() and all(evidence_equal(a[k],b[k]) for k in b)
+  if type(b) is list:return type(a) is list and len(a)==len(b) and all(evidence_equal(x,y) for x,y in zip(a,b))
+  return type(a) is type(b) and a==b
+ if 'visibilityClose' in expected and not evidence_equal(plan.get('visibilityClose'),expected['visibilityClose']):
+  raise ValueError('terminal close visibility evidence mismatch')
  for a,b in zip(plan['frames'],expected['frames']):
   if any(a.get(k)!=b[k] for k in ('frame','sourceStep','mode','representative','why')):raise ValueError('span teaching schedule mismatch')
   if not all(close(a.get(k),b[k]) for k in ('distance','yawDegrees')):raise ValueError('span camera scalar mismatch')
@@ -253,6 +280,7 @@ def verify_teaching_plan(spec,plan,glb=None,proof=None):
  """
  if plan.get('sourceGroup',{}).get('kind')==SPAN_KIND:
   return _verify_span_plan(spec,plan,glb,proof)
+ if 'visibilityClose' in plan:raise ValueError('terminal visibility close requires a verified chapter span')
  if plan['sourceGroup'] not in derive(spec)['groups']:
   raise ValueError('source group is not supported by original numeric records')
  if not isinstance(plan['fps'],int) or not 0<plan['fps']<=24 or 24%plan['fps']:
@@ -269,14 +297,22 @@ if __name__=='__main__':
  import argparse
  parser=argparse.ArgumentParser();parser.add_argument('steps',type=Path);parser.add_argument('output',type=Path)
  parser.add_argument('--span-start',type=int);parser.add_argument('--span-end',type=int)
+ parser.add_argument('--visibility-close',action='store_true',help='opt-in verified terminal shared close shot for a chapter span')
  args=parser.parse_args();p=args.steps;d=json.loads(p.read_text(encoding='utf-8'));source_sha=hashlib.sha256(p.read_bytes()).hexdigest()
  if (args.span_start is None)!=(args.span_end is None):parser.error('both --span-start and --span-end are required')
+ if args.visibility_close and args.span_start is None:parser.error('--visibility-close requires a chapter span')
  if args.span_start is not None:
   proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
   if proof.get('stepsSha256')!=source_sha:raise ValueError('span steps differ from verified source')
-  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end)
+  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close)
  else:
   g=derive(d)['groups'][0];plan=make(d,g)
  plan['stepsSha256']=source_sha
  args.output.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
- print('frames',len(plan['frames']),'duration',plan['durationSeconds'],'steps',len({r['sourceStep'] for r in plan['frames']}),'max yaw velocity',max(abs(b['yawDegrees']-a['yawDegrees'])*plan['fps'] for a,b in zip(plan['frames'],plan['frames'][1:])))
+ pairs=list(zip(plan['frames'],plan['frames'][1:]))
+ if 'visibilityClose' in plan:
+  cuts=[b['frame'] for a,b in pairs if (a['mode']=='visibility-close')!=(b['mode']=='visibility-close')]
+  continuous=[abs(b['yawDegrees']-a['yawDegrees'])*plan['fps'] for a,b in pairs if b['frame'] not in cuts]
+  print('frames',len(plan['frames']),'duration',plan['durationSeconds'],'steps',len({r['sourceStep'] for r in plan['frames']}),'max continuous yaw velocity',max(continuous,default=0),'editorial hard cuts at capture frames',cuts)
+ else:
+  print('frames',len(plan['frames']),'duration',plan['durationSeconds'],'steps',len({r['sourceStep'] for r in plan['frames']}),'max yaw velocity',max(abs(b['yawDegrees']-a['yawDegrees'])*plan['fps'] for a,b in pairs))

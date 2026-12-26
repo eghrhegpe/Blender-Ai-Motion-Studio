@@ -3,6 +3,7 @@
  * external V8 visual source. This adapter owns only factual metadata/geometry inputs.
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
+import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence} from './arachne_visibility_reveal.mjs';
 import {HUD_SCRIM,makeHudBackdrop} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason} from './arachne_hud.mjs';
 import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
@@ -60,6 +61,7 @@ const captures=director?director.frames.length:count;
 const detailSteps=arg['--detail-steps']==='auto'?(director?.sourceGroup?.layout?.repSteps??director?.sourceGroup?.repSteps??[]).slice(0,3):arg['--detail-steps']?arg['--detail-steps'].split(',').map(Number):[];
 if(arg['--detail-steps']==='auto'&&!detailSteps.length)throw Error('No proven representative states for auto detail');
 if(detailSteps.length&&(!director||width!==1280||height!==720||typeof prepareNativePopover!=='function'||new Set(detailSteps).size!==detailSteps.length||detailSteps.some(n=>!Number.isInteger(n)||!director.frames.some(f=>f.sourceStep===n&&f.representative))))throw Error('Detail steps require distinct directed representative states and 1280x720 native capture');
+const visibilityClose=validateVisibilityClose(director,detailSteps);
 const detailCache=new Map(),detailTransitions=detailSteps.length?buildDetailTransitionMap(director.frames,detailSteps):new Map();
 const descriptorFile=arg['--runtime-descriptor']||arg['--runtime-json'];
 const desc=descriptorFile?JSON.parse(await fs.readFile(descriptorFile,'utf8')):null;
@@ -72,6 +74,7 @@ const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'u
 if(build.version!=='0.4.0'||(desc&&desc.sourceCommit!==build.sourceCommit))throw Error('Pinned native Arachne 0.4.0 runtime required; descriptor source commit must match build-info');
 await fs.mkdir(out,{recursive:true});await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-data'));
 if(detailSteps.length){await fs.mkdir(path.join(out,'native-detail'));await fs.mkdir(path.join(out,'native-wide'));await fs.mkdir(path.join(out,'layout-wide'));await fs.mkdir(path.join(out,'fade-proof'));}
+if(visibilityClose)await fs.mkdir(path.join(out,'native-reveal'));
 const log=await fs.open(path.join(out,'native-service.log'),'w');
 const servicePort=await new Promise((ok,err)=>{const s=net.createServer();s.on('error',err);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>ok(p));});});
 const base='http://127.0.0.1:'+servicePort;
@@ -94,6 +97,7 @@ if(director){
   if(!plan.chapters.length||plan.chapters.at(-1).phase!==chapter)plan.chapters.push({phase:chapter,start:row.frame*fps/director.fps,label:String(chapter).padStart(2,'0')});
  }
 }
+if(visibilityClose)manifest.visibilityClose=visibilityClose;
 if(detailSteps.length){manifest.detailSteps=detailSteps;manifest.detailCaptures=[];manifest.detailPresentation='whole-source context ease + fixed independent native closeview fade; unchanged native camera';}
 const write=()=>fs.writeFile(path.join(out,'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'};
@@ -141,7 +145,7 @@ async function compositeNative(row){
   const shot=director.frames[row.outputIndex-1],layout=layoutCue(director.sourceGroup,i+1);
   f.index=shot.frame*fps/director.fps;
   f.op.title=(layout&&!shot.representative&&shot.mode==='growth'?'连续新增 · ':'新增 ')+shape;
-  const why=directorReason(shot.why)+(shot.why==='first material variant'&&p.material?.color?' '+p.material.color:'');
+  const why=(shot.mode===VISIBILITY_CLOSE_MODE?'低机位实拍 · 原生首交核验':directorReason(shot.why))+(shot.why==='first material variant'&&p.material?.color?' '+p.material.color:'');
   f.op.cue=shot.representative?[why,layout].filter(Boolean).join(' · '):layout||'原生步骤 '+(i+1);
   f.op.detail=anchor?'':dim;
   f.op.value=shot.representative&&candidate?candidateText:'';
@@ -157,7 +161,18 @@ async function compositeNative(row){
  }
  const r={grid:row.grid.map(a=>a.map((v,k)=>v*(k%2?scaleY:scaleX))),anchors:{active:anchor}};
  const native=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(native).metadata();if(meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
- let detailPopover=null,detailSuppressed=null,detailWideFile=null,detailTransition=null,displayNative=native;
+ let detailPopover=null,detailSuppressed=null,detailWideFile=null,detailTransition=null,displayNative=native,visibilityReveal=null;
+ const shot=director?.frames[row.outputIndex-1];
+ if(shot?.mode===VISIBILITY_CLOSE_MODE){
+  // A genuine alternate camera uses the full native prefix and the same
+  // V8 HUD. Preserve its unmodified RGBA capture, never a crop.
+  const rawFile='native-reveal/'+String(row.outputIndex).padStart(6,'0')+'.png';
+  if(!row.anchor)throw Error('Visibility-close native anchor missing '+row.step);
+  const x=Math.min(width-1,Math.floor(row.anchor[0])),y=Math.min(height-1,Math.floor(row.anchor[1]));
+  const rgba=Array.from(await sharp(native).extract({left:x,top:y,width:1,height:1}).ensureAlpha().raw().toBuffer());
+  visibilityReveal=visibilityRevealEvidence(row,shot,s.name,s.node,rawFile,sha(native),{x,y,rgba},width,height);
+  await fs.writeFile(path.join(out,rawFile),native);
+ }
  if(detailSteps.includes(i+1)){
   // Keep raw native detail distinct from wide capture. Cache one second-camera
   // sample per requested held source state, never use pixels from wide as input.
@@ -235,7 +250,7 @@ async function compositeNative(row){
  if(!director&&manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
  await fs.writeFile(path.join(out,file),png);
  manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false});
- if(director){const entry=manifest.frames.at(-1);entry.outputFrame=row.outputIndex-1;entry.actualCamera=row.actualCamera;if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
+ if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.actualCamera=row.actualCamera;if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
  manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
  if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',captures);}
 }
@@ -311,6 +326,30 @@ try{
     const target=new Set(targets),box=new THREE.Box3();for(const mesh of targets)box.expandByObject(mesh);if(box.isEmpty())return null;
     const samples=[box.getCenter(new THREE.Vector3())];for(const mesh of targets.slice(0,4)){const p=mesh.geometry?.attributes?.position;if(!p)continue;for(let i=0;i<Math.min(6,p.count);i++){const k=Math.round(i*(p.count-1)/Math.max(1,Math.min(6,p.count)-1));samples.push(new THREE.Vector3().fromBufferAttribute(p,k).applyMatrix4(mesh.matrixWorld));}}
     for(const s of samples){const v=s.clone().project(o.camera);if(v.x<-1||v.x>1||v.y<-1||v.y>1||v.z<-1||v.z>1)continue;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(v.x,v.y),o.camera);const hit=ray.intersectObjects(o.meshes,false)[0];if(!hit||!target.has(hit.object))continue;const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;if(!mat||mat.transparent||mat.transmission>0||mat.opacity<.999||mat.alphaTest>0)continue;const pt=hit.point.project(o.camera);return [(pt.x+1)*width/2,(1-pt.y)*height/2];}return null;}
+   function verifiedVisibilityReveal(o,name){
+    const targets=o.byName.get(name);if(!targets?.length)return null;
+    const target=new Set(targets),box=new THREE.Box3();for(const mesh of targets)box.expandByObject(mesh,true);if(box.isEmpty())return null;
+    const samples=[box.getCenter(new THREE.Vector3())];
+    for(const mesh of targets.slice(0,4)){const p=mesh.geometry?.attributes?.position;if(!p)continue;for(let i=0;i<Math.min(6,p.count);i++){const k=Math.round(i*(p.count-1)/Math.max(1,Math.min(6,p.count)-1));samples.push(new THREE.Vector3().fromBufferAttribute(p,k).applyMatrix4(mesh.matrixWorld));}}
+    // Keep the first-hit locator below the entire fixed V6 HUD+50px callout
+    // lead-in, and above the progress rail. All other visible prefix meshes
+    // participate in each ray; no object is hidden to force visibility.
+    let inFrustumSamples=0,targetFirstHits=0,safeFirstHits=0,anchor=null;
+    for(const s of samples){
+     const v=s.clone().project(o.camera);if(v.x<-1||v.x>1||v.y<-1||v.y>1||v.z<-1||v.z>1)continue;
+     inFrustumSamples++;
+     const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(v.x,v.y),o.camera);
+     const hit=ray.intersectObjects(o.meshes,false)[0];if(!hit||!target.has(hit.object))continue;
+     const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
+     if(!mat||mat.transparent||mat.transmission>0||mat.opacity<.999||mat.alphaTest>0)continue;
+     const pt=hit.point.project(o.camera),pixel=[(pt.x+1)*width/2,(1-pt.y)*height/2];
+     if(pt.z<-1||pt.z>1||pixel[0]<0||pixel[0]>=width||pixel[1]<0||pixel[1]>=height)continue;
+     targetFirstHits++;
+     if(pixel[1]<height*255/720||pixel[1]>height*666/720)continue;
+     safeFirstHits++;anchor??=pixel;
+    }
+    return anchor?{firstHitTarget:name,anchor,sampleCount:samples.length,inFrustumSamples,targetFirstHits,safeFirstHits}:null;
+   }
    function nativeBounds(o,name){const box=new THREE.Box3();for(const m of o.byName.get(name)||[])box.expandByObject(m,director?.sourceGroup?.kind==='verified-native-chapter-span');if(box.isEmpty())throw Error('Missing native detail mesh '+name);return box;}
    function projectedRect(box,camera){const pts=[];for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).project(camera);if(p.z<-1||p.z>1)return null;pts.push([(p.x+1)*width/2,(1-p.y)*height/2]);}const r=[Math.min(...pts.map(v=>v[0])),Math.min(...pts.map(v=>v[1])),Math.max(...pts.map(v=>v[0])),Math.max(...pts.map(v=>v[1]))];return r.every(Number.isFinite)&&r[0]>=0&&r[1]>=0&&r[2]<=width&&r[3]<=height?r:null;}
    const triangleCount=o=>o.meshes.reduce((sum,m)=>sum+Math.floor((m.geometry?.index?.count??m.geometry?.attributes?.position?.count??0)/3),0);
@@ -332,8 +371,12 @@ try{
     if(previousStep!==n){view.setExcludedObjects(names.slice(n));previousStep=n;}const ob=observed();if(ob.byName.size!==Math.min(n,names.length)||names.slice(0,n).some(v=>!ob.byName.has(v)))throw Error('native visibility mismatch '+n+'/'+ob.byName.size);
     const data=view.capture();const drawn=director?observed():ob;
     const actual=director?view.readCamera():null;if(director)checkCamera(actual,shot.camera,outputIndex);
-    const anchor=n<=names.length&&(!director||shot.representative)?verifiedAnchor(drawn,names[n-1]):null;
+    const visibilityReveal=shot.mode==='visibility-close';
+    const visibilityProbe=visibilityReveal?verifiedVisibilityReveal(drawn,names[n-1]):null;
+    const anchor=visibilityReveal?visibilityProbe?.anchor??null:n<=names.length&&(!director||shot.representative)?verifiedAnchor(drawn,names[n-1]):null;
     const triangles=triangleCount(ob),wideGrid=grid(drawn.camera);
+    if(visibilityReveal&&(!visibilityProbe||drawn.byName.size!==n||names.slice(0,n).some(v=>!drawn.byName.has(v))||triangleCount(drawn)!==triangles))
+      throw Error('Visibility-close native first-hit or full-prefix readback failed '+n);
     let detailCapture=null,targetRect=null;
     if(detailSteps.includes(n)){
      const name=names[n-1],box=nativeBounds(drawn,name);targetRect=projectedRect(box,drawn.camera);
@@ -360,7 +403,7 @@ try{
     }
     const ms=performance.now()-now;totalNativeMs+=ms;
     const glassMaterial=glassState?.verify(n<=names.length)??null;
-    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture});
+    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe});
    }
    const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;
    return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof};

@@ -452,10 +452,227 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     return report,list(dict.fromkeys(detail_paths+wide_paths)),shown_indices
 
 
-def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False):
+def _reveal_steps(plan):
+    """Fail closed on unknown/forged reveal modes; no effect on historical plans."""
+    cfg=plan.get('visibilityClose')
+    mode_steps={r['sourceStep'] for r in plan['frames'] if r.get('mode')=='visibility-close'}
+    if cfg is None:
+        require(not mode_steps,'unregistered visibility-close rows')
+        return []
+    require(_is_span(plan) and isinstance(cfg,dict),'visibility reveal requires native span')
+    group=plan['sourceGroup'];end=group['end']
+    steps=cfg.get('steps');gsteps=cfg.get('groupSteps')
+    require(steps==[end-1,end] and gsteps==list(range(end-3,end+1))
+            and mode_steps==set(steps),'visibility reveal is not the planned terminal pair')
+    require(not set(steps).intersection(_group_representatives(plan)[:3]),
+            'visibility reveal overlaps an existing detail capture')
+    for row in plan['frames']:
+        if row['sourceStep'] in steps:
+            require(row.get('mode')=='visibility-close' and
+                    row.get('why')=='occluded terminal part: independent view' and
+                    row.get('representative') is True,'visibility reveal row scope mismatch')
+            _camera_check(row['camera'],cfg['camera'])
+    return steps
+
+def _reveal_geometry(doc,binary,steps,end):
+    """Decode all prefix triangles separately from renderer or candidate ranking.
+
+    Reject unsupported transforms/primitive materials rather than guess visibility.
+    The raw original GLB has already been hash-bound by verified_document.
+    This conservative ray oracle treats opaque fronts exactly as Three.js and
+    other surfaces as possible blockers; only a confirmed opaque target can win.
+    """
+    import numpy as np
+    from arachne_glb_bounds import _binary_payload,_position_rows
+    payload=_binary_payload(doc,binary)
+    alltri=[];which=[];opaque=[];two=[]
+    for stnum,st in enumerate(steps[:end],1):
+        idx=st['node'];node=doc['nodes'][idx];mesh=doc['meshes'][node['mesh']]
+        step_world_bounds(doc,binary,st)  # source mapping + original supported TRS guard
+        x,y,z,w=node.get('rotation',[0,0,0,1]);scale=np.asarray(node.get('scale',[1,1,1]))
+        require(np.all(scale>0),'visibility proof unsupported mirrored TRS')
+        r=np.array(((1-2*y*y-2*z*z,2*x*y-2*z*w,2*x*z+2*y*w),
+                    (2*x*y+2*z*w,1-2*x*x-2*z*z,2*y*z-2*x*w),
+                    (2*x*z-2*y*w,2*y*z+2*x*w,1-2*x*x-2*y*y)))
+        for p in mesh['primitives']:
+            a=doc['accessors'][p['indices']];v=doc['bufferViews'][a['bufferView']]
+            typ={5121:('<B',1),5123:('<H',2),5125:('<I',4)}
+            require(a.get('componentType') in typ and not a.get('normalized') and 'sparse' not in a,
+                    'unsupported visibility index encoding')
+            code,size=typ[a['componentType']];count=a['count']
+            vs=v.get('byteOffset',0);vl=v['byteLength'];ofs=a.get('byteOffset',0);stride=v.get('byteStride',size)
+            require(v.get('buffer')==0 and all(type(q) is int for q in (vs,vl,ofs,stride,count))
+                    and vs>=0 and ofs>=0 and stride>=size and stride%size==0 and count>0 and count%3==0
+                    and vs+vl<=len(payload) and ofs+(count-1)*stride+size<=vl,
+                    'invalid visibility index bounds')
+            indices=np.array([struct.unpack_from(code,payload,vs+ofs+i*stride)[0]
+                              for i in range(count)]).reshape(-1,3)
+            pos=np.asarray(_position_rows(doc,payload,p['attributes']['POSITION']),dtype=float)
+            require(int(indices.max())<len(pos),'visibility index outside POSITION')
+            pos=(pos*scale)@r.T+np.asarray(node.get('translation',[0,0,0]))
+            mat=doc['materials'][p['material']]
+            alpha=mat.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])[3]
+            isopaque=mat.get('alphaMode','OPAQUE')=='OPAQUE' and alpha>=.999 and not (
+                    mat.get('extensions',{}).get('KHR_materials_transmission',{}).get('transmissionFactor',0)>0)
+            alltri.append(pos[indices]);which.extend([stnum]*len(indices))
+            opaque.extend([isopaque]*len(indices));two.extend([bool(mat.get('doubleSided'))]*len(indices))
+    require(bool(alltri),'empty visibility triangle prefix')
+    tri=np.concatenate(alltri,axis=0)
+    return tri,np.asarray(which),np.asarray(opaque),np.asarray(two)
+
+def _reveal_ray_hit(geo,camera,anchor,st,w,h):
+    """Nearest forward triangle on a pixel ray, independent of native hit label."""
+    import numpy as np
+    tri,steps,opaque,two=geo
+    eye=np.asarray(camera['eye'],dtype=float)
+    f=np.asarray(camera['target'],dtype=float)-eye;f/=np.linalg.norm(f)
+    r=np.cross(f,camera['up']);r/=np.linalg.norm(r);u=np.cross(r,f)
+    x=2*anchor[0]/w-1;y=1-2*anchor[1]/h;t=math.tan(math.radians(camera['fov']/2))
+    ray=f+x*t*w/h*r+y*t*u;ray/=np.linalg.norm(ray)
+    # Möller–Trumbore, with front-side culling and a tiny edge tolerance.
+    e1=tri[:,1]-tri[:,0];e2=tri[:,2]-tri[:,0]
+    p=np.cross(ray,e2);det=np.einsum('ij,ij->i',e1,p)
+    valid=(steps<=st)&((det>1e-12)|(two&(np.abs(det)>1e-12)))
+    inv=np.zeros(len(det));inv[valid]=1/det[valid]
+    tv=eye-tri[:,0];b=np.einsum('ij,ij->i',tv,p)*inv
+    q=np.cross(tv,e1);c=(q@ray)*inv;dist=np.einsum('ij,ij->i',e2,q)*inv
+    valid &= (b>=-1e-8)&(c>=-1e-8)&(b+c<=1+1e-8)&(dist>1e-6)
+    if not bool(np.any(valid)):return None
+    i=np.argmin(np.where(valid,dist,np.inf))
+    # If another visible object is coplanar at the hit, a unique target is
+    # not established. Duplicate triangles belonging to the same part are OK.
+    if np.any(valid&(steps!=steps[i])&(np.abs(dist-dist[i])<=1e-7)):
+        return None
+    return int(steps[i]) if bool(opaque[i]) else None
+
+def _reveal_fit(cfg,source_geometry,data,w,h):
+    doc,binary=source_geometry
+    bounds=[step_world_bounds(doc,binary,data['steps'][n-1]) for n in cfg['groupSteps']]
+    union=[[fn(v[k][j] for v in bounds) for j in range(3)]
+           for k,fn in ((0,min),(1,max))]
+    camera=cfg['camera'];box=_check_rect(_project_box(union,camera,w,h),w,h)
+    ndc=max(abs(2*box[0]/w-1),abs(2*box[2]/w-1),
+            abs(1-2*box[1]/h),abs(1-2*box[3]/h))
+    require(ndc<=.84+1e-7 and abs(ndc-cfg['maxGroupNDC'])<=2e-6,
+            'visibility group fails independently projected fit')
+    d=[a-b for a,b in zip(camera['eye'],camera['target'])]
+    elevation=math.degrees(math.atan2(d[1],math.hypot(d[0],d[2])))
+    require(elevation<=0 and abs(elevation-cfg['elevationDegrees'])<=1e-6,
+            'visibility camera is not a lower viewpoint')
+    # Verify the camera eye is outside all earlier primitive AABBs.
+    eye=camera['eye'];end=cfg['steps'][-1]
+    for st in data['steps'][:end]:
+        b=step_world_bounds(doc,binary,st)
+        require(not all(l-.003<=e<=r+.003 for l,r,e in zip(*b,eye)),
+                'visibility camera eye intersects visible geometry AABB')
+    return box,ndc,elevation
+
+def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles):
+    steps=_reveal_steps(plan)
+    if not steps:
+        require(m.get('visibilityClose') is None,'unplanned manifest visibility-close policy')
+        require(not any(f.get('visibilityReveal') is not None for f in m['frames']),
+                'unplanned native visibility reveal')
+        return None,[],[]
+    require(source_geometry is not None,'native reveal lacks original SHA-bound geometry')
+    cfg=plan['visibilityClose'];w,h=m['width'],m['height']
+    require(m.get('visibilityClose')==cfg,'native manifest visibility-close plan mismatch')
+    require(m.get('hudBackdrop')==HUD_SCRIM,'native reveal requires readable chapter HUD')
+    box,ndc,elevation=_reveal_fit(cfg,source_geometry,data,w,h)
+    geo=_reveal_geometry(*source_geometry,data['steps'],steps[-1])
+    require(len(geo[0])==prefix_triangles[steps[-1]],'decoded reveal triangle prefix mismatch')
+    paths=[];sample_indices=[];ray_results={};errors=[];opaque_counts=[];counts={}
+    for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
+        st=r['sourceStep'];v=f.get('visibilityReveal')
+        if st not in steps:
+            require(v is None,'unplanned reveal evidence on prior step')
+            continue
+        require(isinstance(v,dict) and v.get('kind')=='native-full-frame',
+                'missing native visibility reveal evidence')
+        require(v.get('step')==v.get('visible')==st and v.get('triangles')==prefix_triangles[st]==f['mainTriangles'],
+                'native visibility reveal prefix mismatch')
+        require(v.get('firstHitTarget')==f['name']==data['steps'][st-1]['name']
+                and v.get('firstHitNode')==f['node']==data['steps'][st-1]['node'],
+                'native reveal first-hit identity mismatch')
+        _camera_check(v['camera'],cfg['camera']);_camera_check(v['actualCamera'],cfg['camera'])
+        require(v['actualCamera']==f['actualCamera'],'reveal native camera evidence differs')
+        counters=[v.get(k) for k in ('sampleCount','inFrustumSamples','targetFirstHits','safeFirstHits')]
+        require(all(type(q) is int for q in counters)
+                and counters[0]>=counters[1]>=counters[2]>=counters[3]>=1,
+                'invalid native visibility ray sample counts')
+        a=_values(v['anchor'],2)
+        require(0<=a[0]<w and a[1]>=255*h/720 and a[1]<=h-54*h/720,
+                'native reveal hit outside safe teaching canvas')
+        require(_same([a[0]/w,a[1]/h],_values(f['screenAnchor'],2),1e-8),
+                'native reveal anchor differs from registered hit')
+        # Independently test target AABB and exact first-hit triangle in full
+        # visible source prefix; every asserted native anchor is ray-tested.
+        target=_project_box(step_world_bounds(*source_geometry,data['steps'][st-1]),cfg['camera'],w,h)
+        require(_pixel_in(a,target,1),'native reveal hit outside source target projection')
+        key=(st,*a)
+        if key not in ray_results:ray_results[key]=_reveal_ray_hit(geo,v['actualCamera'],a,st,w,h)
+        require(ray_results[key]==st,'independent original GLB first-hit differs from native reveal')
+        require(v.get('rawFile')==f'native-reveal/{i+1:06d}.png'
+                and v.get('rawSha256')==f['nativeCaptureSha256'],
+                'native reveal raw path/digest differs')
+        path=render/v['rawFile'];raw=_raw_evidence(path,v['rawSha256'],w,h)
+        # Target ray must actually strike an opaque captured pixel (sampling
+        # a 3x3 pixel neighborhood for subpixel raster-edge rounding).
+        xx,yy=int(round(a[0])),int(round(a[1]))
+        alphas=[raw[(y*w+x)*4+3] for y in range(max(0,yy-1),min(h,yy+2))
+                for x in range(max(0,xx-1),min(w,xx+2))]
+        require(alphas and max(alphas)>=250,'native reveal hit is not opaque in raw capture')
+        px=v.get('rawAnchorPixel',{});xi,yi=px.get('x'),px.get('y')
+        require(type(xi) is int and type(yi) is int and 0<=xi<w and 0<=yi<h
+                and xi==min(w-1,math.floor(a[0])) and yi==min(h-1,math.floor(a[1])),
+                'native reveal raw anchor pixel is not the projected hit')
+        pixel=list(raw[(yi*w+xi)*4:(yi*w+xi)*4+4])
+        require(px.get('rgba')==pixel and pixel[3]>0,'native reveal raw anchor pixel mismatch')
+        opaque_counts.append(sum(q>=250 for q in alphas))
+        composite=_raw_image(render/f['file'],w,h)
+        errors.append(_check_composited_context(raw,composite,w,h,True))
+        require(f.get('detailPopover') is None and f.get('detailTransition') is None
+                and not f.get('detailSuppressed'),'reveal cannot be mislabeled as linked inset')
+        if st not in counts:sample_indices.append(i)
+        counts[st]=counts.get(st,0)+1;paths.append(path)
+    require(set(counts)==set(steps),'incomplete native reveal coverage')
+    return {'steps':steps,'frames':sum(counts.values()),'framesPerStep':counts,
+            'nativeAnchorFrames':sum(counts.values()),'independentRayQueries':len(ray_results),
+            'firstHitTargetsVerified':True,'actualCameraReadbacks':sum(counts.values()),
+            'fullPrefixTrianglesVerified':True,'groupProjectedRect':box,'maxGroupNDC':ndc,
+            'elevationDegrees':elevation,'minOpaqueAnchorNeighborhoodPixels':min(opaque_counts),
+            'maxFinalCompositeRGBMAE':max(errors),'proofScope':'native full-frame capture + independent original GLB pixel-ray first-hit; no historical GUI claim'},paths,sample_indices
+
+def compare_v6_baseline(old,new,reveal_steps):
+    """Compare a SHA-checked prior V6 manifest to final V7 after cloud rendering.
+
+    Not a claim of source/camera-only equivalence: all unchanged raw capture
+    bytes and detailed camera/anchor records must match exactly.
+    """
+    require(old['source']==new['source'] and old['range']==new['range']
+            and old['renderedSteps']==new['renderedSteps'] and len(old['frames'])==len(new['frames']),
+            'V6 baseline source/range differs')
+    require(old['detailCaptures']==new['detailCaptures'],'V6 native detail capture changed')
+    fields=('outputFrame','step','visible','node','name','actualCamera','nativeCaptureSha256','mainTriangles','screenAnchor')
+    checked=0;changed=set()
+    for a,b in zip(old['frames'],new['frames'],strict=True):
+        require(a['step']==b['step'] and a['outputFrame']==b['outputFrame'],
+                'V6 baseline schedule differs')
+        if a['step'] in reveal_steps:
+            require(a['actualCamera']!=b['actualCamera'],'planned reveal did not change camera')
+            changed.add(a['step']);continue
+        require(all(a[k]==b[k] for k in fields),'unplanned V6 native frame changed')
+        checked+=1
+    require(changed==set(reveal_steps),'baseline reveal steps absent')
+    return {'unchangedNativeFrames':checked,'allSourceStepsAndOrderUnchanged':True,
+            'unchangedDetailCaptures':len(old['detailCaptures']),'changedOnlySteps':sorted(changed)}
+
+
+def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
-    span=_is_span(plan);source_geometry=None
+    span=_is_span(plan);source_geometry=None;prefix_triangles=None
     start,end,count=_planned_range(plan,data,digests)
+    require(not require_visibility_close or bool(_reveal_steps(plan)),'required native visibility-close proof missing')
     if span:
         glb=(input_dir/'model.glb').read_bytes()
         source_geometry=verified_document(glb,proof)
@@ -501,6 +718,11 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             require(set(detail_report['requestedSteps'])<=anchored_steps,'requested native detail missing wide ray anchor')
         else:
             require(anchored_steps==representative_steps,'representative anchor regression')
+    reveal_report,reveal_paths,reveal_indices=_verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles)
+    if baseline_manifest is not None:
+        require(reveal_report is not None,'baseline comparison requires visibility reveal')
+        baseline=json.loads(baseline_manifest.read_text(encoding='utf-8'))
+        reveal_report['baselineComparison']=compare_v6_baseline(baseline,m,reveal_report['steps'])
     require(len({tuple(x['eye']) for x in actual_cameras})>1,'static camera')
     video=render/'lesson.mp4';require(sha(video)==m['video']['sha256'] and video.stat().st_size==m['video']['bytes'],'video digest')
     video_probe(video,enc,w,h)
@@ -520,6 +742,9 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         keep+=list(dict.fromkeys(next(i for i in detail_indices if m['frames'][i]['step']==st) for st in detail_report['shownSteps']))
         for path in detail_paths:
             dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
+    keep+=reveal_indices
+    for path in reveal_paths:
+        dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     for path in [video,render/'frame-manifest.json',input_dir/'camera-plan.json',input_dir/'proof.json']:
         shutil.copyfile(path,out/path.name)
     (out/'samples').mkdir()
@@ -529,6 +754,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
                          detailBoundsBasis='verified original GLB decoded POSITION world vertex extrema')
     report['stepTimingProjection']={'intervalCount':len(timing['steps']),'firstFrame':timing['steps'][0]['startFrame'],'lastEndFrame':timing['steps'][-1]['endFrame'],'complete':False,'source':'camera-plan.json'}
     if detail_report:report['nativeDetail']=detail_report
+    if reveal_report:report['visibilityReveal']=reveal_report
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))
     print(json.dumps(report,ensure_ascii=True))
@@ -537,5 +763,7 @@ if __name__=='__main__':
     for k in ('input','render','out'):p.add_argument('--'+k,type=Path,required=True)
     p.add_argument('--require-transition',action='store_true')
     p.add_argument('--require-hud-backdrop',action='store_true')
-    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop)
+    p.add_argument('--baseline-manifest',type=Path)
+    p.add_argument('--require-visibility-close',action='store_true')
+    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop,a.baseline_manifest,a.require_visibility_close)
 
