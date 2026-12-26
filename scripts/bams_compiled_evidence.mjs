@@ -19,10 +19,13 @@ function rect(v,w,h){return vec(v,4)&&v[0]>=0&&v[1]>=0&&v[2]<=w&&v[3]<=h&&v[2]>v
 function compareSha(k,v,e){assert(hex(e?.[k])&&sha(bytes(v))===e[k],'host binding mismatch '+k);}
 function topologyState(s){
  if(s===null||s===undefined)return null;
- assert(['VERT','EDGE','FACE'].includes(s.mode)&&Array.isArray(s.v)&&s.v.length>0&&s.v.every(v=>vec(v,3)),'invalid real topology vertices');
+ assert(['VERT','EDGE','FACE','WIRE'].includes(s.mode)&&Array.isArray(s.v)&&s.v.length>0&&s.v.every(v=>vec(v,3)),'invalid real topology vertices');
  assert(Array.isArray(s.e)&&s.e.every(e=>Array.isArray(e)&&e.length===2&&e.every(i=>Number.isInteger(i)&&i>=0&&i<s.v.length)),'invalid edge topology');
  assert(Array.isArray(s.f)&&s.f.every(f=>Array.isArray(f)&&f.length>=3&&f.every(i=>Number.isInteger(i)&&i>=0&&i<s.v.length)),'invalid face topology');
  assert(Array.isArray(s.sel)&&s.sel.length===3&&s.sel.every((a,k)=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<[s.v.length,s.e.length,s.f.length][k])),'invalid selection indices');
+ // WIRE is the real object-mode, edge-only record emitted by wire_record.
+ // It is geometry evidence, never an editable selection or GUI receipt.
+ if(s.mode==='WIRE')assert(s.target===null&&s.f.length===0&&s.sel.every(a=>a.length===0),'invalid object-mode wire record');
  return {vertices:s.v.length,edges:s.e.length,faces:s.f.length,selected:s.sel.map(a=>a.length)};
 }
 const sourceKeys={courseSha256:'courseBytes',compiledSha256:'compiledBytes',meshSha256:'meshBytes',topologySha256:'topologyBytes',rendererSha256:'rendererBytes',sceneSha256:'sceneBytes',lessonIrSha256:'lessonIrBytes'};
@@ -196,6 +199,15 @@ function recordedRoute(d,idx,capability){
   geometryEvidence:'same-source evaluated frame projection and selection; operation equivalence not verified',
   recorded:Object.freeze({reason:capability.reason,originalCommand:o.cmd,compiledCommand:command,args:Object.freeze([...c.args]),parameters:Object.freeze(parameters),inEdit:c.in_edit,sourceBefore:Object.freeze(d.snaps[idx].map(x=>x[4])),sourceAfter:Object.freeze(d.snaps[idx+1].map(x=>x[4]))})};
 }
+// Object-mode edge-only records are not edit selections. A mode toggle may
+// have a WIRE endpoint, but the exact cage coordinates and connectivity must
+// be preserved across that endpoint as well as the existing world-mesh check.
+export function verifyEditModeTransition(op,b,a){
+ topologyState(b);topologyState(a);
+ const inEdit=t=>Boolean(t&&t.mode!=='WIRE');
+ assert(op==='TAB'&&!inEdit(b)&&inEdit(a)||op==='EXIT'&&inEdit(b)&&!inEdit(a),'mesh/edit-mode transition mismatch');
+ if(b&&a)assert(equal(b.v,a.v)&&equal(b.e,a.e)&&equal(b.f,a.f),'wire mode transition changed actual cage');
+}
 function measureRoute(d,idx){
  if(d.routeCache.has(idx))return d.routeCache.get(idx);
  const c=d.compiled[idx],original=d.original[idx],seq=c.keys.split(' → '),arg=c.args,op=c.op,b=d.topology[idx-1]??null,a=d.topology[idx]??null;
@@ -291,7 +303,7 @@ function measureRoute(d,idx){
   assert(near(active[1],add(old[1],delta))&&near(active[2],old[2])&&near(active[3],old[3])&&equal(d.meshes[old[0]],d.meshes[active[0]])&&samePoints(before.map(p=>add(p,delta)),after),'actual duplicate geometry/placement mismatch');
   dimension=arg[0]+' '+Number(arg[1])*1000+' mm';menu=c.linked?'关联复制':'独立副本';title=c.linked?'关联复制':title;
  }else if(op==='TAB'||op==='EXIT'){
-  noargs();one();same();assert(equal(seq,['Tab'])&&(op==='TAB'?!b&&!!a:!!b&&!a),'mesh/edit-mode transition mismatch');menu=op==='TAB'?'进入编辑模式':'返回物体模式';
+  noargs();one();same();assert(equal(seq,['Tab']),'mesh/edit-mode transition mismatch');verifyEditModeTransition(op,b,a);menu=op==='TAB'?'进入编辑模式':'返回物体模式';
  }else if(op==='FACE'){
   noargs();same();assert(b&&a&&equal(seq,['3','单击面'])&&near(active[2],[0,0,0])&&active[3].every(v=>v>0),'face route requires positive axis-aligned active transform');
   const dvec=direction(c.normal);assert(dot(normal(selectedFace(a)),dvec)>=(c.normal_tol??.999)-1e-5,'actual selected face normal mismatch');
@@ -335,7 +347,7 @@ function selectionAt(d,idx,q){
  const op=d.compiled[idx].op;
  if(op==='TAB'&&q<.15||op==='EXIT'&&q>.15)return null;
  const th={FACE:.55,PRE:.55,G:.48,BOUNDARY:.55,CLEAR:.25,BEVEL:.48,I:.48,E:.48,S:.48,EXIT:2,ALL:.1}[op]??0;
- const rec=d.topology[q<th?idx-1:idx];if(!rec)return null;
+ const rec=d.topology[q<th?idx-1:idx];if(!rec||rec.mode==='WIRE')return null;
  let mode=rec.mode,sel=rec.sel;
  if(op==='FACE'&&.05<=q&&q<.55){mode='FACE';sel=[[],[],[]];}
  if(op==='PRE'&&.05<=q&&q<.55)mode='EDGE';

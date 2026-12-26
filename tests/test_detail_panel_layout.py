@@ -46,7 +46,7 @@ class DetailPanelLayout(unittest.TestCase):
         panel=(x-1,y-1,x+w+1,y+h+1)
         title=self.d.textbbox((x,y-29),label,font=font,anchor='lm')
         for rect in (panel,title):
-            self.assertTrue(0<=rect[0]<rect[2]<=960 and 54<=rect[1]<rect[3]<=810,rect)
+            self.assertTrue(0<=rect[0]<rect[2]<=960 and 54<=rect[1]<rect[3]<=766,rect)
         self.assertEqual(overlap(panel,title),0)
         for guard in ([self.axis] if protected is None else protected):
             self.assertEqual(overlap(panel,guard)+overlap(title,guard),0)
@@ -69,6 +69,16 @@ class DetailPanelLayout(unittest.TestCase):
         panel,title,_=self.run_layout(model,info=('EDGE',xy_to_world(cage)))
         for box in (model,cage):
             self.assertEqual(overlap(panel,box)+overlap(title,box),0)
+
+    def test_central_gap_used_only_when_both_sides_are_blocked(self):
+        left=(0,54,280,766)
+        right=(680,54,960,766)
+        panel,title,w=self.run_layout(right,info=('EDGE',xy_to_world(left)))
+        self.assertEqual(w,300)
+        for box in (left,right):
+            self.assertEqual(overlap(panel,box)+overlap(title,box),0)
+        self.assertGreaterEqual(panel[0],280)
+        self.assertLessEqual(panel[2],680)
 
     def test_long_legacy_title_retains_bounds(self):
         font=theme.font(theme.load('studio'),29)

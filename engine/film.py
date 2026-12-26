@@ -400,31 +400,37 @@ def panel_for(info,rows,right,up,origin,zoom,label_box,*,protected=()):
  pts=[np.asarray(row[:,:3],dtype=float) for row in rows if len(row)]
  if info is not None and len(info[1]):
   pts.append(np.asarray(info[1],dtype=float)[:,:3])
- if pts:
-  xy=np.asarray(origin)+zoom*(np.vstack(pts)@np.array([right,-up]).T)
+ # Keep each object's footprint separate: a union would mark genuine empty
+ # gaps between a cage and a bystander as occupied.
+ models=[]
+ for points in pts:
+  xy=np.asarray(origin)+zoom*(points@np.array([right,-up]).T)
   x0,y0=xy.min(0);x1,y1=xy.max(0)
-  model=(x0,y0,x1,y1)
- else:model=None
+  models.append((x0,y0,x1,y1))
  def overlap(a,b):
   return max(0.,min(a[2],b[2])-max(a[0],b[0]))*max(0.,min(a[3],b[3])-max(a[1],b[1]))
  l,t,r,b=label_box
  # Reserve the 53px legacy header (also clears the shared static title).
- # Right-justify the whole group, even if a legacy title exceeds panel width.
+ # Also reserve the shared 44px footer; a detail panel must not touch
+ # the timeline. Right-justify the whole group even with a long title.
  top=max(54+1,54+29-t)
  best=None
- for w in (300,262,226,190,170,150):
-  h=round(w*0.9)
-  left=max(24,24-l);right_x=min(936-w,936-r)
-  for py in (248,786-h,top):
-   for px in (right_x,left):
-    panel=(px-1,py-1,px+w+1,py+h+1)
-    label=(px+l,py-29+t,px+r,py-29+b)
-    if any(not (0<=box[0]<box[2]<=960 and 54<=box[1]<box[3]<=810)
-           for box in (panel,label)):continue
-    if any(overlap(box,guard)>0 for box in (panel,label) for guard in protected):continue
-    area=sum(overlap(box,model) for box in (panel,label)) if model is not None else 0.
-    if area<=0:return px,py,w,h
-    if best is None or area<best[0]-1e-6:best=(area,px,py,w,h)
+ # Prefer the established side locations for every available width, then
+ # try a central gap only if no side candidate can avoid the geometry.
+ for central in (False,True):
+  for w in (300,262,226,190,170,150):
+   h=round(w*0.9)
+   left=max(24,24-l);right_x=min(936-w,936-r)
+   for py in (248,760-h,top):
+    for px in ((left+right_x)//2,) if central else (right_x,left):
+     panel=(px-1,py-1,px+w+1,py+h+1)
+     label=(px+l,py-29+t,px+r,py-29+b)
+     if any(not (0<=box[0]<box[2]<=960 and 54<=box[1]<box[3]<=766)
+            for box in (panel,label)):continue
+     if any(overlap(box,guard)>0 for box in (panel,label) for guard in protected):continue
+     area=sum(overlap(box,model) for box in (panel,label) for model in models)
+     if area<=0:return px,py,w,h
+     if best is None or area<best[0]-1e-6:best=(area,px,py,w,h)
  if best is None:raise ValueError('No in-bounds detail panel and title placement')
  return best[1],best[2],best[3],best[4]
 

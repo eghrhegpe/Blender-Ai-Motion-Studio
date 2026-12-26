@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {verifyCompiledBamsEvidence,isTrustedCompiledBamsEvidence} from '../scripts/bams_compiled_evidence.mjs';
+import {verifyCompiledBamsEvidence,isTrustedCompiledBamsEvidence,prepareCompiledBamsSource,verifyEditModeTransition} from '../scripts/bams_compiled_evidence.mjs';
 import {composeBamsRawFrame} from '../scripts/blender_dsl_floating_hud.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const enabled=!!(process.env.BAMS_HOST_MANIFEST&&process.env.BAMS_RAW_DIRECTORY&&process.env.V8_OVERLAY_TEST);
@@ -63,4 +63,31 @@ test('actual source negative controls reject even rehashed conflicting facts', {
  }
  for(const key of ['rawBytes','courseBytes','compiledBytes','compiledStepBytes','meshBytes','topologyBytes','rendererBytes','sceneBytes','lessonIrBytes'])
   assert.equal(verifyCompiledBamsEvidence({...req,[key]:Buffer.from('wrong')}).verified,null,key);
+});
+
+const bytes=x=>Buffer.from(JSON.stringify(x));
+const sourceKeys={courseSha256:'courseBytes',compiledSha256:'compiledBytes',meshSha256:'meshBytes',topologySha256:'topologyBytes',rendererSha256:'rendererBytes',sceneSha256:'sceneBytes',lessonIrSha256:'lessonIrBytes'};
+const wire=()=>({mode:'WIRE',target:null,v:[[0,0,0],[1,0,0],[0,1,0]],e:[[0,1],[1,2],[2,0]],f:[],sel:[[],[],[]]});
+function input(record){
+ const c={op:'CIRC',args:[]};
+ const data={courseBytes:bytes({chapters:[{steps:[{cmd:'CIRC'}]}]}),compiledBytes:bytes([c]),meshBytes:bytes([{},[[],[]]]),topologyBytes:bytes([record]),rendererBytes:bytes('renderer'),sceneBytes:bytes('scene'),lessonIrBytes:bytes('ir')};
+ const expected=Object.fromEntries(Object.entries(sourceKeys).map(([k,v])=>[k,sha(data[v])]));
+ return {data,expected};
+}
+test('source admits genuine edge-only WIRE history emitted by the exporter',()=>{
+ const {data,expected}=input(wire());assert(prepareCompiledBamsSource(data,expected).context);
+});
+test('WIRE is never a face selection or selected edit-mode record, even rehashed',()=>{
+ for(const mutate of [w=>w.f.push([0,1,2]),w=>w.sel[0].push(0),w=>w.sel[1].push(1),w=>w.target=[1,0,0],w=>w.e.push([0,999]),w=>w.v[0][1]='NaN',w=>w.mode='ARBITRARY']){
+  const w=wire();mutate(w);const {data,expected}=input(w);assert.equal(prepareCompiledBamsSource(data,expected).context,null);
+ }
+});
+
+test('wire mode toggles preserve cage coordinates and connectivity',()=>{
+ const w=wire(),a={...wire(),mode:'VERT',sel:[[0,1,2],[0,1,2],[]]};
+ assert.doesNotThrow(()=>verifyEditModeTransition('TAB',w,a));
+ assert.doesNotThrow(()=>verifyEditModeTransition('EXIT',a,w));
+ for(const mutate of [t=>t.v[0][0]=.01,t=>t.e[0]=[0,2],t=>t.mode='WIRE']){
+  const b=structuredClone(a);mutate(b);assert.throws(()=>verifyEditModeTransition('TAB',w,b));
+ }
 });
