@@ -3,35 +3,10 @@ import {MATS,ACCENTS} from './shared/palette.js';
 import {Model} from './gen/lib/vox.mjs';
 import original from './gen/models.mjs';
 
-// Record outer shape calls. A cylinder internally filling cells counts only once.
-const logs=new WeakMap();
-for(const name of ['box','fill','rod','cyl','cylX','cylZ','sphere','ellipsoid','set']) {
-  const fn=Model.prototype[name];
-  if(!fn) throw Error('Missing '+name);
-  Model.prototype[name]=function(...args) {
-    let log=logs.get(this);
-    if(!log) logs.set(this,log={steps:[]});
-    if(log.busy) return fn.apply(this,args);
-    log.busy=true;
-    const before=this.data.slice();
-    const result=fn.apply(this,args);
-    log.busy=false;
-    let step=log.steps.at(-1);
-    if(step?.name!==name) {
-      step={name,count:0,add:0,clear:0,paint:0};
-      log.steps.push(step);
-    }
-    step.count++;
-    for(let i=0;i<before.length;i++) if(before[i]!==this.data[i]) {
-      if(!before[i]) step.add++;
-      else if(!this.data[i]) step.clear++;
-      else step.paint++;
-    }
-    step.data=this.data.slice();
-    return result;
-  };
-}
+import {observe} from './audit.mjs';
+const logs=observe(Model);
 const {default:models}=await import('./gen/models.mjs?trace');
+logs.variant=true;
 const variant=(await import('./gen/models.mjs?thicker')).default;
 const renderer=new T.WebGLRenderer({antialias:true});
 renderer.setClearColor(0x14212e);
@@ -40,7 +15,7 @@ const scene=new T.Scene(), light=new T.DirectionalLight(0xfff3dd,2.1);
 light.position.set(3,7,5);
 scene.add(light,new T.HemisphereLight(0xffffff,0xacb3d8,1.65));
 const cube=new T.BoxGeometry(.976,.976,.976), mat=new T.MeshStandardMaterial();
-const colors=MATS.map(({name,color})=>new T.Color(name.startsWith('slot')?ACCENTS['ABC'.indexOf(name[4])]:color));
+const colors=MATS.map(({name,color})=>new T.Color(/^slot[ABC]/.test(name)?ACCENTS['ABC'.indexOf(name[4])]:color));
 const output={};
 for(const [key,{m}] of Object.entries(models)) {
   const ref=original[key].m;
@@ -52,6 +27,7 @@ for(const [key,{m}] of Object.entries(models)) {
   const box=new T.Box3();
   let occupied=0;
   m.data.forEach((v,i)=>{if(v){occupied++;box.expandByPoint(point(i));}});
+  variant[key].m.data.forEach((v,i)=>{if(v)box.expandByPoint(point(i));});
   const center=box.getCenter(new T.Vector3()), r=box.getSize(new T.Vector3()).length()*.54+1;
   const cam=new T.OrthographicCamera(-r*1.28,r*1.28,r,-r,.01,12*r);
   const mesh=new T.InstancedMesh(cube,mat,m.data.length);
@@ -82,14 +58,14 @@ for(const [key,{m}] of Object.entries(models)) {
   }
   if(total!==occupied || !occupied)throw Error('Bad total '+key);
   output[key]={steps,occupied,unit:m.vs,image:draw(m.data),alternate:draw(m.data,true)};
-  if (key==='umbrella'||key==='parasol') {
-    const thicker=variant[key].m;
-    const pole=logs.get(thicker).steps[0];
-    if(steps[0].add!==0 || !pole.add) throw Error('Unexpected pole sampling');
+  const changes=steps.flatMap(s=>s.gaps??[]);
+  const thicker=variant[key].m;
+  const different=thicker.data.some((v,i)=>v!==m.data[i]);
+  if (changes.length) {
     const extra=thicker.data.filter(Boolean).length-occupied;
-    if(extra<=0) throw Error('No visible pole change');
-    output[key].experiment={extra,pole:pole.add,image:draw(thicker.data)};
-  }
+    const recovered=steps.reduce((n,s,i)=>n+s.miss-logs.get(thicker).steps[i].miss,0);
+    output[key].experiment={extra,recovered,image:draw(thicker.data)};
+  } else if(different) throw Error('Unexpected variant '+key);
   scene.remove(mesh);mesh.dispose();
 }
 renderer.dispose();

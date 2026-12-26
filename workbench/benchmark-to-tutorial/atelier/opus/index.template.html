@@ -49,7 +49,7 @@ function list(){
   for(const i of indices){
    const btn=document.createElement('button'), pic=new Image();
    pic.src=rows[i].image;pic.alt='';
-   btn.append(pic,rows[i].title);btn.dataset.id=i;btn.onclick=()=>show(i);section.append(btn);
+   btn.append(pic,rows[i].title+(rows[i].miss?' · 未写入 '+rows[i].miss:''));btn.dataset.id=i;btn.onclick=()=>show(i);section.append(btn);
   }
   section.open=!!search.value;side.append(section);
  }
@@ -81,15 +81,25 @@ function methods(r){
  if(r.steps){
   const final=tab('成品',()=>{
    $('figure img').src=r.image;
-   stats.textContent='按执行顺序合并连续同名调用。选择步骤查看当时的体素状态。';
+   stats.textContent='按执行顺序合并同名调用。'+(r.miss?'有 '+r.miss+' 次调用未写入，点 ◆ 查看采样条件。':'选择步骤查看体素状态。');
   });
-  r.steps.forEach((step,i)=>tab((i+1)+' · '+step.name+' × '+step.count,()=>{
+  r.steps.forEach((step,i)=>tab((step.miss?'◆ ':'')+(i+1)+' · '+step.name+' × '+step.count,()=>{
    $('figure img').src=step.image||r.image;
-   stats.textContent=(step.empty?'此步没有占用体素，保留成品作参照。':'')+'新增 '+step.add+' · 更换材质 '+step.paint+' · 清除 '+step.clear+'　（累计写入次数）';
+   const notes=['新增 '+step.add+' · 换色 '+step.paint+' · 清除 '+step.clear+' 格'];
+   if(step.empty) notes.push('当前为空，图片展示成品参照');
+   if(step.miss) notes.push('未写入 '+step.miss+' 次');
+   if(step.outside) notes.push('全越界 '+step.outside+' 次');
+   if(step.unchanged) notes.push('写入后不变 '+step.unchanged+' 次');
+   if(step.normalOnly) notes.push('仅法线变化 '+step.normalOnly+' 次');
+   for(const g of step.gaps||[])notes.push('第 '+g.call+' 次'+(g.axes?
+    '的 '+g.axes.join('、')+' 两端取整后重合':'半径 '+g.radius+' m，最近格心距离 '+g.distance.toFixed(4)+' m'));
+   stats.textContent=notes.join('。');
   }));
-  if(r.experiment)tab('变体 · 伞杆 0.09 m',()=>{
+  if(r.experiment)tab('对照变体',()=>{
    $('figure img').src=r.experiment.image;
-   stats.textContent='只改 dome 的 pr，0.07 → 0.09 m。最近体素中心距轴 '+(r.unit/Math.sqrt(2)).toFixed(4)+' m。伞杆首次写入 '+r.experiment.pole+' 格，最终净增 '+r.experiment.extra+' 格。点「成品」看原版。';
+   const params=r.steps.flatMap(s=>s.gaps||[]).map(g=>g.axes?
+    g.axes.join('、')+' 跨度改为 '+(r.unit*1.02).toFixed(4)+' m':'半径改为 '+g.args[2]+' m');
+   stats.textContent=[...new Set(params)].join('；')+'。恢复写入 '+r.experiment.recovered+' 次，最终净增 '+r.experiment.extra+' 格。点「成品」看原版。';
   });
   final.click();strip.scrollLeft=0;return;
  }

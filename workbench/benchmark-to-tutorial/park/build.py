@@ -13,7 +13,7 @@ plan = json.loads(subprocess.check_output([
     'node', here/'select.mjs', root/'gen/models.mjs', three.parent.parent]))
 base = (f"https://github.com/{manifest['repository']}/blob/{manifest['revision']}/"
         f"{manifest['path']}/gen/models.mjs")
-names = '遮阳伞 大阳伞 躺椅 长椅 桌椅组 凉亭 帘幕 救生台 立牌 三角旗 小旗 大旗 风向袋 泳圈 双人泳圈 四叶泳圈 家庭筏 四人筏 双人筏 浮垫 浮床 小鸭泳圈 浮标 浮台A 浮台B'.split()
+names = '遮阳伞 大阳伞 躺椅 长椅 桌椅组 凉亭 帘幕 救生台 立牌 三角旗 小旗 大旗 风向袋 泳圈 双人泳圈 四叶泳圈 家庭筏 四人筏 双人筏 浮垫 浮床 小鸭泳圈 浮标 浮台A 浮台B 翻斗 水面 小翻斗 水轮 灯板 舱盖'.split()
 
 
 def serve(route):
@@ -22,14 +22,11 @@ def serve(route):
         return route.fulfill(content_type='text/html',body='<script type=module src="/capture.js"></script>')
     if path == 'gen/models.mjs':
         body = plan['code']
-        if route.request.url.endswith('?thicker'):
-            assert body.count('pr = 0.07') == 1
-            body = body.replace('pr = 0.07', 'pr = 0.09')
     elif path in manifest['files']:
         body = (root/path).read_text()
     elif path in ('three.module.js','three.core.js'):
         body = (three/path).read_text()
-    elif path == 'capture.js':
+    elif path in ('capture.js','audit.mjs'):
         body = (here/path).read_text()
     else:
         return route.abort()
@@ -50,8 +47,11 @@ with sync_playwright() as pw:
         row.update(results.pop(row['name']),title=title,link=f"{base}#L{row['line']}-L{row['end']}")
         if 'experiment' in row:
             print(row['name'], 'variant net voxels',row['experiment']['extra'])
-        steps.append({k:row[k] for k in ('title','name','chapter','line','end','occupied','unit')})
+        row['miss']=sum(s['miss'] for s in row['steps'])
+        steps.append({k:row[k] for k in ('title','name','chapter','line','end','occupied','unit','miss')})
     assert not results
+    audit = {r['name']:[{k:v for k,v in s.items() if k!='image'} for s in r['steps']] for r in rows}
+    (out/'audit.json').write_text(json.dumps(audit,indent=2)+'\n')
     template = (here.parent/'atelier/opus/index.template.html').read_text()
     html = (template.replace('秋庭观星画室','晴空水上乐园').replace('室内构造图册','体素构造图册')
             .replace('如书架','如泳圈').replace('本段新增几何','体素模型')

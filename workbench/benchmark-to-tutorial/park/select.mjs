@@ -14,7 +14,8 @@ for (const node of ast.body) {
   const chapter=section?.value.replace(/^[-\s]+|[-\s]+$/g,'');
   if (node.type==='ImportDeclaration' && node.source.value!=='./signs.mjs') code.push(text);
   if (node.type==='VariableDeclaration' && ['B','def'].includes(node.declarations[0].id.name)) code.push(text);
-  if (!['家具','泳圈与皮筏'].includes(chapter)) continue;
+  if (!['家具','泳圈与皮筏','机械件'].includes(chapter)) continue;
+  if (node.type==='ForStatement') continue; // digit glyphs require the excluded signs module
   if (node.type==='VariableDeclaration') {
     helpers.push({name:node.declarations[0].id.name,text});
   } else {
