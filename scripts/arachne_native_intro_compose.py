@@ -85,6 +85,14 @@ def archive_intro_text(plan,mesh_count=None):
         check(first=='addPrimitive' and isinstance(shape,str) and bool(shape),'invalid archive primitive shape')
         subtitle={'plane':'从平面开始'}.get(shape,subtitle)
     hint=' · '.join(word for kind,word in [('retopology','四边面构造'),('loft','截面放样'),('vertexPatch','顶点调整'),('vertexBevel','顶点倒角'),('extrude','挤出'),('inset','内插'),('assignMaterial','材质'),('matrixFrame','刚体变换')] if kind in kinds)
+    # Prefer the actual topology-changing sequence when native bridge/delete
+    # is present; the old list remains unchanged for earlier courses.
+    if {'deleteElements','bridgeEdges'} <= kinds:
+        hint=' · '.join(word for kind,word in [('vertexBevel','圆角'),('deleteElements','删面'),('bridgeEdges','桥接'),('extrude','挤出'),('solidify','实体化')] if kind in kinds)
+    if 'finalMeshObjectCount' in plan or 'finalPrimitiveCount' in plan:
+        objects,primitives=plan.get('finalMeshObjectCount'),plan.get('finalPrimitiveCount')
+        check(type(objects) is int and type(primitives) is int and 0<objects<=primitives and (mesh_count is None or mesh_count==primitives),'actual archive object/primitive count mismatch')
+        mesh_count=objects
     footer=f'{n} 次原生操作' + (f' · {m} 个存档变换帧' if m else f' · {mesh_count} 个网格对象' if type(mesh_count) is int and mesh_count>0 else '')
     return {'title':plan['title'],'number':'','meta':'ARACHNE    /    原生建模','subtitle':subtitle,'hint':hint,'footer':footer},n
 

@@ -148,9 +148,26 @@ async function main(){
     const retry=floatingHudOverlay({...floatingArgs,frame:{...f,activeLabel:row.sourceObjectName,op:{...f.op,title:'设置材质'}}});
     if(!retry.popups.some(p=>p.mode==='suppressed-no-safe-space')){floating=retry;compactTitle=true;}
    }
+   // When a large native object consumes the old central popup band, try
+   // the existing safe layout in the remaining viewport. Keep the fixed
+   // header, bottom rail and left coordinate axes outside the candidate box.
+   // No geometry crop, new glyph style, or fabricated key; old successful
+   // layouts stay byte-identical.
+   let extendedRegion=false;
+   const hiddenCount=h=>h.popups.filter(p=>p.mode==='suppressed-no-safe-space').length;
+   if(!detailLayout&&hiddenCount(floating)>0){
+    const frame={...f,activeLabel:row.sourceObjectName,...(compactTitle?{op:{...f.op,title:'设置材质'}}:{})};
+    const region=[Math.ceil(140*W/1280),Math.ceil(118*H/720),W-24,H-Math.ceil(54*H/720)];
+    const retry=floatingHudOverlay({...floatingArgs,region,frame});
+    if(hiddenCount(retry)<hiddenCount(floating)){floating=retry;extendedRegion=true;}
+    if(row.nativeType==='assignMaterial'&&hiddenCount(floating)>0&&!compactTitle){
+     const compact=floatingHudOverlay({...floatingArgs,region,frame:{...frame,op:{...f.op,title:'设置材质'}}});
+     if(hiddenCount(compact)<hiddenCount(floating)){floating=compact;compactTitle=true;extendedRegion=true;}
+    }
+   }
    check(floating.header.operation===''&&floating.header.status==='','archive popup must not bloat header');
    const measured=await makeMeasuredHudBackdrop({sharp,overlay,floating,render:r,plan,width:p.width,height:p.height});
-   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,...(compactTitle?{sourceOperationTitle:row.op.title,compactTitleBasis:'material name preserved in source; exact action and color remain visible'}:{}),popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header,...(detailLayout?{nativeCornerDetail:detailLayout}:{})});
+   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,...(extendedRegion?{extendedRegionBasis:'same pinned popup layout; header, axis and rail excluded'}:{}),...(compactTitle?{sourceOperationTitle:row.op.title,compactTitleBasis:'material name preserved in source; exact action and color remain visible'}:{}),popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header,...(detailLayout?{nativeCornerDetail:detailLayout}:{})});
    const hud=await sharp(floating.svg).resize(p.width,p.height).png().toBuffer();
    return sharp(bg).composite([{input:layer},measured.layer,{input:hud}]).png().toBuffer();
   }

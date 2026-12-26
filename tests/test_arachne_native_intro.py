@@ -56,6 +56,16 @@ class NativeIntroTests(unittest.TestCase):
         del first["nativePrimitiveShape"]
         self.assertEqual(mod.archive_intro_text(plan)[0]["subtitle"],"从截面放样开始")
 
+    def test_actual_split_material_keeps_one_object_and_topology_hint(self):
+        plan={'schema':'bams-native-archive-prefix-v1','status':'passed','title':'双槽调节扣','recipeOperations':6,'storedMatrixFrames':0,'finalMeshObjectCount':1,'finalPrimitiveCount':2,
+              'rows':[{'nativeType':kind,'committedMeshOperation':True} for kind in ('addPrimitive','vertexBevel','deleteElements','bridgeEdges','extrude','assignMaterial')]}
+        plan['rows'][0]['nativePrimitiveShape']='plane'
+        words,_=mod.archive_intro_text(plan,2)
+        self.assertEqual(words['hint'],'圆角 · 删面 · 桥接 · 挤出')
+        self.assertEqual(words['footer'],'6 次原生操作 · 1 个网格对象')
+        with self.assertRaises(ValueError):mod.archive_intro_text(plan,1)
+        with self.assertRaises(ValueError):mod.archive_intro_text({**plan,'finalMeshObjectCount':3},2)
+
     def test_common_hero_text_extent_respects_most_constrained_frame(self):
         words={"title":"海风 · 椭圆太阳镜","number":"","meta":"ARACHNE / 原生建模","subtitle":"从四边面网格开始","hint":"实际构造与材质","footer":"26 次原生操作"}
         bg=Image.new("RGBA",(960,540),(25,43,48,255))

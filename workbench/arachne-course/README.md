@@ -398,3 +398,23 @@ The retained geometry timing is unchanged; the optional native 72-frame
 title orbit remains a separate prefix and the card is the movie's frame zero.
 Multi-corner, nonplanar, split/split-UV ambiguity, or unmapped selection
 continues without the local inset. This is not a GUI keyboard trace.
+
+### Rounded two-slot strap slider
+
+`python workbench/arachne-course/rounded_slider_probe.py --runtime RUNTIME --out NEW_DIR`
+shares the same actual native rounded profile helper as the tray. The 12-step
+route opens the inset face, subdivides two inner edges, bridges the central
+segments, region-extrudes the whole perforated sheet, and assigns a warm
+brass-tone material to selected top and side records (leaving the original
+paint registration on the underside). The geometry is one connected closed
+genus-2 shell (44 × 32 × 4 mm), not intersecting primitive parts. The original
+and split-material triangle POSITION/UV/NORMAL inventories match exactly in
+the verified fixture. The colour is not a metallic PBR claim.
+
+The alternative union prototype committed geometry but later failed native
+history digest verification; the bridge-then-solidify prototype refused
+the same sheet that successfully region-extrudes. The latter has two logical
+faces with consecutive collinear corners, despite positive render triangle
+areas; that observation does not establish the native kernel cause. Neither
+failed route is used for the final archive. Keep the scope local; these do
+not by themselves justify a new upstream PR.

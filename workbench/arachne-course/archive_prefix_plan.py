@@ -4,6 +4,7 @@ Reuse existing transaction projection, visibility and V8 compositing helpers.
 No author receipts, historic timestamps or human shortcut claims.
 """
 import copy,hashlib,json,math,struct,sys,zipfile
+from collections import Counter
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -129,6 +130,68 @@ def corner_detail(s,c,root,faces,owners,opaque,double,project,alpha,W,H,before_f
     return {'png':str(png),'sha256':captured['sha256'],'contextPoint':anchor,'contextRect':cr,'detailRect':dr,'caption':f"圆角 · {feature['widthMm']:g} mm / {feature['segmentCount']} 段",'detailPoint':detail_anchor,'source':'原生重放生成边 · 第二相机'}
 
 
+def topology_operation_semantic(op, before_doc, after_doc):
+    """Typed mesh instructions from the embedded recipe and exact endpoint topology.
+    This pilot only supports retained, single-primitive nodes and face deletion;
+    it does not derive a GUI shortcut or invent historic selection events.
+    """
+    typ=op['type'];node=op['node']
+    v.require(type(node) is int and node>=0 and (not op.get('nodes') or op['nodes']==[node]),'single target topology pilot required')
+    def inventory(doc):
+        v.require(node<len(doc.get('nodes',[])),'topology target absent')
+        nd=doc['nodes'][node];v.require(type(nd.get('mesh')) is int and nd['mesh']>=0 and nd['mesh']<len(doc.get('meshes',[])),'retained topology mesh required')
+        pp=doc['meshes'][nd['mesh']]['primitives'];v.require(len(pp)==1,'single primitive topology pilot required')
+        pr=pp[0];a=doc['accessors'][pr['attributes']['POSITION']];ix=doc['accessors'][pr['indices']]
+        faces=pr.get('extras',{}).get('arachneFaceGroups');vertices=a.get('extras',{}).get('arachneVertexGroups')
+        v.require(type(ix['count']) is int and ix['count']>0 and ix['count']%3==0 and type(a['count']) is int and a['count']>0,'invalid topology accessor inventory')
+        v.require(isinstance(faces,list) and len(faces)==ix['count']//3 and all(type(x) is int and x>=0 for x in faces) and isinstance(vertices,list) and len(vertices)==a['count'] and all(type(x) is int and x>=0 for x in vertices),'authored topology groups required')
+        return faces,vertices,len(set(faces)),len(set(vertices)),ix['count']//3
+    bf,bv,bfaces,bverts,btris=inventory(before_doc)
+    af,av,afaces,averts,atris=inventory(after_doc)
+    name=op['nodeName'];metrics={'beforeFaces':bfaces,'afterFaces':afaces,'beforeVertices':bverts,'afterVertices':averts,'beforeTriangles':btris,'afterTriangles':atris}
+    if typ in ('deleteElements','subdivideEdges','bridgeEdges'):
+        parts=op.get('parts')
+        v.require(isinstance(parts,list) and len(parts)==1 and parts[0].get('primitive')==0,'single primitive selection required')
+        selected=parts[0].get('selected')
+        v.require(isinstance(selected,list) and len(selected)>0 and all(type(x) is int and x>=0 for x in selected),'invalid topology selection rows')
+    if typ=='deleteElements':
+        v.require(op.get('mode')=='face' and all(x<len(bf) for x in selected),'only actual face deletion rows supported')
+        removed=len({bf[x] for x in selected})
+        v.require(bfaces-afaces==removed and btris>atris,'face deletion count differs from exact prefix topology')
+        title='删除面 · '+name;cue=f'原生面选区 {removed} 面';detail=f'逻辑面 {bfaces} → {afaces}';metrics['removedLogicalFaces']=removed
+    elif typ in ('subdivideEdges','bridgeEdges'):
+        v.require(len(selected)%2==0 and all(x<len(bv) for x in selected),'invalid edge row pairs')
+        pairs=[tuple(sorted((bv[x],bv[y]))) for x,y in zip(selected[::2],selected[1::2])]
+        v.require(all(x!=y for x,y in pairs) and len(set(pairs))==len(pairs),'degenerate or repeated edge selection')
+        edges=len(pairs);metrics['selectedLogicalEdges']=edges
+        if typ=='subdivideEdges':
+            count=op.get('count')
+            v.require(type(count) is int and 1<=count<=64 and averts-bverts==edges*count and atris>btris,'edge subdivision count differs from exact prefix topology')
+            title='细分边 · '+name;cue=f'{edges} 条选边 · 每边 {count} 刀';detail=f'实际新增 {averts-bverts} 个逻辑顶点';metrics['introducedVertices']=averts-bverts
+        else:
+            segments=op.get('segments');twist=op.get('twist')
+            v.require(type(segments) is int and 1<=segments<=64 and type(twist) is int and abs(twist)<=4096 and afaces>bfaces and atris>btris,'invalid bridge parameters or missing face growth')
+            title='桥接边 · '+name;cue=f'{edges} 条选边 · {segments} 段'+(f' · 扭转 {twist}' if twist else '')
+            detail=f'实际新增 {afaces-bfaces} 个逻辑面';metrics['introducedFaces']=afaces-bfaces
+    elif typ=='solidify':
+        mm=op.get('mm');direction=op.get('direction');rim=op.get('rim')
+        v.require(op.get('primitive',0)==0 and type(mm) in (float,int) and math.isfinite(mm) and mm>0 and direction in ('in','out','both') and type(rim) is bool and afaces>bfaces and averts>bverts,'invalid solidify parameters or missing topology growth')
+        title='实体化 · '+name;cue=f'输入厚度 {mm:g} mm · '+{'in':'向内','out':'向外','both':'双向'}[direction]+(' · 封边' if rim else ' · 不封边')
+        detail=f'逻辑面 {bfaces} → {afaces}';metrics['direction']=direction;metrics['rim']=rim
+    else:raise ValueError('unsupported topology teaching operation '+typ)
+    return title,cue,detail,metrics
+
+
+def verify_material_surface(before_faces,before_owners,after_faces,after_owners):
+    # A split material may reorder primitives and cyclically rotate face
+    # indices. Keep actual oriented world triangle positions and ownership.
+    def signature(faces,owners):
+        return Counter(
+            (int(owner),min(tuple(tri[i:]+tri[:i]) for i in range(3)))
+            for triangle,owner in zip(faces,owners) for tri in [list(map(tuple,triangle))])
+    v.require(signature(before_faces,before_owners)==signature(after_faces,after_owners),'material operation changed oriented surface geometry')
+
+
 def build(archive,root,title):
     archive,root=Path(archive).resolve(),Path(root).resolve()
     with zipfile.ZipFile(archive) as z:
@@ -151,7 +214,8 @@ def build(archive,root,title):
             for p in d['meshes'][nd['mesh']]['primitives']:
                 t=d['accessors'][p['indices']]['count']//3;count+=t;ps.append({'triangleCount':t})
             nodes.append({'node':n,'mesh':nd['mesh'],'worldMatrix':m.ravel(order='F').tolist(),'primitives':ps})
-        v.require(count==c['triangleCount'] and len(nodes)==c['meshCount']==s['nodes'],'actual viewport triangle inventory mismatch')
+        primitive_count=sum(len(n['primitives']) for n in nodes)
+        v.require(count==c['triangleCount'] and len(nodes)==s['nodes'] and primitive_count==c['meshCount'],'actual viewport object/primitive/triangle inventory mismatch')
         faces,owners,opaque,double=v.geometry(b,{'axis':'glTF right-handed Y up','nodes':nodes,'triangleCount':count});project,right,up=v.projection(c['camera'],W,H)
         with Image.open(png) as im:
             v.require(im.mode=='RGBA' and im.size==(W,H),'capture extent mismatch');alpha=np.asarray(im.getchannel('A'));bbox=im.getchannel('A').getbbox()
@@ -166,7 +230,7 @@ def build(archive,root,title):
         v.require(active<=set(range(len(nodes))),'invalid target');part=faces[np.isin(owners,list(active))];span=np.ptp(part.reshape(-1,3),axis=0)*1000
         projected=project(faces);anchor=v.visible_anchor(projected,owners,opaque,double,active,alpha)
         q=projected[np.isin(owners,list(active))].reshape(-1,3);targetRect=[float(q[:,0].min()),float(q[:,1].min()),float(q[:,0].max()),float(q[:,1].max())]
-        measured=None;detail='';native_corner=None
+        measured=None;detail='';native_corner=None;topology_metrics=None
         if typ=='retopology':
             title_op='构造网格 · '+op['nodeName'];cue=f"{len(op['points'])} 顶点 · {len(op['quads'])} 四边面";measured=[float(span[k]/1000) for k in [0,2,1]];hold=30;category='form'
         elif typ=='loft':
@@ -181,8 +245,27 @@ def build(archive,root,title):
             anchor=native_corner['contextPoint'] if native_corner else None
         elif typ in ('extrude','inset'):
             title_op=('挤出' if typ=='extrude' else '内插')+' · '+op['nodeName'];cue=f"{op['mm']:+g} mm";hold=42;category='surface'
+        elif typ in ('deleteElements','subdivideEdges','bridgeEdges','solidify'):
+            v.require(prev_bytes is not None,'missing prior topology checkpoint')
+            before_doc,_=glb_document(prev_bytes)
+            title_op,cue,detail,topology_metrics=topology_operation_semantic(op,before_doc,d)
+            hold=42;category='surface'
         elif typ=='assignMaterial':
-            title_op='设置材质 · '+op['name'];cue=f"{len(active)} 个部件 · {op['color']}";hold=18;category='material'
+            title_op='设置材质 · '+op['name'];hold=18;category='material'
+            if op.get('parts'):
+                v.require(prev_bytes is not None and active=={op['node']},'partial material target not bound to previous prefix')
+                before_doc,_=glb_document(prev_bytes)
+                pp=before_doc['meshes'][before_doc['nodes'][op['node']]['mesh']]['primitives'];seen=set();selected_triangles=0
+                for selection in op['parts']:
+                    j=selection.get('primitive');sel=selection.get('selected')
+                    v.require(type(j) is int and 0<=j<len(pp) and j not in seen and isinstance(sel,list) and len(sel)>0 and len(set(sel))==len(sel) and all(type(x) is int and 0<=x<before_doc['accessors'][pp[j]['indices']]['count']//3 for x in sel),'invalid material triangle selection rows')
+                    seen.add(j);selected_triangles+=len(sel)
+                v.require(len(prev_faces)==count,'material assignment changed actual scene triangle inventory')
+                verify_material_surface(prev_faces,prev_owners,faces,owners)
+                title_op='局部赋材'
+                cue=f"选区 {selected_triangles} 条三角记录 · {op['color']}"
+                topology_metrics={'selectedTriangleRows':selected_triangles,'beforePrimitives':len(pp),'afterPrimitives':len(nodes[op['node']]['primitives']),'materialName':op['name'],'orientedSurfaceExact':True}
+            else:cue=f"{len(active)} 个部件 · {op['color']}"
         elif typ=='matrixFrame':
             title_op='存档刚体变换';parts=[f'{len(active)} 个部件'];
             if angles:parts.append('转角 '+ '/'.join(f'{a:g}°' for a in angles))
@@ -194,12 +277,12 @@ def build(archive,root,title):
         elif category!=previous_category:phase+=1
         previous_category=category
         axes={a:[float(right@x),-float(up@x)] for a,x in zip('XYZ',np.asarray([[1,0,0],[0,0,-1],[0,1,0]]))}
-        rows.append({'state':i,'eventIndex':i-1,'phase':phase,'sourceLine':None,'nativeType':typ,'nativeAlphaBounds':bbox,'png':str(png),'nativeCaptureSha256':c['nativeCaptureSha256'],'checkpointSha256':s['sha256'],'sourceFrame':cursor,'hold':hold,'anchors':{'active':anchor,'source':None},'activeNodes':sorted(active),'sourceNodes':[],'targetRect':targetRect,'sourceObjectName':op['nodeName'],'nativePrimitiveShape':op['shape'] if typ=='addPrimitive' else None,'nativeCornerDetail':native_corner,'measuredSizeM':measured,'axisDirections':axes,'grid':[],'recipeStep':recipe_cursor if typ!='matrixFrame' else None,'matrixFrameAt':recipe_cursor if typ=='matrixFrame' else None,'committedMeshOperation':typ!='matrixFrame','matrixAnglesDegrees':angles,'matrixTranslationsMm':translations,'op':{'title':title_op,'status':'工程配方复现 · 非录屏','keys':[],'cue':cue,'detail':detail,'annotation':detail}});cursor+=hold;prev_bytes=b;prev_faces=faces;prev_owners=owners
+        rows.append({'state':i,'eventIndex':i-1,'phase':phase,'sourceLine':None,'nativeType':typ,'nativeAlphaBounds':bbox,'png':str(png),'nativeCaptureSha256':c['nativeCaptureSha256'],'checkpointSha256':s['sha256'],'sourceFrame':cursor,'hold':hold,'anchors':{'active':anchor,'source':None},'activeNodes':sorted(active),'sourceNodes':[],'targetRect':targetRect,'sourceObjectName':op['nodeName'],'nativePrimitiveShape':op['shape'] if typ=='addPrimitive' else None,'nativeCornerDetail':native_corner,'nativeTopologyMetrics':topology_metrics,'measuredSizeM':measured,'axisDirections':axes,'grid':[],'recipeStep':recipe_cursor if typ!='matrixFrame' else None,'matrixFrameAt':recipe_cursor if typ=='matrixFrame' else None,'committedMeshOperation':typ!='matrixFrame','matrixAnglesDegrees':angles,'matrixTranslationsMm':translations,'op':{'title':title_op,'status':'工程配方复现 · 非录屏','keys':[],'cue':cue,'detail':detail,'annotation':detail}});cursor+=hold;prev_bytes=b;prev_faces=faces;prev_owners=owners
     v.require(recipe_cursor==len(steps) and frame_cursor==len(frames),'incomplete embedded recipe')
     chapters=[]
     for r in rows:
         if not chapters or chapters[-1]['phase']!=r['phase']:chapters.append({'phase':r['phase'],'sourceFrame':r['sourceFrame'],'label':f'{r["phase"]:02}'})
-    return {'schema':'bams-native-archive-prefix-v1','status':'passed','scope':'exact archive-only recipe prefix and stored rigid frame; newly derived teaching duration, no historical GUI or authoring receipts','title':title,'width':W,'height':H,'fps':24,'sourceFrames':cursor,'sourceArchiveSha256':v.sha(archive),'sourceGLBSha256':final,'replayReportSha256':v.sha(rp),'nativeReportSha256':v.sha(cp),'v8GitBlob':v.V8_BLOB,'recipeOperations':len(steps),'storedMatrixFrames':len(frames),'chapters':chapters,'rows':rows}
+    return {'schema':'bams-native-archive-prefix-v1','status':'passed','scope':'exact archive-only recipe prefix and stored rigid frame; newly derived teaching duration, no historical GUI or authoring receipts','title':title,'width':W,'height':H,'fps':24,'sourceFrames':cursor,'sourceArchiveSha256':v.sha(archive),'sourceGLBSha256':final,'replayReportSha256':v.sha(rp),'nativeReportSha256':v.sha(cp),'v8GitBlob':v.V8_BLOB,'recipeOperations':len(steps),'storedMatrixFrames':len(frames),'finalMeshObjectCount':len(nodes),'finalPrimitiveCount':primitive_count,'chapters':chapters,'rows':rows}
 
 if __name__=='__main__':
     archive,root,title,out=sys.argv[1:];p=build(archive,root,title)
