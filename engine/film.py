@@ -346,14 +346,6 @@ def layout(t,a):
  if close and a:
   zoom=min(zoom,(422-149*close)/abs(xy[:,0]).max())
  origin=(472-zoom*mx-158*close,414+zoom*my)
- # A zoom-detail panel needs room: pull the whole view back about the viewport
- # centre while it is on screen, so the panel can sit in a corner without covering
- # the geometry it explains (screen' = 480 + k*(screen-480) ⇒ zoom and origin scale
- # together). Doing it here keeps the mouse, the connectors and the panel on the
- # same projection as the geometry instead of three consumers each pulling their own.
- if magnifier(t):
-  zoom*=MAG_PULL
-  origin=(480+MAG_PULL*(origin[0]-480),405+MAG_PULL*(origin[1]-405))
  def vec(*v):return zoom*np.dot(right,v),-zoom*np.dot(up,v)
  return right,up,eye,zoom,close,origin,vec
 
@@ -362,6 +354,67 @@ def magnifier(t):
  """Is the step on screen at t one that shows a ×6 edge-detail panel?"""
  i=max(0,bisect_right(starts,t)-1)
  return i<len(S) and S[i]['op'] in MAG_OPS
+
+def detail_target(rec,eye):
+ """A real sharp edge on the subject, for the detail window to sit on.
+
+ `rec['target']` is the centroid of whatever is selected; on a whole-object bevel
+ that lands in the middle of a face, so the window showed two flat walls and no
+ edge. Pick the sharpest camera-facing edge instead.
+ """
+ try:
+  verts=np.asarray(rec['v'],dtype=float)[:,:3]
+  faces=rec.get('f') or []
+ except (KeyError,TypeError,ValueError):
+  return None
+ normals=[]
+ for f in faces:
+  ring=verts[list(f)]
+  n=np.zeros(3)
+  for a,b in zip(ring,np.roll(ring,-1,axis=0)):n+=np.cross(a,b)
+  length=np.linalg.norm(n);normals.append(n/length if length>1e-12 else None)
+ adj={}
+ for fi,f in enumerate(faces):
+  loop=list(f)
+  for a,b in zip(loop,loop[1:]+loop[:1]):
+   adj.setdefault((min(a,b),max(a,b)),[]).append(fi)
+ best=None
+ for (a,b),fs in adj.items():
+  if len(fs)!=2:continue
+  n0,n1=normals[fs[0]],normals[fs[1]]
+  if n0 is None or n1 is None:continue
+  if float(np.dot((n0+n1)/2,eye))<=.05:continue
+  sharp=1.-float(np.dot(n0,n1))
+  if best is None or sharp>best[0]:best=(sharp,(verts[a]+verts[b])/2)
+ return None if best is None else best[1]
+
+
+def panel_for(info,rows,right,up,origin,zoom):
+ """Where the detail panel fits without covering the geometry being taught.
+
+ The subject keeps its size; the panel yields. Geometry comes from the current
+ edit state when there is one (the same points the viewport draws), otherwise
+ from the interpolated rows, projected with the very same camera.
+ """
+ pts=[]
+ if info is not None:
+  for p in info[1]:pts.append(np.asarray(p[:3],dtype=float))
+ if not pts:
+  for row in (rows if rows is not None else []):
+   pts.append(np.asarray(row[:3],dtype=float))
+ if not pts:return 626,248,300,270
+ xy=np.array([np.array([np.dot(right,p),-np.dot(up,p)])*zoom for p in pts])+np.asarray(origin)
+ x0,y0=xy.min(0);x1,y1=xy.max(0)
+ best=None
+ for w in (300,262,226,190):
+  h=round(w*0.9)
+  for px,py in ((936-w,248),(24,248),(936-w,786-h),(24,786-h),(936-w,24),(24,24)):
+   ox=max(0.,min(x1,px+w)-max(x0,px));oy=max(0.,min(y1,py+h)-max(y0,py))
+   area=ox*oy
+   if area<=0:return px,py,w,h
+   if best is None or area<best[0]-1e-6:best=(area,px,py,w,h)
+ return best[1],best[2],best[3],best[4]
+
 
 def frame(t,view=None):
  perf.inc('film.frame')
@@ -372,7 +425,7 @@ def frame(t,view=None):
   for row in a:row.setflags(write=False)
   a=gpu._certify_rows(a)
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
- zoom0=zoom/MAG_PULL if magnifier_target else zoom   # layout already pulled the view
+ zoom0=zoom
  finish=ease((t-end)/1.55);gray=np.array([.87,.91,.963]);base=(1-finish)*gray+finish*np.array(L['color'])
  cols=L.get('colors',{})
  tints=[(1-finish)*gray+finish*np.array(cols.get(name,L['color']),float) for name in objects]
@@ -385,24 +438,32 @@ def frame(t,view=None):
                         fabric=fabric,overlay_args=main_overlay)
  if edit:overlay.paint_inset(im,i,q,origin,vec)
  if magnifier_target:
-  target=np.array(magnifier_target)
-  off=np.array(vec(*target));scale=6
-  # The panel itself is drawn in unpulled screen space, so undo the pull for it:
-  # dividing the offset back out keeps the ×6 window on the same crop it always had.
-  detail_off=off/MAG_PULL
+  base_target=np.array(magnifier_target)
+  found=detail_target(overlay.topo[i],eye)
+  target=base_target if found is None else np.asarray(found,dtype=float)
+  off=np.array(vec(*target))
+  # Magnify what the step is about: a 1.5 mm bevel under a fixed ×6 is twelve
+  # pixels wide, so the window used to show two flat faces and no edge. Aim the
+  # feature at ~46 px and name the size instead of quoting a ratio.
+  feature=None
+  if op=='BEVEL' and S[i]['args']:
+   try:feature=abs(float(S[i]['args'][0]))
+   except (TypeError,ValueError):feature=None
+  scale=6. if not feature or feature<=0 else max(2.,min(240.,46./(feature*max(zoom,1e-6))))
   perf.inc('film.magnifier')
-  crop=(330,270,630,540)
-  # The pull-back above already clears the right-hand strip, so the panel keeps its
-  # familiar position and the connector still points at the real edge.
-  px,py=626,248
-  detail=gpu.render_terminal(a,right,up,eye,np.array([480,405])-scale*detail_off,zoom0*scale,base,0,0,0,[],None,mats,
+  # The subject keeps its size; the panel yields, and only shrinks if it must.
+  px,py,pw,ph=panel_for(info,a,right,up,origin,zoom)
+  crop=(480-pw//2,405-ph//2,480-pw//2+pw,405-ph//2+ph)
+  detail=gpu.render_terminal(a,right,up,eye,np.array([480,405])-scale*off,zoom0*scale,base,0,0,0,[],None,mats,
                              crop=crop,fabric=fabric,overlay_args=overlay.render_args(info))
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
-  d.ellipse((x-17,y-17,x+17,y+17),outline='#ffb54e',width=2)
-  d.line((x+17,y,px,py+135),'#ffb54e',2)
+  ring=max(11.,min(17.,zoom0*(feature or .01)*scale/6))
+  d.ellipse((x-ring,y-ring,x+ring,y+ring),outline='#ffb54e',width=2)
+  d.line((x+ring,y,px if px>origin[0] else px+pw,py+ph//2),'#ffb54e',2)
   im.paste(detail.crop(crop),(px,py))
-  d.rectangle((px-1,py-1,px+299,py+269),outline='#ffb54e',width=2)
-  d.text((px,py-29),'边缘细节     × 6',font=font(19),fill='#ffd193',anchor='lm')
+  d.rectangle((px-1,py-1,px+pw,py+ph),outline='#ffb54e',width=2)
+  label='边缘细节     倒角 %.1f mm'%(feature*1000) if feature else '边缘细节     × 6'
+  d.text((px,py-29),label,font=font(19),fill='#ffd193',anchor='lm')
  d=ImageDraw.Draw(im,'RGBA')
  if op in ('G','S','D','R') and len(S[i]['args'])==2 and .18<q<1.8:
   axis_name=S[i]['args'][0]
