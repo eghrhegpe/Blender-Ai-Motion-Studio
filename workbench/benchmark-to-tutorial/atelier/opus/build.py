@@ -10,6 +10,8 @@ from playwright.sync_api import sync_playwright
 here = Path(__file__).resolve().parent
 root, three = map(Path, sys.argv[1:3])
 verify = '--verify' in sys.argv[3:]
+out = Path(sys.argv[sys.argv.index('--output')+1]) if '--output' in sys.argv else here
+out.mkdir(parents=True, exist_ok=True)
 target = 'src/scene/starglobe.js'
 raw = (root / target).read_bytes()
 assert hashlib.sha256(raw).hexdigest() == 'c929e445562d2fad00023365c6e756d672124b16b01f91520f0bdae0a0c64997'
@@ -46,7 +48,7 @@ def serve(route):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--enable-unsafe-swiftshader'])
-    page = browser.new_page()
+    page = browser.new_page(service_workers='block', offline=True)
     page.route('**/*',serve)
     page.on('pageerror', lambda e: print(e.stack))
     page.goto('http://lesson.local/')
@@ -80,14 +82,14 @@ with sync_playwright() as pw:
                 previous = count
         shelf, = [r for r in interior if r['title']=='书架']
         assert sum(m['triangles'] for m in shelf['methods']) == shelf['delta']
-        (here/'stages.md').write_text('\n'.join(report)+'\n')
-        (here/'interior.html').write_text((here/'index.template.html').read_text()
+        (out/'stages.md').write_text('\n'.join(report)+'\n')
+        (out/'interior.html').write_text((here/'index.template.html').read_text()
             .replace('LICENSE_TEXT', (here.parents[1]/'LICENSE.upstream').read_text())
             .replace('DATA_JSON',json.dumps(interior,ensure_ascii=False,indent=1).replace('</',r'<\/')))
         check = browser.new_page()
         errors = []
         check.on('pageerror', lambda error: errors.append(str(error)))
-        check.set_content((here/'interior.html').read_text())
+        check.set_content((out/'interior.html').read_text())
         checked = check.evaluate("""() => {
           let n=0;
           for (const [i,row] of rows.entries()) {
@@ -114,7 +116,18 @@ for frame in frames:
     frame.update(stop)
     print(frame['line'], frame['title'], frame['triangles'], frame['objects'])
 template = (here/'template.html').read_text()
+if out != here:
+    template = template.replace('../../LICENSE.upstream', 'LICENSE.upstream')
 license_text = (here.parents[1]/'LICENSE.upstream').read_text()
 payload = json.dumps(frames, ensure_ascii=False, indent=1).replace('</', '<\\/')
-(here/'lesson.html').write_text(template.replace('LICENSE_TEXT',license_text)
+(out/'lesson.html').write_text(template.replace('LICENSE_TEXT',license_text)
                               .replace('/*FRAMES*/',payload))
+
+if verify and out != here:
+    # Navigation metadata only. The source viewer is not a Blender DSL replay.
+    def entry(step):
+        return {k:step[k] for k in ('title','name','line','end','chapter','delta','time','triangles') if k in step}
+    course = {'format':'source-viewer-v1', 'pages':[
+        {'title':'观星球 · 分步跟练','file':'lesson.html', 'steps':[entry(f) for f in frames]},
+        {'title':'画室室内 · 构造图册','file':'interior.html', 'steps':[entry(f) for f in interior]}]}
+    (out/'course.json').write_text(json.dumps(course,indent=2,ensure_ascii=False)+'\n')

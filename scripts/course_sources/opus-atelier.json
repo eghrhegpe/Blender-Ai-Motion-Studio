@@ -1,0 +1,66 @@
+{
+  "title": "秋庭观星画室",
+  "repository": "Wendystar0628/AI-All-Round-Bench",
+  "revision": "c083134787cb132a1cf887357833838cd430ae6f",
+  "path": "archives/aesthetics/Claude/Opus5.6/秋庭观星画室/submission",
+  "adapter": "opus-atelier",
+  "license": "MIT",
+  "files": {
+    "src/camera/views.js": {
+      "sha256": "5f760f8adb816fd3b4d17c5d095004460028fef609f060062fff50b2e85b13ed",
+      "blob": "9000b4e70b410a4a93f3072021c27dbfe2a65749"
+    },
+    "src/core/context.js": {
+      "sha256": "b8a23687a1a154a99e7591922253619321aac462a0ae00640643bca40aa8fd6a",
+      "blob": "cc35a257834c1b09459fbe3108c5ece783c2e9cb"
+    },
+    "src/core/geo.js": {
+      "sha256": "15f76a1c419b34fc84b702376563607fe92f77c764e89f364223bf76c1542510",
+      "blob": "e425b163d5e0410ab8eac00cef32178960653316"
+    },
+    "src/core/materials.js": {
+      "sha256": "9b1802a1fdb1c5ebb4bf1960ba61d5e9a224dd41ec4cd181fcc3c2857645e409",
+      "blob": "de8573c05a49f8c06758e884e9472a779d709a91"
+    },
+    "src/core/shaders.js": {
+      "sha256": "55faccda08bf2322d5fa1a3c608593c8a7d147d33f83615a7192f6110a21c1b3",
+      "blob": "1c018afaa6027d66444782109cf0bd3c542802d5"
+    },
+    "src/core/textures.js": {
+      "sha256": "2f18b315f2eb8fbba88f2ae65a18e838a48c8f209fef6e4e7fb4cc84c085060a",
+      "blob": "c672906d1e7acd04e389d9932ba897f30e41faa2"
+    },
+    "src/core/util.js": {
+      "sha256": "9d3b6abefcbd6d8679ff75ae053641aa93b147c29928f37a31a4203148bb1580",
+      "blob": "0a9d23999df5c473cc492635d3bcd8c68b699fe1"
+    },
+    "src/scene/interior.js": {
+      "sha256": "84eda563dee7aaeea348ec8301799dc28938b2fac5b2b31d2cb420366be35e47",
+      "blob": "1f8a0c9bc066420c80f01de31c38c6e14f82abea"
+    },
+    "src/scene/kit.js": {
+      "sha256": "22498694c72f8a2bc2bc5568784cf6478c9209ef83e27e935514f257d2b71ba7",
+      "blob": "63674d6204c6422dee75659d078c6512b533a866"
+    },
+    "src/scene/layout.js": {
+      "sha256": "d37030e79478281be60cadbc20e72febb2771c56ff82f6ccacd4cc18938d01e6",
+      "blob": "4b8a7849f29713f1477bfeb76161b1af0612d870"
+    },
+    "src/scene/pictures.js": {
+      "sha256": "7a3ba9e9f087bd58a47f5942a77a965418c8cc432db7271bdc92b07f5ec22f3d",
+      "blob": "a8f5d42ccdfa7e4fb473e71bbcf091576428e059"
+    },
+    "src/scene/starglobe.js": {
+      "sha256": "c929e445562d2fad00023365c6e756d672124b16b01f91520f0bdae0a0c64997",
+      "blob": "620e2eedc859756f4fbc8bf10aef17d79aa99d96"
+    },
+    "src/scene/studio.js": {
+      "sha256": "e72c16229f9e79ccbc764bed3f762e21ded73f7798caf9744df7dbaa382af615",
+      "blob": "db08a2250c545dddec1c7cdff9db06eb511baf45"
+    },
+    "src/scene/trees.js": {
+      "sha256": "9b97049c4519d383e8113bfdbed9dc136f7d048ea5c3a2ad8553633b86d48a4b",
+      "blob": "1f6574f63210dd41a8c43c4a976dc76c1d9f1f96"
+    }
+  }
+}

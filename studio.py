@@ -8,7 +8,7 @@ from course_lock import LockHeld, course_lock
 from errors import (EXIT_RUNTIME, EXIT_USAGE, StudioError, classify_failure,
                     extract_cause, extract_warnings, tool_hint)
 cli = argparse.ArgumentParser()
-cli.add_argument("action", choices=["preview","frames","build","pack","new","check"])
+cli.add_argument("action", choices=["preview","frames","build","pack","new","check","import-source"])
 cli.add_argument("course", metavar="COURSE")
 cli.add_argument("--version", help="pack only: release version such as V11 or V11.1")
 cli.add_argument("--frame", nargs="+", type=int, help="frames only: zero-based movie frame numbers")
@@ -21,6 +21,7 @@ cli.add_argument("--encode", choices=["final","fast"],
                  help="build only: x264 profile for lesson.mp4 — final = veryfast/crf15, fast = ultrafast/crf18 (bigger file, shorter wall time)")
 cli.add_argument("--presentation", choices=["legacy","shared"], help="build only: explicit shared presentation, default legacy")
 cli.add_argument("--v8-visuals", type=Path, help="shared build only: exact pinned V8 lesson visuals source")
+cli.add_argument("--offline", action="store_true", help="import-source only: require cached source and npm packages")
 args = cli.parse_args()
 
 
@@ -44,6 +45,21 @@ def abort(error):
 if args.course in (".", "..") or Path(args.course).name != args.course:
     usage_error(f"argument course: invalid choice: {args.course!r}",
                 hint="Use a folder name from courses/<id>/<id>.json.")
+
+if args.offline and args.action != "import-source":
+    usage_error("--offline only applies to import-source")
+if args.action == "import-source":
+    from scripts.import_source import import_course
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.course):
+        usage_error("Invalid source course ID")
+    if any(v is not None for k, v in vars(args).items() if k not in {"action","course","offline"}):
+        usage_error("import-source accepts only --offline")
+    try:
+        with course_lock(root/"build"/args.course/".lock", args.course, args.action):
+            import_course(args.course, args.offline)
+    except (LockHeld, OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+        abort(studio_error("E_STATE", str(exc)))
+    raise SystemExit(0)
 
 if args.presentation is not None and args.action!="build":
     usage_error("--presentation only applies to build")

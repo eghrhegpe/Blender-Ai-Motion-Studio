@@ -53,6 +53,7 @@ Motion Studio 让 AI 的建模作品与制作过程可以被观察、复现和�
 想看本机历史归档时，运行 `python scripts/course_library.py`，然后双击 `releases/index.html`。这是**本地归档浏览工具**，不是公开课程库；公开教学门户由 GitHub Pages 发布（见「静态站」与 [docs/RELEASE-CI.md](docs/RELEASE-CI.md)）。本地课程库按题材分组、组内按操作量从少到多排列（操作量 = 步数 + 数值输入字符数：≤100 入门、≤200 进阶、>200 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材类别定义在 `courses/catalog.json`，每门课的归属与展示状态只记在自己的 `courses/<id>/catalog-entry.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；同名课程可用本课 `catalog-entry.json` 里的 `display` 字段给学员侧显示名加后缀（如「高脚花器（薄壳版）」），源文件标题保持不变；`status` 标 `formal` / `baseline` / `experiment`，非正式课在课程库里标注「对照基线 / 实验版 · 已由 <课程> 取代」并排在正式课之后，`hidden: true` 的中间实验不进入课程库和站点课程目录（课程源仍保留，可单独 `preview` / `build`）；正式仓库 schema 2 缺少或损坏本课条目会停止建站，不会误公开隐藏实验。独立的旧 schema 1 库仍保留未分类回退。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
 
 - `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 和本课 `catalog-entry.json` 只供课程库、网站及可见性选择，不参与 Blender 成片 BuildID。
+- [外部源码课](scripts/course_sources/) 可用 `python studio.py import-source opus-atelier` 生成本地跟练包，入口位于命令末行输出的 `index.html`。
 - `build/` 是工作区，日常跟练和分发不要依赖它。
 - `releases/<课程>-<版本>/` 是正式成品，单独备份；跨机器分享用对应的离线 ZIP。查看器本身不联网、不搬文件，索引不代替回执或内容校验。
 
