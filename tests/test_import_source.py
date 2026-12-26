@@ -42,3 +42,29 @@ class SourceCacheTest(unittest.TestCase):
         for changes in ({"revision": "main"}, {"files": {"../file.js": self.spec}}):
             with self.assertRaises(ValueError):
                 import_source.fetch(self.source | changes, self.cache, True)
+
+    def test_practice_binds_source_lines_and_escapes_code(self):
+        from scripts.course_sources import practice
+
+        name = "src/demo/file.js"
+        path = self.cache / name
+        path.parent.mkdir(parents=True)
+        path.write_text("first\n</pre><script>\n", encoding="utf8")
+        source = self.source | dict(adapter="opus-park")
+        page = dict(file="park.html", title="乐园", steps=[dict(title="水轮")])
+        course = dict(pages=[page])
+        study = dict(file=name, title="水轮", lines=[2], parameter="8", reason="等分",
+                     exercise="12", answer="4", measurements={})
+        with patch.object(practice.park_study, "build", return_value=study):
+            practice.attach(course, source, self.cache)
+            self.assertEqual(page["practice"]["step"], 1)
+            html = practice.card(page, source)
+            self.assertIn("#L2", html)
+            self.assertIn("&lt;script&gt;", html)
+            self.assertNotIn("<script>", html)
+            study["lines"] = [0]
+            with self.assertRaises(ValueError):
+                practice.attach(course, source, self.cache)
+            study["file"] = "../file.js"
+            with self.assertRaises(ValueError):
+                practice.attach(course, source, self.cache)

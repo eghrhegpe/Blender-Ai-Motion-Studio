@@ -69,6 +69,7 @@ def write_json(path, data):
 def import_course(cid, offline=False):
     if not re.fullmatch("[a-z0-9][a-z0-9_-]*", cid):
         raise ValueError("Invalid course ID")
+    from .course_sources import practice
     manifest = SOURCES / f"{cid}.json"
     if not manifest.is_file():
         raise ValueError(f"No reviewed manifest: {cid}")
@@ -108,19 +109,20 @@ def import_course(cid, offline=False):
         shutil.copyfile(ATELIER.parents[1] / "LICENSE.upstream", out / "LICENSE.upstream")
         shutil.copyfile(manifest, out / "source.json")
         course = json.loads((out / "course.json").read_text())
+        practice.attach(course, source, src)
+        write_json(out / "course.json", course)
         title = escape(source["title"])
         links = []
         for page in course["pages"]:
             file = page["file"]
             if not re.fullmatch(r"[a-z0-9_-]+\.html", file) or not (out / file).is_file():
                 raise ValueError(f"Invalid lesson page: {file}")
-            links.append(f'<p><a href="{file}">{escape(page["title"])}</a> · {len(page["steps"])} 步</p>')
+            links.append(practice.card(page, source))
         (out / "index.html").write_text(
             f'<!doctype html><meta charset="utf-8"><title>{title}</title>'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            '<style>body{background:#14212e;color:#eee;margin:12vw;font:18px system-ui}'
-            'a{color:#81d6c1}p{padding:12px 0;border-top:1px solid #405260}</style>'
-            f'<h1>{title}</h1>' + ''.join(links) +
+            f'<style>{practice.STYLE}</style>'
+            f'<h1>{title}</h1><p>Opus 5.6 作品跟练 · 先预测，再展开答案。练习由 BAMS 推导，不计入原评测。</p>' + ''.join(links) +
             f'<p>{escape(source["repository"])} · <a href="source.json">来源</a> · '
             '<a href="LICENSE.upstream">MIT</a></p>', encoding="utf-8")
         files = {f.name: digest(f) for f in sorted(out.iterdir())}

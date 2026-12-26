@@ -15,3 +15,9 @@ python studio.py import-source opus-park
 已接入[已审阅的秋庭画室提交](opus-atelier.json)和[对应适配器](../../workbench/benchmark-to-tutorial/atelier/opus/)。第二个样本是[晴空水上乐园](opus-park.json)的[体素小模型](../../workbench/benchmark-to-tutorial/park/)，运行家具、泳圈与皮筏、机械件三节。命令不接受任意 URL 或执行仓库安装脚本。新增作品前要审核源码、第三方素材授权、依赖以及适配器的观察点和署名链接。验证摘要只证明输入匹配。
 
 源码页使用 source-viewer-v1 导航格式，不能作为 Blender 按键课程回放。当前生成本地实验包，不写正式 releases.index.json、不上传到 Pages 或 GitHub Release。
+
+### 变体练习
+
+导入时，画室和乐园共用 [practice.py](practice.py) 在目录页生成练习。展开源码可离线阅读节选，行号链接跳到固定提交。先预测参数变化，再展开参考答案。观星球和水轮标明对应步骤，天窗属于同一作品的建筑源码拓展，室内图册未演示它。
+
+每页的 `course.json → pages[].practice` 保存文件、SHA-256、行号与节选，以及参数、推导、题目、答案和数值结果。step 从 1 开始，拓展题为 null。三个提取器针对已审核的写法，匹配不到关键公式时中止生成。题目与讲解模板由 BAMS 编写，数值从源码计算。答案没有重渲染变体，不验证整个场景复位、屋面碰撞或取整后的体素接触。
