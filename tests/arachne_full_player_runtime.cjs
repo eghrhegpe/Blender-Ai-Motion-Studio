@@ -24,8 +24,12 @@ class Video extends Element{
  load(){const p=this.src.includes('portrait');if(p&&this.failPortrait){this.fire('error');return;}this.videoHeight=p?1280:720;this.videoWidth=p?720:1280;this._time=0;this.fire('loadedmetadata')}
 }
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
-function load({badDuration=false,both=false,batches=false,observe=false}={}){
+function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false}={}){
  const elems={},total=829;const video=new Video(badDuration?38.5:total);
+ if(frameCallback){
+  video.requestVideoFrameCallback=f=>{video.frameCallback=f};
+  video.present=(t)=>{video.frameCallback(0,{mediaTime:t});};
+ }
  const data={totalSteps:total,fps:24,defaultFormat:'landscape',formats:{landscape:{src:'n19-landscape.mp4',width:1280,height:720,download:'landscape.mp4'}},perPartReplayVerified:true,
  chapters:[{index:1,title:'first',start:0,end:250,cue:''},{index:2,title:'second',start:250,end:500,cue:''},{index:3,title:'last',start:500,end:829,cue:''}],
  parts:Array.from({length:total},(_,i)=>({name:'part'+(i+1),chapter:i<250?1:i<500?2:3,params:{shape:'cube',size:[1,2,3]},gui:{menu:null},cli:'fixture'}))};
@@ -46,10 +50,12 @@ function load({badDuration=false,both=false,batches=false,observe=false}={}){
  for(const id of ids)elems[id]=new Element();
  elems.video=video;
  const buttons=both?Object.keys(data.formats).map(f=>{const b=new Element('button');b.dataset={format:f};return b}):[];
- const context={ARACHNE_FULL:data,document:{getElementById:id=>elems[id],createElement:t=>new Element(t),
- querySelectorAll:()=>buttons,activeElement:null}};
+ const doc={getElementById:id=>elems[id],createElement:t=>new Element(t),
+ querySelectorAll:()=>buttons,activeElement:null,hidden:false,
+ addEventListener(n,cb){this[n]=cb;}};
+ const context={ARACHNE_FULL:data,document:doc};
  vm.runInNewContext(src,context);
- return {elems,video,buttons};
+ return {elems,video,buttons,doc};
 }
 {
  const {elems:e,video:v}=load();
@@ -114,4 +120,37 @@ function load({badDuration=false,both=false,batches=false,observe=false}={}){
  e.practice.checked=false;e.practice.onchange();e.observe.checked=true;e.observe.onchange();e.speed.value='1.5';e.speed.onchange();assert.equal(v.playbackRate,1.5);assert.equal(e.observe.checked,false);
  e.stepInput.value='829';e.go.click();assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/独立材质派生/);
 }
-console.log('Full-player runtime: chapter/step/terminal clamp, exact pause, speed, 38.5s mismatch, two-format state sync and original batch/annex navigation passed');
+
+// At 4×, a 250ms timeupdate can cross a complete 1s source state.
+// Only observation mode anticipates the next representative; seeking,
+// manual speed and precise practice keep the original one-second timeline.
+{
+ const {elems:e,video:v,doc}=load({observe:true,batches:true});
+ e.observe.checked=true;e.observe.onchange();e.play.click();
+ v.advance(2.9);assert.equal(v.playbackRate,4);
+ v.advance(3.01);assert.equal(v.playbackRate,1);
+ assert.match(e.observeInfo.textContent,/提前减速/);
+ assert.match(e.observeInfo.textContent,/原片及步骤不变/);
+ v.advance(4.01);assert.equal(v.playbackRate,1);
+ e.stepInput.value='2';e.go.click();assert.equal(v.currentTime,1.5);
+ assert.equal(v.playbackRate,4);
+ doc.hidden=true;doc.visibilitychange();assert.equal(v.playbackRate,1);
+ doc.hidden=false;doc.visibilitychange();assert.equal(v.playbackRate,4);
+ e.speed.value='1.5';e.speed.onchange();
+ doc.hidden=true;doc.visibilitychange();assert.equal(v.playbackRate,1.5);
+}
+{
+ const {elems:e,video:v}=load({observe:true,batches:true,frameCallback:true});
+ e.observe.checked=true;e.observe.onchange();e.play.click();
+ v.advance(3.6);assert.equal(v.playbackRate,4);
+ // A callback may present a newer frame than currentTime and must
+ // initiate the early slowdown, rather than waiting for timeupdate.
+ v.present(3.76);assert.equal(v.playbackRate,1);
+ v.advance(4.01);assert.equal(v.playbackRate,1);
+ // Stale callback from a previous seek must never accelerate a representative.
+ v.present(2);assert.equal(v.playbackRate,1);
+ v.present(20);assert.equal(v.playbackRate,1);
+ e.practice.checked=true;e.practice.onchange();assert.equal(e.observe.checked,false);
+ v.advance(4.6);assert.equal(v.currentTime,4.5);assert.equal(v.paused,true);
+}
+console.log('Full-player runtime: navigation, exact pause, mismatches, format sync, batch/annex, observation boundary guard, frame and coarse fallbacks passed');

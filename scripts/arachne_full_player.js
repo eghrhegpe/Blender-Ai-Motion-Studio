@@ -20,6 +20,23 @@ const observe=$('observe'), hud=$('teachingHUD'), observeInfo=$('observeInfo');
 const rates=data.observationRates;
 const canObserve=Array.isArray(rates)&&rates.length===total&&rates.every(r=>r===1||r===4)&&rates.includes(4);
 const smart=()=>Boolean(canObserve&&observe?.checked&&!$('practice').checked);
+// The video and its 1 s source states stay unchanged. At 4× a normal
+// timeupdate interval (up to ~250 ms) can consume a whole representative
+// state before the browser reports the transition. Slow on the tail of the
+// repeated run instead. The frame callback path has a shorter guard; the
+// coarse fallback gives up one repeated-state second for safety.
+// Browser suspension can still drop displayed frames; this is viewing
+// cadence, not a claim of frame-exact presentation or input verification.
+const frameCadence=typeof v.requestVideoFrameCallback==='function';
+const slowdownLead=frameCadence?6/fps:1;
+function observationCadence(t){
+ if(document.hidden)return {rate:1,reason:'后台保守速度'};
+ const i=at(t)-1;
+ if(rates[i]===1)return {rate:1,reason:'代表件或变化'};
+ const last=at(t+slowdownLead)-1;
+ for(let j=i+1;j<=last;j++)if(rates[j]===1)return {rate:1,reason:'接近代表件，提前减速'};
+ return {rate:4,reason:'参数族重复件'};
+}
 const shapeLabels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',ring:'圆环',cone:'圆锥体'};
 const nums=value=>Array.isArray(value)?value.map(n=>typeof n==='number'?String(Number(n.toPrecision(6))):String(n)).join(' / '):String(value);
 function renderHUD(s){
@@ -39,11 +56,17 @@ function renderHUD(s){
  spans.push(e('span',(candidate?'候选 Z-up · 未核验；':'原生 Y-up；')+(g.menu?.length?'候选操作：'+g.menu.join(' › ')+'（未核验）':'无已证明等价界面映射')));
  hud.replaceChildren(...spans);
 }
-function cadence(reset=false){
+function cadence(reset=false,frameTime=v.currentTime){
  if(!valid||switching||v.seeking)return;
- const active=smart(),desired=active?rates[at(v.currentTime)-1]:(reset?Number($('speed').value||1):v.playbackRate);
+ const active=smart();let pace=active?observationCadence(v.currentTime):null;
+ // The current seek position is authoritative; a delayed callback can only
+ // request more conservative speed, never accelerate a representative.
+ if(pace?.rate===4&&Number.isFinite(frameTime)&&frameTime>v.currentTime&&frameTime-v.currentTime<=slowdownLead){
+  const upcoming=observationCadence(frameTime);if(upcoming.rate===1)pace=upcoming;
+ }
+ const desired=pace?pace.rate:(reset?Number($('speed').value||1):v.playbackRate);
  if(v.playbackRate!==desired){try{v.playbackRate=desired;}catch{if(observe)observe.checked=false;status('浏览器不支持该观摩速度，已恢复手动速度。');try{v.playbackRate=Number($('speed').value||1);}catch{}}}
- if(observeInfo){const msg=smart()?'智能观摩：'+desired+'× · '+(desired===1?'代表件或变化':'参数族重复件')+'；完整状态未删减':'';if(observeInfo.textContent!==msg)observeInfo.textContent=msg;}
+ if(observeInfo){const msg=smart()?'智能观摩：'+desired+'× · '+pace.reason+'；原片及步骤不变':'';if(observeInfo.textContent!==msg)observeInfo.textContent=msg;}
 }
 function renderDetail(s,c,b){
  const p=$('params');p.replaceChildren();p.append(e('p',c.cue));
@@ -132,7 +155,8 @@ v.addEventListener('timeupdate',()=>{maybeStop(v.currentTime);update();});
 v.addEventListener('play',()=>{committed=null;status();arm();update();});v.addEventListener('pause',()=>{armed=null;update();});
 v.addEventListener('seeking',()=>{armed=null;if(committed!==null&&Math.abs(v.currentTime-committed)>.03)committed=null;if(valid)status('定位到真实帧…');});v.addEventListener('seeked',()=>{if(pending?.seeking&&valid){finishSwitch();return}arm();update();if(valid)status(committed!==null?committedMessage():'');});
 v.addEventListener('ended',()=>{armed=null;update();});
-if(typeof v.requestVideoFrameCallback==='function'){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);if(smart())cadence();v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}
+if(frameCadence){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);if(smart())cadence(false,meta.mediaTime);v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}
+document.addEventListener?.('visibilitychange',()=>{if(smart())cadence();});
 for(const b of document.querySelectorAll('[data-format]'))b.onclick=()=>{
  const f=b.dataset.format;if(!valid||switching||f===currentFormat||!data.formats[f])return;
  pending={from:currentFormat,time:v.currentTime,paused:v.paused,rate:v.playbackRate,failed:false,seeking:false};
