@@ -16,12 +16,13 @@ const numberAttr=(tag,name)=>{
 };
 
 /** Candidate order prefers lateral panels, then above/below, group safety first. */
-export function safeCalloutPanel({targetRect,groupRect,anchor,cardWidth,cardHeight,w,h,padding=12}){
+export function safeCalloutPanel({targetRect,groupRect,anchor,cardWidth,cardHeight,w,h,padding=12,region=null,occupied=null}){
  if(!rectValid(targetRect,w,h)||!Array.isArray(anchor)||anchor.length!==2||!anchor.every(finite)||!inside(anchor,targetRect)||
     ![cardWidth,cardHeight,w,h,padding].every(finite)||cardWidth<=0||cardHeight<=0||padding<8)return null;
  const guard=rectValid(groupRect,w,h)?groupRect:null;
  if(groupRect!=null&&(!guard||!inside([targetRect[0],targetRect[1]],guard,1e-6)||!inside([targetRect[2],targetRect[3]],guard,1e-6)))return null;
- const frame=[24,h*205/720+padding,w-24,h-54*h/720];
+ const frame=region??[24,h*205/720+padding,w-24,h-54*h/720];
+ if(!rectValid(frame,w,h)||occupied!==null&&typeof occupied!=='function')return null;
  if(frame[2]-frame[0]<cardWidth||frame[3]-frame[1]<cardHeight)return null;
  const y=clamp(anchor[1]-cardHeight/2,frame[1],frame[3]-cardHeight),
        x=clamp(anchor[0]-cardWidth/2,frame[0],frame[2]-cardWidth);
@@ -35,7 +36,7 @@ export function safeCalloutPanel({targetRect,groupRect,anchor,cardWidth,cardHeig
    const px=side==='left'?Math.floor(a):side==='right'?Math.ceil(a):Math.round(a);
    const py=side==='top'?Math.floor(b):side==='bottom'?Math.ceil(b):Math.round(b);
    const panel=toRect(px,py,cardWidth,cardHeight);
-   if(panel[0]<frame[0]||panel[1]<frame[1]||panel[2]>frame[2]||panel[3]>frame[3]||!separated(panel,targetRect,padding))continue;
+   if(panel[0]<frame[0]||panel[1]<frame[1]||panel[2]>frame[2]||panel[3]>frame[3]||!separated(panel,targetRect,padding)||occupied?.(panel))continue;
    const groupClear=!!guard&&separated(panel,guard,padding);
    if(scope==='group'&&!groupClear)continue;
    const endpoint=nearer(anchor,panel),distance=Math.hypot(endpoint[0]-anchor[0],endpoint[1]-anchor[1]);
@@ -76,15 +77,15 @@ export function nativeCalloutFragment(activeSvg,inactiveSvg,anchor){
 }
 
 /** Return the same V8 overlay except for the active callout placement. */
-export function targetSafeOverlay({overlay,frame,render,plan,targetRect,groupRect,floatingDimensions=false}){
+export function targetSafeOverlay({overlay,frame,render,plan,targetRect,groupRect,floatingDimensions=false,region=null,occupied=null}){
  const anchor=render.anchors?.active,w=plan.W,h=plan.H;
  if(frame.active==null||!Array.isArray(anchor)||anchor.length!==2||!anchor.every(finite))throw Error('Missing true active ray anchor');
  const active=String(overlay(frame,render,plan)),inactive=String(overlay({...frame,active:null},render,plan));
  const f=nativeCalloutFragment(active,inactive,anchor);
- const placed=safeCalloutPanel({targetRect,groupRect,anchor,cardWidth:f.width,cardHeight:f.height,w,h});
+ const placed=safeCalloutPanel({targetRect,groupRect,anchor,cardWidth:f.width,cardHeight:f.height,w,h,region,occupied});
  const basis='native world mesh AABB projected through actual captured camera';
  const evidence={basis,canvas:[w,h],anchor:[...anchor],targetRect:rectValid(targetRect,w,h)?targetRect:null,
-   groupRect:rectValid(groupRect,w,h)?groupRect:null,padding:12,originalPanelRect:toRect(f.x,f.y,f.width,f.height)};
+   groupRect:rectValid(groupRect,w,h)?groupRect:null,padding:12,...(region?{region,rawAlphaGuard:typeof occupied==='function'}:{}),originalPanelRect:toRect(f.x,f.y,f.width,f.height)};
  if(!placed){
   // No rectangle that fits safely: retain the exact V8 point glyph, move the
   // dimensional line into the existing HUD, and omit any obscuring card.

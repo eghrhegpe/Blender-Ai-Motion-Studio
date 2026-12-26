@@ -51,19 +51,29 @@ function renderHUD(s){
  const field=(name,value,unit='')=>{if(value!==undefined&&value!==null)spans.push(e('span',name+' '+nums(value)+unit));};
  const semantic=globalThis.ARACHNE_NATIVE_ROUTE;
  const dimension=semantic?.nativeDimensionText(s);
- if(dimension){const card=e('div',dimension);card.className='semantic-dimension';spans.push(card);}
+ const showRoute=v.paused||!smart()||rates?.[at(v.currentTime)-1]!==4;
+ const scoped=showRoute?semantic?.equivalentNativeRoute(s):null;
+ const withArchivedNotes={...s,gui:{...g,notes:(s.guiNoteIds||[]).map(i=>(data.guiNotes||[])[i])}};
+ const placement=scoped?semantic?.nativePlacementText(withArchivedNotes):null;
+ if(dimension){const card=e('div',placement?'候选尺寸 · Z-up '+placement.dimensions:dimension);card.className='semantic-dimension';spans.push(card);}
  else field('原生尺寸 XYZ',a.size,' m');
- const mapped=semantic?.equivalentNativeRoute(s);
+ const mapped=scoped;
  if(mapped){const card=e('div');card.className='semantic-route';
   card.append(e('span','形体入口 · 未实测'), e('kbd',g.menu[1]), e('span',g.menu.slice(2).join(' › ')));
   spans.push(card);}
  const candidate=Boolean(g.menu?.length&&g.dimensionsXYZ_Zup_m&&g.positionXYZ_Zup_m);
- field('原生位置 XYZ',a.position,' m');
+ if(placement){
+  const card=e('div');card.className='semantic-placement';
+  card.append(e('span','候选面板 · 未实测'),e('kbd',placement.transformPanel.key),e('span',placement.transformPanel.menu+'（仅未打开时）'));
+  spans.push(card);
+  const pos=e('div','候选位置 · Z-up '+placement.position);pos.className='semantic-dimension';spans.push(pos);
+ }else field('原生位置 XYZ',a.position,' m');
  if(a.rotation?.some(x=>x!==0))field('原生旋转 XYZ',a.rotation,'°');
  if(!dimension&&a.bevel>0)field('圆角',a.bevel,' m');
  if(!dimension&&a.radius!==undefined&&a.radius!==null)field('半径',a.radius,' m');
  if(a.material){const chip=e('span',(a.material.name||'')+' '+(a.material.color||''));chip.className='material-chip';spans.push(chip);}
- spans.push(e('span','原生 Y-up；'+(mapped?'形体入口仅为等效候选，非实际按键':candidate?'候选界面参数见详情（未核验）':'无已证明等价界面映射')));
+ spans.push(e('span',placement?'候选 Z-up · 绝对尺寸/位置 · 非实际按键；原生 Y-up 参数见详情':
+ '原生 Y-up；'+(mapped?'形体入口仅为等效候选，非实际按键':candidate?'候选界面参数见详情（未核验）':'无已证明等价界面映射')));
  hud.replaceChildren(...spans);
 }
 function cadence(reset=false,frameTime=v.currentTime){
@@ -106,6 +116,7 @@ function renderDetail(s,c,b){
  for(const id of s.guiNoteIds)notes.append(e('li',data.guiNotes[id]));p.append(notes);}
  p.append(e('p',data.perPartReplayVerified?'已验证逐件 CLI（需先按离线包顺序准备工程与前序步骤）：':'真实逐件 CLI 配方，未逐件执行验证：'),e('code',s.cli));
 }
+function refreshHUD(){if(valid&&!switching&&!v.seeking)renderHUD(data.parts[at(v.currentTime)-1]);}
 function update(){if(!valid||switching||v.seeking)return;
  const i=at(v.currentTime),s=data.parts[i-1],c=data.chapters.find(x=>x.index===s.chapter);
  $('counter').textContent=i+'/'+total+' · '+fmt(v.currentTime)+' / '+fmt(total);
@@ -158,11 +169,11 @@ $('chapter').onchange=()=>{const c=data.chapters.find(c=>String(c.index)===$('ch
 $('prev').onclick=()=>seekStep(at(v.currentTime)-1);$('next').onclick=()=>seekStep(at(v.currentTime)+1);
 $('go').onclick=()=>{const i=Number($('stepInput').value);if(Number.isInteger(i)&&i>=1&&i<=total)seekStep(i);else status('请输入 1–'+total+' 的整数步。');};
 $('stepInput').onkeydown=ev=>{if(ev.key==='Enter')$('go').click();};$('play').onclick=play;
-$('practice').onchange=()=>{armed=null;if(observe){if($('practice').checked)observe.checked=false;observe.disabled=!canObserve||$('practice').checked;}cadence(true);arm();};$('speed').onchange=()=>{if(observe)observe.checked=false;cadence(true);};
-if(observe)observe.onchange=()=>{cadence(true);};
+$('practice').onchange=()=>{armed=null;if(observe){if($('practice').checked)observe.checked=false;observe.disabled=!canObserve||$('practice').checked;}cadence(true);refreshHUD();arm();};$('speed').onchange=()=>{if(observe)observe.checked=false;cadence(true);refreshHUD();};
+if(observe)observe.onchange=()=>{cadence(true);refreshHUD();};
 v.addEventListener('loadedmetadata',metadata);v.addEventListener('error',()=>mediaError('完整视频无法加载，请使用下载入口。'));
 v.addEventListener('timeupdate',()=>{maybeStop(v.currentTime);update();});
-v.addEventListener('play',()=>{committed=null;status();arm();update();});v.addEventListener('pause',()=>{armed=null;update();});
+v.addEventListener('play',()=>{committed=null;status();arm();update();refreshHUD();});v.addEventListener('pause',()=>{armed=null;update();refreshHUD();});
 v.addEventListener('seeking',()=>{armed=null;if(committed!==null&&Math.abs(v.currentTime-committed)>.03)committed=null;if(valid)status('定位到真实帧…');});v.addEventListener('seeked',()=>{if(pending?.seeking&&valid){finishSwitch();return}arm();update();if(valid)status(committed!==null?committedMessage():'');});
 v.addEventListener('ended',()=>{armed=null;update();});
 if(frameCadence){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);if(smart())cadence(false,meta.mediaTime);v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}

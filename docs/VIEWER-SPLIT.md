@@ -202,7 +202,7 @@ python tools/assemble_blender_shared.py bookends/manifest.json all-operations-pr
 
 共享 Blender 静态顶栏按 pinned SVG 实际字体栅格测量三段文字，软件署名只在碰撞时右移，至少 12 个净空像素；不加高、不新增排版、不压缩文字。对于根本容纳不下的极长标题仍拒绝，而不是裁切。抽屉办公桌实测 creditX 320→345；修复前后 68 行以下 257,859,840 个像素样本一致，既有短标题坐标不变。测试 `test_actual_desk_edit_scale.mjs`、`test_edit_scale_projection.mjs` 使用 `BAMS_DESK_HOST_MANIFEST` 与 `BAMS_DESK_RAW_DIRECTORY`，其中中间帧测试需要真实变化中的第39步；`test_static_header_raster.mjs` 使用 `V8_OVERLAY_TEST`。
 
-温室原生导演入口（手动验证，不是新的发布源）：`.github/workflows/arachne-directed-preview.yml` 只接受 n21-bench-reveal。复用 `scripts/arachne_native_render.mjs --camera-plan` 的同一原生视口，使用既有 Arachne 0.4.0 官方 Windows runtime、固定 V8 视觉模块、真实 GLB 和 ARCD；原逐件固定渲染路径和 full-release workflow 保留。顶栏固定课名、署名和全课主题「室内设计 / GLASSHOUSE」，章节标记仍在轨道。独立校验实际原生首交、完整 3×3 不透明锚点、实测细节尺寸及静态顶栏字形遮罩。此前 Windows 原生实拍的保留素材重新合成 30 张（28 个 reveal + 2 个 detail），全部通过，不等价于本次新 workflow 已在 Windows 跑完。这个入口仅上传 Actions proof；不能写入 Releases 或注册 Pages。
+原有温室原生导演入口（手动验证，不是新的发布源）：`.github/workflows/arachne-directed-preview.yml` 最初只接受 n21-bench-reveal，现增加 n20-floor（见下）。复用 `scripts/arachne_native_render.mjs --camera-plan` 的同一原生视口，使用既有 Arachne 0.4.0 官方 Windows runtime、固定 V8 视觉模块、真实 GLB 和 ARCD；原逐件固定渲染路径和 full-release workflow 保留。顶栏固定课名、署名和全课主题「室内设计 / GLASSHOUSE」，章节标记仍在轨道。独立校验实际原生首交、完整 3×3 不透明锚点、实测细节尺寸及静态顶栏字形遮罩。此前 Windows 原生实拍的保留素材重新合成 30 张（28 个 reveal + 2 个 detail），全部通过，不等价于本次新 workflow 已在 Windows 跑完。这个入口仅上传 Actions proof；不能写入 Releases 或注册 Pages。
 
 ## 合法未知操作的可信分层（2026-12-26）
 
@@ -228,3 +228,55 @@ manifest、实际影片 SHA；只有通过绑定后才投影操作等级到现�
 等效推导保留原操作路线。没有完整 proof 的旧播放器仍沿用原课程显示，
 不将局部截帧实验当作正式发布证据。书房椅候选 82 步中 76 步等效、6 步
 程序化；云端完整影片与真实浏览器验证独立于本地候选测试，未切换公开目录。
+
+
+### N20：原场景导演路径的真实迁移实验
+
+原来的正式全片工作流固定 `--seconds-per-part 1`，不会传入相机语义计划；
+合并校验及全片播放器也都按 1 秒/状态核对。导演章节工作流则曾仅接受
+温室的16件长凳章节，拒绝已有的数值布局前缀。网站的旧片摘要不能代替
+原生导演重渲染。现复用同一个原生渲染器和已有语义计算，增加严格验证的
+首章布局入口；只接受完整第一章、唯一匹配的布局族、与真实注册 GLB
+世界包围盒一致的尺寸及位置，拒绝篡改相机/范围/参数/源哈希的计划。
+
+`n20-floor` 由原始 ARCD/ZIP/GLB 派生，不改造型、不遗漏状态；71 件原
+状态组成 310 次真实采集、620 编码帧，25.833 秒（旧固定片段71秒）。
+3种代表首件第6/10/14件、行间距3 mm、错缝首件长度差600 mm，其余
+55件按每件2捕捉帧快速生长。原生候选仅声明形体、绝对尺寸及位置，
+不把等效菜单或条件N键冒充历史输入，也不把UV、材质或几何拓扑
+自动提升为GUI实测。完整作品1195件、16章、188398三角面，原工程哈希不变。
+
+本地两次实际渲染：第一轮19/200个代表帧缺入口卡、14/310个帧缺尺寸，
+根因是静态头部真实遮罩到63px、旧卡片却从217px开始。第二轮沿用同一
+渲染布局和真实alpha护栏，把卡片安全区域从实际遮罩推导至80px：
+入口200/200、N及位置各200/200、尺寸310/310、布局语义256/256。
+候选接口真实网页1280及390px两次跳转第6件，未出现横向溢出或JS错误。
+本地完整注册场景片头复用既有hero布局，72张实际原生RGBA、3秒、15°，
+全部帧对账；720p展示样片把960×540片头缩放后编码，原620个教学帧
+stream-copy、合并后692个解码帧与两段输入逐帧一致。
+
+复现（外部官方 runtime 0.4.0、V8 git blob 590ad52aaef95db5e66cc5150ce9d190803174a6）：
+
+```bash
+python scripts/arachne_full.py --root . --scene n20 --out /tmp/n20-inputs
+python scripts/arachne_director_plan.py /tmp/n20-inputs/steps.json /tmp/n20-inputs/camera-plan.json --layout-prefix
+python tests/test_arachne_layout_prefix.py /tmp/n20-inputs
+node scripts/arachne_native_render.mjs --input /tmp/n20-inputs --archive docs/media/arachne/n20/scene.arcd --runtime "$RT" --runtime-descriptor "$DESC" --v8-dir "$V8" --out /tmp/n20-native --start 1 --end 71 --width 1280 --height 720 --seconds-per-part 1 --camera-plan /tmp/n20-inputs/camera-plan.json --detail-steps auto --native-placement 1
+python scripts/arachne_director_verify.py --input /tmp/n20-inputs --render /tmp/n20-native --out /tmp/n20-proof --require-transition --require-hud-backdrop --v8-dir "$V8"
+```
+
+新增注册场景片头是现有 `arachne_native_intro_capture.mjs` /
+`arachne_native_intro_compose.py` 的明确源码绑定模式
+`--registered-scene-input`，不伪造历史事务报告。N20本地实拍使用经
+SHA核验的官方Linux CI归档，具体sourceCommit为33470d940a1320e71ec06b82cf1d9b911e504a4d；
+该片头模式仍需按现有精确runtime allowlist 使用，不能据此宣布所有平台已通过。
+**当前产物仍为一章原生验证样片，不是完整1195状态正式Release。**
+完整新导演发版必须迁移旧固定秒/状态的分片合并与播放器寻址契约；
+按实际每步编码帧区间生成导航，不能把一章片冒充整课或另建发布索引。
+
+独立成片验证确实已通过：16/16代表件锚点、310/310实际相机读回、
+三件独立相机特写最小放大率1.4907×、模型遮挡0、620编码帧与原生
+捕获最大缩略图误差1.76794（阈值6）。空标题带56帧以真实透明alpha
+检查、固定V8背景逐像素复算、真实字形及遮罩合成复核，RGB平均误差
+0.52880（阈值3），并拒绝移除遮罩或移除字形的负控。证据摘要位于
+`workbench/arachne-course/scene-observation-audit/n20-*-proof.json`。

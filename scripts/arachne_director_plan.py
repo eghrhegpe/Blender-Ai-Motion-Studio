@@ -281,10 +281,52 @@ def _verify_span_plan(spec,plan,glb,proof):
    elif ac[k]!=bc[k]:raise ValueError('span camera metadata mismatch')
  return expected['frames']
 
+LAYOUT_PREFIX='verified-first-chapter-layout-v1'
+
+def make_layout_prefix(spec,glb,proof,fps=12):
+ # Retain the proven numeric schedule, but permit it in the current renderer
+ # only when the entire first archived chapter is the exact native prefix.
+ from arachne_glb_bounds import verified_document,step_world_bounds
+ if spec.get('schema')!='arachne-full-derived-v1' or not isinstance(proof,dict):
+  raise ValueError('layout prefix requires verified original source')
+ if type(fps) is not int or fps<1 or 24%fps:raise ValueError('capture fps must divide 24')
+ chapters=spec['chapters'];steps=spec['steps']
+ if len(chapters)<2 or chapters[0].get('endPartCount')!=0 or chapters[1].get('index')!=1:
+  raise ValueError('layout prefix requires first original chapter')
+ end=chapters[1]['endPartCount']
+ if type(end) is not int or not 1<=end<len(steps) or chapters[1]['partCount']!=end or [i+1 for i,r in enumerate(steps) if r['chapter']==1]!=list(range(1,end+1)):
+  raise ValueError('layout prefix must exactly cover first archived chapter')
+ groups=[g for g in derive(spec)['groups'] if g['chapter']==1 and g['end']==end]
+ if len(groups)!=1:raise ValueError('no unique layout ending at first chapter boundary')
+ doc,binary=verified_document(glb,proof)
+ for step in steps[:end]:
+  lo,hi=step_world_bounds(doc,binary,step);p=step['params']
+  expected=[x-y/2 for x,y in zip(p['position'],p['size'])]+[x+y/2 for x,y in zip(p['position'],p['size'])]
+  if any(abs(a-b)>1e-5 for a,b in zip(lo+hi,expected)):
+   raise ValueError('numeric layout differs from actual GLB world bounds')
+ plan=make(spec,groups[0],fps)
+ plan.update(layoutPrefix=LAYOUT_PREFIX,sourceStart=1,prebuiltContextCount=0,glbSha256=proof['glbSha256'])
+ return plan
+
+def _verify_layout_prefix(spec,plan,glb,proof):
+ if plan.get('layoutPrefix')!=LAYOUT_PREFIX or glb is None or proof is None:
+  raise ValueError('layout prefix requires original GLB and proof')
+ expected=make_layout_prefix(spec,glb,proof,plan['fps'])
+ def equal(a,b):
+  if type(b) is float:return type(a) in (int,float) and math.isfinite(a) and abs(a-b)<1e-8
+  if type(b) is dict:return type(a) is dict and a.keys()==b.keys() and all(equal(a[k],b[k]) for k in b)
+  if type(b) is list:return type(a) is list and len(a)==len(b) and all(equal(x,y) for x,y in zip(a,b))
+  return type(a) is type(b) and a==b
+ supplied={k:v for k,v in plan.items() if k!='stepsSha256'}
+ if not equal(supplied,expected):raise ValueError('layout prefix camera/schedule/source evidence mismatch')
+ return expected['frames']
+
+
 def verify_teaching_plan(spec,plan,glb=None,proof=None):
  """Reject unsupported teaching claims even if geometry/video hashes match.
  No comparison of platform-dependent floating point camera coordinates.
  """
+ if 'layoutPrefix' in plan:return _verify_layout_prefix(spec,plan,glb,proof)
  if plan.get('sourceGroup',{}).get('kind')==SPAN_KIND:
   return _verify_span_plan(spec,plan,glb,proof)
  if 'visibilityClose' in plan:raise ValueError('terminal visibility close requires a verified chapter span')
@@ -304,13 +346,25 @@ if __name__=='__main__':
  import argparse
  parser=argparse.ArgumentParser();parser.add_argument('steps',type=Path);parser.add_argument('output',type=Path)
  parser.add_argument('--span-start',type=int);parser.add_argument('--span-end',type=int)
+ parser.add_argument('--layout-prefix',action='store_true')
+ parser.add_argument('--verify-existing',action='store_true')
  visibility=parser.add_mutually_exclusive_group()
  visibility.add_argument('--visibility-close',action='store_true',help='opt-in verified terminal shared close shot for a chapter span')
  visibility.add_argument('--visibility-auto',action='store_true',help='opt-in first blocked consecutive representative pair shared close shot')
  args=parser.parse_args();p=args.steps;d=json.loads(p.read_text(encoding='utf-8'));source_sha=hashlib.sha256(p.read_bytes()).hexdigest()
  if (args.span_start is None)!=(args.span_end is None):parser.error('both --span-start and --span-end are required')
  if (args.visibility_close or args.visibility_auto) and args.span_start is None:parser.error('visibility mode requires a chapter span')
- if args.span_start is not None:
+ if args.verify_existing or args.layout_prefix:
+  if args.span_start is not None or args.visibility_close or args.visibility_auto:parser.error('layout prefix/verification cannot be mixed with span creation')
+  proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
+  if proof.get('stepsSha256')!=source_sha:raise ValueError('steps differ from verified source')
+  glb=(p.parent/'model.glb').read_bytes()
+  if args.verify_existing:
+   plan=json.loads(args.output.read_text(encoding='utf-8'))
+   if plan.get('stepsSha256')!=source_sha or plan.get('layoutPrefix')!=LAYOUT_PREFIX:raise ValueError('verified layout prefix marker/source missing')
+   verify_teaching_plan(d,plan,glb=glb,proof=proof);print('verified exact layout prefix');sys.exit(0)
+  plan=make_layout_prefix(d,glb,proof)
+ elif args.span_start is not None:
   proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
   if proof.get('stepsSha256')!=source_sha:raise ValueError('span steps differ from verified source')
   plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close,visibility_auto=args.visibility_auto)

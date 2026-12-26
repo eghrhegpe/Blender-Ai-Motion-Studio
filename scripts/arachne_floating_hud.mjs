@@ -1,5 +1,6 @@
 import nativeRoute from './arachne_native_route.js';
 export const {nativeDimensionText}=nativeRoute;
+const {equivalentNativePlacement,nativePlacementText}=nativeRoute;
 /** Presentation adapter for exact pinned V8 overlay. Keep emitted glyphs/cards;
  * move only the presentation fragments, never invent an anchor or key event. */
 import {nativeCalloutFragment,targetSafeOverlay} from './arachne_target_callout.mjs';
@@ -120,14 +121,26 @@ export function alphaOccupancy(data,width,height,W=width,H=height){
  x1=Math.min(width,Math.ceil((p[2]+12)*width/W)),y1=Math.min(height,Math.ceil((p[3]+12)*height/H));
  return ii[y1*stride+x1]-ii[y1*stride+x0]-ii[y0*stride+x1]+ii[y0*stride+x0]>0;};
 }
+/** Region in logical V8 coordinates derived from actual header scrim pixels.
+ * Only used by opted-in native observation/director capture. */
+export function measuredNativePopupRegion(plan,height,maxY){
+ const W=plan?.W,H=plan?.H;
+ if(![W,H,height,maxY].every(Number.isInteger)||W<240||H<240||height<1||maxY<0||maxY>=height)
+  throw Error('Invalid measured native header popup region');
+ const top=Math.max(Math.ceil(80*H/720),Math.ceil((maxY+1)*H/height+12));
+ const region=[24,top,W-24,H-54*H/720];
+ if(!sane(region,W,H))throw Error('Measured native popup region has no safe extent');
+ return region;
+}
 /** Compact header surface + existing V8 floating fragments. */
-export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null,preferredHorizontalRail=null,recordedUiScreenshotSha256=null}){
+export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null,preferredHorizontalRail=null,recordedUiScreenshotSha256=null,nativePlacementEnabled=false,nativeEntryEnabled=true,strictNativeOccupancy=false}){
  const compiled=isTrustedCompiledBamsEvidence(compiledContext);
  if(compiledContext&&!compiled||compiled&&guiProof)throw Error('Invalid or conflicting compiled route evidence');
  const hexGui=!!hexGuiProof&&isTrustedHexCupGuiStep9(hexGuiProof,compiledContext);
  if(hexGuiProof&&!hexGui)throw Error('Unverified scoped GUI bridge');
  const W=plan.W,H=plan.H,hasTarget=sane(targetRect,W,H),guards=[targetRect,groupRect,popoverRect].filter(r=>sane(r,W,H));
- const unplaced=compiled?(occupied??null):!guiProof&&(!(frame.active!=null&&render.anchors?.active)||popoverRect||!hasTarget&&!sane(groupRect,W,H))?occupied??(()=>true):null;
+ if(strictNativeOccupancy&&(compiled||guiProof||!sane(region,W,H)||typeof occupied!=='function'))throw Error('Measured native popup requires safe region and actual alpha occupancy');
+ const unplaced=strictNativeOccupancy?occupied:compiled?(occupied??null):!guiProof&&(!(frame.active!=null&&render.anchors?.active)||popoverRect||!hasTarget&&!sane(groupRect,W,H))?occupied??(()=>true):null;
  if(guiProof&&!isTrustedGuiVerification(verifiedContext,verificationContext))throw Error('Floating GUI panel requires independently verified receipt');
  const recordedUi=guiProof&&verifiedContext?.software==='Arachne'&&verifiedContext.sourceKind==='recorded-ui';
  if(recordedUi&&(sourceStep||hudEvidence?.level!=='gui-tested'||recordedUiScreenshotSha256!==verifiedContext.screenshotSha256))throw Error('Arachne recorded UI proof must bind its actual screenshot, never a native CLI step');
@@ -142,7 +155,9 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   dimension=derived;dimensionBasis=dimension?'archived native params.size (m), optional bevel/radius':null;
  }
  const actualKeys=guiProof?verifiedContext.keys:[];
- const mapped=!guiProof&&hudEvidence?.level==='procedural'?equivalentNativeRoute(sourceStep):null;
+ const mapped=!compiled&&!guiProof&&nativeEntryEnabled&&hudEvidence?.level==='procedural'?equivalentNativeRoute(sourceStep):null;
+ const placementRoute=nativePlacementEnabled&&mapped?equivalentNativePlacement(sourceStep):null;
+ const placementText=placementRoute?nativePlacementText(sourceStep):null;
  const candidateKeys=mapped?sourceStep.gui.menu.slice(1,2):[];
  const scoped=(compiled?(compiledContext.keys.length?{keys:hexGui?hexGuiProof.keys:compiledContext.keys,scope:hexGui?hexGuiProof.scope:compiledContext.scope,basis:hexGui?hexGuiProof.basis:compiledContext.basis,menu:compiledContext.menu,confirmed:false}:null):actualKeys.length?{keys:actualKeys,scope:recordedUi?verifiedContext.scope:'Blender · 已实测',basis:recordedUi?verifiedContext.basis:'verified GUI receipt',menu:null,confirmed:recordedUi?frame.confirmed===true:true}:candidateKeys.length?{keys:candidateKeys,scope:'形体入口 · 未实测',basis:mapped.basis,menu:sourceStep.gui.menu.slice(2).join(' › '),confirmed:false}:null);
  // Static editorial header: pinned V8 draws empty op strings (no glyphs).
@@ -156,7 +171,8 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const targetLabel=String(frame.activeLabel??'').replace(/^当前新增 · /,'').split(' · ').at(-1).trim();
  const available=23-Array.from(operationTitle).length-3;
  const activeLabel=noKeyOperation?operationTitle+(targetLabel&&available>0&&!opTitle.includes(targetLabel)?' · '+take(targetLabel,available):''):frame.activeLabel;
- const displayDimension=compiled?dimension.replace(/^倒角 /,'宽度 '):dimension;
+ const displayDimension=compiled?dimension.replace(/^倒角 /,'宽度 '):placementText?'候选尺寸 · Z-up '+placementText.dimensions:dimension;
+ if(placementRoute)dimensionBasis=placementRoute.basis;
  // Multiple-object courses need a named target even before a planned creation.
  // The verifier binds identity from the real snapshots, not a screen guess.
  const named=compiled&&compiledContext.multipleObjects&&compiledContext.objectName?String(compiledContext.objectName):null;
@@ -169,7 +185,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const active=f.active!=null&&render.anchors?.active;
  if(active){
   // All model callouts, not just visibility-close, use the existing safety path.
-  const safe=targetSafeOverlay({overlay,frame:f,render,plan,targetRect,groupRect,floatingDimensions:true});
+  const safe=targetSafeOverlay({overlay,frame:f,render,plan,targetRect,groupRect,floatingDimensions:true,...(strictNativeOccupancy?{region,occupied}:{})});
   base=String(safe.svg);placement=safe.placement;
   if(placement.panelRect)guards.push(placement.panelRect);
  }else base=String(overlay({...f,active:null},render,plan));
@@ -185,7 +201,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  let pendingRail=null;
  const popups=[],add=(kind,card,keys=null,meta={})=>{
   const kw=keys?.width??0,ph=card.height+(keys?6+keys.height:0),pw=Math.max(card.width,kw);
-  const rect=panelPosition(pw,ph,popupRegion,guards,unplaced,compiled);
+  const rect=panelPosition(pw,ph,popupRegion,guards,unplaced,compiled||strictNativeOccupancy);
   if(!rect){popups.push({kind,mode:'suppressed-no-safe-space',rect:null,...meta});return false;}
   const [x,y]=rect;
   let fragment=move(card.card,x-card.x,y-card.y);
@@ -193,9 +209,9 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   base=insert(base,fragment);guards.push(rect);popups.push({kind,mode:'floating-card',rect,...meta});return true;
  };
  if(dimension&&dimensionBasis&&placement?.mode!=='target-safe-card')
-  add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:parameterTitle,displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...objectMeta,...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
+  add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle,placementRoute?placementText.dimensions:displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...objectMeta,...(placementRoute?{placementScope:placementRoute.scope,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.dimensionsXYZ_Zup_m}:{}),...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  else if(dimension&&dimensionBasis&&placement?.mode==='target-safe-card')
-  popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:placement.anchor,...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
+  popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:placement.anchor,...(placementRoute?{placementScope:placementRoute.scope,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.dimensionsXYZ_Zup_m}:{}),...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  if(scoped){
   const {keys,scope,basis,menu,confirmed}=scoped;
   // At real 960px width the original 38px keycaps need their full size.
@@ -211,6 +227,16 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   // placed; a new rail may not move a previous dimension or semantic cue.
   if(!placed&&compiled&&!hexGui&&compiledContext.level==='equivalent-derived'&&W===compiledContext.width&&H===compiledContext.height)
    pendingRail={index:popups.length-1,secondary,keys,focus,meta};
+ }
+ if(placementRoute){
+  // Separate absolute position and optional panel toggle. Both use the exact
+  // V8 fragments and ordinary occupancy/target guards; no synthetic leaders.
+  // An unplaced candidate remains explicit in the popup receipt, never overlapped.
+  add('native-position',cardFragment(overlay,f,render,plan,'候选位置 · Z-up',placementText.position),null,
+   {scope:placementRoute.scope,basis:placementRoute.basis,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.positionXYZ_Zup_m,anchor:null,value:placementText.position});
+  const panel=placementRoute.transformPanel;
+  add('native-transform-panel',cardFragment(overlay,f,render,plan,'项目 › 变换',panel.condition+' · 未实测'),
+   keyFragment(overlay,f,render,plan,[panel.key],false),{scope:placementRoute.scope,basis:placementRoute.basis,keys:[panel.key],optional:true,condition:panel.condition,menu:panel.menu,anchor:null});
  }
  if(noKeyOperation&&!dimension&&placement?.mode!=='target-safe-card')add('operation',cardFragment(overlay,f,render,plan,operationTitle,null),null,{operation:{title:opTitle,label:opLabel},anchor:null});
  if(frame.op.cue)add('semantic',cardFragment(overlay,f,render,plan,'操作提示',frame.op.cue),null,{value:frame.op.cue,basis:'existing verified semantic cue',anchor:null});

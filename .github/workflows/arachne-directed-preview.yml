@@ -6,7 +6,7 @@ on:
       scene:
         description: Verified native chapter preview
         type: choice
-        options: [n21-bench-reveal]
+        options: [n21-bench-reveal, n20-floor]
         default: n21-bench-reveal
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$SCENE" == n21-bench-reveal ]]
+          [[ "$SCENE" == n21-bench-reveal || "$SCENE" == n20-floor ]]
           # Static-header pixel proof uses the independent FFmpeg decoder.
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             sudo apt-get update -qq
@@ -53,16 +53,30 @@ jobs:
           python tests/test_arachne_visibility_reveal_verify.py
           python tests/test_arachne_director_transition_verify.py
           python tests/test_arachne_static_header_verify.py
-          python scripts/arachne_full.py --root . --scene n21 --out "$RUNNER_TEMP/v8-inputs/n21"
-          python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n21/steps.json" "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json" --span-start 781 --span-end 796 --visibility-auto
-          python tests/test_arachne_visibility_auto.py "$RUNNER_TEMP/v8-inputs/n21"
-          python tests/test_arachne_visibility_reveal_verify.py --inputs "$RUNNER_TEMP/v8-inputs/n21" --plan "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json"
+          if [[ "$SCENE" == n21-bench-reveal ]]; then
+            python scripts/arachne_full.py --root . --scene n21 --out "$RUNNER_TEMP/v8-inputs/n21"
+            python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n21/steps.json" "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json" --span-start 781 --span-end 796 --visibility-auto
+            python tests/test_arachne_visibility_auto.py "$RUNNER_TEMP/v8-inputs/n21"
+            python tests/test_arachne_visibility_reveal_verify.py --inputs "$RUNNER_TEMP/v8-inputs/n21" --plan "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json"
+          else
+            python scripts/arachne_full.py --root . --scene n20 --out "$RUNNER_TEMP/v8-inputs/n20"
+            python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n20/steps.json" "$RUNNER_TEMP/v8-inputs/n20/camera-plan.json" --layout-prefix
+            python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n20/steps.json" "$RUNNER_TEMP/v8-inputs/n20/camera-plan.json" --verify-existing
+            python tests/test_arachne_layout_prefix.py "$RUNNER_TEMP/v8-inputs/n20"
+          fi
           python - <<'PYPLAN'
           import json,os,pathlib
-          p=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'v8-inputs/n21/camera-plan.json').read_text())
-          assert p['sourceStart']==781 and p['sourceStepCount']==16 and p['prebuiltContextCount']==780 and len(p['frames'])==108
-          assert p['visibilityClose']['steps']==[786,787] and sum(r['mode']=='visibility-close' for r in p['frames'])==28
-          matrix={'include':[{'scene':'n21','start':781,'end':796,'id':'n21-director-000781-000796','reveal':True}]}
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'v8-inputs'
+          if os.environ['SCENE']=='n21-bench-reveal':
+              p=json.loads((root/'n21/camera-plan.json').read_text())
+              assert p['sourceStart']==781 and p['sourceStepCount']==16 and p['prebuiltContextCount']==780 and len(p['frames'])==108
+              assert p['visibilityClose']['steps']==[786,787] and sum(r['mode']=='visibility-close' for r in p['frames'])==28
+              matrix={'include':[{'scene':'n21','start':781,'end':796,'id':'n21-director-000781-000796','reveal':True}]}
+          else:
+              p=json.loads((root/'n20/camera-plan.json').read_text())
+              assert p['sourceStart']==1 and p['sourceStepCount']==71 and p['prebuiltContextCount']==0 and len(p['frames'])==310
+              assert p['sourceGroup']['layout']['staggerFirstJointVerified'] and p['sourceGroup']['layout']['repSteps']==[6,10,14]
+              matrix={'include':[{'scene':'n20','start':1,'end':71,'id':'n20-director-000001-000071','reveal':False}]}
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('matrix='+json.dumps(matrix,separators=(',',':')),file=f)
               print('width=1280',file=f);print('height=720',file=f)
@@ -84,7 +98,7 @@ jobs:
     # Official upstream v0.4.0 ships a checked Windows package. Do not replace
     # open-source runtime release with an unpinned third-party Linux archive.
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: ${{ matrix.scene == 'n20' && 65 || 35 }}
     env:
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
@@ -127,15 +141,14 @@ jobs:
           $blob=(git hash-object --no-filters "$v8").Trim()
           if ($LASTEXITCODE -ne 0 -or $blob -ne '590ad52aaef95db5e66cc5150ce9d190803174a6') { throw 'Pinned V8 visual source mismatch' }
           $env:V8_OVERLAY_TEST=$v8
-          if ('${{ matrix.reveal }}' -eq 'true') {
-            python -m pip install numpy==2.2.6
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $env:OPENBLAS_NUM_THREADS=1
-            "OPENBLAS_NUM_THREADS=1" >> $env:GITHUB_ENV
-          }
+          python -m pip install numpy==2.2.6
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:OPENBLAS_NUM_THREADS=1
+          "OPENBLAS_NUM_THREADS=1" >> $env:GITHUB_ENV
           npm install --no-save --package-lock=false sharp@0.35.6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node --test tests/test_arachne_floating_hud.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_visibility_reveal.mjs
+          if ($env:SCENE -eq "n20") { $env:N20_STEPS_TEST = Join-Path $env:RUNNER_TEMP "v8-inputs/n20/steps.json" }
+          node --test tests/test_arachne_floating_hud.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_visibility_reveal.mjs tests/test_arachne_native_placement.mjs tests/test_arachne_target_callout.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
             choco install ffmpeg --version=7.1.1 --no-progress -y
@@ -196,14 +209,22 @@ jobs:
           $archive=Join-Path $env:GITHUB_WORKSPACE "docs/media/arachne/$env:SCENE/scene.arcd"
           $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson'
           $out=Join-Path $env:RUNNER_TEMP 'v8-render'
-          node scripts/arachne_native_render.mjs --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1 --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto
+          $semanticArgs = @()
+          if ($env:SCENE -eq "n20") { $semanticArgs += "--native-placement"; $semanticArgs += "1" }
+          node scripts/arachne_native_render.mjs --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1 --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto @semanticArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify native camera readback, states, captures and encoded movie
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
           $headerArgs = @()
-          if ([int]${{ matrix.start }} -gt 1) { $headerArgs += '--require-hud-backdrop' }
+          $headerArgs += '--require-hud-backdrop'
+          if ($env:SCENE -eq "n20") {
+            $pinnedV8 = Join-Path $env:GITHUB_WORKSPACE ".external-v8/workbench/console/scripts/lesson"
+            $headerArgs += "--v8-dir"; $headerArgs += $pinnedV8
+            python tests/test_arachne_empty_scene_header_actual.py (Join-Path $env:RUNNER_TEMP "v8-render") "$pinnedV8"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
           if ('${{ matrix.reveal }}' -eq 'true') { $headerArgs += '--require-visibility-close'; $headerArgs += '--require-safe-callout' }
           python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview') --require-transition @headerArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

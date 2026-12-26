@@ -101,6 +101,22 @@ def archive_intro_text(plan,mesh_count=None):
     return {'title':plan['title'],'number':'','meta':'ARACHNE    /    原生建模','subtitle':subtitle,'hint':hint,'footer':footer},n
 
 
+def registered_intro_text(proof,spec,mesh_count):
+    """Actual registered scene title and part count, never a transaction claim."""
+    n=proof.get("parts");chapters=proof.get("chapters");steps=spec.get("steps",[])
+    check(proof.get("schema")=="arachne-full-derived-v1" and spec.get("scene")==proof.get("scene")
+          and proof.get("allOriginalNodeMappingsVerified") is True and proof.get("individualHistoricalFramesAvailable") is False
+          and type(n) is int and n==len(steps)>0 and type(chapters) is int and chapters+1==len(spec.get("chapters",[])) and chapters>0 and spec["chapters"][0].get("index")==0 and spec["chapters"][0].get("partCount")==0
+          and type(mesh_count) is int and mesh_count>=n,"invalid registered-scene intro evidence")
+    shape=steps[0].get("params",{}).get("shape")
+    primitive={"cube":"立方体","cylinder":"圆柱体","cone":"圆锥体","sphere":"球体","ring":"圆环"}.get(shape)
+    subtitle=f"从{primitive}开始" if primitive else "从首个部件开始"
+    title=spec.get("title")
+    check(isinstance(title,str) and title.strip(),"missing registered scene title")
+    return {"title":title,"number":"","meta":"ARACHNE    /    场景构建","subtitle":subtitle,
+            "hint":"原始几何 · 分章复盘","footer":f"{n} 个场景部件 · {chapters} 章"},n
+
+
 def layout_image(bg,rgba,index,words,step_count,common_left=None):
     # The real Blender master movie uses this same hero_layout() with 1440×810
     # coordinates. Scale the existing regions once for our 960×540 delivery.
@@ -136,7 +152,7 @@ def layout_image(bg,rgba,index,words,step_count,common_left=None):
     return canvas.convert("RGB"),[box[0]+x,box[1]+y,box[2]+x,box[3]+y]
 
 
-def run(capture,v8,course,out,archive_plan=None):
+def run(capture,v8,course,out,archive_plan=None,registered_input=None):
     capture=Path(capture).resolve();out=Path(out).resolve()
     report_path=capture/"capture-report.json"
     raw=report_path.read_bytes();r=json.loads(raw)
@@ -145,11 +161,19 @@ def run(capture,v8,course,out,archive_plan=None):
     check(r["frames"]==len(rows)==N and r["fps"]==FPS and r["seconds"]==3 and r["width"]==640 and r["height"]==540,"invalid native orbit format")
     check([x["index"] for x in rows]==list(range(N)) and abs(rows[-1]["angleDegrees"]-rows[0]["angleDegrees"]-15)<1e-6,"orbit count/angle mismatch")
     check(len({x["sha256"] for x in rows})==N,"repeated native captures")
-    if archive_plan is not None:
+    if registered_input is not None:
+        check(course is None and archive_plan is None and r.get('sourceKind')=='registered-scene','registered intro requires registered capture')
+        source=Path(registered_input);pb=(source/'proof.json').read_bytes();sb=(source/'steps.json').read_bytes();pr=json.loads(pb);sp=json.loads(sb)
+        check(sha(pb)==r['sourceDerivedProofSha256'] and sha(sb)==r['sourceStepsSha256'] and pr['stepsSha256']==sha(sb) and pr['glbSha256']==r['sourceGLBSha256'] and pr['catalogInputs']['scene.arcd']['sha256']==r['sourceArchiveSha256'] and sp['renderCamera']==r['sourceCamera'] and r['registeredScene']==pr['scene'],'registered intro source mismatch')
+        words,step_count=registered_intro_text(pr,sp,r['geometry']['before']['meshes'])
+        source_fields={'sourceKind':'registered-scene','sourceDerivedProofSha256':sha(pb),'sourceStepsSha256':sha(sb),'registeredScene':pr['scene']}
+    elif archive_plan is not None:
         check(course is None and r.get('archivePrefix') is True,'archive plan requires archive-prefix native capture')
         source=Path(archive_plan).read_bytes();plan=json.loads(source)
         check(sha(source)==r['sourcePlanSha256'] and plan['sourceArchiveSha256']==r['sourceArchiveSha256'] and plan['sourceGLBSha256']==r['sourceGLBSha256'] and plan['nativeReportSha256']==r['sourceNativeReportSha256'],'archive intro source mismatch')
         words,step_count=archive_intro_text(plan,r["geometry"]["before"]["meshes"])
+        source_fields={'sourceArchivePlanSha256':sha(source),'sourceKind':'archive-only-prefix'}
+    if registered_input is not None or archive_plan is not None:
         # The live native viewport already supplies every orbit frame. Fit all
         # text to their common left edge once so the title cannot change size.
         lefts=[]
@@ -159,9 +183,9 @@ def run(capture,v8,course,out,archive_plan=None):
             with Image.open(io.BytesIO(b)) as im:
                 check(im.mode=='RGBA' and im.getbbox() is not None,'invalid native alpha');lefts.append(im.getchannel('A').getbbox()[0])
         common_left=min(lefts)
-        source_fields={'sourceArchivePlanSha256':sha(source),'sourceKind':'archive-only-prefix','commonNativeLeftPx':common_left}
+        source_fields['commonNativeLeftPx']=common_left
     else:
-        check(course is not None and not r.get('archivePrefix'),'course intro requires original course evidence')
+        check(course is not None and not r.get('archivePrefix') and r.get('sourceKind')!='registered-scene','course intro requires original course evidence')
         data,events,words=intro_text(course);step_count=len(events);common_left=None
         source_fields={'sourceCourseSha256':sha(Path(course).read_bytes())}
     check(not out.exists() and not out.is_relative_to(capture) and not capture.is_relative_to(out),"output overlaps source")
@@ -213,5 +237,5 @@ if __name__=="__main__":
     for name in ["capture","v8","out"]:
         parser.add_argument("--"+name,type=Path,required=True)
     source=parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--course",type=Path);source.add_argument("--archive-plan",type=Path)
-    args=parser.parse_args();run(args.capture,args.v8,args.course,args.out,args.archive_plan)
+    source.add_argument("--course",type=Path);source.add_argument("--archive-plan",type=Path);source.add_argument("--registered-scene-input",type=Path)
+    args=parser.parse_args();run(args.capture,args.v8,args.course,args.out,args.archive_plan,args.registered_scene_input)

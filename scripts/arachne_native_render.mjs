@@ -4,7 +4,7 @@
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
 import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,visibleAutoDetailSteps,opaqueInteriorCandidates,INTERIOR_ANCHOR_POLICY,INTERIOR_RADIUS,VISIBILITY_PAIR_POLICY} from './arachne_visibility_reveal.mjs';
-import {floatingHudOverlay,nativeDimensionText,alphaOccupancy} from './arachne_floating_hud.mjs';
+import {floatingHudOverlay,nativeDimensionText,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
 import {MEASURED_HUD_SCRIM,makeMeasuredHudBackdrop,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
 import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,autoDetailPanel,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
@@ -13,7 +13,7 @@ import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 const run=promisify(execFile),require=createRequire(import.meta.url),sharp=require('sharp');
 const arg=Object.fromEntries(Array.from({length:Math.floor((process.argv.length-2)/2)},(_,i)=>[process.argv[i*2+2],process.argv[i*2+3]]));
@@ -39,7 +39,15 @@ const count=end-start+1;
 const directorBytes=arg['--camera-plan']?await fs.readFile(path.resolve(arg['--camera-plan'])):null;
 const director=directorBytes?JSON.parse(directorBytes):null;
 const chapterSpan=director?.sourceGroup?.kind==='verified-native-chapter-span';
-if(director&&!chapterSpan)throw Error('Master directed entry requires verified chapter span');
+const layoutPrefix=director?.layoutPrefix==='verified-first-chapter-layout-v1';
+if(director&&!chapterSpan&&!layoutPrefix)throw Error('Master directed entry requires verified chapter span or exact first chapter layout prefix');
+if(layoutPrefix){
+ if(chapterSpan||director.glbSha256!==sha(gb)||director.sourceStart!==1||director.prebuiltContextCount!==0||director.sourceGroup?.end!==end)throw Error('Invalid verified layout prefix binding');
+ // Recompute full numeric layout, GLB bounds, schedule and camera plan before
+ // opening the native runtime. The proof-only CLI never trusts a marked plan.
+ const planner=path.join(path.dirname(fileURLToPath(import.meta.url)),'arachne_director_plan.py');
+ await run(process.platform==='win32'?'python':'python3',[planner,path.join(input,'steps.json'),path.resolve(arg['--camera-plan']),'--verify-existing']);
+}
 if(director){
  const sourceStart=chapterSpan?director.sourceStart:1;
  const validVector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
@@ -92,7 +100,7 @@ const manifest={schema:'arachne-fixed-part-render-v1',renderer:'arachne-native-v
 if(director){
  manifest.schema='arachne-directed-preview-v1';manifest.complete=false;manifest.cameraSource='derived-from-registered';manifest.cameraPlanStepsSHA256=director.stepsSha256;manifest.cameraPlanSHA256=sha(directorBytes);
  manifest.encodedFrameCount=captures*fps/director.fps;manifest.durationSeconds=captures/director.fps;
- if(chapterSpan){manifest.hudBackdrop=MEASURED_HUD_SCRIM;manifest.prebuiltContextCount=director.prebuiltContextCount;manifest.cameraSource='derived-chapter-frame-from-original-GLB';}
+ if(chapterSpan||layoutPrefix){manifest.hudBackdrop=MEASURED_HUD_SCRIM;manifest.prebuiltContextCount=director.prebuiltContextCount;manifest.cameraSource='derived-chapter-frame-from-original-GLB';}
  manifest.secondsPerPart=null;manifest.visualType='derived teaching camera preview over original verified part states; not historical footage';
  plan.frames={length:manifest.encodedFrameCount};plan.chapters=[];
  for(const row of director.frames){const chapter=spec.steps[row.sourceStep-1].chapter;
@@ -121,6 +129,7 @@ function directedReadableName(s){
  else if(low.includes('plaster wall')&&side)human=direction[side]+'侧抹灰墙';
  else if(low==='floor foundation')human='地板承托底板';
  else if(low.startsWith('floor border')&&side)human='地板'+direction[side]+'侧收边';
+ else if(/^floorboard [0-9]+-[0-9]+$/.test(low)){const [,r,c]=low.match(/^floorboard ([0-9]+)-([0-9]+)$/);human='木地板 '+r+'-'+c;}
  else if(/(?:^|[_ ])lampweightedfoot$/.test(low))human='灯具配重底座';
  else if(/(?:^|[_ ])lampfootbrasscap$/.test(low))human='底座黄铜盖';
  else if(/(?:^|[_ ])lampswivel$/.test(low))human='转动底座';
@@ -277,6 +286,7 @@ async function compositeNative(row){
   }
  }
  const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer();
+ if(layoutPrefix&&detailTransition){const rel='header-background/'+String(row.outputIndex).padStart(6,'0')+'.png';await fs.mkdir(path.join(out,'header-background'),{recursive:true});await fs.writeFile(path.join(out,rel),bg);Object.assign(detailTransition,{headerBackgroundFile:rel,headerBackgroundSha256:sha(bg),headerBackgroundGrid:r.grid});}
  // V9 compacts the surface only after existing detail and callout data are
  // prepared. Unexecuted GUI candidates and full previous captions remain in
  // the frame manifest; native geometry, camera, raw RGBA and popover unchanged.
@@ -294,11 +304,27 @@ async function compositeNative(row){
  const popupRect=detailPopover?[detailPopover.x,detailPopover.y,detailPopover.x+detailPopover.width,detailPopover.y+detailPopover.height]:null;
  // An anchorless or detail-transition card is permitted only in genuinely
  // empty native pixels; projected target guards remain additional evidence.
- const occupancyNeeded=!f.active&&f.active!==0||!!detailTransition||!mappedTarget;
+ const strictNativeOccupancy=arg['--native-placement']==='1'&&!!director;
+ const occupancyNeeded=strictNativeOccupancy||!f.active&&f.active!==0||!!detailTransition||!mappedTarget;
  const occupancy=occupancyNeeded?alphaOccupancy(await sharp(displayNative).ensureAlpha().raw().toBuffer(),width,height,W,H):null;
  const floatingArgs={overlay,render:r,plan,hudEvidence:compact.evidence,sourceStep:s,dimension:dim,
   dimensionBasis:dim?'archived native params.size (m), optional bevel/radius':null,targetRect:overlayRect(mappedTarget),
-  groupRect:overlayRect(row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal};
+  groupRect:overlayRect(row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal,
+  // Opt-in only. Existing preview/release bytes are unchanged without this flag.
+  nativePlacementEnabled:arg['--native-placement']==='1'&&!!director?.frames[row.outputIndex-1]?.representative,
+  nativeEntryEnabled:arg['--native-placement']!=='1'||!director||!!director.frames[row.outputIndex-1]?.representative};
+ if(strictNativeOccupancy){
+  // The preliminary overlay is used solely to isolate the actual pinned header raster.
+  // Its cards are never saved or shown. Later frames reuse the independently checked mask.
+  const headerMaxY=manifest.staticHeader?.maxY??(await makeMeasuredHudBackdrop({sharp,overlay,
+   floating:floatingHudOverlay({...floatingArgs,frame:f}),render:r,plan,width,height})).evidence.maxY;
+  floatingArgs.region=measuredNativePopupRegion(plan,height,headerMaxY);
+  floatingArgs.strictNativeOccupancy=true;
+  const proof={policy:'measured-header-native-popup-region-v1',region:floatingArgs.region,
+   headerMaskMaxY:headerMaxY,sourceHeight:height,padding:12,rawAlphaGuard:true};
+  if(manifest.nativePlacementRegion&&JSON.stringify(manifest.nativePlacementRegion)!==JSON.stringify(proof))throw Error('Native popup region changes across frames');
+  manifest.nativePlacementRegion=proof;
+ }
  let floating=floatingHudOverlay({...floatingArgs,frame:f});
  if(floating.placement?.mode==='anchor-only'){
   compact=compactHud(fullEvidenceFrame,{...compactOpts,usePartInTitle:true});
@@ -306,6 +332,12 @@ async function compositeNative(row){
   floating=floatingHudOverlay({...floatingArgs,hudEvidence:compact.evidence,frame:f});
  }
  if(visibilityReveal)visibilityReveal.calloutPlacement=floating.placement;
+ if(strictNativeOccupancy){
+  const q=manifest.nativePlacementRegion.region;
+  const safe=rect=>Array.isArray(rect)&&rect.length===4&&rect[0]>=q[0]&&rect[1]>=q[1]&&rect[2]<=q[2]&&rect[3]<=q[3]&&!occupancy(rect);
+  if(floating.popups.some(p=>p.rect&&!safe(p.rect)))throw Error('Native popup crosses measured header or real model alpha');
+  compact.evidence.nativePopupRegion=manifest.nativePlacementRegion;
+ }
  compact.evidence.header=floating.header;
  compact.evidence.operation=floating.operation;
  compact.evidence.popups=floating.popups;

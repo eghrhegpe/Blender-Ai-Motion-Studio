@@ -98,6 +98,9 @@ def _schedule_transition(j, count, w=1280, h=720, settled_width=832):
 def _is_span(plan):
     return plan['sourceGroup'].get('kind')=='verified-native-chapter-span'
 
+def _bound_geometry(plan):
+    return _is_span(plan) or plan.get('layoutPrefix')=='verified-first-chapter-layout-v1'
+
 def _group_representatives(plan):
     group=plan['sourceGroup']
     return group['repSteps'] if _is_span(plan) else group['layout']['repSteps']
@@ -289,6 +292,75 @@ def _verify_static_header_pixels(layout,actual,w,h,assets):
     contrast=int((keep & (mask[:,:,3]>=200)&((A[:,:,:3].max(axis=2)-surface.max(axis=2))>=50)).sum())
     return float(delta[keep].sum()),n,contrast
 
+
+from functools import lru_cache
+
+@lru_cache(maxsize=8)
+def _pinned_background_band(v8_dir,w,h,band):
+    """Render only the original pinned V8 background, not a substitute
+    setting or the teaching video. No supplied output pixels are trusted."""
+    import hashlib
+    require(v8_dir is not None,'empty native header requires pinned external V8 background')
+    v8=(Path(v8_dir)/'lesson-visuals.mjs').resolve();raw=v8.read_bytes()
+    pin=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()
+    require(pin=='590ad52aaef95db5e66cc5150ce9d190803174a6','wrong pinned V8 background source')
+    script="""
+import {pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
+const require=createRequire(process.cwd()+'/package.json'),sharp=require('sharp');
+const {background}=await import(pathToFileURL(process.argv[1]));
+let s='';for await(const c of process.stdin)s+=c;
+const {grid,w,h,band}=JSON.parse(s);
+const png=await sharp(background({kind:'operation'},{grid},w,h)).resize(w,h).png().toBuffer();
+process.stdout.write(await sharp(png).extract({left:0,top:0,width:w,height:band}).ensureAlpha().raw().toBuffer());
+"""
+    result=subprocess.check_output(['node','--input-type=module','-e',script,str(v8)],
+        input=json.dumps({'grid':[],'w':w,'h':h,'band':band}).encode(),cwd=Path(__file__).resolve().parents[1])
+    require(len(result)==w*band*4,'unexpected pinned background raster extent')
+    return result
+
+def _verify_empty_static_header(layout,actual,w,h,assets,frame,render,v8_dir):
+    """A genuinely empty native top band still must show real V8 mask+glyph
+    pixels over an independently generated pinned background."""
+    import numpy as np
+    glyph,mask=assets
+    occupied=mask[:,:,3]>0
+    band=int(np.where(occupied)[0].max())+1
+    A=np.frombuffer(layout,np.uint8).reshape(h,w,4)
+    B=np.frombuffer(actual,np.uint8).reshape(h,w,4)
+    require(not np.any(A[:170,:,3]),'native top band is not entirely transparent')
+    tr=frame['detailTransition']
+    # Narrow layout-prefix proof: in this actual band no grid reaches the
+    # compact header. Regenerate the *pinned V8* radial background without
+    # grid and require exact equality on every recorded band pixel. Any line
+    # or camera/overlay collision reaching this band fails closed.
+    supplied=tr.get('headerBackgroundGrid')
+    bg=_pinned_background_band(v8_dir,w,h,band)
+    C=np.frombuffer(bg,np.uint8).reshape(band,w,4).astype(float)
+    require(np.all(C[:,:,3]==255),'pinned background band not opaque')
+    for key in ('headerBackgroundFile','headerBackgroundSha256','headerBackgroundGrid'):
+        require((key in tr)==(supplied is not None),'partial native header background binding')
+    if supplied is not None:
+        rel=f"header-background/{frame['outputFrame']+1:06d}.png"
+        require(tr['headerBackgroundFile']==rel,'wrong native background file path')
+        D=np.frombuffer(_raw_evidence(render/rel,tr['headerBackgroundSha256'],w,h),np.uint8).reshape(h,w,4)
+        require(np.array_equal(C,D[:band]),'recorded native background differs from pinned recomposition')
+    g=glyph[:band].astype(float);m=mask[:band].astype(float)
+    a=m[:,:,3:4]/255
+    surface=C[:,:,:3]*(1-a)+m[:,:,:3]*a
+    a=g[:,:,3:4]/255
+    expected=surface*(1-a)+g[:,:,:3]*a
+    actual=B[:band,:,:3].astype(float)
+    select=occupied[:band]
+    require(np.array_equal(actual[~select],C[:,:,:3][~select]),'native empty-header background or operation collision outside measured mask')
+    glyph_select=g[:,:,3]>0
+    n=int(select.sum())*3;gn=int(glyph_select.sum())*3
+    require(n>=300 and gn>=300,'empty native header has insufficient actual scrim/glyph pixels')
+    error=float(np.abs(expected-actual)[select].sum())
+    glyph_error=float(np.abs(expected-actual)[glyph_select].sum())
+    require(error/n<=3 and glyph_error/gn<=3,'empty native header differs from independently rendered V8 background/scrim/glyph')
+    return error,n,gn
+
 def _scrim_alpha(y,h):
     py=y*720/h
     def smooth(u):return u*u*(3-2*u)
@@ -407,7 +479,7 @@ def _prefix_triangles(doc,steps,end):
         prefix.append(prefix[-1]+triangles)
     return prefix
 
-def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None,require_hud_backdrop=False):
+def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None,require_hud_backdrop=False,v8_dir=None):
     """Verify actual second-camera/native RGBA evidence without trusting self-reported overlap."""
     selected=m.get('detailSteps',[]);captures=m.get('detailCaptures',[])
     transition=_transition_records(plan,m,selected,require_transition)
@@ -426,15 +498,16 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     settled_width,expected_rw,expected_rh,crop_margin=_detail_layout(plan)
     backed=m.get('hudBackdrop')==HUD_SCRIM;static=m.get('hudBackdrop')==STATIC_SCRIM;header_error=header_samples=header_contrast=0
     assets=_static_header_assets(m,render,w,h) if static else None
-    require(('hudBackdrop' not in m or ((backed or static) and _is_span(plan))) and (not require_hud_backdrop or backed or static),'unexpected HUD scrim policy')
+    empty_error=empty_samples=empty_glyph_samples=empty_frames=0
+    require(('hudBackdrop' not in m or ((backed or static) and _bound_geometry(plan))) and (not require_hud_backdrop or backed or static),'unexpected HUD scrim policy')
     for st,c in dmap.items():
         s=data['steps'][st-1];p=s['params'];base=first[st]
         require(c['step']==c['visible']==st and c['triangles']==base['mainTriangles'],'native detail source prefix/geometry mismatch')
         require(c['restoredWideSha256']==base['nativeCaptureSha256'] and c['nativeSha256']!=base['nativeCaptureSha256'],'native detail capture/restoration mismatch')
         require(c['file']==f'native-detail/detail-{st:06d}.png','native detail path mismatch')
         path=render/c['file'];_raw_evidence(path,c['nativeSha256'],w,h);detail_paths.append(path)
-        if _is_span(plan):require(source_geometry is not None,'missing verified GLB geometry for span detail')
-        bounds=_verify_detail_bounds(s,c['worldBounds'],source_geometry if _is_span(plan) else None)
+        if _bound_geometry(plan):require(source_geometry is not None,'missing verified GLB geometry for linked detail')
+        bounds=_verify_detail_bounds(s,c['worldBounds'],source_geometry if _bound_geometry(plan) else None)
         _camera_check(c['actualCamera'],c['camera'])
         center=[(x+y)/2 for x,y in zip(*bounds)]
         require(_same(c['camera']['target'],center,2e-5),'native detail camera not centered on target')
@@ -463,6 +536,9 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
             if static:
                 he,hn,hc=_verify_static_header_pixels(layout,actual_final,w,h,assets)
                 header_error+=he;header_samples+=hn;header_contrast+=hc
+                if plan.get('layoutPrefix')=='verified-first-chapter-layout-v1' and not any(layout[3:170*w*4:4]):
+                    ee,en,eg=_verify_empty_static_header(layout,actual_final,w,h,assets,f,render,v8_dir)
+                    empty_error+=ee;empty_samples+=en;empty_glyph_samples+=eg;empty_frames+=1
             elif backed:
                 he,hn,hc=_verify_header_backdrop(layout,actual_final,w,h)
                 header_error+=he;header_samples+=hn;header_contrast+=hc
@@ -535,8 +611,12 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     require(shown==set(selected),'requested detail never visible for some states: '+str(sorted(set(selected)-shown)))
     report={'requestedSteps':selected,'nativeDetailCaptures':len(captures),'shownSteps':sorted(shown),'shownFrames':len(shown_indices),'suppressedFrames':suppressed,'minProjectedMagnification':min(magnifications),'maxContextAlphaMAE':max(context_alpha_errors),'maxInsetRGBMAE':max(details_rgb_errors),'modelOverlapVerified':0,'pixelComparisonSteps':sorted(shown),'proofScope':'independent native detail capture; full raw context transformed (not cropped); selected representative states only'}
     if backed or static:
-        require(header_samples>=300 and (static or header_contrast>=100) and header_error/header_samples<=3,'HUD scrim missing or inconsistent with native pixels')
-        report['hudBackdrop']={'verifiedOpaquePixelRGBSamples':header_samples,'lightBackgroundPixels':header_contrast,'meanRGBMAE':header_error/header_samples,'rawNativeUnchanged':True}
+        opaque_ok=header_samples>=300 and (static or header_contrast>=100) and header_error/header_samples<=3
+        empty_ok=(static and plan.get('layoutPrefix')=='verified-first-chapter-layout-v1' and bool(transition)
+                  and empty_frames==len(transition) and empty_samples>=300 and empty_glyph_samples>=300 and empty_error/empty_samples<=3)
+        require(opaque_ok or empty_ok,'HUD scrim missing or inconsistent with native pixels')
+        report['hudBackdrop']={'verifiedOpaquePixelRGBSamples':header_samples,'lightBackgroundPixels':header_contrast,'meanRGBMAE':header_error/header_samples if opaque_ok else empty_error/empty_samples,'rawNativeUnchanged':True}
+        if empty_ok:report['hudBackdrop'].update(emptyNativeHeaderFrames=empty_frames,verifiedPinnedBackgroundRGBSamples=empty_samples,verifiedGlyphRGBSamples=empty_glyph_samples,emptyNativeHeaderProof='actual native alpha zero; exact pinned V8 grid-free header band and independently verified glyph/scrim composition')
     if transition:
         require(opaque_seen==fade_seen==set(selected),'missing actual opaque/fade pixel evidence')
         require(opaque_frames==sum(t['popupOpacity']==1 for t in transition.values())
@@ -994,12 +1074,12 @@ def compare_v6_baseline(old,new,reveal_steps):
             'unchangedDetailCaptures':len(old['detailCaptures']),'changedOnlySteps':sorted(changed)}
 
 
-def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False,require_safe_callout=False):
+def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False,require_safe_callout=False,v8_dir=None):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
     span=_is_span(plan);source_geometry=None;prefix_triangles=None
     start,end,count=_planned_range(plan,data,digests)
     require(not require_visibility_close or bool(_reveal_steps(plan)),'required native visibility-close proof missing')
-    if span:
+    if _bound_geometry(plan):
         glb=(input_dir/'model.glb').read_bytes()
         source_geometry=verified_document(glb,proof)
         verify_teaching_plan(data,plan,glb=glb,proof=proof)
@@ -1032,7 +1112,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         st=r['sourceStep'];require(start<=st<=end,'source frame outside claimed rendered span');s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
         require(r['frame']==f['outputFrame']==i and f['file']==f'frames/{i+1:06d}.png','frame identity')
         require(f['step']==f['visible']==st and f['node']==s['node'] and f['name']==s['name'] and not f['glassApplied'] and f['hasHistoricalKeys'] is False,'native source identity mismatch')
-        if span:require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
+        if _bound_geometry(plan):require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
         require(file.is_file() and sha(file)==f['sha256'],'capture digest mismatch')
         raw=file.read_bytes()[:24];require(raw[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',raw[16:24])==(w,h),'PNG dimensions')
         a=f['actualCamera'];c=r['camera'];actual_cameras.append(a)
@@ -1046,7 +1126,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         states.add(st)
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
-    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,require_transition or span,source_geometry,require_hud_backdrop)
+    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,require_transition or span,source_geometry,require_hud_backdrop,v8_dir)
     if detail_report:
         if span:
             require(set(detail_report['requestedSteps'])<=anchored_steps,'requested native detail missing wide ray anchor')
@@ -1080,6 +1160,12 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     for path in reveal_paths:
         dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     header_paths=[render/f for f in ('static-header.svg','static-header.png','static-header-mask.png')] if m.get('hudBackdrop')==STATIC_SCRIM else []
+    if detail_report and detail_report.get('hudBackdrop',{}).get('emptyNativeHeaderProof'):
+        for f in m['frames']:
+            rel=(f.get('detailTransition') or {}).get('headerBackgroundFile')
+            if rel:
+                require(rel==f"header-background/{f['outputFrame']+1:06d}.png",'unexpected source header background path')
+                src=render/rel;dest=out/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(src,dest)
     for path in [video,render/'frame-manifest.json',input_dir/'camera-plan.json',input_dir/'proof.json',*header_paths]:
         shutil.copyfile(path,out/path.name)
     (out/'samples').mkdir()
@@ -1101,5 +1187,6 @@ if __name__=='__main__':
     p.add_argument('--baseline-manifest',type=Path)
     p.add_argument('--require-visibility-close',action='store_true')
     p.add_argument('--require-safe-callout',action='store_true')
-    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop,a.baseline_manifest,a.require_visibility_close,a.require_safe_callout)
+    p.add_argument('--v8-dir',type=Path,help='pinned external V8 source for independent transparent-header pixel proof')
+    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop,a.baseline_manifest,a.require_visibility_close,a.require_safe_callout,a.v8_dir)
 

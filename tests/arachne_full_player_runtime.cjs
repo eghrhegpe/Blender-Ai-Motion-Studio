@@ -25,7 +25,7 @@ class Video extends Element{
 }
 const semanticSrc=fs.readFileSync(join(__dirname,'../scripts/arachne_native_route.js'),'utf8');
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
-function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false}={}){
+function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false,placement=false}={}){
  const elems={},total=829;const video=new Video(badDuration?38.5:total);
  if(frameCallback){
   video.requestVideoFrameCallback=f=>{video.frameCallback=f};
@@ -47,6 +47,11 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  if(observe){data.observationRates=Array.from({length:total},(_,i)=>!noRepetitions&&i>=1&&i<=3?4:1); data.parts[0].gui={menu:['创建','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0]};
   const cli={kind:'part add',part:'part2',input:'micro/002.json',argv:['--json','part','add','--file','state.json','--from','micro/002.json'],sha256:'a'.repeat(64),shell:'arachne --json part add --file state.json --from micro/002.json'};
   Object.assign(data.parts[1],{params:{shape:'cube',size:[1,2,3],position:[0,0,0],rotation:[0,0,0],material:{}},gui:{status:'candidate-not-executed',menu:['物体模式','Shift+A','网格','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0],rotationXYZ_Zup_deg:[0,0,0]},teaching:{perPartReplayVerified:true,geometry:{sourcePart:{shape:'cube',size:[1,2,3]}},singlePartCLI:cli}});
+ }
+ if(placement){
+  data.guiNotes=['选定对应对象后按 N（仅未打开时），项目→变换；填写精确数值；不猜测鼠标位置。'];
+  data.parts[1].guiNoteIds=[0];
+  Object.assign(data.parts[1].teaching.geometry.sourcePart,{units:'m',version:1,id:'b'.repeat(64),bevel:null,radius:null});
  }
  const ids=['chapter','prev','next','stepInput','go','play','practice','speed','status','params','counter','partName','evidence','fullDownload'];
  if(observe)ids.push('observe','observeInfo','teachingHUD');
@@ -127,6 +132,20 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  e.stepInput.value='829';e.go.click();assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/独立材质派生/);
 }
 
+{
+ const {elems:e,video:v}=load({observe:true,batches:true,placement:true});
+ e.play.click();v.advance(1.1);
+ assert.equal(v.playbackRate,4);
+ assert.ok(!e.teachingHUD.children.some(x=>x.className==='semantic-placement'||x.className==='semantic-route'));
+ v.pause();
+ const panel=e.teachingHUD.children.find(x=>x.className==='semantic-placement');
+ assert.ok(panel);assert.equal(panel.children[1].textContent,'N');
+ assert.match(panel.children[2].textContent,/仅未打开时/);
+ const fields=e.teachingHUD.children.filter(x=>x.className==='semantic-dimension').map(x=>x.textContent);
+ assert.deepEqual(fields,['候选尺寸 · Z-up XYZ 1 / 3 / 2 m','候选位置 · Z-up XYZ 0 / 0 / 0 m']);
+ assert.match(e.evidence.textContent,/GUI 未核验/);
+ v.play();assert.ok(!e.teachingHUD.children.some(x=>x.className==='semantic-placement'));
+}
 // At 4×, a 250ms timeupdate can cross a complete 1s source state.
 // Only observation mode anticipates the next representative; seeking,
 // manual speed and precise practice keep the original one-second timeline.

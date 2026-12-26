@@ -71,6 +71,19 @@ class NativeIntroTests(unittest.TestCase):
         self.assertEqual(words['hint'],'圆角 · 删面 · 桥接 · 挤出 · 放样')
         self.assertEqual(words['footer'],'7 次原生操作 · 2 个网格对象')
 
+    def test_registered_scene_title_does_not_claim_transaction_history(self):
+        proof={"schema":"arachne-full-derived-v1","scene":"n20","parts":2,"chapters":1,
+               "allOriginalNodeMappingsVerified":True,"individualHistoricalFramesAvailable":False}
+        spec={"scene":"n20","title":"钟表工坊","steps":[{"params":{"shape":"cube"}},{"params":{"shape":"ring"}}],
+              "chapters":[{"index":0,"partCount":0},{"index":1,"partCount":2}]}
+        words,n=mod.registered_intro_text(proof,spec,2)
+        self.assertEqual(n,2)
+        self.assertEqual(words["subtitle"],"从立方体开始")
+        self.assertEqual(words["footer"],"2 个场景部件 · 1 章")
+        self.assertNotIn("事务",str(words))
+        with self.assertRaises(ValueError):mod.registered_intro_text({**proof,"individualHistoricalFramesAvailable":True},spec,2)
+        with self.assertRaises(ValueError):mod.registered_intro_text(proof,spec,1)
+
     def test_common_hero_text_extent_respects_most_constrained_frame(self):
         words={"title":"海风 · 椭圆太阳镜","number":"","meta":"ARACHNE / 原生建模","subtitle":"从四边面网格开始","hint":"实际构造与材质","footer":"26 次原生操作"}
         bg=Image.new("RGBA",(960,540),(25,43,48,255))
