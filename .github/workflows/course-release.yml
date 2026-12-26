@@ -554,3 +554,14 @@ jobs:
           # Pushes made with GITHUB_TOKEN do not trigger on: push workflows, so dispatch explicitly.
           gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master
           echo "dispatched pages.yml on master"
+
+      - name: DIAGNOSTIC — preserve failed build logs (not a Release)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: course-failure-${{ env.COURSE }}-${{ env.VERSION }}-${{ github.run_attempt }}
+          path: |
+            build/${{ env.COURSE }}/runs/*/studio-error.log
+            build/${{ env.COURSE }}/studio-error.log
+          if-no-files-found: ignore
+          retention-days: 3

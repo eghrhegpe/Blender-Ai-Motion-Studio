@@ -123,6 +123,19 @@ class CourseReleaseTagWorkflowTest(unittest.TestCase):
 
 
 class CourseReleaseWorkflowOrderTest(unittest.TestCase):
+    def test_failed_build_preserves_only_diagnostic_logs(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        diagnostic = workflow[workflow.index("- name: DIAGNOSTIC"):]
+        self.assertIn("if: failure()", diagnostic)
+        self.assertIn("uses: actions/upload-artifact@v4", diagnostic)
+        self.assertIn("retention-days: 3", diagnostic)
+        self.assertIn("if-no-files-found: ignore", diagnostic)
+        self.assertEqual(re.findall(r"(?m)^ +build/.*$", diagnostic), [
+            "            build/${{ env.COURSE }}/runs/*/studio-error.log",
+            "            build/${{ env.COURSE }}/studio-error.log",
+        ])
+        self.assertNotIn("gh release", diagnostic)
+
     def test_verified_build_is_pinned_before_upload(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         checked = workflow.index("- name: VERIFIED")
