@@ -104,7 +104,10 @@ async function main(){
   if(!Number.isInteger(entry.frame)||entry.frame<0)throw Error('Invalid host source frame index');
   const stem='frame-'+String(entry.frame).padStart(6,'0');
   const [factsBytes,rawBytes,compiledStepBytes]=await Promise.all(['.json','.raw.png','.compiled-step.json'].map(ext=>fs.readFile(path.join(rawDirectory,stem+ext))));
-  const {png,svg,evidence}=await composeBamsRawFrame({overlay,...shared,factsBytes,rawBytes,compiledStepBytes,sourceContext,headerCache,previousFrameEvidence:results.at(-1)??null,expected:{...host.expected,...entry.expected}});
+  let composed;
+  try{composed=await composeBamsRawFrame({overlay,...shared,factsBytes,rawBytes,compiledStepBytes,sourceContext,headerCache,previousFrameEvidence:results.at(-1)??null,expected:{...host.expected,...entry.expected}});}
+  catch(e){throw Error(stem+' shared composition failed: '+e.message,{cause:e});}
+  const {png,svg,evidence}=composed;
   if(evidence.sourceFrame!==entry.frame)throw Error('Frame digest is bound to a different source time');
   await fs.writeFile(path.join(out,stem+'.png'),png,{flag:'wx'});
   await fs.writeFile(path.join(out,stem+'.svg'),svg,{flag:'wx'});
