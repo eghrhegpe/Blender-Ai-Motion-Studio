@@ -37,6 +37,7 @@ print(mk.exact_intersections(plate, rod, limit=1))
 - 每次 `scene.frame_set(f)` 后可用 `mk.exact_intersections(a,b,limit=1)` 对求值后的世界空间三角面先查 BVH 再精检，读 `pairs_exact`。达到上限即截断；零命中不能排除完全包含或帧间碰撞。
 
 ## 作品中的局部做法
+- [KAZE 自行车](city-bike/build.py) 用一个位移通道驱动车轮、曲柄和踏板。见[关联车轮](city-bike/wheels.py)及[滚动验收](city-bike/check.py)。
 - [NAGI 耳机](headphones/model.py) 示范循环扫掠、共用可编辑截面和双侧伸缩。滑轨用空心环，装配时以 [ray_cast](headphones/build.py) 定位头垫下沿，见[行程检查](headphones/check.py)。
 
 - [MORI 桌钟](desk-clock/model.py) 用同一组等点数圆角轮廓制作外壳和嵌框，表盘局部 XY 绕 X 转 90° 面向 −Y，三个指针绕世界 Y 轴线性转动。见[复用记录](desk-clock/README.md)。
