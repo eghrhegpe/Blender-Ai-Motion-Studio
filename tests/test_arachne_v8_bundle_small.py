@@ -29,7 +29,7 @@ class SmallBundleTest(unittest.TestCase):
 
     def make_derived(self, folder, count):
         folder.mkdir(parents=True)
-        data = {"steps": [
+        data = {"schema": "arachne-full-derived-v1", "steps": [
             {"node": i, "name": f"part-{i}", "params": {}, "gui": {}}
             for i in range(count)
         ], "glassAnnex": None}
@@ -149,6 +149,7 @@ class SmallBundleTest(unittest.TestCase):
                                 "-crf", "20", "-pix_fmt", "yuv420p", "-an",
                                 "-frames:v", str(size * 24), str(video)], check=True)
                             bundle.save(render / "frame-manifest.json", {
+                                "schema": "arachne-fixed-part-render-v1", "complete": start == 1 and end == total,
                                 "renderer": "arachne-native-v8", "status": "passed",
                                 "provenance": {"runtimeVersion": "0.4.0",
                                     "v8Commit": "853a9a6f6cd2e38b01aee0f79e3d8037efdcc359"},

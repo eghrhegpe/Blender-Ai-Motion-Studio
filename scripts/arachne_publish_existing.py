@@ -11,6 +11,7 @@ import shutil
 import zipfile
 
 from arachne_v8_bundle import check_sums, video_probe
+from arachne_timing_projection import FPS, FIXED_MERGED, DIRECTED_MERGED, from_manifest, MAX_EVIDENCE_BYTES
 
 WORKFLOW_PATH = '.github/workflows/arachne-full-release.yml'
 V8_BLOB = '590ad52aaef95db5e66cc5150ce9d190803174a6'
@@ -83,6 +84,9 @@ def safe_extract(archive,out,receipt):
 
 def verify_bundle(bundle,derived,receipt):
     check_sums(bundle)
+    require(all((bundle/name).is_file() and 0<(bundle/name).stat().st_size<=MAX_EVIDENCE_BYTES
+                for name in ('frame-manifest.json','steps.json')),
+            'published navigation evidence exceeds shared staging limit')
     data,proof=load(derived/'steps.json'),load(derived/'proof.json')
     require(proof['scene']==receipt['scene'] and proof['allOriginalNodeMappingsVerified'] is True,'unverified derived source')
     require((bundle/'steps.json').read_bytes()==(derived/'steps.json').read_bytes() and (bundle/'source-proof.json').read_bytes()==(derived/'proof.json').read_bytes(),'artifact source proof/recipe differs from source commit')
@@ -93,15 +97,30 @@ def verify_bundle(bundle,derived,receipt):
     require(source['stepsSha256']==proof['stepsSha256'] and source['glbSha256']==proof['glbSha256'],'source bytes/proof mismatch')
     manifest=load(bundle/'frame-manifest.json');steps=data['steps'];annex=data.get('glassAnnex');total=len(steps)+int(bool(annex))
     require(len(steps)==proof['parts'] and total>0,'empty or truncated source recipe')
-    require(manifest['schema']=='arachne-native-v8-merged-v1' and manifest['mode']=='full' and manifest['complete'] is True and manifest['scene']==receipt['scene'] and manifest['layout']==receipt['format'],'not the requested complete native V8 lesson')
+    require(manifest['schema'] in (FIXED_MERGED,DIRECTED_MERGED) and manifest['mode']=='full' and manifest['complete'] is True and manifest['scene']==receipt['scene'] and manifest['layout']==receipt['format'],'not the requested complete native V8 lesson')
     require(manifest['source']==source and manifest['totalSteps']==manifest['renderedSteps']==total,'manifest source or total step mismatch')
     w,h=(1280,720) if receipt['format']=='landscape' else (720,1280)
-    require((manifest['width'],manifest['height'],manifest['fps'],manifest['encodedFrameCount'])==(w,h,24,total*24),'manifest frame count/format mismatch')
-    require(manifest['mergedDecodedSampleParity'] is True and manifest['sampledFramesPerState']==2,'missing verified decoded source ordering')
-    frames=manifest['frames'];require([f['step'] for f in frames]==list(range(1,total+1)),'incomplete/reordered native sequence')
-    require(len({f['sha256'] for f in frames})==total,'duplicate image digests')
-    for i,f in enumerate(frames,1):
-        require(digest(f['sha256']) and digest(f['nativeCaptureSha256']) and f['file']==f'frames/{i:06d}.png','unverified frame evidence')
+    timing=from_manifest((derived/'steps.json').read_bytes(),manifest)
+    require(timing['complete'] and timing['sourceStart']==1 and timing['sourceEnd']==total,'incomplete source timing')
+    encoded=timing['encodedFrameCount'];directed=manifest['schema']==DIRECTED_MERGED
+    require((manifest['width'],manifest['height'],manifest['fps'])==(w,h,FPS),'manifest format mismatch')
+    require(manifest['mergedDecodedSampleParity'] is True and
+            (manifest.get('decodedFramesCompared')==encoded if directed else manifest.get('sampledFramesPerState')==2),
+            'missing verified decoded source ordering')
+    # Intro timing is supported by the common projection, but a native intro
+    # still needs independent cross-platform media/geometry proof at publication.
+    # Until that proof is wired, never silently accept an unverified bookend.
+    if directed:
+        require(manifest.get('publicReleaseEligible') is True, 'directed proof-only artifact cannot be published without explicit production proof')
+        require(timing["introFrameCount"] == 0, 'directed intro publication requires independently verified native intro')
+    frames=manifest['frames']
+    if not directed:require(len({f['sha256'] for f in frames})==total,'duplicate image digests')
+    first={}
+    for f in frames:
+        i=f['step'];first.setdefault(i,f)
+        require(digest(f['sha256']) and digest(f['nativeCaptureSha256']) and
+                (re.fullmatch(r'frames/[0-9]{6}\.png',f['file']) is not None if directed else f['file']==f'frames/{i:06d}.png'),
+                'unverified frame evidence')
         step=steps[i-1] if i<=len(steps) else None
         params=step['params'] if step is not None else {}
         gui=step.get('gui',{}) if step is not None else {}
@@ -116,23 +135,31 @@ def verify_bundle(bundle,derived,receipt):
             t=0 if opaque else derived['extensions']['KHR_materials_transmission']['transmissionFactor']
             require(close(m['transmission'],t) and close(m['roughness'],pbr['roughnessFactor']) and close(m['metalness'],pbr['metallicFactor']) and close(m['opacity'],pbr['baseColorFactor'][3]) and len(m['color'])==3 and all(close(a,b) for a,b in zip(m['color'],pbr['baseColorFactor'][:3])) and m['transparent'] is False and (opaque or close(m['ior'],derived['extensions']['KHR_materials_ior']['ior'])),'per-frame glass PBR differs from archived state')
         else:require(f['glassObjects']==0 and f.get('glassMaterial') is None,'unexpected glass state')
-    next_step=1
+    next_step=1; shard_encoded=0
     for shard in manifest['shards']:
         r=shard['range'];require(r['start']==next_step and r['start']<=r['end']<=total and digest(shard['manifestSHA256']) and digest(shard['videoSHA256']),'shard range/provenance mismatch')
+        if directed:
+            count=shard.get('decodedFramesCompared')
+            require(type(count) is int and count>0 and all(digest(shard.get(k)) for k in
+                        ('directorPreviewSHA256','directorProofSHA256','directorCameraPlanSHA256')),
+                    'missing directed shard verification lineage')
+            slice_count=timing['steps'][r['end']-1]['endFrame']-timing['steps'][r['start']-1]['startFrame']
+            require(count==slice_count,'directed shard encoded range mismatch')
+            shard_encoded+=count
         next_step=r['end']+1
-    require(next_step==total+1,'incomplete shard coverage')
+    require(next_step==total+1 and (not directed or shard_encoded==encoded),'incomplete shard coverage')
     samples=manifest['samples'];seen=set()
     for item in samples:
         n=item['step'];name=f'sample-{n:06d}.png'
-        require(1<=n<=total and n not in seen and item['file']==name and item['sha256']==frames[n-1]['sha256']==sha(bundle/name),'sample image mismatch')
+        require(1<=n<=total and n not in seen and item['file']==name and item['sha256']==first[n]['sha256']==sha(bundle/name) and (not directed or (item.get('startFrame'),item.get('endFrame'))==(first[n]['startFrame'],first[n]['endFrame'])),'sample image mismatch')
         seen.add(n)
     require(1 in seen and total in seen,'missing opening/final sample evidence')
     expected=f'{receipt["scene"]}-full-{receipt["format"]}.mp4';video=manifest['video'];path=bundle/expected
     require(video['file']==expected and video['bytes']==path.stat().st_size and video['sha256']==sha(path),'full video mismatch')
     allowed={'steps.json','source-proof.json','frame-manifest.json','SHA256SUMS',expected}|{f'sample-{i:06d}.png' for i in seen}
     require({p.name for p in bundle.iterdir()}==allowed,'unexpected publication assets')
-    probe=video_probe(path,total*24,w,h);duration=float(probe['format']['duration'])
-    return {**receipt,'complete':True,'video':video,'totalSteps':total,'renderedSteps':total,'fps':24,'width':w,'height':h,'durationSeconds':duration,'sourceZipSha256':proof['catalogInputs']['source.zip']['sha256'],'sourceArchiveSha256':source['archiveSha256'],'sourceTutorialZipSha256':tutorial['sha256'],'manifestSHA256':sha(bundle/'frame-manifest.json'),'checksumManifestSHA256':sha(bundle/'SHA256SUMS')}
+    video_probe(path,encoded,w,h);duration=encoded/FPS
+    return {**receipt,'complete':True,'video':video,'totalSteps':total,'renderedSteps':total,'fps':FPS,'width':w,'height':h,'durationSeconds':duration,'timingSchema':manifest['schema'],'encodedFrameCount':encoded,'sourceZipSha256':proof['catalogInputs']['source.zip']['sha256'],'sourceArchiveSha256':source['archiveSha256'],'sourceTutorialZipSha256':tutorial['sha256'],'manifestSHA256':sha(bundle/'frame-manifest.json'),'checksumManifestSHA256':sha(bundle/'SHA256SUMS')}
 
 
 def require_absent_release(release_pages,tag):

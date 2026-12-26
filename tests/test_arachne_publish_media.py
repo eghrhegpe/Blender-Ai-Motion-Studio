@@ -26,7 +26,10 @@ class PublishMediaTest(unittest.TestCase):
         self.width, self.height = (1280, 720) if orientation == "landscape" else (720, 1280)
         self.video = self.bundle / f"example-full-{orientation}.mp4"
         self.sources = []
+        save(self.bundle / "steps.json", {"schema": "arachne-full-derived-v1", "steps": [{}, {}, {}]})
         self.manifest = {
+            "schema": "arachne-native-v8-merged-v1",
+            "source": {"stepsSha256": sha(self.bundle / "steps.json")},
             "scene": "example", "layout": orientation, "complete": True, "mode": "full",
             "width": self.width, "height": self.height, "fps": 24,
             "totalSteps": 3, "renderedSteps": 3, "encodedFrameCount": 72,
@@ -50,7 +53,7 @@ class PublishMediaTest(unittest.TestCase):
                            check=True)
             self.sources.append(sample)
             self.manifest["samples"].append({"step": step, "file": sample.name, "sha256": sha(sample)})
-            self.manifest["frames"].append({"step": step, "sha256": sha(sample)})
+            self.manifest["frames"].append({"step": step, "visible": step, "sha256": sha(sample)})
         self.encode([1, 1, 2, 2, 3, 3])
 
     def encode(self, order):
@@ -109,6 +112,48 @@ class PublishMediaTest(unittest.TestCase):
         result = self.verify()
         self.assertEqual(result["sampledSteps"], [1, 2, 3])
         self.assertLessEqual(result["maxMeanAbsoluteRGB8Error"], 6)
+
+    def test_directed_actual_variable_capture_parity_and_negative(self):
+        self.setup_fixture()
+        # 3 intro frames; step 1 capture 4 frames, then 1 different
+        # capture; step 2 one frame; step 3 six frames.
+        spans = [(1, 3, 7), (1, 7, 8), (2, 8, 9), (3, 9, 15)]
+        self.manifest.update(schema="arachne-native-v8-directed-merged-v1",
+                             range={"start": 1, "end": 3}, durationSeconds=15/24,
+                             encodedFrameCount=15, introFrameCount=3,
+                             introFrames=[{"startFrame": 0, "endFrame": 3}],
+                             renderedDistinctStates=3, frameCount=4)
+        self.manifest["frames"] = [
+            {"step": step, "visible": step, "sha256": sha(self.sources[step - 1]),
+             "startFrame": a, "endFrame": b} for step, a, b in spans]
+        for item, (a, b) in zip(self.manifest["samples"], [(3, 7), (8, 9), (9, 15)]):
+            item.update(startFrame=a, endFrame=b)
+        self.proof.update(timingSchema=self.manifest["schema"], encodedFrameCount=15, durationSeconds=15/24)
+
+        def encode(order):
+            folder=self.root/"variable"
+            folder.mkdir(exist_ok=True)
+            for i, step in enumerate(order, 1):
+                shutil.copyfile(self.sources[step - 1], folder/f"f{i:04d}.png")
+            subprocess.run(["ffmpeg","-v","error","-y","-threads","1","-framerate","24","-i",str(folder/"f%04d.png"),
+                            "-frames:v","15","-c:v","libx264","-threads","1","-pix_fmt","yuv420p","-an",str(self.video)],check=True)
+            self.refresh_proof()
+        order=[3]*3+[1]*4+[3,2]+[3]*6
+        encode(order)
+        result=self.verify()
+        self.assertEqual(result["samplesDecoded"],5)
+        self.assertEqual(result["sampledSteps"],[1,2,3])
+        # Attack: keep the duration and all artifact hashes consistent, but
+        # change the one-frame state at frame 8.
+        order[8]=1
+        encode(order)
+        with self.assertRaisesRegex(ValueError,"video differs at step 2"):
+            self.verify()
+        order[8]=2;encode(order)
+        self.manifest["samples"][1]["startFrame"]=7
+        self.refresh_proof()
+        with self.assertRaisesRegex(ValueError,"sample capture timing changed"):
+            self.verify()
 
     def test_detached_manifest_proof(self):
         self.setup_fixture()

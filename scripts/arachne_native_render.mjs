@@ -15,9 +15,21 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
-const run=promisify(execFile),require=createRequire(import.meta.url),sharp=require('sharp');
-const arg=Object.fromEntries(Array.from({length:Math.floor((process.argv.length-2)/2)},(_,i)=>[process.argv[i*2+2],process.argv[i*2+3]]));
+const run=promisify(execFile),require=createRequire(import.meta.url);
+const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement']);
+const argv=process.argv.slice(2),arg={};
+if(argv.length%2)throw Error('Expected flag/value pairs');
+for(let i=0;i<argv.length;i+=2){
+ const key=argv[i],value=argv[i+1];
+ if(!allowed.has(key)||Object.hasOwn(arg,key)||!value||value.startsWith('--'))throw Error('Unknown, duplicate or empty argument '+key);
+ arg[key]=value;
+}
+if(!['legacy-fixed','directed-proof'].includes(arg['--mode']))throw Error('Explicit --mode legacy-fixed or directed-proof required (no fallback)');
+if(arg['--mode']==='directed-proof'&&(!arg['--camera-plan']||arg['--seconds-per-part']))throw Error('Directed proof requires --camera-plan and never uses a fixed seconds-per-part override');
+if(arg['--mode']==='legacy-fixed'&&['--camera-plan','--detail-steps','--native-placement'].some(k=>Object.hasOwn(arg,k)))throw Error('Legacy fixed rendering does not accept directed arguments');
+if(arg['--runtime-descriptor']&&arg['--runtime-json'])throw Error('Specify only one runtime descriptor');
 for(const k of ['--input','--archive','--runtime','--v8-dir','--out'])if(!arg[k])throw Error('Missing '+k);
+const sharp=require('sharp');
 const input=path.resolve(arg['--input']),archive=path.resolve(arg['--archive']),runtime=path.resolve(arg['--runtime']),out=path.resolve(arg['--out']),v8file=path.join(path.resolve(arg['--v8-dir']),'lesson-visuals.mjs');
 const start=Number(arg['--start']||1),seconds=Number(arg['--seconds-per-part']||1),width=Number(arg['--width']||1280),height=Number(arg['--height']||720),fps=24;
 if(!Number.isInteger(start)||start<1||!Number.isFinite(seconds)||seconds<=0||!Number.isInteger(seconds*fps)||![width,height].every(x=>Number.isInteger(x)&&x>=240&&x%2===0))throw Error('Invalid start, dimensions, or per-part duration');
@@ -41,10 +53,10 @@ const director=directorBytes?JSON.parse(directorBytes):null;
 const chapterSpan=director?.sourceGroup?.kind==='verified-native-chapter-span';
 const layoutPrefix=director?.layoutPrefix==='verified-first-chapter-layout-v1';
 if(director&&!chapterSpan&&!layoutPrefix)throw Error('Master directed entry requires verified chapter span or exact first chapter layout prefix');
-if(layoutPrefix){
- if(chapterSpan||director.glbSha256!==sha(gb)||director.sourceStart!==1||director.prebuiltContextCount!==0||director.sourceGroup?.end!==end)throw Error('Invalid verified layout prefix binding');
- // Recompute full numeric layout, GLB bounds, schedule and camera plan before
- // opening the native runtime. The proof-only CLI never trusts a marked plan.
+if(layoutPrefix&&(chapterSpan||director.glbSha256!==sha(gb)||director.sourceStart!==1||director.prebuiltContextCount!==0||director.sourceGroup?.end!==end))throw Error('Invalid verified layout prefix binding');
+if(director){
+ // Both legacy exact prefix and independently derived full-chapter spans must
+ // be recomputed before opening the native runtime. No self-issued plan claim.
  const planner=path.join(path.dirname(fileURLToPath(import.meta.url)),'arachne_director_plan.py');
  await run(process.platform==='win32'?'python':'python3',[planner,path.join(input,'steps.json'),path.resolve(arg['--camera-plan']),'--verify-existing']);
 }
@@ -67,11 +79,19 @@ if(director){
  if(prior!==end||director.frames[0].sourceStep!==start)throw Error('Derived preview must retain all source states');
 }
 const captures=director?director.frames.length:count;
-const detailSteps=arg['--detail-steps']==='auto'?visibleAutoDetailSteps(director):arg['--detail-steps']?arg['--detail-steps'].split(',').map(Number):[];
-if(arg['--detail-steps']==='auto'&&!detailSteps.length)throw Error('No proven representative states for auto detail');
+const semanticPolicy=director?.semanticPolicy==='verified-chapter-semantic-v1';
+// Full-chapter proof defaults to the same detail and placement as a chapter pilot;
+// no manual override is allowed to silently omit planned evidence.
+if((semanticPolicy||layoutPrefix)&&arg['--detail-steps']&&arg['--detail-steps']!=='auto')throw Error('Semantic chapter requires automatically derived detail scope');
+if((semanticPolicy||layoutPrefix)&&arg['--native-placement']&&arg['--native-placement']!=='1')throw Error('Semantic chapter requires native placement');
+const nativePlacement=!!director&&(semanticPolicy||layoutPrefix||arg['--native-placement']==='1');
+const detailMode=semanticPolicy||layoutPrefix?'auto':arg['--detail-steps'];
+const detailSteps=detailMode==='auto'?visibleAutoDetailSteps(director):detailMode?detailMode.split(',').map(Number):[];
+if(!semanticPolicy&&detailMode==='auto'&&!detailSteps.length)throw Error('No proven representative states for auto detail');
 if(detailSteps.length&&(!director||width!==1280||height!==720||typeof prepareNativePopover!=='function'||new Set(detailSteps).size!==detailSteps.length||detailSteps.some(n=>!Number.isInteger(n)||!director.frames.some(f=>f.sourceStep===n&&f.representative))))throw Error('Detail steps require distinct directed representative states and 1280x720 native capture');
 const visibilityClose=validateVisibilityClose(director,detailSteps);
-const autoDetailLayout=director?.visibilityClose?.policy==='first-blocked-pair-v1';
+const teachingLayoutCue=step=>director?layoutCue((semanticPolicy?director.sourceGroup.layoutGroups?.find(g=>step>=g.start&&step<=g.end):null)??director.sourceGroup,step):'';
+const autoDetailLayout=semanticPolicy||director?.visibilityClose?.policy==='first-blocked-pair-v1';
 const detailCache=new Map(),detailTransitions=detailSteps.length?buildDetailTransitionMap(director.frames,detailSteps,autoDetailLayout):new Map();
 const descriptorFile=arg['--runtime-descriptor']||arg['--runtime-json'];
 const desc=descriptorFile?JSON.parse(await fs.readFile(descriptorFile,'utf8')):null;
@@ -99,7 +119,8 @@ const plan={W,H,fps,frames:{length:total*seconds*fps},chapters:phases,visual:{ti
 const manifest={schema:'arachne-fixed-part-render-v1',renderer:'arachne-native-v8',status:'rendering',title,source:{stepsSha256:sha(sb),glbSha256:sha(gb),archiveSha256:sha(ab),v8GitBlob:pin},provenance:{teachingEnvironment:{environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',exposure:0,basis:'archived stage capture_stage_views.mjs teaching override; not final hero radiance'},sourceLighting:spec.renderLighting??null,runtimeVersion:build.version,runtimeSourceCommit:build.sourceCommit,v8Commit:'853a9a6f6cd2e38b01aee0f79e3d8037efdcc359',viewport:'Arachne native createViewport, setExcludedObjects, capture',visual:'exact external V8 background/overlay',geometry:'verified original native GLB prefix: no reconstruction or claimed historical individual GUI event'},totalParts:names.length,totalSteps:total,range:{start,end},renderedSteps:count,complete:start===1&&end===total,width,height,fps,secondsPerPart:seconds,frameCount:0,renderedDistinctStates:0,encodedFrameCount:count*seconds*fps,durationSeconds:count*seconds,glassDerivedStep:spec.glassAnnex?total:null,glassObjects:glassNodes.length,visualType:'original native Arachne alpha + exact V8 visual; verified recipe-order reconstruction, not historical GUI recording',frames:[]};
 if(director){
  manifest.schema='arachne-directed-preview-v1';manifest.complete=false;manifest.cameraSource='derived-from-registered';manifest.cameraPlanStepsSHA256=director.stepsSha256;manifest.cameraPlanSHA256=sha(directorBytes);
- manifest.encodedFrameCount=captures*fps/director.fps;manifest.durationSeconds=captures/director.fps;
+ manifest.encodedFrameCount=captures*fps/director.fps;manifest.durationSeconds=captures/director.fps;manifest.captureFps=director.fps;
+ if(semanticPolicy)manifest.semanticPolicy=director.semanticPolicy;
  if(chapterSpan||layoutPrefix){manifest.hudBackdrop=MEASURED_HUD_SCRIM;manifest.prebuiltContextCount=director.prebuiltContextCount;manifest.cameraSource='derived-chapter-frame-from-original-GLB';}
  manifest.secondsPerPart=null;manifest.visualType='derived teaching camera preview over original verified part states; not historical footage';
  plan.frames={length:manifest.encodedFrameCount};plan.chapters=[];
@@ -195,7 +216,7 @@ async function compositeNative(row){
  if(!staticHeaderLayout){const fitted=await resolveStaticHeaderPlan({sharp,overlay,plan});plan.visual.creditX=fitted.plan.visual.creditX;staticHeaderLayout=fitted.evidence;}
  if(!derived&&chapterCue&&candidate)f.op.value=candidateText;
  if(director){
-  const shot=director.frames[row.outputIndex-1],layout=layoutCue(director.sourceGroup,i+1);
+  const shot=director.frames[row.outputIndex-1],layout=teachingLayoutCue(i+1);
   f.index=shot.frame*fps/director.fps;
   f.op.title=(layout&&!shot.representative&&shot.mode==='growth'?'连续新增 · ':'新增 ')+shape;
   const why=(shot.mode===VISIBILITY_CLOSE_MODE?'低机位实拍 · 原生首交核验':directorReason(shot.why))+(shot.why==='first material variant'&&p.material?.color?' '+p.material.color:'');
@@ -207,7 +228,7 @@ async function compositeNative(row){
    // Real operation arguments only, with no fabricated GUI events. Entire prior
    // prefix is preserved in the native viewport; this is an assembly-range film.
    const rot=(p.rotation??[]).map((v,k)=>Math.abs(v)>1e-6?'XYZ'[k]+':'+Number(v.toFixed(2))+'°':null).filter(Boolean);
-   f.op.cue=[human||source,why,rot.length?'旋转 '+rot.join(' / '):'',p.material?.color?'材质 '+p.material.color:''].filter(Boolean).join(' · ');
+   f.op.cue=[human||source,why,semanticPolicy?layout:'',rot.length?'旋转 '+rot.join(' / '):'',p.material?.color?'材质 '+p.material.color:''].filter(Boolean).join(' · ');
    f.op.status='原生 CLI 配方 · GUI 未核验 · 已有 '+director.prebuiltContextCount+' 件';
    if(i+1===director.sourceStart)f.op.cue='本章开始 · '+f.op.cue;
   }
@@ -286,11 +307,11 @@ async function compositeNative(row){
   }
  }
  const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer();
- if(layoutPrefix&&detailTransition){const rel='header-background/'+String(row.outputIndex).padStart(6,'0')+'.png';await fs.mkdir(path.join(out,'header-background'),{recursive:true});await fs.writeFile(path.join(out,rel),bg);Object.assign(detailTransition,{headerBackgroundFile:rel,headerBackgroundSha256:sha(bg),headerBackgroundGrid:r.grid});}
+ if((layoutPrefix||semanticPolicy)&&detailTransition){const rel='header-background/'+String(row.outputIndex).padStart(6,'0')+'.png';await fs.mkdir(path.join(out,'header-background'),{recursive:true});await fs.writeFile(path.join(out,rel),bg);Object.assign(detailTransition,{headerBackgroundFile:rel,headerBackgroundSha256:sha(bg),headerBackgroundGrid:r.grid});}
  // V9 compacts the surface only after existing detail and callout data are
  // prepared. Unexecuted GUI candidates and full previous captions remain in
  // the frame manifest; native geometry, camera, raw RGBA and popover unchanged.
- const layout=director?layoutCue(director.sourceGroup,i+1):'';
+ const layout=teachingLayoutCue(i+1);
  const uniqueCue=layout?layout.replace(/^布局观察 · /,''):
    shot?.why==='first material variant'&&p?.material?.color?'材质 '+p.material.color:'';
  const fullEvidenceFrame=f;
@@ -304,15 +325,15 @@ async function compositeNative(row){
  const popupRect=detailPopover?[detailPopover.x,detailPopover.y,detailPopover.x+detailPopover.width,detailPopover.y+detailPopover.height]:null;
  // An anchorless or detail-transition card is permitted only in genuinely
  // empty native pixels; projected target guards remain additional evidence.
- const strictNativeOccupancy=arg['--native-placement']==='1'&&!!director;
+ const strictNativeOccupancy=nativePlacement;
  const occupancyNeeded=strictNativeOccupancy||!f.active&&f.active!==0||!!detailTransition||!mappedTarget;
  const occupancy=occupancyNeeded?alphaOccupancy(await sharp(displayNative).ensureAlpha().raw().toBuffer(),width,height,W,H):null;
  const floatingArgs={overlay,render:r,plan,hudEvidence:compact.evidence,sourceStep:s,dimension:dim,
   dimensionBasis:dim?'archived native params.size (m), optional bevel/radius':null,targetRect:overlayRect(mappedTarget),
   groupRect:overlayRect(row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal,
-  // Opt-in only. Existing preview/release bytes are unchanged without this flag.
-  nativePlacementEnabled:arg['--native-placement']==='1'&&!!director?.frames[row.outputIndex-1]?.representative,
-  nativeEntryEnabled:arg['--native-placement']!=='1'||!director||!!director.frames[row.outputIndex-1]?.representative};
+  // Semantic full chapter defaults to native placement, older proofs retain their chosen route.
+  nativePlacementEnabled:nativePlacement&&!!director?.frames[row.outputIndex-1]?.representative,
+  nativeEntryEnabled:!nativePlacement||!!director.frames[row.outputIndex-1]?.representative};
  if(strictNativeOccupancy){
   // The preliminary overlay is used solely to isolate the actual pinned header raster.
   // Its cards are never saved or shown. Later frames reuse the independently checked mask.
@@ -373,7 +394,7 @@ async function compositeNative(row){
  if(!director&&manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
  await fs.writeFile(path.join(out,file),png);
  manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false,hud:compact.evidence});
- if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.actualCamera=row.actualCamera;if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
+ if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.startFrame=(row.outputIndex-1)*fps/director.fps;entry.endFrame=row.outputIndex*fps/director.fps;entry.actualCamera=row.actualCamera;if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
  manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
  if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',captures);}
 }

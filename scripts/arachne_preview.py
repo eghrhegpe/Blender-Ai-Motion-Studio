@@ -231,7 +231,7 @@ def renderer_command(root, scene, derived, render_out, runtime_descriptor, descr
     renderer = ROOT / "scripts" / "arachne_native_render.mjs"
     archive = Path(root).resolve() / full.BASE / full.safe_scene_id(scene) / "scene.arcd"
     return [
-        runtime_descriptor["node"], str(renderer),
+        runtime_descriptor["node"], str(renderer), "--mode", "legacy-fixed",
         "--input", str(Path(derived).resolve()), "--archive", str(archive),
         "--out", str(Path(render_out).resolve()), "--runtime", runtime_descriptor["resources"],
         "--runtime-descriptor", str(Path(descriptor_file).resolve()),

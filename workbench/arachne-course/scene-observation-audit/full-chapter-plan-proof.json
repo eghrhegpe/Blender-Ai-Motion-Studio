@@ -1,0 +1,44 @@
+{
+  "scope": "Exact original scene-derived source and independently recomputed plans; not a complete film or release registry",
+  "scenes": [
+    {
+      "scene": "n19",
+      "sourceStepsSha256": "76007d04a1afb914d72aacf9756f4a34e819ad88e148aa21577dac5b83a2b276",
+      "glbSha256": "4a7c0ff16f8fa8d631dc58e821b1298fcf30fad02f03ee39eea55c5d5a26edcc",
+      "chapterIndexSha256": "41c6688df6b47d3ef05e01ff12f98c871d24a8c7abfb36d9f26605025b755ebb",
+      "states": 829,
+      "segments": 13,
+      "plannedEncodedFrames": 17652,
+      "plannedDurationSeconds": 735.5,
+      "materialAnnexPlannedButNotRendered": false,
+      "verifiedPlanOnly": true,
+      "unpublished": true
+    },
+    {
+      "scene": "n20",
+      "sourceStepsSha256": "620458d6608e8b34c7b9051cc9bc91dc7f843e79355363f84140fccb8b19e910",
+      "glbSha256": "9193f0670a84a8672f22afafcba1edc27dd8d3e5b62095b15d115fd6b3576414",
+      "chapterIndexSha256": "86b88919e7ded122fb2d089997295677dc037a70323f70843f7278b5b6627947",
+      "states": 1195,
+      "segments": 16,
+      "plannedEncodedFrames": 26024,
+      "plannedDurationSeconds": 1084.3333333333333,
+      "materialAnnexPlannedButNotRendered": false,
+      "verifiedPlanOnly": true,
+      "unpublished": true
+    },
+    {
+      "scene": "n21",
+      "sourceStepsSha256": "f198b201e397fb4dbf48b2b9d7f7a61ca490fb8b5e16cf6179825d86fa508b32",
+      "glbSha256": "a189a6d2b41fcd070d8d8e4ccc570142feb42c4971322607e5757de0a15f1d15",
+      "chapterIndexSha256": "02630854432ec66b061b79cdfcf537f125eabf0554b96e517332befb78c18e3a",
+      "states": 1505,
+      "segments": 15,
+      "plannedEncodedFrames": 29872,
+      "plannedDurationSeconds": 1244.6666666666667,
+      "materialAnnexPlannedButNotRendered": true,
+      "verifiedPlanOnly": true,
+      "unpublished": true
+    }
+  ]
+}

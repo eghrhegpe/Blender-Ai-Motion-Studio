@@ -25,7 +25,7 @@ class Video extends Element{
 }
 const semanticSrc=fs.readFileSync(join(__dirname,'../scripts/arachne_native_route.js'),'utf8');
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
-function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false,placement=false}={}){
+function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false,placement=false,variableTiming=false,badTiming=false}={}){
  const elems={},total=829;const video=new Video(badDuration?38.5:total);
  if(frameCallback){
   video.requestVideoFrameCallback=f=>{video.frameCallback=f};
@@ -34,6 +34,11 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  const data={totalSteps:total,fps:24,defaultFormat:'landscape',formats:{landscape:{src:'n19-landscape.mp4',width:1280,height:720,download:'landscape.mp4'}},perPartReplayVerified:true,
  chapters:[{index:1,title:'first',start:0,end:250,cue:''},{index:2,title:'second',start:250,end:500,cue:''},{index:3,title:'last',start:500,end:829,cue:''}],
  parts:Array.from({length:total},(_,i)=>({name:'part'+(i+1),chapter:i<250?1:i<500?2:3,params:{shape:'cube',size:[1,2,3]},gui:{menu:null},cli:'fixture'}))};
+ let cursor=variableTiming?12:0;
+ const intervals=Array.from({length:total},(_,i)=>{const startFrame=cursor;cursor+=variableTiming?([36,12,48,6,1][i%5]):24;return {step:i+1,startFrame,endFrame:cursor};});
+ data.timing={fps:24,complete:true,sourceStart:1,sourceEnd:total,totalSteps:total,introFrameCount:variableTiming?12:0,encodedFrameCount:cursor,steps:intervals};
+ if(variableTiming&&!badDuration)video.duration=cursor/24;
+ if(badTiming)data.timing.steps[2].startFrame++;
  if(both)data.formats.portrait={src:'n19-portrait.mp4',width:720,height:1280,download:'portrait.mp4'};
  if(batches){
   data.batchNavigation={nativeBatchCount:4,units:[
@@ -64,7 +69,7 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  addEventListener(n,cb){this[n]=cb;}};
  const context={ARACHNE_FULL:data,document:doc};
  vm.createContext(context);vm.runInContext(semanticSrc,context);vm.runInContext(src,context);
- return {elems,video,buttons,doc};
+ return {elems,video,buttons,doc,data};
 }
 {
  const {elems:e,video:v}=load();
@@ -179,4 +184,28 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  v.advance(4.6);assert.equal(v.currentTime,4.5);assert.equal(v.paused,true);
 }
 {const {elems:e,video:v}=load({observe:true,noRepetitions:true});assert.equal(e.observe.checked,false);assert.equal(e.observe.disabled,true);e.play.click();v.advance(2);assert.equal(v.playbackRate,1);}
+{
+ const {elems:e,video:v,data,buttons}=load({variableTiming:true,observe:true,batches:true,both:true,frameCallback:true,placement:true});
+ assert.match(e.partName.textContent,/片头/);assert.equal(e.prev.disabled,true);assert.equal(e.batchEnd.disabled,true);
+ assert.equal(v.playbackRate,1);assert.match(e.observeInfo.textContent,/片头原速/);
+ e.next.click();assert.equal(v.currentTime,1.25);assert.equal(e.partName.textContent,'part1');
+ e.next.click();assert.equal(v.currentTime,2.25);assert.equal(e.partName.textContent,'part2');
+ e.prev.click();assert.equal(v.currentTime,1.25);
+ v.currentTime=.5;assert.equal(e.partName.textContent,'part1');
+ v.currentTime=2;assert.equal(e.partName.textContent,'part2');
+ v.currentTime=2.5;assert.equal(e.partName.textContent,'part3');
+ e.play.click();v.advance(2.6);assert.equal(v.playbackRate,4);
+ v.advance(4.6);assert.equal(v.playbackRate,1);
+ v.pause();v.currentTime=0;e.practice.checked=true;e.practice.onchange();e.play.click();
+ v.advance(2.7);assert.equal(v.currentTime,1.25);assert.equal(v.paused,true);
+ e.play.click();v.advance(3);assert.equal(v.currentTime,2.25);assert.equal(v.paused,true);
+ e.chapter.value='2';e.chapter.onchange();let r=data.timing.steps[250];assert.equal(v.currentTime,(r.startFrame+r.endFrame)/48);
+ e.batch.value='1';e.batch.onchange();e.batchEnd.click();r=data.timing.steps[19];assert.equal(v.currentTime,(r.startFrame+r.endFrame)/48);
+ buttons[1].click();assert.equal(v.currentTime,(r.startFrame+r.endFrame)/48);assert.equal(v.videoWidth,720);
+ assert.match(e.chapter.children[0].textContent,/00:00\.500/);
+}
+{
+ const {elems:e}=load({variableTiming:true,badTiming:true,observe:true,batches:true});
+ assert.equal(e.go.disabled,true);assert.match(e.status.textContent,/不一致/);
+}
 console.log('Full-player runtime: navigation, exact pause, mismatches, format sync, batch/annex, observation boundary guard, frame and coarse fallbacks passed');

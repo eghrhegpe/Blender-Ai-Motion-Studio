@@ -63,6 +63,11 @@ class FullEntryTest(unittest.TestCase):
             ri.write_index(root/ri.INDEX,{"schema":2,"releases":[],"arachne_full":[row]})
             with self.assertRaisesRegex(ValueError,"dual live"):
                 full.read_index(root,[WORK])
+            # Missing typed key must not switch production back to a retired index.
+            ri.write_index(root/ri.INDEX,{"schema":2,"releases":[]})
+            with self.assertRaisesRegex(ValueError,"dual live"):
+                full.read_index(root,[WORK])
+            ri.write_index(root/ri.INDEX,{"schema":2,"releases":[],"arachne_full":[row]})
             index.unlink()
             self.assertEqual(full.read_index(root,[WORK]),[row])
             with self.assertRaisesRegex(ValueError,"duplicate"):
@@ -103,6 +108,49 @@ class FullEntryTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"not public"):
                     migration.register_gallery(root,row)
                 self.assertEqual(full.read_index(root,[WORK]),[row,portrait])
+
+    def test_directed_gallery_registry_uses_manifest_duration_and_compare_swap(self):
+        import releases_index as ri
+        import migrate_artifact_releases as migration
+        row, _ = row_fixture()
+        upgraded = {**row, "sourceCommit": "b"*40, "tag": row["tag"].replace("a"*40, "b"*40),
+                    "timingSchema":"arachne-native-v8-directed-merged-v1",
+                    "encodedFrameCount":1009, "durationSeconds":1009/24,
+                    "manifestSHA256":"c"*64, "checksumManifestSHA256":"d"*64}
+        upgraded["url"] = f"{full.GITHUB}/releases/tag/{upgraded['tag']}"
+        live = release_fixture(upgraded)
+        for file, h in (("frame-manifest.json","c"*64),("SHA256SUMS","d"*64)):
+            live["assets"].append({"name":file,"digest":"sha256:"+h,"state":"uploaded","size":10,
+                                   "browser_download_url":f"{full.GITHUB}/releases/download/{upgraded['tag']}/{file}"})
+        with tempfile.TemporaryDirectory() as tmp:
+            root, legacy, _, _ = self.fixture(tmp,row)
+            legacy.unlink()
+            idx = root/ri.INDEX
+            ri.write_index(idx,{"schema":2,"releases":[],"arachne_full":[row]})
+            with patch.object(migration,"api",return_value=live):
+                with self.assertRaisesRegex(ValueError,"explicit version migration"):
+                    migration.register_gallery(root,upgraded)
+                with self.assertRaisesRegex(ValueError,"explicit version migration"):
+                    migration.register_gallery(root,upgraded,expected_previous_tag="wrong")
+                migration.register_gallery(root,upgraded,expected_previous_tag=row["tag"])
+                self.assertEqual(full.read_index(root,[WORK]),[upgraded])
+                self.assertEqual(ri.load_index(idx)["arachne_full"],[upgraded])
+            for changed in ({"durationSeconds":829}, {"encodedFrameCount":0}, {"timingSchema":"fake"},
+                            {"manifestSHA256":"wrong"}):
+                with self.assertRaises(ValueError):
+                    ri.validate_index({"schema":2,"releases":[],"arachne_full":[{**upgraded,**changed}]})
+
+    def test_only_existing_publisher_writes_and_registers_the_public_gallery(self):
+        full_source=(ROOT/".github/workflows/arachne-full-release.yml").read_text()
+        proof_source=(ROOT/".github/workflows/arachne-directed-preview.yml").read_text()
+        publish_source=(ROOT/".github/workflows/arachne-publish-existing.yml").read_text()
+        self.assertNotIn("contents: write",full_source)
+        self.assertNotIn("gh release create",full_source)
+        self.assertIn("Direct publication retired",full_source)
+        self.assertNotIn("contents: write",proof_source)
+        self.assertIn("require_gallery_previous",publish_source)
+        self.assertIn("expectedPreviousTag",publish_source)
+        self.assertIn("--expected-previous-tag",publish_source)
 
     def test_empty_index_no_full_promotion_original_player_unchanged(self):
         files=site_build.build(ROOT,use_releases=False)

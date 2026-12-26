@@ -237,17 +237,25 @@ def verify_gallery(root, rows):
                         and assets[name].get("digest")=="sha256:"+row[key], f"{row['tag']}: {name} mismatch")
 
 
-def register_gallery(root, row):
+def register_gallery(root, row, *, expected_previous_tag=None):
     """Register an already-published, source-bound gallery film without another index."""
     root = Path(root)
     verify_gallery(root, [row])
     index = ri.load_index(root/ri.INDEX)
     require("arachne_full" in index and not (root/full.INDEX).exists(), "gallery cutover required")
-    for old in index["arachne_full"]:
+    for i, old in enumerate(index["arachne_full"]):
         if (old["scene"],old["format"]) == (row.get("scene"),row.get("format")):
-            require(old == row, "existing gallery layout registered; explicit version migration required")
-            return
-    index["arachne_full"].append(row)
+            if old == row:
+                return
+            # Compare-and-swap only the single current pointer. Existing Release
+            # assets and tags remain immutable and independently downloadable.
+            ri.require_gallery_previous(index,row["scene"],row["format"],expected_previous_tag)
+            require(row["tag"] != old["tag"], "existing gallery Release tag cannot be overwritten")
+            index["arachne_full"][i] = row
+            break
+    else:
+        require(expected_previous_tag is None, "expected previous gallery Release not registered")
+        index["arachne_full"].append(row)
     index["arachne_full"].sort(key=lambda r:(r["scene"],r["format"]))
     ri.write_index(root/ri.INDEX,index)
 
@@ -353,14 +361,14 @@ def main():
     p=sub.add_parser("migrate");p.add_argument("--out",type=Path,required=True);p.add_argument("--execute",action="store_true")
     p=sub.add_parser("cutover");p.add_argument("--receipt",type=Path,required=True)
     p=sub.add_parser("register-release");p.add_argument("--entry",type=Path,required=True)
-    p=sub.add_parser("register-arachne-full");p.add_argument("--entry",type=Path,required=True)
+    p=sub.add_parser("register-arachne-full");p.add_argument("--entry",type=Path,required=True);p.add_argument("--expected-previous-tag")
     a=parser.parse_args()
     if a.action=="migrate":
         result=migrate(a.root,a.out,a.execute)
         print(json.dumps(result["actions"],ensure_ascii=False,indent=2))
     elif a.action=="cutover":cutover(a.root,a.receipt)
     elif a.action=="register-release":register_existing(a.root,json.loads(a.entry.read_text(encoding="utf-8")))
-    else:register_gallery(a.root,json.loads(a.entry.read_text(encoding="utf-8")))
+    else:register_gallery(a.root,json.loads(a.entry.read_text(encoding="utf-8")),expected_previous_tag=a.expected_previous_tag)
 
 
 if __name__=="__main__":

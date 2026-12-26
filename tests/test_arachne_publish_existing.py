@@ -59,7 +59,7 @@ class PublishExistingTest(unittest.TestCase):
     def fixture_bundle(self,total=6):
         derived=self.root/'derived';derived.mkdir();bundle=self.root/'bundle';bundle.mkdir()
         steps=[{'node':i,'name':f'part{i}','params':{},'gui':{'menu':['Add'] if i%2==0 else None,'status':'candidate-not-executed'}} for i in range(total)]
-        pub.save(derived/'steps.json',{'steps':steps,'glassAnnex':None});(derived/'model.glb').write_bytes(b'fixture source geometry')
+        pub.save(derived/'steps.json',{'schema':'arachne-full-derived-v1','steps':steps,'glassAnnex':None});(derived/'model.glb').write_bytes(b'fixture source geometry')
         p={'scene':self.scene,'parts':total,'allOriginalNodeMappingsVerified':True,'stepsSha256':pub.sha(derived/'steps.json'),'glbSha256':pub.sha(derived/'model.glb'),'catalogInputs':{'source.zip':{'sha256':'c'*64},'scene.arcd':{'sha256':'a'*64},'tutorial.zip':{'sha256':'d'*64}}}
         pub.save(derived/'proof.json',p);shutil.copyfile(derived/'proof.json',bundle/'source-proof.json');shutil.copyfile(derived/'steps.json',bundle/'steps.json')
         frames=[];samples=[]
@@ -101,6 +101,38 @@ class PublishExistingTest(unittest.TestCase):
         encode(3);m['video']={'file':v.name,'sha256':pub.sha(v),'bytes':v.stat().st_size};write(m)
         with self.assertRaises(ValueError):pub.verify_bundle(b,d,self.receipt)
 
+
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'),'requires ffmpeg/ffprobe')
+    def test_directed_full_bundle_checks_actual_encoded_extent(self):
+        b,d,m,encode,write,v=self.fixture_bundle(3)
+        first=m['frames']
+        m.update(schema='arachne-native-v8-directed-merged-v1',range={'start':1,'end':3},
+                 introFrameCount=0,introFrames=[],
+                 frameCount=4,renderedDistinctStates=3,decodedFramesCompared=12,publicReleaseEligible=True,
+                 encodedFrameCount=12,durationSeconds=12/24)
+        m['shards'][0].update(decodedFramesCompared=12,directorPreviewSHA256='a'*64,
+                              directorProofSHA256='b'*64,directorCameraPlanSHA256='c'*64)
+        m.pop('sampledFramesPerState')
+        m['frames']=[{**first[n-1],'startFrame':a,'endFrame':z,'file':f'frames/{i:06d}.png'}
+                     for i,(n,a,z) in enumerate(((1,0,4),(1,4,5),(2,5,6),(3,6,12)),1)]
+        for sample in m['samples']:
+            capture=next(x for x in m['frames'] if x['step']==sample['step'])
+            sample.update(startFrame=capture['startFrame'],endFrame=capture['endFrame'])
+        encode(12/24)
+        m['video']={'file':v.name,'sha256':pub.sha(v),'bytes':v.stat().st_size}
+        write(m)
+        result=pub.verify_bundle(b,d,self.receipt)
+        self.assertEqual(result['encodedFrameCount'],12)
+        self.assertEqual(result['durationSeconds'],12/24)
+        self.assertEqual(result['timingSchema'],m['schema'])
+        for changed in ({'decodedFramesCompared':11},{'schema':'arachne-directed-preview-v1'},{'publicReleaseEligible':False},{'publicReleaseEligible':None},
+                        {'introFrameCount':4}):
+            write({**m,**changed})
+            with self.assertRaises(ValueError):pub.verify_bundle(b,d,self.receipt)
+        wrong=copy.deepcopy(m);wrong['shards'][0]['decodedFramesCompared']=11;write(wrong)
+        with self.assertRaisesRegex(ValueError,'shard encoded range'):pub.verify_bundle(b,d,self.receipt)
+        wrong=copy.deepcopy(m);wrong['frames'][1]['name']='wrong';write(wrong)
+        with self.assertRaisesRegex(ValueError,'native state'):pub.verify_bundle(b,d,self.receipt)
 
     @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'),'requires ffmpeg/ffprobe')
     def test_three_state_full_allowed_but_smoke_or_gui_claim_rejected(self):

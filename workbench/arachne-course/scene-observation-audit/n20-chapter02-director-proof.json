@@ -1,0 +1,110 @@
+{
+  "schema": "arachne-directed-preview-proof-v1",
+  "status": "passed",
+  "publicReleaseEligible": false,
+  "source": {
+    "stepsSha256": "620458d6608e8b34c7b9051cc9bc91dc7f843e79355363f84140fccb8b19e910",
+    "glbSha256": "9193f0670a84a8672f22afafcba1edc27dd8d3e5b62095b15d115fd6b3576414",
+    "archiveSha256": "ae8c72574be989d63dddfd03c4bda07571971f367c728ea4245df6cf65e6c8dc",
+    "v8GitBlob": "590ad52aaef95db5e66cc5150ce9d190803174a6"
+  },
+  "sourceSteps": 30,
+  "nativeCaptures": 162,
+  "encodedFrames": 324,
+  "captureFPS": 12,
+  "fps": 24,
+  "durationSeconds": 13.5,
+  "actualCameraReadbacks": 162,
+  "verifiedAnchorFrames": 116,
+  "uniqueAnchoredSteps": 9,
+  "representativeSteps": [
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    89,
+    101
+  ],
+  "missingRepresentativeSteps": [],
+  "maxThumbnailMeanRGB8Error": 1.7523148148148149,
+  "threshold": 6,
+  "runtimeSourceCommit": "33470d940a1320e71ec06b82cf1d9b911e504a4d",
+  "renderSeconds": 41.048417805,
+  "encodeSeconds": 1.3230331700000024,
+  "video": {
+    "file": "lesson.mp4",
+    "sha256": "837bdc866b4c6d0cb52ae5dee387c4720351243b923de319e98a62989473dbd5",
+    "bytes": 1053111
+  },
+  "sourceRange": {
+    "start": 72,
+    "end": 101
+  },
+  "prebuiltContextCount": 71,
+  "detailBoundsBasis": "verified original GLB decoded POSITION world vertex extrema",
+  "stepTimingProjection": {
+    "intervalCount": 30,
+    "firstFrame": 0,
+    "lastEndFrame": 324,
+    "complete": false,
+    "source": "camera-plan.json"
+  },
+  "nativeDetail": {
+    "requestedSteps": [
+      72
+    ],
+    "nativeDetailCaptures": 1,
+    "shownSteps": [
+      72
+    ],
+    "shownFrames": 10,
+    "suppressedFrames": {
+      "transition-only": 8
+    },
+    "minProjectedMagnification": 1.371389568379248,
+    "maxContextAlphaMAE": 0.011710301292691514,
+    "maxInsetRGBMAE": 0.8411696556714614,
+    "modelOverlapVerified": 0,
+    "pixelComparisonSteps": [
+      72
+    ],
+    "proofScope": "independent native detail capture; full raw context transformed (not cropped); selected representative states only",
+    "hudBackdrop": {
+      "verifiedOpaquePixelRGBSamples": 30,
+      "lightBackgroundPixels": 0,
+      "meanRGBMAE": 0.5287997032175651,
+      "rawNativeUnchanged": true,
+      "emptyNativeHeaderFrames": 18,
+      "verifiedPinnedBackgroundRGBSamples": 2354778,
+      "verifiedGlyphRGBSamples": 252774,
+      "emptyNativeHeaderProof": "actual native alpha zero in measured header band; exact pinned V8 grid-free header band and independently verified glyph/scrim composition",
+      "verifiedEmptyHeaderBandPx": 64
+    },
+    "editorialTransition": {
+      "verifiedFrames": 18,
+      "opaqueFrames": 8,
+      "halfOpacityFrames": 2,
+      "transitionOnlyFrames": 8,
+      "maxContextResizeRGBMAE": 0.2053177291859152,
+      "maxCompositedContextRGBMAE": 1.1560764959901295,
+      "maxFadeCardRGBMAE": 0.7567392208313618,
+      "maxFadeCanvasRGBMAE": 0.07728877314814815,
+      "minReferenceCardDelta": 93.29083322579258,
+      "pinnedPlacement": [
+        864,
+        272
+      ],
+      "sampleFrameIndices": [
+        0,
+        2,
+        4,
+        5,
+        17
+      ],
+      "scope": "editorial full-image affine and opacity; not a new moving native close camera"
+    }
+  }
+}

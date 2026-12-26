@@ -18,6 +18,11 @@ on:
         type: choice
         default: landscape
         options: [landscape, portrait]
+      expected_previous_tag:
+        description: Exact currently registered scene/layout tag for an upgrade; blank for first publication
+        type: string
+        required: false
+        default: ''
       publish:
         description: Publish after validation (off = verify existing artifact only)
         type: boolean
@@ -26,6 +31,12 @@ on:
 permissions:
   actions: read
   contents: read
+
+# Hold the same scene/layout lock through verification, upload and registration.
+# A different source commit cannot pass the previous-tag check in parallel.
+concurrency:
+  group: arachne-gallery-publication-${{ inputs.scene }}-${{ inputs.format }}
+  cancel-in-progress: false
 
 jobs:
   verify:
@@ -37,6 +48,8 @@ jobs:
       SOURCE_RUN: ${{ inputs.run_id }}
       SCENE: ${{ inputs.scene }}
       LAYOUT: ${{ inputs.format }}
+      EXPECTED_PREVIOUS_TAG: ${{ inputs.expected_previous_tag }}
+      PUBLISH_REQUESTED: ${{ inputs.publish }}
     outputs:
       source_commit: ${{ steps.resolve.outputs.source_commit }}
       tag: ${{ steps.resolve.outputs.tag }}
@@ -84,8 +97,16 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" > "$WORK/artifacts.json"
           python scripts/arachne_publish_existing.py resolve --repo "$GITHUB_REPOSITORY" --run-id "$SOURCE_RUN" --scene "$SCENE" --format "$LAYOUT" --workflow "$WORK/workflow.json" --run "$WORK/run.json" --artifacts "$WORK/artifacts.json" --out "$WORK/receipt.json"
           python - <<'PY'
-          import json, os, pathlib
+          import json, os, pathlib, sys
+          sys.path.insert(0,'scripts')
+          import releases_index as ri
           p=pathlib.Path(os.environ['RUNNER_TEMP'])/'publish-existing'/'receipt.json';r=json.loads(p.read_text())
+          current=ri.gallery_current_tag(ri.load_index('releases.index.json'),r['scene'],r['format'])
+          expected=os.environ.get('EXPECTED_PREVIOUS_TAG') or None
+          if os.environ.get('PUBLISH_REQUESTED')=='true':
+              ri.require_gallery_previous(ri.load_index('releases.index.json'),r['scene'],r['format'],expected)
+          r['expectedPreviousTag']=expected if os.environ.get('PUBLISH_REQUESTED')=='true' else current
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               for k,v in [('source_commit',r['sourceCommit']),('tag',r['tag']),('scene',r['scene']),('layout',r['format']),('artifact_id',r['artifactId'])]:
                   print(f'{k}={v}',file=f)
@@ -130,10 +151,6 @@ jobs:
       registration_sha: ${{ steps.publish.outputs.registration_sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    concurrency:
-      # Same per-release lock as the original render-and-publish workflow.
-      group: arachne-v8-release-${{ needs.verify.outputs.scene }}-${{ needs.verify.outputs.layout }}-${{ needs.verify.outputs.source_commit }}
-      cancel-in-progress: false
     permissions:
       contents: write
       actions: read
@@ -163,6 +180,15 @@ jobs:
           [[ "$(jq -r .tag "$RECEIPT")" == "$TAG" && "$(jq -r .sourceCommit "$RECEIPT")" == "$SOURCE_COMMIT" ]] || exit 1
           (cd "$BUNDLE" && sha256sum -c SHA256SUMS)
           [[ "$(sha256sum "$BUNDLE/SHA256SUMS" | cut -d' ' -f1)" == "$(jq -r .checksumManifestSHA256 "$RECEIPT")" ]] || exit 1
+          git fetch --depth=1 origin master
+          git show FETCH_HEAD:releases.index.json > "$ROOT/current-index.json"
+          RECEIPT="$RECEIPT" CURRENT_INDEX="$ROOT/current-index.json" python - <<'PY'
+          import json,os,sys
+          sys.path.insert(0,'scripts')
+          import releases_index as ri
+          row=json.load(open(os.environ['RECEIPT'],encoding='utf-8'))
+          ri.require_gallery_previous(ri.load_index(os.environ['CURRENT_INDEX']),row['scene'],row['format'],row['expectedPreviousTag'])
+          PY
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$ROOT/releases.json"
           python scripts/arachne_publish_existing.py absent-release --releases "$ROOT/releases.json" --receipt "$RECEIPT"
           set +e; response=$(gh api --include "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>&1); result=$?; set -e
@@ -249,7 +275,10 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch --depth=1 origin master
             git reset --hard FETCH_HEAD
-            python scripts/migrate_artifact_releases.py register-arachne-full --entry "$RECEIPT"
+            EXPECTED=$(jq -r '.expectedPreviousTag // empty' "$RECEIPT")
+            MIGRATION_ARGS=()
+            if [[ -n "$EXPECTED" ]]; then MIGRATION_ARGS+=(--expected-previous-tag "$EXPECTED"); fi
+            python scripts/migrate_artifact_releases.py register-arachne-full --entry "$RECEIPT" "${MIGRATION_ARGS[@]}"
             git add releases.index.json
             if git diff --cached --quiet; then
               echo "releases.index.json already up to date"

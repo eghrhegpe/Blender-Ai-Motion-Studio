@@ -202,7 +202,7 @@ python tools/assemble_blender_shared.py bookends/manifest.json all-operations-pr
 
 共享 Blender 静态顶栏按 pinned SVG 实际字体栅格测量三段文字，软件署名只在碰撞时右移，至少 12 个净空像素；不加高、不新增排版、不压缩文字。对于根本容纳不下的极长标题仍拒绝，而不是裁切。抽屉办公桌实测 creditX 320→345；修复前后 68 行以下 257,859,840 个像素样本一致，既有短标题坐标不变。测试 `test_actual_desk_edit_scale.mjs`、`test_edit_scale_projection.mjs` 使用 `BAMS_DESK_HOST_MANIFEST` 与 `BAMS_DESK_RAW_DIRECTORY`，其中中间帧测试需要真实变化中的第39步；`test_static_header_raster.mjs` 使用 `V8_OVERLAY_TEST`。
 
-原有温室原生导演入口（手动验证，不是新的发布源）：`.github/workflows/arachne-directed-preview.yml` 最初只接受 n21-bench-reveal，现增加 n20-floor（见下）。复用 `scripts/arachne_native_render.mjs --camera-plan` 的同一原生视口，使用既有 Arachne 0.4.0 官方 Windows runtime、固定 V8 视觉模块、真实 GLB 和 ARCD；原逐件固定渲染路径和 full-release workflow 保留。顶栏固定课名、署名和全课主题「室内设计 / GLASSHOUSE」，章节标记仍在轨道。独立校验实际原生首交、完整 3×3 不透明锚点、实测细节尺寸及静态顶栏字形遮罩。此前 Windows 原生实拍的保留素材重新合成 30 张（28 个 reveal + 2 个 detail），全部通过，不等价于本次新 workflow 已在 Windows 跑完。这个入口仅上传 Actions proof；不能写入 Releases 或注册 Pages。
+原有温室原生导演入口（手动验证，不是新的发布源）：`.github/workflows/arachne-directed-preview.yml` 最初只接受 n21-bench-reveal，现增加 n20-floor（见下）。复用 `scripts/arachne_native_render.mjs --mode directed-proof --camera-plan` 的同一原生视口，使用既有 Arachne 0.4.0 官方 Windows runtime、固定 V8 视觉模块、真实 GLB 和 ARCD；原逐件固定渲染路径和 full-release workflow 保留。顶栏固定课名、署名和全课主题「室内设计 / GLASSHOUSE」，章节标记仍在轨道。独立校验实际原生首交、完整 3×3 不透明锚点、实测细节尺寸及静态顶栏字形遮罩。此前 Windows 原生实拍的保留素材重新合成 30 张（28 个 reveal + 2 个 detail），全部通过，不等价于本次新 workflow 已在 Windows 跑完。这个入口仅上传 Actions proof；不能写入 Releases 或注册 Pages。
 
 ## 合法未知操作的可信分层（2026-12-26）
 
@@ -261,7 +261,7 @@ stream-copy、合并后692个解码帧与两段输入逐帧一致。
 python scripts/arachne_full.py --root . --scene n20 --out /tmp/n20-inputs
 python scripts/arachne_director_plan.py /tmp/n20-inputs/steps.json /tmp/n20-inputs/camera-plan.json --layout-prefix
 python tests/test_arachne_layout_prefix.py /tmp/n20-inputs
-node scripts/arachne_native_render.mjs --input /tmp/n20-inputs --archive docs/media/arachne/n20/scene.arcd --runtime "$RT" --runtime-descriptor "$DESC" --v8-dir "$V8" --out /tmp/n20-native --start 1 --end 71 --width 1280 --height 720 --seconds-per-part 1 --camera-plan /tmp/n20-inputs/camera-plan.json --detail-steps auto --native-placement 1
+node scripts/arachne_native_render.mjs --mode directed-proof --input /tmp/n20-inputs --archive docs/media/arachne/n20/scene.arcd --runtime "$RT" --runtime-descriptor "$DESC" --v8-dir "$V8" --out /tmp/n20-native --start 1 --end 71 --width 1280 --height 720 --camera-plan /tmp/n20-inputs/camera-plan.json --detail-steps auto --native-placement 1
 python scripts/arachne_director_verify.py --input /tmp/n20-inputs --render /tmp/n20-native --out /tmp/n20-proof --require-transition --require-hud-backdrop --v8-dir "$V8"
 ```
 
@@ -280,3 +280,37 @@ SHA核验的官方Linux CI归档，具体sourceCommit为33470d940a1320e71ec06b82
 检查、固定V8背景逐像素复算、真实字形及遮罩合成复核，RGB平均误差
 0.52880（阈值3），并拒绝移除遮罩或移除字形的负控。证据摘要位于
 `workbench/arachne-course/scene-observation-audit/n20-*-proof.json`。
+
+### 收敛正式入口、时间轴和发布（2026-12-27）
+
+同一原生渲染器现在必须明确选 `legacy-fixed` 或 `directed-proof`：
+缺导演计划、给导演注入旧固定时长、删除要求的局部特写均拒绝；既有
+历史影片仍由固定路径解释，不允许新版计划偷偷回退到旧渲染器。
+完整章节规划优先复用已验证的精确布局前缀，只有明确不适用才采用
+通用章节计划（索引记录原因）；原始几何或源证明错误不能被吞掉。
+未知且无可靠重复证据的状态不被强制快进。
+
+- `arachne_director_plan.py` 对真实 N19/N20/N21 的 13/16/15 个分段独立重新
+  规划、复核。829/1195/1505 个源状态均保留（包括 N21 材质末态的显式
+  固定分段）。纯计划的 17,652/26,024/29,872 编码帧不是完整成片。
+- 新的 proof-only 工作流可对 N19/N20 全章节规划、逐分片独立验证并用同一
+  bundle 合片；默认仅规划，不能公开发版。N21 未验证材质末态导演衔接，
+  完整导演渲染明确拒绝，避免把缺末态的影片标为完整。
+- 现有 `frame-manifest.json` 统一承载半开编码帧区间，章节/播放器/发布
+  验证都消费同一个时序；固定历史兼容、不同宽高格式只有同时间轴才同步。
+  已编码快进的影片不再次叠加旧 4× 或旧观摩摘要。真实完整分片证据保留；
+  导演合并清单只保存消费者需要的绑定字段，统一 16 MiB 证据上限，
+  超限在生产阶段拒绝而非发布后才失去逐步导航。
+- 只有 `arachne-publish-existing.yml` 保留公开写入口。原 full-render 工作流
+  不再直接创建未登记 Release；替换已有场景当前指针必须给出明确旧 tag，
+  公开前及写索引时比较，保留历史资产，杜绝覆盖并发升级。proof-only 导演
+  产物明确 false，现有正式发布不会接受缺失或 false 的资格字段。
+  片头可变时序契约已经测试，但跨平台原生片头验收和正式导演发布尚未启用。
+
+真实 N20 第二章（72–101）采用同一导演入口，预建前71件，162次原生采集、
+324编码帧、13.5秒。第一次独立验收因墙面特写1.092×不达1.25×失败；
+复用既有 V9 auto 细节布局重渲后为1.371×，保持原阈值和真实第二相机，
+模型遮挡0，324帧解码最大RGB8缩略图误差1.752，透明顶栏实测64px带
+背景字形检查通过。严格 `shard --directed` 产生可变时序proof-only分片，
+并以实际样片验证原有验收器。绝非完整 N20 Release。完整计划和真实分片
+摘要见 `workbench/arachne-course/scene-observation-audit/*chapter*proof.json`。

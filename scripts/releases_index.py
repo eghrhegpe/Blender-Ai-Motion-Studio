@@ -44,6 +44,7 @@ import re
 import sys
 import tempfile
 import presentation_identity
+from arachne_timing_projection import FPS, FIXED_MERGED, DIRECTED_MERGED, check_duration
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = "releases.index.json"
@@ -58,6 +59,46 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 VIEWER_REQUIRED = ("html", "video")
 # Optional roles may be declared; only html and video gate a ready state.
 VIEWER_ROLES = ("html", "video", "poster", "geometry")
+
+
+def gallery_frame_count(row):
+    """Validate the registry projection; the released manifest remains authoritative."""
+    total = row.get("totalSteps")
+    if (type(total) is not int or total <= 0 or type(row.get("renderedSteps")) is not int
+            or row["renderedSteps"] != total or type(row.get("fps")) is not int or row["fps"] != FPS):
+        raise ValueError("invalid full gallery state/fps count")
+    schema = row.get("timingSchema", FIXED_MERGED)
+    if schema == FIXED_MERGED:
+        count = total * FPS
+        if "encodedFrameCount" in row and (type(row["encodedFrameCount"]) is not int or row["encodedFrameCount"] != count):
+            raise ValueError("fixed gallery frame count mismatch")
+    elif schema == DIRECTED_MERGED:
+        count = row.get("encodedFrameCount")
+        if type(count) is not int or count < total:
+            raise ValueError("invalid directed gallery frame count")
+        if not all(isinstance(row.get(k), str) and HEX64.fullmatch(row[k])
+                   for k in ("manifestSHA256", "checksumManifestSHA256")):
+            raise ValueError("directed gallery requires released manifest/checksum binding")
+    else:
+        raise ValueError("unsupported gallery timing schema")
+    check_duration(row.get("durationSeconds"), count)
+    return count
+
+
+def gallery_current_tag(index, scene, layout):
+    """Return the current single gallery pointer (None for first publication)."""
+    matches=[r["tag"] for r in index.get("arachne_full", [])
+             if (r["scene"],r["format"])==(scene,layout)]
+    if len(matches)>1:
+        raise ValueError("duplicate current scene/layout")
+    return matches[0] if matches else None
+
+
+def require_gallery_previous(index, scene, layout, expected):
+    current=gallery_current_tag(index,scene,layout)
+    if current!=expected:
+        raise ValueError("existing gallery layout registered or changed; explicit version migration required")
+    return current
 
 
 def tag_name(course, version):
@@ -202,6 +243,7 @@ def validate_index(data, origin=INDEX):
                     or type(video.get("bytes")) is not int or video["bytes"] <= 0 \
                     or not isinstance(video.get("sha256"), str) or not HEX64.fullmatch(video["sha256"]):
                 raise ValueError(f"{origin}: invalid gallery video identity {tag}")
+            gallery_frame_count(item)
             tags.add(tag)
             gallery_seen.add((scene, layout))
     return data

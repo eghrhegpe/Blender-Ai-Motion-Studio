@@ -63,10 +63,9 @@ def read_index(root, works):
     path = root / INDEX
     canonical = root / releases_index.INDEX
     if canonical.is_file():
+        require(not path.exists(), "dual live gallery registries are forbidden")
         registry = releases_index.load_index(canonical)
-        if "arachne_full" in registry:
-            require(not path.exists(), "dual live gallery registries are forbidden")
-            return validate_rows(root, works, registry["arachne_full"])
+        return validate_rows(root, works, registry.get("arachne_full", []))
     if not path.exists():
         return []
     require(not path.is_symlink(), "index cannot be a symlink")
@@ -106,11 +105,9 @@ def validate_rows(root, works, records):
         with zipfile.ZipFile(Path(root) / BASE / scene / "source.zip") as source:
             annex = "final/derived-glass-proof.json" in source.namelist()
         total = current[scene]["parts"] + int(annex)
-        require(type(row.get("totalSteps")) is int and type(row.get("renderedSteps")) is int
-                and type(row.get("durationSeconds")) in (int, float) and type(row.get("fps")) is int
-                and row.get("totalSteps") == row.get("renderedSteps") == total
-                and row.get("durationSeconds") == total and row.get("fps") == 24
-                and (row.get("width"), row.get("height")) == layout_size(layout), "invalid full film timing")
+        releases_index.gallery_frame_count(row)
+        require(row["totalSteps"] == total
+                and (row.get("width"), row.get("height")) == layout_size(layout), "invalid full film timing/extent/source count")
         rows.append(row)
     return rows
 
@@ -171,6 +168,11 @@ def validate_public(row, release):
     require(asset.get("state") == "uploaded" and asset.get("size") == row["video"]["bytes"]
             and asset.get("digest") == "sha256:" + row["video"]["sha256"]
             and asset.get("browser_download_url") == download, "released MP4 digest/size/URL differs")
+    if row.get("timingSchema") == releases_index.DIRECTED_MERGED:
+        for filename, key in (("frame-manifest.json", "manifestSHA256"), ("SHA256SUMS", "checksumManifestSHA256")):
+            bound = [x for x in release.get("assets", []) if x.get("name") == filename]
+            require(len(bound) == 1 and bound[0].get("state") == "uploaded"
+                    and bound[0].get("digest") == "sha256:" + row[key], "directed release evidence missing or mismatched")
     require(type(release.get("id")) is int and release["id"] > 0, "invalid public release ID")
     if row.get("releaseId") is not None:
         require(row["releaseId"] == release["id"], "public release ID changed")
@@ -357,7 +359,8 @@ def stage(root, assets_dir, *, layout_observation=False):
                 timeline = stage_navigation(row, release, folder)
                 receipt["navigationManifestSha256"] = row["manifestSHA256"]
                 receipt["navigationStepsSha256"] = timeline["stepsSha256"]
-                if layout_observation and observation_remaining > 0:
+                if (layout_observation and observation_remaining > 0
+                        and row.get("timingSchema", releases_index.FIXED_MERGED) == releases_index.FIXED_MERGED):
                     try:
                         derived = stage_layout_observation(row, folder, observation_remaining)
                         receipt["layoutObservation"] = derived
@@ -412,7 +415,8 @@ def inspect(root, works, assets_dir):
             except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
                 pass
         observation = None
-        if timeline is not None and receipt.get("layoutObservation") is not None:
+        if (timeline is not None and receipt.get("layoutObservation") is not None
+                and row.get("timingSchema", releases_index.FIXED_MERGED) == releases_index.FIXED_MERGED):
             try:
                 observation = inspect_layout_observation(row, folder, receipt["layoutObservation"])
             except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):

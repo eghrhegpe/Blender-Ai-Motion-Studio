@@ -11,6 +11,9 @@ on:
       - scripts/arachne_native_render.mjs
       - scripts/arachne_runtime.py
       - scripts/arachne_v8_bundle.py
+      - scripts/arachne_timing_projection.py
+      - tests/test_arachne_directed_timing.py
+      - tests/test_arachne_v8_bundle_small.py
       - tests/test_arachne_full.py
       - tests/test_arachne_runtime.py
       - tests/test_arachne_preview.py
@@ -32,7 +35,7 @@ on:
         default: landscape
         options: [landscape, portrait]
       publish:
-        description: Publish checked complete releases (master only)
+        description: Deprecated; use Publish existing verified Arachne full lesson after full render
         type: boolean
         default: false
 
@@ -72,13 +75,17 @@ jobs:
           python tests/test_arachne_full.py
           python tests/test_arachne_runtime.py
           python tests/test_arachne_preview.py
+          python tests/test_arachne_native_render_entry.py
+          if ! command -v ffmpeg || ! command -v ffprobe; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          python tests/test_arachne_v8_bundle_small.py
+          python tests/test_arachne_directed_timing.py
       - name: Verify original catalog assets and plan exact shard ranges
         id: plan
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$PUBLISH" == true && ( "$MODE" != full || "$GITHUB_REF" != refs/heads/master ) ]]; then
-            echo '::error::Publication requires full mode on master'; exit 1
+          if [[ "$PUBLISH" == true ]]; then
+            echo '::error::Direct publication retired; render full with publish=false, then use arachne-publish-existing.yml (single registry writer)'; exit 1
           fi
           python scripts/arachne_v8_bundle.py plan --root . --out "$RUNNER_TEMP/v8-inputs" --scene "$SCENE" --mode "$MODE" --layout "$LAYOUT" --shard-size 250 > "$RUNNER_TEMP/matrix.json"
           python - <<'PY'
@@ -103,7 +110,7 @@ jobs:
     needs: plan
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     # Official upstream v0.4.0 ships a checked Windows package. Do not replace
     # open-source runtime release with an unpinned third-party Linux archive.
@@ -196,7 +203,7 @@ jobs:
           if (-not (Test-Path $desc.resources)) { throw 'Runtime resources missing' }
           "ARACHNE_RESOURCES=$($desc.resources)" >> $env:GITHUB_ENV
           "ARACHNE_RUNTIME_DESCRIPTOR=$descriptor" >> $env:GITHUB_ENV
-      - name: Render exact native checkpoint range with external V8 visuals
+      - name: Render legacy fixed native checkpoint range with external V8 visuals
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -204,7 +211,7 @@ jobs:
           $archive=Join-Path $env:GITHUB_WORKSPACE "docs/media/arachne/$env:SCENE/scene.arcd"
           $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson'
           $out=Join-Path $env:RUNNER_TEMP 'v8-render'
-          node scripts/arachne_native_render.mjs --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1
+          node scripts/arachne_native_render.mjs --mode legacy-fixed --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Validate every native frame and stage shard evidence
         shell: pwsh
@@ -264,49 +271,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           overwrite: true
-
-  publish:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && inputs.mode == 'full' && github.ref == 'refs/heads/master' }}
-    needs: [plan, combine]
-    strategy:
-      fail-fast: false
-      matrix:
-        scene: ${{ fromJSON(needs.plan.outputs.scenes) }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    concurrency:
-      group: arachne-v8-release-${{ matrix.scene }}-${{ needs.plan.outputs.layout }}-${{ github.sha }}
-      cancel-in-progress: false
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      SCENE: ${{ matrix.scene }}
-      LAYOUT: ${{ needs.plan.outputs.layout }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: arachne-v8-${{ matrix.scene }}-full-${{ needs.plan.outputs.layout }}
-          path: ${{ runner.temp }}/bundle
-      - name: Create draft, verify downloaded assets, then publish
-        working-directory: ${{ runner.temp }}/bundle
-        shell: bash
-        run: |
-          set -euo pipefail
-          sha256sum -c SHA256SUMS
-          TAG="arachne-full-v8-${SCENE}-${LAYOUT}-${GITHUB_SHA}"
-          for endpoint in "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" "repos/$GITHUB_REPOSITORY/releases/tags/$TAG"; do
-            set +e; response=$(gh api --include "$endpoint" 2>&1); result=$?; set -e
-            if [[ $result -eq 0 ]]; then echo "::error::Existing tag or release: $TAG; will not overwrite"; exit 1; fi
-            if ! grep -Eq '^HTTP/[^ ]+ 404([[:space:]]|$)' <<< "$response"; then echo '::error::Cannot confirm absence of existing release'; exit 1; fi
-          done
-          gh release create "$TAG" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --latest=false \
-            --title "Arachne native V8 ${SCENE^^} / ${LAYOUT} (${GITHUB_SHA:0:7})" \
-            --notes "Native archived part-prefix previews rebuilt using the original Arachne viewport and pinned external V8 visuals. This is not historical keyboard or verified GUI capture. GitHub Pages previews are unchanged. A failed verification leaves this release as a draft; inspect manually rather than overwriting."
-          VERIFY="$RUNNER_TEMP/verify-release"; mkdir "$VERIFY"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$VERIFY"
-          cmp SHA256SUMS "$VERIFY/SHA256SUMS"
-          (cd "$VERIFY" && sha256sum -c SHA256SUMS)
-          diff <(find . -maxdepth 1 -type f -printf '%f\n' | sort) <(find "$VERIFY" -maxdepth 1 -type f -printf '%f\n' | sort)
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,tagName,assets

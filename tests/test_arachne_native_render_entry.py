@@ -1,0 +1,87 @@
+# test-suite: unit
+"""Actual CLI no-fallback controls, and read-only full-plan matrix contract."""
+from pathlib import Path
+import hashlib,json,os,shutil,subprocess,sys,tempfile,textwrap,unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+NODE=shutil.which("node")
+WORKFLOW=ROOT/".github/workflows/arachne-directed-preview.yml"
+
+@unittest.skipUnless(NODE,"Node is required to exercise native render CLI")
+class NativeRenderEntry(unittest.TestCase):
+    def check_rejected(self,args,reason):
+        result=subprocess.run([NODE,str(ROOT/"scripts/arachne_native_render.mjs"),*args],cwd=ROOT,
+                              stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=20)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn(reason,result.stderr)
+    def test_without_mode_or_plan_never_selects_fixed(self):
+        self.check_rejected(["--input","missing"],"Explicit --mode legacy-fixed or directed-proof required")
+        self.check_rejected(["--mode","directed-proof","--input","missing"],"Directed proof requires --camera-plan")
+    def test_incompatible_legacy_and_director_flags_reject_before_source_io(self):
+        self.check_rejected(["--mode","legacy-fixed","--camera-plan","missing"],"Legacy fixed rendering does not accept directed arguments")
+        self.check_rejected(["--mode","directed-proof","--camera-plan","missing","--seconds-per-part","1"],"never uses a fixed seconds-per-part override")
+        self.check_rejected(["--mode","directed-proof","--mode","legacy-fixed"],"Unknown, duplicate or empty argument")
+        self.check_rejected(["--mode","legacy-fixed","--mod","unknown"],"Unknown, duplicate or empty argument")
+
+class DirectedPlanMatrix(unittest.TestCase):
+    def run_matrix(self,source,render=False,annex=False,mutate=None):
+        text=WORKFLOW.read_text()
+        code=textwrap.dedent(text.split("          python - <<'PYPLAN'\n",1)[1].split("\n          PYPLAN",1)[0])
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);d=root/"v8-inputs"/source/"chapter-plans";d.mkdir(parents=True)
+            rows=[]
+            for start,end,chapter in [(1,2,1),(3,4,2)]:
+                name=f"chapter-{start:06d}-{end:06d}.json"
+                raw=json.dumps({"sourceStart":start,"sourceStepCount":end-start+1}).encode()
+                (d/name).write_bytes(raw)
+                rows.append({"start":start,"end":end,"chapter":chapter,"kind":"director","planFile":name,"planSha256":hashlib.sha256(raw).hexdigest()})
+            if annex:rows.append({"start":5,"end":5,"kind":"fixed-native-material-annex","planFile":None,"planSha256":None})
+            idx={"schema":"arachne-native-chapter-index-v1","complete":False,"sourceTotalSteps":5 if annex else 4,"entries":rows}
+            if mutate:mutate(idx)
+            (d/"chapter-index.json").write_text(json.dumps(idx))
+            out=root/"outputs"
+            result=subprocess.run([sys.executable,"-c",code],env={**os.environ,"SCENE":source+"-all-chapters",
+                                  "RENDER_ALL":str(render).lower(),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
+            return result,dict(line.split("=",1) for line in out.read_text().splitlines()) if out.exists() else {}
+    def test_plan_only_has_all_director_ranges_no_release(self):
+        ret,values=self.run_matrix("n20")
+        self.assertEqual(ret.returncode,0,ret.stderr)
+        self.assertEqual(values["render"],"false")
+        self.assertEqual(values["combine"],"false")
+        self.assertEqual([(r["start"],r["end"]) for r in json.loads(values["matrix"])["include"]],[(1,2),(3,4)])
+    def test_full_render_requests_combine_only_after_all_chapters(self):
+        ret,values=self.run_matrix("n20",render=True)
+        self.assertEqual(ret.returncode,0,ret.stderr)
+        self.assertEqual(values["render"],"true")
+        self.assertEqual(values["combine"],"true")
+        self.assertEqual(values["scene"],"n20")
+    def test_annex_is_never_silently_dropped_from_requested_full_render(self):
+        ret,values=self.run_matrix("n21",annex=True)
+        self.assertEqual(ret.returncode,0,ret.stderr)
+        self.assertEqual(values["render"],"false")
+        self.assertIn("fixed-native-material-annex",ret.stdout)
+        ret,values=self.run_matrix("n21",annex=True,render=True)
+        self.assertNotEqual(ret.returncode,0)
+        self.assertEqual(values,{})
+        self.assertIn("Full directed proof has unsupported states",ret.stderr)
+    def test_exact_matrix_rejects_gap_and_wrong_plan_hash(self):
+        for change in (lambda idx:idx["entries"][1].update(start=4),lambda idx:idx["entries"][1].update(planSha256="0"*64)):
+            ret,values=self.run_matrix("n20",render=True,mutate=change)
+            self.assertNotEqual(ret.returncode,0)
+            self.assertEqual(values,{})
+    def test_proof_workflow_has_no_publisher_and_legacy_full_is_explicit(self):
+        wf=WORKFLOW.read_text()
+        self.assertIn("contents: read",wf)
+        self.assertNotIn("contents: write",wf)
+        self.assertNotIn("gh release",wf)
+        self.assertNotIn("publish:",wf)
+        self.assertIn("--mode directed-proof",wf)
+        self.assertIn("director-proof-shard-",wf)
+        self.assertIn("--plan \"$INPUT/chapter-plans/chapter-index.json\"",wf)
+        self.assertIn("needs: [plan, render]",wf)
+        legacy=(ROOT/".github/workflows/arachne-full-release.yml").read_text()
+        self.assertIn("--mode legacy-fixed",legacy)
+        self.assertIn("Direct publication retired",legacy)
+        self.assertNotIn("contents: write",legacy)
+        self.assertNotIn("gh release create",legacy)
+if __name__=="__main__":unittest.main()

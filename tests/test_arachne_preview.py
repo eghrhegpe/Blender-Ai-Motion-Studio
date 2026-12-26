@@ -176,6 +176,7 @@ class ArachnePreviewTest(unittest.TestCase):
                 self.assertEqual(cmd[0], str(explicit))
                 self.assertTrue(cmd[1].endswith("arachne_native_render.mjs"))
                 flags = dict(zip(cmd[2::2], cmd[3::2]))
+                self.assertEqual(flags["--mode"], "legacy-fixed")
                 self.assertEqual((flags["--start"], flags["--end"]), ("4", "6"))
                 self.assertEqual(flags["--runtime"], str(runtime))
                 self.assertEqual(flags["--v8-dir"], str(v8))

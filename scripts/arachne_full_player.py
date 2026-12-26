@@ -10,10 +10,10 @@ from pathlib import Path
 import re
 
 from arachne_native_batch_nav import native_batch_navigation, observation_rates
+from arachne_timing_projection import from_manifest, check_duration, FIXED_MERGED, DIRECTED_MERGED, MAX_EVIDENCE_BYTES
 from attribution_display import attribution_summary_text
 
 HERE = Path(__file__).resolve().parent
-MAX_EVIDENCE_BYTES = 16 * 1024 * 1024
 HEX = re.compile(r"[0-9a-f]{64}")
 
 
@@ -22,41 +22,62 @@ def require(ok, message):
         raise ValueError("Full-film navigation: " + message)
 
 
-def read_hashed(path, expected):
+def read_hashed_bytes(path, expected):
     require(isinstance(expected, str) and HEX.fullmatch(expected), "invalid evidence digest")
     path = Path(path)
     require(not path.is_symlink() and path.is_file() and path.stat().st_size <= MAX_EVIDENCE_BYTES,
             "invalid evidence file")
     raw = path.read_bytes()
     require(hashlib.sha256(raw).hexdigest() == expected, "evidence digest mismatch")
-    return json.loads(raw)
+    return raw
+
+
+def read_hashed(path, expected):
+    return json.loads(read_hashed_bytes(path, expected))
 
 
 def navigation(row, manifest_path, steps_path):
     """Bind presentation timing to the actual verified published video and state order."""
     manifest = read_hashed(manifest_path, row.get("manifestSHA256"))
     total = row["totalSteps"]
-    require(manifest.get("schema") == "arachne-native-v8-merged-v1"
+    require(manifest.get("schema") in (FIXED_MERGED, DIRECTED_MERGED)
+            and manifest["schema"] == row.get("timingSchema", FIXED_MERGED)
             and manifest.get("scene") == row["scene"] and manifest.get("layout") == row["format"]
             and manifest.get("mode") == "full" and manifest.get("complete") is True
             and manifest.get("video") == row["video"]
             and manifest.get("totalSteps") == manifest.get("renderedSteps") == total
-            and row["durationSeconds"] == total
             and manifest.get("fps") == row["fps"] == 24
-            and manifest.get("encodedFrameCount") == total * 24
             and (manifest.get("width"), manifest.get("height")) == (row["width"], row["height"]),
             "wrong manifest scene, media or timing")
     source = manifest["source"]
     require(source["archiveSha256"] == row["sourceArchiveSha256"], "wrong archive")
     step_sha = source["stepsSha256"]
-    spec = read_hashed(steps_path, step_sha)
+    spec_raw = read_hashed_bytes(steps_path, step_sha)
+    spec = json.loads(spec_raw)
     require(spec.get("schema") == "arachne-full-derived-v1" and spec.get("scene") == row["scene"]
             and spec["sourceArchive"]["sha256"] == row["sourceArchiveSha256"],
             "wrong step source")
     steps, annex = spec["steps"], spec["glassAnnex"]
     require(type(spec["perPartReplayVerified"]) is bool, "invalid CLI proof status")
-    require(len(steps) + int(bool(annex)) == total and len(manifest["frames"]) == total,
-            "wrong step count")
+    require(len(steps) + int(bool(annex)) == total, "wrong step count")
+    if manifest["schema"] == DIRECTED_MERGED:
+        require(manifest.get("publicReleaseEligible") is True,
+                "directed proof-only artifact is not a verified public film")
+    timing = from_manifest(spec_raw, manifest)
+    require(timing["complete"] and timing["sourceStart"] == 1 and timing["sourceEnd"] == total,
+            "wrong projected source range")
+    check_duration(row["durationSeconds"], timing["encodedFrameCount"])
+    if manifest["schema"] == DIRECTED_MERGED or "encodedFrameCount" in row:
+        require(type(row.get("encodedFrameCount")) is int and
+                row["encodedFrameCount"] == timing["encodedFrameCount"], "wrong indexed encoded frame count")
+    # The directed manifest may contain multiple captures of the same step.
+    # The shared timing projection verifies contiguous half-open intervals;
+    # native source identity must still match on EVERY captured source row.
+    frames_by_step = [[] for _ in range(total)]
+    for f in manifest["frames"]:
+        require(type(f.get("step")) is int and 1 <= f["step"] <= total, "frame step outside source")
+        frames_by_step[f["step"]-1].append(f)
+    require(all(frames_by_step), "missing original state capture")
     chapters, parts, notes = [], [], []
     note_index = {}
     cursor = 0
@@ -71,11 +92,12 @@ def navigation(row, manifest_path, steps_path):
         chapters.append({"index": n, "title": c["title"], "cue": c["chapterCue"],
                          "start": cursor, "end": end})
         for i in range(cursor, end):
-            s, f = steps[i], manifest["frames"][i]
+            s = steps[i]
             require(s["chapter"] == n and s["chapterTitle"] == c["title"] and
-                    f["step"] == f["visible"] == i + 1 and
-                    f["name"] == s["name"] and f["node"] == s["node"] and
-                    f["glassApplied"] is False and f["hasHistoricalKeys"] is False,
+                    all(f["step"] == f["visible"] == i + 1 and
+                        f["name"] == s["name"] and f["node"] == s["node"] and
+                        f["glassApplied"] is False and f["hasHistoricalKeys"] is False
+                        for f in frames_by_step[i]),
                     "frame does not match native step")
             p, gui, teaching = s["params"], s["gui"], s["teaching"]
             require(gui["status"] == "candidate-not-executed" and teaching["status"] == gui["status"]
@@ -102,11 +124,11 @@ def navigation(row, manifest_path, steps_path):
         cursor = end
     require(cursor == len(steps), "chapter ranges do not cover all parts")
     if annex:
-        f = manifest["frames"][-1]
         require(annex["kind"] == "material-transform-not-native-part-add"
                 and annex["chapter"] == len(spec["chapters"])
-                and f["step"] == total and f["visible"] == len(steps)
-                and f["node"] is None and f["glassApplied"] is True and f["hasHistoricalKeys"] is False,
+                and all(f["step"] == total and f["visible"] == len(steps)
+                        and f["node"] is None and f["glassApplied"] is True and f["hasHistoricalKeys"] is False
+                        for f in frames_by_step[-1]),
                 "derived material state is not a separate final state")
         c = annex["chapter"]
         chapters.append({"index": c, "title": annex["chapterTitle"], "cue": annex["status"],
@@ -119,11 +141,13 @@ def navigation(row, manifest_path, steps_path):
     require(all(isinstance(c["title"], str) and isinstance(c["cue"], str) for c in chapters)
             and all(isinstance(s["name"], str) for s in parts), "invalid display labels")
     batch_navigation = native_batch_navigation(spec)
-    return {"scene": row["scene"], "stepsSha256": step_sha, "fps": 24, "totalSteps": total,
+    return {"scene": row["scene"], "stepsSha256": step_sha, "fps": timing["fps"], "totalSteps": total,
+            "timing": timing,
             "coordinateFrame": spec["coordinateFrame"], "perPartReplayVerified": spec["perPartReplayVerified"],
             "chapters": chapters, "parts": parts, "guiNotes": notes,
             "batchNavigation": batch_navigation,
-            "observationRates": observation_rates(spec, batch_navigation)}
+            "observationRates": ([1] * total if manifest["schema"] == DIRECTED_MERGED
+                                 else observation_rates(spec, batch_navigation))}
 
 
 def ready_entries(entries):
@@ -141,18 +165,23 @@ def build_player(item, entries, attribution=None):
         return {}
     # Only source-identical and time-identical verified mirrors can switch format.
     # A different full source remains downloadable in its own gallery row.
-    ready.sort(key=lambda e: (e["row"]["format"] != "portrait", e["row"]["format"]))
+    # Prefer the verified semantic production film over a legacy portrait.
+    # Never promise cross-format sync between different timing contracts.
+    ready.sort(key=lambda e: (e["row"].get("timingSchema", FIXED_MERGED) != DIRECTED_MERGED,
+                              e["row"]["format"] != "portrait", e["row"]["format"]))
     preferred = ready[0]
     data = dict(preferred["navigation"])
     data["formats"] = {
         e["row"]["format"]: {"src": Path(e["out"]).name, "width": e["row"]["width"], "height": e["row"]["height"],
                              "download": e["download"]}
         for e in ready if e["navigation"] == preferred["navigation"]
+        and e["row"].get("timingSchema", FIXED_MERGED) == preferred["row"].get("timingSchema", FIXED_MERGED)
     }
     data["defaultFormat"] = preferred["row"]["format"]
     scene = item["id"]
     data["sourceCommit"] = preferred["row"]["sourceCommit"]
-    derived = preferred.get("observation")
+    derived = (preferred.get("observation") if preferred["row"].get("timingSchema", FIXED_MERGED) == FIXED_MERGED
+               else None)
     observation_html = observation_button = observation_script = ""
     if derived is not None:
         plan = derived["plan"]

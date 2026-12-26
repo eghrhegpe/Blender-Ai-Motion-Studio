@@ -5,7 +5,7 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from arachne_director_verify import STATIC_SCRIM,_static_header_assets,_verify_static_header_pixels
+from arachne_director_verify import STATIC_SCRIM,_static_header_assets,_verify_static_header_pixels,_verify_empty_static_header
 
 class StaticHeaderTest(unittest.TestCase):
     def test_exact_glyph_derived_mask_and_pixel_tampering(self):
@@ -19,6 +19,33 @@ class StaticHeaderTest(unittest.TestCase):
                 return im.tobytes()
         with patch('arachne_director_verify._raw_evidence',side_effect=fixture_rgba), patch('arachne_director_verify.subprocess.check_output',side_effect=FileNotFoundError('ffmpeg intentionally unavailable in pure unit test')):
             self._exercise_synthetic_mask()
+
+    def test_semantic_measured_band_does_not_ignore_actual_header_overlap(self):
+        # Geometry may occupy rows 168/169 outside the actual compact mask.
+        # The original 170px legacy test remains unchanged; the semantic band
+        # still checks its exact pixels both inside and outside the mask.
+        w,h=200,180
+        glyph=np.zeros((h,w,4),np.uint8);glyph[5:10,10:50]=[215,183,124,255]
+        mask=np.zeros_like(glyph);mask[:20,5:55]=[16,29,36,237]
+        raw=np.zeros_like(glyph);raw[168:170,0:100]=[244,225,194,255]
+        bg=np.zeros((20,w,4),np.uint8);bg[:]=[40,50,60,255]
+        a=mask[:20,:,3:4]/255;surface=bg[:,:,:3]*(1-a)+mask[:20,:,:3]*a
+        ga=glyph[:20,:,3:4]/255
+        actual=np.zeros_like(raw);actual[:20,:,:3]=np.floor(surface*(1-ga)+glyph[:20,:,:3]*ga+.5).astype(np.uint8)
+        actual[:20,:,3]=255
+        frame={"detailTransition":{}}
+        assets=(glyph,mask)
+        with patch("arachne_director_verify._pinned_background_band",return_value=bg.tobytes()):
+            e,n,gn=_verify_empty_static_header(raw.tobytes(),actual.tobytes(),w,h,assets,frame,Path("."),None,measured_band_only=True)
+            self.assertLess(e/n,1);self.assertGreaterEqual(gn,300)
+            with self.assertRaisesRegex(ValueError,"native top band"):
+                _verify_empty_static_header(raw.tobytes(),actual.tobytes(),w,h,assets,frame,Path("."),None)
+            broken=raw.copy();broken[8,20]=[255,255,255,255]
+            with self.assertRaisesRegex(ValueError,"native top band"):
+                _verify_empty_static_header(broken.tobytes(),actual.tobytes(),w,h,assets,frame,Path("."),None,measured_band_only=True)
+            damaged=actual.copy();damaged[2,1,:3]=[1,1,1]
+            with self.assertRaisesRegex(ValueError,"outside measured mask"):
+                _verify_empty_static_header(raw.tobytes(),damaged.tobytes(),w,h,assets,frame,Path("."),None,measured_band_only=True)
 
     def _exercise_synthetic_mask(self):
         w,h=1280,720

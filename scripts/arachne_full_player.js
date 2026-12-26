@@ -5,8 +5,28 @@ const hasBatches=Boolean(units.length&&$('batch')&&$('batchEnd')&&$('pauseUnit')
 const controls=['chapter','prev','next','stepInput','go','play','practice','speed','observe',...(hasBatches?['batch','batchEnd','pauseUnit']:[])].map($).filter(Boolean);
 let valid=false, switching=false, pending=null, armed=null, committed=null, armedKind='part', committedKind='part', shown=-1, currentFormat=data.defaultFormat;
 const total=data.totalSteps,fps=data.fps;
-const at=t=>Math.max(1,Math.min(total,Math.floor(t)+1));
-const midpoint=i=>i-.5;
+// The sole source is the validated manifest projection supplied by Python.
+const timing=data.timing;
+const rows=timing?.steps;
+const timingValid=timing?.complete===true&&timing?.fps===fps&&fps===24&&
+ Number.isInteger(total)&&total>0&&timing.sourceStart===1&&timing.sourceEnd===total&&timing.totalSteps===total&&
+ Number.isInteger(timing.introFrameCount)&&timing.introFrameCount>=0&&
+ Number.isInteger(timing.encodedFrameCount)&&Array.isArray(rows)&&rows.length===total&&
+ rows.every((r,i)=>r&&typeof r==="object"&&r.step===i+1&&Number.isInteger(r.startFrame)&&Number.isInteger(r.endFrame)&&
+  r.startFrame===(i?rows[i-1].endFrame:timing.introFrameCount)&&r.endFrame>r.startFrame)&&
+ rows.at(-1).endFrame===timing.encodedFrameCount;
+const duration=timingValid?timing.encodedFrameCount/fps:0;
+const stepStart=i=>rows[i-1].startFrame/fps;
+const stepEnd=i=>rows[i-1].endFrame/fps;
+const midpoint=i=>(rows[i-1].startFrame+rows[i-1].endFrame)/(2*fps);
+// Intro has no operation identity; binary search half-open intervals by real time.
+function at(t){
+ if(!timingValid||!Number.isFinite(t))return 0;
+ if(t<stepStart(1)&&timing.introFrameCount>0)return 0;
+ let lo=0,hi=total;
+ while(lo<hi){const m=(lo+hi)>>>1;if(t<rows[m].endFrame/fps)hi=m;else lo=m+1;}
+ return Math.min(total,lo+1);
+}
 const batchAt=i=>units.find(b=>i>b.start&&i<=b.end);
 function committedMessage(){return committedKind==='native-batch'?'已暂停在原生批次完成态。播放可继续下一批。':
  committedKind==='material-annex'?'已暂停在独立材质派生终态。':'已暂停在该件完成状态。播放可继续下一件。';}
@@ -23,7 +43,7 @@ const canObserve=Array.isArray(rates)&&rates.length===total&&rates.every(r=>r===
 // speed changes still opt out; never re-enable it on a seek or format switch.
 if(observe)observe.checked=Boolean(canObserve&&!$('practice').checked);
 const smart=()=>Boolean(canObserve&&observe?.checked&&!$('practice').checked);
-// The video and its 1 s source states stay unchanged. At 4× a normal
+// The legacy video and its source states stay unchanged. At 4× a normal
 // timeupdate interval (up to ~250 ms) can consume a whole representative
 // state before the browser reports the transition. Slow on the tail of the
 // repeated run instead. The frame callback path has a shorter guard; the
@@ -35,6 +55,7 @@ const slowdownLead=frameCadence?6/fps:1;
 function observationCadence(t){
  if(document.hidden)return {rate:1,reason:'后台保守速度'};
  const i=at(t)-1;
+ if(i<0)return {rate:1,reason:'片头原速'};
  if(rates[i]===1)return {rate:1,reason:'代表件或变化'};
  const last=at(t+slowdownLead)-1;
  for(let j=i+1;j<=last;j++)if(rates[j]===1)return {rate:1,reason:'接近代表件，提前减速'};
@@ -116,11 +137,19 @@ function renderDetail(s,c,b){
  for(const id of s.guiNoteIds)notes.append(e('li',data.guiNotes[id]));p.append(notes);}
  p.append(e('p',data.perPartReplayVerified?'已验证逐件 CLI（需先按离线包顺序准备工程与前序步骤）：':'真实逐件 CLI 配方，未逐件执行验证：'),e('code',s.cli));
 }
-function refreshHUD(){if(valid&&!switching&&!v.seeking)renderHUD(data.parts[at(v.currentTime)-1]);}
+function refreshHUD(){if(valid&&!switching&&!v.seeking){const i=at(v.currentTime);if(i>0)renderHUD(data.parts[i-1]);}}
 function update(){if(!valid||switching||v.seeking)return;
- const i=at(v.currentTime),s=data.parts[i-1],c=data.chapters.find(x=>x.index===s.chapter);
- $('counter').textContent=i+'/'+total+' · '+fmt(v.currentTime)+' / '+fmt(total);
+ const i=at(v.currentTime);
+ $('counter').textContent=(i?i+'/'+total:'片头')+' · '+fmt(v.currentTime)+' / '+fmt(duration);
  $('play').textContent=v.paused?'播放':'暂停';$('prev').disabled=i<=1;$('next').disabled=i>=total;
+ if(hasBatches)$('batchEnd').disabled=i===0;
+ if(i===0){
+  if(shown!==0){shown=0;$('partName').textContent='片头 · 尚未开始建模';$('evidence').textContent='成品预览 · 非操作步骤';
+   hud?.replaceChildren();$('params').replaceChildren(e('p','片头没有对应建模操作。'));$('stepInput').value=1;
+   $('chapter').value='';if(hasBatches)$('batch').value='';}
+  cadence();return;
+ }
+ const s=data.parts[i-1],c=data.chapters.find(x=>x.index===s.chapter);
  if(shown!==i){shown=i;renderHUD(s);$('partName').textContent=s.name;if(document.activeElement!==$('stepInput'))$('stepInput').value=i;
  $('evidence').textContent=s.annex?'独立材质派生 · GUI 未核验':(data.perPartReplayVerified?'逐件 CLI 已验证':'逐件 CLI 配方')+' · GUI 未核验';
  $('chapter').value=String(c.index);const b=hasBatches?batchAt(i):null;if(b){$('batch').value=String(b.index);$('batchEnd').textContent=b.kind==='material-annex'?'派生终态':'批次完成态';}renderDetail(s,c,b);} cadence();
@@ -135,7 +164,7 @@ function mediaError(message){armed=null;valid=false;
   status('正在恢复原画幅…');v.src=data.formats[currentFormat].src;v.load();return;}
  pending=null;switching=false;disable(true);status(message);}
 function metadata(){const f=data.formats[currentFormat];
- valid=Number.isFinite(v.duration)&&Math.abs(v.duration-total)<=1/fps+.002
+ valid=timingValid&&Number.isFinite(v.duration)&&Math.abs(v.duration-duration)<=1/fps+.002
  &&v.videoWidth===f.width&&v.videoHeight===f.height;
  if(!valid){mediaError('视频与验证的逐件时间轴或画幅不匹配；仅能原生回放。');return}
  if(pending){pending.seeking=true;v.currentTime=Math.min(pending.time,v.duration);if(!v.seeking&&pending)finishSwitch();return}
@@ -143,17 +172,20 @@ function metadata(){const f=data.formats[currentFormat];
 function seekStep(i){if(!valid||switching)return;v.pause();armed=null;committed=null;v.currentTime=midpoint(Math.max(1,Math.min(total,i)));update();}
 function arm(){if(!valid||switching||!$('practice').checked||v.paused||v.seeking)return;
  if(hasBatches&&$('pauseUnit').value==='batch'){
-  let b=batchAt(at(v.currentTime));
+  let b=at(v.currentTime)===0?units[0]:batchAt(at(v.currentTime));
   if(b&&v.currentTime>=midpoint(b.end)-.005)b=units[units.indexOf(b)+1];
   armed=b?midpoint(b.end):null;armedKind=b?.kind||'part';return;
  }
- const i=at(v.currentTime)+(v.currentTime>=midpoint(at(v.currentTime))-.005?1:0);
+ const now=at(v.currentTime),i=now===0?1:now+(v.currentTime>=midpoint(now)-.005?1:0);
  armed=i<=total?midpoint(i):null;armedKind='part';}
 function maybeStop(t){if(armed===null||v.paused||v.seeking||switching||t<armed-.001)return;
  const target=armed;armed=null;committed=target;committedKind=armedKind;v.pause();v.currentTime=target;status(committedMessage());}
 function play(){if(!valid||switching)return;if(!v.paused){v.pause();return}
  if(v.ended)v.currentTime=0;committed=null;v.play().catch(()=>status('自动播放被浏览器阻止，可使用视频自身播放按钮。'));}
-for(const c of data.chapters){const opt=e('option',c.title+' · '+fmt(c.start)+'–'+fmt(c.end));opt.value=c.index;$('chapter').append(opt);}
+// Source chapter indexes stay unchanged. A fractional boundary is printed with
+// its actual seconds, not a synthetic state count.
+const boundary=t=>fmt(t)+(Math.abs(t-Math.floor(t))>1e-8?'.'+(t-Math.floor(t)).toFixed(3).slice(2):'');
+if(timingValid)for(const c of data.chapters){const opt=e('option',c.title+' · '+boundary(stepStart(c.start+1))+'–'+boundary(stepEnd(c.end)));opt.value=c.index;$('chapter').append(opt);}
 if(hasBatches){
  for(const b of units){
   const c=data.chapters.find(x=>x.index===b.chapter);
@@ -183,4 +215,4 @@ for(const b of document.querySelectorAll('[data-format]'))b.onclick=()=>{
  pending={from:currentFormat,time:v.currentTime,paused:v.paused,rate:v.playbackRate,failed:false,seeking:false};
  armed=null;committed=null;v.pause();switching=true;disable(true);currentFormat=f;v.src=data.formats[f].src;v.load();
 };
-if(v.readyState>=1)metadata();
+if(!timingValid){disable(true);status('完整影片时间轴与发布清单不一致；仅能原生回放。');}else if(v.readyState>=1)metadata();

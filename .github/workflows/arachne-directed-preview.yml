@@ -6,8 +6,12 @@ on:
       scene:
         description: Verified native chapter preview
         type: choice
-        options: [n21-bench-reveal, n20-floor]
+        options: [n21-bench-reveal, n20-floor, n19-all-chapters, n20-all-chapters, n21-all-chapters]
         default: n21-bench-reveal
+      render_all:
+        description: Render all verified chapter candidates (proof only; default plan-only)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -21,6 +25,9 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       width: ${{ steps.plan.outputs.width }}
       height: ${{ steps.plan.outputs.height }}
+      render: ${{ steps.plan.outputs.render }}
+      combine: ${{ steps.plan.outputs.combine }}
+      scene: ${{ steps.plan.outputs.scene }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,11 +39,12 @@ jobs:
         id: plan
         env:
           SCENE: ${{ inputs.scene }}
+          RENDER_ALL: ${{ inputs.render_all || false }}
           OPENBLAS_NUM_THREADS: '1'
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$SCENE" == n21-bench-reveal || "$SCENE" == n20-floor ]]
+          [[ "$SCENE" == n21-bench-reveal || "$SCENE" == n20-floor || "$SCENE" =~ ^n(19|20|21)-all-chapters$ ]]
           # Static-header pixel proof uses the independent FFmpeg decoder.
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             sudo apt-get update -qq
@@ -53,7 +61,14 @@ jobs:
           python tests/test_arachne_visibility_reveal_verify.py
           python tests/test_arachne_director_transition_verify.py
           python tests/test_arachne_static_header_verify.py
-          if [[ "$SCENE" == n21-bench-reveal ]]; then
+          python tests/test_arachne_native_render_entry.py
+          if [[ "$SCENE" == *-all-chapters ]]; then
+            SCENE_ID="${SCENE%-all-chapters}"
+            INPUT="$RUNNER_TEMP/v8-inputs/$SCENE_ID"
+            python scripts/arachne_full.py --root . --scene "$SCENE_ID" --out "$INPUT"
+            python scripts/arachne_director_plan.py "$INPUT/steps.json" "$INPUT/chapter-plans" --all-chapters
+            python scripts/arachne_director_plan.py "$INPUT/steps.json" "$INPUT/chapter-plans" --verify-existing
+          elif [[ "$SCENE" == n21-bench-reveal ]]; then
             python scripts/arachne_full.py --root . --scene n21 --out "$RUNNER_TEMP/v8-inputs/n21"
             python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n21/steps.json" "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json" --span-start 781 --span-end 796 --visibility-auto
             python tests/test_arachne_visibility_auto.py "$RUNNER_TEMP/v8-inputs/n21"
@@ -65,9 +80,27 @@ jobs:
             python tests/test_arachne_layout_prefix.py "$RUNNER_TEMP/v8-inputs/n20"
           fi
           python - <<'PYPLAN'
-          import json,os,pathlib
+          import hashlib,json,os,pathlib
           root=pathlib.Path(os.environ['RUNNER_TEMP'])/'v8-inputs'
-          if os.environ['SCENE']=='n21-bench-reveal':
+          selection=os.environ['SCENE'];all_chapters=selection.endswith('-all-chapters')
+          render=not all_chapters or os.environ.get('RENDER_ALL')=='true'
+          if all_chapters:
+              scene=selection.removesuffix('-all-chapters'); d=root/scene/'chapter-plans'; idx=json.loads((d/'chapter-index.json').read_text())
+              assert idx['schema']=='arachne-native-chapter-index-v1' and idx['complete'] is False
+              rows=[]; previous=0; unsupported=[]
+              for row in idx['entries']:
+                  start,end=row['start'],row['end']; assert start==previous+1 and end>=start
+                  previous=end
+                  if row['kind']!='director': unsupported.append(row['kind']); continue
+                  name=row['planFile']; assert name==f'chapter-{start:06d}-{end:06d}.json'
+                  raw=(d/name).read_bytes(); assert hashlib.sha256(raw).hexdigest()==row['planSha256']
+                  p=json.loads(raw); assert p['sourceStart']==start and p['sourceStepCount']==end-start+1
+                  rows.append({'scene':scene,'start':start,'end':end,'id':f'{scene}-{start:06d}-{end:06d}','reveal':bool(p.get('visibilityClose')),'plan_file':name,'full_chapter':True})
+              assert previous==idx['sourceTotalSteps'] and rows and len(rows)<=256
+              if unsupported and render: raise SystemExit('Full directed proof has unsupported states: '+', '.join(unsupported))
+              print('Full plan only; never a release. Unsupported states: '+str(unsupported))
+              matrix={'include':rows}
+          elif selection=='n21-bench-reveal':
               p=json.loads((root/'n21/camera-plan.json').read_text())
               assert p['sourceStart']==781 and p['sourceStepCount']==16 and p['prebuiltContextCount']==780 and len(p['frames'])==108
               assert p['visibilityClose']['steps']==[786,787] and sum(r['mode']=='visibility-close' for r in p['frames'])==28
@@ -80,6 +113,9 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('matrix='+json.dumps(matrix,separators=(',',':')),file=f)
               print('width=1280',file=f);print('height=720',file=f)
+              print('render='+str(render).lower(),file=f)
+              print('combine='+str(all_chapters and render).lower(),file=f)
+              print('scene='+(scene if all_chapters else matrix['include'][0]['scene']),file=f)
           PYPLAN
       - uses: actions/upload-artifact@v4
         with:
@@ -91,6 +127,7 @@ jobs:
 
   render:
     needs: plan
+    if: ${{ needs.plan.outputs.render == 'true' }}
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -98,7 +135,7 @@ jobs:
     # Official upstream v0.4.0 ships a checked Windows package. Do not replace
     # open-source runtime release with an unpinned third-party Linux archive.
     runs-on: windows-2022
-    timeout-minutes: ${{ matrix.scene == 'n20' && 65 || 35 }}
+    timeout-minutes: ${{ (matrix.full_chapter || matrix.scene == 'n20') && 65 || 35 }}
     env:
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
@@ -107,6 +144,8 @@ jobs:
       END: ${{ matrix.end }}
       WIDTH: ${{ needs.plan.outputs.width }}
       HEIGHT: ${{ needs.plan.outputs.height }}
+      PLAN_FILE: ${{ matrix.plan_file }}
+      FULL_CHAPTER: ${{ matrix.full_chapter || false }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -210,28 +249,37 @@ jobs:
           $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson'
           $out=Join-Path $env:RUNNER_TEMP 'v8-render'
           $semanticArgs = @()
-          if ($env:SCENE -eq "n20") { $semanticArgs += "--native-placement"; $semanticArgs += "1" }
-          node scripts/arachne_native_render.mjs --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1 --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto @semanticArgs
+          if ($env:FULL_CHAPTER -eq 'true') {
+            Copy-Item (Join-Path $inputDir "chapter-plans/$env:PLAN_FILE") (Join-Path $inputDir "camera-plan.json")
+          } elseif ($env:SCENE -eq 'n20') { $semanticArgs += "--native-placement"; $semanticArgs += "1" }
+          node scripts/arachne_native_render.mjs --mode directed-proof --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto @semanticArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify native camera readback, states, captures and encoded movie
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          $headerArgs = @()
-          $headerArgs += '--require-hud-backdrop'
-          if ($env:SCENE -eq "n20") {
-            $pinnedV8 = Join-Path $env:GITHUB_WORKSPACE ".external-v8/workbench/console/scripts/lesson"
-            $headerArgs += "--v8-dir"; $headerArgs += $pinnedV8
-            python tests/test_arachne_empty_scene_header_actual.py (Join-Path $env:RUNNER_TEMP "v8-render") "$pinnedV8"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $inputDir=Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE"
+          $render=Join-Path $env:RUNNER_TEMP 'v8-render'
+          $out=Join-Path $env:RUNNER_TEMP 'directed-preview'
+          $pinnedV8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson'
+          if ($env:FULL_CHAPTER -eq 'true') {
+            # Reuse the release bundle's independent directed verifier/staging.
+            # Its variable-timing artifact is proof-only; this workflow cannot publish.
+            python scripts/arachne_v8_bundle.py shard --directed --input "$inputDir" --render "$render" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --v8-dir "$pinnedV8"
+          } else {
+            $headerArgs = @('--require-hud-backdrop')
+            if ($env:SCENE -eq 'n20') {
+              $headerArgs += '--v8-dir'; $headerArgs += $pinnedV8
+              python tests/test_arachne_empty_scene_header_actual.py "$render" "$pinnedV8"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            if ('${{ matrix.reveal }}' -eq 'true') { $headerArgs += '--require-visibility-close'; $headerArgs += '--require-safe-callout' }
+            python scripts/arachne_director_verify.py --input "$inputDir" --render "$render" --out "$out" --require-transition @headerArgs
           }
-          if ('${{ matrix.reveal }}' -eq 'true') { $headerArgs += '--require-visibility-close'; $headerArgs += '--require-safe-callout' }
-          python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview') --require-transition @headerArgs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: arachne-native-directed-preview-${{ matrix.scene }}
+          name: ${{ matrix.full_chapter && format('director-proof-shard-{0}-landscape', matrix.id) || format('arachne-native-directed-preview-{0}', matrix.scene) }}
           path: ${{ runner.temp }}/directed-preview/
           if-no-files-found: error
           retention-days: 14
@@ -239,7 +287,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: arachne-native-directed-preview-diagnostic-${{ matrix.scene }}
+          name: arachne-native-directed-preview-diagnostic-${{ matrix.full_chapter && matrix.id || matrix.scene }}
           path: |
             ${{ runner.temp }}/v8-render/frame-manifest.json
             ${{ runner.temp }}/v8-render/native-service.log
@@ -257,3 +305,46 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  combine:
+    needs: [plan, render]
+    if: ${{ needs.plan.outputs.combine == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SCENE: ${{ needs.plan.outputs.scene }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v8-derived-inputs
+          path: ${{ runner.temp }}/v8-inputs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: director-proof-shard-*
+          path: ${{ runner.temp }}/director-shards
+          merge-multiple: false
+      - name: Merge all independently verified chapter proof shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install numpy==2.2.6
+          INPUT="$RUNNER_TEMP/v8-inputs/$SCENE"
+          python scripts/arachne_v8_bundle.py combine --input "$INPUT" --plan "$INPUT/chapter-plans/chapter-index.json" --shards "$RUNNER_TEMP/director-shards" --out "$RUNNER_TEMP/director-proof" --scene "$SCENE" --mode full --layout landscape --width 1280 --height 720
+          (cd "$RUNNER_TEMP/director-proof" && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arachne-directed-proof-full-${{ needs.plan.outputs.scene }}-landscape
+          path: ${{ runner.temp }}/director-proof/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true

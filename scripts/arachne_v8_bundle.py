@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import tempfile
 from fractions import Fraction
+from arachne_timing_projection import from_manifest, merge_directed, DIRECTED_PART, DIRECTED_MERGED, MAX_EVIDENCE_BYTES
 
 
 def require(condition, message):
@@ -84,6 +85,12 @@ def video_probe(video, count, width, height, fps=24):
     return probe
 
 
+def thumbnail_args(video, width, height, all_frames=False):
+    w,h=(96,54) if width>=height else (54,96)
+    select='' if all_frames else 'select=not(mod(n\\,12)),'
+    return ['ffmpeg','-v','error','-threads','1','-i',str(video),'-vf',f'{select}scale={w}:{h}:flags=area','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],w,h
+
+
 def thumbnails(video, width, height):
     """Decode first and midpoint image of each one-second hold, for pixel/order evidence."""
     w,h=(96,54) if width>=height else (54,96)
@@ -105,18 +112,70 @@ def compare_captures(video, render, start, count, width, height):
     return {'samplesPerState':2,'width':w,'height':h,'maxMeanAbsoluteRGB8Error':worst,'thresholdRGB8':6,'method':'lossy thumbnail parity; first+middle of each state, not pixel-identical certification'}
 
 
+def decoded_digest(video,width,height,count,acc=None):
+    """Bounded-memory all-frame thumbnail sequence digest, including order."""
+    argv,w,h=thumbnail_args(video,width,height,True)
+    own=hashlib.sha256(); n=0; k=w*h*3
+    with subprocess.Popen(argv,stdout=subprocess.PIPE) as proc:
+        while True:
+            b=proc.stdout.read(k*64)
+            if not b: break
+            n+=len(b);own.update(b)
+            if acc is not None: acc.update(b)
+        require(proc.wait()==0,'thumbnail decoder failed')
+    require(n==count*k,'decoded frame sequence count mismatch')
+    return own.hexdigest()
+
+
+def canonicalize_preview(raw, receipt, source_bytes, plan_bytes):
+    """Only call on output of the independent native verifier; this does not run it."""
+    require(raw.get('schema')=='arachne-directed-preview-v1' and raw.get('complete') is False,
+            'not independently checkable directed preview')
+    require(receipt.get('schema')=='arachne-directed-preview-proof-v1' and receipt.get('status')=='passed' and
+            receipt.get('publicReleaseEligible') is False and receipt.get('source')==raw.get('source') and
+            receipt.get('video')==raw.get('video'),'director proof mismatch')
+    require(raw.get('cameraPlanSHA256')==hashlib.sha256(plan_bytes).hexdigest(),'directed camera plan digest mismatch')
+    plan=json.loads(plan_bytes)
+    require(plan.get('fps')==receipt.get('captureFPS') and plan.get('stepsSha256')==raw.get('source',{}).get('stepsSha256'),'director camera plan source/FPS mismatch')
+    from arachne_timing_projection import from_camera_plan
+    camera_timing=from_camera_plan(source_bytes,plan)
+    require((camera_timing['sourceStart'],camera_timing['sourceEnd'],camera_timing['encodedFrameCount'])==(raw['range']['start'],raw['range']['end'],raw['encodedFrameCount']),'director camera plan range mismatch')
+    fps=receipt.get('captureFPS');require(type(fps) is int and fps>0 and 24%fps==0,'invalid capture FPS')
+    factor=24//fps; rows=raw['frames']; n=len(rows)
+    require(n==receipt.get('nativeCaptures')==receipt.get('actualCameraReadbacks')==raw.get('frameCount') and
+            n*factor==receipt.get('encodedFrames')==raw.get('encodedFrameCount'),'directed proof counts mismatch')
+    require(receipt.get('threshold')==6 and 0<=receipt.get('maxThumbnailMeanRGB8Error',-1)<=6,'director parity proof')
+    r=raw['range'];require(receipt.get('sourceSteps')==r['end']-r['start']+1,'director source range mismatch')
+    require(receipt.get('sourceRange',r)==r,'director source range mismatch')
+    result=dict(raw,schema=DIRECTED_PART,complete=r['start']==1 and r['end']==raw['totalSteps'],
+                publicReleaseEligible=False,
+                introFrameCount=0,introFrames=[],frames=[])
+    for i,f in enumerate(rows):
+        require(f.get('outputFrame')==i and f.get('step')==plan['frames'][i].get('sourceStep'),'director capture index/state mismatch')
+        a,b=i*factor,(i+1)*factor
+        require(f.get('startFrame',a)==a and f.get('endFrame',b)==b,'director encoded interval mismatch')
+        result['frames'].append(dict(f,startFrame=a,endFrame=b))
+    from_manifest(source_bytes,result)
+    return result
+
+
 def verify_manifest(input_dir, manifest, start, end, width, height):
     data, _, total, digests = source(input_dir)
     size = end-start+1
+    directed=manifest.get('schema')==DIRECTED_PART
+    require(directed or manifest.get('schema')=='arachne-fixed-part-render-v1','unsupported shard manifest schema')
+    timing=from_manifest((input_dir/'steps.json').read_bytes(),manifest)
+    require((timing['sourceStart'],timing['sourceEnd'])==(start,end),'manifest timing range mismatch')
     require(1<=start<=end<=total, 'invalid requested range')
     require(manifest['renderer']=='arachne-native-v8' and manifest['status']=='passed', 'not a passed native V8 render')
     provenance=manifest['provenance']
     require(provenance['runtimeVersion']=='0.4.0' and provenance['v8Commit']=='853a9a6f6cd2e38b01aee0f79e3d8037efdcc359', 'runtime/V8 pin mismatch')
     require(manifest['source']==digests and manifest['totalParts']==len(data['steps']) and manifest['totalSteps']==total, 'manifest source/step mismatch')
     require(manifest['range']=={'start':start,'end':end}, 'manifest global range mismatch')
-    require(manifest['width']==width and manifest['height']==height and manifest['fps']==24 and manifest['secondsPerPart']==1, 'manifest format mismatch')
-    require(manifest['frameCount']==manifest['renderedSteps']==manifest['renderedDistinctStates']==size, 'manifest state count mismatch')
-    require(manifest['encodedFrameCount']==size*24 and abs(manifest['durationSeconds']-size)<1e-8, 'manifest encoded count mismatch')
+    require(manifest['width']==width and manifest['height']==height and manifest['fps']==24 and (directed or manifest['secondsPerPart']==1), 'manifest format mismatch')
+    if not directed:
+        require(manifest['frameCount']==manifest['renderedSteps']==manifest['renderedDistinctStates']==size, 'manifest state count mismatch')
+        require(manifest['encodedFrameCount']==size*24 and abs(manifest['durationSeconds']-size)<1e-8, 'manifest encoded count mismatch')
     annex = data.get('glassAnnex')
     if annex:
         glass = provenance['native']['glassProof']
@@ -130,15 +189,20 @@ def verify_manifest(input_dir, manifest, start, end, width, height):
             return (close(m['transmission'],transmission) and close(m['roughness'],pbr['roughnessFactor']) and close(m['metalness'],pbr['metallicFactor']) and close(m['opacity'],pbr['baseColorFactor'][3]) and isinstance(m['color'],list) and len(m['color'])==3 and all(close(x,y) for x,y in zip(m['color'],pbr['baseColorFactor'][:3])) and m['transparent'] is False and (opaque or close(m['ior'],derived['extensions']['KHR_materials_ior']['ior'])))
         require(match_glass(glass['before'][0],False),'final glass PBR proof differs from source')
     frames = manifest['frames']
-    require([f['step'] for f in frames]==list(range(start,end+1)), 'frame range missing, duplicated or reordered')
-    require(len({f['sha256'] for f in frames})==size and all(re.fullmatch('[0-9a-f]{64}',f['sha256']) for f in frames), 'duplicate/invalid image digest')
-    for f in frames:
+    if not directed:
+        require([f['step'] for f in frames]==list(range(start,end+1)), 'frame range missing, duplicated or reordered')
+        require(len({f['sha256'] for f in frames})==size, 'duplicate image digest')
+    else:
+        for i,f in enumerate(manifest['introFrames'],1):
+            require(f['file']==f'intro-frames/{i:06d}.png' and re.fullmatch('[0-9a-f]{64}',f['sha256']), 'invalid intro capture file/digest')
+    require(all(re.fullmatch('[0-9a-f]{64}',f['sha256']) for f in frames), 'invalid image digest')
+    for i,f in enumerate(frames,1):
         n=f['step']
         require(f['visible']==min(n,len(data['steps'])), f'visible count at {n}')
         require(f.get('hasHistoricalKeys') is False, f'unsupported historical GUI key claim at {n}')
         require(f['node']==(data['steps'][n-1]['node'] if n<=len(data['steps']) else None), f'active node at {n}')
         require(bool(f.get('glassApplied',False))==(n>len(data['steps'])), f'glass step at {n}')
-        require(f['file']==f'frames/{n:06d}.png', f'frame filename at {n}')
+        require(f['file']==f'frames/{i if directed else n:06d}.png', f'frame filename at {n}')
         if annex:
             material=f['glassMaterial'];require(isinstance(material,list) and len(material)==1 and match_glass(material[0],n<=len(data['steps'])),f'glass PBR differs at {n}')
     return frames
@@ -149,6 +213,8 @@ def sums(directory):
 
 
 def check_sums(directory):
+    require(all(p.is_file() and not p.is_symlink() for p in directory.iterdir()),
+            'unexpected nested or linked shard asset')
     listed = {}
     for line in (directory/'SHA256SUMS').read_text().splitlines():
         h, sep, name = line.partition('  ')
@@ -159,20 +225,51 @@ def check_sums(directory):
 
 
 def shard(args):
-    manifest=load(args.render/'frame-manifest.json')
+    source_bytes=(args.input/'steps.json').read_bytes()
+    raw=load(args.render/'frame-manifest.json');manifest=raw;director_receipt=None
+    if getattr(args,'directed',False):
+        require(raw.get('schema')=='arachne-directed-preview-v1' and args.v8_dir is not None,
+                'directed shard requires raw preview and pinned V8 directory')
+        from arachne_director_verify import verify
+        with tempfile.TemporaryDirectory() as tmp:
+            verified=Path(tmp)/'verified'
+            plan=load(args.input/'camera-plan.json')
+            close=bool(plan.get('visibilityClose'))
+            verify(args.input,args.render,verified,True,True,None,close,close,args.v8_dir)
+            director_receipt=load(verified/'preview-proof.json')
+        manifest=canonicalize_preview(raw,director_receipt,source_bytes,(args.input/'camera-plan.json').read_bytes())
+    else:
+        require(raw.get('schema')=='arachne-fixed-part-render-v1','directed render must use independent verification gate')
     frames=verify_manifest(args.input,manifest,args.start,args.end,args.width,args.height)
-    for f in frames:
-        p=args.render/f['file'];require(p.is_file() and sha(p)==f['sha256'], f'capture bytes mismatch: {f["step"]}')
+    directed=manifest['schema']==DIRECTED_PART
+    for f in manifest.get('introFrames',[])+frames:
+        p=args.render/f['file'];require(p.is_file() and sha(p)==f['sha256'], f'capture bytes mismatch: {f["file"]}')
     video=args.render/'lesson.mp4'
     require(manifest['video']['file']=='lesson.mp4' and manifest['video']['sha256']==sha(video) and manifest['video']['bytes']==video.stat().st_size, 'shard video digest mismatch')
-    probe=video_probe(video,len(frames)*24,args.width,args.height)
-    pixels=compare_captures(video,args.render,args.start,len(frames),args.width,args.height)
+    probe=video_probe(video,manifest['encodedFrameCount'],args.width,args.height)
+    if directed:
+        pixels={'method':'directed-capture-span-v1','decodedFramesCompared':manifest['encodedFrameCount'],
+                'maxMeanAbsoluteRGB8Error':director_receipt['maxThumbnailMeanRGB8Error'],'thresholdRGB8':6}
+    else:
+        pixels=compare_captures(video,args.render,args.start,len(frames),args.width,args.height)
     args.out.mkdir(parents=True, exist_ok=False)
-    shutil.copyfile(video,args.out/'lesson.mp4');shutil.copyfile(args.render/'frame-manifest.json',args.out/'frame-manifest.json')
-    samples=[]
-    for i in sorted({0,len(frames)//2,len(frames)-1}):
-        f=frames[i];name=f'sample-{f["step"]:06d}.png'
-        shutil.copyfile(args.render/f['file'],args.out/name);samples.append({'step':f['step'],'file':name,'sha256':f['sha256']})
+    shutil.copyfile(video,args.out/'lesson.mp4')
+    if directed:
+        save(args.out/'frame-manifest.json',manifest)
+        shutil.copyfile(args.render/'frame-manifest.json',args.out/'director-preview-manifest.json')
+        save(args.out/'director-proof.json',director_receipt)
+        shutil.copyfile(args.input/'camera-plan.json',args.out/'director-camera-plan.json')
+    else:
+        shutil.copyfile(args.render/'frame-manifest.json',args.out/'frame-manifest.json')
+    samples=[]; first={}
+    for f in frames:first.setdefault(f['step'],f)
+    states=list(first)
+    for i in sorted({0,len(states)//2,len(states)-1}):
+        f=first[states[i]];name=f'sample-{f["step"]:06d}.png'
+        shutil.copyfile(args.render/f['file'],args.out/name)
+        sample={'step':f['step'],'file':name,'sha256':f['sha256']}
+        if directed:sample.update(startFrame=f['startFrame'],endFrame=f['endFrame'])
+        samples.append(sample)
     save(args.out/'shard-proof.json',{'range':manifest['range'],'source':manifest['source'],'verifiedAllPNG':True,'samples':samples,'videoProbe':probe,'decodedCaptureParity':pixels})
     sums(args.out)
     print(f'verified shard {args.start}-{args.end}: {len(frames)} native captures')
@@ -184,44 +281,105 @@ def combine(args):
     require(proof['scene']==args.scene,'source scene differs from selected scene')
     target=total if args.mode=='full' else min(5,total)
     desc=load(args.plan)
-    require(desc['mode']==args.mode and desc['layout']==args.layout, 'plan differs from requested mode/layout')
-    ranges=sorted((r for r in desc['ranges'] if r['scene']==args.scene),key=lambda r:r['start'])
+    chapter_index=desc.get('schema')=='arachne-native-chapter-index-v1'
+    if chapter_index:
+        require(args.mode=='full' and args.layout=='landscape','chapter index proof supports full landscape only')
+        require(desc.get('complete') is False and desc.get('sourceStepsSha256')==digests['stepsSha256'] and
+                desc.get('glbSha256')==digests['glbSha256'] and desc.get('sourceTotalSteps')==total,'chapter index source mismatch')
+        require(args.plan.name=='chapter-index.json' and all(e.get('kind')=='director' for e in desc['entries']),
+                'chapter index contains unverified non-director states')
+        from arachne_director_plan import write_or_verify_chapters
+        require(write_or_verify_chapters(data,(args.input/'model.glb').read_bytes(),proof,
+                digests['stepsSha256'],args.plan.parent,verify=True)==desc,'chapter index proof mismatch')
+        ranges=[dict(e,scene=args.scene,total=total,id=f"{args.scene}-{e['start']:06d}-{e['end']:06d}") for e in desc['entries']]
+    else:
+        require(desc['mode']==args.mode and desc['layout']==args.layout, 'plan differs from requested mode/layout')
+        ranges=sorted((r for r in desc['ranges'] if r['scene']==args.scene),key=lambda r:r['start'])
     require(bool(ranges) and ranges[0]['start']==1 and ranges[-1]['end']==target, 'plan coverage mismatch')
     next_step=1;all_frames=[];shard_reports=[];clips=[];sample_map={};decoded=[]
+    directed=None;directed_manifests=[];encoded_cursor=0;decoded_stream=hashlib.sha256()
     for r in ranges:
         start,end=r['start'],r['end']
         require(start==next_step and r['total']==total and end>=start, 'plan ranges contain gap or overlap')
-        folder=args.shards/f'v8-shard-{r["id"]}-{args.layout}'
+        prefix='director-proof-shard' if chapter_index else 'v8-shard'
+        folder=args.shards/f'{prefix}-{r["id"]}-{args.layout}'
         check_sums(folder)
         manifest=load(folder/'frame-manifest.json');verify_manifest(args.input,manifest,start,end,args.width,args.height)
+        current_directed=manifest.get('schema')==DIRECTED_PART
+        if chapter_index:
+            require(current_directed and manifest['encodedFrameCount']==r['encodedFrameCount'] and
+                    sha(folder/'director-camera-plan.json')==r['planSha256'],'chapter stage does not match verified index plan')
+        require(directed is None or directed==current_directed,'mixed fixed/director shard schemas')
+        directed=current_directed
+        if directed:
+            raw=load(folder/'director-preview-manifest.json'); director_receipt=load(folder/'director-proof.json')
+            require(canonicalize_preview(raw,director_receipt,(args.input/'steps.json').read_bytes(),(folder/'director-camera-plan.json').read_bytes())==manifest,'canonical directed manifest differs from verified preview')
+            directed_manifests.append(manifest)
         receipt=load(folder/'shard-proof.json')
         require(receipt['verifiedAllPNG'] and receipt['source']==digests and receipt['range']==manifest['range'], 'shard proof mismatch')
-        parity=receipt['decodedCaptureParity'];require(parity['samplesPerState']==2 and parity['maxMeanAbsoluteRGB8Error']<=parity['thresholdRGB8']==6,'missing/failed decoded parity proof')
+        parity=receipt['decodedCaptureParity']
+        require(0<=parity['maxMeanAbsoluteRGB8Error']<=parity['thresholdRGB8']==6,'missing/failed decoded parity proof')
+        if directed:
+            require(parity.get('method')=='directed-capture-span-v1' and parity.get('decodedFramesCompared')==manifest['encodedFrameCount'] and parity['maxMeanAbsoluteRGB8Error']==director_receipt['maxThumbnailMeanRGB8Error'],'directed exhaustive parity proof mismatch')
+        else:require(parity.get('samplesPerState')==2,'legacy parity sample count mismatch')
         require(bool(receipt['samples']), 'missing evidence samples')
-        frame_by_step={f['step']:f for f in manifest['frames']}
+        frame_by_step={}
+        for f in manifest['frames']:frame_by_step.setdefault(f['step'],f)
         for item in receipt['samples']:
             require(item['file']==f'sample-{item["step"]:06d}.png' and sha(folder/item['file'])==item['sha256']==frame_by_step[item['step']]['sha256'], 'shard sample mismatch')
+            if directed:
+                ref=frame_by_step[item['step']]
+                require((item.get('startFrame'),item.get('endFrame'))==(ref['startFrame'],ref['endFrame']),'sample interval mismatch')
+                item=dict(item,startFrame=item['startFrame']+encoded_cursor,endFrame=item['endFrame']+encoded_cursor)
             sample_map[item['step']]=(folder/item['file'],item)
         v=folder/'lesson.mp4';require(sha(v)==manifest['video']['sha256'] and v.stat().st_size==manifest['video']['bytes'],'shard video changed')
-        video_probe(v,(end-start+1)*24,args.width,args.height);clips.append(v.resolve())
-        thumb,w,h=thumbnails(v,args.width,args.height);require(len(thumb)==(end-start+1)*2*w*h*3,'shard decoded sample count');decoded.append(thumb)
-        all_frames.extend(manifest['frames']);shard_reports.append({'range':manifest['range'],'manifestSHA256':sha(folder/'frame-manifest.json'),'videoSHA256':sha(v)})
+        video_probe(v,manifest['encodedFrameCount'],args.width,args.height);clips.append(v.resolve())
+        if directed:decoded_digest(v,args.width,args.height,manifest['encodedFrameCount'],decoded_stream)
+        else:
+            thumb,w,h=thumbnails(v,args.width,args.height);require(len(thumb)==(end-start+1)*2*w*h*3,'shard decoded sample count');decoded.append(thumb)
+        encoded_cursor+=manifest['encodedFrameCount']
+        all_frames.extend(manifest['frames']);shard_report={'range':manifest['range'],'manifestSHA256':sha(folder/'frame-manifest.json'),'videoSHA256':sha(v)}
+        if directed:
+            shard_report.update(directorPreviewSHA256=sha(folder/'director-preview-manifest.json'),directorProofSHA256=sha(folder/'director-proof.json'),directorCameraPlanSHA256=sha(folder/'director-camera-plan.json'),decodedFramesCompared=manifest['encodedFrameCount'])
+        shard_reports.append(shard_report)
         next_step=end+1
-    require([f['step'] for f in all_frames]==list(range(1,target+1)) and len({f['sha256'] for f in all_frames})==target, 'combined step gap / duplicate image SHA')
+    if directed:
+        merged_timing=merge_directed((args.input/'steps.json').read_bytes(),directed_manifests,args.mode)
+        require(merged_timing['encodedFrameCount']==encoded_cursor,'merged frame count mismatch')
+        # Raw per-capture HUD/camera, transition and pixel evidence stays in the verified shard.
+        # The public manifest keeps native source identity, timing, digest and the exact shard pointer.
+        public_keys={'step','visible','node','name','totalParts','glassApplied','hasHistoricalKeys','guiCandidate',
+                     'glassObjects','glassMaterial','file','sha256','nativeCaptureSha256','startFrame','endFrame'}
+        merged_timing['frames']=[dict({k:v for k,v in f.items() if k in public_keys},
+            shardId=next(r['id'] for r in ranges if r['start']<=f['step']<=r['end'])) for f in merged_timing['frames']]
+    else:
+        require([f['step'] for f in all_frames]==list(range(1,target+1)) and len({f['sha256'] for f in all_frames})==target, 'combined step gap / duplicate image SHA')
     args.out.mkdir(parents=True,exist_ok=False); video=args.out/f'{args.scene}-{args.mode}-{args.layout}.mp4'
     with tempfile.TemporaryDirectory() as t:
         ct=Path(t)/'concat.txt';require(all("'" not in p.as_posix() and '\n' not in p.as_posix() for p in clips), 'unsupported concat path')
         ct.write_text(''.join(f"file '{p.as_posix()}'\n" for p in clips),encoding='utf-8')
         subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-n','-f','concat','-safe','0','-i',str(ct),'-c','copy','-movflags','+faststart',str(video)],check=True)
-    probe=video_probe(video,target*24,args.width,args.height)
-    merged,w,h=thumbnails(video,args.width,args.height)
-    require(merged==b''.join(decoded),'merged video thumbnail sequence differs from shard order')
+    probe=video_probe(video,encoded_cursor,args.width,args.height)
+    if directed:
+        require(decoded_digest(video,args.width,args.height,encoded_cursor)==decoded_stream.hexdigest(),'merged video thumbnail sequence differs from shard order')
+    else:
+        merged,w,h=thumbnails(video,args.width,args.height)
+        require(merged==b''.join(decoded),'merged video thumbnail sequence differs from shard order')
     sample_records=[]
     for i in sorted(sample_map):
         p,record=sample_map[i];shutil.copyfile(p,args.out/record['file']);sample_records.append(record)
-    save(args.out/'frame-manifest.json',{'schema':'arachne-native-v8-merged-v1','scene':args.scene,'mode':args.mode,'layout':args.layout,'complete':args.mode=='full','source':digests,'totalSteps':total,'renderedSteps':target,'fps':24,'width':args.width,'height':args.height,'encodedFrameCount':target*24,'frames':all_frames,'shards':shard_reports,'samples':sample_records,'allPNGsBundled':False,'mergedDecodedSampleParity':True,'sampledFramesPerState':2,'video':{'file':video.name,'bytes':video.stat().st_size,'sha256':sha(video)},'videoProbe':probe})
+    manifest={'schema':'arachne-native-v8-merged-v1','scene':args.scene,'mode':args.mode,'layout':args.layout,'complete':args.mode=='full','source':digests,'totalSteps':total,'renderedSteps':target,'fps':24,'width':args.width,'height':args.height,'encodedFrameCount':target*24,'frames':all_frames,'shards':shard_reports,'samples':sample_records,'allPNGsBundled':False,'mergedDecodedSampleParity':True,'sampledFramesPerState':2,'video':{'file':video.name,'bytes':video.stat().st_size,'sha256':sha(video)},'videoProbe':probe}
+    if directed:
+        manifest.update(merged_timing,source=digests,decodedFramesCompared=encoded_cursor)
+        manifest.pop('sampledFramesPerState')
+        manifest['publicReleaseEligible']=False
+        from_manifest((args.input/'steps.json').read_bytes(),manifest)
+    save(args.out/'frame-manifest.json',manifest)
+    require((args.out/'frame-manifest.json').stat().st_size<=MAX_EVIDENCE_BYTES and
+            (args.input/'steps.json').stat().st_size<=MAX_EVIDENCE_BYTES,
+            'full film evidence exceeds shared staging limit; compact proof, do not silently remove navigation')
     shutil.copyfile(args.input/'proof.json',args.out/'source-proof.json');shutil.copyfile(args.input/'steps.json',args.out/'steps.json');sums(args.out);check_sums(args.out)
-    print(f'{args.scene}: verified merged {target} native states, {target*24} video frames')
+    print(f'{args.scene}: verified merged {target} native states, {encoded_cursor} video frames')
 
 
 def main():
@@ -230,7 +388,7 @@ def main():
     for name in ['shard','combine']:
         p=sub.add_parser(name);p.add_argument('--input',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--width',type=int,required=True);p.add_argument('--height',type=int,required=True)
         if name=='shard':
-            p.add_argument('--render',type=Path,required=True);p.add_argument('--start',type=int,required=True);p.add_argument('--end',type=int,required=True)
+            p.add_argument('--render',type=Path,required=True);p.add_argument('--start',type=int,required=True);p.add_argument('--end',type=int,required=True);p.add_argument('--directed',action='store_true');p.add_argument('--v8-dir',type=Path)
         else:
             p.add_argument('--scene',required=True,help='safe catalog scene ID');p.add_argument('--mode',choices=['smoke','full'],required=True);p.add_argument('--layout',choices=['landscape','portrait'],required=True);p.add_argument('--plan',type=Path,required=True);p.add_argument('--shards',type=Path,required=True)
     a=cli.parse_args(); {'plan':plan,'shard':shard,'combine':combine}[a.cmd](a)

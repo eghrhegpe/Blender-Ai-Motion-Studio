@@ -80,6 +80,8 @@ class FullPlayerTests(unittest.TestCase):
                 r,m,s,_=fixture("n21" if has else "n19",has); pp,ss=self.write(Path(d),r,m,s)
                 n=player.navigation(r,pp,ss)
                 self.assertEqual(n["totalSteps"],len(n["parts"]))
+                self.assertEqual(n["timing"]["introFrameCount"],0)
+                self.assertEqual(n["timing"]["steps"][0],dict(step=1,startFrame=0,endFrame=24))
                 self.assertEqual(len(n["chapters"]),3 if has else 2)
                 self.assertEqual(n["chapters"][1]["start"],1)
                 self.assertEqual(n["parts"][0]["params"]["size"],[1,2,3])
@@ -100,6 +102,75 @@ class FullPlayerTests(unittest.TestCase):
                 else:s["steps"].reverse()
                 pp,ss=self.write(Path(d),r,m,s)
                 with self.assertRaises(ValueError):player.navigation(r,pp,ss)
+
+    def test_directed_projection_and_duplicate_capture_guards(self):
+        for case in ("ok", "identity", "gap", "intro", "duration", "visible", "false_gui", "index_schema", "index_count", "proof_only", "missing_eligible"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as d:
+                r,m,s,_=fixture()
+                first,second=m["frames"]
+                m.update(schema="arachne-native-v8-directed-merged-v1", publicReleaseEligible=True,
+                         range={"start":1,"end":2}, introFrameCount=12,
+                         introFrames=[{"startFrame":0,"endFrame":12}],
+                         encodedFrameCount=54, durationSeconds=54/24,
+                         renderedDistinctStates=2, frameCount=3,
+                         frames=[dict(first,startFrame=12,endFrame=24),
+                                 dict(first,startFrame=24,endFrame=48),
+                                 dict(second,startFrame=48,endFrame=54)])
+                r.update(durationSeconds=54/24, timingSchema=m["schema"], encodedFrameCount=54)
+                if case=="identity": m["frames"][1]["name"]="wrong"
+                if case=="gap": m["frames"][1]["startFrame"]+=1
+                if case=="intro": m["introFrames"][0]["step"]=1
+                if case=="duration": r["durationSeconds"]=2
+                if case=="visible": m["frames"][1]["visible"]=2
+                if case=="false_gui": m["frames"][1]["hasHistoricalKeys"]=True
+                if case=="index_schema": r.pop("timingSchema")
+                if case=="index_count": r["encodedFrameCount"]=55
+                if case=="proof_only": m["publicReleaseEligible"]=False
+                if case=="missing_eligible": m.pop("publicReleaseEligible")
+                r["manifestSHA256"]=digest(j(m))
+                pp,ss=self.write(Path(d),r,m,s)
+                if case!="ok":
+                    with self.assertRaises(ValueError): player.navigation(r,pp,ss)
+                else:
+                    n=player.navigation(r,pp,ss)
+                    self.assertEqual(n["observationRates"],[1,1])
+                    self.assertEqual(n["timing"]["introFrameCount"],12)
+                    self.assertEqual(n["timing"]["steps"],[
+                        dict(step=1,startFrame=12,endFrame=48),
+                        dict(step=2,startFrame=48,endFrame=54)])
+                    self.assertEqual(n["totalSteps"],2)
+
+    def test_directed_preferred_over_legacy_portrait_without_false_format_sync(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            r,m,s,movie=fixture()
+            video=folder/"movie.mp4";video.write_bytes(movie)
+            def entry(row, manifest):
+                row=dict(row,manifestSHA256=digest(j(manifest)))
+                pp,ss=self.write(folder,row,manifest,s)
+                nav=player.navigation(row,pp,ss)
+                return {"row":row,"mirror":video,"navigation":nav,
+                        "download":row["url"],"out":"arachne/full/"+row["format"]+".mp4"}
+            portrait=entry(dict(r,format="portrait",width=720,height=1280),
+                           dict(m,layout="portrait",width=720,height=1280))
+            first,second=m["frames"]
+            directed=dict(m,schema="arachne-native-v8-directed-merged-v1",publicReleaseEligible=True,
+                          range={"start":1,"end":2},introFrameCount=0,introFrames=[],
+                          encodedFrameCount=36,durationSeconds=1.5,renderedDistinctStates=2,frameCount=2,
+                          frames=[dict(first,startFrame=0,endFrame=30),dict(second,startFrame=30,endFrame=36)])
+            landscape=entry(dict(r,timingSchema=directed["schema"],encodedFrameCount=36,durationSeconds=1.5),directed)
+            landscape["observation"]={"plan":{}}  # defensive: no second acceleration on a directed film
+            def data(entries):
+                outputs=player.build_player({"id":"n19","title":"fixture"},entries)
+                code=outputs["arachne/full/n19-data.js"].decode()
+                return json.loads(code.split(" = ",1)[1].rstrip(";\n"))
+            got=data([portrait,landscape])
+            self.assertEqual(got["defaultFormat"],"landscape")
+            self.assertEqual(set(got["formats"]),{"landscape"})
+            self.assertNotIn("observation",got)
+            # Unavailable/rejected directed navigation does not hide a valid legacy portrait.
+            bad=dict(landscape,navigation=None)
+            self.assertEqual(data([portrait,bad])["defaultFormat"],"portrait")
 
     def test_stage_stale_navigation_never_hides_retained_mp4(self):
         r,m,s,movie=fixture()

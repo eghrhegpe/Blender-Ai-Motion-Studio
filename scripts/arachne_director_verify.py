@@ -108,7 +108,7 @@ def _group_representatives(plan):
 def _detail_layout(plan):
     # Layout contract derives from the independently verified camera policy,
     # not a claimed manifest width. Historical V6/V7 preserve exact values.
-    auto=(plan.get('visibilityClose') or {}).get('policy')=='first-blocked-pair-v1'
+    auto=plan.get('semanticPolicy')=='verified-chapter-semantic-v1' or (plan.get('visibilityClose') or {}).get('policy')=='first-blocked-pair-v1'
     return (752,362,204,1.08) if auto else (832,346,195,1.16)
 
 def _linked_detail_steps(plan):
@@ -319,7 +319,7 @@ process.stdout.write(await sharp(png).extract({left:0,top:0,width:w,height:band}
     require(len(result)==w*band*4,'unexpected pinned background raster extent')
     return result
 
-def _verify_empty_static_header(layout,actual,w,h,assets,frame,render,v8_dir):
+def _verify_empty_static_header(layout,actual,w,h,assets,frame,render,v8_dir,measured_band_only=False):
     """A genuinely empty native top band still must show real V8 mask+glyph
     pixels over an independently generated pinned background."""
     import numpy as np
@@ -328,7 +328,10 @@ def _verify_empty_static_header(layout,actual,w,h,assets,frame,render,v8_dir):
     band=int(np.where(occupied)[0].max())+1
     A=np.frombuffer(layout,np.uint8).reshape(h,w,4)
     B=np.frombuffer(actual,np.uint8).reshape(h,w,4)
-    require(not np.any(A[:170,:,3]),'native top band is not entirely transparent')
+    # Semantic full-chapter framing verifies the actual measured header band
+    # rather than an unrelated 170px region; the exact background and glyph
+    # pixel checks below still cover every pixel of that measured band.
+    require(not np.any(A[:band if measured_band_only else 170,:,3]),'native top band is not entirely transparent')
     tr=frame['detailTransition']
     # Narrow layout-prefix proof: in this actual band no grid reaches the
     # compact header. Regenerate the *pinned V8* radial background without
@@ -499,6 +502,9 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     backed=m.get('hudBackdrop')==HUD_SCRIM;static=m.get('hudBackdrop')==STATIC_SCRIM;header_error=header_samples=header_contrast=0
     assets=_static_header_assets(m,render,w,h) if static else None
     empty_error=empty_samples=empty_glyph_samples=empty_frames=0
+    semantic=plan.get('semanticPolicy')=='verified-chapter-semantic-v1'
+    semantic_opaque_frames=0
+    measured_band=m.get('staticHeader',{}).get('maxY',-1)+1 if static else 0
     require(('hudBackdrop' not in m or ((backed or static) and _bound_geometry(plan))) and (not require_hud_backdrop or backed or static),'unexpected HUD scrim policy')
     for st,c in dmap.items():
         s=data['steps'][st-1];p=s['params'];base=first[st]
@@ -536,9 +542,13 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
             if static:
                 he,hn,hc=_verify_static_header_pixels(layout,actual_final,w,h,assets)
                 header_error+=he;header_samples+=hn;header_contrast+=hc
-                if plan.get('layoutPrefix')=='verified-first-chapter-layout-v1' and not any(layout[3:170*w*4:4]):
-                    ee,en,eg=_verify_empty_static_header(layout,actual_final,w,h,assets,f,render,v8_dir)
+                empty_band=measured_band if semantic else 170
+                if (semantic or plan.get('layoutPrefix')=='verified-first-chapter-layout-v1') and not any(layout[3:empty_band*w*4:4]):
+                    ee,en,eg=_verify_empty_static_header(layout,actual_final,w,h,assets,f,render,v8_dir,measured_band_only=semantic)
                     empty_error+=ee;empty_samples+=en;empty_glyph_samples+=eg;empty_frames+=1
+                elif semantic:
+                    require(hn>=300 and he/hn<=3,'semantic native header has insufficient actual opaque pixel proof')
+                    semantic_opaque_frames+=1
             elif backed:
                 he,hn,hc=_verify_header_backdrop(layout,actual_final,w,h)
                 header_error+=he;header_samples+=hn;header_contrast+=hc
@@ -612,11 +622,14 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     report={'requestedSteps':selected,'nativeDetailCaptures':len(captures),'shownSteps':sorted(shown),'shownFrames':len(shown_indices),'suppressedFrames':suppressed,'minProjectedMagnification':min(magnifications),'maxContextAlphaMAE':max(context_alpha_errors),'maxInsetRGBMAE':max(details_rgb_errors),'modelOverlapVerified':0,'pixelComparisonSteps':sorted(shown),'proofScope':'independent native detail capture; full raw context transformed (not cropped); selected representative states only'}
     if backed or static:
         opaque_ok=header_samples>=300 and (static or header_contrast>=100) and header_error/header_samples<=3
-        empty_ok=(static and plan.get('layoutPrefix')=='verified-first-chapter-layout-v1' and bool(transition)
+        empty_ok=(static and (semantic or plan.get('layoutPrefix')=='verified-first-chapter-layout-v1') and bool(transition)
                   and empty_frames==len(transition) and empty_samples>=300 and empty_glyph_samples>=300 and empty_error/empty_samples<=3)
+        if semantic:
+            require(empty_frames+semantic_opaque_frames==len(transition),'semantic static header proof missing a transition frame')
         require(opaque_ok or empty_ok,'HUD scrim missing or inconsistent with native pixels')
         report['hudBackdrop']={'verifiedOpaquePixelRGBSamples':header_samples,'lightBackgroundPixels':header_contrast,'meanRGBMAE':header_error/header_samples if opaque_ok else empty_error/empty_samples,'rawNativeUnchanged':True}
-        if empty_ok:report['hudBackdrop'].update(emptyNativeHeaderFrames=empty_frames,verifiedPinnedBackgroundRGBSamples=empty_samples,verifiedGlyphRGBSamples=empty_glyph_samples,emptyNativeHeaderProof='actual native alpha zero; exact pinned V8 grid-free header band and independently verified glyph/scrim composition')
+        if empty_ok:report['hudBackdrop'].update(emptyNativeHeaderFrames=empty_frames,verifiedPinnedBackgroundRGBSamples=empty_samples,verifiedGlyphRGBSamples=empty_glyph_samples,emptyNativeHeaderProof=('actual native alpha zero in measured header band' if semantic else 'actual native alpha zero')+'; exact pinned V8 grid-free header band and independently verified glyph/scrim composition')
+        if semantic and empty_frames:report['hudBackdrop']['verifiedEmptyHeaderBandPx']=measured_band
     if transition:
         require(opaque_seen==fade_seen==set(selected),'missing actual opaque/fade pixel evidence')
         require(opaque_frames==sum(t['popupOpacity']==1 for t in transition.values())
@@ -1106,11 +1119,25 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     require(m['range']=={'start':start,'end':end} and m['renderedSteps']==m['renderedDistinctStates']==count and m['frameCount']==len(m['frames'])==n,'state coverage mismatch')
     if span:require(m.get('prebuiltContextCount')==start-1,'manifest prebuilt native context count mismatch')
     require(m['encodedFrameCount']==enc and abs(m['durationSeconds']-n/plan['fps'])<1e-8,'timing mismatch')
+    semantic=plan.get('semanticPolicy')=='verified-chapter-semantic-v1'
+    require(m.get('semanticPolicy')==plan.get('semanticPolicy'),'semantic policy manifest differs from verified plan')
+    if semantic:
+        # The independently re-derived plan is the only allowed scope. A chapter
+        # with no eligible detail must not fabricate one, and one with eligible
+        # detail may not discard it to bypass native-camera evidence.
+        require(m.get('detailSteps',[])==_linked_detail_steps(plan),'semantic automatic detail scope differs')
+    interval_fields=semantic or 'captureFps' in m or any('startFrame' in f or 'endFrame' in f for f in m['frames'])
+    if interval_fields:
+        require(m.get('captureFps')==plan['fps'],'capture FPS differs from verified plan')
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     anchors=0;anchored_steps=set();representative_steps={r["sourceStep"] for r in rows if r["representative"]};states=set();actual_cameras=[]
     for i,(r,f) in enumerate(zip(rows,m['frames'],strict=True)):
         st=r['sourceStep'];require(start<=st<=end,'source frame outside claimed rendered span');s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
         require(r['frame']==f['outputFrame']==i and f['file']==f'frames/{i+1:06d}.png','frame identity')
+        if interval_fields:
+            require(type(f.get('startFrame')) is int and type(f.get('endFrame')) is int
+                    and (f['startFrame'],f['endFrame'])==(i*factor,(i+1)*factor),
+                    'native capture encoded interval differs from verified plan')
         require(f['step']==f['visible']==st and f['node']==s['node'] and f['name']==s['name'] and not f['glassApplied'] and f['hasHistoricalKeys'] is False,'native source identity mismatch')
         if _bound_geometry(plan):require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
         require(file.is_file() and sha(file)==f['sha256'],'capture digest mismatch')
@@ -1126,7 +1153,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         states.add(st)
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
-    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,require_transition or span,source_geometry,require_hud_backdrop,v8_dir)
+    transition_required=(require_transition or span) and (not semantic or bool(_linked_detail_steps(plan)))
+    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,transition_required,source_geometry,require_hud_backdrop,v8_dir)
     if detail_report:
         if span:
             require(set(detail_report['requestedSteps'])<=anchored_steps,'requested native detail missing wide ray anchor')

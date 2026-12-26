@@ -9,6 +9,8 @@ import hashlib
 import json
 
 FPS = 24
+# Shared bound for staged public frame manifests and archived step data.
+MAX_EVIDENCE_BYTES = 16 * 1024 * 1024
 
 def require(ok, reason):
     if not ok:
@@ -36,12 +38,13 @@ def check_duration(seconds, frames):
     require(abs(number(seconds) - Fraction(frames,FPS)) <= Fraction(1,10**8),
             'duration mismatch')
 
-def projection(steps, start, end, total, encoded, complete):
+def projection(steps, start, end, total, encoded, complete, intro=0):
     require(integer(start,1) and integer(end,1) and start <= end <= total,
             'invalid source range')
     require(integer(encoded,1) and type(complete) is bool, 'invalid output timing')
     require(not complete or (start==1 and end==total), 'partial range claims complete')
-    out=[]; cursor=0
+    require(integer(intro) and intro<encoded and (not intro or start==1), 'invalid intro coverage')
+    out=[]; cursor=intro
     for step, length in steps:
         require(integer(step,1) and integer(length,1), 'invalid step or frame duration')
         if out and out[-1]['step']==step:
@@ -53,7 +56,7 @@ def projection(steps, start, end, total, encoded, complete):
     require(len(out)==end-start+1 and out[-1]['step']==end, 'incomplete source range')
     require(cursor==encoded and out[-1]['endFrame']==encoded, 'encoded frame coverage mismatch')
     return dict(fps=FPS,sourceStart=start,sourceEnd=end,totalSteps=total,
-                encodedFrameCount=encoded,complete=complete,steps=out)
+                encodedFrameCount=encoded,complete=complete,steps=out,introFrameCount=intro)
 
 def from_fixed_manifest(source_bytes, manifest):
     """Accept only current fixed-part/merged schema. Source range and false full flags
@@ -123,3 +126,74 @@ def from_camera_plan(source_bytes,plan):
     encoded=len(rows)*(FPS//fps)
     check_duration(plan.get('durationSeconds'),encoded)
     return projection(records,start,end,total,encoded,False)
+
+FIXED_MERGED="arachne-native-v8-merged-v1"
+DIRECTED_PART='arachne-native-v8-directed-part-v1'
+DIRECTED_MERGED='arachne-native-v8-directed-merged-v1'
+
+def from_manifest(source_bytes,manifest):
+    """Project the canonical production manifest, not director preview proofs."""
+    if manifest.get('schema') not in (DIRECTED_PART,DIRECTED_MERGED):
+        return from_fixed_manifest(source_bytes,manifest)
+    spec,digest,total=load_source(source_bytes)
+    require(manifest.get('source',{}).get('stepsSha256')==digest,'manifest source SHA mismatch')
+    require(type(manifest.get('totalSteps')) is int and manifest['totalSteps']==total and
+            type(manifest.get('fps')) is int and manifest['fps']==FPS,'manifest total/fps mismatch')
+    r=manifest.get('range',{}); start=r.get('start'); end=r.get('end')
+    require(integer(start,1) and integer(end,1) and start<=end<=total,'invalid directed manifest range')
+    complete=manifest.get('complete')
+    if manifest['schema']==DIRECTED_PART:
+        require(manifest.get('status')=='passed' and manifest.get('renderer')=='arachne-native-v8','not passed native render')
+        require(complete is (start==1 and end==total),'part complete mismatch')
+    else:
+        mode=manifest.get('mode')
+        require(mode in ('full','smoke') and complete is (mode=='full') and start==1 and
+                end==(total if mode=='full' else min(5,total)),'merged full/smoke range mismatch')
+    size=end-start+1; encoded=manifest.get('encodedFrameCount'); intro=manifest.get('introFrameCount')
+    require(integer(encoded,1) and integer(intro) and intro<encoded and (not intro or start==1),'invalid intro/encoded duration')
+    check_duration(manifest.get('durationSeconds'),encoded)
+    require(type(manifest.get('renderedSteps')) is int and manifest['renderedSteps']==size and
+            type(manifest.get('renderedDistinctStates')) is int and manifest['renderedDistinctStates']==size,'directed state count mismatch')
+    rows=manifest.get('frames'); begins=manifest.get('introFrames')
+    require(isinstance(rows,list) and bool(rows) and type(manifest.get('frameCount')) is int and
+            manifest['frameCount']==len(rows) and isinstance(begins,list),'invalid directed capture rows')
+    cursor=0; records=[]
+    def advance(row):
+        nonlocal cursor
+        a,b=row.get('startFrame'),row.get('endFrame')
+        require(integer(a) and integer(b,1) and a==cursor and a<b<=encoded,'capture frame gap, overlap or invalid duration')
+        cursor=b
+        return b-a
+    for row in begins:
+        require(isinstance(row,dict) and 'step' not in row,'intro must not claim a source step'); advance(row)
+    require(cursor==intro,'intro coverage mismatch')
+    for row in rows:
+        require(isinstance(row,dict),'invalid capture row')
+        step=row.get('step')
+        require(integer(step,1) and start<=step<=end and type(row.get('visible')) is int and
+                row['visible']==min(step,len(spec['steps'])),'wrong directed source step/visibility')
+        records.append((step,advance(row)))
+    return projection(records,start,end,total,encoded,complete,intro)
+
+def merge_directed(source_bytes,manifests,mode):
+    """Merge *validated* directed shard timing, without pretending to certify pixels."""
+    _,digest,total=load_source(source_bytes)
+    require(mode in ('full','smoke'),'invalid merge mode')
+    target=total if mode=='full' else min(total,5)
+    require(bool(manifests),'empty directed shard list')
+    cursor=0; next_step=1; rows=[]; begins=[]; intro=0
+    for m in manifests:
+        require(m.get('schema')==DIRECTED_PART,'directed shard schema mismatch')
+        p=from_manifest(source_bytes,m)
+        require(p['sourceStart']==next_step,'shard source gap/overlap')
+        if next_step==1:
+            intro=p['introFrameCount']; begins=[dict(r) for r in m['introFrames']]
+        require(not p['introFrameCount'] or next_step==1,'intro after first shard')
+        rows.extend(dict(r,startFrame=r['startFrame']+cursor,endFrame=r['endFrame']+cursor) for r in m['frames'])
+        cursor+=p['encodedFrameCount']; next_step=p['sourceEnd']+1
+    require(next_step==target+1,'incomplete merged source range')
+    result=dict(schema=DIRECTED_MERGED,mode=mode,complete=mode=='full',totalSteps=total,source={'stepsSha256':digest},
+                range={'start':1,'end':target},fps=FPS,introFrameCount=intro,introFrames=begins,frames=rows,frameCount=len(rows),
+                renderedSteps=target,renderedDistinctStates=target,encodedFrameCount=cursor,durationSeconds=cursor/FPS)
+    from_manifest(source_bytes,result)
+    return result

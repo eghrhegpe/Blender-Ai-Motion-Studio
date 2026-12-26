@@ -104,6 +104,7 @@ def make(spec, group, fps=12):
 
 # Chapter-local span from SHA-bound original native registration geometry.
 SPAN_KIND='verified-native-chapter-span'
+SEMANTIC_POLICY='verified-chapter-semantic-v1'
 def _add(a,b):return [x+y for x,y in zip(a,b)]
 def _sub(a,b):return [x-y for x,y in zip(a,b)]
 def _mul(a,k):return [x*k for x in a]
@@ -117,12 +118,12 @@ def _corners(bounds):
  lo,hi=bounds
  return [[x,y,z] for x in (lo[0],hi[0]) for y in (lo[1],hi[1]) for z in (lo[2],hi[2])]
 
-def _verified_span(spec,doc,binary,start,end):
+def _verified_span(spec,doc,binary,start,end,*,semantic=False):
  from arachne_glb_bounds import step_world_bounds
  steps=spec['steps']
  if type(start) is not int or type(end) is not int or not 1<=start<=end<=len(steps):
   raise ValueError('invalid absolute source span')
- if end-start+1>32:raise ValueError('mixed chapter experiment requires at most 32 source states')
+ if not semantic and end-start+1>32:raise ValueError('mixed chapter experiment requires at most 32 source states')
  chapter=steps[start-1]['chapter']
  c=[x for x in spec['chapters'] if x['index']==chapter and x['endPartCount']==end and x['partCount']==end-start+1]
  previous=[x for x in spec['chapters'] if x['index']==chapter-1 and x['endPartCount']==start-1]
@@ -166,18 +167,87 @@ def _span_schedule(spec,group,shape_first,first_rotated):
                 'representative':i in important,'why':important.get(i,'geometry growth')})
  return rows
 
-def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False):
+def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps):
+ # Existing native receipt/parameter policies supply conservative repeated
+ # candidates. Spatial teaching claims additionally need original GLB bounds.
+ from arachne_native_batch_nav import native_batch_navigation,observation_rates
+ from arachne_director_semantics import compact
+ steps=spec['steps'];start,end=group['start'],group['end']
+ facts=derive(spec);rates=observation_rates(spec,native_batch_navigation(spec))
+ important={start:'chapter entry',end:'chapter completion'}
+ fast=set();unproven=set();chosen=[]
+ for i in shape_first.values():important.setdefault(i,'first primitive shape')
+ if first_rotated is not None:important.setdefault(first_rotated,'first rotated primitive')
+ def group_facts(ids,reps):
+  ids=sorted(ids);fast.update(ids)
+  important.setdefault(ids[0],'first repeated member');important.setdefault(ids[-1],'repeat group completion')
+  seen=set()
+  for i in ids:
+   mat=compact(steps[i-1]['params'].get('material'))
+   if mat not in seen:seen.add(mat);important.setdefault(i,'first family material variant')
+  for axis in range(3):
+   for fn in (min,max):important.setdefault(fn(ids,key=lambda i:steps[i-1]['params']['size'][axis]),'family dimension extreme')
+  for i in reps:important[i]='verified layout representative';chosen.append(i)
+ def footprint(ids):
+  for i in ids:
+   p=steps[i-1]['params']
+   if p.get('shape')!='cube' or any(p.get('rotation',[])):return False
+   expected=[x-y/2 for x,y in zip(p['position'],p['size'])]+[x+y/2 for x,y in zip(p['position'],p['size'])]
+   if any(abs(a-b)>1e-5 for a,b in zip(list(bounds[i][0])+list(bounds[i][1]),expected)):return False
+  return True
+ layouts=[];grids=[];rejected=[]
+ for g in facts['groups']:
+  if start<=g['start']<=g['end']<=end:
+   ids=list(range(g['start'],g['end']+1))
+   if footprint(ids):layouts.append(g);group_facts(ids,g['layout']['repSteps'])
+   else:unproven.update(ids);rejected.append({'kind':'axial-layout','steps':ids,'reason':'world bounds differ from numeric footprint'})
+ for g in facts['exactGrids']:
+  ids=g['steps']
+  if ids and start<=min(ids)<=max(ids)<=end:
+   if not footprint(ids):unproven.update(ids);rejected.append({'kind':'grid','steps':ids,'reason':'world bounds differ from numeric footprint'});continue
+   # For equal tiling, protect first member, the end of its spatial row and
+   # first member in a different row; separate from historical command claims.
+   ax='XYZ'.index(g['axes'][0]);value=steps[ids[0]-1]['params']['position'][ax]
+   first_row=[i for i in ids if abs(steps[i-1]['params']['position'][ax]-value)<=1e-6]
+   other=next((i for i in ids if i not in first_row),None)
+   reps=sorted({ids[0],first_row[-1],*([other] if other is not None else [])})
+   grids.append(g);group_facts(ids,reps)
+ seen=set()
+ for i in range(start,end+1):
+  st=steps[i-1];p=st['params'];mat=compact(p.get('material'));b=st['provenance']['batch']
+  if mat not in seen:seen.add(mat);important.setdefault(i,'first chapter material variant')
+  if i==start or steps[i-2]['provenance']['batch']!=b:important.setdefault(i,'batch entry')
+  if i==end or steps[i]['provenance']['batch']!=b:important.setdefault(i,'batch completion')
+  if rates[i-1]==4:fast.add(i)
+ # Failed spatial proof vetoes all fallback acceleration, even if a weaker
+ # same-batch numeric pattern otherwise qualifies.
+ fast.difference_update(unproven)
+ reps=sorted(set(chosen))[:3] or group['repSteps']
+ for i in reps:important.setdefault(i,'detail representative')
+ group.update(repSteps=reps,layoutGroups=layouts,exactGrids=grids,rejectedLayouts=rejected,repeatedSteps=sorted(fast.difference(important)))
+ rows=[]
+ for i in range(start,end+1):
+  accelerate=i in fast and i not in important
+  # The existing popup transition requires a sufficiently long detail hold.
+  hold=max(2,math.ceil(fps/6)) if accelerate else (max(18,math.ceil(1.5*fps)) if i in reps or i in (start,end) else fps)
+  why=important.get(i,'verified repeated parameter pattern' if accelerate else 'unclassified operation: preserve')
+  for _ in range(hold):
+   rows.append({'frame':len(rows),'sourceStep':i,'mode':'complete' if i==end else 'growth' if accelerate else 'focus','representative':not accelerate,'why':why})
+ return rows
+
+def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False,semantic_policy=None):
  """Fit a short original chapter with actual transformed GLB POSITION extrema.
  The preceding source prefix remains visible; chapter-local framing need not
  show every prior part. Native raycast/readback remain authoritative.
  """
  from arachne_glb_bounds import verified_document
  if visibility_close and visibility_auto:raise ValueError('visibility policies are mutually exclusive')
+ if semantic_policy not in (None,SEMANTIC_POLICY):raise ValueError('unknown chapter semantic policy')
  if type(fps) is not int or not 0<fps<=24 or 24%fps:raise ValueError('capture fps must divide 24')
  if not isinstance(proof,dict):raise ValueError('span requires verified original GLB proof')
  doc,binary=verified_document(glb,proof)
- group,bounds,first_shapes,first_rotated=_verified_span(spec,doc,binary,start,end)
- scheduled=_span_schedule(spec,group,first_shapes,first_rotated)
+ group,bounds,first_shapes,first_rotated=_verified_span(spec,doc,binary,start,end,semantic=semantic_policy==SEMANTIC_POLICY)
+ scheduled=_semantic_schedule(spec,group,bounds,first_shapes,first_rotated,fps) if semantic_policy==SEMANTIC_POLICY else _span_schedule(spec,group,first_shapes,first_rotated)
  overall=[[min(b[0][k] for b in bounds.values()) for k in range(3)],
           [max(b[1][k] for b in bounds.values()) for k in range(3)]]
  center=_mul(_add(*overall),.5);corners=_corners(overall)
@@ -225,6 +295,7 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
  plan={'fps':fps,'frames':rows,'sourceGroup':group,'durationSeconds':total/fps,'sourceCamera':original,
        'sourceStart':start,'sourceStepCount':end-start+1,'prebuiltContextCount':start-1,'glbSha256':proof['glbSha256'],
        'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
+ if semantic_policy is not None:plan['semanticPolicy']=semantic_policy
  if visibility_close or visibility_auto:
   from arachne_visibility_proof import source_meshes,choose_terminal_close,choose_first_blocked_pair
   selector=choose_first_blocked_pair if visibility_auto else choose_terminal_close
@@ -254,7 +325,7 @@ def _verify_span_plan(spec,plan,glb,proof):
  if visibility and not isinstance(cfg,dict):raise ValueError('invalid visibility close evidence')
  auto=bool(visibility and cfg.get('policy')=='first-blocked-pair-v1')
  if visibility and 'policy' in cfg and not auto:raise ValueError('unknown visibility policy')
- expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close=visibility and not auto,visibility_auto=auto)
+ expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close=visibility and not auto,visibility_auto=auto,semantic_policy=plan.get('semanticPolicy'))
  fields=('fps','sourceGroup','durationSeconds','sourceCamera','sourceStart','sourceStepCount','prebuiltContextCount','glbSha256','scope')
  if any(plan.get(k)!=expected[k] for k in fields):raise ValueError('span range or evidence mismatch')
  if len(plan.get('frames',[]))!=len(expected['frames']):raise ValueError('span frame schedule mismatch')
@@ -342,32 +413,99 @@ def verify_teaching_plan(spec,plan,glb=None,proof=None):
  return expected
 
 
+def write_or_verify_chapters(spec,glb,proof,source_sha,out,*,verify=False):
+ out=Path(out);steps=spec['steps'];entries=[];cursor=0;fps=12
+ if not isinstance(source_sha,str) or len(source_sha)!=64 or any(c not in '0123456789abcdef' for c in source_sha) or proof.get('stepsSha256')!=source_sha:
+  raise ValueError('chapter index requires original source steps digest')
+ if not verify:out.mkdir(parents=True,exist_ok=False)
+ if out.is_symlink() or not out.is_dir():raise ValueError('invalid chapter plan directory')
+ for ordinal,c in enumerate(spec['chapters']):
+  if c['index']!=ordinal:raise ValueError('invalid chapter chronology')
+  end=c['endPartCount']
+  if ordinal==0:
+   if end!=0 or c['partCount']!=0:raise ValueError('invalid empty chapter')
+   continue
+  start=cursor+1
+  if type(end) is not int or not start<=end<=len(steps) or c['partCount']!=end-cursor:raise ValueError('chapter coverage mismatch')
+  # The validated V8 layout-prefix sequence is retained when it applies;
+  # no generic shortcut replaces its distinct camera phases or detail holds.
+  prefix=None;first_layout_reason=None
+  if start==1:
+   applicable=[g for g in derive(spec)['groups'] if g['chapter']==1 and g['end']==end]
+   if end==len(steps):
+    first_layout_reason='whole-course first chapter; use verified chapter plan'
+   elif len(applicable)!=1:
+    first_layout_reason='no unique numeric layout ending at first chapter boundary'
+   else:
+    # An applicable proven route becomes a requirement: a GLB mismatch
+    # or bad source proof is an error, not permission to degrade silently.
+    prefix=make_layout_prefix(spec,glb,proof,fps)
+  name=f'chapter-{start:06d}-{end:06d}.json';path=out/name
+  if verify:
+   if path.is_symlink() or not path.is_file():raise ValueError('missing chapter plan')
+   plan=json.loads(path.read_text(encoding='utf-8'))
+   if (plan.get('stepsSha256')!=source_sha or plan.get('sourceStart')!=start or
+       plan.get('sourceStepCount')!=end-start+1 or plan.get('fps')!=fps):raise ValueError('chapter index plan binding mismatch')
+   if prefix is not None:
+    if plan.get('layoutPrefix')!=LAYOUT_PREFIX:raise ValueError('proven first layout prefix bypassed')
+   elif plan.get('semanticPolicy')!=SEMANTIC_POLICY:raise ValueError('chapter semantic policy missing')
+   verify_teaching_plan(spec,plan,glb=glb,proof=proof)
+  else:
+   plan=prefix if prefix is not None else make_span(spec,glb,proof,start,end,fps,semantic_policy=SEMANTIC_POLICY)
+   plan['stepsSha256']=source_sha
+   path.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+  entry={'kind':'director','chapter':ordinal,'start':start,'end':end,'planFile':name,'planSha256':hashlib.sha256(path.read_bytes()).hexdigest(),'encodedFrameCount':len(plan['frames'])*24//fps,'policy':LAYOUT_PREFIX if prefix is not None else SEMANTIC_POLICY}
+  if first_layout_reason is not None:entry['firstLayoutNotApplicable']=first_layout_reason
+  entries.append(entry)
+  cursor=end
+ if cursor!=len(steps):raise ValueError('incomplete native chapter coverage')
+ annex=spec.get('glassAnnex')
+ if proof.get('glassAnnex',False) is not bool(annex):raise ValueError('material annex differs from original source proof')
+ total=cursor+int(bool(annex))
+ if annex:
+  if annex.get('kind')!='material-transform-not-native-part-add' or annex.get('chapter')!=len(spec['chapters']):raise ValueError('invalid source material annex')
+  entries.append({'kind':'fixed-native-material-annex','chapter':len(spec['chapters']),'start':total,'end':total,'planFile':None,'planSha256':None,'encodedFrameCount':24})
+ index={'schema':'arachne-native-chapter-index-v1','sourceStepsSha256':source_sha,'glbSha256':proof['glbSha256'],'sourceTotalSteps':total,'entries':entries,'complete':False}
+ path=out/'chapter-index.json'
+ if verify:
+  if path.is_symlink() or json.loads(path.read_text(encoding='utf-8'))!=index:raise ValueError('chapter index tampered')
+ else:path.write_text(json.dumps(index,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+ return index
+
+
 if __name__=='__main__':
  import argparse
  parser=argparse.ArgumentParser();parser.add_argument('steps',type=Path);parser.add_argument('output',type=Path)
  parser.add_argument('--span-start',type=int);parser.add_argument('--span-end',type=int)
  parser.add_argument('--layout-prefix',action='store_true')
+ parser.add_argument('--semantic-span',action='store_true',help='conservative all-source-state semantic chapter schedule')
+ parser.add_argument('--all-chapters',action='store_true',help='write verified source-bound chapter plans and index to output directory')
  parser.add_argument('--verify-existing',action='store_true')
  visibility=parser.add_mutually_exclusive_group()
  visibility.add_argument('--visibility-close',action='store_true',help='opt-in verified terminal shared close shot for a chapter span')
  visibility.add_argument('--visibility-auto',action='store_true',help='opt-in first blocked consecutive representative pair shared close shot')
  args=parser.parse_args();p=args.steps;d=json.loads(p.read_text(encoding='utf-8'));source_sha=hashlib.sha256(p.read_bytes()).hexdigest()
  if (args.span_start is None)!=(args.span_end is None):parser.error('both --span-start and --span-end are required')
- if (args.visibility_close or args.visibility_auto) and args.span_start is None:parser.error('visibility mode requires a chapter span')
- if args.verify_existing or args.layout_prefix:
+ if (args.visibility_close or args.visibility_auto or args.semantic_span) and args.span_start is None:parser.error('visibility or semantic span mode requires an exact chapter span')
+ if args.all_chapters and (args.span_start is not None or args.layout_prefix or args.verify_existing):parser.error('all chapters cannot be combined with other plan modes')
+ if args.verify_existing or args.layout_prefix or args.all_chapters:
   if args.span_start is not None or args.visibility_close or args.visibility_auto:parser.error('layout prefix/verification cannot be mixed with span creation')
   proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
   if proof.get('stepsSha256')!=source_sha:raise ValueError('steps differ from verified source')
   glb=(p.parent/'model.glb').read_bytes()
+  if args.all_chapters or (args.verify_existing and args.output.is_dir()):
+   index=write_or_verify_chapters(d,glb,proof,source_sha,args.output,verify=args.verify_existing)
+   print('verified chapter index',len(index['entries']),'segments',index['sourceTotalSteps'],'source states');sys.exit(0)
   if args.verify_existing:
+   if args.output.is_symlink():raise ValueError('symbolic plan path')
    plan=json.loads(args.output.read_text(encoding='utf-8'))
-   if plan.get('stepsSha256')!=source_sha or plan.get('layoutPrefix')!=LAYOUT_PREFIX:raise ValueError('verified layout prefix marker/source missing')
-   verify_teaching_plan(d,plan,glb=glb,proof=proof);print('verified exact layout prefix');sys.exit(0)
+   if plan.get('stepsSha256')!=source_sha or not (plan.get('layoutPrefix')==LAYOUT_PREFIX or plan.get('sourceGroup',{}).get('kind')==SPAN_KIND):raise ValueError('verified chapter plan marker/source missing')
+   verify_teaching_plan(d,plan,glb=glb,proof=proof);print('verified exact chapter plan');sys.exit(0)
   plan=make_layout_prefix(d,glb,proof)
  elif args.span_start is not None:
   proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
   if proof.get('stepsSha256')!=source_sha:raise ValueError('span steps differ from verified source')
-  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close,visibility_auto=args.visibility_auto)
+  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close,visibility_auto=args.visibility_auto,semantic_policy=SEMANTIC_POLICY if args.semantic_span else None)
  else:
   g=derive(d)['groups'][0];plan=make(d,g)
  plan['stepsSha256']=source_sha
