@@ -1,0 +1,22 @@
+{
+  "clipSha256": "0ff369a8f712588150510970fe7c74b62aa2bb9bf0205b7d6b9350801a72fcce",
+  "fps": 6,
+  "frames": 12,
+  "duration": 2,
+  "sourceTimeStart": 25,
+  "sourceTimeLast": 26.833333333333332,
+  "firstLastDecoded": [
+    {
+      "frame": 0,
+      "decodedMAE": 3.2081785300925927,
+      "sameDimensions": true
+    },
+    {
+      "frame": 11,
+      "decodedMAE": 3.782486979166667,
+      "sameDimensions": true
+    }
+  ],
+  "audioTracks": 0,
+  "scope": "Original videoExport frames captured at actual 6fps then encoded H.264, no interpolation or music."
+}

@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>秋庭观星画室 · 原作镜头手册</title><style>
+*{box-sizing:border-box}body{max-width:960px;margin:2rem auto;background:#161915;color:#f2edde;font:17px/1.6 system-ui;padding:0 1rem}h1{line-height:1.15}button,select{font:inherit;background:#292f27;color:inherit;border:1px solid #89967a;border-radius:.45rem;padding:.35rem .7rem}a{color:#bccda7}img{width:100%;display:block;margin:1rem 0}small{color:#c6c7bc}dt{font-weight:bold}dd{margin:0}nav{display:flex;flex-wrap:wrap;gap:.35rem}section{padding:1em 0;border-top:1px solid #555}footer{font-size:14px}p{max-width:65ch}</style>
+<small>AI 十项全能 · Claude Opus 5.6 作品导读</small><h1>秋庭观星画室</h1><p>同一座画室，两种观看方式。自由观景点给出站位和视线；导演巡游用原作者的运动镜头安排时间。它们都不是作品的建造步骤。</p>
+<section><h2>自由观景 · 18 处</h2><label>选择站位 <select id="view"></select></label><figure id="fig" hidden><img id="im" alt=""><figcaption id="cap"></figcaption></figure><p id="reading"></p><details><summary>机位与原始参数</summary><div id="details" aria-live="polite"></div></details></section>
+<section><h2>导演巡游 · 100 秒</h2><nav id="list" aria-label="巡游镜头"></nav><p id="shot" aria-live="polite"></p><p>这段巡游会专门调度落叶、云影、猫和星环。即使选同一座观星球，自由观景与巡游也不是同一个画面。</p></section><footer>本页把原作者的机位和拍摄说明编成索引；没有插图时不以重建图补位。秒数为原程序时间，不是新增动画。<details><summary>来源与许可</summary><p>原仓库固定版本 c0831347 · Copyright (c) 2026 Wendystar。机位和镜头说明取自该版程序，教学索引不改变其场景。</p><pre style="white-space:pre-wrap">MIT License
+
+Copyright (c) 2026 Wendystar
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details></footer>
+<script>const D=@@DATA@@,v=document.querySelector('#view');function ref(p,n){return '<a href="'+D.source+p+'#L'+n+'">原作源码 · 第 '+n+' 行</a>'}D.views.forEach(x=>v.add(new Option(x.name,x.id)));function render(){const x=D.views.find(o=>o.id===v.value),c=D.caps[x.id];details.innerHTML='<p>从 <b>'+x.pos.join(' / ')+'</b> 望向 <b>'+x.look.join(' / ')+'</b>。初始视角 '+x.fov+'°。 '+ref('views.js',x.line)+'</p>';fig.hidden=!c;reading.textContent=c?({all:'看整体：中央的金色树冠最高，前景的圆池和右侧鸟居分别引向溪流与参道。试着只沿其中一条路线读图。',studio:'看剖开屋顶后的层次：前景的深色横梁没有消失，浅色地面与发亮的观星球仍把视线带进室内。',globe:'与画室全貌对照：找到同一观星球，再观察哪些环从这个站位相互遮挡。'}[x.id]||''):'此站保留原作的实际相机参数，尚未附这一站的实拍。';if(c){im.src=c.image;im.alt=x.name+'原程序实际渲染';cap.textContent='实拍 · '+x.name+' · 原场景时间 '+c.t+' 秒 · '+c.size.join('×')+' · '+c.samples+' 次采样'+(c.lite?' · 原作轻量模式':'')}else{im.removeAttribute('src');cap.textContent=''}}v.onchange=render;v.value=Object.keys(D.caps)[0]||D.views[0].id;render();function show(x){shot.innerHTML='<b>'+x.start+'–'+x.end+' 秒 · '+x.id+'</b><br>'+x.summary+'。 '+ref('tour.js',x.line)}D.shots.forEach(x=>{let b=document.createElement('button');b.textContent=x.id;b.onclick=()=>show(x);list.append(b)});show(D.shots[0])</script></html>

@@ -1,0 +1,18 @@
+{
+  "out": "astra-6.2-original-tour-excerpt.mp4",
+  "sha256": "3803d7722a9c9284e75e914f9875cf82d0ef66bf11fedc587c145cc367440b6e",
+  "bytes": 741918,
+  "decodedFrames": 24,
+  "height": 360,
+  "width": 640,
+  "clipSeconds": 3.0,
+  "fps": 8,
+  "audioStreams": 0,
+  "originalTourSeconds": [
+    72.5,
+    75.375
+  ],
+  "maxOriginalDecodeMAE": 3.044324363425926,
+  "minimumConsecutiveFrameMAE": 11.326103877314814,
+  "oracle": "Compare encoded decoded frames to each independently captured original browser PNG"
+}

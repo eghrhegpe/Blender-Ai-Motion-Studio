@@ -1,0 +1,105 @@
+{
+  "repo": "Wendystar0628/AI-All-Round-Bench",
+  "commit": "c083134787cb132a1cf887357833838cd430ae6f",
+  "originalSourceRoot": "archives/aesthetics/GPT/6.2Astra/晴空水上乐园/submission/",
+  "files": [
+    {
+      "path": "index.html",
+      "gitBlobSha": "49fc1d7a28662f6b9af1e33ed7ac0dc2b194388e",
+      "sha256": "220de403d57387f52f136c52357d5e273042d5c30f399b7fec0971e26e53b48e",
+      "bytes": 2382,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/index.html"
+    },
+    {
+      "path": "lib/THREE-LICENSE.txt",
+      "gitBlobSha": "d07e209686512b9ac93d7df5481a4a6f622093e7",
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "bytes": 1081,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/lib/THREE-LICENSE.txt"
+    },
+    {
+      "path": "lib/clouds.js",
+      "gitBlobSha": "bdbec205ea34864897d4f46659a29f277b87b855",
+      "sha256": "e744ea35a1cd961aea961bf9e69b7f875dd81dcb10a57fb539775b499d3322e7",
+      "bytes": 113888,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/lib/clouds.js"
+    },
+    {
+      "path": "lib/three.min.js",
+      "gitBlobSha": "0c2f4ba351000d47f413873d8bb9c1a2f18cb37a",
+      "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+      "bytes": 669884,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/lib/three.min.js"
+    },
+    {
+      "path": "scene/coast.js",
+      "gitBlobSha": "e9bb7d9c267dff9ee7bd0f2d210219d7a3f56060",
+      "sha256": "c88869e0e9c27c2fba83060c5c301fb6898b38efccd33adc18f5d52c6ebc74d7",
+      "bytes": 29154,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/coast.js"
+    },
+    {
+      "path": "scene/core.js",
+      "gitBlobSha": "792dffb814dcce6ef796b9820f9aff53590d379d",
+      "sha256": "b82618f9963443941e9e60a440cf49adb6d718f444af617cd560f27d94b94ab7",
+      "bytes": 16615,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/core.js"
+    },
+    {
+      "path": "scene/experience.js",
+      "gitBlobSha": "8900bef858feb42e209e2b85e07530e021292924",
+      "sha256": "123c3c251803a284d0869ceeea16b53938afcd08ca69bddd92ef86476bdd4ddd",
+      "bytes": 11426,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/experience.js"
+    },
+    {
+      "path": "scene/finish.js",
+      "gitBlobSha": "702a4fa8b148540e52ced027aa8302812e14cc26",
+      "sha256": "023780f70c556edd54da16b9621ea54af4a75f0d0b0991f81bc283eaab9584c8",
+      "bytes": 3109,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/finish.js"
+    },
+    {
+      "path": "scene/gardens.js",
+      "gitBlobSha": "c474449404e3da0904d81df60296c87c63089195",
+      "sha256": "c45c1e52e8e65386b52e7fde73a35606f0e84888b1462009af39f45531e75c46",
+      "bytes": 12361,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/gardens.js"
+    },
+    {
+      "path": "scene/landscape.js",
+      "gitBlobSha": "57f73af008011743b05ca429ab2923c3d54e8f1b",
+      "sha256": "9acf6363d5501d3b438f77f837e815e16608bc815b6b8644c7422c6b567e7116",
+      "bytes": 28033,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/landscape.js"
+    },
+    {
+      "path": "scene/resort.js",
+      "gitBlobSha": "a69ea37da39fe2275203e6371000a833500952b7",
+      "sha256": "b98575178dc52bf6976f08f4ecd4d714950cdd31c2a5e59dccbc479663db3852",
+      "bytes": 34448,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/resort.js"
+    },
+    {
+      "path": "scene/rides.js",
+      "gitBlobSha": "c6dfc721332ec02eda747f2114b1fe91c6de72df",
+      "sha256": "a45a24c78c9deecd9dc24b12e63e092c2a6812a43bee4fee892b8b5b3514b6a4",
+      "bytes": 24832,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/rides.js"
+    },
+    {
+      "path": "scene/tracks.js",
+      "gitBlobSha": "a4eb32493e592a8117fc237cf15e896e7889213f",
+      "sha256": "7d0ca97e56fa471e0550208831a72f3de07e7ec25f841e714ef87a37822bacaa",
+      "bytes": 5921,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/scene/tracks.js"
+    },
+    {
+      "path": "style.css",
+      "gitBlobSha": "173dbdf451eafdd5bdfa73bd4d58ee960d5c49aa",
+      "sha256": "69f1b13adc4f14a006a913acf26e157a57342ee3c373309ac5f1c981e7a7a21c",
+      "bytes": 3391,
+      "url": "https://raw.githubusercontent.com/Wendystar0628/AI-All-Round-Bench/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E6%99%B4%E7%A9%BA%E6%B0%B4%E4%B8%8A%E4%B9%90%E5%9B%AD/submission/style.css"
+    }
+  ]
+}

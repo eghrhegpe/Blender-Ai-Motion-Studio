@@ -1,0 +1,164 @@
+{
+  "commit": "c083134787cb132a1cf887357833838cd430ae6f",
+  "model": "GPT 6.2 Astra",
+  "scope": "Tree metadata only. No claim that files not yet audited are licensed or executable.",
+  "tasks": [
+    {
+      "task": "NVIDIA_B200网页艺术",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/NVIDIA_B200网页艺术/submission",
+      "fileCount": 6,
+      "extensions": {
+        ".md": 1,
+        ".js": 3,
+        ".html": 1,
+        ".css": 1
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "not run; presence of index is not proof of reproducibility",
+      "scope": ""
+    },
+    {
+      "task": "二次元游戏Logo",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/二次元游戏Logo/submission",
+      "fileCount": 56,
+      "extensions": {
+        ".md": 1,
+        ".js": 7,
+        ".txt": 3,
+        ".svg": 2,
+        ".png": 30,
+        ".webp": 6,
+        ".css": 1,
+        ".html": 1,
+        ".py": 5
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "not run; presence of index is not proof of reproducibility",
+      "scope": ""
+    },
+    {
+      "task": "壱雫空PV",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/壱雫空PV/submission",
+      "fileCount": 16,
+      "extensions": {
+        ".md": 1,
+        ".webp": 5,
+        ".html": 1,
+        ".js": 8,
+        ".css": 1
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "not run; presence of index is not proof of reproducibility",
+      "scope": "visual only; no protected music"
+    },
+    {
+      "task": "天穹圣城",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/天穹圣城/submission",
+      "fileCount": 17,
+      "extensions": {
+        ".html": 1,
+        ".txt": 2,
+        ".js": 13,
+        ".css": 1
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "not run; presence of index is not proof of reproducibility",
+      "scope": ""
+    },
+    {
+      "task": "晴空水上乐园",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/晴空水上乐园/submission",
+      "fileCount": 14,
+      "extensions": {
+        ".html": 1,
+        ".txt": 1,
+        ".js": 11,
+        ".css": 1
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "verified this round",
+      "scope": ""
+    },
+    {
+      "task": "浮空群岛传说游戏UI",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/浮空群岛传说游戏UI/submission",
+      "fileCount": 10,
+      "extensions": {
+        ".svg": 1,
+        ".js": 5,
+        ".css": 3,
+        ".html": 1
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "not run; presence of index is not proof of reproducibility",
+      "scope": ""
+    },
+    {
+      "task": "玻璃温室与花艺工作室",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/玻璃温室与花艺工作室/submission",
+      "fileCount": 7,
+      "extensions": {
+        ".md": 1,
+        ".png": 6
+      },
+      "entryPoints": [],
+      "runStatus": "not run; presence of index is not proof of reproducibility",
+      "scope": ""
+    },
+    {
+      "task": "秋庭观星画室",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/秋庭观星画室/submission",
+      "fileCount": 9,
+      "extensions": {
+        ".js": 8,
+        ".html": 1
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "verified this round",
+      "scope": ""
+    },
+    {
+      "task": "雨夜港口的巨型机甲",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/雨夜港口的巨型机甲/submission",
+      "fileCount": 17,
+      "extensions": {
+        ".html": 1,
+        ".js": 16
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "not run; presence of index is not proof of reproducibility",
+      "scope": ""
+    },
+    {
+      "task": "鹈鹕的二十二种画法",
+      "originalLink": "https://github.com/Wendystar0628/AI-All-Round-Bench/tree/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/鹈鹕的二十二种画法/submission",
+      "fileCount": 8,
+      "extensions": {
+        ".js": 6,
+        ".html": 1,
+        ".css": 1
+      },
+      "entryPoints": [
+        "index.html"
+      ],
+      "runStatus": "not run; presence of index is not proof of reproducibility",
+      "scope": ""
+    }
+  ]
+}

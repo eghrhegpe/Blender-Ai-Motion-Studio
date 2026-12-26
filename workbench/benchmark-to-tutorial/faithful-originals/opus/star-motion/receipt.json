@@ -1,0 +1,996 @@
+{
+  "size": [
+    480,
+    270
+  ],
+  "params": {
+    "t": 21,
+    "samples": 1,
+    "lite": true,
+    "tourCount": 12,
+    "tourDev": false,
+    "tourStart": 20.0,
+    "fps": 8
+  },
+  "resources": {
+    "index.html": {
+      "sha256": "d281f455aad987fff8803852bbf08f7d25c63be1973e1326c45a3c727ebc4537",
+      "bytes": 469
+    },
+    "style.css": {
+      "sha256": "41c704fc52484b89113d8050d80e10f2a48f78b20deb195700da5630a541f6d0",
+      "bytes": 3519
+    },
+    "src/main.js": {
+      "sha256": "fb45041514b02c4b9c5418e131a3289dbc4a641e63afb4574d3819de300d9995",
+      "bytes": 8074
+    },
+    "src/core/materials.js": {
+      "sha256": "9b1802a1fdb1c5ebb4bf1960ba61d5e9a224dd41ec4cd181fcc3c2857645e409",
+      "bytes": 4170
+    },
+    "src/core/pipeline.js": {
+      "sha256": "8b1bcd3d2418e03f5c43e9b35c255b544d95c93533bf049a9e62adbfa822d645",
+      "bytes": 20158
+    },
+    "src/core/context.js": {
+      "sha256": "b8a23687a1a154a99e7591922253619321aac462a0ae00640643bca40aa8fd6a",
+      "bytes": 4379
+    },
+    "src/core/env.js": {
+      "sha256": "34a4c1490ab340504535711377e8b3c31353fbfc8a900b284a38920b8c8f7652",
+      "bytes": 2679
+    },
+    "src/scene/sky.js": {
+      "sha256": "56b69135ffea10ded62385e29105a5f64a99899dda759262b1881b2b189f548a",
+      "bytes": 2380
+    },
+    "src/scene/terrain.js": {
+      "sha256": "f190e3d741b3552038ba7d1b214703e853e621ff222b5f1ce596704f8248f8cd",
+      "bytes": 20408
+    },
+    "src/scene/trees.js": {
+      "sha256": "9b97049c4519d383e8113bfdbed9dc136f7d048ea5c3a2ad8553633b86d48a4b",
+      "bytes": 22553
+    },
+    "src/scene/studio.js": {
+      "sha256": "e72c16229f9e79ccbc764bed3f762e21ded73f7798caf9744df7dbaa382af615",
+      "bytes": 21779
+    },
+    "src/scene/pictures.js": {
+      "sha256": "7a3ba9e9f087bd58a47f5942a77a965418c8cc432db7271bdc92b07f5ec22f3d",
+      "bytes": 27315
+    },
+    "src/scene/starglobe.js": {
+      "sha256": "c929e445562d2fad00023365c6e756d672124b16b01f91520f0bdae0a0c64997",
+      "bytes": 16855
+    },
+    "src/scene/interior.js": {
+      "sha256": "84eda563dee7aaeea348ec8301799dc28938b2fac5b2b31d2cb420366be35e47",
+      "bytes": 55123
+    },
+    "src/scene/pond.js": {
+      "sha256": "c1b714eeafe79a90525d0a593b900d2a5cbb938a17041a3873042db8a0da8945",
+      "bytes": 31773
+    },
+    "src/scene/garden.js": {
+      "sha256": "6a716b328a6f624151c529bcdeb8336d816f5b68c6c21564f4122356b6258701",
+      "bytes": 58490
+    },
+    "src/scene/porch.js": {
+      "sha256": "3f62a655f031c4fdb7f05e2a4105bf0d6c824e6ec17a003c0bc87f4d171453d6",
+      "bytes": 19752
+    },
+    "src/scene/shrine.js": {
+      "sha256": "98844b817b9538aea0fe87a76aa223d2afc793738f5408030b6af3cf4b28d41b",
+      "bytes": 50828
+    },
+    "src/scene/leaves.js": {
+      "sha256": "4b120eec9b691446817ab1bb24feab92a68c702a04c65d856a629c6d44bacb5d",
+      "bytes": 21799
+    },
+    "src/scene/fx.js": {
+      "sha256": "28731e622abd6a773cf508cabeca44f31240adb9467c91e9a969f8c5a60a50bc",
+      "bytes": 9808
+    },
+    "src/scene/animals.js": {
+      "sha256": "226090ba2747968c6fdab1eb0d8bbb4af74e3054a16b6755344c7c51bf3442b9",
+      "bytes": 44457
+    },
+    "src/camera/space.js": {
+      "sha256": "62a1d40673ba88755b51eddc37c02d5998905e6d52720f044538a17078177324",
+      "bytes": 9772
+    },
+    "src/camera/rig.js": {
+      "sha256": "578d1569bdc5c28221015fda09839f30adf11c9103cd78698cd38db4a4bec3ae",
+      "bytes": 6540
+    },
+    "src/camera/views.js": {
+      "sha256": "5f760f8adb816fd3b4d17c5d095004460028fef609f060062fff50b2e85b13ed",
+      "bytes": 3162
+    },
+    "src/ui/chart.js": {
+      "sha256": "6d8b561867506bf76855924525837d1fe92b175206f11b978c881efe66d13304",
+      "bytes": 4090
+    },
+    "src/core/governor.js": {
+      "sha256": "39983ac762ca88c88d37ea0afb390eb52f0cc4fb8b50d41a6e40fc9bbf70e75d",
+      "bytes": 1225
+    },
+    "src/camera/tour.js": {
+      "sha256": "826923e4d572b38d354fe32abcb64524ce8fd82ea53c14e3a22d0a5e0ab884e0",
+      "bytes": 8244
+    },
+    "vendor/three.module.js": {
+      "sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
+      "bytes": 603113
+    },
+    "src/core/shaders.js": {
+      "sha256": "55faccda08bf2322d5fa1a3c608593c8a7d147d33f83615a7192f6110a21c1b3",
+      "bytes": 22034
+    },
+    "src/core/geo.js": {
+      "sha256": "15f76a1c419b34fc84b702376563607fe92f77c764e89f364223bf76c1542510",
+      "bytes": 26010
+    },
+    "src/core/textures.js": {
+      "sha256": "2f18b315f2eb8fbba88f2ae65a18e838a48c8f209fef6e4e7fb4cc84c085060a",
+      "bytes": 7111
+    },
+    "src/scene/layout.js": {
+      "sha256": "d37030e79478281be60cadbc20e72febb2771c56ff82f6ccacd4cc18938d01e6",
+      "bytes": 4766
+    },
+    "src/core/util.js": {
+      "sha256": "9d3b6abefcbd6d8679ff75ae053641aa93b147c29928f37a31a4203148bb1580",
+      "bytes": 5693
+    },
+    "src/scene/kit.js": {
+      "sha256": "22498694c72f8a2bc2bc5568784cf6478c9209ef83e27e935514f257d2b71ba7",
+      "bytes": 8723
+    },
+    "src/scene/props.js": {
+      "sha256": "21da87c389b01c7ed6f70a44a274c40887962834484f8d085fcee10ed1f0416e",
+      "bytes": 15126
+    },
+    "src/scene/flowers.js": {
+      "sha256": "4cfd15e71d7a073acc12a25b9d196ee53ce4ab82d01d44756d8b2292925d3edb",
+      "bytes": 8298
+    },
+    "vendor/three.core.js": {
+      "sha256": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
+      "bytes": 1403455
+    }
+  },
+  "frames": [
+    {
+      "file": "tour-000.jpg",
+      "sha256": "a5190b401628ae98bef01204836b27f289e1ea0c269f6830e692835c8d8ca5ca",
+      "rgbSha256": "a0bc75ae3884c489fda1b294dba00274275ac7ebdd75c1fd5d730c953fd03294",
+      "bytes": 49298,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 160,
+      "t": 20.0,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 9216,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-001.jpg",
+      "sha256": "6c53ba83d1648e4ef5afdb04720a2aefa5f0441a5b9162fd2193af1494769c09",
+      "rgbSha256": "2c60e42fd53bde78988aa67feffcd6f8ca2dd7ac60c5b2a66f25082ce697cf3a",
+      "bytes": 49283,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 161,
+      "t": 20.125,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 4863,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-002.jpg",
+      "sha256": "13dc3737a1aa8b364405112bf936c73fccf7c52b1abca2e16617ed44b8e534d6",
+      "rgbSha256": "5fd44a736138d793838453170ae028c868433d26ac770550026227ee7d8c5207",
+      "bytes": 49313,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 162,
+      "t": 20.25,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 4801,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-003.jpg",
+      "sha256": "7d5bebac90bc7f17e2e57d5580cabafbe8c3c770f78f906810e2449a5594c453",
+      "rgbSha256": "b786b47cde2da4d37d428cc1f842a175a6d68e17c27ff6326bebb887113a9722",
+      "bytes": 49266,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 163,
+      "t": 20.375,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 4568,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-004.jpg",
+      "sha256": "fc730d663311e3e20f4d6790c200bae140284c0f4454c7a2347a00fbe278272a",
+      "rgbSha256": "399502ad601d35405962761342202885efdf76b843788417d7fa4313f4b7d786",
+      "bytes": 49442,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 164,
+      "t": 20.5,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 4544,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-005.jpg",
+      "sha256": "7ffb9cc1c17060fa01e0e61018198d79ff1a7dc2fa280d1e855688d85796a929",
+      "rgbSha256": "5bcb2fa2c2ccc230a5be5003f29c1261e5389ddcf5ebf7301ca922f155dce625",
+      "bytes": 49575,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 165,
+      "t": 20.625,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 4418,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-006.jpg",
+      "sha256": "f05eef83bb594723de76e62494c5da98e8e591470202623208262fb484de4ab5",
+      "rgbSha256": "bafbe5b6b23bff2898cb9a1597c26213fc6e2534fa04e51fff170b9ff2ca482a",
+      "bytes": 49458,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 166,
+      "t": 20.75,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 4568,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-007.jpg",
+      "sha256": "8aa12b1a8a84a1c9484cd7ea802a94747df254dc148b29bfbf5ae92e20be4c4b",
+      "rgbSha256": "a206dcab7ebe8df0ed0a938ba5865601c6028301c3f552cf97c9598f34374fbb",
+      "bytes": 49410,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 167,
+      "t": 20.875,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 4693,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-008.jpg",
+      "sha256": "83f0aadf471c41d86dc300a479af8751b268c75580975aa595eed9deee035530",
+      "rgbSha256": "aa9858649e1d8c155d84d12d28c2d979415545e28132758a3f78761fd2fa1379",
+      "bytes": 49421,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 168,
+      "t": 21.0,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 3102,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-009.jpg",
+      "sha256": "db6bf18f947e9f3b3ff5c986cc9ea497806374934b68060885568d5f7d22f392",
+      "rgbSha256": "8eb1bbd1143566d1ab37f2733d0688e429c4d88aa13bd5c63a0357377852c223",
+      "bytes": 49312,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 169,
+      "t": 21.125,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 3273,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-010.jpg",
+      "sha256": "f570fb6d0cba4d52ccea52079aae22ed511604d00ec0d0054c9236d24d4cdcc8",
+      "rgbSha256": "34782c881142f0ad2c7112b7030c6983573a26716d7ee68689f85aeab7d148dc",
+      "bytes": 49276,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 170,
+      "t": 21.25,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 2711,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    },
+    {
+      "file": "tour-011.jpg",
+      "sha256": "d604d99381e39a129a6b6a177028f1d1c19e2608f145c983d4e3804f7e460dc8",
+      "rgbSha256": "f96c21fb5872773f05cffad59193c52ab74d00523df72e15f2d310e211dcc026",
+      "bytes": 49622,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "frameIndex": 171,
+      "t": 21.375,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 2889,
+          "calls": 187,
+          "tris": 6785093
+        },
+        "v": {
+          "id": "globe",
+          "name": "观星球",
+          "pos": [
+            -7.2,
+            2.62,
+            -2.05
+          ],
+          "look": [
+            -8.6,
+            2.48,
+            -4.7
+          ],
+          "fov": 52,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.62,
+          -2.05
+        ],
+        "rotation": [
+          -0.022651249125177037,
+          0.2405655274734353,
+          0.005615599216987494,
+          0.9703523138272672
+        ]
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "consoleWarnings": [
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "[.WebGL-0x1b2c00136000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x1b2c00136000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x1b2c00136000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "blocked": [],
+  "browser": "145.0.7632.6",
+  "runtime": {
+    "phases": [
+      [
+        "sky",
+        3
+      ],
+      [
+        "terrain",
+        886
+      ],
+      [
+        "trees",
+        243
+      ],
+      [
+        "pictures",
+        96
+      ],
+      [
+        "studio",
+        51
+      ],
+      [
+        "globe",
+        20
+      ],
+      [
+        "interior",
+        53
+      ],
+      [
+        "pond",
+        104
+      ],
+      [
+        "garden",
+        200
+      ],
+      [
+        "porch",
+        81
+      ],
+      [
+        "shrine",
+        72
+      ],
+      [
+        "flush",
+        75
+      ],
+      [
+        "leaves",
+        774
+      ],
+      [
+        "animals",
+        136
+      ],
+      [
+        "fx",
+        2
+      ]
+    ],
+    "revision": "180",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "viewNames": [
+      "全景",
+      "鸟居与参道",
+      "手水舍",
+      "社殿",
+      "稻荷小祠",
+      "御神木与红毡长凳",
+      "风车与小石像",
+      "溪桥与枯山水",
+      "庭门与石井",
+      "盆景架与菊花台",
+      "甜点水池",
+      "底座剖面",
+      "檐廊与花摊",
+      "画室全貌",
+      "观星球",
+      "画画的角落与茶席",
+      "观星与读书的角落",
+      "从拉门内望庭院"
+    ],
+    "shotNames": [
+      "全景",
+      "参道",
+      "社前",
+      "御神木",
+      "溪流",
+      "水池",
+      "断面",
+      "庭门",
+      "檐廊",
+      "屋顶",
+      "进屋",
+      "观星球",
+      "茶与猫",
+      "向外望"
+    ],
+    "meshes": 81,
+    "fx": 6,
+    "animations": 34
+  },
+  "tour": {
+    "mode": "original static VIEWS camera at successive live times",
+    "viewIndex": 14,
+    "framesRequested": 12
+  },
+  "audioActivationAttempts": 0,
+  "elapsedSeconds": 59.545613659999844
+}

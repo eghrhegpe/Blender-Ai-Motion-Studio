@@ -1,0 +1,96 @@
+{
+  "source": "c083134787cb132a1cf887357833838cd430ae6f",
+  "width": 960,
+  "height": 540,
+  "authorVideoExportFrames": 540,
+  "authorFps": 6,
+  "captures": [
+    {
+      "name": "tour-opening",
+      "sha256": "a3ecdd78f5da460cf2b6fb1ccb236d6440c6e259e868ebb6b768b9a33bcff67a",
+      "seconds": 27.087954179000008,
+      "camera": [
+        103,
+        146,
+        305
+      ],
+      "matrix": [
+        0.9440011531965706,
+        0,
+        -0.32994215063181115,
+        0,
+        -0.1201609373997278,
+        0.9313254946248432,
+        -0.34379379311588787,
+        0,
+        0.307283536634756,
+        0.36418789527082196,
+        0.8791723409272185,
+        0,
+        103,
+        146,
+        305,
+        1
+      ],
+      "fov": 46,
+      "time": 0,
+      "lastPassTriangles": 1,
+      "revision": "160"
+    },
+    {
+      "name": "tour-rides",
+      "sha256": "5455c2b1e1737eb3dd783b1c12590990cc02f7b60ee1da35f60552f697134d10",
+      "seconds": 1.0633538700001282,
+      "camera": [
+        -30.2,
+        52.2,
+        -44.6
+      ],
+      "matrix": [
+        0.9001174523073349,
+        -2.168404344971009e-19,
+        0.43564730235794275,
+        0,
+        -0.002129701628191566,
+        0.999988050765979,
+        0.0044003063794195545,
+        0,
+        -0.43564209670637627,
+        -0.004888591336763816,
+        0.9001066965932508,
+        0,
+        -30.2,
+        52.2,
+        -44.6,
+        1
+      ],
+      "fov": 46,
+      "time": 26,
+      "lastPassTriangles": 1,
+      "revision": "160"
+    }
+  ],
+  "requests": [
+    "index.html",
+    "lib/clouds.js",
+    "lib/three.min.js",
+    "scene/coast.js",
+    "scene/core.js",
+    "scene/experience.js",
+    "scene/finish.js",
+    "scene/gardens.js",
+    "scene/landscape.js",
+    "scene/resort.js",
+    "scene/rides.js",
+    "scene/tracks.js",
+    "style.css"
+  ],
+  "blocked": [],
+  "errors": [],
+  "warnings": [
+    "Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ],
+  "audioActivationAttempts": 0,
+  "browser": "145.0.7632.6",
+  "wallSeconds": 34.83269339200001
+}

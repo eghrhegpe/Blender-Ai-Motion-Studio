@@ -1,0 +1,311 @@
+{
+  "three": "160",
+  "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "drawingSize": [
+    640,
+    360
+  ],
+  "nativeViewNames": [
+    "全景",
+    "底座剖面",
+    "鸟居与参道",
+    "手水舍",
+    "星宮社殿",
+    "稻荷小祠",
+    "御神木与红毡长凳",
+    "溪桥与枯山水",
+    "庭门与菊花台",
+    "水果塔水池",
+    "檐廊花摊",
+    "画室全貌",
+    "观星球",
+    "画架与茶席",
+    "观星书桌",
+    "从拉门望庭院",
+    "屋顶天窗",
+    "石垣与树根",
+    "白砂与庭石",
+    "狛犬与绘马"
+  ],
+  "tourSeconds": 90,
+  "tourCues": [
+    [
+      0,
+      7
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      11,
+      19
+    ],
+    [
+      19,
+      24.5
+    ],
+    [
+      24.5,
+      32
+    ],
+    [
+      32,
+      35.5
+    ],
+    [
+      35.5,
+      40.5
+    ],
+    [
+      40.5,
+      47.5
+    ],
+    [
+      47.5,
+      52
+    ],
+    [
+      52,
+      58
+    ],
+    [
+      58,
+      61.5
+    ],
+    [
+      61.5,
+      68
+    ],
+    [
+      68,
+      79
+    ],
+    [
+      79,
+      83.5
+    ],
+    [
+      83.5,
+      90
+    ]
+  ],
+  "viewport": [
+    640,
+    360
+  ],
+  "fps": 8,
+  "tourFrames": 720,
+  "browser": "145.0.7632.6",
+  "events": [
+    {
+      "label": "clip-frame",
+      "file": "frames/0000.png",
+      "sha256": "097fd629441394a829b7833349ff3d156aa134d8b35775d9fb9965c55b0f3eaa",
+      "bytes": 318946,
+      "index": 580,
+      "seconds": 72.5
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0001.png",
+      "sha256": "d392d3a283eb73dedfa0d8b84f4276033850275fccfdea5d298bfee443738404",
+      "bytes": 314788,
+      "index": 581,
+      "seconds": 72.625
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0002.png",
+      "sha256": "1e20d4cd9420d53c34280f972e93577e37a56984c5b2f20c6812537953e01ed5",
+      "bytes": 311201,
+      "index": 582,
+      "seconds": 72.75
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0003.png",
+      "sha256": "b4163cf5b92d766ffc8dfa78c330fd34a391f181a0308c9d5ee392e5ad86695b",
+      "bytes": 312635,
+      "index": 583,
+      "seconds": 72.875
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0004.png",
+      "sha256": "074e999d726a4e093ba68b78ebd4692d2d5f5fe6186c43aa0944ccfaf78b914d",
+      "bytes": 318948,
+      "index": 584,
+      "seconds": 73.0
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0005.png",
+      "sha256": "dda991c3a26eb28dff4460fde192a0adde3bbd5caa794101612fc34c6f74d648",
+      "bytes": 322957,
+      "index": 585,
+      "seconds": 73.125
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0006.png",
+      "sha256": "e50a40fc9fd1188bcee7cdac91c26eb101830956208dfc0f5e172385dce72654",
+      "bytes": 325048,
+      "index": 586,
+      "seconds": 73.25
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0007.png",
+      "sha256": "4dbf2f6b279975f75d4f45f3b61a9cbd13219cf602d770702213fa413bf513f1",
+      "bytes": 329518,
+      "index": 587,
+      "seconds": 73.375
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0008.png",
+      "sha256": "2b01b2ebd4708601c701d16e71f5f33cefcbf6df2b5ea31215bf5475d92da27a",
+      "bytes": 331234,
+      "index": 588,
+      "seconds": 73.5
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0009.png",
+      "sha256": "6534ba5aea15b8cbd64f056e6c439c182c489319800c45dcabe63cea982b2fc8",
+      "bytes": 331996,
+      "index": 589,
+      "seconds": 73.625
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0010.png",
+      "sha256": "71166f89f07a70793b069403fef4cf7eb5eb0d4019da49dce3feb7c5779d95d8",
+      "bytes": 332676,
+      "index": 590,
+      "seconds": 73.75
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0011.png",
+      "sha256": "659357db183e65cea1058d36804981ae4b2389d84fb3b754aff012f28361e252",
+      "bytes": 332926,
+      "index": 591,
+      "seconds": 73.875
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0012.png",
+      "sha256": "5eea7401655ac0611464297a8fa8515bd997eaa40442443399e2eef4899cb61f",
+      "bytes": 333121,
+      "index": 592,
+      "seconds": 74.0
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0013.png",
+      "sha256": "81cc2c153154ae62a1d6b8af9c40fbbb65fa403f2d03a391f17c6bd0ea1ac11c",
+      "bytes": 333703,
+      "index": 593,
+      "seconds": 74.125
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0014.png",
+      "sha256": "dd9963c743312e5655b8509096b29b04ace42c5aa3e25843b467742ddd2e7d3e",
+      "bytes": 333049,
+      "index": 594,
+      "seconds": 74.25
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0015.png",
+      "sha256": "b8e29a87d94bd12ff3b23e05d3a6388aef18c8895ea8925c40be9192a607075f",
+      "bytes": 333707,
+      "index": 595,
+      "seconds": 74.375
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0016.png",
+      "sha256": "6ebbc6183cedc5adedb70d743319a155806732bc5dc889597d46293a6ad73797",
+      "bytes": 334801,
+      "index": 596,
+      "seconds": 74.5
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0017.png",
+      "sha256": "3dc556cc679681866d7858a5aafcacc8d998fc7f2b70bb2e4340589d0cb78d67",
+      "bytes": 336684,
+      "index": 597,
+      "seconds": 74.625
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0018.png",
+      "sha256": "d56a052855b133d57398be61b6003ed1dc4315fbd7ea1942f7db6249ddf59d92",
+      "bytes": 338717,
+      "index": 598,
+      "seconds": 74.75
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0019.png",
+      "sha256": "475190de1744edf843ae4554a26c7dc90da31bf72f5c132caea5eaf2c62f802c",
+      "bytes": 337894,
+      "index": 599,
+      "seconds": 74.875
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0020.png",
+      "sha256": "d22216fd48f36330df3c3ed34ac312e9fe00e946fbf6fc2ed02d855c60b051aa",
+      "bytes": 339450,
+      "index": 600,
+      "seconds": 75.0
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0021.png",
+      "sha256": "53d4e2250089ae4274d7798a979cbc0bf8ca88e3da0af5eb747775dac3abb3df",
+      "bytes": 340747,
+      "index": 601,
+      "seconds": 75.125
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0022.png",
+      "sha256": "f7551afb7e21c473b5c59331203d1d0bfa4665b58b11a4a0e2e741ba8404037a",
+      "bytes": 341572,
+      "index": 602,
+      "seconds": 75.25
+    },
+    {
+      "label": "clip-frame",
+      "file": "frames/0023.png",
+      "sha256": "8d14b7ef70503b2fb2369c671337448ce1c315bd9fb6bae9a33fdbffab38c907",
+      "bytes": 343925,
+      "index": 603,
+      "seconds": 75.375
+    }
+  ],
+  "requests": [
+    "index.html",
+    "three.min.js",
+    "world.js",
+    "garden.js",
+    "atelier.js",
+    "details.js",
+    "season.js",
+    "courtyard.js",
+    "viewer.js"
+  ],
+  "blocked": [],
+  "errors": [],
+  "rafPolicy": "Queue viewer RAF by harness; call original loop at prescribed endpoint for menu stills; original videoExport handles all animation clip frames.",
+  "audioConstructions": 0,
+  "seconds": 114.91692496900009
+}

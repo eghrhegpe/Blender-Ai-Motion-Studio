@@ -1,0 +1,71 @@
+{
+  "repo": "Wendystar0628/AI-All-Round-Bench",
+  "commit": "c083134787cb132a1cf887357833838cd430ae6f",
+  "submissionTree": "933b6912feae96f5c26dc048e4adabcf8ba69b2c",
+  "entry": "index.html",
+  "files": [
+    {
+      "file": "atelier.js",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/atelier.js",
+      "gitBlob": "6a4c5785ad8b7ff3888af9c5b34fee24e08de2e0",
+      "sha256": "4f18af1096d8410ca464a6bb3b9d61fb743746009f4fd5c188e38593772de117",
+      "bytes": 16865
+    },
+    {
+      "file": "courtyard.js",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/courtyard.js",
+      "gitBlob": "2c1698241ecad3b955fe5db61b7920c380540db3",
+      "sha256": "cd3abc5e26b303da397b0f8036e96aecc6a7945a69d6eafa0dc5817eeebd67ef",
+      "bytes": 5510
+    },
+    {
+      "file": "details.js",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/details.js",
+      "gitBlob": "a8d6a380709db53fb727f22d5754288d016e246d",
+      "sha256": "5a84bdff1e69cba180da012ae2826e64d4104f0b7d7667c1d8140e5f85e877c7",
+      "bytes": 49205
+    },
+    {
+      "file": "garden.js",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/garden.js",
+      "gitBlob": "a90194e78345df49cd3b116eb9cad222c8eb5d97",
+      "sha256": "db5d239c770b614fbc8f6b1f99c63f98896584cb6994cc46ce20f57f83a31ad9",
+      "bytes": 59227
+    },
+    {
+      "file": "index.html",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/index.html",
+      "gitBlob": "4435b17b3d13f51dd6675b704b8a0d4321f2f674",
+      "sha256": "47b28d683da852e8d744f7f4a13004b98bd6b489e14534000c0a6c5fed8ede84",
+      "bytes": 2541
+    },
+    {
+      "file": "season.js",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/season.js",
+      "gitBlob": "4ee5f829933ce8f14a451cd38fd8387fa4a22c25",
+      "sha256": "0bba5db04870f5c52123ff90eeae8a9b97972cb4b9305d485e56c246c504c339",
+      "bytes": 70690
+    },
+    {
+      "file": "three.min.js",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/three.min.js",
+      "gitBlob": "bb12b0635693debcfde7df572a24503d149f8737",
+      "sha256": "003e34b90242f28ef79adf0859a789d062706874e089c416e2872672fc7d2bd1",
+      "bytes": 670975
+    },
+    {
+      "file": "viewer.js",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/viewer.js",
+      "gitBlob": "e37bcccc83203734d914e1339b102b90554faa6f",
+      "sha256": "95e45357bfa2bd60d7b219eb53c23d0d9d4a3be4b712c27a02ecacaf2f5b5237",
+      "bytes": 25070
+    },
+    {
+      "file": "world.js",
+      "sourceURL": "https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/GPT/6.2Astra/%E7%A7%8B%E5%BA%AD%E8%A7%82%E6%98%9F%E7%94%BB%E5%AE%A4/submission/world.js",
+      "gitBlob": "16af5fc3e1393a74f2895a2822610346010e6036",
+      "sha256": "e0ae98c0c8131326d60443eafa5560d999a617e0c81b18d8f699be0c48f6f014",
+      "bytes": 20265
+    }
+  ]
+}

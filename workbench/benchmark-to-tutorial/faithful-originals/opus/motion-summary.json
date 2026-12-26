@@ -1,0 +1,30 @@
+{
+  "scope": "Original VIEWS[14] fixed camera and original animated renderer, no tour camera claimed; author tour samples retained as partial experiments that were stopped after sufficient evidence.",
+  "sha256": "6d12760921fc9835401f633b1cee210d9bf18f67ae100ced9a827e9e4d866a54",
+  "bytes": 109745,
+  "renderTotalSeconds": 59.545613659999844,
+  "firstLastRgbMeanAbsoluteChange": [
+    17.65502314814815,
+    21.138248456790123,
+    24.799722222222222
+  ],
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 480,
+        "height": 270,
+        "r_frame_rate": "8/1",
+        "nb_read_frames": "12",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ],
+    "format": {
+      "duration": "1.500000"
+    }
+  }
+}
