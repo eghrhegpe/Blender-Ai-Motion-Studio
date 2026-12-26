@@ -58,7 +58,8 @@ for row in manifest['frames']:
     need(all(same(cam[k],v) for k,v in [('right',right),('up',up),('eye',eye),('origin',origin),('zoom',zoom)]),'detail camera mismatch')
     curr=overlay.topo[i];prev=overlay.topo[i-1] if i>0 else None;info=overlay.editstate(i,q);checks=[]
     if curr and curr.get('target'):
-        plan=detail_visibility.candidate_plan(info,curr,prev,rows,op,film.detail_target(curr,eye))
+        plan=detail_visibility.candidate_plan(info,curr,prev,rows,op,film.detail_target(curr,eye),
+            vertex_bevel=op=='BEVEL' and scene.S[i]['args'][-1]=='VERT',phase=q)
     else:plan=dict(status='suppressed',reason='no-recorded-target',testedEdges=0,candidateCount=0)
     outcome=plan.copy()
     if plan['status']=='candidates':
@@ -69,11 +70,12 @@ for row in manifest['frames']:
             for frac in detail_visibility.EDGE_FRACTIONS:
                 p=ends[0]*(1-frac)+ends[1]*frac;hit=first_surface(p,eye,tri,owners,active)
                 samples.append(dict(fraction=frac,world=p.tolist(),**hit))
-            checks.append(dict(edgeIndex=ei,samples=samples))
+            corner={'sourceVertexIndex':plan['sourceVertices'][ei]} if ei in plan['sourceVertices'] else {}
+            checks.append(dict(edgeIndex=ei,samples=samples,**corner))
             if all(x['status']=='visible' for x in samples):
-                outcome=dict(status='visible',selectionSource=plan['selectionSource'],edgeIndex=ei,candidateCount=plan['candidateCount'],targetWorld=samples[1]['world'],testedEdges=len(checks),activeOwner=active)
+                outcome=dict(status='visible',selectionSource=plan['selectionSource'],edgeIndex=ei,candidateCount=plan['candidateCount'],targetWorld=samples[1]['world'],testedEdges=len(checks),activeOwner=active,**corner)
                 break
-        else:outcome=dict(status='suppressed',reason='no-verified-visible-selected-edge',testedEdges=len(checks),candidateCount=plan['candidateCount'])
+        else:outcome=dict(status='suppressed',reason='no-verified-visible-bevel-edge' if plan['selectionSource']=='vertex-bevel-origin' else 'no-verified-visible-selected-edge',testedEdges=len(checks),candidateCount=plan['candidateCount'])
     actual=f.get('detailVisibility')
     need(isinstance(actual,dict),'missing opt-in detail status')
     for k,v in outcome.items():
@@ -84,7 +86,7 @@ for row in manifest['frames']:
         for x,y in zip(actual['samples'],checks[-1]['samples']):
             need(x['fraction']==y['fraction'] and x['status']==y['status'] and x['owners']==y['owners'] and same(x['world'],y['world']) and abs(x['depthResidualM']-y['depthResidualM'])<=eps,'renderer and independent hit differ')
     else:
-        need(f['detail'] is None and 'targetWorld' not in actual and 'samples' not in actual and 'edgeIndex' not in actual,'suppressed detail still claims target geometry')
+        need(f['detail'] is None and 'targetWorld' not in actual and 'samples' not in actual and 'edgeIndex' not in actual and 'sourceVertexIndex' not in actual,'suppressed detail still claims target geometry')
     # A bounded negative result is not a claim that every possible camera or
     # every possible edge was impossible. Preserve exact tested candidates.
     proof=dict(schema='bams-selected-detail-source-proof-v1',frame=n,stepIndex=i+1,op=op,snapshotIndex=f['snapshotIndex'],

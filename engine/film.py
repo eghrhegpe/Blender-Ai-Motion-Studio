@@ -482,7 +482,8 @@ def frame(t,view=None,*,raw=False,verified_detail=False):
   from detail_visibility import select_visible_detail
   if magnifier_target:
    detail_visibility=select_visible_detail(info,overlay.topo[i],overlay.topo[i-1] if i>0 else None,
-       a,eye,op,detail_target(overlay.topo[i],eye))
+       a,eye,op,detail_target(overlay.topo[i],eye),
+       vertex_bevel=op=='BEVEL' and S[i]['args'][-1]=='VERT',phase=q)
   else:
    detail_visibility=dict(status='suppressed',reason='no-recorded-target',testedEdges=0,candidateCount=0)
   if detail_visibility['status']=='visible':
@@ -503,7 +504,8 @@ def frame(t,view=None,*,raw=False,verified_detail=False):
   scale=6. if not feature or feature<=0 else max(2.,min(240.,46./(feature*max(zoom,1e-6))))
   perf.inc('film.magnifier')
   # The subject keeps its size; the panel yields, and only shrinks if it must.
-  label='边缘细节' if raw else ('边缘细节     倒角 %.1f mm'%(feature*1000) if feature else '边缘细节     × 6')
+  corner=bool(detail_visibility and detail_visibility.get('selectionSource')=='vertex-bevel-origin')
+  label=('倒角角点' if corner else '边缘细节') if raw else ('边缘细节     倒角 %.1f mm'%(feature*1000) if feature else '边缘细节     × 6')
   label_font=font(19)
   d=ImageDraw.Draw(im)
   label_box=d.textbbox((0,0),label,font=label_font,anchor='lm')
@@ -521,7 +523,7 @@ def frame(t,view=None,*,raw=False,verified_detail=False):
   if raw:
    detail_facts={'embedded':True,'label':label,'targetWorld':target.tolist(),'targetScreen':[float(x),float(y)],
                  'panelRect':[px,py,pw,ph],'labelBounds':list(d.textbbox((px,py-29),label,font=label_font,anchor='lm')),'sourceCrop':list(crop),'featureM':feature,'scale':scale,
-                 'anchorAuthority':('actual selected edge; same-rendered-scene first-surface projection (not GUI input)' if verified_detail else 'same projection of camera-facing sharp edge or recorded selection target; no ray-hit claim')}
+                 'anchorAuthority':(('actual post-bevel edge mapped to prior selected vertex; same-rendered-scene first-surface projection (not GUI input)' if corner else 'actual selected edge; same-rendered-scene first-surface projection (not GUI input)') if verified_detail else 'same projection of camera-facing sharp edge or recorded selection target; no ray-hit claim')}
 
  d=ImageDraw.Draw(im,'RGBA')
  if op in ('G','S','D','R') and len(S[i]['args'])==2 and .18<q<1.8:

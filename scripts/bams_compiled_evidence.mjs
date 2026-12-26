@@ -192,7 +192,12 @@ function recordedRoute(d,idx,capability){
  const command=[c.op,...c.args].join(' ');
  const axis=c.axis&&!c.args.includes(c.axis)?' · '+c.axis+'轴':'';
  const objectName=active?.[4]??old?.[4]??null;
- const dimension=command+axis+(objectName?' · '+objectName:'');
+ let dimension=command+axis+(objectName?' · '+objectName:'');
+ if(c.op==='BEVEL'&&c.args.length===3&&c.args[2]==='VERT'){
+  const width=Number(c.args[0]),segments=Number(c.args[1]);
+  assert(finite(width)&&width>0&&Number.isInteger(segments)&&segments>0,'invalid recorded vertex bevel parameters');
+  dimension='输入宽度 '+Number((width*1000).toFixed(6))+' mm · '+segments+' 段'+(objectName?' · '+objectName:'');
+ }
  return {title:c.title,keys:[],sequence:[],menu:'',dimension,dimensionBasis:'original course command and bound compiler parameters; no human input or equivalent geometry rule verified',
   topology:{before:topologyState(d.topology[idx-1]),after:topologyState(d.topology[idx])},
   geometryObjects:{activeBefore:old?.[4]??null,activeAfter:objectName,bystanders:[],added:null,scope:'source identities only; no bystander equivalence claim'},
@@ -358,7 +363,26 @@ function boxOf(pts,project){if(!pts.length)return null;const p=pts.map(project);
 // The trusted host independently recomputes first hits against the frozen
 // source frame. A renderer flag alone never authorizes absent BEVEL detail.
 // Host hashes are an execution trust boundary, not a claim of GUI input.
-function verifySelectedDetailProof(facts,expected,op,activeName){
+// A source-derived corner is not a selected edge or native topology lineage.
+// Reconstruct its interpolated endpoints from the frozen compiler history.
+export function verifyVertexBevelEdge(c,b,a,q,check){
+ const eps=1e-6,k=check.sourceVertexIndex,ei=check.edgeIndex;
+ assert(c.op==='BEVEL'&&c.args.length===3&&c.args[2]==='VERT'&&q>=.48,'invalid vertex-bevel scope');
+ topologyState(b);topologyState(a);
+ assert(b?.mode==='VERT'&&a?.mode==='VERT'&&a.v.length>b.v.length&&Array.isArray(a.origins)&&a.origins.length===a.v.length&&a.origins.every(v=>vec(v,3)),'invalid vertex-bevel history');
+ assert(Number.isInteger(k)&&b.sel[0].includes(k)&&Number.isInteger(ei)&&ei>=0&&ei<a.e.length,'vertex bevel origin is not an old selected vertex');
+ const [x,y]=a.e[ei];
+ assert(x!==y&&a.f.some(f=>f.some((v,i)=>v===x&&f[(i+1)%f.length]===y||v===y&&f[(i+1)%f.length]===x))&&norm(sub(a.v[x],a.v[y]))>eps,'vertex bevel edge lacks actual face incidence');
+ const old=b.v[k];
+ for(const i of [x,y]){
+  const dist=norm(sub(a.v[i],old));
+  assert(norm(sub(a.origins[i],old))<=eps&&b.v.filter(p=>norm(sub(p,a.origins[i]))<=eps).length===1&&dist>eps&&b.v.filter(p=>norm(sub(p,a.v[i]))<=dist+eps).length===1,'vertex bevel edge lacks unique nearest selected origin');
+ }
+ let u=Math.max(0,Math.min(1,(q-.47)/1.15));u=u*u*(3-2*u);
+ const blend=i=>add(scale(a.origins[i],1-u),scale(a.v[i],u)),p0=blend(x),p1=blend(y);
+ assert(norm(sub(p0,p1))>eps&&check.samples.length===3&&check.samples.every((sample,i)=>near(sample.world,add(scale(p0,1-[.25,.5,.75][i]),scale(p1,[.25,.5,.75][i])),1e-8)),'vertex bevel samples differ from actual interpolated edge');
+}
+function verifySelectedDetailProof(facts,expected,op,activeName,c,b,a){
  const mode=expected.detailVisibilityMode,source=facts.source;
  if(mode===undefined&&source.detailVisibilityMode===undefined){
   assert(facts.detailVisibility===undefined,'unbound detail visibility assertion');
@@ -383,11 +407,13 @@ function verifySelectedDetailProof(facts,expected,op,activeName){
  const active=facts.objectNames.length-1;
  assert(active>=0&&facts.objectNames[active]===activeName&&p.activeOwner===active&&Array.isArray(p.geometryRowsSha256)&&p.geometryRowsSha256.length===facts.objectNames.length&&p.geometryRowsSha256.every(hex),'detail proof active ownership differs');
  assert(actual&&r&&['visible','suppressed'].includes(r.status)&&actual.status===r.status&&Number.isInteger(r.candidateCount)&&r.candidateCount>=0&&Number.isInteger(r.testedEdges)&&r.testedEdges>=0&&r.testedEdges<=Math.min(32,r.candidateCount)&&actual.candidateCount===r.candidateCount&&actual.testedEdges===r.testedEdges&&Array.isArray(p.checks)&&p.checks.length===r.testedEdges,'invalid independent detail outcome');
+ const generated=r.selectionSource==='vertex-bevel-origin'||r.reason==='no-source-backed-bevel-edge'||r.reason==='no-verified-visible-bevel-edge'||p.checks.some(check=>check.sourceVertexIndex!==undefined);
+ if(generated)assert(c.op==='BEVEL'&&c.args.length===3&&c.args[2]==='VERT'&&facts.actualPhase>=.48,'invalid vertex-bevel scope');
  const ids=new Set();
- const proven=p.checks.map(c=>{
-  assert(Number.isInteger(c.edgeIndex)&&c.edgeIndex>=0&&!ids.has(c.edgeIndex)&&facts.selection&&c.edgeIndex<facts.selection.edgeCount&&Array.isArray(c.samples)&&c.samples.length===3,'invalid tested detail edge');
-  ids.add(c.edgeIndex);
-  const yes=c.samples.map((s,i)=>{
+ const proven=p.checks.map(check=>{
+  assert(Number.isInteger(check.edgeIndex)&&check.edgeIndex>=0&&!ids.has(check.edgeIndex)&&facts.selection&&check.edgeIndex<facts.selection.edgeCount&&Array.isArray(check.samples)&&check.samples.length===3,'invalid tested detail edge');
+  ids.add(check.edgeIndex);
+  const yes=check.samples.map((s,i)=>{
    assert(s.fraction===[.25,.5,.75][i]&&vec(s.world,3)&&Array.isArray(s.owners)&&new Set(s.owners).size===s.owners.length&&s.owners.every(o=>Number.isInteger(o)&&o>=0&&o<=active)&&['visible','wrong-first-surface','miss'].includes(s.status),'invalid independent detail sample');
    if(s.status==='miss')assert(s.owners.length===0&&s.depthResidualM===null,'miss claims a surface');
    else assert(s.owners.length>0&&finite(s.depthResidualM),'hit lacks first-surface depth');
@@ -396,18 +422,22 @@ function verifySelectedDetailProof(facts,expected,op,activeName){
    return hit;
   }).every(Boolean);
   // The three samples must describe one straight evaluated edge.
-  assert(near(scale(add(c.samples[0].world,c.samples[2].world),.5),c.samples[1].world,1e-8),'detail proof samples are off the selected edge');
+  assert(near(scale(add(check.samples[0].world,check.samples[2].world),.5),check.samples[1].world,1e-8),'detail proof samples are off the selected edge');
+  if(generated)verifyVertexBevelEdge(c,b,a,facts.actualPhase,check);
+  else assert(check.sourceVertexIndex===undefined,'unexpected vertex-bevel origin');
   return yes;
  });
  if(r.status==='visible'){
-  assert(proven.length>0&&proven.at(-1)&&!proven.slice(0,-1).some(Boolean)&&r.edgeIndex===p.checks.at(-1).edgeIndex&&actual.edgeIndex===r.edgeIndex&&['current','previous-clear'].includes(r.selectionSource)&&actual.selectionSource===r.selectionSource&&facts.detail&&near(r.targetWorld,p.checks.at(-1).samples[1].world,1e-8)&&near(actual.targetWorld,r.targetWorld,1e-8)&&near(facts.detail.targetWorld,r.targetWorld,1e-8),'visible detail proof does not bind the selected target');
+  assert(proven.length>0&&proven.at(-1)&&!proven.slice(0,-1).some(Boolean)&&r.edgeIndex===p.checks.at(-1).edgeIndex&&actual.edgeIndex===r.edgeIndex&&['current','previous-clear','vertex-bevel-origin'].includes(r.selectionSource)&&actual.selectionSource===r.selectionSource&&facts.detail&&near(r.targetWorld,p.checks.at(-1).samples[1].world,1e-8)&&near(actual.targetWorld,r.targetWorld,1e-8)&&near(facts.detail.targetWorld,r.targetWorld,1e-8),'visible detail proof does not bind the selected target');
   if(r.selectionSource==='current')assert(facts.selection.selectedEdges.includes(r.edgeIndex),'claimed detail edge is not selected');
+  else if(r.selectionSource==='vertex-bevel-origin')assert(generated&&Number.isInteger(r.sourceVertexIndex)&&r.sourceVertexIndex===p.checks.at(-1).sourceVertexIndex&&actual.sourceVertexIndex===r.sourceVertexIndex,'vertex bevel origin differs from independent evidence');
   else assert(op==='CLEAR','previous selection detail is only valid for CLEAR');
+  if(r.selectionSource!=='vertex-bevel-origin')assert(!generated&&r.sourceVertexIndex===undefined&&actual.sourceVertexIndex===undefined,'unexpected generated vertex-bevel claim');
  }else{
-  assert(!proven.some(Boolean)&&['no-recorded-target','no-current-edit-surface','no-selected-edges','invalid-render-triangles','no-verified-visible-selected-edge'].includes(r.reason)&&actual.reason===r.reason&&facts.detail===null&&actual.targetWorld===undefined&&actual.edgeIndex===undefined&&actual.samples===undefined,'suppression lacks honest negative detail proof');
-  if(r.reason==='no-verified-visible-selected-edge')assert(r.candidateCount>0,'suppression has no candidate evidence');
+  assert(!proven.some(Boolean)&&['no-recorded-target','no-current-edit-surface','no-selected-edges','invalid-render-triangles','no-verified-visible-selected-edge','no-source-backed-bevel-edge','no-verified-visible-bevel-edge'].includes(r.reason)&&actual.reason===r.reason&&facts.detail===null&&actual.targetWorld===undefined&&actual.edgeIndex===undefined&&actual.samples===undefined&&actual.sourceVertexIndex===undefined,'suppression lacks honest negative detail proof');
+  if(['no-verified-visible-selected-edge','no-verified-visible-bevel-edge'].includes(r.reason))assert(r.candidateCount>0,'suppression has no candidate evidence');
  }
- return Object.freeze({status:r.status,reason:r.reason??null,candidateCount:r.candidateCount,testedEdges:r.testedEdges,proofSha256:expected.detailProofSha256,basis:'independent source-bound current-scene first-surface query; not GUI input'});
+ return Object.freeze({status:r.status,reason:r.reason??null,candidateCount:r.candidateCount,testedEdges:r.testedEdges,proofSha256:expected.detailProofSha256,basis:'independent source-bound current-scene first-surface query; not GUI input',...(r.selectionSource==='vertex-bevel-origin'?{selectionSource:r.selectionSource,sourceVertexIndex:r.sourceVertexIndex}:{})});
 }
 
 export function verifyCompiledBamsEvidence(input={}){
@@ -492,10 +522,10 @@ export function verifyCompiledBamsEvidence(input={}){
    }
   }
   else assert(!start.length||!end.length,'unexpected missing model footprint');
-  const detailVisibility=verifySelectedDetailProof(facts,expected,c.op,route.geometryObjects.activeAfter);
+  const detailVisibility=verifySelectedDetailProof(facts,expected,c.op,route.geometryObjects.activeAfter,c,d.topology[idx-1],d.topology[idx]);
   const guards=modelRect?[modelRect]:[],detail=facts.detail,detailRect=xyxy(detail?.panelRect);
   if(detail){
-   assert((['BEVEL','BOUNDARY','CLEAR'].includes(c.op)||programmatic&&c.op==='LOOP')&&detail.embedded===true&&detail.label==='边缘细节'&&rect(detailRect,w,h)&&detail.featureM===(c.op==='BEVEL'?Number(c.args[0]):null)&&vec(detail.targetWorld,3)&&vec(detail.targetScreen,2)&&project(detail.targetWorld).every((v,k)=>Math.abs(v-detail.targetScreen[k])<1),'bad embedded bevel detail');
+   assert((['BEVEL','BOUNDARY','CLEAR'].includes(c.op)||programmatic&&c.op==='LOOP')&&detail.embedded===true&&detail.label===(detailVisibility?.selectionSource==='vertex-bevel-origin'?'倒角角点':'边缘细节')&&rect(detailRect,w,h)&&detail.featureM===(c.op==='BEVEL'?Number(c.args[0]):null)&&vec(detail.targetWorld,3)&&vec(detail.targetScreen,2)&&project(detail.targetWorld).every((v,k)=>Math.abs(v-detail.targetScreen[k])<1),'bad embedded bevel detail');
    guards.push(detailRect);assert(rect(detail.labelBounds,w,h),'missing detail title bounds');guards.push(detail.labelBounds);
    const [x,y]=detail.targetScreen,endX=detailRect[0]>cam.origin[0]?detailRect[0]:detailRect[2],endY=(detailRect[1]+detailRect[3])/2;
    guards.push([Math.max(0,Math.min(x,endX)-18),Math.max(0,Math.min(y,endY)-18),Math.min(w,Math.max(x,endX)+18),Math.min(h,Math.max(y,endY)+18)]);

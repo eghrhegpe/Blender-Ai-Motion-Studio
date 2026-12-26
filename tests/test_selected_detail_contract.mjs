@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {verifyCompiledBamsEvidence} from '../scripts/bams_compiled_evidence.mjs';
+import {verifyCompiledBamsEvidence,verifyVertexBevelEdge} from '../scripts/bams_compiled_evidence.mjs';
 const root=process.env.BAMS_DETAIL_CONTRACT_ROOT;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const encode=x=>Buffer.from(JSON.stringify(x));
@@ -44,4 +44,30 @@ test('real proof tamper controls reject even when forged JSON is rehashed', {ski
  const legacy=withFacts(b,f=>{delete f.source.detailVisibilityMode;delete f.detailVisibility;});
  delete legacy.expected.detailVisibilityMode;delete legacy.expected.detailProofText;delete legacy.expected.detailProofSha256;
  reject(legacy,/missing actual bevel detail/);
+});
+
+// The actual source-backed vertex-bevel rule is independently checked from
+// pre/post cage coordinates, not a claimed edge selection.
+const vbBefore={mode:'VERT',v:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],e:[[0,1],[1,2],[2,3],[3,0]],f:[[0,1,2,3]],sel:[[0],[],[]]};
+const vbAfter={mode:'VERT',v:[[.2,0,0],[1,0,0],[1,1,0],[0,1,0],[0,.2,0]],origins:[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,0]],e:[[0,1],[1,2],[2,3],[3,4],[4,0]],f:[[0,1,2,3,4]],sel:[[],[],[]]};
+const vbCmd={op:'BEVEL',args:['.2','1','VERT']};
+const vbCheck={edgeIndex:4,sourceVertexIndex:0,samples:[.25,.5,.75].map(f=>({world:[.2*f,.2*(1-f),0]}))};
+test('vertex-bevel proof requires an actual post edge mapped to a unique old selected vertex',()=>{
+ assert.doesNotThrow(()=>verifyVertexBevelEdge(vbCmd,vbBefore,vbAfter,1.8,vbCheck));
+ for(const change of [
+  (c,b,a,p)=>p.sourceVertexIndex=1,(c,b,a,p)=>p.edgeIndex=1,
+  (c,b,a,p)=>p.samples.forEach(s=>s.world[0]+=.01),
+  (c,b,a,p)=>b.sel[0]=[],(c,b,a,p)=>b.v.push([0,0,0]),
+  (c,b,a,p)=>a.origins[4]=[0,1,0],(c,b,a,p)=>a.f=[],(c,b,a,p)=>c.args.pop()
+ ]){const [c,b,a,p]=structuredClone([vbCmd,vbBefore,vbAfter,vbCheck]);change(c,b,a,p);assert.throws(()=>verifyVertexBevelEdge(c,b,a,1.8,p));}
+ assert.throws(()=>verifyVertexBevelEdge(vbCmd,vbBefore,vbAfter,.4,vbCheck));
+});
+const vertexRoot=process.env.BAMS_VERTEX_DETAIL_PROOF;
+test('actual sink final vertex-bevel frame stays programmatic and rehashed false origins reject',{skip:!vertexRoot},async()=>{
+ const host=JSON.parse(await fs.readFile(path.join(vertexRoot,'trusted-host-manifest.json'))),entry=host.frames.at(-1);
+ const shared=Object.fromEntries(await Promise.all(Object.entries(host.files).map(async([k,p])=>[k,await fs.readFile(path.resolve(vertexRoot,p))])));
+ const stem=path.join(vertexRoot,'raw','frame-'+String(entry.frame).padStart(6,'0'));
+ const req={...shared,factsBytes:await fs.readFile(stem+'.json'),rawBytes:await fs.readFile(stem+'.raw.png'),compiledStepBytes:await fs.readFile(stem+'.compiled-step.json'),expected:{...host.expected,...entry.expected}};
+ const v=verifyCompiledBamsEvidence(req);assert.ok(v.verified,v.reason);assert.equal(v.verified.level,'recorded-programmatic');assert.equal(v.verified.detailVisibility.selectionSource,'vertex-bevel-origin');assert.deepEqual(v.verified.keys,[]);assert.equal(v.verified.dimension,'输入宽度 25 mm · 3 段 · 水槽');assert.equal(v.verified.recorded.compiledCommand,'BEVEL 0.025 3 VERT');assert.deepEqual(JSON.parse(req.factsBytes).selection.selectedEdges,[]);
+ for(const change of [p=>p.checks.at(-1).sourceVertexIndex=(p.outcome.sourceVertexIndex+1)%4,p=>p.checks.at(-1).edgeIndex=(p.outcome.edgeIndex+1)%16,p=>p.checks.at(-1).samples.forEach(s=>s.world[0]+=.001)])reject(withProof(req,change),/vertex bevel/);
 });
