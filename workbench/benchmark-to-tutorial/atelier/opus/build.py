@@ -36,7 +36,7 @@ def serve(route):
         body = plans[p]['probe']
     elif p.endswith('?original') and p[:-9] in plans:
         body = (root/p[:-9]).read_text()
-    elif p in ('capture.js','verify.js','details.js','methods.js'):
+    elif p in ('capture.js','verify.js','details.js','methods.js','geometry.mjs'):
         body = (here / p).read_text()
     elif re.fullmatch(r'src/\w+/\w+\.js', p):
         body = (root / p).read_text()
@@ -63,6 +63,7 @@ with sync_playwright() as pw:
                 'c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/'
                 'Claude/Opus5.6/秋庭观星画室/submission/src/scene/')
         interior = []
+        geometry = []
         for module,result in page.evaluate('results').items():
             candidates = plans[f'src/scene/{module}.js']['stops']
             print(module, result['meshes'], 'matching mesh buffers;',len(result['stages']), 'stages')
@@ -74,12 +75,22 @@ with sync_playwright() as pw:
                 stop = candidates[event['id']]
                 start, end = stop['line'], stop['end']
                 count = event['triangles']
+                audit = event['audit']
+                for item in audit:
+                    for sample in item['samples']:
+                        if sample['first']:
+                            sample['first']['line'] = candidates[sample['first']['stage']]['line']
+                geometry.append(dict(module=module,line=start,title=stop['title'],meshes=audit))
                 report.append(f"| [{start}–{end}]({base}{module}.js#L{start}-L{end}) "
                               f"| {stop['title']} | {count-previous} | {count} |")
                 if module == "interior":
-                    interior.append(dict(stop, methods=event["methods"], image=event["image"], alternate=event["alternate"], delta=count-previous,
+                    interior.append(dict(stop, audit=audit, methods=event["methods"], image=event["image"], alternate=event["alternate"], delta=count-previous,
                                          link=f"{base}{module}.js#L{start}-L{end}"))
                 previous = count
+        for metric in ('checked','degenerate','repeated','opposite'):
+            print(metric,sum(m[metric] for r in geometry for m in r['meshes']))
+        if out != here:
+            (out/'geometry.json').write_text(json.dumps(geometry, ensure_ascii=False, indent=2)+'\n')
         shelf, = [r for r in interior if r['title']=='书架']
         assert sum(m['triangles'] for m in shelf['methods']) == shelf['delta']
         (out/'stages.md').write_text('\n'.join(report)+'\n')

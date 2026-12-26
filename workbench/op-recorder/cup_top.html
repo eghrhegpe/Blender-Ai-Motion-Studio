@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>BAMS · 源码跟练</title>
+<style>body{background:#141b25;color:#bac9d8;font:20px system-ui;margin:12vh 8vw}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#202c3a;padding:2rem;color:#fff}
+strong{color:#70e1cb}button{padding:.7rem 1rem;margin:2rem 1rem 0 0}</style>
+<h2>源码跟练</h2><section hidden><small>1 / 13　cup_top.py · L7</small><pre>bpy.ops.object.select_all(action=&#x27;SELECT&#x27;)</pre><strong>阅读源码 · 手动继续</strong></section><section hidden><small>2 / 13　cup_top.py · L8</small><pre>bpy.ops.object.delete()</pre><strong>阅读源码 · 手动继续</strong></section><section hidden><small>3 / 13　cup_top.py · L9</small><pre>bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.5, depth=0.8)</pre><strong>阅读源码 · 手动继续</strong></section><section hidden><small>4 / 13　cup_top.py · L10</small><pre>bpy.ops.object.mode_set(mode=&#x27;EDIT&#x27;)</pre><strong>等效按键建议 · Tab</strong></section><section hidden><small>5 / 13　cup_top.py · L11</small><pre>bpy.ops.mesh.select_mode(type=&#x27;FACE&#x27;)</pre><strong>阅读源码 · 手动继续</strong></section><section hidden><small>6 / 13　cup_top.py · L12</small><pre>bpy.ops.mesh.select_all(action=&#x27;DESELECT&#x27;)</pre><strong>等效按键建议 · Alt+A</strong></section><section hidden><small>7 / 13　cup_top.py · L14</small><pre>bm = bmesh.from_edit_mesh(bpy.context.object.data)</pre><strong>阅读源码 · 手动继续</strong></section><section hidden><small>8 / 13　cup_top.py · L15</small><pre>top, = [face for face in bm.faces if face.normal.z &gt; .999]</pre><strong>阅读源码 · 手动继续</strong></section><section hidden><small>9 / 13　cup_top.py · L16</small><pre>top.select_set(True)</pre><strong>阅读源码 · 手动继续</strong></section><section hidden><small>10 / 13　cup_top.py · L17</small><pre>bmesh.update_edit_mesh(bpy.context.object.data)</pre><strong>阅读源码 · 手动继续</strong></section><section hidden><small>11 / 13　cup_top.py · L18</small><pre>bpy.ops.mesh.inset(thickness=0.04, depth=0.0)</pre><strong>等效按键建议 · I 0.04 ↵ · 顶点/边/面 [64, 96, 34] → [96, 160, 66]</strong></section><section hidden><small>12 / 13　cup_top.py · L19</small><pre>bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={&#x27;value&#x27;: (0, 0, -0.68)})</pre><strong>等效按键建议 · E Z -0.68 ↵ · 顶点/边/面 [96, 160, 66] → [128, 224, 98]</strong></section><section hidden><small>13 / 13　cup_top.py · L20</small><pre>bpy.ops.object.mode_set(mode=&#x27;OBJECT&#x27;)</pre><strong>等效按键建议 · Tab</strong></section>
+<button id="back">← 上一步</button><button id="next">下一步 →</button>
+<script>
+const pages=document.querySelectorAll('section'), prev=document.querySelector('#back'),
+forward=document.querySelector('#next'); let i=0;
+function show(n){
+ pages[i].hidden=true; i=Math.max(0,Math.min(n,pages.length-1)); pages[i].hidden=false;
+ prev.disabled=i===0; forward.disabled=i===pages.length-1;
+}
+prev.onclick=()=>show(i-1); forward.onclick=()=>show(i+1);
+onkeydown=e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)};show(0);
+</script>

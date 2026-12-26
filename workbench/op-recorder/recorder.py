@@ -141,7 +141,8 @@ def state_deltas(before, after):
 class _Cat:
     """Proxy for one `bpy.ops` category: records each call, delegates unchanged."""
 
-    def __init__(self, real, log, with_state):
+    def __init__(self, real, log, with_state, audit):
+        self.__dict__["_audit"] = audit
         self.__dict__["_real"] = real
         self.__dict__["_log"] = log
         self.__dict__["_with_state"] = with_state
@@ -155,6 +156,9 @@ class _Cat:
         def call(*args, **kwargs):
             before_state = param_state() if with_state else None
             before = signature()
+            audit = self.__dict__["_audit"]
+            if audit:
+                initial = audit.snapshot(fn.idname_py())
             result = fn(*args, **kwargs)
             after = signature()
             log.append({
@@ -166,6 +170,8 @@ class _Cat:
                 "before_state": before_state,
                 "after_state": param_state() if with_state else None,
             })
+            if audit and initial:
+                log[-1]["geometry"] = audit.compare(initial, audit.snapshot(fn.idname_py()))
             if os.environ.get("OP_REC_SIGS"):
                 log[-1]["sig_after"] = after
             return result
@@ -176,13 +182,13 @@ class _Cat:
         setattr(self.__dict__["_real"], k, v)
 
 
-def install(with_state=False, log=None):
+def install(with_state=False, log=None, *, audit=None):
     """Route `bpy.ops.<category>` through the recorder; returns the growing step list."""
     log = [] if log is None else log
     for cat in CATEGORIES:
         if cat not in _ORIGINAL:
             _ORIGINAL[cat] = getattr(bpy.ops, cat)
-        setattr(bpy.ops, cat, _Cat(_ORIGINAL[cat], log, with_state))
+        setattr(bpy.ops, cat, _Cat(_ORIGINAL[cat], log, with_state, audit))
     return log
 
 

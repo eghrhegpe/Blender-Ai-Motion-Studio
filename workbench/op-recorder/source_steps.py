@@ -10,8 +10,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from trace_to_lesson import step_to_cmd
 
 
+def whole_shell(step):
+    g = step.get('geometry')
+    return (g and step['id']=='mesh.extrude_region_move' and not g['boundary']
+            and g['selected'][2] == g['before'][2] > 0)
+
+
 def keys(step, mode):
     """Only surface operator shapes whose arguments survive the existing converter."""
+    if whole_shell(step) or (step.get('geometry') and not step['geometry']['changed']):
+        return None
     if step['ret'] != ['FINISHED'] or step['args']:
         return None
     op, kw = step['id'], step['kwargs']
@@ -71,7 +79,8 @@ def capture(fn):
 
     original, previous = recorder.CATEGORIES, sys.gettrace()
     recorder.CATEGORIES += ('transform',)
-    log = recorder.install()
+    import edit_audit
+    log = recorder.install(audit=edit_audit)
     try:
         sys.settrace(trace)
         fn()
@@ -86,13 +95,20 @@ def capture(fn):
         if len(calls) == 1 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
             if ast.unparse(node.value.func) == 'bpy.ops.' + calls[0]['id']:
                 hint = keys(calls[0], mode)
-        yield line, code, hint
+        evidence = calls[0].get('geometry') if len(calls)==1 else None
+        yield line, code, hint, evidence
 
 
 def render(name, pages):
     cards = []
-    for i, (line, code, hint) in enumerate(pages, 1):
+    for i, (line, code, hint, evidence) in enumerate(pages, 1):
         label = '等效按键建议 · ' + hint if hint else '阅读源码 · 手动继续'
+        if evidence:
+            if not evidence['boundary'] and evidence['selected'][2] == evidence['before'][2] > 0:
+                label += ' · 全部面已选，网格无边界'
+            if not evidence['changed']:
+                label += ' · ' + ('空选区' if not any(evidence['selected']) else '选区非空') + ' · 网格未变化，核对操作参数'
+            label += f" · 顶点/边/面 {evidence['before']} → {evidence['after']}"
         cards.append(f'<section hidden><small>{i} / {len(pages)}　{html.escape(name)} · L{line}</small>'
                      f'<pre>{html.escape(code)}</pre><strong>{html.escape(label)}</strong></section>')
     return """<!doctype html><meta charset="utf-8"><title>BAMS · 源码跟练</title>
@@ -119,4 +135,4 @@ if __name__ == '__main__':
     if not pages:
         raise ValueError('No statements captured')
     dst.write_text(render(src.name, pages), encoding='utf-8')
-    print(len(pages), 'steps;', sum(bool(k) for _, _, k in pages), 'key hints')
+    print(len(pages), 'steps;', sum(bool(k) for _, _, k, _ in pages), 'key hints')

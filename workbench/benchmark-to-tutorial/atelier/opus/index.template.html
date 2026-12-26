@@ -24,7 +24,7 @@ small,footer{color:#9fb6ca;font-size:14px}footer{margin-top:1rem}
 <div class="nav"><small></small><div><button id="angle">换角度</button> <button id="prev">← 上一段</button> <button id="next">下一段 →</button></div></div>
 <h2></h2><figure><img alt="本段新增几何"></figure>
 <p class="nav"><b></b><a target="_blank" rel="noopener"></a></p>
-<div id="sites"></div><div id="stats"></div>
+<div id="audit"></div><div id="sites"></div><div id="stats"></div>
 <pre></pre></article></main>
 <footer>Opus 5.6 · 仅展示新增几何，使用简化顶点色，不含贴图、光效和动画播放。
 <details><summary>Wendystar · AI-All-Round-Bench · MIT</summary><pre>LICENSE_TEXT</pre></details></footer>
@@ -136,6 +136,22 @@ function show(i){
  const r=rows[i];
  $('small').textContent=(k+1)+' / '+ids.length+'　·　'+r.chapter;
  $('h2').textContent=r.title;methods(r);
+ const audit=$('#audit');
+ audit.replaceChildren();
+ if(r.audit){
+  const total=key=>r.audit.reduce((sum,m)=>sum+m[key],0);
+  const panel=document.createElement('details'), summary=document.createElement('summary');
+  summary.textContent='局部几何核查 · 零面积 '+total('degenerate')+' · 同向重合 '+
+    (total('repeated')-total('opposite'))+' · 反向重合 '+total('opposite');
+  panel.append(summary,'同一网格内按精确坐标比较。反向重合可能是封口相接。每类每网格最多列三例，编号从零开始。');
+  for(const m of r.audit)for(const s of m.samples){
+    const item=document.createElement('pre');
+    item.textContent=m.mesh+' #'+s.triangle+(s.first?' 与 #'+s.first.triangle+' 重合':' 零面积')+'\n'+
+      s.vertices.map(p=>p.join(', ')).join('\n');
+    panel.append(item);
+  }
+  audit.append(panel);
+ }
  $('figure img').src=r.image;
  $('b').textContent=r.steps?r.occupied+' 个体素 · 边长 '+r.unit+' m':'新增 '+r.delta.toLocaleString()+' 个三角面';
  $('a').href=r.link;$('a').textContent=r.name+' · L'+r.line+'–'+r.end+' ↗';

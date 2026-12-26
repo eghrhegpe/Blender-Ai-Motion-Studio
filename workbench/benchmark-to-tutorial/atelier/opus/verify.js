@@ -1,3 +1,4 @@
+import {auditor} from './geometry.mjs';
 import {recordMethods} from './methods.js';
 import {illustrate} from './details.js';
 // Compare original vs instrumented construction in fresh scene contexts.
@@ -17,6 +18,7 @@ for (const [file,entry] of [['starglobe','buildStarGlobe'],['interior','buildInt
       buildPictures(ctx.atlas);
     }
     const drain=recordMethods(ctx);
+    const audits = new Map();
     const offsets = new Map(), seen = new Set();
     globalThis.__bamsStop = id => {
       const methods=drain();
@@ -31,8 +33,21 @@ for (const [file,entry] of [['starglobe','buildStarGlobe'],['interior','buildInt
         if (m.isMesh && !seen.has(m)) {added.push(m);seen.add(m);}
         if (m.isMesh) triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count)/3;
       });
-      if (trace && triangles !== (stages.at(-1)?.triangles ?? 0))
-        stages.push(file==='interior'?{id,triangles,ranges,added,methods}:{id,triangles});
+      const previous = stages.at(-1)?.triangles ?? 0;
+      if (!trace || triangles===previous) return;
+      const audit=[];
+      for(const [name,start,end] of ranges){
+        if(!audits.has(name)) audits.set(name,auditor());
+        const {b}=ctx.groups.get(name);
+        audit.push({mesh:name,...audits.get(name)(b.pos,b.idx,start,end,id)});
+      }
+      for(const m of added){
+        const g=m.geometry;
+        audit.push({mesh:'dynamic-'+[...seen].indexOf(m),...auditor()(
+          g.attributes.position.array,g.index?.array,0,g.index?.count??g.attributes.position.count,id)});
+      }
+      if(audit.reduce((n,a)=>n+a.checked,0)!==triangles-previous) throw Error('Audit coverage');
+      stages.push(file==='interior'?{id,triangles,ranges,added,methods,audit}:{id,triangles,audit});
     };
     build(ctx);
     delete globalThis.__bamsStop;
