@@ -10,6 +10,7 @@
   0.33
  ],
  "material": "satin",
+ "camera_fit": "frame",
  "view": [
   34,
   22

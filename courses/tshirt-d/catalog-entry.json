@@ -2,5 +2,6 @@
   "category": "apparel",
   "display": "短袖 T 恤",
   "status": "formal",
-  "hidden": false
+  "hidden": false,
+  "presentation": "shared"
 }
