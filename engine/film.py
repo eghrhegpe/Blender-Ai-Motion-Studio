@@ -416,9 +416,20 @@ def panel_for(info,rows,right,up,origin,zoom):
  return best[1],best[2],best[3],best[4]
 
 
-def frame(t,view=None):
+def _draw_axes(d,txt,vec,zoom):
+ for k in [1,0,2]:
+  x,y=vec(*[int(z==k) for z in range(3)]);x=883+x/zoom*50;y=129+y/zoom*50
+  d.line((883,129,x,y),rgb[k],3);d.ellipse((x-12,y-12,x+12,y+12),rgb[k]);txt(x,y,'XYZ'[k],15,'#18202a','mm')
+
+def frame(t,view=None,*,raw=False):
+ """Legacy frame by default; opt-in raw viewport returns (RGB image, facts).
+ The raw path stops before any old lesson shell/op-hud/pointer composition.
+ It retains the exact shared terminal depth, selection, model guides, detail
+ panel and axis gizmo, and never extracts pixels from a burned-in video."""
+
  perf.inc('film.frame')
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
+ detail_facts=None
  # Freeze dynamic rows only when a second consumer can reuse packing.
  magnifier_target=overlay.topo[i]['target'] if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') else None
  if magnifier_target and not isinstance(a,gpu._FrozenRows):
@@ -462,8 +473,13 @@ def frame(t,view=None):
   d.line((x+ring,y,px if px>origin[0] else px+pw,py+ph//2),'#ffb54e',2)
   im.paste(detail.crop(crop),(px,py))
   d.rectangle((px-1,py-1,px+pw,py+ph),outline='#ffb54e',width=2)
-  label='边缘细节     倒角 %.1f mm'%(feature*1000) if feature else '边缘细节     × 6'
+  label='边缘细节' if raw else ('边缘细节     倒角 %.1f mm'%(feature*1000) if feature else '边缘细节     × 6')
   d.text((px,py-29),label,font=font(19),fill='#ffd193',anchor='lm')
+  if raw:
+   detail_facts={'embedded':True,'label':label,'targetWorld':target.tolist(),'targetScreen':[float(x),float(y)],
+                 'panelRect':[px,py,pw,ph],'labelBounds':list(d.textbbox((px,py-29),label,font=font(19),anchor='lm')),'sourceCrop':list(crop),'featureM':feature,'scale':scale,
+                 'anchorAuthority':'same projection of camera-facing sharp edge or recorded selection target; no ray-hit claim'}
+
  d=ImageDraw.Draw(im,'RGBA')
  if op in ('G','S','D','R') and len(S[i]['args'])==2 and .18<q<1.8:
   axis_name=S[i]['args'][0]
@@ -494,7 +510,11 @@ def frame(t,view=None):
    elif axis_name=='X' and angle:
     pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
     d.line(pts,orange,4)
- canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im);d=ImageDraw.Draw(canvas)
+ if raw:
+  canvas=im.copy()
+ else:
+  canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im)
+ d=ImageDraw.Draw(canvas)
  def txt(x,y,l,n=20,col=white,anchor='lm',b=True):d.text((x,y),l,font=font(n,b),fill=col,anchor=anchor)
  def rect(x,y,w,l,fill,r=0):d.rounded_rectangle((x,y,x+w,y+l),r,fill)
  if op in ('PS','PG','PGF') and overlay.topo[i] is not None and overlay.topo[i].get('target') and .1<q<1.9:
@@ -512,6 +532,36 @@ def frame(t,view=None):
   txt(48,672,'布线统计',19,orange)
   txt(48,710,f'{len(rec["v"])} 顶点   {len(rec["e"])} 边   {len(rec["f"])} 面',20,white)
   txt(48,746,f'四边面 {quads} / {len(rec["f"])}    原始控制网格',18,muted,b=False)
+ if raw:
+  _draw_axes(d,txt,vec,zoom)
+  selection=None
+  if info is not None:
+   mode,pts,edges,faces,sel=info
+   selection={'mode':mode,'vertexCount':len(pts),'edgeCount':len(edges),'faceCount':len(faces),
+              'selectedVertices':list(map(int,sel[0])),'selectedEdges':list(map(int,sel[1])),'selectedFaces':list(map(int,sel[2]))}
+  # Same orthographic projection as the raster, not reconstructed from pixels.
+  model_rect=None
+  if a:
+   world=np.vstack(a)[:,:3]
+   xy=np.array(origin)+zoom*(world@np.array([right,-up]).T)
+   lo,hi=xy.min(0),xy.max(0)
+   model_rect=[float(lo[0]),float(lo[1]),float(hi[0]-lo[0]),float(hi[1]-lo[1])]
+  gizmo_pts=[(883.,129.)]
+  for k in [1,0,2]:
+   gx,gy=vec(*[int(z==k) for z in range(3)])
+   gizmo_pts.append((883+gx/zoom*50,129+gy/zoom*50))
+  gx=[p[0] for p in gizmo_pts];gy=[p[1] for p in gizmo_pts]
+  # Circle radius 12 is exact; include all axis arrows and endpoint labels.
+  gizmo_rect=[min(gx)-12,min(gy)-12,max(gx)-min(gx)+24,max(gy)-min(gy)+24]
+  facts={'schema':'bams.raw-viewport.v1','width':canvas.width,'height':canvas.height,'colorMode':canvas.mode,
+         'sceneTime':float(t),'viewTime':float(t if view is None else view),'actualStepIndex':i+1,
+         'actualPhase':float(q),'snapshotIndex':snapshot(i,q),'objectNames':list(objects),
+         'camera':{'basis':'orthographic Z-up','right':right.tolist(),'up':up.tolist(),'eye':eye.tolist(),
+                   'origin':list(map(float,origin)),'zoom':float(zoom),'axisGizmoEmbedded':True},
+         'modelRect':model_rect,'axisGizmoRect':gizmo_rect,'selection':selection,'detail':detail_facts,'selectionInsetEmbedded':bool(edit and op in ('VERT','EDGE') and q>.5),
+         'presentation':{'geometry':'same gpu.render_terminal and editstate as legacy','oldLessonPanel':False,
+                         'oldTopBar':False,'oldOpHud':False,'oldPointer':False,'alpha':False}}
+  return canvas,facts
  brand=L.get('brand','Blender')
  rect(0,0,1440,53,'#181a1f');txt(23,26,brand,22)
  txt(23+int(font(22).getlength(brand))+25,26,('编辑模式' if edit else '物体模式')+'',17,'#ced3dc',b=False)

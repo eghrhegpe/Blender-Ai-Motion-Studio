@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/** Composite one or a batch of real BAMS GPU RGB frames with shared pinned V8 HUD.
+ * Source evidence is supplied by a controlled exporter and independently bound
+ * host manifest. No GUI receipt, button animation, generated alpha, geometry
+ * interpolation, or source camera changes are introduced here.
+ */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {verifyCompiledBamsEvidence} from './bams_compiled_evidence.mjs';
+import {floatingHudOverlay} from './arachne_floating_hud.mjs';
+import {makeMeasuredHudBackdrop,HUD_SCRIM} from './arachne_hud_backdrop.mjs';
+const require=createRequire(import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
+const gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
+const pin='590ad52aaef95db5e66cc5150ce9d190803174a6';
+export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected}){
+ const result=verifyCompiledBamsEvidence({rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected});
+ if(!result.verified)throw Error('BAMS derived-route proof failed: '+result.reason);
+ const v=result.verified,facts=JSON.parse(factsBytes),sharp=require('sharp'),meta=await sharp(rawBytes).metadata();
+ if(meta.format!=='png'||meta.channels!==3||meta.hasAlpha||meta.width!==v.width||meta.height!==v.height)throw Error('Expected exact camera RGB capture, not generated alpha');
+ const rgb=await sharp(rawBytes).raw().toBuffer();if(sha(rgb)!==facts.source.rawPixelSha256)throw Error('RGB pixel digest mismatch');
+ const W=v.width,H=v.height;
+ if(!Number.isInteger(H))throw Error('Logical HUD extent must preserve capture aspect exactly');
+ const timing=facts.timing;
+ if(!Number.isInteger(timing.frame)||timing.frame<0||!Number.isInteger(timing.totalFrames)||timing.frame>=timing.totalFrames||!Number.isFinite(timing.fps)||timing.fps<=0)throw Error('Invalid original timeline');
+ const plan={W,H,fps:timing.fps,frames:{length:timing.totalFrames},chapters:facts.course.chapters,
+  visual:{title:v.courseTitle,credit:'Blender · BAMS',creditX:Math.min(320,Math.max(155,50+Array.from(v.courseTitle).length*28)),theme:String(facts.step.chapter).padStart(2,'0')+' · '+v.chapterTitle}};
+ const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:'',detail:'',value:''}};
+ const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,region:[24,118,W-24,H-54]});
+ const svg=await sharp(h.svg).resize(v.width,v.height,{fit:'fill'}).png().toBuffer();
+ const measured=await makeMeasuredHudBackdrop({sharp,overlay,floating:h,render:{grid:[],anchors:{}},plan,width:v.width,height:v.height});
+ // Use actual emitted text palette (not alpha-edge colors) against the entire
+ // measured glyph-box RGB, a conservative contrast floor. Apply the existing
+ // content-bounded profile only if the original dark canvas needs it.
+ const colors=[...String(measured.headerSvg).matchAll(/<text [^>]*fill="#([0-9a-fA-F]{6})"/g)].map(m=>m[1].match(/../g).map(c=>parseInt(c,16)));
+ if(!colors.length)throw Error('Missing actual header text palette');
+ const lum=a=>a.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+ const contrast=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),lums=[...new Set(colors.map(lum))];
+ let minBefore=Infinity,minIfApplied=Infinity;
+ for(const [l,t,r,b] of measured.evidence.boxes)for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+  const p=(y*v.width+x),base=[...rgb.subarray(p*3,p*3+3)],alpha=measured.layer.input[p*4+3],paint=base.map((c,i)=>Math.round((HUD_SCRIM.rgb[i]*alpha+c*(255-alpha))/255));
+  const lb=lum(base),lp=lum(paint);
+  for(const lc of lums){minBefore=Math.min(minBefore,contrast(lb,lc));minIfApplied=Math.min(minIfApplied,contrast(lp,lc));}
+ }
+ const applied=minBefore<4.5;if(applied&&minIfApplied<4.5)throw Error('Measured header still below contrast floor');
+ const headerBackdrop={...measured.evidence,applied,minBefore,minAfter:applied?minIfApplied:minBefore,affectedPixels:applied?measured.evidence.affectedPixels:0,maxY:applied?measured.evidence.maxY:-1,contrastBasis:'actual emitted header text palette vs original RGB within measured glyph boxes (conservative)'};
+ const png=await sharp(rawBytes).composite([...(applied?[measured.layer]:[]),{input:svg}]).removeAlpha().png().toBuffer();
+ const evidence={schema:'bams-shared-floating-frame-v1',visualSourceGitBlob:pin,geometrySource:'original BAMS GPU RGB with embedded detail and axes; no new geometry or camera',
+  ...v.source,rawPixelSha256:sha(rgb),compositeSha256:sha(png),width:v.width,height:v.height,logicalCanvas:[W,H],sourceFrame:timing.frame,sourceFps:timing.fps,sourceStep:v.stepIndex,snapshotIndex:facts.snapshotIndex,originalCueIndex:timing.cueIndex,originalCueText:timing.cueText,
+  hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,dimensionBasis:v.dimensionBasis},
+  geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,anchorAuthority:'embedded source detail projection only; no additional model anchor or ray claim'}};
+ return {png,svg:h.svg,evidence};
+}
+async function main(){
+ const args=process.argv.slice(2);if(args.length!==4)throw Error('Usage: node blender_dsl_floating_hud.mjs trusted-host-manifest.json raw-directory lesson-visuals.mjs new-output-dir');
+ const [manifestPath,rawDirectory,v8Path,out]=args;
+ const host=JSON.parse(await fs.readFile(manifestPath)),v8bytes=await fs.readFile(v8Path);
+ if(gitBlob(v8bytes)!==pin)throw Error('Wrong upstream pinned V8 blob');
+ const {overlay}=await import(pathToFileURL(path.resolve(v8Path)));
+ const read=key=>fs.readFile(path.resolve(path.dirname(manifestPath),host.files[key]));
+ const shared=Object.fromEntries(await Promise.all(['courseBytes','compiledBytes','meshBytes','topologyBytes','rendererBytes','sceneBytes','lessonIrBytes'].map(async key=>[key,await read(key)])));
+ const results=[];
+ if(!Array.isArray(host.frames)||!host.frames.length)throw Error('Missing independently selected actual source frames');
+ await fs.mkdir(out,{recursive:false});
+ for(const entry of host.frames){
+  if(!Number.isInteger(entry.frame)||entry.frame<0)throw Error('Invalid host source frame index');
+  const stem='frame-'+String(entry.frame).padStart(6,'0');
+  const [factsBytes,rawBytes,compiledStepBytes]=await Promise.all(['.json','.raw.png','.compiled-step.json'].map(ext=>fs.readFile(path.join(rawDirectory,stem+ext))));
+  const {png,svg,evidence}=await composeBamsRawFrame({overlay,...shared,factsBytes,rawBytes,compiledStepBytes,expected:{...host.expected,...entry.expected}});
+  if(evidence.sourceFrame!==entry.frame)throw Error('Frame digest is bound to a different source time');
+  await fs.writeFile(path.join(out,stem+'.png'),png,{flag:'wx'});
+  await fs.writeFile(path.join(out,stem+'.svg'),svg,{flag:'wx'});
+  await fs.writeFile(path.join(out,stem+'.json'),JSON.stringify(evidence,null,2)+'\n',{flag:'wx'});results.push(evidence);
+ }
+ const indices=results.map(e=>e.sourceFrame);const contiguous=indices.every((f,i)=>i===0||f===indices[i-1]+1);
+ await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({schema:'bams-shared-floating-batch-v1',sourceFrameCount:results.length,sourceFrames:indices,sourceFps:results[0].sourceFps,contiguous,noInterpolation:true,frames:results},null,2)+'\n',{flag:'wx'});
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)main().catch(e=>{console.error(e.message);process.exitCode=1;});

@@ -125,3 +125,22 @@ window.MOTION_LESSON_DATA = {
 完整教学轨的 `intro` 角色必须同时声明 `intro_frames` 与 `intro_source_sha256`；源 geometry 轨照常验证，拼接后帧数、时长及所有被解码的前后帧严格一致。片头不增加课程步骤：N26 72帧/3秒，后接原 765 帧；浏览器按轨道减去片头帧数再定位原事件，第一步主动跳转到 3 秒。原版轨仍可播放。
 
 正式 Blender 课程的概念封面由 `engine/page.py` 的 `hero(1)` 输出。目录旧的 repo cover override 优先于发布封面，曾使 T恤D 和 JK裙显示普通模型或中间阶段，第一帧本身并没有退化。本轮从已核验 V3 / V2 的真实 `lesson.mp4` 第0帧无损缩放为1200×675 WebP，未重渲、未修改课程。归档 JPG SHA（供对照）分别为 `348f4423cc939771150a07218eb265d38a15c2f875f0b42d08ee3398fac80f55`、`675fb3aef100d79389603daf5cdef31699ce397fec2100ec7ed290013b2bc690`。JK 现有发布 V2 标示 76 步，当前大纲有 85 步，封面忠实保留已发布版本，不冒充新片。保留蝴蝶结、陶瓷杯的有意精修 override；以后默认使用已验证的成品概念首屏，只有明确的精修图才应覆盖它。
+
+
+## 共享 V8 浮窗：Blender DSL 原始视口试验入口（2026-12-26）
+
+Blender 原有 `engine/cut.py` 右栏占 480px，Arachne 原生出片独立调用固定 V8 `lesson-visuals.mjs`。现在将共同呈现层放在 `scripts/arachne_floating_hud.mjs`（共用真实 GUI 静态证明、Blender DSL 试验与原生实验），把键帽、尺寸、章名、调用凭据和实际模型内容分开。外部原始模块固定为 [853a9a6](https://github.com/eghrhegpe/arachne/blob/853a9a6f6cd2e38b01aee0f79e3d8037efdcc359/workbench/console/scripts/lesson/lesson-visuals.mjs)，Git blob `590ad52aaef95db5e66cc5150ce9d190803174a6`。
+
+`engine/film.py:frame(t, view, raw=True)` 从同一次真实 GPU 绘制返回 960×810 RGB、实际步骤/快照、正交基、原始选区、边缘特写和坐标轴，在旧顶栏、`cut._lesson_panel`、旧按键 HUD 及鼠标包装之前输出；默认调用仍走原 legacy。绝不把已烧入旧 UI 的影片抠图当作原始几何。`scripts/arachne_hud_backdrop.mjs` 的新 `makeMeasuredHudBackdrop()` 由实际字形范围构建局部遮罩（4px 留边、24px 平滑过渡）；固定旧遮罩函数和独立原生验证标准不变。图层不产生新的几何或锚点。
+
+单次有证据的成片入口（需标准 Blender DSL 导出及 Node sharp、FFmpeg；Linux 可设 `MOTION_STUDIO_GL_BACKEND=egl`）：
+
+```sh
+python tools/compose_blender_shared.py /path/to/hex-cup-v2.json \
+  --frame 1081..1169 --v8-visuals /path/to/lesson-visuals.mjs \
+  --out shared-proof --allow-unsealed-export
+```
+
+正式已构建课程可传课程 ID，工具检验当前课程源码 seal；直接本地导出必须显式标记未封存。入口调用原有模型渲染一次、共享 overlay 批量一次，核对原始 source/mesh/topology/compiled-step/PNG 哈希和原 fps/帧序后编码。不改变课程、源工程、旧播放器、发布注册或 `studio.py build` 默认路径。当前只放行真实证据的边倒角 BEVEL 步，更多操作须逐步接入而非伪造历史按键。已在 Blender 4.3.2 的八角笔筒实测 89 个连续 GPU RGB 原始帧（1081–1169，30fps），第1108帧切换48/88/42至400/792/394，两个 legacy 基准图逐字节一致。89帧实际合成独立保护区域像素零差异；最终按键14/19px、参数12px，遮罩最低真实对比约6.27:1，最大 y123，原模型/倒角特写/轴的保护区完全未暗化。标记为「等效推导／未实测」，不是 Blender GUI 实录。
+
+`tests/test_bams_compiled_evidence.mjs` 和 `tests/test_compiled_evidence_actual_portable.mjs` 的真源集成用例需显式传各自环境变量，缺素材标 skip 而非虚构已测。原生长凳浮窗实验还存在真实像素边缘的验收问题，本次未把其 workflow、渲染器、发布或不通过的影片一并迁入。不要仅凭主分支有共享模块就说所有正式课程已切换。

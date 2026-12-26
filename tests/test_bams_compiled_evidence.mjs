@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {verifyCompiledBamsEvidence,isTrustedCompiledBamsEvidence} from '../scripts/bams_compiled_evidence.mjs';
+import {composeBamsRawFrame} from '../scripts/blender_dsl_floating_hud.mjs';
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const enabled=!!(process.env.BAMS_HOST_MANIFEST&&process.env.BAMS_RAW_DIRECTORY&&process.env.V8_OVERLAY_TEST);
+async function actual(i){
+ const file=process.env.BAMS_HOST_MANIFEST,host=JSON.parse(await fs.readFile(file)),entry=host.frames[i];
+ const req=Object.fromEntries(await Promise.all(Object.entries(host.files).map(async([k,v])=>[k,await fs.readFile(path.resolve(path.dirname(file),v))])));
+ const stem=path.join(process.env.BAMS_RAW_DIRECTORY,'frame-'+String(entry.frame).padStart(6,'0'));
+ return {...req,factsBytes:await fs.readFile(stem+'.json'),rawBytes:await fs.readFile(stem+'.raw.png'),compiledStepBytes:await fs.readFile(stem+'.compiled-step.json'),expected:{...host.expected,...entry.expected}};
+}
+test('no source proof cannot be branded, serialized flags not trusted',()=>{
+ assert.equal(verifyCompiledBamsEvidence({}).verified,null);
+ assert.equal(isTrustedCompiledBamsEvidence({kind:'bams-equivalent-derived',keys:['Ctrl+B','G'],level:'equivalent-derived'}),false);
+});
+test('actual compiled before/after input verifies and all emitted keys stay neutral', {skip:!enabled}, async()=>{
+ const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
+ for(const i of [0,2]){
+  const req=await actual(i),v=verifyCompiledBamsEvidence(req);assert.ok(v.verified,v.reason);
+  assert.equal(isTrustedCompiledBamsEvidence(v.verified),true);
+  assert(!isTrustedCompiledBamsEvidence({...v.verified}));
+  assert.deepEqual(v.verified.keys,['Ctrl+B','0.0015','Enter']);
+  assert.deepEqual(v.verified.sequence,['Ctrl+B','2段','0.0015','Enter']);
+  assert.equal(v.verified.dimension,'倒角 1.5 mm · 两段');
+  assert.deepEqual(v.verified.topology.before,{vertices:48,edges:88,faces:42,selected:[48,88,42]});
+  assert.deepEqual(v.verified.topology.after,{vertices:400,edges:792,faces:394,selected:[400,792,394]});
+  const {svg,evidence}=await composeBamsRawFrame({overlay,...req});const xml=String(svg);
+  assert.equal(evidence.width,960);assert.equal(evidence.height,810);assert.deepEqual(evidence.logicalCanvas,[960,810]);
+  assert.equal(evidence.hud.level,'equivalent-derived');assert.equal(evidence.hud.hasHistoricalKeys,false);
+  assert.deepEqual(evidence.hud.header,{keys:[],cue:'',detail:'',value:''});
+  assert.equal(evidence.hud.popups.length,2);assert(evidence.hud.popups.every(x=>x.anchor===null&&x.mode==='floating-card'));
+  for(const key of ['Ctrl+B','0.0015','Enter'])assert(xml.includes('>'+key+'</text>'),key);
+  assert(!xml.includes('>2段</text>'));assert(!xml.includes('>已实测</text>'));assert(!xml.includes('fill="#99f0dc"'));assert(!xml.includes('fill="#78dcc5"'));
+  assert(evidence.hud.headerBackdrop.minAfter>=4.5&&evidence.hud.headerBackdrop.maxY<130);
+ }
+});
+test('actual source negative controls reject even rehashed conflicting facts', {skip:!enabled}, async()=>{
+ const req=await actual(2);
+ for(const mutate of [
+  f=>f.step.args[0]='0.02', f=>f.step.keys[0]='G', f=>f.step.hints[1]='按2键',
+  f=>f.step.guiStatus='executed',f=>f.step.index=13,f=>f.snapshotIndex=13,
+  f=>f.selection.selectedVertices.pop(), f=>f.selection.faceCount=1,
+  f=>f.presentation.alpha=true, f=>f.colorMode='RGBA',f=>f.presentation.oldLessonPanel=true,
+  f=>f.camera.zoom*=2,f=>f.modelRect=[0,0,959,809],f=>f.axisGizmoRect=null,
+  f=>f.detail.label='倒角 1.5 mm',f=>f.detail.targetScreen[1]+=20
+ ]){
+  const facts=JSON.parse(req.factsBytes);mutate(facts);
+  const changed=Buffer.from(JSON.stringify(facts)),result=verifyCompiledBamsEvidence({...req,factsBytes:changed,expected:{...req.expected,factsSha256:sha(changed)}});
+  assert.equal(result.verified,null,mutate.toString());
+ }
+ for(const key of ['rawBytes','courseBytes','compiledBytes','compiledStepBytes','meshBytes','topologyBytes','rendererBytes','sceneBytes','lessonIrBytes'])
+  assert.equal(verifyCompiledBamsEvidence({...req,[key]:Buffer.from('wrong')}).verified,null,key);
+});
