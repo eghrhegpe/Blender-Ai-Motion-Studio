@@ -26,6 +26,7 @@ def state(tag):
     if o.mode == "EDIT":
         bm = bmesh.from_edit_mesh(o.data)
         bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+        nm = mw.to_3x3().inverted().transposed()
         wv = [mw @ v.co for v in bm.verts]
         lo = [round(min(p[i] for p in wv), 6) for i in range(3)]
         hi = [round(max(p[i] for p in wv), 6) for i in range(3)]
@@ -38,7 +39,8 @@ def state(tag):
             "bm_bbox": {"min": lo, "max": hi,
                         "size": [round(hi[i] - lo[i], 6) for i in range(3)]},
             "sel_center": ([round(sum(p[i] for p in sel) / len(sel), 6) for i in range(3)] if sel else None),
-            "sel_normals": [[round(c, 4) for c in (mw.to_3x3() @ f.normal).normalized()] for f in sf[:8]],
+            # 非均匀缩放时法线走逆转置，不能直接用顶点的变换矩阵
+            "sel_normals": [[round(c, 4) for c in (nm @ f.normal).normalized()] for f in sf[:8]],
             "source": "bm"})
     else:
         me = o.data

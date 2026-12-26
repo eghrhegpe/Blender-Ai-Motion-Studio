@@ -27,7 +27,8 @@ out = {"gui": {k: gui[k] for k in ("name", "verts", "faces", "dims")},
        "engine": {k: eng[k] for k in ("name", "verts", "faces", "dims")},
        "same_counts": [gui["verts"] == eng["verts"], gui["faces"] == eng["faces"]]}
 if gui["verts"] and eng["verts"]:
-    out["hausdorff_approx_m"] = round(max(nn_dist(gui["coords"], eng["coords"]),
-                                          nn_dist(eng["coords"], gui["coords"])), 6)
+    d = max(nn_dist(gui["coords"], eng["coords"]), nn_dist(eng["coords"], gui["coords"]))
+    out["hausdorff_approx_m"] = d            # 不四舍五入，避免把 0.4 µm 说成 0
+    out["hausdorff_reported_m"] = round(d, 6)
 json.dump(out, open("/tmp/gk2/compare.json", "w"), ensure_ascii=False, indent=1)
 print("CMP", json.dumps({k: v for k, v in out.items()}, ensure_ascii=False))
