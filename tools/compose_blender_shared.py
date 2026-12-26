@@ -57,6 +57,7 @@ def main():
     p.add_argument('course')
     p.add_argument('--frame',action='append',default=[],help='Source frame or inclusive range e.g. 1081..1169')
     p.add_argument('--all-operations',action='store_true',help='All original operation frames, no intro/outro synthesis')
+    p.add_argument('--verified-detail',action='store_true',help='Independently verify selected visible details or source-backed suppression')
     p.add_argument('--camera-track',type=Path,help='Existing geometry-check run directory, for formal opt-in only')
     p.add_argument('--raw-dir',type=Path,help='Reuse trusted raw capture after exact source, timeline and file verification')
     p.add_argument('--v8-visuals',required=True,type=Path)
@@ -105,24 +106,53 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
     elif frames is None and a.raw_dir:frames=[r['frame'] for r in json.loads((a.raw_dir/'manifest.json').read_text())['frames']]
     require(frames and len(set(frames))==len(frames) and frames==sorted(frames) and all(n in sample_map for n in frames),'select actual operation frames only, not intro/outro')
     require(a.still_only or frames==list(range(frames[0],frames[-1]+1)),'MP4 requires contiguous original frames; use --still-only for sparse samples')
-    allowed={'ADD','CYL','S','APPLY','G','D','TAB','FACE','I','R','E','ALL','BOUNDARY','CLEAR','BEVEL','EXIT'}
+    allowed={'ADD','CYL','PLANE','S','APPLY','G','D','TAB','FACE','I','R','E','ALL','BOUNDARY','CLEAR','BEVEL','EXIT'}
     selected_steps={sample_map[n]['stepIndex'] for n in frames}
     require(all(compiled[i-1]['op'] in allowed for i in selected_steps),'unsupported operation in selected course; no synthetic route')
     expected={'software':'Blender',**before,'compiledSha256':sha(files['compiledBytes'])}
+    # Both the actual renderer and independent first-surface verifier must
+    # read the exact same checked camera track, not recompute their own fit.
+    capture_env=env.copy();capture_cwd=out
+    track=None
+    if a.camera_track:
+        capture_cwd=a.camera_track.resolve()
+        track=capture_cwd/'.camera-track.npy'
+        require(capture_cwd==course.parent and track.is_file(),'formal raw capture requires the same geometry-check run camera track')
+        capture_env['MOTION_STUDIO_RUN_TRACK']='read'
+    if a.verified_detail:
+        expected.update(detailVisibilityMode='selected-edge-v1',
+            detailModuleSha256=sha(engine/'detail_visibility.py'),directorSha256=sha(engine/'director.py'),
+            detailVerifierSha256=sha(ROOT/'tools/verify_blender_detail_visibility.py'))
+        if track:
+            expected['cameraTrackSha256']=sha(track)
     raw=a.raw_dir.resolve() if a.raw_dir else out/'raw'
     if not a.raw_dir:
         args=[sys.executable,str(ROOT/'tools/capture_blender_raw.py'),str(course),'--step',str(min(selected_steps)),'--out',str(raw)]
+        if a.verified_detail:args.append('--verified-detail')
         for n in frames:args.extend(['--frame',str(n)])
-        capture_env=env.copy();capture_cwd=out
-        if a.camera_track:
-            capture_cwd=a.camera_track.resolve()
-            require(capture_cwd==course.parent and (capture_cwd/'.camera-track.npy').is_file(),'formal raw capture requires the same geometry-check run camera track')
-            capture_env['MOTION_STUDIO_RUN_TRACK']='read'
         subprocess.run(args,cwd=capture_cwd,env=capture_env,check=True) # exactly one GPU capture process
     for k,f in files.items():require(sha(f)==expected[keymap[k]],'source changed during capture: '+k)
     raw_manifest=json.loads((raw/'manifest.json').read_text())
     require(all(raw_manifest['source'][k]==v for k,v in before.items()),'reused raw manifest source mismatch')
     require([r['frame'] for r in raw_manifest['frames']]==frames,'capture omitted or reordered actual frames')
+    detail_receipts={}
+    if a.verified_detail:
+        source_keys=('detailVisibilityMode','detailModuleSha256','directorSha256','cameraTrackSha256')
+        for k in source_keys:
+            require(raw_manifest['source'].get(k)==expected.get(k),'trusted raw detail source differs: '+k)
+        proof_dir=out/'detail-verification'
+        subprocess.run([sys.executable,str(ROOT/'tools/verify_blender_detail_visibility.py'),str(course),str(raw),'--out',str(proof_dir)],cwd=capture_cwd,env=capture_env,check=True)
+        proof_manifest=json.loads((proof_dir/'manifest.json').read_text())
+        for k in (*source_keys,'detailVerifierSha256'):
+            require(proof_manifest['source'].get(k)==expected.get(k),'trusted detail proof source mismatch: '+k)
+        magnifiers={'BEVEL','BOUNDARY','CLEAR','LOOP'}
+        required_frames=[n for n in frames if compiled[sample_map[n]['stepIndex']-1]['op'] in magnifiers]
+        require([row['frame'] for row in proof_manifest['receipts']]==required_frames,'missing, duplicate or reordered detail receipts')
+        for row in proof_manifest['receipts']:
+            path=proof_dir/row['file']
+            require(path.parent==proof_dir and path.name==f"frame-{row['frame']:06d}.detail-proof.json" and sha(path)==row['sha256'],'trusted proof digest/path mismatch')
+            detail_receipts[row['frame']]={'detailProofText':path.read_bytes().decode('utf-8'),'detailProofSha256':sha(path)}
+        if track:require(sha(track)==expected['cameraTrackSha256'],'checked camera track changed during detail verification')
     host_rows=[]
     for row in raw_manifest['frames']:
         n=row['frame'];stem=f'frame-{n:06d}'
@@ -136,7 +166,7 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
         require(semantic(json.loads(raw_comp.read_text()))==semantic(compiled[idx]),'captured operation differs from independent compiler')
         require(facts['snapshotIndex']==sample['snapshotIndex'] and abs(facts['actualPhase']-sample['phase'])<1e-8 and facts['timing']['cueIndex']==sample['cueIndex'] and facts['timing']['cueText']==sample['cueText'],'capture frame differs from independent lesson_ir')
         require(all(facts['source'][k]==v for k,v in before.items()),'actual input source binding mismatch')
-        host_rows.append({'frame':n,'expected':{'stepIndex':idx+1,'timing':sample,'factsSha256':sha(raw_json),'rawSha256':sha(raw_png),'compiledStepSha256':sha(raw_comp)}})
+        host_rows.append({'frame':n,'expected':{'stepIndex':idx+1,'timing':sample,'factsSha256':sha(raw_json),'rawSha256':sha(raw_png),'compiledStepSha256':sha(raw_comp),**detail_receipts.get(n,{})}})
     host=out/'trusted-host-manifest.json'
     write(host,{'files':{k:str(v.resolve()) for k,v in files.items()},'expected':expected,'frames':host_rows})
     shared=out/'shared'
@@ -153,8 +183,10 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
         fps_num,fps_den=map(int,stream['r_frame_rate'].split('/'))
         require(fps_num/fps_den==ti['fps'],'encoded FPS differs from original timeline')
         write(out/'video-probe.json',probe)
+    if a.verified_detail and track:require(sha(track)==expected['cameraTrackSha256'],'checked camera track changed during composition')
     write(out/'result.json',{'schema':'bams-opt-in-shared-proof-v1','scope':scope,'source':expected,'sourceFrames':frames,'sourceSteps':sorted(selected_steps),'fps':ti['fps'],'visualGitBlob':PIN,
           'rawManifestSha256':sha(raw/'manifest.json'),'sharedManifestSha256':sha(shared/'manifest.json'),'videoSha256':sha(video) if video else None,
+          **({'detailVerificationManifestSha256':sha(out/'detail-verification'/'manifest.json')} if a.verified_detail else {}),
           'verifiedGui':False,'presentation':'derived BAMS recipe with actual GPU source, not GUI historical keys'})
     print('Shared proof:'+str(out)+' | frames '+str(len(frames)))
 if __name__=='__main__':

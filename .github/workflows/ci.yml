@@ -63,3 +63,8 @@ jobs:
           python scripts/course_impact.py --root . --base "$BASE" --head HEAD --github-summary
       - name: Docs, site and pure-Python unit tests
         run: python run_tests.py --fast
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Shared geometry and HUD fast checks
+        run: node --test tests/test_actual_plane_routes.mjs tests/test_selected_detail_contract.mjs tests/test_arachne_hud.mjs tests/test_bams_compiled_evidence.mjs

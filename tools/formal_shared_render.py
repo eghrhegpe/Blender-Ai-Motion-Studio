@@ -12,6 +12,68 @@ def write(p,x):Path(p).write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n'
 def need(ok,msg):
     if not ok:raise ValueError(msg)
 
+def detail_evidence(operation,camera_sha):
+    """Bind the exact independent receipts to the composed frames and checked track.
+
+    Embed their original UTF-8 bytes in the formal proof as text: the release
+    already carries this proof, so it need not invent a second asset/index.
+    """
+    operation=Path(operation)
+    result=read(operation/'result.json')
+    source=result['source']
+    need(source.get('detailVisibilityMode')=='selected-edge-v1'
+         and source.get('cameraTrackSha256')==camera_sha,
+         'formal detail mode or checked camera track differs')
+    shared=(operation/'shared'/'manifest.json').read_bytes()
+    need(hashlib.sha256(shared).hexdigest()==result['sharedManifestSha256'],'formal detail shared manifest differs')
+    frames=json.loads(shared)['frames']
+    need([row['sourceFrame'] for row in frames]==result['sourceFrames'],
+         'formal detail composition source frames differ')
+    by_frame={row['sourceFrame']:row for row in frames}
+    need(len(by_frame)==len(frames),'duplicate formal detail source frame')
+    compiled_bytes=(operation/'compiled_steps.json').read_bytes()
+    need(hashlib.sha256(compiled_bytes).hexdigest()==source['compiledSha256'],'formal detail compiler source differs')
+    compiled=json.loads(compiled_bytes)
+    magnifiers={'BEVEL','BOUNDARY','CLEAR','LOOP'}
+    required=[row['sourceFrame'] for row in frames
+              if compiled[row['sourceStep']-1]['op'] in magnifiers]
+    need([row['sourceFrame'] for row in frames if row['geometry'].get('detailVisibility') is not None]==required,
+         'formal detail evidence coverage differs from actual operations')
+    proof_dir=operation/'detail-verification'
+    manifest=proof_dir/'manifest.json'
+    manifest_raw=manifest.read_bytes();manifest_text=manifest_raw.decode('utf-8');manifest_sha=hashlib.sha256(manifest_raw).hexdigest()
+    need(manifest_sha==result.get('detailVerificationManifestSha256'),'formal detail verification manifest differs')
+    independent=json.loads(manifest_text)
+    source_keys=('courseSha256','meshSha256','topologySha256','rendererSha256','sceneSha256',
+                 'lessonIrSha256','detailVisibilityMode','detailModuleSha256','directorSha256',
+                 'detailVerifierSha256','cameraTrackSha256')
+    need(independent['schema']=='bams-selected-detail-host-manifest-v1'
+         and all(independent['source'].get(k)==source[k] for k in source_keys),'formal detail verifier source differs')
+    entries=independent['receipts']
+    need([entry['frame'] for entry in entries]==required,'formal detail receipts incomplete, duplicate or reordered')
+    receipts=[];counts={'visible':0,'suppressed':0}
+    for entry in entries:
+        n=entry['frame'];row=by_frame[n];detail=row['geometry']['detailVisibility']
+        path=proof_dir/entry['file']
+        need(path.parent==proof_dir and path.name==f'frame-{n:06d}.detail-proof.json',
+             'formal detail receipt path differs')
+        raw=path.read_bytes();digest=hashlib.sha256(raw).hexdigest();text=raw.decode('utf-8');p=json.loads(text)
+        need(digest==entry['sha256']==detail['proofSha256'],'formal detail receipt digest differs')
+        need(p['schema']=='bams-selected-detail-source-proof-v1' and p['frame']==n
+             and p['stepIndex']==row['sourceStep'] and p['snapshotIndex']==row['snapshotIndex']
+             and p['op']==compiled[row['sourceStep']-1]['op']
+             and p['rawSha256']==row['rawSha256'] and p['factsSha256']==row['factsSha256']
+             and all(p['source'].get(k)==source[k] for k in source_keys),'formal detail receipt references different frame or source')
+        r=p['outcome'];status=r['status']
+        need(status in counts and all(r.get(k)==detail[k] for k in ('status','reason','candidateCount','testedEdges'))
+             and (row['geometry']['realDetailRect'] is not None)==(status=='visible'),
+             'formal detail actual composition differs from receipt')
+        counts[status]+=1
+        receipts.append({'frame':n,'sha256':digest,'status':status,'proofText':text})
+    return {'mode':'selected-edge-v1','cameraTrackSha256':camera_sha,
+            'manifestSha256':manifest_sha,'manifestText':manifest_text,
+            'counts':counts,'receipts':receipts}
+
 def render(course,visuals,source_commit):
     work=course.parent
     fresh=work/'output'/course.stem
@@ -27,7 +89,8 @@ def render(course,visuals,source_commit):
     env['PYTHONPATH']=str(work/'engine')+(os.pathsep+env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
     def run(*cmd):subprocess.run(list(map(str,cmd)),cwd=work,env=env,check=True)
     operation=stage/'operations'
-    run(sys.executable,tools/'compose_blender_shared.py',course,'--all-operations','--still-only','--camera-track',work,'--allow-unsealed-export','--v8-visuals',visuals,'--out',operation)
+    run(sys.executable,tools/'compose_blender_shared.py',course,'--all-operations','--still-only','--verified-detail','--camera-track',work,'--allow-unsealed-export','--v8-visuals',visuals,'--out',operation)
+    detail=detail_evidence(operation,read(proof)['cameraTrackSha256'])
     timeline=read(operation/'compiler-timeline.json')
     samples=timeline['samples'];need(samples and [x['frame'] for x in samples]==list(range(samples[0]['frame'],samples[-1]['frame']+1)),'incomplete source timeline')
     expected={'fps':timeline['fps'],'introEnd':samples[0]['frame'],'outroStart':samples[-1]['frame']+1,'totalFrames':timeline['totalFrames']}
@@ -57,7 +120,7 @@ def render(course,visuals,source_commit):
         im.convert('RGB').save(stage/'cover.jpg',quality=97)
     full=read(composed/'full-proof.json')
     full.update({'schema':'bams.formal.shared.v1','sourceCommit':source_commit,'timeline':expected,'export':read(proof),'verifiedGui':False,'v8Sha256':sha(visuals),
-      'lessonSha256':sha(lesson),'silentSha256':sha(work/'silent.mp4'),'cueSha256':sha(cue),'probe':probe,
+      'lessonSha256':sha(lesson),'silentSha256':sha(work/'silent.mp4'),'cueSha256':sha(cue),'probe':probe,'detailVerification':detail,
       'cover':{'frame':0,'sourcePngSha256':sha(exact),'jpegSha256':sha(stage/'cover.jpg'),'format':'JPEG quality 97 derivative of actual decoded first frame'}})
     need(sha(course)==source[next(iter(source))] and sha(camera)==read(proof)['cameraTrackSha256'] and all(sha(fresh/k)==v for k,v in artifacts.items()),'frozen geometry/camera changed during shared render')
     write(stage/'shared-render-proof.json',full)

@@ -105,12 +105,25 @@ function insetWidth(before,after,width){
   assert(dist.every(v=>v>=width-7e-6)&&close(Math.min(...dist),width,7e-6),'inset width mismatch on actual polygon side');
  }
 }
+// Geometry-only helper: successful return establishes a unit-plane endpoint,
+ // never a GUI event or even a trusted route on its own.
+export function verifyPlaneSurface(after,cursor){
+ assert(vec(cursor,3)&&Array.isArray(after)&&after.every(p=>vec(p,3)),'invalid plane coordinates');
+  const corners=[];for(const x of [-1,1])for(const y of [-1,1])corners.push(add(cursor,[x,y,0]));
+  assert(after.length===6&&samePoints(after,corners),'actual plane vertices/triangulated surface mismatch');
+  const triangles=[after.slice(0,3),after.slice(3,6)];
+  const ids=triangles.map(t=>t.map(p=>corners.findIndex(q=>near(p,q))));
+  assert(ids.every(t=>t.every(k=>k>=0)&&new Set(t).size===3),'plane triangle has invalid or duplicate corners');
+  const shared=ids[0].filter(k=>ids[1].includes(k));
+  assert(shared.length===2&&Math.abs(corners[shared[0]][0]-corners[shared[1]][0])>1&&Math.abs(corners[shared[0]][1]-corners[shared[1]][1])>1,'plane triangles do not share the actual diagonal');
+  assert(triangles.every(t=>near(cross(sub(t[1],t[0]),sub(t[2],t[0])),[0,0,4])),'plane triangle area or upward winding differs');
+}
 function measureRoute(d,idx){
  if(d.routeCache.has(idx))return d.routeCache.get(idx);
  const c=d.compiled[idx],original=d.original[idx],seq=c.keys.split(' → '),arg=c.args,op=c.op,b=d.topology[idx-1]??null,a=d.topology[idx]??null;
- const sb=d.snaps[idx],sa=d.snaps[idx+1],creating=['ADD','CYL','D'].includes(op),scope=objectScope(d,idx,creating),old=scope.old,active=scope.active;
+ const sb=d.snaps[idx],sa=d.snaps[idx+1],creating=['ADD','CYL','PLANE','D'].includes(op),scope=objectScope(d,idx,creating),old=scope.old,active=scope.active;
  const before=objectWorld(d,old),after=objectWorld(d,active);
- const labels={ADD:'添加立方体',D:'复制并移动',BOUNDARY:'选择边界',CLEAR:'取消选择',CYL:'添加圆柱',S:'缩放',APPLY:'应用缩放',G:'移动',TAB:'编辑模式',FACE:'选择面',I:'内插',R:'旋转',E:'挤出',ALL:'全选',BEVEL:'倒角',EXIT:'物体模式'};
+ const labels={ADD:'添加立方体',PLANE:'添加平面',D:'复制并移动',BOUNDARY:'选择边界',CLEAR:'取消选择',CYL:'添加圆柱',S:'缩放',APPLY:'应用缩放',G:'移动',TAB:'编辑模式',FACE:'选择面',I:'内插',R:'旋转',E:'挤出',ALL:'全选',BEVEL:'倒角',EXIT:'物体模式'};
  assert(labels[op]&&original.cmd.split(' ')[0]===op,'unsupported or inconsistent operation');
  let keys=seq.slice(),menu='',dimension='',dimensionBasis='bound compiled parameters, independently checked actual mesh result',title=labels[op];
  const args=original.cmd.split(' ').slice(1),noargs=()=>assert(arg.length===0&&args.length===0,'unexpected arguments');
@@ -135,6 +148,12 @@ function measureRoute(d,idx){
   }
   assert(planes.size===6&&[...planes.values()].every(v=>v.length===2&&close(v[0]+v[1],4)),'actual cube side coverage mismatch');
   keys=['Shift+A'];menu='网格 › 立方体';dimension='2 × 2 × 2 m';
+ }else if(op==='PLANE'){
+  noargs();assert(!c.in_edit&&equal(seq,['Shift+A','网格','平面'])&&(!c.name||active[4]===c.name),'compiled plane route/identity mismatch');
+  const cursor=d.course.cursor??[0,0,0];
+  assert(vec(cursor,3)&&near(active[1],cursor)&&near(active[2],[0,0,0])&&near(active[3],[1,1,1]),'actual plane transform differs from cursor primitive');
+  verifyPlaneSurface(after,cursor);
+  keys=['Shift+A'];menu='网格 › 平面';dimension='2 × 2 m';
  }else if(op==='CYL'){
   noargs();const n=original.vertices??32;
   assert(Number.isInteger(n)&&n>=3&&n<=128&&equal(seq,n===32?['Shift+A','网格','圆柱体']:['Shift+A','网格','圆柱体','F9','顶点数',String(n),'Enter']),'compiled cylinder route mismatch');
@@ -231,6 +250,61 @@ function selectionAt(d,idx,q){
  const count=topologyState(rec);return {mode,vertexCount:count.vertices,edgeCount:count.edges,faceCount:count.faces,selectedVertices:sel[0],selectedEdges:sel[1],selectedFaces:sel[2]};
 }
 function boxOf(pts,project){if(!pts.length)return null;const p=pts.map(project);return [Math.min(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[0])),Math.max(...p.map(v=>v[1]))];}
+// The trusted host independently recomputes first hits against the frozen
+// source frame. A renderer flag alone never authorizes absent BEVEL detail.
+// Host hashes are an execution trust boundary, not a claim of GUI input.
+function verifySelectedDetailProof(facts,expected,op,activeName){
+ const mode=expected.detailVisibilityMode,source=facts.source;
+ if(mode===undefined&&source.detailVisibilityMode===undefined){
+  assert(facts.detailVisibility===undefined,'unbound detail visibility assertion');
+  return null;
+ }
+ assert(mode==='selected-edge-v1'&&source.detailVisibilityMode===mode,'detail mode differs from trusted host');
+ for(const key of ['detailModuleSha256','directorSha256'])assert(hex(expected[key])&&source[key]===expected[key],'detail renderer source mismatch: '+key);
+ assert(hex(expected.detailVerifierSha256),'missing trusted detail verifier source identity');
+ const track=expected.cameraTrackSha256;
+ assert((track===undefined||hex(track))&&source.cameraTrackSha256===track,'detail camera track source differs');
+ if(!['BEVEL','BOUNDARY','CLEAR','LOOP'].includes(op)){
+  assert(facts.detailVisibility===undefined&&!expected.detailProofText&&facts.detail===null,'unexpected detail on non-magnifier operation');
+  return null;
+ }
+ assert(typeof expected.detailProofText==='string'&&hex(expected.detailProofSha256)&&sha(Buffer.from(expected.detailProofText,'utf8'))===expected.detailProofSha256,'missing or invalid independent detail proof');
+ const p=JSON.parse(expected.detailProofText),r=p.outcome,actual=facts.detailVisibility;
+ assert(p.schema==='bams-selected-detail-source-proof-v1'&&p.frame===facts.timing.frame&&p.stepIndex===facts.actualStepIndex&&p.op===op&&p.snapshotIndex===facts.snapshotIndex&&p.factsSha256===expected.factsSha256&&p.rawSha256===expected.rawSha256,'detail proof references different frame bytes or step');
+ for(const key of ['courseSha256','meshSha256','topologySha256','rendererSha256','sceneSha256','lessonIrSha256','wireSha256','timelineSha256','directorSha256','detailModuleSha256'])
+  assert(hex(source[key])&&p.source?.[key]===source[key],'detail proof references different source: '+key);
+ assert(p.source.detailVisibilityMode===mode&&p.source.detailVerifierSha256===expected.detailVerifierSha256,'detail proof verifier binding mismatch');
+ assert(p.source.cameraTrackSha256===track,'detail proof references different checked camera track');
+ const active=facts.objectNames.length-1;
+ assert(active>=0&&facts.objectNames[active]===activeName&&p.activeOwner===active&&Array.isArray(p.geometryRowsSha256)&&p.geometryRowsSha256.length===facts.objectNames.length&&p.geometryRowsSha256.every(hex),'detail proof active ownership differs');
+ assert(actual&&r&&['visible','suppressed'].includes(r.status)&&actual.status===r.status&&Number.isInteger(r.candidateCount)&&r.candidateCount>=0&&Number.isInteger(r.testedEdges)&&r.testedEdges>=0&&r.testedEdges<=Math.min(32,r.candidateCount)&&actual.candidateCount===r.candidateCount&&actual.testedEdges===r.testedEdges&&Array.isArray(p.checks)&&p.checks.length===r.testedEdges,'invalid independent detail outcome');
+ const ids=new Set();
+ const proven=p.checks.map(c=>{
+  assert(Number.isInteger(c.edgeIndex)&&c.edgeIndex>=0&&!ids.has(c.edgeIndex)&&facts.selection&&c.edgeIndex<facts.selection.edgeCount&&Array.isArray(c.samples)&&c.samples.length===3,'invalid tested detail edge');
+  ids.add(c.edgeIndex);
+  const yes=c.samples.map((s,i)=>{
+   assert(s.fraction===[.25,.5,.75][i]&&vec(s.world,3)&&Array.isArray(s.owners)&&new Set(s.owners).size===s.owners.length&&s.owners.every(o=>Number.isInteger(o)&&o>=0&&o<=active)&&['visible','wrong-first-surface','miss'].includes(s.status),'invalid independent detail sample');
+   if(s.status==='miss')assert(s.owners.length===0&&s.depthResidualM===null,'miss claims a surface');
+   else assert(s.owners.length>0&&finite(s.depthResidualM),'hit lacks first-surface depth');
+   const hit=equal(s.owners,[active])&&finite(s.depthResidualM)&&Math.abs(s.depthResidualM)<=1e-6;
+   assert((s.status==='visible')===hit,'independent detail first-hit contradiction');
+   return hit;
+  }).every(Boolean);
+  // The three samples must describe one straight evaluated edge.
+  assert(near(scale(add(c.samples[0].world,c.samples[2].world),.5),c.samples[1].world,1e-8),'detail proof samples are off the selected edge');
+  return yes;
+ });
+ if(r.status==='visible'){
+  assert(proven.length>0&&proven.at(-1)&&!proven.slice(0,-1).some(Boolean)&&r.edgeIndex===p.checks.at(-1).edgeIndex&&actual.edgeIndex===r.edgeIndex&&['current','previous-clear'].includes(r.selectionSource)&&actual.selectionSource===r.selectionSource&&facts.detail&&near(r.targetWorld,p.checks.at(-1).samples[1].world,1e-8)&&near(actual.targetWorld,r.targetWorld,1e-8)&&near(facts.detail.targetWorld,r.targetWorld,1e-8),'visible detail proof does not bind the selected target');
+  if(r.selectionSource==='current')assert(facts.selection.selectedEdges.includes(r.edgeIndex),'claimed detail edge is not selected');
+  else assert(op==='CLEAR','previous selection detail is only valid for CLEAR');
+ }else{
+  assert(!proven.some(Boolean)&&['no-recorded-target','no-current-edit-surface','no-selected-edges','invalid-render-triangles','no-verified-visible-selected-edge'].includes(r.reason)&&actual.reason===r.reason&&facts.detail===null&&actual.targetWorld===undefined&&actual.edgeIndex===undefined&&actual.samples===undefined,'suppression lacks honest negative detail proof');
+  if(r.reason==='no-verified-visible-selected-edge')assert(r.candidateCount>0,'suppression has no candidate evidence');
+ }
+ return Object.freeze({status:r.status,reason:r.reason??null,candidateCount:r.candidateCount,testedEdges:r.testedEdges,proofSha256:expected.detailProofSha256,basis:'independent source-bound current-scene first-surface query; not GUI input'});
+}
+
 export function verifyCompiledBamsEvidence(input={}){
  const {factsBytes,rawBytes,compiledStepBytes,expected}=input;
  try{
@@ -263,7 +337,7 @@ export function verifyCompiledBamsEvidence(input={}){
   // Orthographic stable endpoints can be checked exactly. During existing
   // interpolation, route proof is based on endpoints; only the source-bound
   // actual render footprint is used as a conservative placement guard.
-  const stable=q>=1.8||['CYL','ADD'].includes(c.op)&&q<.85||c.op==='BEVEL'&&q<.48||['TAB','FACE','ALL','EXIT','APPLY','BOUNDARY','CLEAR'].includes(c.op);
+  const stable=q>=1.8||['CYL','ADD','PLANE'].includes(c.op)&&q<.85||c.op==='BEVEL'&&q<.48||['TAB','FACE','ALL','EXIT','APPLY','BOUNDARY','CLEAR'].includes(c.op);
   if(c.op==='S'&&c.in_edit){
    // Source commits at .48, then smoothstep (q-.47)/1.15. Endpoint
    // correspondence was independently proven; check the actual projected
@@ -290,17 +364,18 @@ export function verifyCompiledBamsEvidence(input={}){
    }
   }
   else assert(!start.length||!end.length,'unexpected missing model footprint');
+  const detailVisibility=verifySelectedDetailProof(facts,expected,c.op,route.geometryObjects.activeAfter);
   const guards=modelRect?[modelRect]:[],detail=facts.detail,detailRect=xyxy(detail?.panelRect);
   if(detail){
    assert(['BEVEL','BOUNDARY','CLEAR'].includes(c.op)&&detail.embedded===true&&detail.label==='边缘细节'&&rect(detailRect,w,h)&&detail.featureM===(c.op==='BEVEL'?Number(c.args[0]):null)&&vec(detail.targetWorld,3)&&vec(detail.targetScreen,2)&&project(detail.targetWorld).every((v,k)=>Math.abs(v-detail.targetScreen[k])<1),'bad embedded bevel detail');
    guards.push(detailRect);assert(rect(detail.labelBounds,w,h),'missing detail title bounds');guards.push(detail.labelBounds);
    const [x,y]=detail.targetScreen,endX=detailRect[0]>cam.origin[0]?detailRect[0]:detailRect[2],endY=(detailRect[1]+detailRect[3])/2;
    guards.push([Math.max(0,Math.min(x,endX)-18),Math.max(0,Math.min(y,endY)-18),Math.min(w,Math.max(x,endX)+18),Math.min(h,Math.max(y,endY)+18)]);
-  }else assert(c.op!=='BEVEL','missing actual bevel detail');
+  }else assert(c.op!=='BEVEL'||detailVisibility?.status==='suppressed','missing actual bevel detail');
   const axisRect=xyxy(facts.axisGizmoRect);assert(rect(axisRect,w,h),'missing actual axis gizmo bounds');guards.push(axisRect);
   for(const g of facts.extraProtectedRects??[]){assert(rect(g,w,h),'invalid extra protected rectangle');guards.push(g);}
   const freezeBox=x=>x?Object.freeze([...x]):null;
-  const v=Object.freeze({kind:'bams-equivalent-derived',level:'equivalent-derived',label:'等效推导',scope:'等效推导 · 未实测',software:'Blender',stepIndex:idx+1,operation:c.op,title:route.title,objectName:route.geometryObjects.activeAfter,sourceObjectName:c.op==='D'?route.geometryObjects.activeBefore:null,objectPresent:facts.objectNames.includes(route.geometryObjects.activeAfter),multipleObjects:d.multipleObjects,courseTitle:d.course.title,chapterTitle:d.course.chapters[c.chapter]?.title??'',keys:Object.freeze(route.keys),sequence:Object.freeze(route.sequence),menu:route.menu,dimension:route.dimension,dimensionBasis:route.dimensionBasis,basis:'bound BAMS DSL compiler operation and '+route.geometryEvidence+'; not executed GUI keys',cueIndex:facts.timing.cueIndex,cueText:facts.timing.cueText,factsSha256:expected.factsSha256,rawSha256:expected.rawSha256,source:Object.freeze({...context.source,factsSha256:expected.factsSha256,rawSha256:expected.rawSha256,compiledStepSha256:expected.compiledStepSha256}),topology:Object.freeze(route.topology),geometryObjects:Object.freeze({...route.geometryObjects,bystanders:Object.freeze([...route.geometryObjects.bystanders])}),guards:Object.freeze(guards.map(freezeBox)),width:w,height:h,modelRect:freezeBox(modelRect),detailRect:freezeBox(detailRect),axisRect:freezeBox(axisRect)});
+  const v=Object.freeze({kind:'bams-equivalent-derived',level:'equivalent-derived',label:'等效推导',scope:'等效推导 · 未实测',software:'Blender',stepIndex:idx+1,operation:c.op,title:route.title,objectName:route.geometryObjects.activeAfter,sourceObjectName:c.op==='D'?route.geometryObjects.activeBefore:null,objectPresent:facts.objectNames.includes(route.geometryObjects.activeAfter),multipleObjects:d.multipleObjects,courseTitle:d.course.title,chapterTitle:d.course.chapters[c.chapter]?.title??'',keys:Object.freeze(route.keys),sequence:Object.freeze(route.sequence),menu:route.menu,dimension:route.dimension,dimensionBasis:route.dimensionBasis,basis:'bound BAMS DSL compiler operation and '+route.geometryEvidence+'; not executed GUI keys',cueIndex:facts.timing.cueIndex,cueText:facts.timing.cueText,factsSha256:expected.factsSha256,rawSha256:expected.rawSha256,source:Object.freeze({...context.source,factsSha256:expected.factsSha256,rawSha256:expected.rawSha256,compiledStepSha256:expected.compiledStepSha256}),topology:Object.freeze(route.topology),geometryObjects:Object.freeze({...route.geometryObjects,bystanders:Object.freeze([...route.geometryObjects.bystanders])}),guards:Object.freeze(guards.map(freezeBox)),width:w,height:h,modelRect:freezeBox(modelRect),detailRect:freezeBox(detailRect),axisRect:freezeBox(axisRect),detailVisibility});
   trusted.add(v);return {verified:v,reason:null};
  }catch(e){return {verified:null,reason:e.message};}
 }

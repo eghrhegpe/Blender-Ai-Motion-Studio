@@ -73,9 +73,56 @@ def next_version(versions):
     return f"V{max(majors, default=0) + 1}"
 
 
+def presentation_candidates(root, impact, index_path=None):
+    """Include mode-specific changes without turning them into a global rebuild.
+
+    The classifier deliberately treats most catalog sidecars as website metadata.
+    A presentation switch is exceptional: compare its latest published selection
+    as well as the current one so a switch *back* to legacy cannot be missed.
+    The actual strict receipt check still runs for every candidate.
+    """
+    changed = set(impact["changed"])
+    if not any(p.endswith("/catalog-entry.json") or p.startswith(("scripts/", "tools/"))
+               for p in changed):
+        return set()
+    index_file = Path(index_path) if index_path else root / releases_index.INDEX
+    rows = releases_index.load_index(index_file)["releases"] if index_file.is_file() else []
+    latest = {}
+    for row in rows:
+        cid = row["course"]
+        if cid not in latest or releases_index.version_key(row["version"]) > releases_index.version_key(latest[cid]["version"]):
+            latest[cid] = row
+    candidates = set()
+    for cid in course_impact.course_sources(root):
+        old = latest.get(cid, {}).get("inputs", {}).get("presentation")
+        shared = presentation_identity.selection(root, cid) == "shared"
+        if not (shared or old):
+            continue
+        sidecar = f"courses/{cid}/catalog-entry.json"
+        if sidecar in changed:
+            candidates.add(cid)
+            continue
+        # The same declaration used to record real build inputs. Do not maintain
+        # a second, potentially drifting list of shared-render files.
+        paths = set(presentation_identity.declaration(root)[0]) if shared else set()
+        if old:
+            paths.update(old["dependencies"])
+        if paths & changed:
+            candidates.add(cid)
+    return candidates
+
+
 def plan(root, changed, index_path=None):
     root = Path(root).resolve()
     impact = course_impact.classify(root, changed)
+    extra = presentation_candidates(root, impact, index_path)
+    if extra:
+        hidden = course_impact.hidden_courses(root)
+        production = set(impact["production_courses"]) | extra
+        impact.update(production_courses=sorted(production),
+                      visible_production_courses=sorted(production - hidden),
+                      hidden_production_courses=sorted(production & hidden),
+                      presentation_production_courses=sorted(extra), fast_only=False)
     candidates = list(impact["visible_production_courses"])
     matrix = []
     skipped = []
@@ -86,9 +133,16 @@ def plan(root, changed, index_path=None):
             releases_dir=root / ".course-production-no-local-releases",
             index_path=index_path,
         )
-        if check["reusable"]:
+        reusable = check["reusable"]
+        if course in extra:
+            # Reverting presentation can match an older historical version,
+            # while Pages still serves the newest release. Only that latest
+            # registered version may suppress a presentation-triggered build.
+            latest = next((row for row in check["candidates"] if row["kind"] == "index"), None)
+            reusable = latest["name"] if latest and latest["matches"] else None
+        if reusable:
             skipped.append({"course": course, "reason": "matches existing release",
-                            "release": check["reusable"]})
+                            "release": reusable})
             continue
         versions = existing_versions(root, course, index_path=index_path)
         version = next_version(versions)

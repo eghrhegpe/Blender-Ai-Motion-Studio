@@ -421,7 +421,7 @@ def _draw_axes(d,txt,vec,zoom):
   x,y=vec(*[int(z==k) for z in range(3)]);x=883+x/zoom*50;y=129+y/zoom*50
   d.line((883,129,x,y),rgb[k],3);d.ellipse((x-12,y-12,x+12,y+12),rgb[k]);txt(x,y,'XYZ'[k],15,'#18202a','mm')
 
-def frame(t,view=None,*,raw=False):
+def frame(t,view=None,*,raw=False,verified_detail=False):
  """Legacy frame by default; opt-in raw viewport returns (RGB image, facts).
  The raw path stops before any old lesson shell/op-hud/pointer composition.
  It retains the exact shared terminal depth, selection, model guides, detail
@@ -430,6 +430,7 @@ def frame(t,view=None,*,raw=False):
  perf.inc('film.frame')
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
  detail_facts=None
+ detail_visibility=None
  # Freeze dynamic rows only when a second consumer can reuse packing.
  magnifier_target=overlay.topo[i]['target'] if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') else None
  if magnifier_target and not isinstance(a,gpu._FrozenRows):
@@ -448,10 +449,21 @@ def frame(t,view=None,*,raw=False):
  im=gpu.render_terminal(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,
                         fabric=fabric,overlay_args=main_overlay)
  if edit:overlay.paint_inset(im,i,q,origin,vec)
- if magnifier_target:
+ target=None
+ if verified_detail and op in MAG_OPS:
+  from detail_visibility import select_visible_detail
+  if magnifier_target:
+   detail_visibility=select_visible_detail(info,overlay.topo[i],overlay.topo[i-1] if i>0 else None,
+       a,eye,op,detail_target(overlay.topo[i],eye))
+  else:
+   detail_visibility=dict(status='suppressed',reason='no-recorded-target',testedEdges=0,candidateCount=0)
+  if detail_visibility['status']=='visible':
+   target=np.asarray(detail_visibility['targetWorld'],dtype=float)
+ elif magnifier_target:
   base_target=np.array(magnifier_target)
   found=detail_target(overlay.topo[i],eye)
   target=base_target if found is None else np.asarray(found,dtype=float)
+ if target is not None:
   off=np.array(vec(*target))
   # Magnify what the step is about: a 1.5 mm bevel under a fixed ×6 is twelve
   # pixels wide, so the window used to show two flat faces and no edge. Aim the
@@ -478,7 +490,7 @@ def frame(t,view=None,*,raw=False):
   if raw:
    detail_facts={'embedded':True,'label':label,'targetWorld':target.tolist(),'targetScreen':[float(x),float(y)],
                  'panelRect':[px,py,pw,ph],'labelBounds':list(d.textbbox((px,py-29),label,font=font(19),anchor='lm')),'sourceCrop':list(crop),'featureM':feature,'scale':scale,
-                 'anchorAuthority':'same projection of camera-facing sharp edge or recorded selection target; no ray-hit claim'}
+                 'anchorAuthority':('actual selected edge; same-rendered-scene first-surface projection (not GUI input)' if verified_detail else 'same projection of camera-facing sharp edge or recorded selection target; no ray-hit claim')}
 
  d=ImageDraw.Draw(im,'RGBA')
  if op in ('G','S','D','R') and len(S[i]['args'])==2 and .18<q<1.8:
@@ -561,6 +573,8 @@ def frame(t,view=None,*,raw=False):
          'modelRect':model_rect,'axisGizmoRect':gizmo_rect,'selection':selection,'detail':detail_facts,'selectionInsetEmbedded':bool(edit and op in ('VERT','EDGE') and q>.5),
          'presentation':{'geometry':'same gpu.render_terminal and editstate as legacy','oldLessonPanel':False,
                          'oldTopBar':False,'oldOpHud':False,'oldPointer':False,'alpha':False}}
+  if detail_visibility is not None:
+   facts['detailVisibility']=detail_visibility
   return canvas,facts
  brand=L.get('brand','Blender')
  rect(0,0,1440,53,'#181a1f');txt(23,26,brand,22)

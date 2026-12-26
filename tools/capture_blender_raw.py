@@ -4,21 +4,24 @@ Uses the same director, lesson IR, GPU, scene and camera as the legacy film.
 Multiple frames share one Python/ModernGL process. Never executes fake input.
 """
 from pathlib import Path
-import argparse, sys, json, hashlib
+import argparse, sys, json, hashlib, os
 P=argparse.ArgumentParser()
 P.add_argument('course',type=Path)
 P.add_argument('--out',required=True,type=Path)
 P.add_argument('--step',type=int,default=14)
 P.add_argument('--frame',action='append',type=int,default=[])
+P.add_argument('--verified-detail',action='store_true',help='Select and prove real visible detail; default raw/legacy unchanged')
 P.add_argument('--legacy',action='store_true',help='Also capture old whole frame for same-frame equivalence control')
 A=P.parse_args()
 course=A.course.resolve()
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+track=Path.cwd()/'.camera-track.npy' if A.verified_detail and os.environ.get('MOTION_STUDIO_RUN_TRACK')=='read' else None
+track_sha=sha(track) if track else None
 sys.argv=[__file__,str(course)]
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'engine'))
 import cut, director # cut applies director once, before importing film
 import film, scene, timeline, lesson_ir
 from pointer import viewtime
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 if A.step<1 or A.step>len(scene.S):raise ValueError('step outside course')
 frames=A.frame or [timeline.starts12[A.step-1]+timeline.counts[A.step-1]-1]
 out=A.out.resolve();out.mkdir(parents=True,exist_ok=False)
@@ -27,16 +30,21 @@ source={'courseSha256':sha(course),'meshSha256':sha(scene.out/'mesh.json'),
         'rendererSha256':sha(Path(film.__file__)),'sceneSha256':sha(Path(scene.__file__)),
         'lessonIrSha256':sha(Path(lesson_ir.__file__)),'timelineSha256':sha(Path(timeline.__file__)),
         'directorSha256':sha(Path(director.__file__))}
+if A.verified_detail:
+ import detail_visibility
+ source.update(detailVisibilityMode="selected-edge-v1",detailModuleSha256=sha(Path(detail_visibility.__file__)))
+ if track:source["cameraTrackSha256"]=track_sha
 result=[]
 for n in frames:
  m=lesson_ir.sample(n)
  if m is None:raise ValueError('intro/outro requires separate existing hero path')
  st=scene.S[m.step]
  vt=viewtime(m.step,m.local,m.phase)
- im,facts=film.frame(m.scene_time,vt,raw=True)
+ im,facts=film.frame(m.scene_time,vt,raw=True,verified_detail=A.verified_detail)
  if facts['actualStepIndex']!=m.step+1:raise RuntimeError('sample and rendered step differ')
  stem='frame-%06d'%n
  raw=out/(stem+'.raw.png');im.save(raw)
+ if track and sha(track)!=track_sha:raise ValueError('checked camera track changed during raw capture')
  facts['source']={**source,'rawSha256':sha(raw),'rawPixelSha256':hashlib.sha256(im.tobytes()).hexdigest()}
  facts['rawFile']=raw.name
  facts['step']={'index':m.step+1,'total':len(scene.S),'chapter':st['chapter']+1,

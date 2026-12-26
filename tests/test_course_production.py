@@ -72,6 +72,83 @@ class CourseProductionPlanTest(unittest.TestCase):
         ])
         self.assertEqual(result["skipped"], [])
 
+    def sidecar_catalog(self):
+        write(self.root / "courses/catalog.json", json.dumps(
+            {"schema": 2, "categories": [{"id": "test", "title": "Test"}]}))
+        for cid in ("alpha", "beta", "hidden"):
+            write(self.root / f"courses/{cid}/catalog-entry.json", json.dumps(
+                {"category": "test", "status": "formal", "hidden": cid == "hidden"}))
+
+    def set_alpha_mode(self, mode=None, label=None):
+        row = {"category": "test", "status": "formal", "hidden": False}
+        if mode is not None:
+            row["presentation"] = mode
+        if label:
+            row["display"] = label
+        write(self.root / "courses/alpha/catalog-entry.json", json.dumps(row))
+
+    def test_presentation_specific_change_rebuilds_only_selected_course(self):
+        import presentation_identity as p
+        from unittest.mock import patch
+        pin = "a" * 40
+        write(self.root / "studio.py", f'SHARED_FILES=("tools/formal.py",)\nSHARED_PIN="{pin}"\n')
+        write(self.root / "tools/formal.py", "first")
+        self.sidecar_catalog()
+        self.set_alpha_mode("shared")
+        with patch.dict(p.VERIFIED_V8_SHA256, {pin: "b" * 64}):
+            self.write_index([self.index_entry("alpha", "V1"), self.index_entry("beta", "V1")])
+            # A mere metadata edit is in scope for checking but need not produce a film.
+            self.set_alpha_mode("shared", "changed")
+            result = course_production.plan(self.root, ["courses/alpha/catalog-entry.json"])
+            self.assertEqual(result["matrix"], [])
+            self.assertEqual(result["candidates"], ["alpha"])
+            self.assertFalse(result["impact"]["fast_only"])
+            # A new shared visual module affects only the precise opted-in course.
+            write(self.root / "tools/formal.py", "second")
+            result = course_production.plan(self.root, ["tools/formal.py"])
+            self.assertEqual(result["matrix"], [{"course": "alpha", "version": "V2"}])
+            self.assertEqual(result["impact"]["presentation_production_courses"], ["alpha"])
+            # Going back to legacy also must republish. No shared dependency is hashed
+            # for this current mode, including during the strict receipt check.
+            self.set_alpha_mode("legacy")
+            result = course_production.plan(self.root, ["courses/alpha/catalog-entry.json"])
+            self.assertEqual(result["matrix"], [{"course": "alpha", "version": "V2"}])
+            self.assertEqual(result["candidates"], ["alpha"])
+
+    def test_switch_from_legacy_to_shared_and_metadata_only(self):
+        import presentation_identity as p
+        from unittest.mock import patch
+        pin = "c" * 40
+        write(self.root / "studio.py", f'SHARED_FILES=("tools/formal.py",)\nSHARED_PIN="{pin}"\n')
+        write(self.root / "tools/formal.py", "first")
+        self.write_index([self.index_entry("alpha", "V1"), self.index_entry("beta", "V1")])
+        self.sidecar_catalog()
+        self.set_alpha_mode(label="metadata")
+        self.assertEqual(course_production.plan(self.root, ["courses/alpha/catalog-entry.json"])["candidates"], [])
+        with patch.dict(p.VERIFIED_V8_SHA256, {pin: "d" * 64}):
+            self.set_alpha_mode("shared")
+            result = course_production.plan(self.root, ["courses/alpha/catalog-entry.json"])
+            self.assertEqual(result["matrix"], [{"course": "alpha", "version": "V2"}])
+            self.assertEqual(result["candidates"], ["alpha"])
+
+    def test_mode_revert_cannot_reuse_an_older_matching_but_noncurrent_release(self):
+        import presentation_identity as p
+        from unittest.mock import patch
+        pin = "e" * 40
+        write(self.root / "studio.py", f'SHARED_FILES=("tools/formal.py",)\nSHARED_PIN="{pin}"\n')
+        write(self.root / "tools/formal.py", "first")
+        self.sidecar_catalog()
+        legacy = self.index_entry("alpha", "V1")
+        with patch.dict(p.VERIFIED_V8_SHA256, {pin: "f" * 64}):
+            self.set_alpha_mode("shared")
+            self.write_index([legacy, self.index_entry("alpha", "V2")])
+            self.set_alpha_mode("legacy")
+            # The full legacy inputs exactly match V1, not the currently
+            # visible V2. A fresh V3 is necessary to switch presentation.
+            self.assertEqual(release_check.collect(self.root, "alpha")["reusable"], "alpha-V1")
+            result = course_production.plan(self.root, ["courses/alpha/catalog-entry.json"])
+            self.assertEqual(result["matrix"], [{"course": "alpha", "version": "V3"}])
+
     def test_registered_procedural_source_is_site_only(self):
         write(self.root / "courses" / "proc" / "proc.json",
               json.dumps({"kind": "procedural", "title": "Recorded build"}))

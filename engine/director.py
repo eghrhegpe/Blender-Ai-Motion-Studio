@@ -281,6 +281,45 @@ def camera_frame(eye):
     return right, up
 
 
+class OrthographicDepthQuery:
+    """Shared renderer-axis depth query. Each triangle is the actual world
+    surface; near means larger p·eye, as in the existing director.
+    """
+    def __init__(self, triangles, eye):
+        right, up = camera_frame(eye)
+        self.frame = np.array([right, up, eye])
+        tri = np.asarray(triangles, dtype=float).reshape(-1, 3, 3) @ self.frame.T
+        self.a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
+        self.v0, self.v1 = b-self.a, c-self.a
+        den = self.v0[:, 0]*self.v1[:, 1]-self.v1[:, 0]*self.v0[:, 1]
+        self.ok = np.abs(den)>1e-14
+        self.inv = np.zeros_like(den)
+        self.inv[self.ok] = 1.0/den[self.ok]
+
+    def depths(self, point):
+        p = self.frame @ np.asarray(point, dtype=float)[:3]
+        v2x, v2y = p[0]-self.a[:,0], p[1]-self.a[:,1]
+        u = (v2x*self.v1[:,1]-self.v1[:,0]*v2y)*self.inv
+        v = (self.v0[:,0]*v2y-v2x*self.v0[:,1])*self.inv
+        inside = self.ok & (u>=-1e-9) & (v>=-1e-9) & (u+v<=1+1e-9)
+        indices = np.flatnonzero(inside)
+        depths = self.a[indices,2] + u[indices]*self.v0[indices,2] + v[indices]*self.v1[indices,2]
+        return p[2], indices, depths
+
+    def first_surface(self, point, owners, expected_owner, eps):
+        """Strict surface evidence: a miss, nearer surface, or coincident
+        bystander never certifies an active-object detail point.
+        """
+        pz, indices, depths = self.depths(point)
+        if not len(indices):
+            return dict(status='miss', depthResidualM=None, owners=[])
+        nearest = float(depths.max())
+        hit = sorted(set(map(int, np.asarray(owners)[indices[depths>=nearest-eps]])))
+        residual = nearest-float(pz)
+        return dict(status='visible' if hit==[expected_owner] and abs(residual)<=eps else 'wrong-first-surface',
+                    depthResidualM=residual, owners=hit)
+
+
 def visible(points, triangles, eye, eps):
     """Fraction of sample points the camera can see, tested in the orthographic frame.
 

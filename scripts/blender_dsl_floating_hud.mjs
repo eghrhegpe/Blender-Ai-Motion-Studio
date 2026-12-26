@@ -51,7 +51,7 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  // The cached layout only supplies static visual coordinates. Keep the
  // original timeline for this frame, including chapter positions.
  plan={...plan,visual:layout.plan.visual};
- const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:'',detail:'',value:''}};
+ const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:v.detailVisibility?.status==='suppressed'?'特写暂不可见':'',detail:'',value:''}};
  const guide=sourceGuideOccupancy(rgb,W,H,facts);
  const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,region:[24,118,W-24,H-54],occupied:guide.occupied});
  const svg=await sharp(h.svg).resize(v.width,v.height,{fit:'fill'}).png().toBuffer();
@@ -77,7 +77,7 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const evidence={schema:'bams-shared-floating-frame-v1',visualSourceGitBlob:pin,geometrySource:'original BAMS GPU RGB with embedded detail and axes; no new geometry or camera',
   ...v.source,rawPixelSha256:sha(rgb),compositeSha256:sha(png),width:v.width,height:v.height,logicalCanvas:[W,H],sourceFrame:timing.frame,sourceFps:timing.fps,sourceStep:v.stepIndex,snapshotIndex:facts.snapshotIndex,originalCueIndex:timing.cueIndex,originalCueText:timing.cueText,
   hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,operation:h.operation,headerLayout:layout.evidence,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,objectName:v.objectName,sourceObjectName:v.sourceObjectName,objectPresent:v.objectPresent,multipleObjects:v.multipleObjects,dimensionBasis:v.dimensionBasis},
-  geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,objects:v.geometryObjects,guideProtection:{sourcePixels:guide.pixels,axis:guide.axis??null,scope:'floating-popup placements only; existing fixed header and rail unchanged',marginPx:7},anchorAuthority:v.detailRect?'embedded source detail projection only; no additional model anchor or ray claim':'no model anchor or ray claim'}};
+  geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,objects:v.geometryObjects,guideProtection:{sourcePixels:guide.pixels,axis:guide.axis??null,scope:'floating-popup placements only; existing fixed header and rail unchanged',marginPx:7},...(v.detailVisibility?{detailVisibility:v.detailVisibility}:{}),anchorAuthority:v.detailRect?'embedded source detail projection only; no additional model anchor or ray claim':'no model anchor or ray claim'}};
  return {png,svg:h.svg,evidence};
 }
 async function main(){
