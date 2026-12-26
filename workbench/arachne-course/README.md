@@ -370,3 +370,17 @@ unchanged source track.
 - 原生 ARCD 片头在眼镜、薄卡包两份独立最终工程上实际渲染，每份 72 个不同的相机角度帧（3 秒、15°）；分别与原 768/318 帧合成并逐帧验证，首帧封面不另行排版。
 - 真实 UI 验证扩展到眼镜左右镜腿的 R Z -90 / +82，以及 NAGI 滑轨注册副本的两个选择对象 G Z -0.025。后者来自原 Blender 工程六个部件的隔离注册副本（只为副本补 UV），不是原作者 GUI 操作证据。真实记录、轴/枢轴、对象矩阵及不变部件经独立核对；X 轴尚无真实样本。普通 CLI 配方仍为程序化，不由相似快捷键升级。
 - [动画归档恢复实验](animation_archive/README.md) 复用了现有 timing projection，对保存的眼镜 ARCD 独立读回 386 个关键帧、5 条轨道、28 步历史，重渲染 96 帧并由运动变化识别六章。只读观察使用标准 WebVTT，不把动画帧当作建模步骤。只在此验证过的刚体根对象和访问器结构内使用，不是通用动画验证器。
+
+### Rounded tray (native topology probe)
+
+`python workbench/arachne-course/rounded_tray_probe.py --runtime RUNTIME --out NEW_DIR`
+uses the existing native authoring helper to create a plane, set its true proportions,
+round each original corner independently (12 mm, six segments), extrude, inset and
+extrude the cavity. The saved archive, request/receipt pairs and GLB checkpoints are
+the evidence; no keypress or GUI recording is claimed. Material assignment can be
+rejected by the native registration when the original painted material would lose
+all valid UV faces; the probe deliberately retains the default material.
+The same `replay.mjs` accepts archived append-only primitive creation (its stored
+node is an output index, not an edit target) and `archive_prefix_plan.py` translates
+the archived parameters into the existing transaction visual. This is an opt-in
+local geometry experiment, not a published course or release.

@@ -15,6 +15,13 @@ class ArchiveFrameTests(unittest.TestCase):
         self.before={'nodes':[{'name':'part','mesh':0},{'name':'fixed','mesh':1}]}
         self.after={'nodes':[{'name':'part','mesh':0,'matrix':self.m},{'name':'fixed','mesh':1}]}
         self.changes=[{'node':0,'matrix':self.m}]
+    def test_native_primitive_translation_for_projection_only(self):
+        node={'name':'plane','mesh':0,'translation':[.1,0,-.2]}
+        m=mod.geometry_matrix(node)
+        self.assertEqual(m[:3,3].tolist(),[.1,0,-.2])
+        for bad in ({**node,'scale':[2,1,1]},{**node,'children':[]},{**node,'translation':[0,0,float('nan')]},{**node,'matrix':self.m}):
+            with self.assertRaises(ValueError):mod.geometry_matrix(bad)
+        with self.assertRaises(ValueError):mod.matrix(node)
     def test_exact_matrix_only(self):
         self.assertEqual(mod.verify_matrix_frame(glb(self.before),glb(self.after),self.changes),([0],[90.0],[]))
     def test_reject_binary_or_bystander_changes(self):

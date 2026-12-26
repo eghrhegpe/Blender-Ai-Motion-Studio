@@ -25,6 +25,18 @@ def matrix(nd):
     return m
 
 
+def geometry_matrix(nd):
+    # Native addPrimitive stores its placement as translation, not a matrix.
+    # This is only a projection adapter; the stored-frame verifier stays strict.
+    if 'translation' not in nd:
+        return matrix(nd)
+    v.require(not any(k in nd for k in ('matrix','scale','rotation','children')),'mixed or non-rigid primitive placement')
+    t=np.asarray(nd['translation'],dtype=float)
+    v.require(t.shape==(3,) and np.isfinite(t).all(),'invalid primitive translation')
+    m=np.eye(4);m[:3,3]=t
+    return m
+
+
 def verify_matrix_frame(previous,current,changes):
     """Independent JSON/BIN comparison, no topology or material reauthoring."""
     before,bin1=glb_document(previous);after,bin2=glb_document(current)
@@ -59,7 +71,7 @@ def build(archive,root,title):
         d,_=glb_document(b);nodes=[];count=0
         v.require(set(d['scenes'][d.get('scene',0)]['nodes'])==set(range(len(d['nodes']))),'flat roots required')
         for n,nd in enumerate(d['nodes']):
-            m=matrix(nd);ps=[]
+            m=geometry_matrix(nd);ps=[]
             for p in d['meshes'][nd['mesh']]['primitives']:
                 t=d['accessors'][p['indices']]['count']//3;count+=t;ps.append({'triangleCount':t})
             nodes.append({'node':n,'mesh':nd['mesh'],'worldMatrix':m.ravel(order='F').tolist(),'primitives':ps})
@@ -83,6 +95,14 @@ def build(archive,root,title):
             title_op='构造网格 · '+op['nodeName'];cue=f"{len(op['points'])} 顶点 · {len(op['quads'])} 四边面";measured=[float(span[k]/1000) for k in [0,2,1]];hold=30;category='form'
         elif typ=='loft':
             title_op='截面放样 · '+op['nodeName'];cue=f"{len(op['sections'])} 截面 · {op['segments']} 分段";measured=[float(span[k]/1000) for k in [0,2,1]];hold=30;category='form'
+        elif typ=='addPrimitive':
+            shape=op['shape'];title_op='添加基础形体 · '+op['nodeName'];cue='原生形体 '+shape;measured=[float(span[k]/1000) for k in [0,2,1]];hold=24;category='form'
+        elif typ=='vertexPatch':
+            title_op='调整顶点 · '+op['nodeName'];cue=f"{len(op['moves'])} 个顶点位置";measured=[float(span[k]/1000) for k in [0,2,1]];hold=36;category='shape'
+        elif typ=='vertexBevel':
+            title_op='顶点倒角 · '+op['nodeName'];cue=f"{op['mm']:g} mm · {op.get('segments',1) if op.get('roundCorners') else 1} 段";hold=36;category='corner'
+        elif typ in ('extrude','inset'):
+            title_op=('挤出' if typ=='extrude' else '内插')+' · '+op['nodeName'];cue=f"{op['mm']:+g} mm";hold=42;category='surface'
         elif typ=='assignMaterial':
             title_op='设置材质 · '+op['name'];cue=f"{len(active)} 个部件 · {op['color']}";hold=18;category='material'
         elif typ=='matrixFrame':

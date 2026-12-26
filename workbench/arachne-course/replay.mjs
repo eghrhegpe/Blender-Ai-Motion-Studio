@@ -40,6 +40,10 @@ async function save(bytes,operation,before,meta={}){
 }
 for(const [i,s] of rec.steps.entries()){
   const op={...s};delete op.nodeName;
+  if(op.type==='addPrimitive' && op.editObject!==true){
+    check(op.node===unpack(b).doc.nodes.length,'new primitive node does not match append position');
+    delete op.node;
+  }
   let baked;
   const frame=frameMap.get(i);
   if(frame){
