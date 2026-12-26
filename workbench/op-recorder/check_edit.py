@@ -67,6 +67,7 @@ def controls():
     assert bevel['changed'] and bevel['after'][0]>bevel['before'][0]
 
 
-print(json.dumps(dict(original=cup(False),top_only=cup(True))))
-controls()
-print('Edit checks passed')
+if __name__ == "__main__":
+    print(json.dumps(dict(original=cup(False),top_only=cup(True))))
+    controls()
+    print('Edit checks passed')

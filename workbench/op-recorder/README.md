@@ -32,3 +32,19 @@ blender -b --factory-startup --python-exit-code 1 -P source_steps.py -- cup_top.
 ```
 
 source_steps 显式启用 edit_audit。它比较编辑态 BMesh 中按迭代顺序读取的坐标、边和面，未检查材质、UV、修改器求值或自交。元素重排也可能被视为变化。仅当实际调用没有几何变化或全选无边界网格做区域挤出时，额外撤下对应的按键建议。普通 recorder.install() 不启用这项开销。
+
+### 跟练后检查成品
+
+在本目录用独立 Blender 后台进程运行。第一行演示三份正确作品和四个故意改错的版本，后两行检查单个文件。把路径换成自己的练习副本即可。脚本不会保存改动。单文件检查未通过时退出码为 1，None 表示射线没有命中。
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P check_outcomes.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P check_outcomes.py -- valve ../benchmark-to-tutorial/mechanical/valve.blend
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P check_outcomes.py -- case ../pencil-case/Nagi.blend
+```
+
+- 用 `-- cup /path/to/cup.blend` 检查 [顶面内插练习](cup_top.html)。物体模式保存，激活杯身。局部坐标按米计，杯沿、腔底、外底高度分别为 0.4、−0.28、−0.4。另在三层各取八个方向测内壁半径 0.46，容差 0.001。试着全选后内插，比较中心首交高度。
+- 阀体保留 JX-03 和原局部毫米坐标，关闭剖切。四个安装孔从下往上检查中心及半径 3.3 mm 处是否畅通，半径 4 mm 处应仍有法兰。另查盲孔底高 62 mm，高度容差 0.01 mm。试着关闭 Mount 的视口显示。
+- 铅笔盒保留原对象名。在盒体坐标中逐帧检查两个活动轴套包围盒中心，在第 1、25、41、51、91 帧另查拉片中心，位置容差 0.05 mm。试着静音盒盖旋转曲线并归零，观察哪些帧仍能通过。
+
+这些是指定练习的有限采样。局部坐标检查不判断物体缩放，轴套中心不能证明轴向正确，也不覆盖帧间碰撞。反馈给出复查建议，无法唯一推断操作历史。
