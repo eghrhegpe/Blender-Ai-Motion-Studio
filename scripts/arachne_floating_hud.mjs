@@ -60,18 +60,22 @@ function cardFragment(overlay,f,r,plan,label,secondary){
  const a=String(overlay({...base,active:0,activeLabel:label},rr,plan)),b=String(overlay(base,rr,plan));
  return nativeCalloutFragment(a,b,point);
 }
-function panelPosition(width,height,region,guards,occupied){
+function panelPosition(width,height,region,guards,occupied,allowDense=false){
  if(width<=0||height<=0||region[2]-region[0]<width||region[3]-region[1]<height)return null;
  // Fixed lower left/right first; then conservative grid search. No panel over
  // another popup, true target, assembly, or supplied captured-pixel bounds.
  const [l,t,r,b]=region.map(Math.round),ys=[b-height,t,...Array.from({length:8},(_,i)=>Math.round(t+(b-height-t)*i/7))];
  const xs=[l,r-width,...Array.from({length:10},(_,i)=>Math.round(l+(r-width-l)*i/9))];
- for(const y of ys)for(const x of xs){
+ const choose=(xx,yy)=>{for(const y of yy)for(const x of xx){
   const p=box(Math.round(x),Math.round(y),width,height);
   if(p[0]<l||p[1]<t||p[2]>r||p[3]>b||!guards.every(g=>clear(p,g))||occupied?.(p))continue;
   return p;
- }
- return null;
+ }return null;};
+ const first=choose(xs,ys);if(first||!occupied||!allowDense)return first;
+ // Exact source guide may cross all coarse placements. Search the same safe
+ // region more closely, without shrinking the panel or ignoring geometry.
+ const denseX=Array.from({length:Math.floor((r-l-width)/16)+1},(_,i)=>l+i*16),denseY=Array.from({length:Math.floor((b-t-height)/16)+1},(_,i)=>b-height-i*16);
+ return choose([r-width,...denseX],[t,...denseY]);
 }
 export function nativeDimensionText(step){
  const p=step?.params;if(!p||!Array.isArray(p.size)||p.size.length!==3||p.size.some(v=>!finite(v)||v<=0))return '';
@@ -93,7 +97,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const compiled=isTrustedCompiledBamsEvidence(compiledContext);
  if(compiledContext&&!compiled||compiled&&guiProof)throw Error('Invalid or conflicting compiled route evidence');
  const W=plan.W,H=plan.H,hasTarget=sane(targetRect,W,H),guards=[targetRect,groupRect,popoverRect].filter(r=>sane(r,W,H));
- const unplaced=!guiProof&&!compiled&&(!(frame.active!=null&&render.anchors?.active)||popoverRect||!hasTarget&&!sane(groupRect,W,H))?occupied??(()=>true):null;
+ const unplaced=compiled?(occupied??null):!guiProof&&(!(frame.active!=null&&render.anchors?.active)||popoverRect||!hasTarget&&!sane(groupRect,W,H))?occupied??(()=>true):null;
  if(guiProof&&!isTrustedGuiVerification(verifiedContext,verificationContext))throw Error('Floating GUI panel requires independently verified receipt');
  if(compiled){
   const scale=W/compiledContext.width;
@@ -120,6 +124,13 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const available=23-Array.from(operationTitle).length-3;
  const activeLabel=noKeyOperation?operationTitle+(targetLabel&&available>0&&!opTitle.includes(targetLabel)?' · '+take(targetLabel,available):''):frame.activeLabel;
  const displayDimension=compiled?dimension.replace(/^倒角 /,'宽度 '):dimension;
+ // Multiple-object courses need a named target even before a planned creation.
+ // The verifier binds identity from the real snapshots, not a screen guess.
+ const named=compiled&&compiledContext.multipleObjects&&compiledContext.objectName?String(compiledContext.objectName):null;
+ const present=named?compiledContext.objectPresent===true:false;
+ const objectMeta=named?{objectName:named,objectPresent:present,objectRole:present?'current-object':'planned-target'}:{};
+ const kindByOp={ADD:'尺寸',CYL:'尺寸',S:'尺寸',APPLY:'参数',G:'位移',D:'位移',I:'尺寸',BEVEL:'尺寸',FACE:'选区',BOUNDARY:'选区',CLEAR:'选区',ALL:'选区',R:'旋转',E:'位移'};
+ const parameterTitle=named?(!present?'目标 · ':((kindByOp[compiledContext.operation]??'参数')+' · '))+named:('尺寸 · '+(guiProof?'几何读数':'工程参数'));
  const f={...frame,activeLabel,op:{...frame.op,title:'',status:'',keys:[],cue:'',detail:'',value:'',annotation:displayDimension||null}};
  let base,placement=null;
  const active=f.active!=null&&render.anchors?.active;
@@ -140,7 +151,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const popupRegion=region??[24,H*205/720+12,W-24,H-54*H/720];
  const popups=[],add=(kind,card,keys=null,meta={})=>{
   const kw=keys?.width??0,ph=card.height+(keys?6+keys.height:0),pw=Math.max(card.width,kw);
-  const rect=panelPosition(pw,ph,popupRegion,guards,unplaced);
+  const rect=panelPosition(pw,ph,popupRegion,guards,unplaced,compiled);
   if(!rect){popups.push({kind,mode:'suppressed-no-safe-space',rect:null,...meta});return;}
   const [x,y]=rect;
   let fragment=move(card.card,x-card.x,y-card.y);
@@ -148,7 +159,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   base=insert(base,fragment);guards.push(rect);popups.push({kind,mode:'floating-card',rect,...meta});
  };
  if(dimension&&dimensionBasis&&placement?.mode!=='target-safe-card')
-  add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:('尺寸 · '+(guiProof?'几何读数':'工程参数')),displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
+  add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:parameterTitle,displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...objectMeta,...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  else if(dimension&&dimensionBasis&&placement?.mode==='target-safe-card')
   popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:placement.anchor,...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  if(scoped){
@@ -157,10 +168,10 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   // The compiled route's one-line scope already says this is not real input;
   // wheel count is text, not fabricated keycap. Keep the full source hint in evidence.
   const label=compiled?opTitle+' · 等效推导':operationTitle;
-  const secondary=compiled?(['TAB','EXIT'].includes(compiledContext.operation)?null:(menu||null)):guiProof?null:'形体入口未实测 · '+menu;
+  const secondary=compiled?(['TAB','EXIT'].includes(compiledContext.operation)?(named?('对象 · '+named):null):(named&&compiledContext.operation==='D'&&compiledContext.sourceObjectName?((menu||'复制')+' · 源 '+compiledContext.sourceObjectName):(menu||null))):guiProof?null:'形体入口未实测 · '+menu;
   const focus=compiled?compiledFocus(compiledContext):-1;
   const keyRows=compiled?compiledKeyRows(overlay,f,render,plan,keys,focus):keyFragment(overlay,f,render,plan,keys,confirmed);
-  add('keys',cardFragment(overlay,f,render,plan,label,secondary),keyRows,{keys,scope,basis,menu,anchor:null,operation:{title:opTitle,label:opLabel},displayLabel:label,...(compiled?{compiledSequence:compiledContext.sequence,focusIndex:focus,focusBasis:'original compiled teaching cue, not historical input',cueText:compiledContext.cueText,rows:keyRows?.rows??[]}: {})});
+  add('keys',cardFragment(overlay,f,render,plan,label,secondary),keyRows,{keys,scope,basis,menu,anchor:null,operation:{title:opTitle,label:opLabel},displayLabel:label,...objectMeta,...(compiled?{compiledSequence:compiledContext.sequence,focusIndex:focus,focusBasis:'original compiled teaching cue, not historical input',cueText:compiledContext.cueText,rows:keyRows?.rows??[]}: {})});
  }
  if(noKeyOperation&&!dimension&&placement?.mode!=='target-safe-card')add('operation',cardFragment(overlay,f,render,plan,operationTitle,null),null,{operation:{title:opTitle,label:opLabel},anchor:null});
  if(frame.op.cue)add('semantic',cardFragment(overlay,f,render,plan,'操作提示',frame.op.cue),null,{value:frame.op.cue,basis:'existing verified semantic cue',anchor:null});

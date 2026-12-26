@@ -104,7 +104,7 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
     elif frames is None and a.raw_dir:frames=[r['frame'] for r in json.loads((a.raw_dir/'manifest.json').read_text())['frames']]
     require(frames and len(set(frames))==len(frames) and frames==sorted(frames) and all(n in sample_map for n in frames),'select actual operation frames only, not intro/outro')
     require(a.still_only or frames==list(range(frames[0],frames[-1]+1)),'MP4 requires contiguous original frames; use --still-only for sparse samples')
-    allowed={'CYL','S','APPLY','G','TAB','FACE','I','R','E','ALL','BEVEL','EXIT'}
+    allowed={'ADD','CYL','S','APPLY','G','D','TAB','FACE','I','R','E','ALL','BOUNDARY','CLEAR','BEVEL','EXIT'}
     selected_steps={sample_map[n]['stepIndex'] for n in frames}
     require(all(compiled[i-1]['op'] in allowed for i in selected_steps),'unsupported operation in selected course; no synthetic route')
     expected={'software':'Blender',**before,'compiledSha256':sha(files['compiledBytes'])}

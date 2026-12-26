@@ -15,6 +15,24 @@ import {makeMeasuredHudBackdrop,HUD_SCRIM} from './arachne_hud_backdrop.mjs';
 const require=createRequire(import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 const gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
 const pin='590ad52aaef95db5e66cc5150ce9d190803174a6';
+// Protect the actual source guide line, not a guessed projected rectangle.
+// The native renderer emits these exact solid RGB axis colours only during
+// active axis-constrained transforms; a per-row span is conservative even
+// if more than one same-colour source pixel occurs on a row.
+function sourceGuideOccupancy(rgb,width,height,facts){
+ const step=facts.step,q=facts.actualPhase;
+ const palette={X:[245,97,120],Y:[150,214,97],Z:[93,170,255]};
+ const axis=step?.args?.[0],color=palette[axis];
+ if(!['G','S','D','R'].includes(step?.op)||step.args.length!==2||!(q>.18&&q<1.8)||!color)return {occupied:null,pixels:0};
+ const lo=new Int32Array(height).fill(width),hi=new Int32Array(height).fill(-1);let pixels=0;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const k=(y*width+x)*3;
+  if(rgb[k]===color[0]&&rgb[k+1]===color[1]&&rgb[k+2]===color[2]){lo[y]=Math.min(lo[y],x);hi[y]=x;pixels++;}
+ }
+ const occupied=p=>{const margin=7,l=Math.max(0,Math.floor(p[0])-margin),r=Math.min(width-1,Math.ceil(p[2])+margin),t=Math.max(0,Math.floor(p[1])-margin),b=Math.min(height-1,Math.ceil(p[3])+margin);
+  for(let y=t;y<=b;y++)if(lo[y]<=r&&hi[y]>=l)return true;return false;};
+ return {occupied:pixels?occupied:null,pixels,axis};
+}
 export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext=null,headerCache=null}){
  const result=verifyCompiledBamsEvidence({rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext});
  if(!result.verified)throw Error('BAMS derived-route proof failed: '+result.reason);
@@ -28,7 +46,8 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const plan={W,H,fps:timing.fps,frames:{length:timing.totalFrames},chapters:facts.course.chapters,
   visual:{title:v.courseTitle,credit:'Blender · BAMS',creditX:Math.min(320,Math.max(155,50+Array.from(v.courseTitle).length*28)),theme:'网格造形 / 建模练习'}};
  const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:'',detail:'',value:''}};
- const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,region:[24,118,W-24,H-54]});
+ const guide=sourceGuideOccupancy(rgb,W,H,facts);
+ const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,region:[24,118,W-24,H-54],occupied:guide.occupied});
  const svg=await sharp(h.svg).resize(v.width,v.height,{fit:'fill'}).png().toBuffer();
  const headerKey=JSON.stringify([plan.visual,W,H]);
  let measured=headerCache?.get(headerKey);
@@ -51,8 +70,8 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const png=await sharp(rawBytes).composite([...(applied?[measured.layer]:[]),{input:svg}]).removeAlpha().png().toBuffer();
  const evidence={schema:'bams-shared-floating-frame-v1',visualSourceGitBlob:pin,geometrySource:'original BAMS GPU RGB with embedded detail and axes; no new geometry or camera',
   ...v.source,rawPixelSha256:sha(rgb),compositeSha256:sha(png),width:v.width,height:v.height,logicalCanvas:[W,H],sourceFrame:timing.frame,sourceFps:timing.fps,sourceStep:v.stepIndex,snapshotIndex:facts.snapshotIndex,originalCueIndex:timing.cueIndex,originalCueText:timing.cueText,
-  hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,operation:h.operation,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,dimensionBasis:v.dimensionBasis},
-  geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,anchorAuthority:v.detailRect?'embedded source detail projection only; no additional model anchor or ray claim':'no model anchor or ray claim'}};
+  hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,operation:h.operation,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,objectName:v.objectName,sourceObjectName:v.sourceObjectName,objectPresent:v.objectPresent,multipleObjects:v.multipleObjects,dimensionBasis:v.dimensionBasis},
+  geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,objects:v.geometryObjects,guideProtection:{sourcePixels:guide.pixels,axis:guide.axis??null,scope:'floating-popup placements only; existing fixed header and rail unchanged',marginPx:7},anchorAuthority:v.detailRect?'embedded source detail projection only; no additional model anchor or ray claim':'no model anchor or ray claim'}};
  return {png,svg:h.svg,evidence};
 }
 async function main(){
