@@ -12,7 +12,7 @@ def load(path):
             "dims": [round(d, 6) for d in ob.dimensions],
             "coords": vs}
 
-gui = load("/tmp/gk/course_real2.blend")
+gui = load("/tmp/gk2/final.blend")
 eng = load("/home/user/worktrees/baams-master/build/hex-cup/output/hex-cup/model.blend")
 
 def nn_dist(A, B):
@@ -29,5 +29,5 @@ out = {"gui": {k: gui[k] for k in ("name", "verts", "faces", "dims")},
 if gui["verts"] and eng["verts"]:
     out["hausdorff_approx_m"] = round(max(nn_dist(gui["coords"], eng["coords"]),
                                           nn_dist(eng["coords"], gui["coords"])), 6)
-json.dump(out, open("/tmp/gk/compare.json", "w"), ensure_ascii=False, indent=1)
+json.dump(out, open("/tmp/gk2/compare.json", "w"), ensure_ascii=False, indent=1)
 print("CMP", json.dumps({k: v for k, v in out.items()}, ensure_ascii=False))
