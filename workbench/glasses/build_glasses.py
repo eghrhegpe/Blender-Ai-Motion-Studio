@@ -68,91 +68,137 @@ def cylinder_between(name,a,b,r,mat,coll,verts=24):
     o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
     return o
 
-# Design scale: 140 mm overall front width, 52 mm lenses, 18 mm bridge,
-# 68 mm optical centre spacing. The front lies near Y=-91 mm.
-front_y=-.140; zc=1.455; half=0.034; lens_w=.052; lens_h=.041
-corner=.012; wire=.00135
-def rounded_lens(cx):
-    pts=[]
-    # Rounded Boston/panto contour: slightly broader at top, tapered lower half.
-    for i in range(72):
-        t=2*math.pi*i/72
-        x=math.cos(t); z=math.sin(t)
-        xx=(lens_w/2)*x*(1-.10*z)
-        zz=(lens_h/2)*z
-        pts.append((cx+xx,front_y,zc+zz))
-    return pts
+# Millimetres relative to the bridge plane. Front faces -Y.
+ORIGIN = Vector((0, -.112, 1.455))
+def pt(x,y,z):
+    return ORIGIN + Vector((x,y,z))*.001
 
-for side,cx in [('Left',-half),('Right',half)]:
-    pts=rounded_lens(cx)
-    rim=tube(f'{side} · panto rim · 52 × 41 mm',pts,wire,GOLD,FRAME,True,4)
-    rim['part']='front rim'; rim['lens_size_mm']=[52,41]
-    # Thin transparent lens disks, slightly behind the metal rims.
-    bpy.ops.mesh.primitive_circle_add(vertices=72,radius=1,fill_type='NGON',location=(cx,front_y+.0012,zc))
-    lens=bpy.context.object; lens.name=f'{side} · clear lens insert'; lens.scale=(lens_w*.485,lens_h*.485,1)
-    lens.rotation_euler[0]=math.pi/2; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-    link(lens,FRAME); lens.data.materials.append(LENS)
-    sol=lens.modifiers.new('Lens thickness · 1.2 mm','SOLIDIFY'); sol.thickness=.0012
-    bevel=lens.modifiers.new('Lens edge glint','BEVEL'); bevel.width=.00035; bevel.segments=2
+def oval(name,p,d,m,coll=FRAME):
+    return ellipsoid(name,pt(*p),Vector(d)*.001,m,coll)
 
-# Bridge and two small saddle nose pads.
-tube('Bridge · shallow saddle', [(-.009,front_y,zc+.003),(-.005,front_y-.001,zc+.006),(0,front_y-.0013,zc+.007),(.005,front_y-.001,zc+.006),(.009,front_y,zc+.003)],wire,GOLD,FRAME,False)
-for x in (-.0105,.0105):
-    tube(('Left' if x<0 else 'Right')+' · nose pad arm',[(x,front_y,zc-.001),(x*.78,front_y-.004,zc-.006),(x*.68,front_y-.007,zc-.008)],.00065,GOLD_DARK,FRAME)
-    ellipsoid(('Left' if x<0 else 'Right')+' · silicone nose pad',(x*.68,front_y-.008,zc-.009),(.009,.004,.006),LENS,FRAME)
+def wire(name,points,r,m,coll=FRAME):
+    c=bpy.data.curves.new(name,'CURVE')
+    c.dimensions='3D'
+    c.resolution_u=12
+    c.bevel_resolution=4
+    c.bevel_depth=r*.001
+    c.use_fill_caps=True
+    sp=c.splines.new('BEZIER')
+    sp.bezier_points.add(len(points)-1)
+    for v,p in zip(sp.bezier_points,points):
+        v.co=pt(*p)
+        v.handle_left_type=v.handle_right_type='AUTO'
+    o=bpy.data.objects.new(name,c)
+    coll.objects.link(o)
+    c.materials.append(m)
+    return o
 
-# Hinges sit just outside the rims; curved temples run backwards to ear tips.
-for sign,label in [(-1,'Left'),(1,'Right')]:
-    hx=sign*.061
-    cylinder_between(label+' · hinge barrel',(hx,front_y-.001,zc+.002),(hx,front_y+.004,zc+.002),.0021,GOLD_DARK,FRAME)
-    pts=[(hx,front_y+.003,zc+.002),(sign*.066,-.074,zc+.001),(sign*.068,-.045,zc-.002),
-         (sign*.067,-.008,zc-.005),(sign*.064,.030,zc-.008),(sign*.057,.064,zc-.013)]
-    temple=tube(label+' · curved temple arm · 135 mm',pts,.00145,GOLD,FRAME,False,4)
-    temple['part']='temple arm'; temple['nominal_length_mm']=135
-    tip=[(sign*.057,.064,zc-.013),(sign*.056,.077,zc-.016),(sign*.050,.094,zc-.024)]
-    tube(label+' · acetate ear tip',tip,.0021,GOLD_DARK,FRAME,False,4)
-
-# Proxy face only used for proportion checks. Approximate adult face width 140 mm.
-ellipsoid('Head proxy · face', (0,-.015,1.445),(.142,.174,.190),SKIN,HEAD)
-ellipsoid('Head proxy · hair cap',(0,.045,1.525),(.139,.103,.080),HAIR,HEAD)
-for s,label in [(-1,'Left'),(1,'Right')]:
-    ellipsoid(label+' · ear', (s*.073,-.025,1.438),(.027,.032,.047),SKIN,HEAD)
-    # Eye markers behind the lenses to judge alignment, kept deliberately unobtrusive.
-    ellipsoid(label+' · eye guide',(s*.033,-.119,1.455),(.013,.004,.006),HAIR,HEAD)
-# Simple bridge/nose cue, extending toward camera (negative Y).
-ellipsoid('Head proxy · nose bridge',(0,-.104,1.421),(.023,.032,.049),SKIN,HEAD)
-
-# Floor and neutral studio setup.
-bpy.ops.mesh.primitive_plane_add(size=4,location=(0,0,1.32)); floor=bpy.context.object; floor.name='Studio floor'; link(floor,STUDIO); floor.data.materials.append(FLOOR)
-def aim(o,pt): o.rotation_euler=(Vector(pt)-o.location).to_track_quat('-Z','Y').to_euler()
-def camera(name,loc,target,lens=65):
-    bpy.ops.object.camera_add(location=loc); o=bpy.context.object; o.name=name; link(o,STUDIO); aim(o,target); o.data.lens=lens; return o
-def light(name,loc,power,size,color,target):
-    bpy.ops.object.light_add(type='AREA',location=loc); o=bpy.context.object; o.name=name; link(o,STUDIO); o.data.energy=power; o.data.shape='DISK'; o.data.size=size; o.data.color=color; aim(o,target)
-
-light('Key · large softbox',(-.35,-.48,1.86),42,.42,(1.0,.82,.66),(0,-.01,1.44))
-light('Fill · cool card',(.32,-.24,1.55),24,.34,(.70,.82,1.0),(0,0,1.44))
-light('Rim · hair edge',(.05,.34,1.76),50,.30,(1.0,.77,.53),(0,0,1.48))
-cam_front=camera('Camera · fit three-quarter',(.23,-.61,1.56),(0,-.01,1.45),68)
-cam_detail=camera('Camera · front elevation',(0,-.57,1.455),(0,-.01,1.455),85)
-cam_side=camera('Camera · temple profile',(.46,-.01,1.46),(0,-.005,1.45),75)
-scene.render.engine='BLENDER_EEVEE_NEXT'; scene.eevee.taa_render_samples=32
-scene.render.resolution_x=1200; scene.render.resolution_y=900; scene.render.resolution_percentage=100
-scene.render.image_settings.file_format='PNG'; scene.render.film_transparent=False
-scene.world.color=(.22,.22,.22)
-scene.view_settings.view_transform='AgX'
-
-# Store helpful camera variants, with fit image as the startup view/render.
-for name,cam,path in [
-    ('fit',cam_front,RENDERS/'glasses-fit.png'),
-    ('front',cam_detail,RENDERS/'glasses-front.png'),
-    ('side',cam_side,RENDERS/'glasses-side.png')]:
-    scene.camera=cam; scene.render.filepath=str(path); bpy.ops.render.render(write_still=True)
-
-scene.camera=cam_front; scene.render.filepath='//renders/glasses-fit.png'
-# Frame dims and editable part group are documented in-file as custom properties.
-FRAME['design']='Light champagne panto frame, independent lens/rim/bridge/temple/pad parts'
-FRAME['front_width_mm']=122; FRAME['lens_width_mm']=52; FRAME['lens_height_mm']=41; FRAME['bridge_mm']=18
-scene['fit_proxy']='Neutral adult head proxy, not a project character asset'
+TEAL=material('Deep lagoon acetate',(.006,.068,.067),.22,.18)
+PAD=material('Clear pads',(.84,.76,.62),.24,0,.55)
+# Low-reflection plano inserts. Both sides share the same curvature.
+p=LENS.node_tree.nodes['Principled BSDF']
+p.inputs['Base Color'].default_value=(.92,.985,1,1)
+p.inputs['Metallic'].default_value=0
+p.inputs['Roughness'].default_value=.04
+p.inputs['Transmission Weight'].default_value=1
+p.inputs['IOR'].default_value=1.25
+LENS.diffuse_color=(.75,.94,.98,.16)
+wire('Bridge', [(-9,0,6),(-5,-1,8.5),(0,-1.6,9.2),(5,-1,8.5),(9,0,6)],1,GOLD)
+for side,label in [(-1,'L '),(1,'R ')]:
+    def path(points):
+        return [(side*x,y,z) for x,y,z in points]
+    count=128
+    def contour(i,f=1):
+        a=math.tau*i/count
+        u,v=math.cos(a),math.sin(a)
+        return pt(side*35+26*f*u*(1+.095*v),1.6*(f*f-1),21*f*v)
+    rim=tube(label+'Gilt rim',[contour(i) for i in range(count)],.0008,GOLD,FRAME,True,5)
+    tube(label+'Lagoon brow',[contour(i)+Vector((0,-.00052,0)) for i in range(4,61)],.00058,TEAL,FRAME)
+    verts=[contour(0,0)]
+    faces=[]
+    for j in range(1,13):
+        verts.extend(contour(i,.985*j/12) for i in range(count))
+        for i in range(count):
+            a=1+(j-1)*count+i
+            b=1+(j-1)*count+(i+1)%count
+            faces.append((0,a,b) if j==1 else (a-count,a,b,b-count))
+    mesh=bpy.data.meshes.new(label+'Plano')
+    mesh.from_pydata(verts,[],faces)
+    for face in mesh.polygons: face.use_smooth=True
+    lens=bpy.data.objects.new(label+'Lens',mesh)
+    FRAME.objects.link(lens)
+    mesh.materials.append(LENS)
+    mod=lens.modifiers.new('1 mm insert','SOLIDIFY')
+    mod.offset=0
+    mod.thickness=.001
+    wire(label+'Pad arm',path([(9,0,-1),(10,3,-4),(8.4,7,-6)]),.49,GOLD)
+    pad=oval(label+'Nose pad',(side*8.4,7,-6),(3.4,7,12),PAD)
+    pad.rotation_euler.y=-side*.24
+    oval(label+'Pad rivet',(side*8.6,6,-6),(1.9,2,3.5),GOLD)
+    wire(label+'Endpiece',path([(60.6,0,6),(66,0,6.6),(70,1,6.6),(71,5,6.6)]),1.5,GOLD)
+    for x in (64,67):
+        oval(label+'Rivet',(side*x,-1.43,6.57),(1.18,.65,1.18),TEAL)
+    for k in range(3):
+        z=3.6+k*2
+        cylinder_between(label+'Knuckle',pt(side*71,5,z),pt(side*71,5,z+1.92),.00195,GOLD_DARK if k==1 else GOLD,FRAME)
+    cylinder_between(label+'Pin',pt(side*71,5,3.35),pt(side*71,5,9.85),.001,GOLD_DARK,FRAME)
+    wire(label+'Temple',path([(71,5,6.6),(72,18,6.5),(73,55,6),(73,93,5),(73,103,4)]),1.07,GOLD)
+    for y in (15,18,21,24):
+        cylinder_between(label+'Band',pt(side*72,y,6.5),pt(side*72,y+.95,6.5),.00125,TEAL,FRAME)
+    wire(label+'Acetate sleeve',path([(73,97,4.7),(73,107,3),(72,119,-4),(69,132,-15),(66,138,-19.5)]),2,TEAL)
+    oval(label+'Ear tip',(side*66,138,-19.5),(4.4,4.6,4.6),TEAL)
+    cylinder_between(label+'Cuff',pt(side*73,96,4.8),pt(side*73,99,4.5),.00214,GOLD_DARK,FRAME)
+    oval(label+'Auricle',(side*76,100,-14),(15,23,34),SKIN,HEAD)
+    oval(label+'Eye',(side*34,20,0),(12,5,7),HAIR,HEAD)
+    wire(label+'Brow',path([(19,15,14),(30,18,17),(43,26,15)]),1.1,HAIR,HEAD)
+oval('Ceramic head',(0,97,-7),(140,176,201),SKIN,HEAD)
+oval('Nose',(0,8,-14),(17,19,36),SKIN,HEAD)
+oval('Neck',(0,100,-114),(82,84,93),SKIN,HEAD)
+bpy.ops.mesh.primitive_plane_add(size=4,location=pt(0,0,-21.8))
+floor=link(bpy.context.object,STUDIO)
+floor.data.materials.append(FLOOR)
+FLOOR.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.56,.45,.34,1)
+scene.world.use_nodes=True
+scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.52,.58,.65,1)
+def aim(o,target):
+    o.rotation_euler=(target-o.location).to_track_quat('-Z','Y').to_euler()
+for pos,power,size,color in [((-.12,-.36,1.77),3,.24,(1,.84,.67)),((.25,.16,1.65),5,.19,(.85,.93,1)),((-.21,.18,1.59),3,.13,(1,.9,.72))]:
+    bpy.ops.object.light_add(type='AREA',location=pos)
+    lamp=link(bpy.context.object,STUDIO)
+    lamp.data.energy=power
+    lamp.data.size=size
+    lamp.data.color=color
+    aim(lamp,ORIGIN)
+cameras={}
+for name,pos,target,scale in [('front',(175,-370,168),(0,57,1),211),('side',(415,-65,70),(0,67,0),202),('fit',(180,-410,76),(0,58,0),243)]:
+    bpy.ops.object.camera_add(location=pt(*pos))
+    cam=link(bpy.context.object,STUDIO)
+    cam.name=name
+    cam.data.type='ORTHO'
+    cam.data.ortho_scale=scale*.001
+    cam.data.clip_start=.001
+    aim(cam,pt(*target))
+    cameras[name]=cam
+scene.render.engine='CYCLES'
+scene.cycles.samples=8
+scene.cycles.use_denoising=False
+scene.render.resolution_x=840
+scene.render.resolution_y=600
+scene.render.resolution_percentage=100
+scene.camera=cameras['front']
+HEAD.hide_render=True
+HEAD.hide_viewport=True
+for a in bpy.context.screen.areas:
+    if a.type=='VIEW_3D':
+        a.spaces.active.region_3d.view_perspective='CAMERA'
+        a.spaces.active.overlay.show_overlays=False
+scene.render.filepath='//renders/glasses-front.png'
+bpy.context.view_layer.update()
+print('Parts',len(FRAME.objects),'min Z',min((o.matrix_world@Vector(p)).z for o in FRAME.objects for p in o.bound_box))
 bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
-print('Saved',BLEND)
+for name,cam in cameras.items():
+    HEAD.hide_render=HEAD.hide_viewport=name!='fit'
+    floor.hide_render=name=='fit'
+    scene.camera=cam
+    scene.render.filepath=str(RENDERS/f'glasses-{name}.png')
+    bpy.ops.render.render(write_still=True)

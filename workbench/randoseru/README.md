@@ -25,3 +25,11 @@ Elapsed wall time from the first repository sync to the first complete render se
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python workbench/randoseru/build_randoseru.py
 ```
+
+## Finish revision
+
+The curved flap now carries a rolled edge, double saddle stitching and brass twist catch. Opening the flap moves those parts together. Leather grain uses a procedural bump map. The side pockets remain solid styling pieces, and shoulder straps belong to the proxy scene. The five 720 px Cycles previews received a light edge-preserving noise reduction pass after rendering (ImageMagick, run here):
+
+```sh
+mogrify -selective-blur 2x1+15% renders/*.png
+```

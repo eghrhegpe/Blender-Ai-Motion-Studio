@@ -122,11 +122,50 @@ def torus(name, loc, major, minor, material, coll):
     for p in o.data.polygons:p.use_smooth=True
     return o
 
+# Fine embossing on both leather colours in object coordinates (metres).
+for leather in (LEATHER, LEATHER2):
+    nodes=leather.node_tree.nodes
+    connect=leather.node_tree.links.new
+    coords=nodes.new('ShaderNodeTexCoord')
+    grain=nodes.new('ShaderNodeTexNoise')
+    grain.inputs['Scale'].default_value=970
+    grain.inputs['Detail'].default_value=2
+    bump=nodes.new('ShaderNodeBump')
+    bump.inputs['Distance'].default_value=.00024
+    bump.inputs['Strength'].default_value=.32
+    connect(coords.outputs['Object'], grain.inputs[0])
+    connect(grain.outputs['Fac'], bump.inputs['Height'])
+    connect(bump.outputs['Normal'],nodes['Principled BSDF'].inputs['Normal'])
+    nodes['Principled BSDF'].inputs['Coat Weight'].default_value=.17
+
+def seam(name, points, coll):
+    data=bpy.data.curves.new(name,'CURVE')
+    data.dimensions='3D'
+    data.bevel_depth=.00052
+    data.bevel_resolution=2
+    data.use_fill_caps=True
+    for a,b in zip(points,points[1:]):
+        start,end=Vector(a),Vector(b)
+        count=max(1,round((end-start).length/.006))
+        for i in range(count):
+            sp=data.splines.new('POLY')
+            sp.points.add(1)
+            for p,t in zip(sp.points,(.09,.81)):
+                p.co=(*start.lerp(end,(i+t)/count),1)
+    coll.objects.link(bpy.data.objects.new(name,data))
+    data.materials.append(THREAD)
+
 def make_flap(name, coll):
     # Connected L-shaped outer flap: runs across the lid, rolls over, and covers front.
-    path=[(-.100,.340),(-.045,.340),(.035,.340),(.090,.334),(.100,.315),(.100,.270),(.100,.210),(.100,.145),(.100,.065)]
-    half=.130; verts=[]
-    for y,z in path: verts.extend([(-half,y,z),(half,y,z)])
+    path=[(-.1,.344,.13),(.094,.344,.13)]
+    for i in range(1,13):
+        t=math.pi*i/24
+        path.append((.094+.014*math.sin(t),.33+.014*math.cos(t),.13))
+    for i in range(13):
+        t=math.pi*i/24
+        path.append((.108,.082-.024*math.sin(t),.106+.024*math.cos(t)))
+    verts=[]
+    for y,z,half in path: verts.extend([(-half,y,z),(half,y,z)])
     faces=[]
     for i in range(len(path)-1):faces.append((2*i,2*i+1,2*i+3,2*i+2))
     me=bpy.data.meshes.new(name+' · connected flap surface');me.from_pydata(verts,[],faces);me.materials.append(LEATHER);me.update()
@@ -151,47 +190,66 @@ for side in (-1,1):
     cube(f'Expandable side pocket · {side:+d}',(side*.137,0,.145),(.018,.122,.125),LEATHER,CORE,.010)
     # Small brass eyelets on both gussets.
     for z in (.075,.275):
-        sphere(f'Gusset rivet · {side:+d} · {z:.3f}',(side*.148,.035,z),(.008,.008,.008),BRASS,CORE,16,8)
+        sphere(f'Gusset rivet · {side:+d} · {z:.3f}',(side*.134,.035,z),(.008,.008,.008),BRASS,CORE,16,8)
 # A slim internal divider and rear sleeve are separate, edit-friendly parts.
 cube('Interior divider · canvas',(0,-.010,.174),(.224,.004,.235),LINING,CORE,.003)
 cube('Interior sleeve · rear',(0,-.075,.177),(.205,.006,.190),LEATHER2,CORE,.008)
 # Carry handle as a smooth leather curve near the rear edge.
 curve('Top carry handle · rolled leather',[(-.070,-.045,.338),(-.070,-.060,.385),(-.045,-.073,.405),(0,-.075,.410),(.045,-.073,.405),(.070,-.060,.385),(.070,-.045,.338)],.010,LEATHER,CORE)
-# Exterior piping follows the front perimeter without a large seam mesh.
-front_y=.104
-curve('Front piping · U seam',[(-.112,front_y,.315),(-.118,front_y,.295),(-.118,front_y,.075),(0,front_y,.058),(.118,front_y,.075),(.118,front_y,.295),(.112,front_y,.315)],.0015,THREAD,CORE)
+for side in (-1,1):
+    sx=side*.146
+    seam('Pocket saddle stitch',[(sx,-.052,.2),(sx,-.052,.093),(sx,.052,.093),(sx,.052,.2)],CORE)
+    cube('Pocket folded edge',(sx,0,.199),(.005,.118,.011),LEATHER2,CORE,.002)
+    cube('D ring keeper',(side*.136,0,.266),(.009,.032,.063),LEATHER,CORE,.004)
+    ring=torus('Harness ring',(side*.141,0,.221),.019,.0028,BRASS,CORE)
+    ring.rotation_euler.y=math.pi/2
+    sphere('Keeper rivet',(side*.141,0,.281),(.005,.009,.009),BRASS,CORE)
+    for y in [-.078,.078]:
+        curve('Gusset bead',[(side*.133,y,.032),(side*.133,y,.316)],.002,LEATHER,CORE)
+        seam('Gusset topstitch',[(side*.133,y*.91,.04),(side*.133,y*.91,.31)],CORE)
+    for z in [.055,.298]:
+        sphere('Back fastener',(side*.072,-.104,z),(.016,.007,.016),BRASS,CORE)
 # Subtle back support pads; they sit against the mannequin in the fitting scene.
 for side in (-1,1):
     p=sphere(f'Back pad · {side:+d}',(side*.072,-.103,.176),(.100,.018,.235),PAD,CORE,24,12)
     p['purpose']='independent padded contact surface'
-# Small stitch dots placed along lower and side edges.
-for side in (-1,1):
-    for k in range(1,9):
-        z=.075+k*.027
-        sphere(f'Stitch · side {side:+d} · {k:02d}',(side*.126,.108,z),(.0024,.0024,.0024),THREAD,CORE,10,6)
-for k in range(-4,5):
-    sphere(f'Stitch · lower · {k:+d}',(k*.024,.108,.052),(.0024,.0024,.0024),THREAD,CORE,10,6)
-# Permanent lock base and emblem.
-cube('Lock base · leather tab',(0,.112,.085),(.070,.018,.090),LEATHER2,CORE,.010)
-cube('Lock base · brass tongue',(0,.124,.091),(.032,.006,.018),BRASS,CORE,.003)
-cube('Maker badge · unbranded brass',(0,.112,.292),(.046,.006,.028),BRASS,CORE,.006)
-# Closed flap and its visible frame lock.
 closed_flap=make_flap('Flap · closed state',CLOSED)
-for x in (-.020,.020): cube(f'Lock frame · vertical {x:+.3f}',(x,.108,.086),(.006,.012,.044),BRASS,CLOSED,.002)
-for z in (.066,.106): cube(f'Lock frame · horizontal {z:.3f}',(0,.108,z),(.044,.012,.006),BRASS,CLOSED,.002)
-sphere('Lock pin · closed',(0,.099,.086),(.012,.008,.012),DARK,CLOSED,16,8)
-# Open variant shares the same flap mesh data but has independent hinge state.
-open_flap=make_flap('Flap · open state',OPEN);open_flap.data=closed_flap.data.copy()
-hinge=Vector((0,-.100,.340));turn=Matrix.Rotation(math.radians(102),4,'X')
-for v in open_flap.data.vertices:v.co=hinge+turn@(v.co-hinge)
-open_flap.data.update()
-# Lining patches on inside of opened flap, restrained rather than over-detailed.
-lining=cube('Flap lining · inner panel',(0,.097,.145),(.225,.004,.125),LINING,OPEN,.008)
-lining.matrix_world=Matrix.Translation(hinge)@turn@Matrix.Translation(-hinge)@lining.matrix_world
+for inset in [.003,.01,.015]:
+    radius=.024-inset
+    pts=[(-.130+inset,.110,.328)]
+    for side in [-1,1]:
+        for i in range(7):
+            t=math.pi*(i if side<0 else 6-i)/12
+            pts.append((side*(.106+radius*math.cos(t)),.110,.082-radius*math.sin(t)))
+    pts.append((.130-inset,.110,.328))
+    if inset==.003:curve('Rolled leather edge',pts,.0021,LEATHER2,CLOSED)
+    else:seam('Flap saddle stitch',pts,CLOSED)
+cube('Lock base · leather tab',(0,.115,.086),(.064,.010,.092),LEATHER2,CLOSED,.005)
+seam('Tongue stitches',[(-.027,.12,.048),(-.027,.12,.126),(.027,.12,.126),(.027,.12,.048)],CLOSED)
+cube('Lock base · escutcheon',(0,.122,.087),(.045,.005,.038),BRASS,CLOSED,.002)
+cube('Lock base · recess',(0,.125,.087),(.029,.002,.016),DARK,CLOSED,.001)
+cube('Twist latch',(0,.129,.087),(.024,.009,.009),BRASS,CLOSED,.004)
+for x in [-.016,.016]:
+    for z in [.073,.101]:
+        sphere('Lock stud',(x,.125,z),(.004,.003,.004),LEATHER2,CLOSED)
+    sphere('Tab rivet',(x,.12,.116),(.007,.003,.007),BRASS,CLOSED)
+for off in [-.012,0,.012]:
+    badge=cube('Three lozenge crest',(off,.111,.277),(.008,.002,.008),BRASS,CLOSED,.0008)
+    badge.rotation_euler.y=math.pi/4
+hinge=Vector((0,-.100,.340))
+turn=Matrix.Rotation(math.radians(102),4,'X')
+motion=Matrix.Translation(hinge)@turn@Matrix.Translation(-hinge)
+for part in CLOSED.objects:
+    copy=part.copy()
+    OPEN.objects.link(copy)
+    copy.name='Open · '+part.name
+    copy.matrix_world=motion@part.matrix_basis
+lining=cube('Flap lining · inner panel',(0,.104,.193),(.235,.004,.24),LINING,OPEN,.002)
+lining.matrix_world=motion@lining.matrix_basis
 # Visible school notebook and folder inside the open cavity.
-cube('Notebook · cover',(0,-.015,.218),(.205,.130,.018),BOOK,OPEN,.005)
-cube('Notebook · page block',(0,-.015,.228),(.195,.122,.008),PAPER,OPEN,.002)
-cube('Folder · pale paper',(0,.025,.248),(.190,.100,.012),PAPER,OPEN,.003)
+cube('Notebook · cover',(0,-.048,.218),(.205,.012,.246),BOOK,OPEN,.005)
+cube('Notebook · page block',(0,-.036,.218),(.195,.010,.234),PAPER,OPEN,.002)
+cube('Folder · pale paper',(0,.025,.248),(.190,.010,.19),PAPER,OPEN,.003)
 # Lock keeper remains on front of shell when the flap opens.
 cube('Open state · lock keeper',(0,.112,.082),(.036,.012,.012),BRASS,OPEN,.003)
 
@@ -247,9 +305,9 @@ def add_stage(scene):
     world=bpy.data.worlds.new(scene.name+' · world') if not scene.world else scene.world
     world.use_nodes=True;world.node_tree.nodes['Background'].inputs['Color'].default_value=(.36,.40,.43,1);world.node_tree.nodes['Background'].inputs['Strength'].default_value=.30;scene.world=world
     for i,(loc,power,size) in enumerate([((1.7,2.6,2.8),480,2.1),((-2.0,1.0,1.6),280,1.6),((.2,-2.0,2.0),180,1.3)]):
-        ld=bpy.data.lights.new(scene.name+f' · softbox {i+1}','AREA');lo=bpy.data.objects.new(ld.name,ld);scene.collection.objects.link(lo);lo.location=loc;ld.energy=power;ld.shape='DISK';ld.size=size;look_at(lo,(0,0,.2))
-    scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=False
-    scene.render.resolution_x=920;scene.render.resolution_y=920;scene.render.resolution_percentage=100
+        ld=bpy.data.lights.new(scene.name+f' · softbox {i+1}','AREA');lo=bpy.data.objects.new(ld.name,ld);scene.collection.objects.link(lo);lo.location=loc;ld.energy=power*.65;ld.shape='DISK';ld.size=size;look_at(lo,(0,0,.2))
+    scene.render.engine='CYCLES';scene.cycles.samples=7;scene.cycles.use_denoising=False
+    scene.render.resolution_x=720;scene.render.resolution_y=720;scene.render.resolution_percentage=100
     scene.render.image_settings.file_format='PNG';scene.render.film_transparent=False
     scene.view_settings.view_transform='AgX'
 
@@ -261,7 +319,7 @@ main=bpy.context.scene;main.name='01 · Closed · product views';
 link_collection(main,CORE);link_collection(main,CLOSED)
 main['product']='Japanese randoseru concept';main['overall_size_m']=[.260,.200,.340];main['wall_thickness_m']=.004
 add_stage(main)
-main.camera=camera(main,'Camera · front three quarter',(1.25,1.75,.90),(0,0,.17),.72)
+main.camera=camera(main,'Camera · front three quarter',(1.25,1.75,.90),(0,0,.195),.57)
 main['camera_views']='Front/three-quarter default; side, rear and top details are supplied as render cameras.'
 # Create static cameras as camera objects without changing active camera.
 cam_side=camera(main,'Camera · side', (1.65,.15,.25),(0,0,.17),.60)
@@ -269,7 +327,7 @@ cam_rear=camera(main,'Camera · rear padded side',(.15,-1.8,.25),(0,0,.17),.62)
 # Open state shares the core collection and uses only the open flap variant.
 open_scene=bpy.data.scenes.new('02 · Open · cavity and contents');link_collection(open_scene,CORE);link_collection(open_scene,OPEN)
 open_scene['product_state']='Flap raised to 102 degrees; internal sleeve, divider and contents visible.'
-add_stage(open_scene);open_scene.camera=camera(open_scene,'Camera · open cavity',(1.18,1.55,1.05),(0,0,.19),.74)
+add_stage(open_scene);open_scene.camera=camera(open_scene,'Camera · open cavity',(1.18,1.55,1.05),(0,-.03,.275),.80)
 # Fit scene uses a collection instance, leaving product geometry at 1:1 dimensions.
 fit_scene=bpy.data.scenes.new('03 · Static fit · proxy mannequin');
 instance(fit_scene,CORE,'Randoseru · 1:1 collection instance',(0,.200,1.00))
@@ -280,7 +338,7 @@ add_stage(fit_scene);fit_scene.camera=camera(fit_scene,'Camera · worn rear thre
 # Save the whole editable project before rendering. Each render state has its own Scene.
 bpy.context.window.scene=main
 for sc in [main,open_scene,fit_scene]:
-    sc.render.filepath=str(RENDERS/(sc.name[:2].strip('0 ·').lower().replace(' ','-')+'.png'))
+    sc.render.filepath='//renders/'+sc.name[:2]+'-preview.png'
     sc.render.resolution_percentage=100
 bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
 
@@ -294,9 +352,3 @@ render(main,cam_side,RENDERS/'02-product-side.png')
 render(main,cam_rear,RENDERS/'03-product-back-padding.png')
 render(open_scene,open_scene.camera,RENDERS/'04-open-cavity.png')
 render(fit_scene,fit_scene.camera,RENDERS/'05-static-fit-proxy.png')
-main.camera=bpy.data.objects['Camera · front three quarter']
-open_scene.camera=bpy.data.objects['Camera · open cavity']
-fit_scene.camera=bpy.data.objects['Camera · worn rear three-quarter']
-bpy.context.window.scene=main
-bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
-print('SAVED',BLEND)

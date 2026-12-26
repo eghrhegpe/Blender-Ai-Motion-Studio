@@ -1,15 +1,11 @@
-# Glasses asset study
+# Lagoon · panto eyewear
 
-Editable panto style glasses asset built in Blender 4.3.2. The frame, lens inserts, bridge, nose pads, hinges, temple arms, and tips are separate Blender objects in `glasses-study.blend`.
+Open glasses-study.blend in Blender 4.3.2. Append only the **01 · Eyewear · editable parts** collection for scene use. In metres, the frame centre is (0, -0.112, 1.455), the tips point along +Y, and the nominal resting plane is Z = 1.4332. The rim centreline spacing is 70 mm. The insert follows the rim profile and uses a centered 1 mm Solidify modifier.
 
-Design scale: 122 mm front width, 52 × 41 mm lenses, and an 18 mm bridge. A neutral head proxy is included for proportion review because the workspace has no character head asset to fit against. This is a visual proxy, not a character fit approval.
+The curved temples, acetate sleeves, teal brow trim, champagne rims, pad arms, pads and hinge details can be edited individually. Hinges are visual details without a folding rig. The ceramic proxy is a static proportion guide. To view it, enable collection 02 in the viewport and render, hide the floor and choose the fit camera.
 
-Open `glasses-study.blend` in Blender. Render checks are in `renders/` (three-quarter fit, front elevation, and side profile).
-
-To rebuild the asset and renders:
+Rebuild the blend and three Cycles product/profile/fit previews from the repository root with:
 
 ```sh
-blender -b --factory-startup --python workbench/glasses/build_glasses.py
+blender -b --factory-startup -P workbench/glasses/build_glasses.py
 ```
-
-This was a production experiment, not a formal modeling course.
