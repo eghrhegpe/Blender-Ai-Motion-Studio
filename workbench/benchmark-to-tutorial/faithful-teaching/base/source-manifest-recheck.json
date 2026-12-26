@@ -1,0 +1,208 @@
+{
+  "sourceCommit": "c083134787cb132a1cf887357833838cd430ae6f",
+  "sourceRoot": "archives/aesthetics/Claude/Opus5.6/秋庭观星画室/submission",
+  "repo": "Wendystar0628/AI-All-Round-Bench",
+  "srcTree": "03ead6cad17c92b6fbb047c303c9c2ae044b8f4b",
+  "files": {
+    "style.css": {
+      "gitBlob": "a74e2488a09c4f6c33f16bb192533d323796250e",
+      "sha256": "41c704fc52484b89113d8050d80e10f2a48f78b20deb195700da5630a541f6d0",
+      "bytes": 3519
+    },
+    "src/core/context.js": {
+      "gitBlob": "cc35a257834c1b09459fbe3108c5ece783c2e9cb",
+      "sha256": "b8a23687a1a154a99e7591922253619321aac462a0ae00640643bca40aa8fd6a",
+      "bytes": 4379
+    },
+    "src/scene/layout.js": {
+      "gitBlob": "4b8a7849f29713f1477bfeb76161b1af0612d870",
+      "sha256": "d37030e79478281be60cadbc20e72febb2771c56ff82f6ccacd4cc18938d01e6",
+      "bytes": 4766
+    },
+    "src/ui/chart.js": {
+      "gitBlob": "9574ab46aad9edc0988ca8d8856ea87c751226b9",
+      "sha256": "6d8b561867506bf76855924525837d1fe92b175206f11b978c881efe66d13304",
+      "bytes": 4090
+    },
+    "src/camera/rig.js": {
+      "gitBlob": "2b9afd130cf2251a115613d720cbf9d6d9ee94a2",
+      "sha256": "578d1569bdc5c28221015fda09839f30adf11c9103cd78698cd38db4a4bec3ae",
+      "bytes": 6540
+    },
+    "index.html": {
+      "gitBlob": "be7d24cd4f578fc3360cf28e6da32254a28e896b",
+      "sha256": "d281f455aad987fff8803852bbf08f7d25c63be1973e1326c45a3c727ebc4537",
+      "bytes": 469
+    },
+    "src/scene/sky.js": {
+      "gitBlob": "fab7566628cf1fc4719f89c8e53fd7f113e9ef17",
+      "sha256": "56b69135ffea10ded62385e29105a5f64a99899dda759262b1881b2b189f548a",
+      "bytes": 2380
+    },
+    "src/core/governor.js": {
+      "gitBlob": "2c4ac99b599661eb2846a151cdba9ce7f6b8a16a",
+      "sha256": "39983ac762ca88c88d37ea0afb390eb52f0cc4fb8b50d41a6e40fc9bbf70e75d",
+      "bytes": 1225
+    },
+    "src/core/materials.js": {
+      "gitBlob": "de8573c05a49f8c06758e884e9472a779d709a91",
+      "sha256": "9b1802a1fdb1c5ebb4bf1960ba61d5e9a224dd41ec4cd181fcc3c2857645e409",
+      "bytes": 4170
+    },
+    "src/core/env.js": {
+      "gitBlob": "327e84259592793ddbfa3881fb357d46935bc5af",
+      "sha256": "34a4c1490ab340504535711377e8b3c31353fbfc8a900b284a38920b8c8f7652",
+      "bytes": 2679
+    },
+    "src/core/util.js": {
+      "gitBlob": "0a9d23999df5c473cc492635d3bcd8c68b699fe1",
+      "sha256": "9d3b6abefcbd6d8679ff75ae053641aa93b147c29928f37a31a4203148bb1580",
+      "bytes": 5693
+    },
+    "src/camera/views.js": {
+      "gitBlob": "9000b4e70b410a4a93f3072021c27dbfe2a65749",
+      "sha256": "5f760f8adb816fd3b4d17c5d095004460028fef609f060062fff50b2e85b13ed",
+      "bytes": 3162
+    },
+    "src/core/textures.js": {
+      "gitBlob": "c672906d1e7acd04e389d9932ba897f30e41faa2",
+      "sha256": "2f18b315f2eb8fbba88f2ae65a18e838a48c8f209fef6e4e7fb4cc84c085060a",
+      "bytes": 7111
+    },
+    "src/scene/kit.js": {
+      "gitBlob": "63674d6204c6422dee75659d078c6512b533a866",
+      "sha256": "22498694c72f8a2bc2bc5568784cf6478c9209ef83e27e935514f257d2b71ba7",
+      "bytes": 8723
+    },
+    "src/main.js": {
+      "gitBlob": "f8863432068b4724d81de1669781406e6142bdd7",
+      "sha256": "fb45041514b02c4b9c5418e131a3289dbc4a641e63afb4574d3819de300d9995",
+      "bytes": 8074
+    },
+    "src/scene/fx.js": {
+      "gitBlob": "8617714f567c2e27ce2b92c4957768dd08f6ab26",
+      "sha256": "28731e622abd6a773cf508cabeca44f31240adb9467c91e9a969f8c5a60a50bc",
+      "bytes": 9808
+    },
+    "src/camera/space.js": {
+      "gitBlob": "ae7450135a982f304854e7645d7c38da5e530932",
+      "sha256": "62a1d40673ba88755b51eddc37c02d5998905e6d52720f044538a17078177324",
+      "bytes": 9772
+    },
+    "src/camera/tour.js": {
+      "gitBlob": "98a57c593fdf688bed0e028309fb5496ca22d1da",
+      "sha256": "826923e4d572b38d354fe32abcb64524ce8fd82ea53c14e3a22d0a5e0ab884e0",
+      "bytes": 8244
+    },
+    "src/scene/flowers.js": {
+      "gitBlob": "6078eff396eb06cc68837fcbeea21d0fc2cc9933",
+      "sha256": "4cfd15e71d7a073acc12a25b9d196ee53ce4ab82d01d44756d8b2292925d3edb",
+      "bytes": 8298
+    },
+    "src/scene/porch.js": {
+      "gitBlob": "6b40786a0eb31d5c1842f92dbe5a1e4bac403c24",
+      "sha256": "3f62a655f031c4fdb7f05e2a4105bf0d6c824e6ec17a003c0bc87f4d171453d6",
+      "bytes": 19752
+    },
+    "src/scene/studio.js": {
+      "gitBlob": "db08a2250c545dddec1c7cdff9db06eb511baf45",
+      "sha256": "e72c16229f9e79ccbc764bed3f762e21ded73f7798caf9744df7dbaa382af615",
+      "bytes": 21779
+    },
+    "src/scene/starglobe.js": {
+      "gitBlob": "620e2eedc859756f4fbc8bf10aef17d79aa99d96",
+      "sha256": "c929e445562d2fad00023365c6e756d672124b16b01f91520f0bdae0a0c64997",
+      "bytes": 16855
+    },
+    "src/scene/terrain.js": {
+      "gitBlob": "48692f664498e54846c0aa4e72b90b5cd8eb6cb5",
+      "sha256": "f190e3d741b3552038ba7d1b214703e853e621ff222b5f1ce596704f8248f8cd",
+      "bytes": 20408
+    },
+    "src/scene/trees.js": {
+      "gitBlob": "1f6574f63210dd41a8c43c4a976dc76c1d9f1f96",
+      "sha256": "9b97049c4519d383e8113bfdbed9dc136f7d048ea5c3a2ad8553633b86d48a4b",
+      "bytes": 22553
+    },
+    "src/scene/props.js": {
+      "gitBlob": "07b82dfb08875e3abe020df80fc0de697490f957",
+      "sha256": "21da87c389b01c7ed6f70a44a274c40887962834484f8d085fcee10ed1f0416e",
+      "bytes": 15126
+    },
+    "src/scene/pond.js": {
+      "gitBlob": "26aaba117abe6a15f09ccf6e6e9e6c1f6f464961",
+      "sha256": "c1b714eeafe79a90525d0a593b900d2a5cbb938a17041a3873042db8a0da8945",
+      "bytes": 31773
+    },
+    "src/core/shaders.js": {
+      "gitBlob": "1c018afaa6027d66444782109cf0bd3c542802d5",
+      "sha256": "55faccda08bf2322d5fa1a3c608593c8a7d147d33f83615a7192f6110a21c1b3",
+      "bytes": 22034
+    },
+    "src/core/pipeline.js": {
+      "gitBlob": "5d5184e4c4d51853d1be4bef6dbdbfb05545f536",
+      "sha256": "8b1bcd3d2418e03f5c43e9b35c255b544d95c93533bf049a9e62adbfa822d645",
+      "bytes": 20158
+    },
+    "src/core/geo.js": {
+      "gitBlob": "e425b163d5e0410ab8eac00cef32178960653316",
+      "sha256": "15f76a1c419b34fc84b702376563607fe92f77c764e89f364223bf76c1542510",
+      "bytes": 26010
+    },
+    "src/scene/leaves.js": {
+      "gitBlob": "b7ec3ce30619db8a52099e5fb51b6ae02c6ccaa9",
+      "sha256": "4b120eec9b691446817ab1bb24feab92a68c702a04c65d856a629c6d44bacb5d",
+      "bytes": 21799
+    },
+    "src/scene/pictures.js": {
+      "gitBlob": "a8f5d42ccdfa7e4fb473e71bbcf091576428e059",
+      "sha256": "7a3ba9e9f087bd58a47f5942a77a965418c8cc432db7271bdc92b07f5ec22f3d",
+      "bytes": 27315
+    },
+    "src/scene/animals.js": {
+      "gitBlob": "f87424f71d9501dc549d49282eb823a788bed9da",
+      "sha256": "226090ba2747968c6fdab1eb0d8bbb4af74e3054a16b6755344c7c51bf3442b9",
+      "bytes": 44457
+    },
+    "src/scene/shrine.js": {
+      "gitBlob": "a3fd9a9b8068dc66ec481b145903f8d40b6f4874",
+      "sha256": "98844b817b9538aea0fe87a76aa223d2afc793738f5408030b6af3cf4b28d41b",
+      "bytes": 50828
+    },
+    "src/scene/garden.js": {
+      "gitBlob": "93e6ba386cf841f28b5f33f48b47b7b2d17814d0",
+      "sha256": "6a716b328a6f624151c529bcdeb8336d816f5b68c6c21564f4122356b6258701",
+      "bytes": 58490
+    },
+    "src/scene/interior.js": {
+      "gitBlob": "1f8a0c9bc066420c80f01de31c38c6e14f82abea",
+      "sha256": "84eda563dee7aaeea348ec8301799dc28938b2fac5b2b31d2cb420366be35e47",
+      "bytes": 55123
+    }
+  },
+  "upstreamLicense": {
+    "gitBlob": "cf7267c4adf4ff756bc759dddeeb9ed391ce2898",
+    "sha256": "27efc63b7be9b659fe961186d1c54ecd79ad17bab9d7c21e84d2d1d494189e4b",
+    "bytes": 1066
+  },
+  "compatibility": {
+    "reason": "No vendor directory in the pinned submission; fallback package is not claimed as the original vendor bytes.",
+    "package": {
+      "version": "0.180.0",
+      "resolved": "https://registry.npmjs.org/three/-/three-0.180.0.tgz",
+      "integrity": "sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==",
+      "license": "MIT"
+    },
+    "files": {
+      "three.module.js": {
+        "sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
+        "bytes": 603113
+      },
+      "three.core.js": {
+        "sha256": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
+        "bytes": 1403455
+      }
+    }
+  },
+  "scope": "Only allowlisted source and browser-displayed original visual output, no audio or underlying protected music."
+}

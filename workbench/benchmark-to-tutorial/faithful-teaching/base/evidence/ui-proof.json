@@ -1,0 +1,16 @@
+[
+  {
+    "width": 390,
+    "stages": 5,
+    "practiceCorrect": true,
+    "overflow": false,
+    "consoleErrors": []
+  },
+  {
+    "width": 1280,
+    "stages": 5,
+    "practiceCorrect": true,
+    "overflow": false,
+    "consoleErrors": []
+  }
+]

@@ -1,0 +1,197 @@
+{
+  "size": [
+    640,
+    360
+  ],
+  "params": {
+    "t": 21,
+    "samples": 1,
+    "lite": true,
+    "tourCount": 0,
+    "tourDev": false,
+    "tourStart": 0,
+    "fps": 12
+  },
+  "frames": [
+    {
+      "file": "view-14.jpg",
+      "sha256": "4244c7fb674d70e63abe22cf9f7672e5b7af98af146ff28840ca3abed34ad4c5",
+      "rgbSha256": "511227deed6026d5fe8775619dbc51f94d6cfe92d393f0f574a2efc654c76d5c",
+      "bytes": 74795,
+      "authorAPI": "__dev.shot",
+      "viewIndex": 14,
+      "derivedDetail": true,
+      "t": 21,
+      "samples": 1,
+      "computed": {
+        "readback": {
+          "ms": 6688,
+          "calls": 158,
+          "tris": 6678731
+        },
+        "v": {
+          "id": "globe",
+          "name": "instructional detail derived from VIEWS14",
+          "pos": [
+            -7.2,
+            2.2,
+            -2.9
+          ],
+          "look": [
+            -8.6,
+            1.39,
+            -4.7
+          ],
+          "fov": 37,
+          "az": [
+            -60,
+            14
+          ],
+          "el": [
+            -14,
+            40
+          ],
+          "d": [
+            1.35,
+            4.2
+          ],
+          "pan": 1,
+          "room": true,
+          "r": 0.2
+        },
+        "position": [
+          -7.2,
+          2.2,
+          -2.9
+        ],
+        "rotation": [
+          -0.1606343963042696,
+          0.31982219812597684,
+          0.055114906311316186,
+          0.9321334128825799
+        ]
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "consoleWarnings": [
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "[.WebGL-0x2f6400141a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x2f6400141a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x2f6400141a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "blocked": [],
+  "browser": "145.0.7632.6",
+  "runtime": {
+    "phases": [
+      [
+        "sky",
+        0
+      ],
+      [
+        "terrain",
+        566
+      ],
+      [
+        "trees",
+        212
+      ],
+      [
+        "pictures",
+        72
+      ],
+      [
+        "studio",
+        59
+      ],
+      [
+        "globe",
+        0
+      ],
+      [
+        "interior",
+        64
+      ],
+      [
+        "pond",
+        146
+      ],
+      [
+        "garden",
+        171
+      ],
+      [
+        "porch",
+        76
+      ],
+      [
+        "shrine",
+        66
+      ],
+      [
+        "flush",
+        71
+      ],
+      [
+        "leaves",
+        342
+      ],
+      [
+        "animals",
+        14
+      ],
+      [
+        "fx",
+        1
+      ]
+    ],
+    "revision": "180",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "viewNames": [
+      "全景",
+      "鸟居与参道",
+      "手水舍",
+      "社殿",
+      "稻荷小祠",
+      "御神木与红毡长凳",
+      "风车与小石像",
+      "溪桥与枯山水",
+      "庭门与石井",
+      "盆景架与菊花台",
+      "甜点水池",
+      "底座剖面",
+      "檐廊与花摊",
+      "画室全貌",
+      "观星球",
+      "画画的角落与茶席",
+      "观星与读书的角落",
+      "从拉门内望庭院"
+    ],
+    "shotNames": [
+      "全景",
+      "参道",
+      "社前",
+      "御神木",
+      "溪流",
+      "水池",
+      "断面",
+      "庭门",
+      "檐廊",
+      "屋顶",
+      "进屋",
+      "观星球",
+      "茶与猫",
+      "向外望"
+    ],
+    "meshes": 80,
+    "fx": 4,
+    "animations": 32
+  },
+  "audioActivationAttempts": 0,
+  "elapsedSeconds": 10.838137718000098,
+  "resourceManifestSha256": "863d323d269aaea93a506b906744e11615a90458ed234ef57df62336e1fcbd48",
+  "starglobeResource": {
+    "sha256": "21ef4900afee99c998492d2d3625e24f765cebba32e115b8dede845ec398a5ae",
+    "bytes": 10576
+  }
+}

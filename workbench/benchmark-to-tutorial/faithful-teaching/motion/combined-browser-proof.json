@@ -1,0 +1,28 @@
+[
+  {
+    "width": 390,
+    "baseStates": 5,
+    "basePositive": true,
+    "baseNegative": true,
+    "liveMotionPositive": true,
+    "liveMotionNegative": true,
+    "geometryStable": true,
+    "liveNodeParity": true,
+    "originalImage": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "baseStates": 5,
+    "basePositive": true,
+    "baseNegative": true,
+    "liveMotionPositive": true,
+    "liveMotionNegative": true,
+    "geometryStable": true,
+    "liveNodeParity": true,
+    "originalImage": true,
+    "noOverflow": true,
+    "errors": []
+  }
+]

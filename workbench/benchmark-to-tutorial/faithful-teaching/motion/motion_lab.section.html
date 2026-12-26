@@ -1,0 +1,48 @@
+<style>
+#motion-lab{box-sizing:border-box;margin:32px auto;padding:22px;max-width:1120px;border-radius:20px;background:#132633;color:#e7efed;border:1px solid #35535b;font:16px/1.55 system-ui,sans-serif;text-align:left}
+#motion-lab *{box-sizing:border-box}#motion-lab h2{font-size:27px;margin:0 0 10px;color:#f0e6cd}#motion-lab h3{margin:0 0 12px;color:#88d8cd}#motion-lab p{margin:10px 0}#motion-lab .ml-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+#motion-lab figure{margin:0 0 12px}#motion-lab figure img,#motion-lab canvas{display:block;width:100%;height:auto;border-radius:12px}
+#motion-lab figcaption,#motion-lab .ml-sub{color:#a9bdc2;font-size:13px;margin:5px 0}
+#motion-lab .ml-panel{background:#0d202a;border:1px solid #2c4650;border-radius:12px;padding:14px;min-width:0}
+#motion-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1720;padding:10px;color:#dbc791;border-radius:8px;font-size:12px}
+#motion-lab label{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:9px 0}#motion-lab input[type=range]{min-width:0;max-width:100%;flex:1;accent-color:#78ddd0}
+#motion-lab input[type=number]{width:70px;padding:6px;background:#243a44;color:#fff;border:1px solid #66868b;border-radius:6px}
+#motion-lab button{background:#213943;color:#cfeee8;border:1px solid #45646e;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px;margin:4px 6px 4px 0}
+#motion-lab button#ml-check{background:#78d9ca;color:#09262b;font-weight:700}
+#motion-lab table{border-collapse:collapse;width:100%;font-size:13px}
+#motion-lab th,#motion-lab td{padding:3px;text-align:left;border-bottom:1px solid #3c5056}
+#motion-lab #ml-result[data-pass=true]{color:#92ead2}#motion-lab #ml-result[data-pass=false]{color:#ffca8e}
+@media(max-width:760px){#motion-lab{margin:20px 0;padding:14px}#motion-lab .ml-grid{grid-template-columns:1fr}}
+</style>
+<section id="motion-lab">
+<h2>动手练习 · 四环何时重新共面？</h2>
+<p>目标：保留原作形状，把第一个指定共面时刻从 21 秒改为 30 秒，并验证 78 秒也共面。不要重建环，不要改变网格。学习相位控制与独立轨道。</p>
+<div class="ml-grid">
+  <div>
+    <figure><img alt="作者原作观星球固定机位，第21秒原生渲染" src="__HERO__"><figcaption>原作观星球 · 作者 VIEWS[14] · 21s · 960×540 · 实际原管线输出。下面的计算示意不替代这张原作图。</figcaption></figure>
+    <div class="ml-panel">
+      <h3>源码里的两个控制量</h3>
+      <pre>const PERIOD = 48;              // L9
+const off = env.alignOffset ?? 21; // L50
+m.quaternion.setFromAxisAngle(
+  axis, ((t - off) / PERIOD) * Math.PI * n
+);                                // L51</pre>
+      <p>每个环拥有自己的旋转轴与有符号倍率 n=3、−4、5、−2。48 秒是共面重复周期，不代表每个环的朝向与卫星位置都复位。看懂本段后，可在原项目环境参数 <code>alignOffset</code> 中应用同一修改。</p>
+      <p class="ml-sub">源：<a style="color:#83d6cc" href="https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/Claude/Opus5.6/秋庭观星画室/submission/src/scene/starglobe.js#L49-L52">starglobe.js，49–52 行</a> · Opus 5.6 原作。以下右侧真实运行原 buildStarGlobe 与其动画回调；环境阴影值固定，仅观测 CPU 变换。</p>
+    </div>
+  </div>
+  <div class="ml-panel">
+    <h3>先调参数，再核验</h3>
+    <canvas id="ml-preview" width="330" height="240" aria-label="原回调实时四环平面示意图"></canvas>
+    <p class="ml-sub">运动示意：圆环方向取实际原始四个 mesh 的 quaternion，卫星点取实际 position；不展示原材质或灯光。</p>
+    <strong id="ml-status"></strong><p id="ml-readout"></p>
+    <label>共面起点（秒）<input id="ml-offset" type="number" min="0" max="60" step="1" value="21"></label>
+    <label>观测时间<input id="ml-time" type="range" min="0" max="140" step="1" value="21"></label>
+    <button id="ml-original">恢复原作</button><button id="ml-next">前进 48 秒</button><button id="ml-check">提交练习</button>
+    <p id="ml-result" role="status">调整起点，检验目标两个时刻。</p>
+    <table><thead><tr><th>原始环</th><th>相对共同平面倾角</th></tr></thead><tbody id="ml-details"></tbody></table>
+  </div>
+</div>
+</section>
+<script>__BUNDLE__
+MotionLab.mountMotionLab(document.querySelector('#motion-lab'));</script>

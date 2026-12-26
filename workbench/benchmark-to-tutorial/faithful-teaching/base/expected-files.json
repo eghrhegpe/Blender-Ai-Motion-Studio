@@ -1,0 +1,142 @@
+[
+  {
+    "p": "style.css",
+    "sha": "a74e2488a09c4f6c33f16bb192533d323796250e"
+  },
+  {
+    "p": "src/core/context.js",
+    "sha": "cc35a257834c1b09459fbe3108c5ece783c2e9cb"
+  },
+  {
+    "p": "src/scene/layout.js",
+    "sha": "4b8a7849f29713f1477bfeb76161b1af0612d870"
+  },
+  {
+    "p": "src/ui/chart.js",
+    "sha": "9574ab46aad9edc0988ca8d8856ea87c751226b9"
+  },
+  {
+    "p": "src/camera/rig.js",
+    "sha": "2b9afd130cf2251a115613d720cbf9d6d9ee94a2"
+  },
+  {
+    "p": "index.html",
+    "sha": "be7d24cd4f578fc3360cf28e6da32254a28e896b"
+  },
+  {
+    "p": "src/scene/sky.js",
+    "sha": "fab7566628cf1fc4719f89c8e53fd7f113e9ef17"
+  },
+  {
+    "p": "src/core/governor.js",
+    "sha": "2c4ac99b599661eb2846a151cdba9ce7f6b8a16a"
+  },
+  {
+    "p": "src/core/materials.js",
+    "sha": "de8573c05a49f8c06758e884e9472a779d709a91"
+  },
+  {
+    "p": "src/core/env.js",
+    "sha": "327e84259592793ddbfa3881fb357d46935bc5af"
+  },
+  {
+    "p": "src/core/util.js",
+    "sha": "0a9d23999df5c473cc492635d3bcd8c68b699fe1"
+  },
+  {
+    "p": "src/camera/views.js",
+    "sha": "9000b4e70b410a4a93f3072021c27dbfe2a65749"
+  },
+  {
+    "p": "src/core/textures.js",
+    "sha": "c672906d1e7acd04e389d9932ba897f30e41faa2"
+  },
+  {
+    "p": "src/scene/kit.js",
+    "sha": "63674d6204c6422dee75659d078c6512b533a866"
+  },
+  {
+    "p": "src/main.js",
+    "sha": "f8863432068b4724d81de1669781406e6142bdd7"
+  },
+  {
+    "p": "src/scene/fx.js",
+    "sha": "8617714f567c2e27ce2b92c4957768dd08f6ab26"
+  },
+  {
+    "p": "src/camera/space.js",
+    "sha": "ae7450135a982f304854e7645d7c38da5e530932"
+  },
+  {
+    "p": "src/camera/tour.js",
+    "sha": "98a57c593fdf688bed0e028309fb5496ca22d1da"
+  },
+  {
+    "p": "src/scene/flowers.js",
+    "sha": "6078eff396eb06cc68837fcbeea21d0fc2cc9933"
+  },
+  {
+    "p": "src/scene/porch.js",
+    "sha": "6b40786a0eb31d5c1842f92dbe5a1e4bac403c24"
+  },
+  {
+    "p": "src/scene/studio.js",
+    "sha": "db08a2250c545dddec1c7cdff9db06eb511baf45"
+  },
+  {
+    "p": "src/scene/starglobe.js",
+    "sha": "620e2eedc859756f4fbc8bf10aef17d79aa99d96"
+  },
+  {
+    "p": "src/scene/terrain.js",
+    "sha": "48692f664498e54846c0aa4e72b90b5cd8eb6cb5"
+  },
+  {
+    "p": "src/scene/trees.js",
+    "sha": "1f6574f63210dd41a8c43c4a976dc76c1d9f1f96"
+  },
+  {
+    "p": "src/scene/props.js",
+    "sha": "07b82dfb08875e3abe020df80fc0de697490f957"
+  },
+  {
+    "p": "src/scene/pond.js",
+    "sha": "26aaba117abe6a15f09ccf6e6e9e6c1f6f464961"
+  },
+  {
+    "p": "src/core/shaders.js",
+    "sha": "1c018afaa6027d66444782109cf0bd3c542802d5"
+  },
+  {
+    "p": "src/core/pipeline.js",
+    "sha": "5d5184e4c4d51853d1be4bef6dbdbfb05545f536"
+  },
+  {
+    "p": "src/core/geo.js",
+    "sha": "e425b163d5e0410ab8eac00cef32178960653316"
+  },
+  {
+    "p": "src/scene/leaves.js",
+    "sha": "b7ec3ce30619db8a52099e5fb51b6ae02c6ccaa9"
+  },
+  {
+    "p": "src/scene/pictures.js",
+    "sha": "a8f5d42ccdfa7e4fb473e71bbcf091576428e059"
+  },
+  {
+    "p": "src/scene/animals.js",
+    "sha": "f87424f71d9501dc549d49282eb823a788bed9da"
+  },
+  {
+    "p": "src/scene/shrine.js",
+    "sha": "a3fd9a9b8068dc66ec481b145903f8d40b6f4874"
+  },
+  {
+    "p": "src/scene/garden.js",
+    "sha": "93e6ba386cf841f28b5f33f48b47b7b2d17814d0"
+  },
+  {
+    "p": "src/scene/interior.js",
+    "sha": "1f8a0c9bc066420c80f01de31c38c6e14f82abea"
+  }
+]

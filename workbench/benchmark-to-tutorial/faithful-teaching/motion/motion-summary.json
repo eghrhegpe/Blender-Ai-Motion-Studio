@@ -1,0 +1,73 @@
+{
+  "upstream": "c083134787cb132a1cf887357833838cd430ae6f",
+  "source": {
+    "gitBlob": "620e2eedc859756f4fbc8bf10aef17d79aa99d96",
+    "sha256": "c929e445562d2fad00023365c6e756d672124b16b01f91520f0bdae0a0c64997",
+    "bytes": 16855
+  },
+  "period": 48,
+  "sourceLines": [
+    9,
+    32,
+    33,
+    49,
+    50,
+    51,
+    52
+  ],
+  "input": {
+    "shade": 0.5
+  },
+  "geometryStable": true,
+  "geometrySha256": [
+    "101d319c6d3fa848a7927aff4853d96e40ae6ae61019fec5a922733e65817880",
+    "96addb662ea75b3d978837617e90a75f52b661b5707f67877c66146c1b536d6e",
+    "696e810cbfa610496322793861f761db6c515892af7a609e9d937b1f69b6cdfe",
+    "f43d5a14de2912b72f3f58f10ba08b5bc804bc8aafa6f855f41cb5582960c444"
+  ],
+  "ringMeshes": [
+    {
+      "triangles": 6136,
+      "vertices": 5722
+    },
+    {
+      "triangles": 6136,
+      "vertices": 5722
+    },
+    {
+      "triangles": 6136,
+      "vertices": 5722
+    },
+    {
+      "triangles": 4744,
+      "vertices": 5160
+    }
+  ],
+  "satellite21to69Distance": 0.6321985447626409,
+  "cases": [
+    {
+      "offset": 21,
+      "aligns": [
+        21,
+        69,
+        117
+      ]
+    },
+    {
+      "offset": 30,
+      "aligns": [
+        30,
+        78,
+        126
+      ]
+    },
+    {
+      "offset": 39,
+      "aligns": [
+        39,
+        87
+      ]
+    }
+  ],
+  "fullReceiptSha256": "969ba506c2e8ef03754af30f6d6bb215601d2851aa7d424bf1a3c2f45685ceef"
+}
