@@ -1,0 +1,53 @@
+[
+  {
+    "stage": "append",
+    "objects": 237,
+    "source": "student-study-corner/student-study-corner.blend",
+    "collections": [
+      "07 · Existing asset · champagne panto glasses",
+      "03 · Books, lamp, and desk details",
+      "02 · Desk and chair"
+    ]
+  },
+  {
+    "stage": "stage",
+    "objects": 384,
+    "window": "positive X",
+    "background": "navy"
+  },
+  {
+    "stage": "orrery",
+    "objects": 449,
+    "centre": [
+      -0.057999998331069946,
+      0.42399999499320984,
+      1.003999948501587
+    ],
+    "rings": 4,
+    "keyframes": [
+      1,
+      97
+    ]
+  },
+  {
+    "stage": "shader and cameras",
+    "objects": 453,
+    "cameras": [
+      "Study",
+      "Globe"
+    ],
+    "samples": 8
+  },
+  {
+    "stage": "render",
+    "objects": 453,
+    "camera": "Study",
+    "image": "study.png"
+  },
+  {
+    "stage": "render",
+    "objects": 453,
+    "camera": "Globe",
+    "image": "globe.png"
+  }
+]

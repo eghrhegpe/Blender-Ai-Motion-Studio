@@ -1,0 +1,119 @@
+{
+  "blender": "4.3.2",
+  "stages": [
+    {
+      "step": "XZ prism",
+      "faces": 7,
+      "volume_mm3": 829728.0,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "UNION Flange",
+      "faces": 33,
+      "volume_mm3": 891874.025,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Left",
+      "faces": 39,
+      "volume_mm3": 732162.025,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Right",
+      "faces": 45,
+      "volume_mm3": 625026.025,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Transfer",
+      "faces": 143,
+      "volume_mm3": 622991.727,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Return",
+      "faces": 241,
+      "volume_mm3": 619940.279,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "UNION Boss",
+      "faces": 339,
+      "volume_mm3": 625383.912,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Inlet",
+      "faces": 437,
+      "volume_mm3": 618546.407,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Pressure",
+      "faces": 535,
+      "volume_mm3": 616628.452,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Drain",
+      "faces": 541,
+      "volume_mm3": 613268.452,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Thread pilot",
+      "faces": 639,
+      "volume_mm3": 612954.517,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Thread pilot.001",
+      "faces": 737,
+      "volume_mm3": 612640.582,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Mount",
+      "faces": 833,
+      "volume_mm3": 612179.097,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Mount.001",
+      "faces": 931,
+      "volume_mm3": 611717.613,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Mount.002",
+      "faces": 1027,
+      "volume_mm3": 611256.129,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Mount.003",
+      "faces": 1125,
+      "volume_mm3": 610794.645,
+      "non_contiguous_edges": 0
+    },
+    {
+      "step": "DIFFERENCE Section Y43",
+      "faces": 522,
+      "volume_mm3": 304599.521,
+      "non_contiguous_edges": 0
+    }
+  ],
+  "uncut_ray_distances_mm": {
+    "Inlet to rear wall": 84.0,
+    "Transfer to right wall": 80.0,
+    "Return to front wall": 78.0,
+    "Slanted bore to floor": 68.8822,
+    "Drain to ceiling": 73.0,
+    "Blind hole bottom": 18.0,
+    "Mount -6,-4": "clear",
+    "Mount -6,90": "clear",
+    "Mount 138,-4": "clear",
+    "Mount 138,90": "clear"
+  }
+}

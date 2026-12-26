@@ -1,0 +1,239 @@
+{
+  "steps": [
+    {
+      "id": "mesh.primitive_plane_add",
+      "args": [],
+      "kwargs": {},
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "e3b0c44298fc1c14",
+      "after": "2b09dfc4fa0bbb98",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    },
+    {
+      "id": "object.mode_set",
+      "args": [],
+      "kwargs": {
+        "mode": "EDIT"
+      },
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "2b09dfc4fa0bbb98",
+      "after": "c460ba88277bd152",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    },
+    {
+      "id": "mesh.select_all",
+      "args": [],
+      "kwargs": {
+        "action": "SELECT"
+      },
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "c460ba88277bd152",
+      "after": "c460ba88277bd152",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    },
+    {
+      "id": "transform.resize",
+      "args": [],
+      "kwargs": {
+        "value": [
+          0.078,
+          1,
+          1
+        ]
+      },
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "c460ba88277bd152",
+      "after": "c460ba88277bd152",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    },
+    {
+      "id": "transform.resize",
+      "args": [],
+      "kwargs": {
+        "value": [
+          1,
+          0.053,
+          1
+        ]
+      },
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "c460ba88277bd152",
+      "after": "c460ba88277bd152",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    },
+    {
+      "id": "transform.translate",
+      "args": [],
+      "kwargs": {
+        "value": [
+          0.066,
+          0,
+          0
+        ]
+      },
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "c460ba88277bd152",
+      "after": "c460ba88277bd152",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    },
+    {
+      "id": "transform.translate",
+      "args": [],
+      "kwargs": {
+        "value": [
+          0,
+          0.043,
+          0
+        ]
+      },
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "c460ba88277bd152",
+      "after": "c460ba88277bd152",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    },
+    {
+      "id": "mesh.extrude_region_move",
+      "args": [],
+      "kwargs": {
+        "TRANSFORM_OT_translate": {
+          "value": [
+            0,
+            0,
+            0.012
+          ]
+        }
+      },
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "c460ba88277bd152",
+      "after": "c460ba88277bd152",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    },
+    {
+      "id": "object.mode_set",
+      "args": [],
+      "kwargs": {
+        "mode": "OBJECT"
+      },
+      "ret": [
+        "FINISHED"
+      ],
+      "before": "c460ba88277bd152",
+      "after": "775b5b06ff142f12",
+      "deltas": [],
+      "before_state": null,
+      "after_state": null
+    }
+  ],
+  "vertices_mm": [
+    [
+      -12.000009536743164,
+      -9.999971389770508,
+      0.0
+    ],
+    [
+      144.00001525878906,
+      -9.999971389770508,
+      0.0
+    ],
+    [
+      -12.000009536743164,
+      95.99996948242188,
+      0.0
+    ],
+    [
+      144.00001525878906,
+      95.99996948242188,
+      0.0
+    ],
+    [
+      -12.000009536743164,
+      -9.999971389770508,
+      12.0
+    ],
+    [
+      144.00001525878906,
+      -9.999971389770508,
+      12.0
+    ],
+    [
+      -12.000009536743164,
+      95.99996948242188,
+      12.0
+    ],
+    [
+      144.00001525878906,
+      95.99996948242188,
+      12.0
+    ]
+  ],
+  "faces": [
+    [
+      0,
+      2,
+      3,
+      1
+    ],
+    [
+      4,
+      5,
+      7,
+      6
+    ],
+    [
+      3,
+      2,
+      6,
+      7
+    ],
+    [
+      0,
+      1,
+      5,
+      4
+    ],
+    [
+      1,
+      3,
+      7,
+      5
+    ],
+    [
+      2,
+      0,
+      4,
+      6
+    ]
+  ]
+}
