@@ -2,6 +2,7 @@
  * Shared source files are parsed once per trusted batch, and each frame is
  * bound to independent lesson_ir timing, its compiled recipe and actual mesh. */
 import {createHash} from 'node:crypto';
+import {verifyOpenBoundaryExtrude} from './bams_open_boundary_extrude.mjs';
 const trusted=new WeakSet(), prepared=new WeakSet(), privateData=new WeakMap();
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -158,6 +159,15 @@ export function verifyEdgeModeClear(before,after){
 // parameter shape, before any geometry receipt is examined. A geometry failure
 // of a declared equivalent route must NEVER become a recorded route.
 const equivalentOps=new Set(['ADD','CYL','PLANE','S','APPLY','G','D','TAB','FACE','I','R','E','ALL','BOUNDARY','CLEAR','BEVEL','EXIT','PRE']);
+// DELETE_FACE switches to EDGE mode and selects the surviving ring. Only
+// traverse known ring-preserving operations: explicit reselection and mode
+// transitions reset this source context before examining any geometry.
+const preservesOpenRing=new Set(['E','S','G','R','TS','TOP','FRONT','PIVOT']);
+export function openBoundaryExtrudeContext(compiled,idx){
+ const c=compiled[idx];if(c?.op!=='E'||!c.in_edit)return false;
+ let j=idx-1;while(j>=0&&compiled[j].in_edit&&preservesOpenRing.has(compiled[j].op))j--;
+ return j>=0&&compiled[j].in_edit&&compiled[j].op==='DELETE_FACE';
+}
 export function declaredBamsRoute(compiled,idx){
  const c=compiled[idx];assert(c&&typeof c.op==='string'&&Array.isArray(c.args),'missing compiled operation');
  const a=c.args;let reason=null;
@@ -322,7 +332,12 @@ function measureRoute(d,idx){
   assert(a.v.every((p,i)=>near(p,chosen.has(i)?add(o,rotate(sub(b.v[i],o),r)):b.v[i],6e-6)),'actual edit rotation differs');dimension=arg[0]+' '+arg[1]+'°';
  }else if(op==='E'){
   actual();assert(c.in_edit&&arg.length===2&&equal(seq,['E','Esc','G',...arg,'Enter'])&&b&&a&&a.v.length>b.v.length&&a.f.length>b.f.length,'extrusion route or topology mismatch');
-  const delta=scale(axis(arg[0]),Number(arg[1]));assert(samePoints(selectedFace(b).map(p=>add(p,delta)),selectedFace(a)),'actual extrusion vector mismatch');dimension=arg[0]+' '+Number(arg[1])*1000+' mm';
+  const delta=scale(axis(arg[0]),Number(arg[1]));dimension=arg[0]+' '+Number(arg[1])*1000+' mm';
+  if(openBoundaryExtrudeContext(d.compiled,idx)){
+   one();assert(equal(old.slice(1,4),active.slice(1,4)),'open boundary extrusion changed object transform');
+   const evidence=verifyOpenBoundaryExtrude({before:b,after:a,delta,beforeWorld:before,afterWorld:after});
+   title='边环挤出';dimension+=' · '+evidence.ringVertices+' 边';dimensionBasis='verified open-boundary loop, actual signed translation, retained topology and generated oriented side quads';
+  }else assert(samePoints(selectedFace(b).map(p=>add(p,delta)),selectedFace(a)),'actual extrusion vector mismatch');
  }else if(op==='ALL'){
   noargs();same();assert(b&&a&&equal(seq,['A'])&&a.sel[0].length===a.v.length&&a.sel[1].length===a.e.length&&a.sel[2].length===a.f.length,'actual select-all mismatch');dimension='选中全部 '+a.v.length+' 点';
  }else if(op==='BOUNDARY'){

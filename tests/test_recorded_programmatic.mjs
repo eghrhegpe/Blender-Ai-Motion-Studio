@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {declaredBamsRoute,verifyCompiledBamsEvidence,isTrustedCompiledBamsEvidence} from '../scripts/bams_compiled_evidence.mjs';
+import {declaredBamsRoute,openBoundaryExtrudeContext,verifyCompiledBamsEvidence,isTrustedCompiledBamsEvidence} from '../scripts/bams_compiled_evidence.mjs';
 import {composeBamsRawFrame} from '../scripts/blender_dsl_floating_hud.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const proofDir=process.env.BAMS_RECORDED_PROOF;
@@ -21,6 +21,12 @@ test('decide capability from compiled syntax only, never geometry failures',()=>
  assert.equal(declaredBamsRoute([step('R',['Z','15'],false)],0).level,'recorded-programmatic');
  assert.equal(declaredBamsRoute([step('BEVEL',['.001','2'])],0).level,'equivalent-derived');
  assert.equal(declaredBamsRoute([step('BEVEL',['.001','2','VERT'])],0).level,'recorded-programmatic');
+});
+test('open boundary is selected by declared compiler context; reselection preserves face route',()=>{
+ const E=step('E',['Z','-0.045'],true),cut=step('DELETE_FACE',[],true),face=step('FACE',[],true,{normal:'+Z'});
+ const history=[cut,E,step('S',['XY','0.929'],true),step('TS',['0.20'],true),E];
+ for(const i of [1,4]){assert.equal(openBoundaryExtrudeContext(history,i),true);assert.deepEqual(declaredBamsRoute(history,i),{level:'equivalent-derived',reason:null});}
+ for(const h of [[face,E],[...history,face,E],[...history,face,step('I',['0.01'],true),E],[...history,step('EXIT',[],true),step('TAB',[],true),E],[...history,step('ALL',[],true),E]])assert.equal(openBoundaryExtrudeContext(h,h.length-1),false);
 });
 function load(){
  const host=JSON.parse(fs.readFileSync(path.join(proofDir,'trusted-host-manifest.json')));
