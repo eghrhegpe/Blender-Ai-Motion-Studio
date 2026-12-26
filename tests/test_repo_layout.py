@@ -30,6 +30,7 @@ ALLOWED_ROOT_DIRS = frozenset({
     "courses",
     "docs",
     "engine",
+    "experiments",
     "perf",
     "scripts",
     "tests",

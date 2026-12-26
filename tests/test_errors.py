@@ -328,6 +328,130 @@ class CliErrorContractTest(unittest.TestCase):
         (published / "built.sha256").write_text(course_sha, encoding="utf-8")
         return published
 
+    def prepare_shared_cli(self, *, matching_pin):
+        """Run the real studio CLI with isolated source files and injected subprocess faults.
+
+        The V8 module is an external pinned dependency, not a unit-test fixture.
+        Use a small local test module; for paths after pin validation, adjust only
+        the copied studio's pin to its exact Git blob (never the production pin).
+        """
+        studio = self.root / "studio.py"
+        text = studio.read_text(encoding="utf-8")
+        constants = {
+            target.id: ast.literal_eval(node.value)
+            for node in ast.parse(text).body if isinstance(node, ast.Assign)
+            for target in node.targets if isinstance(target, ast.Name)
+            and target.id in ("SHARED_FILES", "SHARED_PIN")
+        }
+        for rel in constants["SHARED_FILES"]:
+            target = self.root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, target)
+        visual = self.root / "fixture-visual.mjs"
+        raw = b"export const testFixture = true;\n"
+        visual.write_bytes(raw)
+        pin = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+        self.assertNotEqual(pin, constants["SHARED_PIN"])
+        if matching_pin:
+            studio.write_text(text.replace(
+                f'SHARED_PIN="{constants["SHARED_PIN"]}"',
+                f'SHARED_PIN="{pin}"'), encoding="utf-8")
+        return (["build", "demo", "--blender", "fake-blender",
+                 "--presentation", "shared", "--v8-visuals", str(visual)],
+                constants["SHARED_FILES"])
+
+    def shared_stage_runner(self, calls, *, render_failure=None,
+                            mutate_source=None, bad_page=None):
+        def mock(command, cwd=None, **kwargs):
+            if command[0] == "git":
+                self.assertEqual(command[-2:], ["rev-parse", "HEAD"])
+                return subprocess.CompletedProcess(command, 0, stdout="a" * 40 + "\n")
+            script = next(Path(part).name for part in command if str(part).endswith(".py"))
+            calls.append(script)
+            if script == "formal_shared_render.py":
+                if render_failure is not None:
+                    return subprocess.CompletedProcess(command, 7, stdout=render_failure)
+                if mutate_source is not None:
+                    mutate_source.write_bytes(b"changed during shared rendering")
+            elif script == "page.py":
+                self.assertIsNotNone(bad_page, "unexpected page stage")
+                fresh = Path(cwd) / "output/demo"
+                fresh.mkdir(parents=True)
+                (fresh / "index.html").write_text(bad_page, encoding="utf-8")
+            return subprocess.CompletedProcess(command, 0, stdout="")
+        return mock
+
+    def assert_shared_failure_keeps_old_output(self, published, before, code, stage):
+        self.assertEqual(code, 1)
+        err = self.stderr.getvalue()
+        self.assertIn(f"(build / demo / stage={stage})", err)
+        self.assertNotIn("Traceback (most recent call last)", err)
+        self.assertFalse((self.root / "build/demo/.lock").exists())
+        self.assertFalse(list((self.root / "build/demo/runs").glob("*/.publishing")))
+        after = {f.relative_to(published).as_posix(): f.read_bytes()
+                 for f in published.rglob("*") if f.is_file()}
+        self.assertEqual(after, before)
+
+    def test_shared_wrong_v8_pin_is_state_error_before_render(self):
+        published = self.seed_packable_build()
+        before = {f.relative_to(published).as_posix(): f.read_bytes()
+                  for f in published.rglob("*") if f.is_file()}
+        argv, _ = self.prepare_shared_cli(matching_pin=False)
+        calls = []
+        code = self.cli(argv, self.shared_stage_runner(calls))
+        self.assert_shared_failure_keeps_old_output(published, before, code, "shared-render")
+        self.assertIn("[studio] ERROR [E_STATE]", self.stderr.getvalue())
+        self.assertIn("Shared V8 source does not match exact pinned blob", self.stderr.getvalue())
+        self.assertEqual(calls, ["native_replay.py", "replay.py", "check.py"])
+
+    def test_shared_source_mutation_during_render_is_state_error(self):
+        published = self.seed_packable_build()
+        before = {f.relative_to(published).as_posix(): f.read_bytes()
+                  for f in published.rglob("*") if f.is_file()}
+        argv, files = self.prepare_shared_cli(matching_pin=True)
+        calls = []
+        code = self.cli(argv, self.shared_stage_runner(calls, mutate_source=self.root / files[0]))
+        self.assert_shared_failure_keeps_old_output(published, before, code, "shared-render")
+        self.assertIn("[studio] ERROR [E_STATE]", self.stderr.getvalue())
+        self.assertIn("Shared renderer source changed during build", self.stderr.getvalue())
+        self.assertEqual(calls, ["native_replay.py", "replay.py", "check.py", "formal_shared_render.py"])
+
+    def test_shared_child_failure_is_stage_error_and_retains_log(self):
+        published = self.seed_packable_build()
+        before = {f.relative_to(published).as_posix(): f.read_bytes()
+                  for f in published.rglob("*") if f.is_file()}
+        argv, _ = self.prepare_shared_cli(matching_pin=True)
+        calls = []
+        failure = ("Traceback (most recent call last):\n"
+                   "RuntimeError: fault-injected shared compositing failure\n")
+        code = self.cli(argv, self.shared_stage_runner(calls, render_failure=failure))
+        self.assert_shared_failure_keeps_old_output(published, before, code, "shared-render")
+        err = self.stderr.getvalue()
+        self.assertIn("[studio] ERROR [E_STAGE]", err)
+        self.assertIn("fault-injected shared compositing failure", err)
+        self.assertIn("HINT:", err)
+        self.assertIn("LOG: build/demo/runs/", err)
+        logs = list((self.root / "build/demo/runs").glob("*/studio-error.log"))
+        self.assertEqual(len(logs), 1)
+        log = logs[0].read_text(encoding="utf-8")
+        self.assertIn("stage: shared-render\n", log)
+        self.assertIn(failure, log)
+        self.assertEqual(calls, ["native_replay.py", "replay.py", "check.py", "formal_shared_render.py"])
+
+    def test_shared_page_duplicate_poster_rejected_before_publish(self):
+        published = self.seed_packable_build()
+        before = {f.relative_to(published).as_posix(): f.read_bytes()
+                  for f in published.rglob("*") if f.is_file()}
+        argv, _ = self.prepare_shared_cli(matching_pin=True)
+        calls = []
+        bad_page = '<header></header><video poster="cover.jpg"></video><video poster="cover.jpg"></video>'
+        code = self.cli(argv, self.shared_stage_runner(calls, bad_page=bad_page))
+        self.assert_shared_failure_keeps_old_output(published, before, code, "page")
+        self.assertIn("[studio] ERROR [E_ARTIFACT]", self.stderr.getvalue())
+        self.assertIn("no unique original poster or viewer chrome", self.stderr.getvalue())
+        self.assertEqual(calls, ["native_replay.py", "replay.py", "check.py",
+                                 "formal_shared_render.py", "page.py"])
+
     def test_successful_blender_export_shows_warning_context_not_banner(self):
         calls = []
 
@@ -638,6 +762,7 @@ class StageCoverageAuditTest(unittest.TestCase):
         "preview-frames": "E_STAGE",
         "draft-frames": "E_STAGE",
         "render": "E_STAGE",
+        "shared-render": "E_STAGE",
         "page": "E_STAGE",
         "share": "E_STAGE",
         "layout-preflight": "E_LAYOUT",
@@ -655,6 +780,8 @@ class StageCoverageAuditTest(unittest.TestCase):
         ("pack", "E_STATE"),
         ("static-check", "E_COURSE"),
         ("zip-verify", "E_ARTIFACT"),
+        ("shared-render", "E_STATE"),
+        ("page", "E_ARTIFACT"),
     }
 
     def studio_ast(self):

@@ -88,6 +88,34 @@ def _normalise(md_path: Path, target: str, repo: Path) -> str | None:
         return None
 
 
+def _glob_mentions(pattern: str, md: Path, repo: Path, root: Path,
+                   wanted: set[str]) -> set[str]:
+    """Match evidence-family mentions without treating unrelated globs as citations.
+
+    Explicit paths may be repository-relative or document-relative. A bare
+    filename family needs a literal identifier (e.g. e1*_report.json); * by
+    itself only describes a file type. An ellipsis is an explicit shorthand
+    for an omitted directory, not the root of the filesystem.
+    """
+    for omitted in ("…/", ".../"):
+        if pattern.startswith(omitted):
+            pattern = pattern[len(omitted):]
+            break
+    if "/" not in pattern:
+        if not re.search(r"[A-Za-z0-9]", pattern.rsplit(".", 1)[0]):
+            return set()
+        return {key for key in wanted
+                if fnmatch.fnmatchcase(Path(key).name, pattern)}
+    if Path(pattern).is_absolute():
+        return set()
+    # Path.match with an absolute pattern anchors the whole path and does not
+    # let a filename star cross into an unrelated directory.
+    patterns = {(base / pattern).resolve().as_posix()
+                for base in (repo, md.parent)}
+    return {key for key in wanted
+            if any((root / key).match(p) for p in patterns)}
+
+
 def scan_usage(root: Path, repo: Path | None = None) -> dict[str, dict[str, list[str]]]:
     """Who cites each evidence file under `root`.
 
@@ -115,7 +143,7 @@ def scan_usage(root: Path, repo: Path | None = None) -> dict[str, dict[str, list
     # Docs often list a family instead of each file:
     #   "证据：`e1_metric_grad_colnorm*_report.json`"
     #   "| `x3_A_boot_*.webp` | 各路单图 |"
-    glob_pattern = re.compile(r"[A-Za-z0-9_.\-/]*\*[A-Za-z0-9_.\-/]*\.(?:webp|png|jpg|jpeg|gif|json)")
+    glob_pattern = re.compile(r"(?:…/)?[A-Za-z0-9_.\-/]*\*[A-Za-z0-9_.\-/]*\.(?:webp|png|jpg|jpeg|gif|json)")
     prefix = root.relative_to(repo).as_posix() + "/"
     link = re.compile(r"\]\(([^)\s]+)\)")
     for md in sorted(_walk(repo, ".md")):
@@ -135,10 +163,10 @@ def scan_usage(root: Path, repo: Path | None = None) -> dict[str, dict[str, list
             if key in usage and rel_md.as_posix() not in usage[key][bucket]:
                 usage[key][bucket].append(rel_md.as_posix())
         named = {Path(tok).name for tok in token.findall(text)} & by_name.keys()
+        mentioned = {by_name[name] for name in named}
         for pattern in glob_pattern.findall(text):
-            named |= set(fnmatch.filter(by_name.keys(), Path(pattern).name))
-        for name in named:
-            key = by_name[name]
+            mentioned |= _glob_mentions(pattern, md, repo, root, wanted)
+        for key in mentioned:
             if key in linked:
                 continue
             if rel_md.as_posix() not in usage[key]["mention"]:

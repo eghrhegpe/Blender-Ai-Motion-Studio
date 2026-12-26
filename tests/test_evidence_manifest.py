@@ -7,6 +7,7 @@ trustworthy if the manifest itself is checked: every listed file must exist with
 the recorded size and digest, and every file in the tree must be listed.
 """
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -56,6 +57,30 @@ class EvidenceManifestTest(unittest.TestCase):
             recorded = {k: sorted(v) for k, v in (entry.get("used_by") or {}).items() if v}
             expected = {k: sorted(v) for k, v in fresh.get(rel, {}).items() if v}
             self.assertEqual(recorded, expected, rel)
+
+    def test_glob_references_respect_evidence_paths(self):
+        """Nearby workbench globs are not evidence; explicit families still are."""
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            root = repo / "docs/media/evidence/body-gt"
+            for rel in ("e8_synthetic_probe.png", "e1_sample_report.json",
+                        "e6/sock.webp", "x3_A_boot_fixture.webp"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes(b"sample")
+            other = repo / "workbench/randoseru/README.md"
+            other.parent.mkdir(parents=True)
+            other.write_text(
+                "mogrify renders/*.png; engine/themes/*.json; *.png; "
+                "docs/media/covers/*.webp; wrong/e1*_report.json",
+                encoding="utf-8")
+            report = repo / "docs/report.md"
+            report.write_text(
+                "docs/media/evidence/body-gt/e8*.png; "
+                "media/evidence/body-gt/e6/*.webp; e1*_report.json; "
+                "…/x3_A_boot_*.webp", encoding="utf-8")
+            usage = em.scan_usage(root, repo)
+            self.assertTrue(all(row["mention"] == ["docs/report.md"]
+                                for row in usage.values()), usage)
 
     def test_conclusion_page_figures_are_marked_live(self):
         """The five figures BODY-LINE.md shows must be the live ones, not process shots."""

@@ -11,11 +11,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -26,12 +22,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
         "tests": [
@@ -46,12 +36,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
         "tests": [
@@ -67,14 +51,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": [
           "workbench/body-gt/probe_anny_reachability.py",
           "workbench/body-gt/render_measurement_witness.py",
@@ -90,11 +67,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -105,12 +78,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-OPTIMIZER.md"
         ],
         "tests": [
@@ -125,12 +92,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-OPTIMIZER.md",
           "docs/archive/body-line/BODY-GT-E4-DIRECT-CONTROLS.md",
           "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md"
@@ -148,12 +109,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-CROSS.md",
           "docs/archive/body-line/BODY-GT-E1-OPTIMIZER.md"
         ],
@@ -169,12 +124,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-CROSS.md"
         ],
         "tests": []
@@ -187,12 +136,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1.md"
         ],
         "tests": [
@@ -207,12 +150,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-JACOBIAN-SVD.md",
           "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md"
         ],
@@ -228,13 +165,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
           "docs/BODY-LINE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-OPTIMIZER.md",
           "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md"
         ],
@@ -248,13 +179,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
           "docs/BODY-LINE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-OPTIMIZER.md",
           "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md"
         ],
@@ -268,13 +193,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
           "docs/BODY-LINE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-OPTIMIZER.md",
           "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md"
         ],
@@ -288,12 +207,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-OPTIMIZER.md"
         ],
         "tests": [
@@ -308,12 +221,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1.md"
         ],
         "tests": [
@@ -328,12 +235,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E1-OPTIMIZER.md",
           "docs/archive/body-line/BODY-GT-E1.md"
         ],
@@ -350,10 +251,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E3.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E3.md"
         ],
         "tests": []
       }
@@ -365,12 +263,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E3-QUALITY.md"
         ],
         "tests": [
@@ -385,12 +277,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E3-QUALITY.md",
           "docs/archive/body-line/BODY-GT-E3.md",
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
@@ -409,10 +295,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E3.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E3.md"
         ],
         "tests": []
       }
@@ -424,10 +307,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E3-QUALITY.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E3-QUALITY.md"
         ],
         "tests": []
       }
@@ -439,10 +319,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E3-QUALITY.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E3-QUALITY.md"
         ],
         "tests": []
       }
@@ -454,12 +331,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E4-DIRECT-CONTROLS.md",
           "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md"
         ],
@@ -475,12 +346,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E5-INDEPENDENT-SOCK.md"
         ],
         "tests": [
@@ -495,12 +360,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E4-DIRECT-CONTROLS.md",
           "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md"
         ],
@@ -514,12 +373,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E4-DIRECT-CONTROLS.md"
         ],
         "tests": [
@@ -534,12 +387,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E5-INDEPENDENT-SOCK.md"
         ],
         "tests": [
@@ -555,12 +402,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E5-INDEPENDENT-SOCK.md"
         ],
         "tests": []
@@ -573,11 +414,8 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
           "docs/archive/body-line/BODY-GT-E5-INDEPENDENT-SOCK.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-REVIEW-FIXES-2026-12-23.md"
         ],
         "tests": []
       }
@@ -589,12 +427,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": [
@@ -610,9 +442,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": []
       }
@@ -624,9 +454,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": []
       }
@@ -638,9 +466,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": []
       }
@@ -651,14 +477,7 @@
       "used_by": {
         "live": [],
         "archived": [],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_e6_character_native.py",
           "tests/test_e6_evidence.py",
@@ -673,9 +492,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": []
       }
@@ -687,9 +504,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": []
       }
@@ -700,14 +515,7 @@
       "used_by": {
         "live": [],
         "archived": [],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_e6_evidence.py",
           "workbench/body-gt/e6_character_demo.py"
@@ -716,20 +524,7 @@
     },
     "e6/e6_cuff_addendum.json": {
       "bytes": 470,
-      "sha256": "42d5b97614e749a3679624d7bf7251e88d334d6fa6e8da8246ebeec3338544b4",
-      "used_by": {
-        "live": [],
-        "archived": [],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
-        "tests": []
-      }
+      "sha256": "42d5b97614e749a3679624d7bf7251e88d334d6fa6e8da8246ebeec3338544b4"
     },
     "e6/e6_density_report.json": {
       "bytes": 25262,
@@ -738,12 +533,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": [
@@ -759,12 +548,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": [
@@ -780,12 +563,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": [
@@ -801,12 +578,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": [
@@ -822,9 +593,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md"
         ],
         "tests": []
       }
@@ -836,10 +605,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md"
         ],
         "tests": [
           "tests/test_x1_evidence.py"
@@ -853,10 +619,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md"
         ],
         "tests": [
           "tests/test_x1_evidence.py"
@@ -870,10 +633,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md"
         ],
         "tests": [
           "tests/test_x1_evidence.py"
@@ -887,10 +647,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md"
         ],
         "tests": [
           "tests/test_x1_evidence.py"
@@ -904,12 +661,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-X1-NATIVE-WORKFLOW.md"
         ],
         "tests": [
@@ -924,10 +675,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md"
         ],
         "tests": [
           "tests/test_x2_evidence.py",
@@ -942,10 +690,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md"
         ],
         "tests": [
           "tests/test_x2_evidence.py"
@@ -959,12 +704,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md"
         ],
         "tests": [
@@ -980,10 +719,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md"
         ],
         "tests": [
           "tests/test_x2_evidence.py"
@@ -997,10 +733,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md"
         ],
         "tests": [
           "tests/test_x2_evidence.py"
@@ -1014,10 +747,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X2-ARTIST-BOOT.md"
         ],
         "tests": [
           "tests/test_x2_evidence.py"
@@ -1031,10 +761,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "tests/test_x3_evidence.py"
@@ -1048,10 +775,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1063,10 +787,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1078,10 +799,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1093,10 +811,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1108,10 +823,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1123,10 +835,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1138,10 +847,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1153,10 +859,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "tests/test_x3_evidence.py"
@@ -1170,10 +873,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1185,10 +885,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1200,10 +897,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1215,10 +909,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1230,10 +921,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1245,10 +933,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1260,10 +945,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1275,12 +957,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
@@ -1296,10 +972,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1311,10 +984,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "tests/test_x3_evidence.py"
@@ -1328,10 +998,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1343,10 +1010,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1358,10 +1022,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1373,10 +1034,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": []
       }
@@ -1388,10 +1046,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "tests/test_x3_evidence.py",
@@ -1406,10 +1061,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "tests/test_x3_evidence.py",
@@ -1424,10 +1076,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "tests/test_x3_evidence.py",
@@ -1442,10 +1091,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "tests/test_x3_evidence.py",
@@ -1460,10 +1106,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "workbench/body-gt/x3_pack_evidence.py"
@@ -1477,10 +1120,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-X3-BOOT-LANES.md"
         ],
         "tests": [
           "tests/test_x3_evidence.py",
@@ -1497,10 +1137,7 @@
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
         ],
         "mention": [
-          "docs/BODY-LINE.md",
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
+          "docs/BODY-LINE.md"
         ],
         "tests": []
       }
@@ -1512,12 +1149,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
         ],
         "tests": [
@@ -1535,11 +1166,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -1551,11 +1178,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -1566,10 +1189,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-E7-KNEE.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
         "tests": [
           "tests/test_body_e7_report.py",
@@ -1585,11 +1205,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_body_e7_report.py",
           "workbench/body-gt/e7_panels.py"
@@ -1603,12 +1219,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
         "tests": [
@@ -1626,11 +1236,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_body_e7_report.py",
           "workbench/body-gt/e7_panels.py"
@@ -1644,12 +1250,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
         "tests": [
@@ -1666,12 +1266,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
         "tests": [
@@ -1687,12 +1281,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
         "tests": [
@@ -1712,11 +1300,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_body_e7_report.py",
           "workbench/body-gt/e7_panels.py"
@@ -1730,12 +1314,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E7-KNEE.md"
         ],
         "tests": [
@@ -1751,10 +1329,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md"
         ],
         "tests": [
           "tests/test_body_e8_report.py",
@@ -1784,12 +1359,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md"
         ],
         "tests": [
@@ -1822,12 +1391,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md"
         ],
         "tests": [
@@ -1843,12 +1406,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md"
         ],
         "tests": [
@@ -1864,12 +1421,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md"
         ],
         "tests": [
@@ -1888,13 +1439,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md"
         ],
-        "mention": [
-          "courses/bow/COMPOSITE.md",
-          "docs/CURVE-KNOWLEDGE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/R2A-VRM-IMPORT.md",
-          "docs/SOCKBOOT-WEARABLE-SET.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_body_e8_report.py",
           "workbench/body-gt/e8_panels.py"
@@ -1908,12 +1453,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md"
         ],
         "tests": [
@@ -1946,12 +1485,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E8-KNEE-TARGET.md"
         ],
         "tests": [
@@ -1967,12 +1500,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E9-KNEE-EASE.md"
         ],
         "tests": [
@@ -1989,10 +1516,7 @@
         "live": [],
         "archived": [],
         "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/archive/body-line/BODY-GT-E9-KNEE-EASE.md",
-          "docs/media/README.md"
+          "docs/archive/body-line/BODY-GT-E9-KNEE-EASE.md"
         ],
         "tests": [
           "tests/test_body_e9_report.py",
@@ -2022,12 +1546,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E9-KNEE-EASE.md"
         ],
         "tests": [
@@ -2044,13 +1562,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-E9-KNEE-EASE.md"
         ],
-        "mention": [
-          "courses/bow/COMPOSITE.md",
-          "docs/CURVE-KNOWLEDGE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/R2A-VRM-IMPORT.md",
-          "docs/SOCKBOOT-WEARABLE-SET.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_body_e9_report.py",
           "workbench/body-gt/e9_panels.py"
@@ -2064,12 +1576,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E9-KNEE-EASE.md"
         ],
         "tests": [
@@ -2087,14 +1593,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2106,11 +1605,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2122,14 +1617,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2141,11 +1629,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2157,14 +1641,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2176,11 +1653,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2192,14 +1665,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2211,11 +1677,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2227,14 +1689,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2246,11 +1701,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2261,12 +1712,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
         "tests": [
@@ -2282,11 +1727,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2312,12 +1753,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-R10-KNEE-BASELINE.md"
         ],
         "tests": [
@@ -2336,13 +1771,7 @@
         "archived": [
           "docs/archive/body-line/BODY-R10-KNEE-BASELINE.md"
         ],
-        "mention": [
-          "courses/bow/COMPOSITE.md",
-          "docs/CURVE-KNOWLEDGE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/R2A-VRM-IMPORT.md",
-          "docs/SOCKBOOT-WEARABLE-SET.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_body_r10_report.py",
           "workbench/body-gt/r10_panels.py"
@@ -2369,14 +1798,7 @@
       "used_by": {
         "live": [],
         "archived": [],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": [
           "tests/test_body_r11_report.py",
           "tests/test_body_r12_report.py"
@@ -2390,12 +1812,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-R12-KNEE-SKINNING.md"
         ],
         "tests": [
@@ -2410,12 +1826,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-R12-KNEE-SKINNING.md"
         ],
         "tests": [
@@ -2444,12 +1854,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
         ],
         "tests": [
@@ -2464,12 +1868,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
         ],
         "tests": [
@@ -2484,12 +1882,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
         ],
         "tests": [
@@ -2504,12 +1896,6 @@
         "live": [],
         "archived": [],
         "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md",
           "docs/archive/body-line/BODY-GT-E6-FULLBODY.md"
         ],
         "tests": [
@@ -2526,14 +1912,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2545,11 +1924,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2561,14 +1936,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2580,14 +1948,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2599,11 +1960,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2615,14 +1972,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2634,11 +1984,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2650,14 +1996,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2669,11 +2008,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2685,14 +2020,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": [
           "workbench/body-gt/probe_vroid_star.py"
         ]
@@ -2706,14 +2034,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "README.md",
-          "docs/ARCHITECTURE.md",
-          "docs/F2-ASSEMBLY-REPAIR.md",
-          "docs/HOSTING-BENCH.md",
-          "docs/PERFORMANCE-LOG.md",
-          "docs/SITE.md"
-        ],
+        "mention": [],
         "tests": []
       }
     },
@@ -2725,11 +2046,7 @@
         "archived": [
           "docs/archive/body-line/BODY-GT-PROBE.md"
         ],
-        "mention": [
-          "docs/COLLAR-KNOWLEDGE.md",
-          "docs/archive/body-line/BODY-GT-E6-SOCK-SYSTEM.md",
-          "docs/media/README.md"
-        ],
+        "mention": [],
         "tests": []
       }
     }
