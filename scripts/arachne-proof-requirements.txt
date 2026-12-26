@@ -1,0 +1,4 @@
+# Existing pinned dependencies for Arachne native proof hosts and fixture tests.
+# Keep the same versions for plan/render/combine; not the Blender runtime group.
+numpy==2.2.6
+Pillow==11.3.0

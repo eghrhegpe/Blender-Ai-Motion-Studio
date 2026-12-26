@@ -35,6 +35,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
       - name: Verify exact source and narrow chapter plan
         id: plan
         env:
@@ -52,10 +55,13 @@ jobs:
           fi
           ffmpeg -version
           ffprobe -version
-          python -m pip install numpy==2.2.6 Pillow==11.3.0
+          python -m pip install -r scripts/arachne-proof-requirements.txt
+          node --version
           python tests/test_arachne_full.py
           python tests/test_arachne_runtime.py
           python tests/test_arachne_director_plan.py
+          python tests/test_arachne_semantic_chapter_plan.py
+          python tests/test_arachne_directed_timing.py
           python tests/test_arachne_visibility_candidates.py
           python tests/test_arachne_visibility_proof.py
           python tests/test_arachne_visibility_reveal_verify.py
@@ -180,7 +186,7 @@ jobs:
           $blob=(git hash-object --no-filters "$v8").Trim()
           if ($LASTEXITCODE -ne 0 -or $blob -ne '590ad52aaef95db5e66cc5150ce9d190803174a6') { throw 'Pinned V8 visual source mismatch' }
           $env:V8_OVERLAY_TEST=$v8
-          python -m pip install numpy==2.2.6
+          python -m pip install -r scripts/arachne-proof-requirements.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:OPENBLAS_NUM_THREADS=1
           "OPENBLAS_NUM_THREADS=1" >> $env:GITHUB_ENV
@@ -337,7 +343,7 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
-          python -m pip install numpy==2.2.6
+          python -m pip install -r scripts/arachne-proof-requirements.txt
           INPUT="$RUNNER_TEMP/v8-inputs/$SCENE"
           python scripts/arachne_v8_bundle.py combine --input "$INPUT" --plan "$INPUT/chapter-plans/chapter-index.json" --shards "$RUNNER_TEMP/director-shards" --out "$RUNNER_TEMP/director-proof" --scene "$SCENE" --mode full --layout landscape --width 1280 --height 720
           (cd "$RUNNER_TEMP/director-proof" && sha256sum -c SHA256SUMS)

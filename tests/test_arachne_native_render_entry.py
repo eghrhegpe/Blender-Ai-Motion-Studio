@@ -69,6 +69,23 @@ class DirectedPlanMatrix(unittest.TestCase):
             ret,values=self.run_matrix("n20",render=True,mutate=change)
             self.assertNotEqual(ret.returncode,0)
             self.assertEqual(values,{})
+    def test_plan_jobs_install_fixture_dependencies_before_tests(self):
+        legacy=(ROOT/".github/workflows/arachne-full-release.yml").read_text().split("\n  render:",1)[0]
+        proof=WORKFLOW.read_text().split("\n  render:",1)[0]
+        req=(ROOT/"scripts/arachne-proof-requirements.txt").read_text()
+        for name in ("Pillow==", "numpy=="):
+            self.assertIn(name,req)
+        for job in (legacy,proof):
+            install=job.index("python -m pip install -r scripts/arachne-proof-requirements.txt")
+            ffmpeg=job.index("ffmpeg -version")
+            tests=job.index("python tests/test_arachne_full.py")
+            self.assertLess(job.index("actions/setup-node@v4"),tests)
+            self.assertLess(install,tests)
+            self.assertLess(ffmpeg,tests)
+            self.assertIn("node --version",job)
+        self.assertIn("scripts/arachne-proof-requirements.txt",legacy.split("  workflow_dispatch:",1)[0])
+        self.assertIn("python tests/test_arachne_v8_bundle_small.py",legacy)
+        self.assertIn("python tests/test_arachne_directed_timing.py",proof)
     def test_proof_workflow_has_no_publisher_and_legacy_full_is_explicit(self):
         wf=WORKFLOW.read_text()
         self.assertIn("contents: read",wf)

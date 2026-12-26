@@ -12,6 +12,8 @@ on:
       - scripts/arachne_runtime.py
       - scripts/arachne_v8_bundle.py
       - scripts/arachne_timing_projection.py
+      - scripts/arachne-proof-requirements.txt
+      - tests/test_arachne_native_render_entry.py
       - tests/test_arachne_directed_timing.py
       - tests/test_arachne_v8_bundle_small.py
       - tests/test_arachne_full.py
@@ -70,13 +72,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Install proof fixture dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -r scripts/arachne-proof-requirements.txt
+          python -c "import PIL, numpy; print(PIL.__version__, numpy.__version__)"
+          node --version
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version
+          ffprobe -version
       - name: Verify source contracts
         run: |
           python tests/test_arachne_full.py
           python tests/test_arachne_runtime.py
           python tests/test_arachne_preview.py
           python tests/test_arachne_native_render_entry.py
-          if ! command -v ffmpeg || ! command -v ffprobe; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
           python tests/test_arachne_v8_bundle_small.py
           python tests/test_arachne_directed_timing.py
       - name: Verify original catalog assets and plan exact shard ranges
