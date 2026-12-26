@@ -58,3 +58,26 @@ test('reject hidden, misplaced, stale camera, wrong prefix, transparent pixel an
   f=>f.rawAnchorPixel.rgba[3]=0,f=>f.rawAnchorPixel.x=511,f=>f.rawSha256='bad',f=>f.rawFile='native-reveal/other.png'];
  for(const mutate of variants){const f=sample();mutate(f);assert.throws(()=>evidence(f),/Missing actual native/);}
 });
+
+test('automatic middle-pair policy filters only existing first-three detail reps',async()=>{
+ const {visibleAutoDetailSteps,VISIBILITY_PAIR_POLICY,VISIBILITY_PAIR_WHY}=await import('../scripts/arachne_visibility_reveal.mjs');
+ const d=director();
+ d.sourceStart=781;d.sourceStepCount=16;d.sourceGroup.repSteps=[781,786,793,794];
+ d.visibilityClose={steps:[786,787],groupSteps:[784,785,786,787],camera,policy:VISIBILITY_PAIR_POLICY};
+ d.frames=[
+  {frame:0,sourceStep:785,representative:false,mode:'layout',why:'batch growth',camera},
+  {frame:1,sourceStep:786,representative:true,mode,why:VISIBILITY_PAIR_WHY,camera},
+  {frame:2,sourceStep:787,representative:true,mode,why:VISIBILITY_PAIR_WHY,camera},
+  {frame:3,sourceStep:788,representative:false,mode:'growth',why:'batch growth',camera}
+ ];
+ const details=visibleAutoDetailSteps(d);
+ assert.deepEqual(details,[781,793]);
+ assert.deepEqual(validateVisibilityClose(d,details),d.visibilityClose);
+ assert.throws(()=>validateVisibilityClose(d,[786]),/conflicts/);
+ d.frames[1].why=why;
+ assert.throws(()=>validateVisibilityClose(d,details),/shared camera hold/);
+ d.frames[1].why=VISIBILITY_PAIR_WHY;d.visibilityClose.policy='unknown';
+ assert.throws(()=>validateVisibilityClose(d,details),/declaration/);
+ const old=director();old.sourceGroup.repSteps=[397,401,414,416];
+ assert.deepEqual(visibleAutoDetailSteps(old),[397,401,414]);
+});

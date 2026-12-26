@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_director_verify import (_reveal_steps,_reveal_ray_hit,_reveal_fit,_reveal_geometry,
-    _project_box,_verify_visibility_reveal,compare_v6_baseline)
+    _project_box,_verify_visibility_reveal,compare_v6_baseline,_linked_detail_steps,_verify_callout)
 from arachne_glb_bounds import verified_document,step_world_bounds
 
 CAM={'eye':[0,-.25,2],'target':[0,0,0],'up':[0,1,0],'projection':'perspective','fov':37,'orthoHeight':1}
@@ -48,6 +48,43 @@ class RevealProof(unittest.TestCase):
                 q=copy.deepcopy(p);mutate(q)
                 with self.assertRaises(ValueError):_reveal_steps(q)
 
+    def test_nonterminal_auto_and_rerouted_detail(self):
+        p=fixture();p['sourceGroup']['start']=4
+        p['visibilityClose'].update(policy='first-blocked-pair-v1',steps=[6,7],groupSteps=[4,5,6,7])
+        for r in p['frames']:
+            st=r['sourceStep'];active=st in (6,7)
+            r.update(mode='visibility-close' if active else 'growth',
+                     representative=active,why='occluded neighboring parts: independent view' if active else 'geometry growth')
+        self.assertEqual(_reveal_steps(p),[6,7]);self.assertEqual(_linked_detail_steps(p),[4,5])
+        for mutation in [
+            lambda q:q['visibilityClose'].update(policy='unknown'),
+            lambda q:q['visibilityClose'].update(steps=[5,7]),
+            lambda q:q['visibilityClose'].update(groupSteps=[5,6,7]),
+            lambda q:q['frames'][2].update(why='occluded terminal part: independent view'),
+            lambda q:q['sourceGroup'].update(repSteps=[6,7])]:
+            q=copy.deepcopy(p);mutation(q)
+            with self.assertRaises(ValueError):_reveal_steps(q)
+
+    def test_callout_rect_and_pixels(self):
+        import numpy as np
+        w,h=1280,720;target=[420,310,480,360];group=[400,300,500,400];anchor=[450,330]
+        raw=np.zeros((h,w,4),dtype=np.uint8);raw[300:401,400:501]=[120,130,140,255]
+        composite=raw.copy()
+        c={'basis':'native world mesh AABB projected through actual captured camera','canvas':[w,h],
+           'padding':12,'anchor':anchor,'targetRect':target,'groupRect':group,
+           'originalPanelRect':[430,300,700,370],'mode':'target-safe-card',
+           'panelRect':[118,295,388,365],'endpoint':[388,330],'side':'left','groupClear':True}
+        self.assertEqual(_verify_callout(c,anchor,target,group,raw.tobytes(),composite.tobytes(),w,h)[0],'target-safe-card')
+        for changes in ({'panelRect':[470,300,740,370]}, {'targetRect':[100,100,200,200]},
+                        {'panelRect':[510,300,780,370]}, {'padding':0}):
+            with self.assertRaises(ValueError):
+                _verify_callout({**c,**changes},anchor,target,group,raw.tobytes(),composite.tobytes(),w,h)
+        fallback={**c,'originalPanelRect':[0,0,1280,720],'mode':'anchor-only','panelRect':None,'endpoint':None,'side':None,'groupClear':False}
+        self.assertEqual(_verify_callout(fallback,anchor,target,group,raw.tobytes(),composite.tobytes(),w,h)[0],'anchor-only')
+        composite[310:355,420:480]=[7,7,7,255]
+        with self.assertRaisesRegex(ValueError,'covers native'):
+            _verify_callout(c,anchor,target,group,raw.tobytes(),composite.tobytes(),w,h)
+
     def test_independent_first_hit_and_prefix(self):
         import numpy as np
         camera={**CAM,'eye':[0,0,2]}
@@ -86,13 +123,20 @@ def actual_source_test(inputs,plan_path,baseline_path=None):
     proof=json.loads((inputs/'proof.json').read_bytes())
     geometry=verified_document((inputs/'model.glb').read_bytes(),proof)
     plan=json.loads(plan_path.read_bytes());reveal=_reveal_steps(plan);cfg=plan['visibilityClose']
-    assert reveal==[416,417]
+    if cfg.get("policy") is None:assert reveal==[416,417]
     box,ndc,elevation=_reveal_fit(cfg,geometry,data,1280,720)
-    geo=_reveal_geometry(*geometry,data['steps'],417)
+    geo=_reveal_geometry(*geometry,data['steps'],reveal[-1])
     for st in reveal:
         r=_project_box(step_world_bounds(*geometry,data['steps'][st-1]),cfg['camera'],1280,720)
         a=[(r[0]+r[2])/2,(r[1]+r[3])/2]
-        assert _reveal_ray_hit(geo,cfg['camera'],a,st,1280,720)==st,(st,a)
+        if cfg.get('policy')=='first-blocked-pair-v1':
+            # Verify a truly safe actual pixel, not just a possibly occluded center.
+            candidates=[a]+[[r[0]+(r[2]-r[0])*x/10,r[1]+(r[3]-r[1])*y/10]
+                            for y in range(10,-1,-1) for x in range(11)]
+            safe=next((p for p in candidates if 0<=p[0]<1280 and 255<=p[1]<=666 and
+                       _reveal_ray_hit(geo,cfg['camera'],p,st,1280,720)==st),None)
+            assert safe is not None,(st,r)
+        else:assert _reveal_ray_hit(geo,cfg['camera'],a,st,1280,720)==st,(st,a)
     print(json.dumps({'groupProjectedRect':box,'maxGroupNDC':ndc,'elevation':elevation,
                       'sourceTriangles':len(geo[0]),'targetHits':reveal}))
     if baseline_path:

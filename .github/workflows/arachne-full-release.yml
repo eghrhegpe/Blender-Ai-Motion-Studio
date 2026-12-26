@@ -65,8 +65,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" != refs/heads/exp/director-native-preview || "$MODE" != smoke || ( "$SCENE" != n20 && "$SCENE" != n19 && "$SCENE" != n19,n20 && "$SCENE" != n20-lamp && "$SCENE" != n20-lamp-reveal ) || "$LAYOUT" != landscape || "$PUBLISH" != false ]]; then
-            echo '::error::Experimental native director only: exp/director-native-preview, n19 or n20 or n19,n20 or n20-lamp or n20-lamp-reveal, smoke, landscape, publish=false'; exit 1
+          if [[ "$GITHUB_REF" != refs/heads/exp/director-native-preview || "$MODE" != smoke || ( "$SCENE" != n20 && "$SCENE" != n19 && "$SCENE" != n19,n20 && "$SCENE" != n20-lamp && "$SCENE" != n20-lamp-reveal && "$SCENE" != n21-bench-reveal ) || "$LAYOUT" != landscape || "$PUBLISH" != false ]]; then
+            echo '::error::Experimental native director only: exp/director-native-preview, n19 or n20 or n19,n20 or n20-lamp or n20-lamp-reveal or n21-bench-reveal, smoke, landscape, publish=false'; exit 1
           fi
           python -m pip install numpy==2.2.6
           export OPENBLAS_NUM_THREADS=1
@@ -74,8 +74,9 @@ jobs:
           python tests/test_arachne_timing_projection.py
           python tests/test_arachne_visibility_candidates.py
           python tests/test_arachne_visibility_proof.py
+          python tests/test_arachne_visibility_auto.py
           python tests/test_arachne_visibility_reveal_verify.py
-          node --test tests/test_arachne_hud.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_visibility_reveal.mjs
+          node --test tests/test_arachne_hud.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_visibility_reveal.mjs tests/test_arachne_target_callout.mjs
           python tests/test_arachne_director_transition_verify.py
           python tests/test_arachne_hud_scrim_verify.py
           if [[ "$SCENE" == n20-lamp || "$SCENE" == n20-lamp-reveal ]]; then
@@ -87,6 +88,11 @@ jobs:
               python tests/test_arachne_visibility_proof.py "$RUNNER_TEMP/v8-inputs/n20"
               python tests/test_arachne_visibility_reveal_verify.py --inputs "$RUNNER_TEMP/v8-inputs/n20" --plan "$RUNNER_TEMP/v8-inputs/n20/camera-plan.json"
             fi
+          elif [[ "$SCENE" == n21-bench-reveal ]]; then
+            python scripts/arachne_full.py --root . --scene n21 --out "$RUNNER_TEMP/v8-inputs/n21"
+            python scripts/arachne_director_plan.py "$RUNNER_TEMP/v8-inputs/n21/steps.json" "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json" --span-start 781 --span-end 796 --visibility-auto
+            python tests/test_arachne_visibility_auto.py "$RUNNER_TEMP/v8-inputs/n21"
+            python tests/test_arachne_visibility_reveal_verify.py --inputs "$RUNNER_TEMP/v8-inputs/n21" --plan "$RUNNER_TEMP/v8-inputs/n21/camera-plan.json"
           else
             IFS=',' read -ra SCENES <<< "$SCENE"
             for scene in "${SCENES[@]}"; do
@@ -96,7 +102,7 @@ jobs:
           fi
           python - <<'PYPLAN'
           import json, os, pathlib
-          temp=pathlib.Path(os.environ['RUNNER_TEMP']); lamp=os.environ['SCENE'] in ('n20-lamp','n20-lamp-reveal'); reveal=os.environ['SCENE']=='n20-lamp-reveal'; scenes=['n20'] if lamp else os.environ['SCENE'].split(','); matrix={'include':[]}
+          temp=pathlib.Path(os.environ['RUNNER_TEMP']); lamp=os.environ['SCENE'] in ('n20-lamp','n20-lamp-reveal'); bench=os.environ['SCENE']=='n21-bench-reveal'; reveal=os.environ['SCENE'] in ('n20-lamp-reveal','n21-bench-reveal'); scenes=['n20'] if lamp else ['n21'] if bench else os.environ['SCENE'].split(','); matrix={'include':[]}
           bounds={'n19':(58,292),'n20':(71,310)}
           for scene in scenes:
               p=json.loads((temp/'v8-inputs'/scene/'camera-plan.json').read_text())
@@ -107,6 +113,12 @@ jobs:
                       assert p['visibilityClose']['steps']==[416,417]
                       assert all(r['camera']==p['visibilityClose']['camera'] for r in p['frames'] if r['sourceStep'] in (416,417))
                   else: assert 'visibilityClose' not in p
+              elif bench:
+                  start,end=781,796;frames=len(p['frames'])
+                  assert p['sourceStart']==start and p['sourceStepCount']==16 and p['prebuiltContextCount']==780 and frames==108
+                  assert p['visibilityClose']['policy']=='first-blocked-pair-v1' and p['visibilityClose']['steps']==[786,787]
+                  assert sum(r['mode']=='visibility-close' for r in p['frames'])==28
+                  assert all(r['camera']==p['visibilityClose']['camera'] for r in p['frames'] if r['sourceStep'] in (786,787))
               else:
                   start=1;end,frames=bounds[scene]
                   assert p['sourceStepCount']==end and len(p['frames'])==frames
@@ -250,7 +262,7 @@ jobs:
           $ErrorActionPreference='Stop'
           $headerArgs = @()
           if ([int]${{ matrix.start }} -gt 1) { $headerArgs += '--require-hud-backdrop' }
-          if ('${{ matrix.reveal }}' -eq 'true') { $headerArgs += '--require-visibility-close' }
+          if ('${{ matrix.reveal }}' -eq 'true') { $headerArgs += '--require-visibility-close'; $headerArgs += '--require-safe-callout' }
           python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview') --require-transition @headerArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4

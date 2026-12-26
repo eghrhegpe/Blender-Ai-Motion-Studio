@@ -1,6 +1,13 @@
 /** Validate editorial visibility-close rows without interpreting offline evidence as native proof. */
 export const VISIBILITY_CLOSE_MODE='visibility-close';
 export const VISIBILITY_CLOSE_WHY='occluded terminal part: independent view';
+export const VISIBILITY_PAIR_POLICY='first-blocked-pair-v1';
+export const VISIBILITY_PAIR_WHY='occluded neighboring parts: independent view';
+export function visibleAutoDetailSteps(director){
+ const reps=(director?.sourceGroup?.layout?.repSteps??director?.sourceGroup?.repSteps??[]).slice(0,3);
+ const close=director?.visibilityClose;
+ return close?.policy===VISIBILITY_PAIR_POLICY&&Array.isArray(close?.steps)?reps.filter(n=>!close.steps.includes(n)):reps;
+}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const cameraKeys=c=>JSON.stringify(Object.fromEntries(Object.entries(c||{}).sort(([a],[b])=>a.localeCompare(b))));
 const sameCamera=(a,b)=>cameraKeys(a)===cameraKeys(b);
@@ -11,18 +18,18 @@ const increasing=v=>Array.isArray(v)&&v.length>0&&v.every((x,i)=>Number.isIntege
 export function validateVisibilityClose(director,detailSteps=[]){
  if(!director)return null;
  const rows=director.frames.filter(r=>r.mode===VISIBILITY_CLOSE_MODE);
- if(director.frames.some(r=>r.mode!==VISIBILITY_CLOSE_MODE&&r.why===VISIBILITY_CLOSE_WHY))throw Error('Unmarked visibility-close row');
+ if(director.frames.some(r=>r.mode!==VISIBILITY_CLOSE_MODE&&[VISIBILITY_CLOSE_WHY,VISIBILITY_PAIR_WHY].includes(r.why)))throw Error('Unmarked visibility-close row');
  if(!rows.length){
   if(director.visibilityClose!==undefined)throw Error('Visibility-close declaration without rows');
   return null;
  }
- const close=director.visibilityClose;
- if(director.sourceGroup?.kind!=='verified-native-chapter-span'||!close||
+ const close=director.visibilityClose,why=close?.policy===VISIBILITY_PAIR_POLICY?VISIBILITY_PAIR_WHY:VISIBILITY_CLOSE_WHY;
+ if((close?.policy!==undefined&&close.policy!==VISIBILITY_PAIR_POLICY)||director.sourceGroup?.kind!=='verified-native-chapter-span'||!close||
     !increasing(close.steps)||!increasing(close.groupSteps)||close.steps.some(n=>!close.groupSteps.includes(n)||detailSteps.includes(n))||
     !close.camera||close.camera.projection!=='perspective'||close.groupSteps.some(n=>n<director.sourceStart||n>=director.sourceStart+director.sourceStepCount))throw Error('Invalid visibility-close declaration or conflicts with linked detail');
  const actualSteps=[...new Set(rows.map(r=>r.sourceStep))];
  if(!same(actualSteps,close.steps)||
-    rows.some((r,i)=>r.why!==VISIBILITY_CLOSE_WHY||!r.representative||!sameCamera(r.camera,close.camera)||
+    rows.some((r,i)=>r.why!==why||!r.representative||!sameCamera(r.camera,close.camera)||
                      (i>0&&r.frame!==rows[i-1].frame+1))||
     director.frames.some(r=>close.steps.includes(r.sourceStep)&&r.mode!==VISIBILITY_CLOSE_MODE))
      throw Error('Visibility-close rows must form one shared camera hold on all declared states');

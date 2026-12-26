@@ -3,7 +3,8 @@
  * external V8 visual source. This adapter owns only factual metadata/geometry inputs.
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
-import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence} from './arachne_visibility_reveal.mjs';
+import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,visibleAutoDetailSteps} from './arachne_visibility_reveal.mjs';
+import {targetSafeOverlay} from './arachne_target_callout.mjs';
 import {HUD_SCRIM,makeHudBackdrop} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason} from './arachne_hud.mjs';
 import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
@@ -58,7 +59,7 @@ if(director){
  if(prior!==end||director.frames[0].sourceStep!==start)throw Error('Derived preview must retain all source states');
 }
 const captures=director?director.frames.length:count;
-const detailSteps=arg['--detail-steps']==='auto'?(director?.sourceGroup?.layout?.repSteps??director?.sourceGroup?.repSteps??[]).slice(0,3):arg['--detail-steps']?arg['--detail-steps'].split(',').map(Number):[];
+const detailSteps=arg['--detail-steps']==='auto'?visibleAutoDetailSteps(director):arg['--detail-steps']?arg['--detail-steps'].split(',').map(Number):[];
 if(arg['--detail-steps']==='auto'&&!detailSteps.length)throw Error('No proven representative states for auto detail');
 if(detailSteps.length&&(!director||width!==1280||height!==720||typeof prepareNativePopover!=='function'||new Set(detailSteps).size!==detailSteps.length||detailSteps.some(n=>!Number.isInteger(n)||!director.frames.some(f=>f.sourceStep===n&&f.representative))))throw Error('Detail steps require distinct directed representative states and 1280x720 native capture');
 const visibilityClose=validateVisibilityClose(director,detailSteps);
@@ -111,6 +112,7 @@ function readableName(s){
  if(/[\u4e00-\u9fff]/.test(n))return {human:n,source:n};
  const direction={west:'西',east:'东',left:'左',right:'右',front:'前',back:'后',rear:'后'};
  const side=Object.keys(direction).find(x=>new RegExp('\\b'+x+'\\b').test(low));let human=null;
+ const bench=low.match(/^garden bench (seat slat|leg|lateral frame|back upright|back slat) ([0-9]+(?:-[0-9]+)?)$/);
  if(low.includes('open cutaway floor'))human='开放剖面地板';
  else if(low.includes('rear')&&low.includes('jamb')){const d=['west','east','left','right'].find(x=>low.includes(x));if(d)human='后墙'+direction[d]+'侧窗洞边墙';}
  else if(low.includes('plaster wall')&&side)human=direction[side]+'侧抹灰墙';
@@ -126,6 +128,8 @@ function readableName(s){
  else if(/(?:^|[_ ])lampshadelip$/.test(low))human='灯罩收边';
  else if(/(?:^|[_ ])lampreflector$/.test(low))human='反光罩';
  else if(/(?:^|[_ ])lampbulb$/.test(low))human='灯泡';
+ else if(bench)human='花园长椅 · '+({'seat slat':'座面木条',leg:'椅腿','lateral frame':'侧框','back upright':'靠背立杆','back slat':'靠背板条'})[bench[1]]+' '+bench[2];
+ else if(low==='garden bench low central stretcher')human='花园长椅 · 底部横撑';
  return {human,source:n};
 }
 async function compositeNative(row){
@@ -232,7 +236,17 @@ async function compositeNative(row){
    }else detailSuppressed=row.anchor&&row.targetRect?'no-safe-placement':'missing-wide-anchor';
   }
  }
- const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer(),hud=await sharp(overlay(f,r,plan)).resize(width,height).png().toBuffer();
+ const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer();
+ let hudSource;
+ if(visibilityReveal){
+  // The native low camera has an authentic ray anchor and actual-mesh
+  // projections from its captured viewport. The V8 card must not cover it.
+  const overlayRect=rect=>rect?.map((v,k)=>v*(k%2?scaleY:scaleX))??null;
+  const safe=targetSafeOverlay({overlay,frame:f,render:r,plan,targetRect:overlayRect(row.targetRect),groupRect:overlayRect(row.visibilityGroupRect)});
+  visibilityReveal.calloutPlacement=safe.placement;
+  hudSource=safe.svg;
+ }else hudSource=overlay(f,r,plan);
+ const hud=await sharp(hudSource).resize(width,height).png().toBuffer();
  const layers=overlayLayer=>[{input:displayNative},...(headerBackdrop?[headerBackdrop]:[]),{input:overlayLayer}];
  const png=await sharp(bg).composite(layers(hud)).png().toBuffer(),file='frames/'+String(director?row.outputIndex:i+1).padStart(6,'0')+'.png',hash=sha(png);
  if(detailPopover?.popupOpacity===.5){
@@ -377,7 +391,14 @@ try{
     const triangles=triangleCount(ob),wideGrid=grid(drawn.camera);
     if(visibilityReveal&&(!visibilityProbe||drawn.byName.size!==n||names.slice(0,n).some(v=>!drawn.byName.has(v))||triangleCount(drawn)!==triangles))
       throw Error('Visibility-close native first-hit or full-prefix readback failed '+n);
-    let detailCapture=null,targetRect=null;
+    let detailCapture=null,targetRect=null,visibilityGroupRect=null;
+    if(visibilityReveal){
+     // Use actual current native meshes only (no future, excluded geometry).
+     targetRect=projectedRect(nativeBounds(drawn,names[n-1]),drawn.camera);
+     const groupBox=new THREE.Box3();
+     for(const st of director.visibilityClose.groupSteps)if(st<=n)groupBox.union(nativeBounds(drawn,names[st-1]));
+     visibilityGroupRect=groupBox.isEmpty()?null:projectedRect(groupBox,drawn.camera);
+    }
     if(detailSteps.includes(n)){
      const name=names[n-1],box=nativeBounds(drawn,name);targetRect=projectedRect(box,drawn.camera);
      if(!detailDone.has(n)){
@@ -403,7 +424,7 @@ try{
     }
     const ms=performance.now()-now;totalNativeMs+=ms;
     const glassMaterial=glassState?.verify(n<=names.length)??null;
-    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe});
+    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe,visibilityGroupRect});
    }
    const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;
    return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof};

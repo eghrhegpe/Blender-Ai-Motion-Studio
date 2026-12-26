@@ -102,6 +102,13 @@ def _group_representatives(plan):
     group=plan['sourceGroup']
     return group['repSteps'] if _is_span(plan) else group['layout']['repSteps']
 
+def _linked_detail_steps(plan):
+    selected=_group_representatives(plan)[:3]
+    cfg=plan.get('visibilityClose') or {}
+    if cfg.get('policy')=='first-blocked-pair-v1':
+        selected=[n for n in selected if n not in cfg['steps']]
+    return selected
+
 def _planned_range(plan,data,digests):
     if not _is_span(plan):return 1,plan['sourceStepCount'],plan['sourceStepCount']
     group=plan['sourceGroup']
@@ -124,7 +131,7 @@ def _transition_records(plan,m,selected,required=False):
         return {}
     require(bool(selected),'unrequested detail transitions')
     if required:
-        require(selected==_group_representatives(plan)[:3],
+        require(selected==_linked_detail_steps(plan),
                 'auto-transition representatives disagree with proven layout')
     wanted={}
     for st in selected:
@@ -462,14 +469,27 @@ def _reveal_steps(plan):
     require(_is_span(plan) and isinstance(cfg,dict),'visibility reveal requires native span')
     group=plan['sourceGroup'];end=group['end']
     steps=cfg.get('steps');gsteps=cfg.get('groupSteps')
-    require(steps==[end-1,end] and gsteps==list(range(end-3,end+1))
-            and mode_steps==set(steps),'visibility reveal is not the planned terminal pair')
-    require(not set(steps).intersection(_group_representatives(plan)[:3]),
-            'visibility reveal overlaps an existing detail capture')
+    policy=cfg.get('policy')
+    require(policy in (None,'first-blocked-pair-v1'),'unknown visibility policy')
+    if policy=='first-blocked-pair-v1':
+        start=group['start']
+        require(isinstance(steps,list) and len(steps)==2 and
+                all(type(x) is int for x in steps) and start<=steps[0]<steps[1]<=end
+                and steps[1]==steps[0]+1
+                and gsteps==list(range(max(start,steps[0]-2),steps[1]+1))
+                and mode_steps==set(steps),'invalid blocked-pair reveal window')
+        require(bool(_linked_detail_steps(plan)),'reveal removed all linked detail representatives')
+        why='occluded neighboring parts: independent view'
+    else:
+        require(steps==[end-1,end] and gsteps==list(range(end-3,end+1))
+                and mode_steps==set(steps),'visibility reveal is not the planned terminal pair')
+        require(not set(steps).intersection(_group_representatives(plan)[:3]),
+                'visibility reveal overlaps an existing detail capture')
+        why='occluded terminal part: independent view'
     for row in plan['frames']:
         if row['sourceStep'] in steps:
             require(row.get('mode')=='visibility-close' and
-                    row.get('why')=='occluded terminal part: independent view' and
+                    row.get('why')==why and
                     row.get('representative') is True,'visibility reveal row scope mismatch')
             _camera_check(row['camera'],cfg['camera'])
     return steps
@@ -567,9 +587,100 @@ def _reveal_fit(cfg,source_geometry,data,w,h):
                 'visibility camera eye intersects visible geometry AABB')
     return box,ndc,elevation
 
-def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles):
+def _safe_rect(rect,w,h):
+    return rect if 0<=rect[0]<rect[2]<=w and 0<=rect[1]<rect[3]<=h else None
+
+def _clear_rect(a,b,pad):
+    return a[2]+pad<=b[0]+1e-6 or b[2]+pad<=a[0]+1e-6 or a[3]+pad<=b[1]+1e-6 or b[3]+pad<=a[1]+1e-6
+
+def _expected_panel(target,group,anchor,size,w,h,pad=12):
+    if target is None:return None
+    guard=group or target;cw,ch=size
+    frame=[24,205*h/720+pad,w-24,h-54*h/720]
+    if cw>frame[2]-frame[0] or ch>frame[3]-frame[1]:return None
+    clamp=lambda x,a,b:max(a,min(b,x))
+    x=clamp(anchor[0]-cw/2,frame[0],frame[2]-cw);y=clamp(anchor[1]-ch/2,frame[1],frame[3]-ch)
+    rnd=lambda z:math.floor(z+.5)
+    options=[('left',math.floor(guard[0]-pad-cw),rnd(y)),
+             ('right',math.ceil(guard[2]+pad),rnd(y)),
+             ('bottom',rnd(x),math.ceil(guard[3]+pad)),
+             ('top',rnd(x),math.floor(guard[1]-pad-ch))]
+    candidates=[]
+    for i,(side,x,y) in enumerate(options):
+        r=[x,y,x+cw,y+ch]
+        if r[0]<frame[0] or r[1]<frame[1] or r[2]>frame[2] or r[3]>frame[3] or not _clear_rect(r,guard,pad):continue
+        endpoint=[clamp(anchor[0],r[0],r[2]),clamp(anchor[1],r[1],r[3])]
+        candidates.append((i//2,math.dist(anchor,endpoint),i,r,endpoint,side))
+    return min(candidates) if candidates else None
+
+def _verify_callout(c,anchor,target,group,raw,composite,w,h):
+    require(isinstance(c,dict) and c.get('basis')=='native world mesh AABB projected through actual captured camera'
+            and c.get('canvas')==[w,h] and c.get('padding')==12
+            and _same(_values(c.get('anchor'),2),anchor,1e-6),'invalid safe callout identity')
+    for key,rect in (('targetRect',target),('groupRect',group)):
+        if rect is None:
+            require(c.get(key) is None,'unproven callout projection')
+        else:
+            require(_same(_values(c.get(key),4),rect,1),'callout projection differs from original GLB')
+    original=_values(c.get('originalPanelRect'),4)
+    size=[original[2]-original[0],original[3]-original[1]]
+    require(all(v>0 for v in size),'invalid original panel extent')
+    expected=_expected_panel(target,group,anchor,size,w,h)
+    mode=c.get('mode')
+    require(mode in ('target-safe-card','anchor-only'),'unknown safe callout mode')
+    endpoint=anchor
+    if mode=='target-safe-card':
+        panel=_check_rect(c.get('panelRect'),w,h)
+        require(expected is not None and _same(panel,expected[3],1)
+                and _same(c.get('endpoint') or [],expected[4],1) and c.get('side')==expected[5],
+                'callout does not reproduce independently calculated placement')
+        require(panel[1]>=205 and panel[3]<=h-54,'callout occupies protected HUD/timeline')
+        require(target is not None and _clear_rect(panel,target,12),'callout overlaps target')
+        require(group is None or _clear_rect(panel,group,12),'callout overlaps group')
+        require(c.get('groupClear') is (group is not None),'misstated group clearance')
+        endpoint=_values(c.get('endpoint'),2);side=c.get('side')
+        require(side in ('left','right','bottom','top') and _pixel_in(endpoint,panel,1),
+                'callout endpoint outside panel')
+        # Endpoint may be on either side depending on relative placement; it
+        # must be on a real card edge, not in the model interior.
+        require(min(abs(endpoint[0]-panel[0]),abs(endpoint[0]-panel[2]),
+                    abs(endpoint[1]-panel[1]),abs(endpoint[1]-panel[3]))<=1,
+                'callout endpoint not on panel edge')
+    else:
+        require(expected is None and c.get('groupClear') is False,'unnecessary anchor-only fallback')
+        require(c.get('panelRect') is None and c.get('endpoint') is None and c.get('side') is None,
+                'anchor-only claims an actual card')
+    # Directly compare native opaque pixels within the target/group bounds,
+    # excluding the verified small anchor glyph and connector. A forged safe
+    # placement with an actually overlapping opaque box cannot pass.
+    import numpy as np
+    A=np.frombuffer(raw,dtype=np.uint8).reshape(h,w,4);B=np.frombuffer(composite,dtype=np.uint8).reshape(h,w,4)
+    v=np.asarray(endpoint)-anchor;den=float(v@v)
+    errors=[];counts=[]
+    for rect in (target,group):
+        if rect is None:
+            errors.append(None);counts.append(0);continue
+        x0,y0,x1,y1=rect
+        yy,xx=np.mgrid[max(205,math.ceil(y0)):min(h-66,math.floor(y1)+1),max(0,math.ceil(x0)):min(w,math.floor(x1)+1)]
+        if not xx.size:
+            errors.append(None);counts.append(0);continue
+        dx=xx-anchor[0];dy=yy-anchor[1]
+        q=np.clip((dx*v[0]+dy*v[1])/den,0,1) if den else 0
+        mask=((dx-q*v[0])**2+(dy-q*v[1])**2>8**2)&(A[yy,xx,3]>=250)
+        count=int(mask.sum());counts.append(count)
+        if not count:
+            errors.append(None);continue
+        delta=np.abs(A[yy[mask],xx[mask],:3].astype(int)-B[yy[mask],xx[mask],:3].astype(int))
+        error=float(delta.mean())
+        require(error<=2,'safe callout composite covers native target/group pixels')
+        errors.append(error)
+    require(sum(counts)>0,'safe callout lacks independent visible pixel samples')
+    return mode,errors,counts
+
+def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles,require_safe_callout=False):
     steps=_reveal_steps(plan)
     if not steps:
+        require(not require_safe_callout,'required safe callout proof missing')
         require(m.get('visibilityClose') is None,'unplanned manifest visibility-close policy')
         require(not any(f.get('visibilityReveal') is not None for f in m['frames']),
                 'unplanned native visibility reveal')
@@ -581,7 +692,7 @@ def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangle
     box,ndc,elevation=_reveal_fit(cfg,source_geometry,data,w,h)
     geo=_reveal_geometry(*source_geometry,data['steps'],steps[-1])
     require(len(geo[0])==prefix_triangles[steps[-1]],'decoded reveal triangle prefix mismatch')
-    paths=[];sample_indices=[];ray_results={};errors=[];opaque_counts=[];counts={}
+    paths=[];sample_indices=[];ray_results={};errors=[];opaque_counts=[];counts={};callouts=[]
     for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
         st=r['sourceStep'];v=f.get('visibilityReveal')
         if st not in steps:
@@ -631,6 +742,13 @@ def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangle
         opaque_counts.append(sum(q>=250 for q in alphas))
         composite=_raw_image(render/f['file'],w,h)
         errors.append(_check_composited_context(raw,composite,w,h,True))
+        callout=v.get('calloutPlacement')
+        if require_safe_callout or callout is not None:
+            bounds=[step_world_bounds(*source_geometry,data['steps'][n-1]) for n in cfg['groupSteps'] if n<=st]
+            union=[[fn(v[k][j] for v in bounds) for j in range(3)] for k,fn in ((0,min),(1,max))]
+            group=_safe_rect(_project_box(union,v['actualCamera'],w,h),w,h)
+            actual_target=_safe_rect(_project_box(step_world_bounds(*source_geometry,data['steps'][st-1]),v['actualCamera'],w,h),w,h)
+            callouts.append(_verify_callout(callout,a,actual_target,group,raw,composite,w,h))
         require(f.get('detailPopover') is None and f.get('detailTransition') is None
                 and not f.get('detailSuppressed'),'reveal cannot be mislabeled as linked inset')
         if st not in counts:sample_indices.append(i)
@@ -641,7 +759,12 @@ def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangle
             'firstHitTargetsVerified':True,'actualCameraReadbacks':sum(counts.values()),
             'fullPrefixTrianglesVerified':True,'groupProjectedRect':box,'maxGroupNDC':ndc,
             'elevationDegrees':elevation,'minOpaqueAnchorNeighborhoodPixels':min(opaque_counts),
-            'maxFinalCompositeRGBMAE':max(errors),'proofScope':'native full-frame capture + independent original GLB pixel-ray first-hit; no historical GUI claim'},paths,sample_indices
+            'maxFinalCompositeRGBMAE':max(errors),
+            **({'safeCallout':{'modeCounts':{mode:sum(c[0]==mode for c in callouts) for mode in ('target-safe-card','anchor-only')},
+                'maxTargetRGBMAE':max((c[1][0] for c in callouts if c[1][0] is not None),default=None),
+                'maxGroupRGBMAE':max((c[1][1] for c in callouts if c[1][1] is not None),default=None),
+                'verifiedTargetPixels':sum(c[2][0] for c in callouts),'verifiedGroupPixels':sum(c[2][1] for c in callouts)}}
+               if callouts else {}),'proofScope':'native full-frame capture + independent original GLB pixel-ray first-hit; no historical GUI claim'},paths,sample_indices
 
 def compare_v6_baseline(old,new,reveal_steps):
     """Compare a SHA-checked prior V6 manifest to final V7 after cloud rendering.
@@ -668,7 +791,7 @@ def compare_v6_baseline(old,new,reveal_steps):
             'unchangedDetailCaptures':len(old['detailCaptures']),'changedOnlySteps':sorted(changed)}
 
 
-def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False):
+def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False,require_safe_callout=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
     span=_is_span(plan);source_geometry=None;prefix_triangles=None
     start,end,count=_planned_range(plan,data,digests)
@@ -718,7 +841,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             require(set(detail_report['requestedSteps'])<=anchored_steps,'requested native detail missing wide ray anchor')
         else:
             require(anchored_steps==representative_steps,'representative anchor regression')
-    reveal_report,reveal_paths,reveal_indices=_verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles)
+    reveal_report,reveal_paths,reveal_indices=_verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles,require_safe_callout)
     if baseline_manifest is not None:
         require(reveal_report is not None,'baseline comparison requires visibility reveal')
         baseline=json.loads(baseline_manifest.read_text(encoding='utf-8'))
@@ -765,5 +888,6 @@ if __name__=='__main__':
     p.add_argument('--require-hud-backdrop',action='store_true')
     p.add_argument('--baseline-manifest',type=Path)
     p.add_argument('--require-visibility-close',action='store_true')
-    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop,a.baseline_manifest,a.require_visibility_close)
+    p.add_argument('--require-safe-callout',action='store_true')
+    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop,a.baseline_manifest,a.require_visibility_close,a.require_safe_callout)
 

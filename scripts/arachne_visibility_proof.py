@@ -145,3 +145,69 @@ def choose_terminal_close(plan,raycast):
                     'sampleProof':proofs,'wideCenterBlockers':blockers,
                     'basis':'original GLB opaque indexed triangle front-face hits in exact visible prefix; native first-hit verification required'}
     raise ValueError('no shared terminal camera passed bounded first-hit proof')
+
+
+AUTO_VISIBILITY_POLICY = 'first-blocked-pair-v1'
+
+def safe_anchor_samples(raycast,camera,n):
+    """Require at least one sampled first-hit ray in the renderer's safe HUD band.
+
+    The projected sample and its first-hit point share the same perspective
+    pixel. Actual native position, clipping, pixel alpha and first-hit remain
+    independently verified in the renderer/QA; this is only a planner gate.
+    """
+    eye=np.asarray(camera['eye'],dtype=np.float64)
+    f=np.asarray(camera['target'],dtype=np.float64)-eye;f/=np.linalg.norm(f)
+    r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f)
+    tan=math.tan(math.radians(camera['fov']/2));aspect=16/9
+    box=raycast.bounds[n-1];vertices=raycast.vertices[n-1]
+    samples=np.vstack([box.mean(0),vertices[np.round(np.linspace(0,len(vertices)-1,6)).astype(int)]])
+    safe=[]
+    for p in samples:
+        delta=p-eye;depth=float(delta@f)
+        if depth<=.05:continue
+        px=(float(delta@r)/(depth*tan*aspect)+1)*640
+        py=(1-float(delta@u)/(depth*tan))*360
+        if not (0<=px<1280 and 255<=py<=666):continue
+        if raycast.first_hit(eye,delta,n)==n:safe.append([float(px),float(py)])
+    return {'safeAnchorRaysHit':len(safe),'safeAnchorPixel':safe[0]} if safe else None
+
+def choose_first_blocked_pair(plan,raycast):
+    """Find the first consecutive representative pair genuinely center-blocked.
+
+    Retain the original wide rows except this pair. The group uses the pair
+    and up to two preceding chapter source states, retaining the exact
+    earlier visible prefix. Refuse rather than silently choose a later pair
+    when the first proven blocked pair has no shared camera.
+    """
+    start=plan['sourceStart'];end=start+plan['sourceStepCount']-1
+    frames=plan['frames'];by_step={}
+    for row in frames:by_step.setdefault(row['sourceStep'],[]).append(row)
+    blocked={}
+    for n in range(start,end+1):
+        hold=by_step.get(n,[])
+        if not hold or not all(r['representative'] for r in hold):continue
+        hits=[raycast.center_hit(r['camera'],n) for r in hold]
+        if all(type(hit) is int and hit<n for hit in hits):
+            blocked[n]=[{'frame':r['frame'],'step':n,'firstHitStep':hit}
+                        for r,hit in zip(hold,hits)]
+    pair=next(([n,n+1] for n in range(start,end) if n in blocked and n+1 in blocked),None)
+    if pair is None:raise ValueError('no consecutive representative pair is demonstrably blocked in all wide center rays')
+    group_steps=list(range(max(start,pair[0]-2),pair[-1]+1))
+    candidates=close_candidates(raycast.bounds[np.array(group_steps)-1].tolist(),plan['sourceCamera'])
+    for idx,row in enumerate(candidates):
+        # The established visibility-close presentation is a true low view.
+        if row['elevationDegrees']>0:continue
+        proofs=[]
+        for n in pair:
+            evidence=raycast.target_proof(row['camera'],n)
+            if evidence is None:break
+            anchors=safe_anchor_samples(raycast,row['camera'],n)
+            if anchors is None:break
+            proofs.append({**evidence,**anchors})
+        if len(proofs)==len(pair):
+            return {**row,'policy':AUTO_VISIBILITY_POLICY,'steps':pair,'groupSteps':group_steps,
+                    'candidateCount':len(candidates),'selectedIndex':idx,'sampleProof':proofs,
+                    'wideCenterBlockers':[r for n in pair for r in blocked[n]],
+                    'basis':'original GLB opaque indexed triangle front-face hits in exact visible prefix; native first-hit verification required'}
+    raise ValueError('first blocked representative pair has no shared low camera with safe target anchor')

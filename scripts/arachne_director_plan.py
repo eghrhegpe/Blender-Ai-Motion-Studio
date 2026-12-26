@@ -166,12 +166,13 @@ def _span_schedule(spec,group,shape_first,first_rotated):
                 'representative':i in important,'why':important.get(i,'geometry growth')})
  return rows
 
-def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False):
+def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False):
  """Fit a short original chapter with actual transformed GLB POSITION extrema.
  The preceding source prefix remains visible; chapter-local framing need not
  show every prior part. Native raycast/readback remain authoritative.
  """
  from arachne_glb_bounds import verified_document
+ if visibility_close and visibility_auto:raise ValueError('visibility policies are mutually exclusive')
  if type(fps) is not int or not 0<fps<=24 or 24%fps:raise ValueError('capture fps must divide 24')
  if not isinstance(proof,dict):raise ValueError('span requires verified original GLB proof')
  doc,binary=verified_document(glb,proof)
@@ -224,9 +225,10 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False):
  plan={'fps':fps,'frames':rows,'sourceGroup':group,'durationSeconds':total/fps,'sourceCamera':original,
        'sourceStart':start,'sourceStepCount':end-start+1,'prebuiltContextCount':start-1,'glbSha256':proof['glbSha256'],
        'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
- if visibility_close:
-  from arachne_visibility_proof import source_meshes,choose_terminal_close
-  close=choose_terminal_close(plan,source_meshes(doc,binary,spec['steps'],end))
+ if visibility_close or visibility_auto:
+  from arachne_visibility_proof import source_meshes,choose_terminal_close,choose_first_blocked_pair
+  selector=choose_first_blocked_pair if visibility_auto else choose_terminal_close
+  close=selector(plan,source_meshes(doc,binary,spec['steps'],end))
   shared=close['camera'];back=_unit(_sub(shared['eye'],shared['target']))
   registered_yaw=math.degrees(math.atan2(origin[0],origin[2]))
   relative_yaw=(close['yawDegrees']-registered_yaw+180)%360-180
@@ -236,18 +238,23 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False):
    focal=_mul(_add(*bounds[i]),.5)
    # Intentional hard cut at the first target. Both states retain identical
    # camera and exact source prefixes, not a continuous flying trajectory.
-   r.update(mode='visibility-close',why='occluded terminal part: independent view',
+   r.update(mode='visibility-close',why='occluded neighboring parts: independent view' if visibility_auto else 'occluded terminal part: independent view',
             camera=shared.copy(),screenCenterCandidate=project([focal],shared['eye'],back)[0],
             yawDegrees=relative_yaw,distance=close['distance'])
   plan['visibilityClose']=close
-  plan['scope']+='; independent terminal close shot chosen from original GLB first-hit candidates; native runtime visibility required'
+  plan['scope']+=('; independent neighboring close shot chosen from original GLB first-hit candidates; native runtime visibility required' if visibility_auto else '; independent terminal close shot chosen from original GLB first-hit candidates; native runtime visibility required')
  return plan
 
 def _verify_span_plan(spec,plan,glb,proof):
  if glb is None or proof is None:raise ValueError('span requires verified original GLB and source proof')
  start=plan.get('sourceStart');count=plan.get('sourceStepCount')
  if type(start) is not int or type(count) is not int:raise ValueError('invalid span range')
- expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close='visibilityClose' in plan)
+ visibility='visibilityClose' in plan
+ cfg=plan.get('visibilityClose')
+ if visibility and not isinstance(cfg,dict):raise ValueError('invalid visibility close evidence')
+ auto=bool(visibility and cfg.get('policy')=='first-blocked-pair-v1')
+ if visibility and 'policy' in cfg and not auto:raise ValueError('unknown visibility policy')
+ expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close=visibility and not auto,visibility_auto=auto)
  fields=('fps','sourceGroup','durationSeconds','sourceCamera','sourceStart','sourceStepCount','prebuiltContextCount','glbSha256','scope')
  if any(plan.get(k)!=expected[k] for k in fields):raise ValueError('span range or evidence mismatch')
  if len(plan.get('frames',[]))!=len(expected['frames']):raise ValueError('span frame schedule mismatch')
@@ -297,14 +304,16 @@ if __name__=='__main__':
  import argparse
  parser=argparse.ArgumentParser();parser.add_argument('steps',type=Path);parser.add_argument('output',type=Path)
  parser.add_argument('--span-start',type=int);parser.add_argument('--span-end',type=int)
- parser.add_argument('--visibility-close',action='store_true',help='opt-in verified terminal shared close shot for a chapter span')
+ visibility=parser.add_mutually_exclusive_group()
+ visibility.add_argument('--visibility-close',action='store_true',help='opt-in verified terminal shared close shot for a chapter span')
+ visibility.add_argument('--visibility-auto',action='store_true',help='opt-in first blocked consecutive representative pair shared close shot')
  args=parser.parse_args();p=args.steps;d=json.loads(p.read_text(encoding='utf-8'));source_sha=hashlib.sha256(p.read_bytes()).hexdigest()
  if (args.span_start is None)!=(args.span_end is None):parser.error('both --span-start and --span-end are required')
- if args.visibility_close and args.span_start is None:parser.error('--visibility-close requires a chapter span')
+ if (args.visibility_close or args.visibility_auto) and args.span_start is None:parser.error('visibility mode requires a chapter span')
  if args.span_start is not None:
   proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
   if proof.get('stepsSha256')!=source_sha:raise ValueError('span steps differ from verified source')
-  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close)
+  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close,visibility_auto=args.visibility_auto)
  else:
   g=derive(d)['groups'][0];plan=make(d,g)
  plan['stepsSha256']=source_sha
