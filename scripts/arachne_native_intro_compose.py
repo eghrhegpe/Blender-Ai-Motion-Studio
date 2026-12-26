@@ -89,6 +89,10 @@ def archive_intro_text(plan,mesh_count=None):
     # is present; the old list remains unchanged for earlier courses.
     if {'deleteElements','bridgeEdges'} <= kinds:
         hint=' · '.join(word for kind,word in [('vertexBevel','圆角'),('deleteElements','删面'),('bridgeEdges','桥接'),('extrude','挤出'),('solidify','实体化')] if kind in kinds)
+        # A later real loft introduces another construction method. Do not
+        # let the earlier hardware topology conceal the appended operation.
+        if 'loft' in kinds:
+            hint += ' · 放样'
     if 'finalMeshObjectCount' in plan or 'finalPrimitiveCount' in plan:
         objects,primitives=plan.get('finalMeshObjectCount'),plan.get('finalPrimitiveCount')
         check(type(objects) is int and type(primitives) is int and 0<objects<=primitives and (mesh_count is None or mesh_count==primitives),'actual archive object/primitive count mismatch')

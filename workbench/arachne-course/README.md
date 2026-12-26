@@ -418,3 +418,45 @@ faces with consecutive collinear corners, despite positive render triangle
 areas; that observation does not establish the native kernel cause. Neither
 failed route is used for the final archive. Keep the scope local; these do
 not by themselves justify a new upstream PR.
+
+### Threading the existing two-slot slider
+
+`python workbench/arachne-course/threaded_slider_probe.py --buckle V5.arcd --runtime RUNTIME --out NEW_DIR`
+takes the actual previously verified buckle archive, not its Python author
+script. It extracts the registered GLB, independently evaluates all twelve
+embedded operations and compares each native CLI transaction to that prefix
+before adding three new operations: a guided loft, native vertexPatch to give
+the webbing a rounded rectangular cross section, and material assignment.
+The route is specific to the verified 44 × 32 × 4 mm buckle; arbitrary
+buckle geometry is refused rather than silently reused. The native loft
+has 32 control sections, 16 around each cross section and two samples per
+interval. All 1008 logical points map uniquely to its evaluated loft,
+max correspondence distance 3.73e-9 m. The final model has 2 editable objects;
+the first twelve checkpoints and final output were independently replayed
+byte-for-byte. The source archive remains unchanged.
+
+Run the independent static clearance and surface audits on the resulting
+directory, using its extracted `buckle-source.glb` as the reference:
+
+```bash
+python workbench/arachne-course/verify_threaded_slider.py NEW_DIR/final.glb \
+  --reference NEW_DIR/buckle-source.glb --belt-node 1 --out NEW_DIR/strap-geometry-proof.json
+python workbench/arachne-course/audit_threaded_slider.py NEW_DIR \
+  --reference NEW_DIR/buckle-source.glb
+```
+
+For this exact extruded buckle, every clipped belt triangle inside the
+buckle's thickness slab lies in one convex slot; the 320 clipped triangles
+have minimum supporting-line clearance 3.627 mm. Both holes are passed
+at both slab boundaries; measured cross sections are 28 × 1.4 mm.
+The independent audit rejects the two translated collision controls,
+tests 2174 non-shared-vertex AABB candidate triangle pairs, and compares all
+oriented POSITION/UV/NORMAL triples and node transforms across the material
+operation. The side section is reconstructed from actual triangle-plane
+intersections. This proves a relaxed static threading route, not a sewn
+locking loop, physical friction, load capacity, or shared-vertex self-overlap.
+
+The unchanged archive-only preview runner generated a 24.5-second native
+movie (516 teaching frames plus 72 camera-orbit frames, 588/588 decoded
+parity); its caption also includes the verified later loft capability.
+This is a local experiment, not a new Release or GUI-recorded course.

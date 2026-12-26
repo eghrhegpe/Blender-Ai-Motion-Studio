@@ -65,6 +65,11 @@ class NativeIntroTests(unittest.TestCase):
         self.assertEqual(words['footer'],'6 次原生操作 · 1 个网格对象')
         with self.assertRaises(ValueError):mod.archive_intro_text(plan,1)
         with self.assertRaises(ValueError):mod.archive_intro_text({**plan,'finalMeshObjectCount':3},2)
+        plan['rows'].append({'nativeType':'loft','committedMeshOperation':True})
+        plan.update(recipeOperations=7,finalMeshObjectCount=2,finalPrimitiveCount=3)
+        words,_=mod.archive_intro_text(plan,3)
+        self.assertEqual(words['hint'],'圆角 · 删面 · 桥接 · 挤出 · 放样')
+        self.assertEqual(words['footer'],'7 次原生操作 · 2 个网格对象')
 
     def test_common_hero_text_extent_respects_most_constrained_frame(self):
         words={"title":"海风 · 椭圆太阳镜","number":"","meta":"ARACHNE / 原生建模","subtitle":"从四边面网格开始","hint":"实际构造与材质","footer":"26 次原生操作"}
