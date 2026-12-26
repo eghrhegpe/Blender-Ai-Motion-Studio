@@ -48,6 +48,12 @@ if args.course in (".", "..") or Path(args.course).name != args.course:
 if args.presentation is not None and args.action!="build":
     usage_error("--presentation only applies to build")
 SHARED=args.presentation=="shared"
+# All build subprocesses (check/export, compiler, frame capture, cue and page)
+# inherit one explicit mode. Ambient variables cannot opt a legacy build in.
+if SHARED:
+    os.environ["MOTION_STUDIO_SHARED_PRESENTATION"]="1"
+else:
+    os.environ.pop("MOTION_STUDIO_SHARED_PRESENTATION",None)
 if SHARED != bool(args.v8_visuals):
     usage_error("--presentation shared requires --v8-visuals (and vice versa)")
 if SHARED and (args.share or args.theme):
@@ -688,6 +694,8 @@ def pack():
                 raise ValueError("shared presentation input changed")
             proof=json.loads((published/SHARED_PROOF).read_text(encoding="utf8"))
             if (proof.get("schema")!="bams.formal.shared.v1" or proof.get("verifiedGui") is not False
+                    or proof.get("timeline",{}).get("fps")!=30
+                    or proof.get("timeline",{}).get("introEnd")!=90
                     or proof.get("v8Sha256")!=mode.get("v8_sha256")
                     or proof.get("lessonSha256")!=digest(published/"lesson.mp4")
                     or proof.get("silentSha256")!=digest(base/"silent.mp4")

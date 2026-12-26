@@ -152,6 +152,33 @@ def build_player(item, entries, attribution=None):
     data["defaultFormat"] = preferred["row"]["format"]
     scene = item["id"]
     data["sourceCommit"] = preferred["row"]["sourceCommit"]
+    derived = preferred.get("observation")
+    observation_html = observation_button = observation_script = ""
+    if derived is not None:
+        plan = derived["plan"]
+        chapter = next(c for c in data["chapters"] if c["index"] == plan["chapter"])
+        data["observation"] = {
+            "src": Path(derived["out"]).name, "receipt": Path(derived["receiptOut"]).name,
+            "chapter": chapter["title"], "sourceRange": plan["sourceRange"],
+            "fps": plan["fps"], "frames": plan["encodedFrameCount"],
+            "durationSeconds": plan["durationSeconds"], "sampledCount": plan["sampledCount"],
+            "samples": [{"step": x["step"], "kind": x["kind"], "startFrame": x["startFrame"],
+                         "endFrame": x["endFrame"], "covered": [x["sourceStepsCoveredSincePrevious"][0],
+                                                                x["sourceStepsCoveredSincePrevious"][-1]]}
+                        for x in plan["sampledSequence"]],
+        }
+        secs = f"{plan['durationSeconds']:g}"
+        observation_button = f'<button type="button" id="openObservation" aria-pressed="false">布局观摩 · {secs}秒</button>'
+        observation_html = f'''<section id="layout-observation" class="scene-workspace" hidden>
+<section class="scene-card-panel"><div class="scene-panel-head">布局观摩 · {escape(chapter['title'])}</div>
+<div class="stage"><video id="observationVideo" controls playsinline preload="none" src="{escape(Path(derived['out']).name)}" aria-label="已验证布局观摩摘要"></video></div></section>
+<section class="operation scene-card-panel"><div class="scene-panel-head">原片对应状态</div>
+<p id="observationState">正在读取对应状态…</p><h2 id="observationPart"></h2><p id="observationCoverage"></p>
+<p class="note">节选仅覆盖有布局证明的完整一章；代表件与未分类状态保留，重复生长采用原片真实检查点。它不是完整逐件教程。</p>
+<div class="row"><button id="observationJump" type="button" disabled>回到该件完整步骤</button><button id="closeObservation" type="button">返回完整逐件</button></div>
+<p class="note"><a href="{escape(Path(derived['receiptOut']).name)}">查看实际帧映射与证据</a></p><p id="observationStatus" role="status"></p>
+</section></section>'''
+        observation_script = '<script src="observation-player.js"></script>'
     data_script = ("globalThis.ARACHNE_FULL = " + json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
                    .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ";\n")
     title = escape(item["title"])
@@ -174,14 +201,15 @@ def build_player(item, entries, attribution=None):
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · 完整逐件回放</title><link rel="stylesheet" href="../scene-theme.css"><link rel="stylesheet" href="full-player.css">
 <main><header><a href="../index.html">← 课程</a><span class="studio-brand">MOTION STUDIO / ARACHNE</span><h1>{title}</h1><span>{label} · {data['totalSteps']} 状态 · {len(data['chapters'])} 章</span></header>
-<div class="source-credit">{escape(attribution_summary_text(attribution))} · 原生 CLI</div>
-<div class="scene-workspace"><section class="scene-card-panel"><div class="scene-panel-head">操作演示</div><div class="stage"><video id="video" controls playsinline preload="metadata" src="{url}" aria-label="{title} 完整影片"></video></div></section>
+<div class="source-credit">{escape(attribution_summary_text(attribution))} · 原生 CLI {observation_button}</div>
+{observation_html}
+<div id="fullWorkspace" class="scene-workspace"><section class="scene-card-panel"><div class="scene-panel-head">操作演示</div><div class="stage"><video id="video" controls playsinline preload="metadata" src="{url}" aria-label="{title} 完整影片"></video></div></section>
 <section class="operation scene-card-panel" aria-label="当前部件"><div class="scene-panel-head">当前操作与参数</div>
 <div class="step-line"><span id="evidence"></span><span id="counter"></span></div>
 <h2 id="partName">载入逐件记录…</h2>
 <div id="teachingHUD" class="teaching-hud" aria-label="当前操作与参数"></div>
 <details id="detail"><summary>查看真实参数、候选界面值与 CLI</summary><div id="params"></div></details></section></div>
-<nav aria-label="逐件跟练控制">
+<nav id="fullNavigation" aria-label="逐件跟练控制">
 <div class="row"><label for="chapter">章节</label><select id="chapter" disabled></select></div>
 {batch_controls}
 <div class="row"><button id="prev" disabled aria-label="上一个部件">−1 步</button><button id="next" disabled aria-label="下一个部件">+1 步</button>
@@ -193,9 +221,12 @@ def build_player(item, entries, attribution=None):
 <p class="note" id="status" role="status">GUI 等效步骤未实证；不是原始键鼠录屏。</p>
 </nav>
 <footer><a id="fullDownload" href="{download}">下载完整 MP4</a><a href="../../docs/media/arachne/{scene}/tutorial.zip" download>完整离线 CLI 跟练包</a><a href="../../docs/media/arachne/{scene}/view.html">阶段导览</a><a href="../../docs/media/arachne/{scene}/player.html">历史窄窗版</a></footer>
-</main><script src="{scene}-data.js"></script><script src="native-route.js"></script><script src="full-player.js"></script></html>
+</main><script src="{scene}-data.js"></script><script src="native-route.js"></script><script src="full-player.js"></script>{observation_script}</html>
 """
-    return {player_output(scene): html.encode(), f"arachne/full/{scene}-data.js": data_script.encode(),
+    files = {player_output(scene): html.encode(), f"arachne/full/{scene}-data.js": data_script.encode(),
             "arachne/full/full-player.js": (HERE / "arachne_full_player.js").read_bytes(),
             "arachne/full/full-player.css": (HERE / "arachne_full_player.css").read_bytes(),
             "arachne/full/native-route.js": (HERE / "arachne_native_route.js").read_bytes()}
+    if derived is not None:
+        files["arachne/full/observation-player.js"] = (HERE / "arachne_observation_player.js").read_bytes()
+    return files

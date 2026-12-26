@@ -294,7 +294,8 @@ def _fit_values(pts,right,up):
  if max(size)<1e-6:return (210,0,0)
  z=min(790/max(size[0],1e-6),505/max(size[1],1e-6))
  # 小尺寸物体（如 0.16 m 圆环）不再被 227 上限卡住；大物体保持 V14 原取景
- if max(size)>=1:z=min(z,227)
+ # Explicit shared course presentation can fill the viewport at true scale.
+ if max(size)>=1 and not (os.environ.get('MOTION_STUDIO_SHARED_PRESENTATION')=='1' and L.get('camera_fit')=='frame'):z=min(z,227)
  return z,*((hi+lo)/2)
 
 def fit(t):

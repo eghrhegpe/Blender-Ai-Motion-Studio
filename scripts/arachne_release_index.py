@@ -8,9 +8,11 @@ from argparse import ArgumentParser
 from hashlib import sha256, file_digest
 from pathlib import Path
 import json
+import math
 import os
 import re
 import tempfile
+import subprocess
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
@@ -23,6 +25,7 @@ INDEX = "docs/media/arachne/full-releases.json"
 BASE = "docs/media/arachne"
 REPO = "eghrhegpe/Blender-Ai-Motion-Studio"
 GITHUB = f"https://github.com/{REPO}"
+MAX_LAYOUT_OBSERVATION_BYTES = 16 * 1024 * 1024  # separate bounded derived previews
 MAX_MIRROR_BYTES = 64 * 1024 * 1024  # total new media in one Pages build
 HEX = re.compile(r"[0-9a-f]{64}")
 HOSTS = {"api.github.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
@@ -218,10 +221,95 @@ def stage_navigation(row, release, folder):
     return arachne_full_player.navigation(row, manifest, steps)
 
 
-def stage(root, assets_dir):
+def stage_layout_observation(row, folder, remaining):
+    """Optional Pages derivative of one verified canonical Release; not a new Release."""
+    from arachne_layout_observation_media import build_media, verify_media
+    directory = folder / "layout-observation"
+    require(not directory.is_symlink(), "linked observation directory")
+    directory.mkdir(exist_ok=True)
+    movie, steps, manifest = (folder / row["video"]["file"], folder / "steps.json",
+                              folder / "frame-manifest.json")
+    output, proof = directory / "observation.mp4", directory / "receipt.json"
+    require(not output.is_symlink() and not proof.is_symlink(), "linked observation output")
+    source_bytes, manifest_bytes = steps.read_bytes(), manifest.read_bytes()
+    # Each Pages run independently authenticates release metadata and verifies
+    # the source film. Cached derivative is independently decode-verified, not
+    # just accepted based on its previous filename or public status.
+    result = None
+    if output.is_file() and proof.is_file() and output.stat().st_size <= remaining:
+        try:
+            result = verify_media(source_bytes, manifest_bytes, movie, row["manifestSHA256"],
+                                  output, load(proof), profile="web")
+        except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError):
+            result = None
+    if result is None:
+        with tempfile.TemporaryDirectory(dir=directory) as temp:
+            encoded = Path(temp) / output.name
+            result = build_media(source_bytes, manifest_bytes, movie, row["manifestSHA256"], encoded, profile="web")
+            require(encoded.stat().st_size <= remaining, "observation exceeds allocated site budget")
+            encoded.replace(output)
+    require(result["outputVideo"]["bytes"] <= remaining, "observation exceeds allocated site budget")
+    proof.write_text(json.dumps(result, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+    return {"receiptSha256": file_hash(proof), "video": result["outputVideo"]}
+
+
+def inspect_layout_observation(row, folder, record):
+    """Recompute the selected-state plan and bind the exact staged receipt/video.
+
+    Actual decoded pixel verification occurs in stage. This pure check neither
+    runs ffmpeg nor trusts an unbound extra source registry.
+    """
+    from arachne_layout_observation import build_observation
+    from arachne_layout_observation_media import WEB_MSE_CAP
+    if not isinstance(record, dict):
+        return None
+    directory = folder / "layout-observation"
+    if directory.is_symlink():
+        return None
+    proof = arachne_full_player.read_hashed(directory / "receipt.json", record.get("receiptSha256"))
+    require(proof["schema"] == "local-layout-observation-media-v1"
+            and proof["publicReleaseEligible"] is False and proof["sourceVideo"] == row["video"],
+            "wrong observation source identity")
+    plan = build_observation((folder / "steps.json").read_bytes(), (folder / "frame-manifest.json").read_bytes())
+    require(plan == proof["plan"] and plan["sourceManifestSha256"] == row["manifestSHA256"]
+            and proof["codecProfile"] == "h264-high-yuv420p",
+            "wrong observation timing or source digest")
+    output = record["video"]
+    require(output == proof["outputVideo"] and output["file"] == "observation.mp4"
+            and type(output["bytes"]) is int and 0 < output["bytes"] <= MAX_LAYOUT_OBSERVATION_BYTES
+            and isinstance(output["sha256"], str) and HEX.fullmatch(output["sha256"]),
+            "wrong observation output identity")
+    require(valid_file(directory / output["file"], output), "observation file digest mismatch")
+    pixels = proof["pixelVerification"]
+    def mse_ok(values):
+        return (isinstance(values, dict) and set(values) == {"avg", "y", "u", "v"}
+                and all(type(v) in (float, int) and math.isfinite(v) and 0 <= v <= WEB_MSE_CAP
+                        for v in values.values()))
+    require(pixels["kind"] == "decoded-per-frame-420-mse"
+            and pixels["framesCompared"] == plan["encodedFrameCount"]
+            and pixels["maximumAllowedMse"] == WEB_MSE_CAP
+            and mse_ok(pixels["maxDecodedMse"]), "observation mobile codec verification mismatch")
+    rows = proof["decodedSamples"]
+    require(len(rows) == len(plan["sampledSequence"]), "incomplete observation decoded samples")
+    for sample, step in zip(rows, plan["sampledSequence"]):
+        require(sample["step"] == step["step"] and sample["sourceFrame"] == step["sourceFrame"]
+                and sample["outputFrameRange"] == [step["startFrame"], step["endFrame"]]
+                and isinstance(sample["decodedYuvSha256"], str) and HEX.fullmatch(sample["decodedYuvSha256"])
+                and mse_ok(sample["maxDecodedMse"]),
+                "observation sample binding differs")
+    require(pixels["maxDecodedMse"] == {k: max(s["maxDecodedMse"][k] for s in rows) for k in pixels["maxDecodedMse"]},
+            "observation pixel maxima mismatch")
+    return {"mirror": directory / output["file"], "plan": plan,
+            "out": f"arachne/full/{row['scene']}-{row['format']}-observation.mp4",
+            "receipt": directory / "receipt.json",
+            "receiptOut": f"arachne/full/{row['scene']}-{row['format']}-observation.json"}
+
+
+def stage(root, assets_dir, *, layout_observation=False):
     works = load(Path(root) / BASE / "catalog.json")["works"]
     rows = read_index(root, works)
     remaining = MAX_MIRROR_BYTES
+    observation_remaining = MAX_LAYOUT_OBSERVATION_BYTES
     for row in sorted(rows, key=lambda r: (r["scene"], r["format"])):
         folder = Path(assets_dir) / row["tag"]
         require(folder.resolve().is_relative_to(Path(assets_dir).resolve()) and not folder.is_symlink(), "escaping release cache directory")
@@ -269,6 +357,15 @@ def stage(root, assets_dir):
                 timeline = stage_navigation(row, release, folder)
                 receipt["navigationManifestSha256"] = row["manifestSHA256"]
                 receipt["navigationStepsSha256"] = timeline["stepsSha256"]
+                if layout_observation and observation_remaining > 0:
+                    try:
+                        derived = stage_layout_observation(row, folder, observation_remaining)
+                        receipt["layoutObservation"] = derived
+                        observation_remaining -= derived["video"]["bytes"]
+                        print(f"Arachne {row['scene']} {row['format']}: verified layout observation ready")
+                    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.SubprocessError) as exc:
+                        print(f"Arachne {row['scene']} {row['format']}: layout observation unavailable ({error_kind(exc)})")
+
             except (OSError, URLError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
                 # No navigation receipt this run: stale cached metadata is not advertised.
                 print(f"Arachne {row['scene']} {row['format']}: chapter navigation unavailable ({error_kind(exc)})")
@@ -314,7 +411,14 @@ def inspect(root, works, assets_dir):
                     timeline = candidate
             except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
                 pass
+        observation = None
+        if timeline is not None and receipt.get("layoutObservation") is not None:
+            try:
+                observation = inspect_layout_observation(row, folder, receipt["layoutObservation"])
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
+                pass
         result[row["scene"]].append({"row": row, "download": download, "mirror": mirror, "navigation": timeline,
+                                    "observation": observation,
                                     "out": f"arachne/full/{row['scene']}-{row['format']}.mp4"})
     return result
 
@@ -323,5 +427,6 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("."))
     p.add_argument("--assets-dir", required=True, type=Path)
+    p.add_argument("--layout-observation", action="store_true", help="derive verified bounded chapter previews")
     a = p.parse_args()
-    stage(a.root, a.assets_dir)
+    stage(a.root, a.assets_dir, layout_observation=a.layout_observation)

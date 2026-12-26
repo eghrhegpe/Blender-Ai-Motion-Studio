@@ -1,0 +1,110 @@
+{
+  "n19": {
+    "source": {
+      "file": "n19-full-landscape.mp4",
+      "bytes": 12971599,
+      "sha256": "51d52603da563e6d9eb81408a683da0b851b84f013e1c7cf1ee8b5e17956d52c"
+    },
+    "sourceStepsSha256": "76007d04a1afb914d72aacf9756f4a34e819ad88e148aa21577dac5b83a2b276",
+    "sourceManifestSha256": "237d4873cf4272059268d2c962abe83c9b54badc01e00148f8a62a9b26b38137",
+    "chapter": 3,
+    "sourceRange": [
+      8,
+      105
+    ],
+    "sourceStateCount": 98,
+    "sampledCount": 65,
+    "omittedCount": 33,
+    "durationSeconds": 63.5,
+    "exactDecodedFrames": 1524,
+    "webOutput": {
+      "file": "observation.mp4",
+      "sha256": "dc8fea3a778708575156548891d9d7421d15a0115320afdaf26970fd78d4b275",
+      "bytes": 2271092
+    },
+    "codecProfile": "h264-high-yuv420p",
+    "pixelVerification": {
+      "kind": "decoded-per-frame-420-mse",
+      "framesCompared": 1524,
+      "maximumAllowedMse": 0.25,
+      "maxDecodedMse": {
+        "avg": 0.01,
+        "y": 0.01,
+        "u": 0.0,
+        "v": 0.0
+      }
+    }
+  },
+  "n20": {
+    "source": {
+      "file": "n20-full-landscape.mp4",
+      "bytes": 18490449,
+      "sha256": "cbda51be01467b321975f9f1f86b5531d7a5150ee934f1b0be50e53113c864e9"
+    },
+    "sourceStepsSha256": "620458d6608e8b34c7b9051cc9bc91dc7f843e79355363f84140fccb8b19e910",
+    "sourceManifestSha256": "bb15363f33fe2106db3be8eaa41d583f1e02e08e6a4bf35ddca3d41faa3d384b",
+    "chapter": 1,
+    "sourceRange": [
+      1,
+      71
+    ],
+    "sourceStateCount": 71,
+    "sampledCount": 22,
+    "omittedCount": 49,
+    "durationSeconds": 19.0,
+    "exactDecodedFrames": 456,
+    "webOutput": {
+      "file": "observation.mp4",
+      "sha256": "e1a750b9c4254e6f5eb70a138c97a1a3a60d2f2350f0207cb3d62987d7d46e13",
+      "bytes": 838538
+    },
+    "codecProfile": "h264-high-yuv420p",
+    "pixelVerification": {
+      "kind": "decoded-per-frame-420-mse",
+      "framesCompared": 456,
+      "maximumAllowedMse": 0.25,
+      "maxDecodedMse": {
+        "avg": 0.01,
+        "y": 0.01,
+        "u": 0.0,
+        "v": 0.0
+      }
+    }
+  },
+  "n21": {
+    "source": {
+      "file": "n21-full-landscape.mp4",
+      "bytes": 23592425,
+      "sha256": "cee1fb6024320c0e26322a0adff99dd54a1132e16a07cbe40e70e75e9cc4a9ff"
+    },
+    "sourceStepsSha256": "f198b201e397fb4dbf48b2b9d7f7a61ca490fb8b5e16cf6179825d86fa508b32",
+    "sourceManifestSha256": "993749bf9be3af9ecbd6b0b29d5b3d19d651e9a4596a8d993867fa9462527485",
+    "chapter": 1,
+    "sourceRange": [
+      1,
+      184
+    ],
+    "sourceStateCount": 184,
+    "sampledCount": 45,
+    "omittedCount": 139,
+    "durationSeconds": 34.5,
+    "exactDecodedFrames": 828,
+    "webOutput": {
+      "file": "observation.mp4",
+      "sha256": "b29ef8c9e2b023edf06f00346b639e00c1fb99c4c839e92bf2bd0b31bd8e3826",
+      "bytes": 1601467
+    },
+    "codecProfile": "h264-high-yuv420p",
+    "pixelVerification": {
+      "kind": "decoded-per-frame-420-mse",
+      "framesCompared": 828,
+      "maximumAllowedMse": 0.25,
+      "maxDecodedMse": {
+        "avg": 0.01,
+        "y": 0.01,
+        "u": 0.0,
+        "v": 0.0
+      }
+    }
+  }
+}

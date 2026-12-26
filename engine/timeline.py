@@ -1,10 +1,23 @@
 """V12: all cue times are integer video frames within a step."""
 from dataclasses import dataclass
 from math import asin, sin
-from scene import S
+import os
+from scene import S, ease
 
 FPS = 30
-intro = 2
+# Explicit shared formal builds use a complete 3-second hero; legacy films
+# keep their original 2-second timeline. Every consumer imports this value.
+shared_presentation = os.environ.get("MOTION_STUDIO_SHARED_PRESENTATION") == "1"
+intro = 3 if shared_presentation else 2
+
+def hero_motion(t, start, stop, ending=False):
+    """Source orbit plus eased progress, shared intro has a sampled 15° arc."""
+    if shared_presentation and not ending:
+        stop = start + (-15 if stop < start else 15)
+    span = 3.3 if ending else (intro - 1/FPS if shared_presentation else 2.65)
+    u = ease(t/span)
+    return u, start + (stop-start)*(1-u if ending else u)
+
 # V23 flow: typed prefixes that do not move geometry advance at typing speed; only
 # key beats that actually move the viewport keep a full travel + pause gap.
 LEAD = 6            # step start -> first key cue

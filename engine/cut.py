@@ -43,9 +43,9 @@ def _text_width(face,text):
 
 def hero(t,ending=False):
  perf.inc('cut.hero')
- u=ease(t/(3.3 if ending else 2.65))
  start,stop,height=L.get('hero',[15,45,22])
- az=radians(start+(stop-start)*(1-u if ending else u));el=radians(height+4*(u if ending else 1-u))
+ u,azimuth=hero_motion(t,start,stop,ending)
+ az=radians(azimuth);el=radians(height+4*(u if ending else 1-u))
  c,s=cos(az),sin(az);h,g=sin(el),cos(el)
  right,up,eye=(c,s,0),(-s*h,c*h,g),(s*g,-c*g,h)
  points=_final_pts@np.array([right,up]).T

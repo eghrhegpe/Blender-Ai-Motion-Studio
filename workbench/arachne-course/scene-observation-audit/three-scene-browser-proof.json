@@ -1,0 +1,50 @@
+[
+  {
+    "scene": "n19",
+    "width": 390,
+    "duration": 63.5,
+    "sampledStep": 43,
+    "sourceSeek": true,
+    "errors": []
+  },
+  {
+    "scene": "n19",
+    "width": 1280,
+    "duration": 63.5,
+    "sampledStep": 43,
+    "sourceSeek": true,
+    "errors": []
+  },
+  {
+    "scene": "n20",
+    "width": 390,
+    "duration": 19,
+    "sampledStep": 27,
+    "sourceSeek": true,
+    "errors": []
+  },
+  {
+    "scene": "n20",
+    "width": 1280,
+    "duration": 19,
+    "sampledStep": 27,
+    "sourceSeek": true,
+    "errors": []
+  },
+  {
+    "scene": "n21",
+    "width": 390,
+    "duration": 34.5,
+    "sampledStep": 11,
+    "sourceSeek": true,
+    "errors": []
+  },
+  {
+    "scene": "n21",
+    "width": 1280,
+    "duration": 34.5,
+    "sampledStep": 11,
+    "sourceSeek": true,
+    "errors": []
+  }
+]

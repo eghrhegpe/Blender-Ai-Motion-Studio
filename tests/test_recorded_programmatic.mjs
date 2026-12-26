@@ -28,6 +28,25 @@ test('open boundary is selected by declared compiler context; reselection preser
  for(const i of [1,4]){assert.equal(openBoundaryExtrudeContext(history,i),true);assert.deepEqual(declaredBamsRoute(history,i),{level:'equivalent-derived',reason:null});}
  for(const h of [[face,E],[...history,face,E],[...history,face,step('I',['0.01'],true),E],[...history,step('EXIT',[],true),step('TAB',[],true),E],[...history,step('ALL',[],true),E]])assert.equal(openBoundaryExtrudeContext(h,h.length-1),false);
 });
+test('explicit multi-face and edge-loop scopes are declared before verification, and reset by selection',()=>{
+ const single=step('FACE',[],true,{normal:'+X',near:[1,2,3]});
+ const multi=step('FACE',[],true,{normal:'+X',near:[[1,2,3],[1,4,3]]});
+ const edge=step('LOOP',[],true,{near:[1,2,3]});
+ const E=step('E',['X','.045'],true),S=step('S',['Y','.82'],true),G=step('G',['Z','.01'],true);
+ assert.equal(declaredBamsRoute([multi],0).reason,'multi-face-target-not-implemented');
+ for(const h of [[multi,E],[multi,E,G,E]])assert.equal(declaredBamsRoute(h,h.length-1).reason,'multi-face-extrude-not-implemented');
+ assert.equal(declaredBamsRoute([multi,E,G,S],3).reason,'multi-face-edit-scale-not-implemented');
+ assert.equal(declaredBamsRoute([edge,G,E],2).reason,'edge-loop-extrude-not-implemented');
+ // A fresh single-face/vertex selection cannot inherit a stale multi-scope.
+ for(const h of [[multi,single,E],[multi,step('VERT',[],true),S],[edge,single,E],[multi,step('TAB',[],true),E]])
+  assert.equal(declaredBamsRoute(h,h.length-1).level,'equivalent-derived');
+ // Invalid or absent nested target shape is not an escape from verification.
+ for(const near of [[[1,2,3]],[[1,2,3],[1,2]],[[1,2,3],[1,NaN,3]],null])
+  assert.equal(declaredBamsRoute([step('FACE',[],true,{normal:'+X',near}),E],1).level,'equivalent-derived');
+ // Actual extrusion from an explicitly deleted-face boundary remains equivalent.
+ const boundary=[step('DELETE_FACE',[],true),E,G,E];
+ assert.equal(declaredBamsRoute(boundary,3).level,'equivalent-derived');
+});
 function load(){
  const host=JSON.parse(fs.readFileSync(path.join(proofDir,'trusted-host-manifest.json')));
  const shared=Object.fromEntries(Object.entries(host.files).map(([k,p])=>[k,fs.readFileSync(path.resolve(proofDir,p))]));
@@ -97,4 +116,54 @@ test('actual compositor checks decoded RGB digest before placing a programmatic 
  const {overlay}=await import(pathToFileURL(path.resolve(process.env.BAMS_V8_VISUALS)));
  const bad=alterFacts(input,f=>{f.source.rawPixelSha256='0'.repeat(64);});
  await assert.rejects(composeBamsRawFrame({overlay,...bad}),/RGB pixel digest mismatch/);
+});
+
+const migrationProofs=JSON.parse(process.env.BAMS_MIGRATION_PROOFS??'{}');
+test('actual multi-face/edge-loop scope preserves source-only evidence and rejects narrowed selections',
+ {skip:!migrationProofs['tshirt-d']?'actual tshirt-d composed frames required':false},()=>{
+ const dir=migrationProofs['tshirt-d'];
+ const host=JSON.parse(fs.readFileSync(path.join(dir,'trusted-host-manifest.json')));
+ const shared=Object.fromEntries(Object.entries(host.files).map(([k,p])=>[k,fs.readFileSync(path.resolve(dir,p))]));
+ const scopes=new Map([[27,'edge-loop-extrude-not-implemented'],[34,'multi-face-target-not-implemented'],
+   [35,'multi-face-extrude-not-implemented'],[37,'multi-face-extrude-not-implemented'],
+   [39,'multi-face-edit-scale-not-implemented'],[40,'multi-face-edit-scale-not-implemented'],[41,'multi-face-extrude-not-implemented']]);
+ const found=new Set();
+ for(const row of host.frames){
+  const stem=path.join(dir,'raw','frame-'+String(row.frame).padStart(6,'0'));
+  const input={...shared,rawBytes:fs.readFileSync(stem+'.raw.png'),factsBytes:fs.readFileSync(stem+'.json'),compiledStepBytes:fs.readFileSync(stem+'.compiled-step.json'),expected:{...host.expected,...row.expected}};
+  const n=input.expected.stepIndex;
+  if(!scopes.has(n))continue;
+  found.add(n);
+  const out=verifyCompiledBamsEvidence(input);
+  assert(out.verified,'step '+n+': '+out.reason);
+  assert.equal(out.verified.level,'recorded-programmatic');
+  assert.equal(out.verified.recorded.reason,scopes.get(n));
+  assert.deepEqual(out.verified.keys,[]);
+  const corrupted=sourceCorruption(input,'topologyBytes',values=>{
+   const t=values[n===34?n-1:n-2];
+   if(n===27)t.sel[1]=[];else t.sel[2]=t.sel[2].slice(0,1);
+  });
+  rejects(corrupted,/source (operation|target) lacks/);
+ }
+ assert.deepEqual(found,new Set(scopes.keys()));
+});
+
+test('actual cup legacy bevel hint is accepted only with canonical sequence and source geometry',
+ {skip:!migrationProofs.cup?'actual cup composed frame required':false},()=>{
+ const dir=migrationProofs.cup;
+ const host=JSON.parse(fs.readFileSync(path.join(dir,'trusted-host-manifest.json')));
+ const shared=Object.fromEntries(Object.entries(host.files).map(([k,p])=>[k,fs.readFileSync(path.resolve(dir,p))]));
+ const row=host.frames.find(r=>r.expected.stepIndex===12);assert(row);
+ const stem=path.join(dir,'raw','frame-'+String(row.frame).padStart(6,'0'));
+ const input={...shared,rawBytes:fs.readFileSync(stem+'.raw.png'),factsBytes:fs.readFileSync(stem+'.json'),compiledStepBytes:fs.readFileSync(stem+'.compiled-step.json'),expected:{...host.expected,...row.expected}};
+ const out=verifyCompiledBamsEvidence(input);
+ assert(out.verified,out.reason);
+ assert.equal(out.verified.level,'equivalent-derived');
+ assert.deepEqual(out.verified.sequence,['Ctrl+B','3段','0.06','Enter']);
+ assert.equal(out.verified.dimension,'倒角 60 mm · 3段');
+ // Rebound source with a conflicting sequence must fail rather than being
+ // downgraded because the old lesson has a less specific hint.
+ const rows=JSON.parse(input.compiledBytes);rows[11].keys='Ctrl+B → 2段 → 0.06 → Enter';
+ const compiledBytes=Buffer.from(JSON.stringify(rows));
+ rejects({...input,compiledBytes,expected:{...input.expected,compiledSha256:sha(compiledBytes)}},/bevel route mismatch/);
 });

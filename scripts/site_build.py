@@ -1639,6 +1639,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             for entry in entries:
                 if entry["mirror"] is not None:
                     files[entry["out"]] = entry["mirror"].read_bytes()
+                observation = entry.get("observation")
+                if observation is not None:
+                    files[observation["out"]] = observation["mirror"].read_bytes()
+                    files[observation["receiptOut"]] = observation["receipt"].read_bytes()
         for item in plan.gallery_works:
             entries = plan.gallery_full.get(item["id"], [])
             for path, content in arachne_full_player.build_player(item, entries, attribution=plan.attributions.get(item["id"])).items():

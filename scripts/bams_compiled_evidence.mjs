@@ -168,6 +168,17 @@ export function openBoundaryExtrudeContext(compiled,idx){
  let j=idx-1;while(j>=0&&compiled[j].in_edit&&preservesOpenRing.has(compiled[j].op))j--;
  return j>=0&&compiled[j].in_edit&&compiled[j].op==='DELETE_FACE';
 }
+// The compiler carries explicit multi-target FACE selection (nested near)
+// and LOOP selection. Only known selection-preserving commands may propagate
+// that scope; unsupported or ambiguous intervening commands end the proof.
+// This classification is independent of mesh verification outcomes.
+const multiFaceTarget=c=>c?.op==='FACE'&&Array.isArray(c.near)&&c.near.length>1&&c.near.every(p=>vec(p,3));
+const preservesExplicitSelection=new Set(['E','S','G','R','TS','TOP','FRONT','PIVOT']);
+function explicitSelectionContext(compiled,idx){
+ let j=idx-1;
+ while(j>=0&&compiled[j].in_edit&&preservesExplicitSelection.has(compiled[j].op))j--;
+ return j>=0&&compiled[j].in_edit?compiled[j]:null;
+}
 export function declaredBamsRoute(compiled,idx){
  const c=compiled[idx];assert(c&&typeof c.op==='string'&&Array.isArray(c.args),'missing compiled operation');
  const a=c.args;let reason=null;
@@ -176,12 +187,19 @@ export function declaredBamsRoute(compiled,idx){
   if(a.length===2&&!/^[XYZ]$/.test(a[0]))reason='scale-axis-variant-not-implemented';
   else if(c.in_edit&&a.length!==2)reason='edit-scale-uniform-not-implemented';
   else if(c.in_edit&&compiled.slice(0,idx).filter(x=>x.op==='PIVOT').at(-1)?.args[0]==='CURSOR')reason='cursor-pivot-scale-not-implemented';
+  else if(c.in_edit&&multiFaceTarget(explicitSelectionContext(compiled,idx)))reason='multi-face-edit-scale-not-implemented';
  }else if(c.op==='R'&&!c.in_edit)reason='object-rotation-not-implemented';
  else if(c.op==='D'&&(c.in_edit||a.length!==2))reason='duplicate-variant-not-implemented';
  else if(c.op==='FACE'&&!c.normal)reason='face-target-variant-not-implemented';
+ else if(c.op==='FACE'&&multiFaceTarget(c))reason='multi-face-target-not-implemented';
  else if(c.op==='BEVEL'&&a.length!==2)reason='bevel-variant-not-implemented';
  else if(c.op==='CYL'&&c.segments>128)reason='cylinder-segment-variant-not-implemented';
  else if(c.op==='E'&&a.length!==2)reason='extrude-variant-not-implemented';
+ else if(c.op==='E'&&c.in_edit&&!openBoundaryExtrudeContext(compiled,idx)){
+  const selected=explicitSelectionContext(compiled,idx);
+  if(multiFaceTarget(selected))reason='multi-face-extrude-not-implemented';
+  else if(selected?.op==='LOOP')reason='edge-loop-extrude-not-implemented';
+ }
  return Object.freeze({level:reason?'recorded-programmatic':'equivalent-derived',reason});
 }
 function recordedRoute(d,idx,capability){
@@ -198,6 +216,15 @@ function recordedRoute(d,idx,capability){
  if(['CYL','CIRC','CRAD','SEG'].includes(c.op))keys.push('segments');
  if(c.op==='D')keys.push('linked');
  if(c.name)keys.push('name');
+ // A known source scope still must be reflected by the real topology.
+ // A malformed single-face route cannot be disguised as a multi-face fallback.
+ const before=d.topology[idx-1],after=d.topology[idx];
+ if(capability.reason==='multi-face-target-not-implemented')
+  assert(after?.mode==='FACE'&&after.sel[2].length>1,'multi-face source target lacks multiple selected faces');
+ if(['multi-face-extrude-not-implemented','multi-face-edit-scale-not-implemented'].includes(capability.reason))
+  assert(before?.mode==='FACE'&&before.sel[2].length>1&&after?.mode==='FACE'&&after.sel[2].length>1,'multi-face source operation lacks multiple selected faces');
+ if(capability.reason==='edge-loop-extrude-not-implemented')
+  assert(before?.mode==='EDGE'&&before.sel[1].length>0&&before.sel[2].length===0&&after?.mode==='EDGE'&&after.sel[1].length>0&&after.sel[2].length===0,'edge-loop source operation lacks an edge-only selection');
  const parameters=Object.fromEntries(keys.map(k=>[k,Array.isArray(c[k])?Object.freeze([...c[k]]):c[k]]));
  const command=[c.op,...c.args].join(' ');
  const axis=c.axis&&!c.args.includes(c.axis)?' · '+c.axis+'轴':'';
@@ -356,7 +383,7 @@ function measureRoute(d,idx){
   noargs();same();assert(b&&a&&b.mode==='EDGE'&&equal(seq,['Alt+A'])&&a.mode==='EDGE'&&equal(b.v,a.v)&&equal(b.e,a.e)&&equal(b.f,a.f)&&a.sel.every(g=>g.length===0),'actual clear-selection state mismatch');
   dimension='选区清空';menu='';
  }else if(op==='BEVEL'){
-  actual();const [w,n]=arg;positive(w);assert(c.in_edit&&arg.length===2&&/^[0-9]+$/.test(n)&&Number(n)>=1&&Number(n)<=12&&equal(seq,['Ctrl+B',n+'段',w,'Enter'])&&c.hints[1]==='移动鼠标并滚动到 '+n+' 段','bevel route mismatch');
+  actual();const [w,n]=arg;positive(w);assert(c.in_edit&&arg.length===2&&/^[0-9]+$/.test(n)&&Number(n)>=1&&Number(n)<=12&&equal(seq,['Ctrl+B',n+'段',w,'Enter'])&&['移动鼠标并滚动到 '+n+' 段','移动鼠标后滚动'].includes(c.hints[1]),'bevel route mismatch');
   assert(b&&a&&b.sel[1].length>0&&a.v.length>b.v.length&&a.f.length>b.f.length,'actual selected topology does not show bevel result');
   keys=['Ctrl+B',w,'Enter'];menu='Ctrl+B 后滚轮调至 '+n+' 段';dimension='倒角 '+Number((Number(w)*1000).toFixed(4))+' mm · '+(n==='2'?'两':n)+'段';dimensionBasis='bound compiled BEVEL width/segments and observed mesh topology change; not direct geometric width measurement';
  }

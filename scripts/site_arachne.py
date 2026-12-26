@@ -126,6 +126,11 @@ def render_gallery(plan):
         primary = e(rel_url(out, arachne_full_player.player_output(wid)), quote=True) if ready else online
         label = "完整逐件回放 →" if ready else "观看与章节回放 →"
         short_link = f'<a class="btn small" href="{online}">阶段导览</a>' if ready else ""
+        preferred = sorted(ready, key=lambda e: (e["row"]["format"] != "portrait", e["row"]["format"]))[0] if ready else None
+        observation = preferred.get("observation") if preferred else None
+        observe_link = (f'<a class="btn small" href="{primary}#layout-observation">布局观摩摘要 · {observation["plan"]["durationSeconds"]:g} 秒</a>'
+                        if observation is not None else "")
+
         cards.append(f'''<article class="arachne-card" id="{wid}">
   <img src="{a(scene_cover(item))}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="1200" height="675">
   <div class="arachne-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
@@ -134,7 +139,7 @@ def render_gallery(plan):
   {render_attribution_details(getattr(plan,"attributions",{}).get(wid))}
   <p class="arachne-meta">{item["parts"]} 件 · 阶段导览 {item["chapters"]} 章 / {item["duration"]:g} 秒</p>
   <div class="cta-row"><a class="btn primary" href="{primary}">{label}</a>
-  {short_link}</div>
+  {short_link}{observe_link}</div>
   <p class="arachne-evidence">{e(item["geometry"])}</p>{full_entry}
   <details class="arachne-downloads"><summary>工程、成片与离线资料</summary>
   <div class="cta-row"><a class="btn small" href="{a("scene.arcd")}" download>原生 ARCD</a>

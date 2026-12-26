@@ -47,3 +47,9 @@ video{width:100%;height:auto;object-fit:contain}
 .semantic-dimension,.semantic-route{flex:0 0 100%;background:var(--highlight);border:1px solid var(--rule);border-radius:var(--key-radius);padding:.55rem .7rem;color:var(--highlight-text);font-size:.9rem;display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;line-height:1.45}
 .semantic-route{background:var(--panel);color:var(--secondary)}
 .semantic-route kbd{display:inline-block;padding:.28rem .5rem;border-radius:var(--key-radius);border:1px solid var(--rule);background:var(--cap-done);color:var(--primary);font-weight:600}
+[hidden]{display:none!important}
+#openObservation{margin-left:.5rem;background:var(--button)}
+#openObservation[aria-pressed=true]{background:var(--primary);color:var(--on-accent)}
+#layout-observation .operation .row{padding:.4rem 0}
+#observationState{color:var(--primary);font-size:.85rem}
+#observationCoverage{color:var(--secondary)}
