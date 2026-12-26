@@ -6,8 +6,8 @@ import fs from 'node:fs/promises';
 import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,visibleAutoDetailSteps} from './arachne_visibility_reveal.mjs';
 import {targetSafeOverlay} from './arachne_target_callout.mjs';
 import {HUD_SCRIM,makeHudBackdrop} from './arachne_hud_backdrop.mjs';
-import {chapterHeading,archivedCandidate,layoutCue,directorReason} from './arachne_hud.mjs';
-import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
+import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
+import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,autoDetailPanel,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -63,7 +63,8 @@ const detailSteps=arg['--detail-steps']==='auto'?visibleAutoDetailSteps(director
 if(arg['--detail-steps']==='auto'&&!detailSteps.length)throw Error('No proven representative states for auto detail');
 if(detailSteps.length&&(!director||width!==1280||height!==720||typeof prepareNativePopover!=='function'||new Set(detailSteps).size!==detailSteps.length||detailSteps.some(n=>!Number.isInteger(n)||!director.frames.some(f=>f.sourceStep===n&&f.representative))))throw Error('Detail steps require distinct directed representative states and 1280x720 native capture');
 const visibilityClose=validateVisibilityClose(director,detailSteps);
-const detailCache=new Map(),detailTransitions=detailSteps.length?buildDetailTransitionMap(director.frames,detailSteps):new Map();
+const autoDetailLayout=director?.visibilityClose?.policy==='first-blocked-pair-v1';
+const detailCache=new Map(),detailTransitions=detailSteps.length?buildDetailTransitionMap(director.frames,detailSteps,autoDetailLayout):new Map();
 const descriptorFile=arg['--runtime-descriptor']||arg['--runtime-json'];
 const desc=descriptorFile?JSON.parse(await fs.readFile(descriptorFile,'utf8')):null;
 const expectedPlatforms=process.platform==='win32'?['windows-x64','win32-x64']:['linux-x64'];
@@ -98,6 +99,7 @@ if(director){
   if(!plan.chapters.length||plan.chapters.at(-1).phase!==chapter)plan.chapters.push({phase:chapter,start:row.frame*fps/director.fps,label:String(chapter).padStart(2,'0')});
  }
 }
+manifest.hudPresentation='compact-hud-v1';
 if(visibilityClose)manifest.visibilityClose=visibilityClose;
 if(detailSteps.length){manifest.detailSteps=detailSteps;manifest.detailCaptures=[];manifest.detailPresentation='whole-source context ease + fixed independent native closeview fade; unchanged native camera';}
 const write=()=>fs.writeFile(path.join(out,'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
@@ -142,7 +144,7 @@ async function compositeNative(row){
  const anchor=row.anchor?row.anchor.map((v,k)=>v*(k?scaleY:scaleX)):null;
  const chapterCue=!derived&&chapterStart?String(s.chapterCue||s.chapterTitle).split('；')[0]:'';
  const cue=chapterCue||candidateText||'';
- const f=derived?{kind:'operation',index:(i+1)*seconds*fps-1,phase:spec.glassAnnex.chapter??spec.chapters.length,confirmed:true,op:{title:'玻璃透射材质导入',status:'独立材质派生 · 最终原生工程状态',keys:[],detail:glassNodes.length+' 块采光板 · KHR_materials_transmission'}}:{kind:'operation',index:(i+1)*seconds*fps-1,phase:s.chapter,active:anchor?i:null,activeLabel:'当前新增 · '+(human||source),confirmed:true,op:{title:'添加'+shape+(human?' · '+human:''),status:(spec.perPartReplayVerified?'逐件 CLI 配方已验证':'原生 CLI 配方')+' · GUI 未核验',keys:[],cue,detail:anchor?'':dim,annotation:dim}};
+ let f=derived?{kind:'operation',index:(i+1)*seconds*fps-1,phase:spec.glassAnnex.chapter??spec.chapters.length,confirmed:true,op:{title:'玻璃透射材质导入',status:'独立材质派生 · 最终原生工程状态',keys:[],detail:glassNodes.length+' 块采光板 · KHR_materials_transmission'}}:{kind:'operation',index:(i+1)*seconds*fps-1,phase:s.chapter,active:anchor?i:null,activeLabel:'当前新增 · '+(human||source),confirmed:true,op:{title:'添加'+shape+(human?' · '+human:''),status:(spec.perPartReplayVerified?'逐件 CLI 配方已验证':'原生 CLI 配方')+' · GUI 未核验',keys:[],cue,detail:anchor?'':dim,annotation:dim}};
  plan.visual.theme=chapterHeading(spec,f.phase,s?.chapterTitle??spec.glassAnnex?.chapterTitle,portrait);
  if(!derived&&chapterCue&&candidate)f.op.value=candidateText;
  if(director){
@@ -218,14 +220,14 @@ async function compositeNative(row){
    if(pop){
     // A deterministic card position in reserved space eliminates frame-to-frame
     // V8 nearest-position jitter. Retain exact V8 size, locator and overlay.
-    Object.assign(pop,detailPanelPosition);
+    Object.assign(pop,detailPanelPosition,autoDetailLayout?autoDetailPanel:{});
     const qx=Math.max(pop.x,Math.min(pop.x+pop.width,pop.point[0])),qy=Math.max(pop.y,Math.min(pop.y+pop.height,pop.point[1]));
     pop.score=Math.hypot(qx-pop.point[0],qy-pop.point[1])+.18*Math.abs(pop.y+pop.height/2-pop.point[1]);
     if(!verifyReservedPanel(pop,t,width,height))throw Error('Unsafe reserved detail placement');
     const halo=await sharp(layoutNative).extract({left:pop.x-8,top:pop.y-8,width:pop.width+16,height:pop.height+16}).ensureAlpha().raw().toBuffer();
     if(hasOccupiedAlpha(halo))throw Error('Detail card safety halo contains model alpha');
     if(!cached.tightCrop){
-     const [left,top,cropWidth,cropHeight]=detailCrop(cached.capture.rect,width,height);
+     const [left,top,cropWidth,cropHeight]=detailCrop(cached.capture.rect,width,height,autoDetailLayout);
      const png=await sharp(cached.detail).extract({left,top,width:cropWidth,height:cropHeight}).resize(pop.rw,pop.rh).flatten({background:"#182a33"}).png().toBuffer();
      cached.tightCrop={sourceCrop:[left,top,cropWidth,cropHeight],png:png.toString("base64")};
     }
@@ -237,12 +239,30 @@ async function compositeNative(row){
   }
  }
  const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer();
+ // V9 compacts the surface only after existing detail and callout data are
+ // prepared. Unexecuted GUI candidates and full previous captions remain in
+ // the frame manifest; native geometry, camera, raw RGBA and popover unchanged.
+ const layout=director?layoutCue(director.sourceGroup,i+1):'';
+ const uniqueCue=layout?layout.replace(/^布局观察 · /,''):
+   shot?.why==='first material variant'&&p?.material?.color?'材质 '+p.material.color:'';
+ const fullEvidenceFrame=f;
+ const compactOpts={nativeSource:true,width:W,part:human||source,
+  usePartInTitle:!derived&&f.active==null&&!f.popover,semanticCue:uniqueCue,
+  sourceStep:s,step:i+1};
+ let compact=compactHud(f,compactOpts);
+ f=compact.frame;
  let hudSource;
  if(visibilityReveal){
   // The native low camera has an authentic ray anchor and actual-mesh
   // projections from its captured viewport. The V8 card must not cover it.
   const overlayRect=rect=>rect?.map((v,k)=>v*(k%2?scaleY:scaleX))??null;
-  const safe=targetSafeOverlay({overlay,frame:f,render:r,plan,targetRect:overlayRect(row.targetRect),groupRect:overlayRect(row.visibilityGroupRect)});
+  let safe=targetSafeOverlay({overlay,frame:f,render:r,plan,targetRect:overlayRect(row.targetRect),groupRect:overlayRect(row.visibilityGroupRect)});
+  if(safe.placement.mode==='anchor-only'){
+   compact=compactHud(fullEvidenceFrame,{...compactOpts,usePartInTitle:true});
+   f=compact.frame;
+   safe=targetSafeOverlay({overlay,frame:f,render:r,plan,targetRect:overlayRect(row.targetRect),groupRect:overlayRect(row.visibilityGroupRect)});
+   compact.evidence.visible.detail=f.op.detail||f.op.annotation||'';
+  }
   visibilityReveal.calloutPlacement=safe.placement;
   hudSource=safe.svg;
  }else hudSource=overlay(f,r,plan);
@@ -263,7 +283,7 @@ async function compositeNative(row){
  }
  if(!director&&manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
  await fs.writeFile(path.join(out,file),png);
- manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false});
+ manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false,hud:compact.evidence});
  if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.actualCamera=row.actualCamera;if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
  manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
  if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',captures);}

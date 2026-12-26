@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_director_verify import (_schedule_transition,_transition_records,
-    _fade_errors,_check_context,_check_composited_context)
+    _fade_errors,_check_context,_check_composited_context,_detail_layout,_expected_crop)
 
 def fixture(holds=(20,18,18)):
     selected=[6,10,14]
@@ -40,6 +40,29 @@ class TransitionVerification(unittest.TestCase):
             for j in range(h):
                 tr=_schedule_transition(j,h);self.assertEqual(tr['contextTransform']['width']*9,tr['contextTransform']['height']*16)
         with self.assertRaises(ValueError):_schedule_transition(0,11)
+
+    def test_auto_adaptive_layout_keeps_legacy_and_area_budget(self):
+        p,m,_=fixture((20,18,18));p['sourceGroup']={'kind':'verified-native-chapter-span','repSteps':[6,10,14]}
+        p['visibilityClose']={'policy':'first-blocked-pair-v1','steps':[10,11]}
+        self.assertEqual(_detail_layout(p),(752,362,204,1.08))
+        for f in m['frames'][:20]:
+            tr=f['detailTransition']
+            expected=_schedule_transition(tr['holdIndex'],tr['holdCount'],settled_width=752)
+            tr.update(expected)
+            if f['detailPopover']:f['detailPopover']['contextTransform']=expected['contextTransform']
+        p['sourceGroup']['repSteps']=[6,10];p['frames']=p['frames'][:20];m['frames']=m['frames'][:20]
+        self.assertEqual(len(_transition_records(p,m,[6],True)),20)
+        with self.assertRaises(ValueError):
+            q=copy.deepcopy(m);q['frames'][4]['detailTransition']['contextTransform']['width']=832;_transition_records(p,q,[6],True)
+        self.assertEqual(_detail_layout({}),(832,346,195,1.16))
+        self.assertEqual(752*9//16,423)
+        self.assertLessEqual(378*246,1280*720*.105)
+        self.assertLessEqual(864+378,1280-24)
+        self.assertLessEqual(272+246,720-50)
+        self.assertGreaterEqual(864-8,12+752)
+        rect=[170.39592103311924,256.3829779188183,1005.4965794994805,507.77299906105395]
+        self.assertEqual(_expected_crop(rect,1280,720,1.08)[2:], [912,513])
+        self.assertEqual(_expected_crop(rect,1280,720)[2:], [976,549])
 
     def test_backwards_compat_requires_flag(self):
         p,m,s=fixture()

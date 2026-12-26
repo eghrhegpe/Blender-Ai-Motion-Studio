@@ -67,16 +67,16 @@ def _alpha_overlap(raw,w,rect):
 def _affine(v,x,y,sx,sy):
     return [k*(sx if i%2==0 else sy)+(x if i%2==0 else y) for i,k in enumerate(v)]
 
-def _expected_crop(rect,w,h):
+def _expected_crop(rect,w,h,margin=1.16):
     l,t,r,b=rect;cx=(l+r)/2;cy=(t+b)/2
-    cw=min(w,math.ceil(max(r-l,(b-t)*w/h)*1.16/16)*16);ch=cw*9//16
+    cw=min(w,math.ceil(max(r-l,(b-t)*w/h)*margin/16)*16);ch=cw*9//16
     roundjs=lambda v:math.floor(v+.5)
     left=roundjs(max(0,min(w-cw,cx-cw/2)));top=roundjs(max(0,min(h-ch,cy-ch/2)))
     require(left<=l and top<=t and left+cw>=r and top+ch>=b,'detail crop clips native target')
     return [left,top,cw,ch]
 
 
-def _schedule_transition(j, count, w=1280, h=720):
+def _schedule_transition(j, count, w=1280, h=720, settled_width=832):
     """Independent editorial timing from real held states; no renderer imports."""
     require(isinstance(j,int) and isinstance(count,int) and 0<=j<count and count>=12,
             'invalid detail transition hold')
@@ -88,7 +88,7 @@ def _schedule_transition(j, count, w=1280, h=720):
     else:
         ease=1;opacity=min(1,(j-3)/2,(count-4-j)/2);phase='hold'
     roundjs=lambda v:math.floor(v+.5)
-    cw=roundjs((w-448*ease)/16)*16;ch=cw*9//16
+    cw=roundjs((w-(w-settled_width)*ease)/16)*16;ch=cw*9//16
     ctx={'left':roundjs(12*ease),'top':roundjs(140*ease),'width':cw,'height':ch}
     require(cw*h==ch*w and ctx['left']+cw<=w and ctx['top']+ch<=h,
             'invalid full-context transition extent')
@@ -101,6 +101,12 @@ def _is_span(plan):
 def _group_representatives(plan):
     group=plan['sourceGroup']
     return group['repSteps'] if _is_span(plan) else group['layout']['repSteps']
+
+def _detail_layout(plan):
+    # Layout contract derives from the independently verified camera policy,
+    # not a claimed manifest width. Historical V6/V7 preserve exact values.
+    auto=(plan.get('visibilityClose') or {}).get('policy')=='first-blocked-pair-v1'
+    return (752,362,204,1.08) if auto else (832,346,195,1.16)
 
 def _linked_detail_steps(plan):
     selected=_group_representatives(plan)[:3]
@@ -134,11 +140,12 @@ def _transition_records(plan,m,selected,required=False):
         require(selected==_linked_detail_steps(plan),
                 'auto-transition representatives disagree with proven layout')
     wanted={}
+    settled_width,_,_,_=_detail_layout(plan)
     for st in selected:
         indices=[i for i,r in enumerate(rows) if r['sourceStep']==st]
         require(indices and indices==list(range(indices[0],indices[0]+len(indices))),
                 'transition hold not contiguous')
-        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices))
+        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices),settled_width=settled_width)
     for i,f in enumerate(frames):
         tr=f.get('detailTransition')
         if i not in wanted:
@@ -333,6 +340,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     detail_paths=[];wide_paths=[];magnifications=[];details_rgb_errors=[];context_alpha_errors=[];shown=set();suppressed={};shown_indices=[]
     opaque_seen=set();fade_seen=set();fade_errors=[];context_rgb_errors=[];composite_context_errors=[]
     transition_samples=[];opaque_frames=0;fade_frames=0
+    settled_width,expected_rw,expected_rh,crop_margin=_detail_layout(plan)
     backed=m.get('hudBackdrop')==HUD_SCRIM;header_error=header_samples=header_contrast=0
     require(('hudBackdrop' not in m or (backed and _is_span(plan))) and (not require_hud_backdrop or backed),'unexpected HUD scrim policy')
     for st,c in dmap.items():
@@ -383,7 +391,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         require(reason is None and pop['activeCalloutSuppressed'] is True,'overlapping/double callout')
         require(pop['wideFile']==raw_name and pop['nativeSha256']==c['nativeSha256'],'detail popover source binding')
         require(pop['modelOverlap']==0 and pop['detailRect']==c['rect'],'detail popover native rectangle mismatch')
-        ctx=pop['contextTransform'];require(ctx=={'left':12,'top':140,'width':832,'height':468},'unexpected context transform')
+        ctx=pop['contextTransform'];require(ctx=={'left':12,'top':140,'width':settled_width,'height':settled_width*9//16},'unexpected context transform')
         x,y,cw,ch=ctx['left'],ctx['top'],ctx['width'],ctx['height'];sx=cw/w;sy=ch/h
         require(pop['layoutWideFile']==f'layout-wide/{i+1:06d}.png','context layout evidence path mismatch')
         layoutpath=render/pop['layoutWideFile'];layout=_raw_evidence(layoutpath,pop['layoutWideSha256'],w,h)
@@ -400,10 +408,10 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         anchor=_values(f['screenAnchor'],2);point=_values(pop['point'],2)
         require(_same(point,_affine([anchor[0]*w,anchor[1]*h],x,y,sx,sy),1.0) and _pixel_in(point,target),'transformed ray anchor mismatch')
         px,py,pw,ph,rw,rh=(pop[k] for k in ('x','y','width','height','rw','rh'))
-        require(all(isinstance(v,int) for v in (px,py,pw,ph,rw,rh)) and rw==346 and rh==195 and pw==rw+16 and ph==rh+42,'popover layout extent mismatch')
+        require(all(isinstance(v,int) for v in (px,py,pw,ph,rw,rh)) and rw==expected_rw and rh==expected_rh and pw==rw+16 and ph==rh+42,'popover layout extent mismatch')
         require(24<=px and 200<=py and px+pw<=w-24 and py+ph<=h-50 and pw*ph<=w*h*.105,'popover outside V8 safe layout')
         require(not _alpha_overlap(layout,w,(px-8,py-8,px+pw+8,py+ph+8)),'actual popover overlaps native geometry including padding')
-        crop=pop['sourceCrop'];require(crop==_expected_crop(c['rect'],w,h),'popover source crop mismatch')
+        crop=pop['sourceCrop'];require(crop==_expected_crop(c['rect'],w,h,crop_margin),'popover source crop mismatch')
         l,t,sw,sh=crop
         ratio=min((c['rect'][2]-c['rect'][0])*rw/sw/(target[2]-target[0]),(c['rect'][3]-c['rect'][1])*rh/sh/(target[3]-target[1]))
         require(ratio>=1.25,'native detail insufficient projected magnification')

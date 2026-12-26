@@ -61,3 +61,19 @@ test('fixed card is in reserved strip and every nonzero halo alpha is detected',
  assert.equal(hasOccupiedAlpha(Uint8Array.from([255,255,255,0,1,2,3,0])),false);
  assert.equal(hasOccupiedAlpha(Uint8Array.from([0,0,0,1])),true);assert.throws(()=>hasOccupiedAlpha(Uint8Array.from([0,0,0])));
 });
+
+test('auto detail uses a genuinely larger native crop with full frame context and preserves legacy',()=>{
+ const wideRect=[293.83297362459905,347.31385353732094,577.7028768758462,434.0023684832496];
+ const closeRect=[170.39592103311924,256.3829779188183,1005.4965794994805,507.77299906105395];
+ const crop=detailCrop(closeRect,1280,720,true);
+ assert.deepEqual(crop,[132,126,912,513]);
+ const tr=detailTransitionForHold(5,20,true);
+ assert.deepEqual(tr.contextTransform,{left:12,top:140,width:752,height:423});
+ assert.equal(verifyReservedPanel({...detailPanelPosition,width:378,height:246},tr.contextTransform),true);
+ const ratio=Math.min((closeRect[2]-closeRect[0])*362/crop[2]/((wideRect[2]-wideRect[0])*752/832),(closeRect[3]-closeRect[1])*204/crop[3]/((wideRect[3]-wideRect[1])*752/832));
+ assert.ok(ratio>1.27);
+ assert.deepEqual(detailCrop(closeRect),[100,108,976,549]);
+ assert.deepEqual(detailTransitionForHold(5,20).contextTransform,contextTransform);
+ assert.deepEqual(detailTransitionForHold(0,20,true).contextTransform,{left:0,top:0,width:1280,height:720});
+ assert.deepEqual(detailTransitionForHold(19,20,true).contextTransform,{left:0,top:0,width:1280,height:720});
+});

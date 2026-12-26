@@ -42,3 +42,87 @@ export const directorReason=why=>({
 })[why]||'当前原生状态';
 
 
+
+// Presentation labels are determined by trusted *verification context*, not
+// strings such as gui.status, frame.confirmed or CLI replay success. The native
+// scene renderer has no GUI verification adapter and supplies no such context.
+const trustLevels=Object.freeze({
+ 'gui-tested':'已实测',
+ 'equivalent-derived':'等效推导',
+ 'procedural':'程序化操作',
+ 'unknown':'待核验',
+});
+const keyWidth=k=>Math.max(37,k.length*13+18)+7; // existing V8 keycaps rule
+function verifiedKeys(keys,budget){
+ if(!Array.isArray(keys)||!keys.length||keys.some(k=>typeof k!=='string'||!k.trim()||/[\r\n\t]/.test(k)))return [];
+ // Do not silently display a truncated sequence as a full executable command.
+ return keys.reduce((sum,k)=>sum+keyWidth(k),0)<=budget?[...keys]:[];
+}
+// Deterministic candidate operation mapping, NOT a GUI or topology replay.
+// For these simple axis-aligned primitives only, confirm source kind, exact
+// archived menu, source dimensions and position mapped from Y-up to Z-up,
+// no modifiers or inferred Euler conversion. Material/UV remain unverified.
+export function equivalentNativeRoute(s){
+ const p=s?.params,g=s?.gui,t=s?.teaching,sp=t?.geometry?.sourcePart,cli=t?.singlePartCLI;
+ const names={cube:'立方体',cylinder:'圆柱体',sphere:'UV 球体',cone:'圆锥体'};
+ const shape=names[p?.shape];
+ const vec=v=>Array.isArray(v)&&v.length===3&&v.every(finite);
+ const eq=(a,b)=>vec(a)&&vec(b)&&a.every((v,i)=>Math.abs(v-b[i])<1e-8);
+ if(!shape||!archivedCandidate(s)||!p.material||t?.perPartReplayVerified!==true||cli?.kind!=='part add'||cli.part!==s.name||
+   !/^[a-f0-9]{64}$/.test(cli.sha256??'')||sp?.shape!==p.shape||sp.bevel||sp.radius||!eq(sp.size,p.size)||
+   !vec(p.size)||p.size.some(v=>v<=0)||!vec(p.position)||!eq(p.rotation,[0,0,0])||
+   !eq(g.rotationXYZ_Zup_deg,[0,0,0])||!eq(g.positionXYZ_Zup_m,[p.position[0],-p.position[2],p.position[1]])||
+   !eq(g.dimensionsXYZ_Zup_m,[p.size[0],p.size[2],p.size[1]])||
+   JSON.stringify(g.menu)!==JSON.stringify(['物体模式','Shift+A','网格',shape]))return null;
+ return {route:g.menu.slice(1).join(' › '),basis:'archived primitive + dimensions/position axis mapping; no GUI, UV or material equivalence proof'};
+}
+/**
+ * Trusted-verifier adapter boundary, not a GUI receipt validator. A caller
+ * may provide trustedVerification only as output of its independent verifier.
+ * Never populate it from a course JSON, frame fields or a user-supplied flag.
+ * Current native render entrypoint intentionally supplies NONE (all procedural).
+ */
+export function hudTrust({nativeSource=false,trustedVerification=null,width=1280,sourceStep=null}={}){
+ const verification=trustedVerification;
+ const proven=verification&&typeof verification.evidenceSha256==='string'&&/^[a-f0-9]{64}$/.test(verification.evidenceSha256)
+  &&verification.sameOperation===true&&verification.sameState===true&&verification.checked===true;
+ let level=nativeSource?'procedural':'unknown',keys=[],verificationSha256=null,basis=nativeSource?'original native recipe or derived material state; no GUI receipt':'no verified operation source',route='';
+ const mapped=nativeSource?equivalentNativeRoute(sourceStep):null;
+ if(mapped)route=mapped.route; // scoped base-shape route, never a whole-transaction upgrade
+ if(proven&&verification.kind==='gui-replayed'&&verification.actualInput===true){
+  level='gui-tested';basis='independently checked GUI execution receipt';verificationSha256=verification.evidenceSha256;keys=verifiedKeys(verification.keys,Math.max(0,width-62));
+ }else if(proven&&verification.kind==='equivalence-proven'&&verification.operationMappingVerified===true){
+  level='equivalent-derived';basis='independently checked operation mapping; not GUI execution';verificationSha256=verification.evidenceSha256;keys=verifiedKeys(verification.keys,Math.max(0,width-62));
+ }
+ return {level,label:trustLevels[level],keys,basis,route,verificationSha256};
+}
+const textWidth=s=>/[\u0000-\u00ff]/u.test(s)?0.65:1;
+export function compactHudText(value,budget){
+ const chars=Array.from(String(value??'').replace(/\s+/gu,' ').trim());
+ const cost=chars.reduce((n,c)=>n+textWidth(c),0);
+ if(cost<=budget)return chars.join('');
+ let n=0,i=0;
+ while(i<chars.length&&n+textWidth(chars[i])+1<=budget)n+=textWidth(chars[i++]);
+ return chars.slice(0,i).join('').trimEnd()+'…';
+}
+/** V9 keeps the exact V8 title, text rows, keycaps and callout pipeline.
+ * Prior verbose teaching metadata remains in evidence, never lost or silently
+ * upgraded. Only independent, actionable numerics survive on the surface.
+ */
+export function compactHud(frame,{nativeSource=false,trustedVerification=null,width=1280,part='',usePartInTitle=false,semanticCue='',sourceStep=null,step=null}={}){
+ if(!frame.op)return {frame,evidence:null};
+ const old=frame.op,trust=hudTrust({nativeSource,trustedVerification,width,sourceStep});
+ const narrow=width<1000,titleBudget=narrow?24:35,lineBudget=narrow?32:51;
+ const originalTitle=String(old.title??'');
+ const suffix=part?' · '+part:'';
+ const coreTitle=!usePartInTitle&&suffix&&(frame.active!=null||frame.popover)&&originalTitle.endsWith(suffix)?originalTitle.slice(0,-suffix.length):originalTitle;
+ const title=compactHudText([coreTitle,usePartInTitle&&part&&!coreTitle.endsWith(suffix)?part:''].filter(Boolean).join(' · '),titleBudget);
+ // Cue supplied by the existing verified layout/material logic; never forward
+ // opaque status/provenance strings or archived unexecuted candidate paths.
+ const cue=trust.keys.length?'':compactHudText(semanticCue,lineBudget);
+ const detail=compactHudText(old.detail,lineBudget);
+ const compact={...frame,op:{...old,title,status:trust.label,keys:trust.keys,cue,detail,value:''}};
+ return {frame:compact,evidence:{schema:'compact-hud-v1',level:trust.level,label:trust.label,basis:trust.basis,sourceStep:step,
+  visible:{title,keys:trust.keys,cue,detail},original:{title:old.title??'',status:old.status??'',keys:old.keys??[],cue:old.cue??'',detail:old.detail??'',value:old.value??'',annotation:old.annotation??''},
+  sourcePart:part,scopedRoute:trust.route?{scope:'primitive shape and placement only',route:trust.route,basis:equivalentNativeRoute(sourceStep)?.basis??null}:null,verificationSha256:trust.verificationSha256}};
+}

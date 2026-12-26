@@ -79,6 +79,7 @@ jobs:
           node --test tests/test_arachne_hud.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_visibility_reveal.mjs tests/test_arachne_target_callout.mjs
           python tests/test_arachne_director_transition_verify.py
           python tests/test_arachne_hud_scrim_verify.py
+          python tests/test_arachne_hud_credibility_verify.py
           if [[ "$SCENE" == n20-lamp || "$SCENE" == n20-lamp-reveal ]]; then
             extra=()
             if [[ "$SCENE" == n20-lamp-reveal ]]; then extra+=(--visibility-close); fi
@@ -264,6 +265,9 @@ jobs:
           if ([int]${{ matrix.start }} -gt 1) { $headerArgs += '--require-hud-backdrop' }
           if ('${{ matrix.reveal }}' -eq 'true') { $headerArgs += '--require-visibility-close'; $headerArgs += '--require-safe-callout' }
           python scripts/arachne_director_verify.py --input (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --render (Join-Path $env:RUNNER_TEMP 'v8-render') --out (Join-Path $env:RUNNER_TEMP 'directed-preview') --require-transition @headerArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/test_arachne_hud_credibility_verify.py --inputs (Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE") --manifest (Join-Path $env:RUNNER_TEMP 'v8-render/frame-manifest.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
