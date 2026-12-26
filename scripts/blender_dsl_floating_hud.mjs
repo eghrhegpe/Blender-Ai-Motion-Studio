@@ -11,7 +11,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {verifyCompiledBamsEvidence,prepareCompiledBamsSource} from './bams_compiled_evidence.mjs';
 import {floatingHudOverlay} from './arachne_floating_hud.mjs';
-import {verifyHexCupGuiStep9} from './hex_cup_gui_bridge.mjs';
+import {verifyScopedGuiOperation} from './hex_cup_gui_bridge.mjs';
 import {makeMeasuredHudBackdrop,HUD_SCRIM,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 const require=createRequire(import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 const gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
@@ -34,11 +34,13 @@ function sourceGuideOccupancy(rgb,width,height,facts){
   for(let y=t;y<=b;y++)if(lo[y]<=r&&hi[y]>=l)return true;return false;};
  return {occupied:pixels?occupied:null,pixels,axis};
 }
-export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext=null,headerCache=null,hexGuiInput=null}){
+export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext=null,headerCache=null,hexGuiInput=null,scopedGuiInput=null}){
  const result=verifyCompiledBamsEvidence({rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext});
  if(!result.verified)throw Error('BAMS derived-route proof failed: '+result.reason);
- const v=result.verified,hexGuiProof=hexGuiInput?verifyHexCupGuiStep9({...hexGuiInput,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,topologyBytes,compiledContext:v}):null;
- if(hexGuiInput&&!hexGuiProof)throw Error('Scoped real hex-cup GUI proof refused');
+ if(hexGuiInput&&scopedGuiInput)throw Error('Conflicting scoped GUI inputs');
+ const guiInput=scopedGuiInput??hexGuiInput;
+ const v=result.verified,hexGuiProof=guiInput?verifyScopedGuiOperation({...guiInput,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,topologyBytes,compiledContext:v}):null;
+ if(guiInput&&!hexGuiProof)throw Error('Scoped real GUI proof refused');
  const facts=JSON.parse(factsBytes),sharp=require('sharp'),meta=await sharp(rawBytes).metadata();
  if(meta.format!=='png'||meta.channels!==3||meta.hasAlpha||meta.width!==v.width||meta.height!==v.height)throw Error('Expected exact camera RGB capture, not generated alpha');
  const rgb=await sharp(rawBytes).raw().toBuffer();if(sha(rgb)!==facts.source.rawPixelSha256)throw Error('RGB pixel digest mismatch');

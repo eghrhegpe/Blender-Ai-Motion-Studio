@@ -33,8 +33,8 @@ function keyFragment(overlay,f,r,plan,keys,confirmed,focus=-1){
 }
 // Reuse exact pinned keycap fragments; break long plans into readable rows
 // without converting menu labels or pointer actions into physical keys.
-function compiledKeyRows(overlay,f,r,plan,keys,focus){
- const rows=[];let part=[],offset=0,w=0;const max=250;
+function compiledKeyRows(overlay,f,r,plan,keys,focus,max=250){
+ const rows=[];let part=[],offset=0,w=0;
  for(const k of keys){const kw=Math.max(37,k.length*13+18),next=w+(part.length?7:0)+kw;
   if(part.length&&next>max){rows.push({keys:part,offset});offset+=part.length;part=[];w=0;}
   w+=(part.length?7:0)+kw;part.push(k);
@@ -60,6 +60,36 @@ function cardFragment(overlay,f,r,plan,label,secondary){
  const rr={...r,anchors:{active:point}};
  const a=String(overlay({...base,active:0,activeLabel:label},rr,plan)),b=String(overlay(base,rr,plan));
  return nativeCalloutFragment(a,b,point);
+}
+// Last-resort layout for a dense compiled frame whose normal panel did not fit.
+// Only rearrange authentic V8 fragments: never resize keycaps, scale glyphs,
+// cover projected geometry, crop the source or allocate a larger header.
+function compactKeyRail(overlay,f,r,plan,opTitle,secondary,keys,focus){
+ const width=122,gap=5,characters=7;
+ const split=value=>{
+  const points=Array.from(value??''),lines=[];
+  while(points.length){
+   let n=Math.min(characters,points.length);
+   // Keep an existing word/separator boundary when possible; do not discard
+   // any source text. Long Chinese/object names wrap by codepoint.
+   if(n<points.length){for(let j=n-1;j>=3;j--)if(/[ ·›]/u.test(points[j])){n=j+1;break;}}
+   lines.push(points.splice(0,n).join(''));
+  }
+  return lines;
+ };
+ const title=split(opTitle),context=split(secondary),cards=[];
+ for(const [i,line] of title.entries())cards.push(cardFragment(overlay,f,r,plan,line,i===0?'等效推导':null));
+ for(const line of context)cards.push(cardFragment(overlay,f,r,plan,line,null));
+ const keyRows=compiledKeyRows(overlay,f,r,plan,keys,focus,width);
+ if(!keyRows||cards.some(c=>c.width>width)||keyRows.width>width)return null;
+ let y=0,fragment='';
+ for(const card of cards){fragment+=move(card.card,-card.x,y-card.y);y+=card.height+gap;}
+ fragment+=move(keyRows.fragment,-keyRows.x,y-keyRows.y);y+=keyRows.height;
+ const sizes=[...fragment.matchAll(/font-size="([0-9.]+)"/g)].map(m=>Number(m[1]));
+ // Keep the pinned key fonts (14/19px), card labels (15px), and one
+ // trust subtitle at 14px. Refuse a style/fragment that would shrink text.
+ if(!sizes.length||sizes.some(n=>!finite(n)||n<14))return null;
+ return {width,height:y,fragment,keyRows:keyRows.rows,titleLines:title,secondaryLines:context,minFontPx:Math.min(...sizes),keycapHeightPx:38};
 }
 function panelPosition(width,height,region,guards,occupied,allowDense=false){
  if(width<=0||height<=0||region[2]-region[0]<width||region[3]-region[1]<height)return null;
@@ -98,7 +128,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const compiled=isTrustedCompiledBamsEvidence(compiledContext);
  if(compiledContext&&!compiled||compiled&&guiProof)throw Error('Invalid or conflicting compiled route evidence');
  const hexGui=!!hexGuiProof&&isTrustedHexCupGuiStep9(hexGuiProof,compiledContext);
- if(hexGuiProof&&!hexGui)throw Error('Unverified scoped hex-cup GUI bridge');
+ if(hexGuiProof&&!hexGui)throw Error('Unverified scoped GUI bridge');
  const W=plan.W,H=plan.H,hasTarget=sane(targetRect,W,H),guards=[targetRect,groupRect,popoverRect].filter(r=>sane(r,W,H));
  const unplaced=compiled?(occupied??null):!guiProof&&(!(frame.active!=null&&render.anchors?.active)||popoverRect||!hasTarget&&!sane(groupRect,W,H))?occupied??(()=>true):null;
  if(guiProof&&!isTrustedGuiVerification(verifiedContext,verificationContext))throw Error('Floating GUI panel requires independently verified receipt');
@@ -152,14 +182,15 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   base=m[1]+move(header,guiHeaderOffset.x,guiHeaderOffset.y)+'</svg>';
  }
  const popupRegion=region??[24,H*205/720+12,W-24,H-54*H/720];
+ let pendingRail=null;
  const popups=[],add=(kind,card,keys=null,meta={})=>{
   const kw=keys?.width??0,ph=card.height+(keys?6+keys.height:0),pw=Math.max(card.width,kw);
   const rect=panelPosition(pw,ph,popupRegion,guards,unplaced,compiled);
-  if(!rect){popups.push({kind,mode:'suppressed-no-safe-space',rect:null,...meta});return;}
+  if(!rect){popups.push({kind,mode:'suppressed-no-safe-space',rect:null,...meta});return false;}
   const [x,y]=rect;
   let fragment=move(card.card,x-card.x,y-card.y);
   if(keys)fragment+=move(keys.fragment,x-keys.x,y+card.height+6-keys.y);
-  base=insert(base,fragment);guards.push(rect);popups.push({kind,mode:'floating-card',rect,...meta});
+  base=insert(base,fragment);guards.push(rect);popups.push({kind,mode:'floating-card',rect,...meta});return true;
  };
  if(dimension&&dimensionBasis&&placement?.mode!=='target-safe-card')
   add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:parameterTitle,displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...objectMeta,...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
@@ -174,9 +205,32 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   const secondary=hexGui?'几何回放 · 非GUI录屏':compiled?(['TAB','EXIT'].includes(compiledContext.operation)?(named?('对象 · '+named):null):(named&&compiledContext.operation==='D'&&compiledContext.sourceObjectName?((menu||'复制')+' · 源 '+compiledContext.sourceObjectName):(menu||null))):guiProof?null:'形体入口未实测 · '+menu;
   const focus=compiled?compiledFocus(compiledContext):-1;
   const keyRows=compiled?compiledKeyRows(overlay,f,render,plan,keys,focus):keyFragment(overlay,f,render,plan,keys,confirmed);
-  add('keys',cardFragment(overlay,f,render,plan,label,secondary),keyRows,{keys,scope,basis,menu,anchor:null,operation:{title:opTitle,label:opLabel},displayLabel:label,...objectMeta,...(compiled?{compiledSequence:compiledContext.sequence,focusIndex:focus,focusBasis:'original compiled teaching cue, not historical input',cueText:compiledContext.cueText,rows:keyRows?.rows??[]}: {})});
+  const meta={keys,scope,basis,menu,anchor:null,operation:{title:opTitle,label:opLabel},displayLabel:label,...objectMeta,...(compiled?{compiledSequence:compiledContext.sequence,focusIndex:focus,focusBasis:'original compiled teaching cue, not historical input',cueText:compiledContext.cueText,rows:keyRows?.rows??[]}: {})};
+  const placed=add('keys',cardFragment(overlay,f,render,plan,label,secondary),keyRows,meta);
+  // Defer the optional recovery until all pre-existing cards have been
+  // placed; a new rail may not move a previous dimension or semantic cue.
+  if(!placed&&compiled&&!hexGui&&compiledContext.level==='equivalent-derived'&&W===compiledContext.width&&H===compiledContext.height)
+   pendingRail={index:popups.length-1,secondary,keys,focus,meta};
  }
  if(noKeyOperation&&!dimension&&placement?.mode!=='target-safe-card')add('operation',cardFragment(overlay,f,render,plan,operationTitle,null),null,{operation:{title:opTitle,label:opLabel},anchor:null});
  if(frame.op.cue)add('semantic',cardFragment(overlay,f,render,plan,'操作提示',frame.op.cue),null,{value:frame.op.cue,basis:'existing verified semantic cue',anchor:null});
+ if(pendingRail){
+  const {index,secondary,keys,focus,meta}=pendingRail;
+  const rail=compactKeyRail(overlay,f,render,plan,opTitle,secondary,keys,focus);
+  let rect=rail&&panelPosition(rail.width,rail.height,popupRegion,guards,unplaced,true);
+  // Only the standard BAMS safe region may borrow two pixels of *outer*
+  // margin. Keep header/rail limits and all 12px geometry guards unchanged.
+  if(!rect&&rail&&popupRegion[0]===24&&popupRegion[2]===W-24){
+   const sideRegion=[22,popupRegion[1],W-22,popupRegion[3]];
+   rect=panelPosition(rail.width,rail.height,sideRegion,guards,unplaced,true);
+  }
+  if(rect){
+   const suppressed=popups[index];
+   if(suppressed?.kind!=='keys'||suppressed.mode!=='suppressed-no-safe-space')throw Error('Expected suppressed normal key panel');
+   base=insert(base,move(rail.fragment,rect[0],rect[1]));guards.push(rect);
+   popups[index]={kind:'keys',mode:'floating-card',rect,...meta,rows:rail.keyRows,layout:'compact-side-rail',
+    compact:{titleLines:rail.titleLines,secondaryLines:rail.secondaryLines,originalSecondary:secondary??'',minFontPx:rail.minFontPx,keycapHeightPx:rail.keycapHeightPx,sourceScale:1,guardPaddingPx:12,outerMarginPx:Math.min(rect[0],W-rect[2])}};
+  }
+ }
  return {svg:Buffer.from(base),placement,popups,header:{title:plan.visual.title,credit:plan.visual.credit,theme:plan.visual.theme,operation:'',status:'',keys:[],detail:'',cue:'',value:''},operation:{title:opTitle,label:opLabel,basis:hexGui?hexGuiProof.basis:compiled?compiledContext.basis:guiProof?'verified GUI receipt':hudEvidence?.basis??'native source; no GUI receipt'},frame:f};
 }

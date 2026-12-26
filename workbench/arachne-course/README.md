@@ -245,3 +245,55 @@ if not hints or len(hints)!=len(keys): raise ValueError('Check hints: '+cmd)
 | 3 条说明 | 被拦：`Check hints: E Z -1.8` |
 
 也就是说写错操作、写错修饰键、把不存在的按键塞进去，只要条数对得上就一路过到成片，画面上照样高亮、照样打勾。`PGF` 那个 12,703 mm 的差异属于同一类问题：token 是字符串，没有任何环节把它真跑一遍再和对几何。
+
+### Archive-only cardcase preview experiment
+
+The opt-in `run_cardcase_archive_preview.py` reconstructs a short local movie from
+one editable ARCD, not an authored Python modeling script. It extracts the
+registered GLB, runs the official native evaluator on the embedded recipe, and
+requires final GLB byte equality. The official native viewport captures every
+prefix with actual camera and mesh inventory readback; the existing pinned V8
+compositor and floating HUD generate the movie. The clip's holds are *new*
+teaching timings, not original author/GUI timestamps. No historical input keys
+or per-transaction CLI receipts are claimed. This pilot covers flat identity
+node recipes containing retopology/assignMaterial with no transform frames;
+the cardcase camera and three stages are explicit experiment constraints, not a
+general director or a new DSL. Raw material names remain in source provenance.
+
+Tested with the clean official Linux 0.4.0 CI build `fefa56c33d593cef0d112ed7af4baac38e156b97`.
+The cardcase's 13 prefixes reproduced the 908-triangle final registration byte
+for byte; local native viewport captures and exact source pixels were verified,
+13 active anchors were found. Two full runs yielded the same 318-frame, 13.25-second MP4 SHA-256 (`5c96ed88…`); 26 decoded hold samples were checked. The composer rejects mismatched archive and replay/capture digests. A native CLI attempt to open the empty base GLB
+was rejected (no registrable triangle mesh); opening prefix one succeeded, but
+material reassignment was rejected because the active paint material would
+lose its UV binding. No fake CLI receipts were created. The original archive
+remained unchanged and the independent direct recipe evaluator is the basis of
+this preview. The movie is not a formal registry entry.
+
+```bash
+python workbench/arachne-course/run_cardcase_archive_preview.py \
+  --archive /path/to/cardcase.arcd --runtime /path/to/official/resources \
+  --v8-file /path/to/pinned/lesson-visuals.mjs --out /tmp/cardcase-preview
+```
+
+### Real object-mode UI Flow evidence (same cardcase)
+
+The official UI Flow, not a second executor, recorded a real selection of node 5
+and actual `G Y 0.005 Enter` input in its native viewport using the package's
+sandboxed browser launcher. Eight trusted input events, revision 0→1, undo
+1→2, and official `ui run --teach` 2→3 were observed; a stale-revision replay
+was rejected. The recording stores an object matrix gesture, not historical key
+strings. Keep independent input evidence if reporting keys. Registration GLB is
+the unchanged base: the official Rust `model-glb` materializes effective
+geometry from the saved ARCD manifest. All 1,816 vertex records across seven
+nodes were compared: only node 5's 200 vertices move 5 mm in glTF −Z; other
+nodes, UVs and indices remain unchanged; max world error ≈ 2.91e-18m.
+The effective replay buffer is byte-identical to the real input result, with
+only revision metadata differing. This is one object-mode movement, not a
+claim about edit-mode selections or automatic CLI-to-GUI translation.
+
+```bash
+export ARACHNE_RESOURCES=/path/to/verified/official/resources
+node workbench/arachne-course/cardcase_ui_flow.mjs /path/to/cardcase.arcd /tmp/cardcase-ui-proof
+python workbench/arachne-course/verify_cardcase_ui_flow.py /path/to/cardcase.arcd /tmp/cardcase-ui-proof
+```

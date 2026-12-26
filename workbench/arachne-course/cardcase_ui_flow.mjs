@@ -1,0 +1,94 @@
+import fs from 'node:fs';import {spawn,spawnSync} from 'node:child_process';import path from 'node:path';import {pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';import net from 'node:net';
+if(!process.env.ARACHNE_RESOURCES||process.argv.length!==4)throw Error('Usage: ARACHNE_RESOURCES=<verified package resources> node record-replay.mjs INPUT_ARCD NEW_OUT_DIR');
+const P=path.resolve(process.env.ARACHNE_RESOURCES),C=path.join(P,'workspace','workbench','console'),CLI=path.join(C,'arachne'),NODE=path.join(P,'runtime','node','bin','node'),CH=path.join(P,'runtime','browser','chrome-headless-shell');
+const build=JSON.parse(fs.readFileSync(path.join(P,'build-info.json'),'utf8'));
+if(build.sourceCommit!=='fefa56c33d593cef0d112ed7af4baac38e156b97'||build.version!=='0.4.0'||build.sourceDirty!==false)throw Error('This experiment requires the exact verified official Arachne CI runtime');
+const archive=path.resolve(process.argv[2]),OUT=path.resolve(process.argv[3]);
+if(!fs.statSync(archive).isFile()||path.extname(archive).toLowerCase()!=='.arcd')throw Error('INPUT_ARCD must be an existing .arcd source file');
+fs.mkdirSync(OUT); // Fail on pre-existing paths. Never reuse a prior proof or working data directory.
+process.chdir(OUT);const DIR=path.resolve('record-data');
+
+const hash=b=>createHash('sha256').update(b).digest('hex'), inputSha=hash(fs.readFileSync(archive)), delay=ms=>new Promise(r=>setTimeout(r,ms)), check=(x,m)=>{if(!x)throw Error(m)},write=(p,j)=>fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');
+const raw=(...args)=>spawnSync(CLI,[...args,'--data-dir',DIR,'--json'],{encoding:'utf8'});
+const cli=(...args)=>{const r=raw(...args);if(r.status!==0)throw new Error(args.slice(0,2).join(' ')+': '+r.stderr+' '+r.stdout);return JSON.parse(r.stdout)};
+const result=cli('project','open',archive),id=result.project;write('open.json',result);console.log('project',id,'revision',result.revision);
+const socket=net.createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const PORT=socket.address().port;await new Promise(r=>socket.close(r));
+const S=spawn(NODE,[C+'/server.mjs','--port',String(PORT)],{cwd:C,env:{...process.env,ARACHNE_DATA_DIR:DIR,ARACHNE_ALLOW_EXTERNAL_DATA:'1',ARACHNE_SERVICE_STDIN:'1'},stdio:['pipe','pipe','pipe']});
+let log='';S.stdout.on('data',d=>log+=d);S.stderr.on('data',d=>log+=d);
+const query=()=>cli('ui','query','--project',id);
+async function waitState(predicate,timeout=30000){let end=Date.now()+timeout,last;while(Date.now()<end){try{last=query();if(predicate(last))return last}catch{}await delay(250)}throw Error('state timeout '+JSON.stringify(last)?.slice(-1000))}
+let browser,page;const errors=[],timings={};
+const timer=performance.now();
+try{
+ for(let i=0;i<40;i++){if(S.exitCode!==null)throw Error(log);try{if((await fetch('http://127.0.0.1:'+PORT+'/')).ok)break}catch{}await delay(250)}
+ const invite=cli('ui','connect','--project',id);
+ const {launchRenderBrowser,hardwareRenderArgs}=await import(pathToFileURL(C+'/render-browser.mjs'));
+ const browserArgs=['--disable-background-networking',...hardwareRenderArgs()];
+ browser=await launchRenderBrowser({executablePath:CH,args:browserArgs,timeout:30000});
+ const browserCdp=await browser.newBrowserCDPSession();
+ const actualArgs=(await browserCdp.send('Browser.getBrowserCommandLine')).arguments;
+ const forbidden=actualArgs.filter(x=>/^--(?:no-sandbox|single-process|disable-[\w-]*sandbox)(?:=|$)/.test(x));
+ check(forbidden.length===0,'launched browser actually has sandbox-disabling switch: '+forbidden.join(', '));
+ write('browser-security.json',{launcher:'official render-browser.mjs launchRenderBrowser',hardwareRenderArgs:browserArgs,requestedChromiumSandbox:true,actualSandboxDisablingArgs:forbidden,commandLine:actualArgs,browserVersion:await browserCdp.send('Browser.getVersion')});
+ await browserCdp.detach();
+ page=await browser.newPage({viewport:{width:1500,height:900},deviceScaleFactor:1,serviceWorkers:'block'});
+ await page.addInitScript(()=>{window.__inputProof=[];for(const type of ['keydown','pointerdown'])window.addEventListener(type,e=>{window.__inputProof.push({t:performance.now(),type,key:e.key,code:e.code,target:e.target?.tagName,isTrusted:e.isTrusted,clientX:e.clientX,clientY:e.clientY})},{capture:true})});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(invite.url,{waitUntil:'domcontentloaded',timeout:30000});
+ await waitState(q=>q.viewportReady,40000);
+ if(!(query().workspace==='modeling'))await page.locator('[data-area-mode="modeling"]').click();
+ await page.locator('[data-scene-object-id="5"] .editor-layer-name').click();
+ const before=await waitState(q=>q.revision===0&&q.selection?.length===1&&Number(q.selection[0])===5);
+ check(before.controls.some(c=>c.id==='viewport.mode'&&c.value==='object'),'not object mode');
+ check(before.controls.some(c=>c.id==='viewport.transform'&&c.gesture==='drag'),'native transform gesture missing');
+ write('before-query.json',before);write('before-parts.json',cli('part','list','--project',id));
+ const viewport=page.locator('.editor-viewport[data-state="ready"]'),canvas=viewport.locator('canvas[data-frames]');
+ console.log('selected',before.selection,'canvas count',await canvas.count());
+ check(await canvas.count()===1,'not unique model viewport canvas');
+ const b=await canvas.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await canvas.focus();
+ await page.screenshot({path:'01-before.png'});
+ write('record-start.json',cli('ui','record','--project',id));
+ const inputStart=await page.evaluate(()=>window.__inputProof.length);
+ const keyStart=performance.now();
+ await page.keyboard.press('g');
+ await page.waitForFunction(()=>document.querySelector('.editor-viewport[data-state="ready"]').dataset.modalTransform==='translate');
+ await page.keyboard.press('y');
+ for(const key of ['0','.','0','0','5'])await page.keyboard.press(key);
+ await page.waitForTimeout(200);
+ await page.screenshot({path:'02-keyboard-modal.png'});
+ const modal=await viewport.getAttribute('data-modal-transform');check(modal==='translate','modal stopped early');
+ await page.keyboard.press('Enter');
+ const moved=await waitState(q=>q.revision===1);
+ timings.keyboardMs=performance.now()-keyStart;
+ write('moved-query.json',moved);write('trusted-key-events.json',await page.evaluate(start=>window.__inputProof.slice(start),inputStart));
+ await page.screenshot({path:'03-moved.png'});
+ const rec=cli('ui','stop','--project',id,'--output',path.resolve('recorded-flow.json'));write('record-stop.json',rec);
+ const flow=JSON.parse(fs.readFileSync('recorded-flow.json','utf8'));
+ const drags=flow.steps.filter(s=>s.op==='drag'&&s.target==='viewport.transform');
+ check(drags.length===1,'expected exactly one recorded object transform');
+ const drag=drags[0],m=drag.value.path.at(-1).slice(1);
+ check(drag.writes===1&&drag.value.kind==='objects'&&drag.value.ids.length===1&&drag.value.ids[0]===5,'object binding or writes changed');
+ check(m.length===16&&Math.abs(m[12])<1e-7&&Math.abs(m[13])<1e-7&&Math.abs(m[14]+.005)<1e-7,'recorded transform did not withdraw card 5mm in GLTF -Z');
+ write('move-save.json',cli('project','save','--project',id,'--output',path.resolve('moved.arcd')));
+ write('moved-parts.json',cli('part','list','--project',id));
+ const restore=cli('project','undo','--project',id,'--if-revision','1');write('restore.json',restore);
+ const restored=await waitState(q=>q.revision===restore.revision);
+ console.log('restored',restore,restored.revision);
+ write('restored-query.json',restored);write('restored-save.json',cli('project','save','--project',id,'--output',path.resolve('restored.arcd')));
+ await page.screenshot({path:'04-restored.png'});
+ const replayStart=performance.now();
+ // Actual official replay, not a second synthesized key sequence.
+ const replay=cli('ui','run','--project',id,'--from',path.resolve('recorded-flow.json'),'--if-revision',String(restored.revision),'--teach','--speed','1');
+ timings.replayMs=performance.now()-replayStart;write('replay-result.json',replay);
+ const replayed=await waitState(q=>q.revision===restored.revision+1);
+ write('replayed-query.json',replayed);write('replayed-save.json',cli('project','save','--project',id,'--output',path.resolve('replayed.arcd')));
+ write('replayed-parts.json',cli('part','list','--project',id));write('history.json',cli('project','history','--project',id));
+ await page.screenshot({path:'05-replayed.png'});
+ const negative=raw('ui','run','--project',id,'--from',path.resolve('recorded-flow.json'),'--if-revision','0');write('negative-stale-revision.json',{status:negative.status,stderr:negative.stderr,stdout:negative.stdout});
+ check(negative.status!==0,'stale revision replay was not rejected');
+ const final=await waitState(q=>q.revision===replayed.revision);check(final.revision===replayed.revision,'stale replay mutated revision');
+ const output={inputSha256:inputSha,sourceUnchanged:hash(fs.readFileSync(archive))===inputSha,version:'0.4.0',runtimeSource:'fefa56c33d593cef0d112ed7af4baac38e156b97',objectId:5,keys:['g','y','0','.','0','0','5','Enter'],recordedOperations:flow.steps.map(s=>[s.op,s.target]),recordedDelta:m,revisions:[before.revision,moved.revision,restored.revision,replayed.revision],negativeCode:negative.status,pageErrors:errors,timings:{...timings,totalMs:performance.now()-timer}};
+ check(output.sourceUnchanged,'original archive changed');write('result.json',output);console.log(JSON.stringify(output));
+ cli('ui','disconnect','--project',id);
+} catch(e) {console.error(e);if(page)await page.screenshot({path:'failure.png'}).catch(()=>{});write('failure.json',{error:e.message,pageErrors:errors});throw e}
+finally{if(browser)await browser.close();S.kill('SIGTERM');fs.writeFileSync('record-server.log',log)}

@@ -10,6 +10,8 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
+import {floatingHudOverlay,alphaOccupancy} from './arachne_floating_hud.mjs';
+import {makeMeasuredHudBackdrop} from './arachne_hud_backdrop.mjs';
 const require=createRequire(import.meta.url),sharp=require('sharp'),run=promisify(execFile);
 const PIN='590ad52aaef95db5e66cc5150ce9d190803174a6';
 const check=(v,e)=>{if(!v)throw Error(e)};
@@ -33,7 +35,16 @@ async function main(){
  for(const k of ['--plan','--v8-file','--out'])check(arg[k], 'missing '+k);
  const planfile=path.resolve(arg['--plan']),v8file=path.resolve(arg['--v8-file']),out=path.resolve(arg['--out']);
  const p=JSON.parse(await fs.readFile(planfile,'utf8')),v8=await fs.readFile(v8file);
- check(p.schema==='bams-native-transaction-v8-plan-v1'&&p.status==='passed'&&p.v8GitBlob===PIN&&blob(v8)===PIN,'verified plan / pinned V8 required');
+ const archivePrefix=p.schema==='bams-native-archive-prefix-v1';
+ check((archivePrefix||p.schema==='bams-native-transaction-v8-plan-v1')&&p.status==='passed'&&p.v8GitBlob===PIN&&blob(v8)===PIN,'verified plan / pinned V8 required');
+ if(archivePrefix){
+  check([p.sourceArchiveSha256,p.sourceGLBSha256,p.replayReportSha256,p.nativeReportSha256].every(x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))&&p.rows.every(r=>r.sourceLine===null&&r.op.status==='工程配方复现 · 非录屏'),'archive-only source proof required');
+  const checked=async(key,digest)=>{check(arg[key],`archive prefix requires ${key}`);const file=path.resolve(arg[key]);check(path.relative(out,file).startsWith('..'+path.sep),'archive source overlaps output');const bytes=await fs.readFile(file);check(sha(bytes)===digest,'archive-only evidence digest mismatch '+key);return bytes;};
+  await checked('--archive',p.sourceArchiveSha256);
+  const replay=JSON.parse(await checked('--replay-report',p.replayReportSha256)),native=JSON.parse(await checked('--native-report',p.nativeReportSha256));
+  check(replay.finalByteExact===true&&native.status==='passed'&&replay.sourceGLBSha256===p.sourceGLBSha256&&native.sourceGLBSha256===p.sourceGLBSha256&&replay.rows.length===native.rows.length&&native.rows.length===p.rows.length&&p.rows.at(-1).checkpointSha256===p.sourceGLBSha256,'archive prefix chain differs');
+  for(const [i,r] of p.rows.entries())check(r.state===replay.rows[i].index&&r.state===native.rows[i].index&&r.checkpointSha256===replay.rows[i].sha256&&r.checkpointSha256===native.rows[i].inputSha256&&r.nativeCaptureSha256===native.rows[i].nativeCaptureSha256&&r.nativeType===replay.rows[i].operation.type,'archive prefix row identity differs');
+ }
  const {background,overlay}=await import(pathToFileURL(v8file)),rows=p.rows;
  check(p.fps===24&&Number.isInteger(p.sourceFrames)&&[p.width,p.height].every(x=>Number.isInteger(x)&&x>=240&&x%2===0)&&rows.length>0,'unsupported film extent / FPS');
  let cursor=0;
@@ -50,9 +61,10 @@ async function main(){
  await fs.mkdir(out,{recursive:false});const frameDir=path.join(out,'frames');await fs.mkdir(frameDir);
  const W=p.height>p.width?Math.max(800,p.width):Math.max(1280,p.width),H=Math.round(W*p.height/p.width),sx=W/p.width,sy=H/p.height;
  const title=p.title.split(' · ').at(-1);
- const visual={title,credit:'Arachne 原生事务',creditX:Math.min(W-400,Math.max(155,50+Array.from(title).length*27)),theme:'建模过程 / NATIVE TRANSACTION',intro:'已验证的原生终态 · 成品独立预览',outro:'原生终态 · 不含历史按键'};
+ const visual={title,credit:archivePrefix?'Arachne 工程复现':'Arachne 原生事务',creditX:Math.min(W-400,Math.max(155,50+Array.from(title).length*27)),theme:'建模过程 / NATIVE TRANSACTION',intro:'已验证的原生终态 · 成品独立预览',outro:'原生终态 · 不含历史按键'};
  const plan={W,H,fps:p.fps,frames:{length:p.sourceFrames},chapters:p.chapters.map(c=>({...c,start:c.sourceFrame})),visual};
  const report={schema:'bams-native-transaction-v8-composite-v1',status:'rendering',renderer:'existing exact V8 background + overlay; original native RGBA',v8GitBlob:PIN,planSha256:sha(await fs.readFile(planfile)),sourceArchiveSha256:p.sourceArchiveSha256,sourceCourseSha256:p.sourceCourseSha256,sourceEventsSha256:p.sourceEventsSha256,sourceTimelineSha256:p.sourceTimelineSha256,nativeReportSha256:p.nativeReportSha256,width:p.width,height:p.height,fps:p.fps,frames:p.sourceFrames,seconds:p.sourceFrames/p.fps,sourceEventCount:rows.length,heroSeparate:true,historicalKeys:false,holds:[]};
+ if(archivePrefix){report.schema='bams-native-archive-prefix-composite-v1';report.sourceKind='archive-only-prefix';report.sourceGLBSha256=p.sourceGLBSha256;report.derivedTeachingTiming=true;report.replayReportSha256=p.replayReportSha256;report.authoringReceipts=false;report.sourceFilm=false;}
  const point=a=>a==null?null:[a[0]*sx,a[1]*sy];
  async function composite(row,hero=false){
   const native=await fs.readFile(row.png);
@@ -70,8 +82,17 @@ async function main(){
   const sourceClear=row.anchors.source!=null&&(row.anchors.active==null||Math.abs(r.anchors.active[1]-r.anchors.source[1])>72);
   const f=hero?{kind:'intro',index:0,phase:null}:{kind:'operation',index:row.sourceFrame,phase:row.phase,confirmed:true,op:crop?{...row.op,status:row.op.status+' · 同源像素取景 ×'+crop.factor.toFixed(1)}:row.op,
    active:row.anchors.active?0:null,activeLabel:'操作对象 · '+(row.op.title.split(' · ').slice(1).join(' · ')||row.op.title),source:sourceClear?0:null,sourceLabel:'复制源 · 原生事务',extraSvg:axisSvg(row.axisDirections,W,H)};
-  const bg=await sharp(background(f,r,W,H)).resize(p.width,p.height).png().toBuffer(),hud=await sharp(overlay(f,r,plan)).resize(p.width,p.height).png().toBuffer();
-  return sharp(bg).composite([{input:layer},{input:hud}]).png().toBuffer();
+  const bg=await sharp(background(f,r,W,H)).resize(p.width,p.height).png().toBuffer();
+  if(archivePrefix&&!hero){
+   const scaled=a=>a.map((v,k)=>v*(k%2?sy:sx));
+   const floating=floatingHudOverlay({overlay,frame:{...f,activeLabel:row.sourceObjectName},render:r,plan,hudEvidence:{level:'procedural',basis:'exact archived recipe prefix, not GUI input'},sourceStep:row.measuredSizeM?{params:{size:row.measuredSizeM}}:null,targetRect:scaled(row.targetRect),groupRect:scaled(row.nativeAlphaBounds),region:[24,H*205/720+12,W-24,H-135],occupied:alphaOccupancy(await sharp(layer).ensureAlpha().raw().toBuffer(),p.width,p.height,W,H)});
+   check(floating.header.operation===''&&floating.header.status==='','archive popup must not bloat header');
+   const measured=await makeMeasuredHudBackdrop({sharp,overlay,floating,render:r,plan,width:p.width,height:p.height});
+   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header});
+   const hud=await sharp(floating.svg).resize(p.width,p.height).png().toBuffer();
+   return sharp(bg).composite([{input:layer},measured.layer,{input:hud}]).png().toBuffer();
+  }
+  const hud=await sharp(overlay(f,r,plan)).resize(p.width,p.height).png().toBuffer();return sharp(bg).composite([{input:layer},{input:hud}]).png().toBuffer();
  }
  for(const row of rows){
   const png=await composite(row),file=path.join(frameDir,String(row.state).padStart(4,'0')+'.png');
