@@ -6,6 +6,24 @@ site_home/site_course/site_docs.
 """
 
 SITE_CSS = "site.css"
+
+# Online-only legacy player policy; the registered Release remains immutable.
+# The intrinsic video ratio wins once metadata is available. A viewport-height
+# ceiling keeps a vertical film from taking over a narrow window, and contain
+# preserves every source pixel even when the available box differs from its ratio.
+ORIGINAL_MEDIA_CSS = """
+html[data-view-layout] video#v,video#v{
+  width:100%;height:auto;max-width:100%;aspect-ratio:auto 16/9;
+  max-height:62vh;max-height:62dvh;object-fit:contain;object-position:center;
+  background:#0b1116
+}
+html[data-view-layout="demo"] video#v{max-height:72vh;max-height:72dvh}
+@media(max-width:950px){
+  html:not([data-study-mode="practice"]) .settings fieldset.settings-layout{display:block}
+  html[data-view-layout="demo"]:not([data-study-mode="practice"]) .pair>section:nth-child(2),
+  html[data-view-layout="model"]:not([data-study-mode="practice"]) .pair>section:nth-child(1){display:none}
+}
+""".strip() + "\n"
 FAVICON_FILE = "favicon.svg"
 FAVICON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
                '<rect width="32" height="32" rx="7" fill="#0f766e"/>'

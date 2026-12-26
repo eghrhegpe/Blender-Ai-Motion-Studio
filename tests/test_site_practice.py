@@ -251,6 +251,8 @@ class SitePracticeContractTest(SiteBuildCase):
 
             shared = site_build.build(root, use_releases=False, release_assets=assets)
             self.assertEqual(shared["practice/chair/index.html"], shared_html.encode("utf-8"))
+            self.assertNotIn(site_build.ORIGINAL_MEDIA_FILE, shared)
+            self.assertNotIn("viewer_presentation", json.loads(shared["site-manifest.json"])["published"]["chair"])
             self.assertEqual(shared["practice/chair/lesson.mp4"], (folder / "lesson.mp4").read_bytes())
             self.assertEqual(shared["practice/chair/cover-source.png"], b"exact frame")
             self.assertNotIn("practice/chair/cover.jpg", shared)
@@ -280,6 +282,71 @@ class SitePracticeContractTest(SiteBuildCase):
             self.assertIn("practice/chair/lesson.data.js", old)
             self.assertNotIn("shared-film-fit", old["practice/chair/index.html"].decode("utf-8"))
             self.assertEqual(old["practice/chair/cover.jpg"], b"jpeg derivative")
+
+    def test_pages_original_media_policy_derives_only_verified_ordinary_players(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            cfg = json.loads((root / "site.json").read_text())
+            cfg["practice"]["split_viewer"] = True
+            (root / "site.json").write_text(json.dumps(cfg), encoding="utf-8")
+            self.online_entry(root, "chair", "V1")
+            folder = root / "staging" / "chair-V1"
+            original = self._split_legacy_html(root, "chair").encode("utf-8")
+            (folder / "index.html").write_bytes(original)
+            (folder / "cover.jpg").write_bytes(b"registered poster")
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            index = root / "releases.index.json"
+            releases_index.write_index(index, releases_index.upsert(releases_index.empty_index(), entry))
+            index_bytes = index.read_bytes()
+            assets = root / "release-assets"
+            tag_dir = assets / entry["tag"]
+            tag_dir.mkdir(parents=True)
+            for name in ("index.html", "lesson.mp4", "cover.jpg"):
+                (tag_dir / name).write_bytes((folder / name).read_bytes())
+            # Fixture has deliberately unmatched historical source: real fallback path.
+            files = site_build.build(root, use_releases=False, release_assets=assets)
+            mirror_html = files["practice/chair/index.html"]
+            css_path = site_build.ORIGINAL_MEDIA_FILE
+            link = f'<link rel="stylesheet" href="../../{css_path}" id="original-media-fit">'.encode()
+            self.assertEqual(mirror_html.count(link), 1)
+            self.assertEqual(mirror_html.replace(link, b""), original)
+            self.assertEqual((tag_dir / "index.html").read_bytes(), original)
+            self.assertEqual(index.read_bytes(), index_bytes)
+            self.assertEqual(files["practice/chair/lesson.mp4"], (tag_dir / "lesson.mp4").read_bytes())
+            self.assertEqual(files["practice/chair/cover.jpg"], b"registered poster")
+            self.assertEqual(files[css_path].decode(), site_build.ORIGINAL_MEDIA_CSS)
+            manifest = json.loads(files["site-manifest.json"])
+            self.assertEqual(manifest["split"]["chair"]["state"], "fallback")
+            provenance = manifest["published"]["chair"]["viewer_presentation"]
+            self.assertEqual(provenance["source_html_sha256"], sha256(original).hexdigest())
+            self.assertEqual(provenance["input_page_sha256"], sha256(original).hexdigest())
+            self.assertEqual(provenance["derived_html_sha256"], sha256(mirror_html).hexdigest())
+            self.assertEqual(provenance["stylesheet_sha256"], sha256(files[css_path]).hexdigest())
+            self.assertIn('href="../../practice/chair/index.html">独立播放器</a>',
+                          files["learn/chair/index.html"].decode())
+            # Match the source to enable normal split output, but keep the
+            # separate policy hash path; do not change the split bundle fingerprint.
+            receipt = json.loads((folder / "build-inputs.json").read_text())
+            receipt["course_sha256"] = sha256((root / "courses/chair/chair.json").read_bytes()).hexdigest()
+            (folder / "build-inputs.json").write_text(json.dumps(receipt))
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            releases_index.write_index(index, releases_index.upsert(releases_index.empty_index(), entry))
+            split = site_build.build(root, use_releases=False, release_assets=assets)
+            split_doc = split["practice/chair/index.html"]
+            self.assertEqual(split_doc.count(link), 1)
+            split_manifest = json.loads(split["site-manifest.json"])
+            self.assertEqual(split_manifest["split"]["chair"]["state"], "split")
+            self.assertEqual(split_manifest["split"]["chair"]["fingerprint"],
+                             viewer_split.player_assets()["fingerprint"])
+            self.assertEqual(split[css_path], files[css_path])
+            self.assertIn("practice/chair/lesson.data.js", split)
+            # Unknown/non-BAMS historical HTML (including script-only marker) unchanged.
+            self.assertIsNone(site_build.derive_original_media_page(
+                '<header></header><script>var template=`<video id="v">`</script>',
+                "practice/chair/index.html"))
+            self.assertIsNone(site_build.derive_original_media_page(
+                '<header></header><video data-id="v"></video>',
+                "practice/chair/index.html"))
 
     def test_published_counts_do_not_follow_newer_course_source(self):
         with tempfile.TemporaryDirectory() as tmp:

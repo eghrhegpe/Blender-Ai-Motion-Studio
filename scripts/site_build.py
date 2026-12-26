@@ -41,7 +41,7 @@ import course_library as library  # noqa: E402  (lives beside this script)
 import mirror_budget  # noqa: E402
 import releases_index  # noqa: E402  (validates releases.index.json)
 import presentation  # noqa: E402  (pure-stdlib Presentation System registry)
-from site_styles import FAVICON_FILE, FAVICON_SVG, SITE_CSS, STYLE  # noqa: E402  (static stylesheet resource)
+from site_styles import FAVICON_FILE, FAVICON_SVG, SITE_CSS, STYLE, ORIGINAL_MEDIA_CSS  # noqa: E402  (static stylesheet resource)
 from site_common import (  # noqa: E402  (shared rendering primitives)
     MARKER,
     COVER_EXTS,
@@ -78,6 +78,34 @@ from site_docs import (  # noqa: E402
 
 MANIFEST = "site-manifest.json"
 OUTPUT = "_site"
+ORIGINAL_MEDIA_SHA256 = sha256(ORIGINAL_MEDIA_CSS.encode("utf-8")).hexdigest()
+ORIGINAL_MEDIA_FILE = f"_viewer/{ORIGINAL_MEDIA_SHA256[:12]}/original-media.css"
+
+
+def derive_original_media_page(html, out, split=False):
+    """Online-only stylesheet link; no reconstruction, script or media mutation.
+
+    Generated split shells hydrate their video later. A monolithic fallback
+    must instead expose the ordinary BAMS player video before any derivation.
+    Unknown historical documents are left byte-identical.
+    """
+    start = html.find("<header>")
+    if start < 0:
+        return None
+    if not split:
+        # Only the static chrome, not strings inside the monolith's JS template.
+        end = html.find("<script", start)
+        chrome = html[start:end] if end >= 0 else html[start:]
+        if not re.search(r'<video\b[^>]*\sid\s*=\s*["\']v["\']', chrome, flags=re.I):
+            return None
+    href = escape(rel_url(out, ORIGINAL_MEDIA_FILE), quote=True)
+    link = f'<link rel="stylesheet" href="{href}" id="original-media-fit">'
+    # Normal HTML gets the link at the end of its head. The compact
+    # historical viewer omits head tags; put it before its first static header,
+    # after its embedded styles and before its script templates.
+    end_head = html.find("</head>", 0, start)
+    insertion = end_head if end_head >= 0 else start
+    return html[:insertion] + link + html[insertion:]
 
 # Markdown parsing remains a pure renderer; re-export the established helpers.
 from site_markdown import (  # noqa: E402
@@ -814,7 +842,8 @@ def render_practice_index(plan, infos, categories, assignments):
 def render_learn_shell(plan, infos, cid):
     """Learner-facing player shell: verified viewer in an iframe plus cross-course navigation.
 
-    Only ready courses are listed; the embedded viewer bytes stay an untouched mirror asset.
+    Only ready courses are listed; the embedded viewer may be a presentation-only
+    Pages derivative of verified Release assets.
     """
     info = infos[cid]
     mirror = plan.mirror[cid]
@@ -856,6 +885,7 @@ def render_learn_shell(plan, infos, cid):
     bar = (
         f'<nav class="learn-bar" aria-label="跟练页课程切换">'
         f'<a class="btn small" href="{escape(course_href, quote=True)}">← 课程详情</a>'
+        f'<a class="btn small" href="{escape(player_src, quote=True)}">独立播放器</a>'
         f'<div class="learn-current"><span class="small">当前学习</span><strong>{escape(title)}</strong>'
         f'<span class="small">{escape(version_text)} · {escape(attribution_summary_text(plan.attributions.get(cid)))}</span></div>'
         f'<div class="learn-prevnext">{"".join(prevnext)}</div>'
@@ -1566,6 +1596,30 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     elif out in files:
                         html = files[out].decode("utf-8")
                         files[out] = html.replace('poster="cover.jpg"', f'poster="{escape(url, quote=True)}"', 1).encode("utf-8")
+                # Add one content-addressed Pages stylesheet to ordinary ready
+                # Blender players only, including historical monolithic fallbacks.
+                # The Release html/video/poster and their registry digests remain
+                # inputs; report the derived HTML explicitly rather than claiming
+                # its bytes are the original. Shared releases already bind their
+                # own presentation and must continue mirroring verbatim.
+                if mirror["entry"].get("receipt") is True and not shared_release:
+                    out = f"practice/{cid}/index.html"
+                    original = pages[out] if out in pages else files[out].decode("utf-8")
+                    derived_page = derive_original_media_page(original, out, split_done)
+                    if derived_page is not None:
+                        if out in pages:
+                            pages[out] = derived_page
+                        else:
+                            files[out] = derived_page.encode("utf-8")
+                        files[ORIGINAL_MEDIA_FILE] = ORIGINAL_MEDIA_CSS.encode("utf-8")
+                        mirror.setdefault("published", {})["viewer_presentation"] = {
+                            "kind": "pages-original-media",
+                            "source_html_sha256": mirror["roles"]["html"]["sha256"],
+                            "input_page_sha256": sha256(original.encode("utf-8")).hexdigest(),
+                            "derived_html_sha256": sha256(derived_page.encode("utf-8")).hexdigest(),
+                            "stylesheet": ORIGINAL_MEDIA_FILE,
+                            "stylesheet_sha256": ORIGINAL_MEDIA_SHA256,
+                        }
             else:
                 pages[f"practice/{cid}/index.html"] = render_practice_degraded(plan, info, mirror)
         pages[plan.practice_out] = render_practice_index(plan, infos, categories, assignments)
