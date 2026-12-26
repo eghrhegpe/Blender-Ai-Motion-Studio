@@ -45,9 +45,16 @@ Blender 4.3.2 重读后，按整数帧轮心折线累计，前轮约 15.75 m，�
 ```sh
 blender -b ride.blend --python-exit-code 1 -P rider.py
 blender -b rider.blend --python-exit-code 1 -P check_rider.py
+blender -b rider.blend --python-exit-code 1 -P check_contacts.py
 blender -b rider.blend --python-exit-code 1 -P preview.py -- --ride --rider
 ```
 
 骨盆跟随车架，手套和鞋分别跟随转向节点与踏板。在车架局部坐标中，以肩到腕、髋到踝的距离和固定肢段长度求解肘膝位置。弯曲方向由参考向量投影到垂直于目标方向的平面确定。姿态烘焙到各段父对象的位置和四元数关键帧，修改车把、曲柄或骑行轨迹后需重新生成。转头和上身倾斜为预设动作。
 
 验收覆盖整数帧的关节闭合、预设握把中心、踏板上沿与鞍座定位点。定位误差不代表手指抓握或软组织接触精度。尚未做全身碰撞、蒙皮变形、既有角色重定向或骑手受力仿真。
+
+### 骑手接触复查
+
+双脚沿踏板各外移 17 mm，调整髋部与膝盖弯曲方向。手套在握把局部坐标中排列，手指以曲线绕握把弯曲。check_contacts.py 对 145 个整数帧的骑手与 KAZE 网格、曲线求值，先用包围盒筛选，再用 BVH 查三角面相交。仅允许鞋底与踏板橡胶条接触，另由 check_rider.py 验证四根橡胶条最高点与鞋底平面的偏差小于 0.01 mm。此版本实测最大偏差 0.00023 mm。
+
+表面检测不能排除完全包含、帧间穿插或骑手自身碰撞。手套与鞍座的位置仍由造型和参考点控制，未验证接触压力或软组织形变。

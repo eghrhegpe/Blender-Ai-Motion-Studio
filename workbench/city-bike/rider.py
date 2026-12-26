@@ -2,7 +2,7 @@
 from math import pi, sin, cos, sqrt
 from pathlib import Path
 import bpy
-from mathutils import Vector as V
+from mathutils import Vector as V, Matrix
 
 s=bpy.context.scene
 s.frame_set(1)
@@ -131,22 +131,44 @@ def solve(pair,a,b,pole,l1,l2):
 
 rig=[]
 for sign,side in [(1,'L'),(-1,'R')]:
-    leg=(link('Thigh.'+side,.425,.084,.062,blue),link('Shin.'+side,.415,.067,.043,blue))
+    leg=(link('Thigh.'+side,.425,.072,.062,blue),link('Shin.'+side,.415,.067,.043,blue))
     arm=(link('Sleeve.'+side,.294,.071,.054,coat),link('Forearm.'+side,.27,.059,.037,coat))
     lathe('Cuff',arm[1],teal,[(.24,.042,.042,0),(.272,.04,.04,0)])
     lathe('Ankle stripe',leg[1],white,[(.365,.048,.048,0),(.38,.047,.047,0)])
-    foot=node('Sole.'+side,(0,0,.009),o['Pedal '+str(sign)])
+    foot=node('Sole.'+side,(0,sign*.017,.009),o['Pedal '+str(sign)])
     lathe('Outsole',foot,white,[(0,.125,.049,-.025),(.018,.129,.053,-.025)])
-    oval('Trainer',foot,teal,(-.026,0,.036),(.125,.051,.037))
-    oval('Heel',foot,teal,(-.087,0,.053),(.061,.049,.044))
+    oval('Trainer',foot,teal,(-.026,0,.05),(.125,.051,.037))
+    oval('Heel',foot,teal,(-.087,0,.059),(.061,.049,.044))
     for x in (-.044,-.021,0):
-        oval('Lace',foot,white,(x,0,.071),(.005,.026,.004))
+        oval('Lace',foot,white,(x,0,.085),(.005,.026,.004))
     grip=V((.2315,sign*.2445,1.055))
     hand=node('Grip.'+side,steer0 @ grip,o['Steering'])
-    oval('Glove',hand,navy,(0,0,.018),(.055,.047,.034))
-    for j in range(4):
-        oval('Finger',hand,navy,((j-1.5)*.019,.026*sign,-.002),(.011,.016,.026))
-    oval('Thumb',hand,navy,(.018,-.022*sign,-.008),(.028,.015,.019))
+    hand.rotation_euler=steer0.to_euler()
+    # Local X along the actual swept grip. Leave room for the raised wrap.
+    glove=node('Palm.'+side,(0,0,0),hand)
+    tangent=V((.121,-sign*.035,.010)).normalized()
+    normal=V((0,0,1)).cross(tangent).normalized()
+    glove.rotation_euler=Matrix((tangent,normal,tangent.cross(normal))).transposed().to_euler()
+    oval('Glove',glove,navy,(-.006,0,.0417),(.047,.035,.025))
+    oval('Patch',glove,teal,(-.006,0,.0647),(.026,.022,.004))
+    for j in range(5):
+        is_thumb=j==4
+        direction=-sign if is_thumb else sign
+        x=.029 if is_thumb else (j-1.5)*.019
+        curve=bpy.data.curves.new('Knuckle','CURVE')
+        curve.dimensions='3D'
+        curve.bevel_depth=.009
+        curve.bevel_resolution=3
+        curve.use_fill_caps=True
+        spline=curve.splines.new('POLY')
+        spline.points.add(16)
+        for k,point in enumerate(spline.points):
+            a=k*(2.03 if is_thumb else 2.76)/16
+            point.co=(x,direction*.0258*sin(a),.0258*cos(a),1)
+        finger=bpy.data.objects.new('Thumb' if is_thumb else 'Finger',curve)
+        parts.objects.link(finger)
+        finger.parent=glove
+        curve.materials.append(navy)
     rig.append((sign,leg,arm,foot,hand))
 
 for f in range(1,146):
@@ -157,8 +179,8 @@ for f in range(1,146):
     head.keyframe_insert(data_path='rotation_euler')
     for sign,leg,arm,foot,hand in rig:
         ankle=inv @ foot.matrix_world @ V((-.077,0,.076))
-        wrist=inv @ hand.matrix_world @ V((-.031,0,.034))
-        solve(leg,V((-.254,sign*.096,.987))-hub,ankle,V((1,sign*.12,0)),.425,.415)
+        wrist=inv @ hand.matrix_world @ V((-.025,0,.069))
+        solve(leg,V((-.231,sign*.124,.999))-hub,ankle,V((1,sign*.30,0)),.425,.415)
         solve(arm,V((-.07,sign*.164,1.388))-hub,wrist,V((-.8,sign*.39,-1)),.294,.27)
 
 # Raise the tracking shot to include the helmet.
