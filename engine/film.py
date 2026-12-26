@@ -346,8 +346,22 @@ def layout(t,a):
  if close and a:
   zoom=min(zoom,(422-149*close)/abs(xy[:,0]).max())
  origin=(472-zoom*mx-158*close,414+zoom*my)
+ # A zoom-detail panel needs room: pull the whole view back about the viewport
+ # centre while it is on screen, so the panel can sit in a corner without covering
+ # the geometry it explains (screen' = 480 + k*(screen-480) ⇒ zoom and origin scale
+ # together). Doing it here keeps the mouse, the connectors and the panel on the
+ # same projection as the geometry instead of three consumers each pulling their own.
+ if magnifier(t):
+  zoom*=MAG_PULL
+  origin=(480+MAG_PULL*(origin[0]-480),405+MAG_PULL*(origin[1]-405))
  def vec(*v):return zoom*np.dot(right,v),-zoom*np.dot(up,v)
  return right,up,eye,zoom,close,origin,vec
+
+MAG_OPS=('LOOP','BOUNDARY','BEVEL','CLEAR')
+def magnifier(t):
+ """Is the step on screen at t one that shows a ×6 edge-detail panel?"""
+ i=max(0,bisect_right(starts,t)-1)
+ return i<len(S) and S[i]['op'] in MAG_OPS
 
 def frame(t,view=None):
  perf.inc('film.frame')
@@ -358,13 +372,7 @@ def frame(t,view=None):
   for row in a:row.setflags(write=False)
   a=gpu._certify_rows(a)
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
- # A zoom-detail panel needs room: pull the whole view back about the viewport centre
- # on the steps that show one, so the panel can sit in a corner without covering the
- # geometry it explains (screen' = 480 + k*(screen-480) ⇒ zoom,origin both scale).
- zoom0=zoom
- if magnifier_target:
-  zoom=zoom*MAG_PULL
-  origin=(480+MAG_PULL*(origin[0]-480),405+MAG_PULL*(origin[1]-405))
+ zoom0=zoom/MAG_PULL if magnifier_target else zoom   # layout already pulled the view
  finish=ease((t-end)/1.55);gray=np.array([.87,.91,.963]);base=(1-finish)*gray+finish*np.array(L['color'])
  cols=L.get('colors',{})
  tints=[(1-finish)*gray+finish*np.array(cols.get(name,L['color']),float) for name in objects]
@@ -379,12 +387,15 @@ def frame(t,view=None):
  if magnifier_target:
   target=np.array(magnifier_target)
   off=np.array(vec(*target));scale=6
+  # The panel itself is drawn in unpulled screen space, so undo the pull for it:
+  # dividing the offset back out keeps the ×6 window on the same crop it always had.
+  detail_off=off/MAG_PULL
   perf.inc('film.magnifier')
   crop=(330,270,630,540)
   # The pull-back above already clears the right-hand strip, so the panel keeps its
   # familiar position and the connector still points at the real edge.
   px,py=626,248
-  detail=gpu.render_terminal(a,right,up,eye,np.array([480,405])-scale*off,zoom0*scale,base,0,0,0,[],None,mats,
+  detail=gpu.render_terminal(a,right,up,eye,np.array([480,405])-scale*detail_off,zoom0*scale,base,0,0,0,[],None,mats,
                              crop=crop,fabric=fabric,overlay_args=overlay.render_args(info))
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
   d.ellipse((x-17,y-17,x+17,y+17),outline='#ffb54e',width=2)

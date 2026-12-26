@@ -26,6 +26,16 @@ class CameraTrackTest(unittest.TestCase):
         initial = np.array([-0., 3.125])
         events = [(np.array([rng.uniform(-150, 150), rng.uniform(-75, 75)]), b)
                   for b in starts]
+        # 参考实现同样按「已经落定的上一个机位」展开方位角，否则一次跨 ±180°
+        # 的机位会被算成绕远——这正是被测行为。
+        aims, settled = [], initial.copy()
+        for target, _ in events:
+            aim = np.array(target, dtype=float)
+            delta = aim[0] - settled[0]
+            if delta > 180. or delta < -180.:
+                aim[0] = settled[0] + ((delta + 180.) % 360. - 180.)
+            aims.append(aim)
+            settled = settled + (aim - settled) * ease(1.)
         history = ViewHistory(initial, events, ease)
         probes = [-1., 30.] + [i / 30 for i in range(800)]
         for b in starts:
@@ -34,11 +44,21 @@ class CameraTrackTest(unittest.TestCase):
         rng.shuffle(probes)
         for t in probes:
             expected = initial.copy()
-            for target, b in events:
+            for aim, b in zip(aims, starts):
                 if t > b:
-                    expected += (target - expected) * ease((t - b) / .38)
+                    expected += (aim - expected) * ease((t - b) / .38)
             actual, _ = history.sample(t)
             self.assertEqual(actual.tobytes(), expected.tobytes(), t)
+
+    def test_azimuth_crosses_the_seam_the_short_way(self):
+        # 179° -> -179°：两度，不是 358 度。轨迹必须经过 ±180 附近，不能穿过 0°。
+        ease = lambda u: min(1., max(0., u))
+        history = ViewHistory((179., 0.), [((-179., 0.), .0)], ease)
+        seen = [history.sample(i / 100)[0][0] for i in range(1, 101)]
+        self.assertEqual(seen[-1], 181.0)
+        self.assertTrue(all(abs(v) > 90 for v in seen), seen[:5])
+        span = max(abs(b - a) for a, b in zip([179.] + seen, seen))
+        self.assertLess(span, 5.0)
 
     def test_unsorted_camera_events_fail_instead_of_silently_dropping_a_view(self):
         for first in (1.0, float("nan"), float("inf")):

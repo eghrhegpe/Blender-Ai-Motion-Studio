@@ -48,7 +48,10 @@ FRONT_MIN = 0.30          # cos margin below this means "you are looking at the 
 KEEP_MARGIN = 0.12        # score gain needed before the camera is allowed to move
 SAMPLE_BUDGET = 8         # visibility probes spread over the selected faces
 AZ_STEPS = (-60, -40, -20, 0, 20, 40, 60)
-EL_STEPS = (-55, -40, -25, -10, 10, 25, 40, 60)
+# 75/85/90 are for cavities: a box, sink or cup floor is only fully exposed from
+# almost straight above, and -75/-85/-90 likewise for a shelf's underside.
+EL_STEPS = (-90, -85, -75, -55, -40, -25, -10, 10, 25, 40, 60, 75, 85, 90)
+STEEP = 85.0              # at or past this the azimuth only spins the picture
 OPS = ('FACE', 'I', 'E')
 
 
@@ -95,7 +98,7 @@ def view_of(direction, fallback_az=0.0):
         az = fallback_az + 30.0
     else:
         az = math.degrees(math.atan2(d[0], -d[1]))
-    return az, max(-55.0, min(60.0, el))
+    return az, max(-90.0, min(90.0, el))
 
 
 def face_normal(points):
@@ -131,8 +134,62 @@ def face_triangles(rec, face):
         return fanned
     frame = planar_frame(normal)
     poly = ring @ frame.T
-    return [t for t in fanned
-            if _inside_polygon(poly, verts[t][:, :3].mean(axis=0) @ frame.T)]
+    ears = _ear_clip([(float(p[0]), float(p[1])) for p in poly])
+    if ears:
+        return [[idx[a], idx[b], idx[c]] for a, b, c in ears]
+    # Self-intersecting or otherwise not simple: the fan is all that is left.
+    return fanned
+
+
+def _ear_clip(poly):
+    """Triangulate a simple 2D polygon by ear clipping; [] when it is not simple.
+
+    A fan plus "centroid inside" is not enough: an L or U outline can pass the
+    centroid test while the fan triangle still covers the notch.  Ear clipping
+    refuses ears that swallow another vertex, so every output triangle is inside.
+    """
+    n = len(poly)
+    if n < 3:
+        return []
+    corners = list(range(n))
+    area = sum(poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1]
+               for i in range(n))
+    if area < 0:
+        corners.reverse()
+    out = []
+    for _ in range(n * n):
+        if len(corners) < 3:
+            break
+        if len(corners) == 3:
+            out.append(list(corners))
+            return out
+        for k in range(len(corners)):
+            i0, i1, i2 = corners[k - 1], corners[k], corners[(k + 1) % len(corners)]
+            a, b, c = poly[i0], poly[i1], poly[i2]
+            if _cross2(a, b, c) <= 1e-12:
+                continue
+            if any(_in_tri2(poly[j], a, b, c) for j in corners if j not in (i0, i1, i2)):
+                continue
+            out.append([i0, i1, i2])
+            corners.pop(k)
+            break
+        else:
+            return []
+    return out
+
+
+def _cross2(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def _in_tri2(p, a, b, c):
+    """True when p is inside the ear or on its boundary — both must block the clip.
+
+    A reflex vertex sitting exactly on the candidate diagonal means that diagonal
+    cuts through the outline, which is the L/U case this replaces.
+    """
+    return (_cross2(a, b, p) >= -1e-12 and _cross2(b, c, p) >= -1e-12
+            and _cross2(c, a, p) >= -1e-12)
 
 
 def planar_frame(normal):
@@ -176,34 +233,42 @@ def _inside_points(verts, tri, steps=3):
 
 
 def samples(rec, faces, budget=SAMPLE_BUDGET):
-    """Points inside the selected faces, area-weighted so a big face gets more probes."""
+    """Points inside the selected faces: area-weighted, never more than `budget`."""
     verts = np.asarray(rec['v'], dtype=float)
-    parts = []
+    tris, areas = [], []
     for face in faces:
-        tris = face_triangles(rec, face)
-        areas = np.array([_triangle_area(verts, t) for t in tris])
-        parts.append((tris, areas, float(areas.sum())))
-    total = sum(p[2] for p in parts)
-    if total <= 0:
+        for tri in face_triangles(rec, face):
+            tris.append(tri)
+            areas.append(_triangle_area(verts, tri))
+    if not tris:
         return []
+    areas = np.asarray(areas, dtype=float)
+    total = float(areas.sum())
+    weights = areas / total if total > 0 else np.full(len(tris), 1.0 / len(tris))
     out = []
-    for tris, areas, area in parts:
-        want = max(1, int(round(budget * area / total)))
-        order = list(np.argsort(areas)[::-1])
-        share = [max(1, int(round(want * areas[k] / area))) if area else 1 for k in order]
-        while sum(share) > want and max(share) > 1:
-            share[int(np.argmax(share))] -= 1
-        for k, n in zip(order, share):
-            n = max(1, n)
-            inside = _inside_points(verts, tris[k])
-            if not inside:
-                inside = [verts[tris[k]].mean(axis=0)]
-            if n >= len(inside):
-                out.extend(inside)
-            else:
-                step = len(inside) / n
-                out.extend(inside[int(j * step)] for j in range(n))
+    for k, n in enumerate(_allocate(weights, max(1, int(budget)))):
+        if n <= 0:
+            continue
+        inside = _inside_points(verts, tris[k])
+        if not inside:
+            inside = [verts[tris[k]].mean(axis=0)]
+        if n >= len(inside):
+            out.extend(inside)
+        else:
+            step = len(inside) / n
+            out.extend(inside[int(j * step)] for j in range(n))
     return out
+
+
+def _allocate(weights, budget):
+    """Largest-remainder split of `budget` over triangles; the total is the cap."""
+    raw = np.asarray(weights, dtype=float) * budget
+    base = np.floor(raw).astype(int)
+    left = budget - int(base.sum())
+    if left > 0:
+        order = np.argsort(-(raw - base), kind='stable')
+        base[order[:left]] += 1
+    return base
 
 
 def camera_frame(eye):
@@ -255,7 +320,11 @@ def score_view(normal, points, triangles, az, el, current, eps):
     eye = eye_vector(az, el)
     margin = float(np.dot(normal, eye))
     seen = visible(points, triangles, eye, eps)
-    return 2.0 * seen + margin - 0.6 * turn_between((az, el), current) / 90.0, seen, margin
+    # Facing the face squarely only has to clear FRONT_MIN; past that a bigger
+    # margin should not buy a steeper camera on its own, or a flat lid and the
+    # object's silhouette end up fighting each other.
+    facing = min(margin, FRONT_MIN + 0.30)
+    return 2.0 * seen + facing - 0.6 * turn_between((az, el), current) / 90.0, seen, margin
 
 
 def choose_view(normal, points, triangles, current, eps):
@@ -266,8 +335,9 @@ def choose_view(normal, points, triangles, current, eps):
         return current[0], current[1], 'kept'
     base_az, _base_el = view_of(normal, fallback_az=current[0])
     best = (now, current[0], current[1], seen_now, margin_now)
-    for daz in AZ_STEPS:
-        for el in EL_STEPS:
+    for el in EL_STEPS:
+        # Past STEEP the azimuth only spins the picture, so one az is enough.
+        for daz in ((0.0,) if abs(el) >= STEEP else AZ_STEPS):
             az = base_az + daz
             score, seen, margin = score_view(normal, points, triangles, az, el, current, eps)
             if score > best[0]:
@@ -369,10 +439,24 @@ def plan(steps, topo, snaps, pieces, home, extent):
     return moved
 
 
+_SCENE = None             # (snaps, pieces) of the course being built, set by apply()
+
+
+def scene_triangles(index):
+    """Every object's triangles at one step — the set the director itself used."""
+    if _SCENE is None:
+        return None
+    snaps, pieces = _SCENE
+    return _triangles(snaps, pieces, index)
+
+
 def safe_point(rec, eye, triangles, eps):
     """World point to click: visible, and as far from the face outline as candidates allow.
 
-    ``argmax d(p, ∂M)`` over a barycentric candidate grid approximates the centre
+    `triangles` must be the whole scene, not just the target object: a hand, a
+    lid or the other shoe can sit in front of the face being taught.
+
+    ``argmax d(p, dM)`` over a barycentric candidate grid approximates the centre
     of the visible region without a distance transform or an extra render pass.
     """
     if not rec or not rec.get('sel') or not rec['sel'][2]:
@@ -426,4 +510,6 @@ def apply(workspace=None, enabled=None):
         return {}
     extent = float(np.linalg.norm(np.ptp(np.vstack([v[0] for v in wire.values()]), axis=0))) \
         if wire else 1.0
+    global _SCENE
+    _SCENE = (snaps, wire)
     return plan(S, topo, snaps, wire, L.get('view') or [28, 18], extent)

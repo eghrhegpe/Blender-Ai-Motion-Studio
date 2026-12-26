@@ -319,13 +319,20 @@ def compile_step(row,r):
   if not math.isfinite(val) or not val or (op=='S' and val<0):raise ValueError('invalid command or arguments: '+cmd)
   exclude=('X'+'Y'+'Z').replace(axis[0],'').replace(axis[-1],'') if axis in ('XY','XZ','YZ') else ''
   dup_key=('Alt+D' if linked else 'Shift+D') if op=='D' else op
-  keys=[dup_key,('Shift+'+exclude if exclude else axis),args[-1],'Enter'] if axis else [dup_key,*args,'Enter']
+  # 挤出是唯一「自带约束」的变换：E 之后模态已经锁在面法线上，再按轴键是解除而不是加约束
+  # （真机实测 E, Z, -0.075 得到 -X 75 mm；E, Z, Z 或 E, Esc, G, Z 才得到 -Z 75 mm）。
+  if op=='E':
+   keys=['E','Esc','G',axis,args[-1],'Enter']
+  else:
+   keys=[dup_key,('Shift+'+exclude if exclude else axis),args[-1],'Enter'] if axis else [dup_key,*args,'Enter']
   action={'D':'关联复制并移动' if linked else '复制并移动','G':'移动','S':'缩放' if axis else '等比缩放','R':'旋转','I':'内插面','E':'挤出'}[op]
   if op=='S':amount=f'缩放至 {val*100:g}%'
   elif op=='R':amount=f'旋转 {val:g}°'
   elif op=='I':amount=f'宽度 {val:g} 米'
   else:amount='向'+dict(X='左右',Y='前后',Z='下上')[axis][int(val>0)]+f' {abs(val):g} 米'
-  if exclude:hints=hints or [action,'排除 '+exclude+' 轴，仅缩放 '+axis,amount,'确认']
+  if op=='E' and not hints:
+   hints=[action,'挤出后先取消默认的法线位移','移动','沿 '+axis+' 轴',amount,'确认']
+  elif exclude:hints=hints or [action,'排除 '+exclude+' 轴，仅缩放 '+axis,amount,'确认']
   else:hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
  elif op=='PS':
   if len(args)!=2 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) or float(a)<=0 for a in args):raise ValueError('invalid command or arguments: '+cmd)

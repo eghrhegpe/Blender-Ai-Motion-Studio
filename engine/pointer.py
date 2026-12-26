@@ -24,7 +24,11 @@ def target(i,f):
     # the wrong spot.
     if rec.get('triangles') and rec.get('sel') and rec['sel'][2]:
         verts=np.asarray(rec['v'],dtype=float)
-        tris=verts[np.asarray(rec['triangles'],dtype=int).reshape(-1,3)]
+        tris=director.scene_triangles(i)
+        if tris is None:
+            # Outside a build there is no scene cache; the object itself is the
+            # best available occluder set.
+            tris=verts[np.asarray(rec['triangles'],dtype=int).reshape(-1,3)]
         extent=float(np.linalg.norm(np.ptp(verts[:,:3],axis=0)))
         click=director.safe_point(rec,eye,tris,max(1e-6,1e-5*extent))
         if click is not None:v=click

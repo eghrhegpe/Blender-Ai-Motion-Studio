@@ -205,5 +205,119 @@ class SafePointTest(unittest.TestCase):
                                              world(verts, tris), 1e-6))
 
 
+class DeepCavityTest(unittest.TestCase):
+    """深腔容器（书包、杯子、水槽）的内底只有接近垂直俯视才看得到。
+
+    书包探针实测：内底在 60° 仰角只有 27% 采样点可见，90° 才是 100%——候选机位
+    原先封顶 60°，所以永远选不到能看清内底的那一档。
+    """
+
+    def cavity(self, size=0.26, depth=0.34):
+        # 侧面 + 内底（法线朝上、朝腔内），没有顶面：一个开口盒子。
+        w, d = size, size * 0.77
+        verts = np.array([[0, 0, 0], [w, 0, 0], [w, d, 0], [0, d, 0],
+                          [0, 0, depth], [w, 0, depth], [w, d, depth], [0, d, depth]], float)
+        faces = [[0, 1, 2, 3],                      # 内底，绕序朝上（+Z）
+                 [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]
+        tris = []
+        for f in faces:
+            tris += [[f[0], f[1], f[2]], [f[0], f[2], f[3]]]
+        return verts, faces, np.array(tris, dtype=int)
+
+    def test_floor_of_an_open_box_needs_the_overhead_candidate(self):
+        verts, faces, tris = self.cavity()
+        rec = record(verts, faces, [0], triangulated=True)
+        points = director.samples(rec, [0])
+        self.assertTrue(points)
+        self.assertLess(director.visible(points, world(verts, tris), director.eye_vector(25, 60), 1e-9), .5)
+        az, el, why = director.choose_view(np.array([0., 0., 1.]), points, world(verts, tris),
+                                          (35, 25), 1e-9)
+        self.assertNotEqual(why, 'kept')
+        self.assertGreaterEqual(el, 75.0, (az, el, why))
+        self.assertAlmostEqual(director.visible(points, world(verts, tris),
+                                                director.eye_vector(az, el), 1e-9), 1.0)
+
+    def test_roof_underside_gets_a_matching_bottom_up_candidate(self):
+        verts, faces, tris = self.cavity()
+        low = verts.copy()
+        low[:, 2] = -low[:, 2]                      # 开口朝下的同一个盒子
+        rec = record(low, faces, [0], triangulated=True)
+        points = director.samples(rec, [0])
+        az, el, why = director.choose_view(np.array([0., 0., -1.]), points, world(low, tris),
+                                           (35, 25), 1e-9)
+        self.assertLessEqual(el, -75.0, (az, el, why))
+
+    def test_steep_views_keep_an_orthonormal_frame(self):
+        for el in (-90, -85, 85, 90):
+            right, up, eye = director.basis(0, el)
+            self.assertAlmostEqual(float(np.dot(right, up)), 0.0, places=12)
+            self.assertAlmostEqual(float(np.linalg.norm(eye)), 1.0, places=12)
+            self.assertAlmostEqual(float(np.dot(right, eye)), 0.0, places=12)
+
+
+class SampleBudgetTest(unittest.TestCase):
+    def test_budget_is_a_cap_not_a_floor_per_triangle(self):
+        # 40 个方块的细选区：每个三角形至少一个点会让采样数远超预算。
+        verts, faces, tris, sel = [], [], [], []
+        for k in range(40):
+            base = len(verts)
+            x, y = (k % 8) * 0.1, (k // 8) * 0.1
+            verts += [[x, y, 0], [x + .05, y, 0], [x + .05, y + .05, 0], [x, y + .05, 0]]
+            face = [base, base + 1, base + 2, base + 3]
+            faces.append(face)
+            sel.append(k)
+            tris += [[base, base + 1, base + 2], [base, base + 2, base + 3]]
+        rec = {'v': np.asarray(verts, float).tolist(), 'f': faces,
+               'sel': [None, None, sel], 'triangles': flatten(tris)}
+        self.assertLessEqual(len(director.samples(rec, sel, budget=8)), 8)
+        self.assertLessEqual(len(director.samples(rec, sel, budget=24)), 24)
+        self.assertGreaterEqual(len(director.samples(rec, sel, budget=24)), 1)
+
+
+class EarClipTest(unittest.TestCase):
+    def u_shape(self):
+        # U 形：扇形三角化会有一个三角形横跨中间的凹口。
+        return [(0., 0.), (3., 0.), (3., 3.), (2., 3.), (2., 1.), (1., 1.), (1., 3.), (0., 3.)]
+
+    def test_ear_clipping_covers_the_polygon_and_nothing_else(self):
+        poly = self.u_shape()
+        ears = director._ear_clip(poly)
+        self.assertEqual(len(ears), len(poly) - 2)
+        area = sum(director._cross2(poly[0], poly[a], poly[b]) / 2 for a, b in
+                   [(i, i + 1) for i in range(1, len(poly) - 1)])
+        self.assertAlmostEqual(area, 7.0, places=9)          # 只作自检
+        covered = 0.0
+        ring = np.array(poly)
+        for a, b, c in ears:
+            covered += abs(director._cross2(ring[a], ring[b], ring[c])) / 2
+            centre = ring[[a, b, c]].mean(axis=0)
+            self.assertTrue(director._inside_polygon(ring, centre), (a, b, c))
+        self.assertAlmostEqual(covered, abs(area), places=9)
+
+
+class SceneOcclusionTest(unittest.TestCase):
+    def test_point_picked_from_one_object_can_be_hidden_by_another(self):
+        # 先把「只看目标物体」给出的点算出来，再在它正上方放另一块面（盖子、手、
+        # 另一个零件）。这正是 pointer.target 原来只看自身网格时会踩的坑。
+        verts, faces, tris = box(size=0.2)
+        rec = record(verts, faces, [1], triangulated=True)
+        eye = director.eye_vector(20, 70)
+        alone = director.safe_point(rec, eye, world(verts, tris), 1e-9)
+        self.assertIsNotNone(alone)
+        x, y, z = alone
+        lid = np.array([[x - .03, y - .03, z + .04], [x + .03, y - .03, z + .04],
+                        [x + .03, y + .03, z + .04], [x - .03, y + .03, z + .04]], float)
+        scene_verts = np.vstack([verts, lid])
+        scene = world(scene_verts, np.vstack([tris, np.array([[8, 9, 10], [8, 10, 11]])]))
+        self.assertAlmostEqual(director.visible([alone], scene, eye, 1e-9), 0.0)
+        picked = director.safe_point(rec, eye, scene, 1e-9)
+        self.assertIsNotNone(picked)
+        self.assertAlmostEqual(director.visible([picked], scene, eye, 1e-9), 1.0)
+        self.assertGreater(float(np.linalg.norm(np.asarray(picked)[:2] - alone[:2])), .02)
+
+    def test_scene_cache_is_what_pointer_asks_for(self):
+        self.assertIsNone(director.scene_triangles(0))   # 没有 apply 时没有场景
+
+
 if __name__ == '__main__':
     unittest.main()

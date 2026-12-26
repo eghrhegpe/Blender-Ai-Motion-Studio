@@ -27,13 +27,23 @@ class ViewHistory:
             self.durs = tuple(float(d) if d else self.blend_seconds for d in durations)
         self.variable = any(d != self.blend_seconds for d in self.durs)
         self.ends = tuple(start + d for start, d in zip(self.starts, self.durs))
-        self.targets = tuple(np.array(target, dtype=float) for target, _ in events)
+        self.targets = []
         self.prefix = [np.array(initial, dtype=float)]
-        for target in self.targets:
+        for target, _ in events:
             view = self.prefix[-1].copy()
+            aim = np.array(target, dtype=float)
+            if aim.size > 1:
+                # Take the short way round: 179° -> -179° is two degrees, not 358.
+                # Only touch the value when it actually wraps, so the ordinary
+                # near-identical cases stay bit for bit what they were.
+                delta = aim[0] - view[0]
+                if delta > 180. or delta < -180.:
+                    aim[0] = view[0] + ((delta + 180.) % 360. - 180.)
+            self.targets.append(aim)
             # Assignment to target is not equivalent in floating point.
-            view += (target - view) * self.ease(1.)
+            view += (aim - view) * self.ease(1.)
             self.prefix.append(view)
+        self.targets = tuple(self.targets)
 
     def sample(self, t):
         if self.variable:
