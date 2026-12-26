@@ -16,10 +16,26 @@ const stops = [], edits = [], visited = new Set();
 // A utility called from several sites can also run inside a loop or a
 // deferred callback. Never emit stops inside such shared definitions.
 const calls = new Map();
+const methods = new Set(['bb','box','rod','lathe','cyl','sph','torus','plate','tube','mat','RX','RY','RZ']);
+function batchRoot(node) {
+  while (node.type==='CallExpression' && node.callee.type==='MemberExpression')
+    node=node.callee.object;
+  return node.type==='Identifier' && node.name==='b';
+}
 function countCalls(node) {
   if (node.type==='CallExpression' && node.callee.type==='Identifier') {
     const key = node.callee.name;
     calls.set(key,(calls.get(key) ?? 0)+1);
+  }
+  // Wrap only the receiver. Chained rotations keep their original this
+  // and arguments (including random draws) are evaluated exactly once.
+  const callee = node.callee;
+  if (entry==='buildInterior' && node.type==='CallExpression' &&
+      callee.type==='MemberExpression' && !callee.computed &&
+      methods.has(callee.property.name) && batchRoot(callee.object)) {
+    const key = [callee.property.loc.start.line,callee.property.loc.start.column,JSON.stringify(src.slice(callee.property.start,node.end))];
+    edits.push([callee.object.start,'globalThis.__bamsReceiver(']);
+    edits.push([callee.object.end,','+key.join(',')+')']);
   }
   for (const child of Object.values(node)) {
     if (Array.isArray(child)) child.filter(x=>x?.type).forEach(countCalls);

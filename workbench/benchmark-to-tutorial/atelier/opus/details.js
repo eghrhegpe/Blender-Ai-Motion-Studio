@@ -74,6 +74,35 @@ export function illustrate(ctx, stages) {
     if (renderer.info.render.triangles!==stage.triangles-last) throw Error('Delta mismatch '+stage.id);
     last=stage.triangles;
     stage.image=renderer.domElement.toDataURL('image/jpeg',.88);
+    // Keep the chosen view and show selected construction sites in context.
+    if (stage.methods.some(m=>m.count>=6 && m.name==='bb') &&
+        stage.methods.some(m=>m.count>=10 && m.name==='box')) {
+      const base=ctx.refs.inside.geometry;
+      const tint = new T.MeshBasicMaterial({color:0xff8b28,side:T.DoubleSide,
+        polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+      const dim = new T.MeshBasicMaterial({color:0x435367,side:T.DoubleSide,transparent:true,opacity:.18,depthWrite:false});
+      tint.transparent=true;
+      scene.traverse(m=>{if(m.isMesh)m.material=dim;});
+      for (const site of stage.methods) {
+        if (!site.ranges.length) continue;
+        const indices=[];
+        for (const [from,to] of site.ranges)
+          for (let i=from;i<to;i++) indices.push(base.index.getX(i));
+        const g=new T.BufferGeometry();
+        g.setAttribute('position',base.attributes.position);
+        g.setIndex(indices);
+        const highlight=new T.Mesh(g,tint);
+        highlight.renderOrder=1;
+        scene.add(highlight);
+        draw(chosen);
+        site.image=renderer.domElement.toDataURL('image/jpeg',.85);
+        scene.remove(highlight);
+        g.dispose();
+      }
+      tint.dispose();
+      dim.dispose();
+    }
+    for (const m of stage.methods) delete m.ranges;
     delete stage.added;
     delete stage.ranges;
   }

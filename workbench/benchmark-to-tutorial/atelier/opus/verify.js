@@ -1,3 +1,4 @@
+import {recordMethods} from './methods.js';
 import {illustrate} from './details.js';
 // Compare original vs instrumented construction in fresh scene contexts.
 import * as T from './vendor/three.module.js';
@@ -15,8 +16,10 @@ for (const [file,entry] of [['starglobe','buildStarGlobe'],['interior','buildInt
       ctx.atlas = new Atlas(4096);
       buildPictures(ctx.atlas);
     }
+    const drain=recordMethods(ctx);
     const offsets = new Map(), seen = new Set();
     globalThis.__bamsStop = id => {
+      const methods=drain();
       const ranges = [], added = [];
       for (const [name,{b}] of ctx.groups) {
         ranges.push([name,offsets.get(name) ?? 0,b.ni]);
@@ -29,10 +32,11 @@ for (const [file,entry] of [['starglobe','buildStarGlobe'],['interior','buildInt
         if (m.isMesh) triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count)/3;
       });
       if (trace && triangles !== (stages.at(-1)?.triangles ?? 0))
-        stages.push(file==='interior'?{id,triangles,ranges,added}:{id,triangles});
+        stages.push(file==='interior'?{id,triangles,ranges,added,methods}:{id,triangles});
     };
     build(ctx);
     delete globalThis.__bamsStop;
+    delete globalThis.__bamsReceiver;
     ctx.flush();
     const buffers = [];
     ctx.scene.traverse(m=>{

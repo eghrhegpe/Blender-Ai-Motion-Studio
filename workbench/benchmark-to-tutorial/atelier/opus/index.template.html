@@ -13,12 +13,18 @@ figure{margin:0;background:#14212e;border-radius:14px;text-align:center}figure i
 a,b{color:#f9cc89}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace;background:#1b2837;padding:16px;max-height:30vh;overflow:auto}
 small,footer{color:#9fb6ca;font-size:14px}footer{margin-top:1rem}
 @media(max-width:740px){main{display:block}aside{max-height:28vh;margin-bottom:14px}h2{font-size:18px}figure img{max-height:32vh;object-fit:contain}}
+#sites{display:flex;flex-wrap:wrap;max-height:150px;overflow:auto;gap:6px;padding:6px 0}
+#sites button{white-space:nowrap;font-size:14px}
+#stats{overflow-wrap:anywhere;font-size:14px;color:#afdacd}
+#stats i{display:inline-block;width:15px;height:15px;border-radius:3px;margin:0 2px}
+#stats code{display:block;color:#ffcf92}
 </style>
 <header><h1>秋庭观星画室　<span style="color:#81d6c1">室内构造图册</span></h1><input type="search" placeholder="查找物件或函数，如书架" aria-label="查找物件或函数"></header>
 <main><aside></aside><article>
 <div class="nav"><small></small><div><button id="angle">换角度</button> <button id="prev">← 上一段</button> <button id="next">下一段 →</button></div></div>
 <h2></h2><figure><img alt="本段新增几何"></figure>
 <p class="nav"><b></b><a target="_blank" rel="noopener"></a></p>
+<div id="sites"></div><div id="stats"></div>
 <pre></pre></article></main>
 <footer>Opus 5.6 · 仅展示新增几何，使用简化顶点色，不含贴图、光效和动画播放。
 <details><summary>Wendystar · AI-All-Round-Bench · MIT</summary><pre>LICENSE_TEXT</pre></details></footer>
@@ -51,12 +57,60 @@ function list(){
  if(!ids.length){side.textContent='未找到匹配段落';return;}
  show(ids.includes(current)?current:ids[0]);
 }
+const ops={
+ bb:['边界框','X₀ Y₀ Z₀ X₁ Y₁ Z₁ 倒角'],box:['长方体','X Y Z 宽 高 深 倒角'],
+ mat:['材质',''],rod:['两点杆件','_ _ 起半径 末半径 段数'],lathe:['旋转成型','_ 段数'],
+ cyl:['柱体','X Y Z 起半径 末半径 高 段数'],sph:['椭球','X Y Z Rx Ry Rz 段数'],
+ RX:['绕 X','弧度'],RY:['绕 Y','弧度'],RZ:['绕 Z','弧度'],
+ plate:['轮廓板','_ 厚度'],tube:['扫掠管','_ 半径 段数'],torus:['圆环','主半径 管半径']
+};
+function methods(r){
+ const strip=$('#sites'),stats=$('#stats');
+ strip.replaceChildren();stats.replaceChildren();
+ const sites=[...r.methods].sort((a,b)=>a.line-b.line||a.column-b.column);
+ function tab(title,action){
+  const btn=document.createElement('button');
+  btn.textContent=title;strip.append(btn);
+  btn.onclick=()=>{
+   for(const child of strip.children)child.setAttribute('aria-current',child===btn);
+   stats.replaceChildren();
+   action();
+  };
+  return btn;
+ }
+ const all=tab('全部 · '+sites.length+' 处',()=>{
+  $('figure img').src=r.image;
+  stats.textContent='按源码位置汇总已跟踪的调用。◆ 可查看橙色透视高亮，次数不等于物件数。';
+ });
+ for(const m of sites){
+  const [name,labels]=ops[m.name];
+  tab((m.image?'◆ ':'')+name+' × '+m.count,()=>{
+   $('figure img').src=m.image||r.image;
+   const code=document.createElement('code');
+   code.textContent='L'+m.line+' · '+m.expression;
+   stats.append(code);
+   const text=[m.triangles+' 个三角面'];
+   if(m.name.startsWith('R'))text.push('非零 '+m.nonzero+' 次');
+   labels.split(' ').forEach((label,i)=>{
+    if(!label||label==='_'||!m.bounds[i])return;
+    const [a,b]=m.bounds[i].map(v=>Number(v.toPrecision(4)));
+    text.push(label+' '+(a===b?a:a+' 至 '+b));
+   });
+   stats.append(text.join(' · '));
+   for(const color of m.colors){
+    const swatch=document.createElement('i');
+    swatch.style.backgroundColor=color;swatch.title=color;stats.append(swatch);
+   }
+  });
+ }
+ all.click();strip.scrollLeft=0;
+}
 function show(i){
  const k=ids.indexOf(i);if(k<0)return;
  current=i;
  const r=rows[i];
  $('small').textContent=(k+1)+' / '+ids.length+'　·　'+r.chapter;
- $('h2').textContent=r.title;
+ $('h2').textContent=r.title;methods(r);
  $('figure img').src=r.image;
  $('b').textContent='新增 '+r.delta.toLocaleString()+' 个三角面';
  $('a').href=r.link;$('a').textContent=r.name+' · L'+r.line+'–'+r.end+' ↗';
@@ -73,7 +127,7 @@ function show(i){
  }
 }
 search.oninput=list;
-$("#angle").onclick=()=>{const pic=$("figure img"),r=rows[current];pic.src=pic.src===r.image?r.alternate:r.image};
+$("#angle").onclick=()=>{const pic=$("figure img"),r=rows[current],wide=pic.src===r.image;$("#sites button").click();pic.src=wide?r.alternate:r.image};
 $('#prev').onclick=()=>show(ids[ids.indexOf(current)-1]);
 $('#next').onclick=()=>show(ids[ids.indexOf(current)+1]);
 onkeydown=e=>{if(e.target===search)return;if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()};

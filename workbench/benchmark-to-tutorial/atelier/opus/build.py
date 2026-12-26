@@ -34,7 +34,7 @@ def serve(route):
         body = plans[p]['probe']
     elif p.endswith('?original') and p[:-9] in plans:
         body = (root/p[:-9]).read_text()
-    elif p in ('capture.js','verify.js','details.js'):
+    elif p in ('capture.js','verify.js','details.js','methods.js'):
         body = (here / p).read_text()
     elif re.fullmatch(r'src/\w+/\w+\.js', p):
         body = (root / p).read_text()
@@ -75,13 +75,37 @@ with sync_playwright() as pw:
                 report.append(f"| [{start}–{end}]({base}{module}.js#L{start}-L{end}) "
                               f"| {stop['title']} | {count-previous} | {count} |")
                 if module == "interior":
-                    interior.append(dict(stop, image=event["image"], alternate=event["alternate"], delta=count-previous,
+                    interior.append(dict(stop, methods=event["methods"], image=event["image"], alternate=event["alternate"], delta=count-previous,
                                          link=f"{base}{module}.js#L{start}-L{end}"))
                 previous = count
+        shelf, = [r for r in interior if r['title']=='书架']
+        assert sum(m['triangles'] for m in shelf['methods']) == shelf['delta']
         (here/'stages.md').write_text('\n'.join(report)+'\n')
         (here/'interior.html').write_text((here/'index.template.html').read_text()
             .replace('LICENSE_TEXT', (here.parents[1]/'LICENSE.upstream').read_text())
             .replace('DATA_JSON',json.dumps(interior,ensure_ascii=False,indent=1).replace('</',r'<\/')))
+        check = browser.new_page()
+        errors = []
+        check.on('pageerror', lambda error: errors.append(str(error)))
+        check.set_content((here/'interior.html').read_text())
+        checked = check.evaluate("""() => {
+          let n=0;
+          for (const [i,row] of rows.entries()) {
+            show(i);
+            const buttons = [...document.querySelectorAll('#sites button')].slice(1);
+            if (buttons.length !== row.methods.length) throw Error('Missing methods');
+            for (const button of buttons) {
+              button.click();
+              const code=document.querySelector('#stats code').textContent;
+              if (!row.methods.some(m=>code==='L'+m.line+' · '+m.expression))
+                throw Error('Wrong call site');
+              n++;
+            }
+          }
+          return n;
+        }""")
+        assert not errors, errors
+        print(checked, 'method buttons checked')
     browser.close()
 for frame in frames:
     stop = stops[frame.pop('id')]
