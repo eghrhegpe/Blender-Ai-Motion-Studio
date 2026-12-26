@@ -2,8 +2,9 @@
 import bpy
 import sys
 from pathlib import Path
-from math import tau
-from mathutils import Vector
+from math import tau, radians
+import numpy as np
+from mathutils import Vector, Matrix
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modeling-knowledge'))
 from mk_lib import bvh_from, evaluated_geometry
@@ -39,3 +40,36 @@ for frame in range(1,98):
         assert m.translation.z>.12
 print('Motion OK: 97 frames')
 assert not clashes
+
+# Verify the saved linkage independently of the animation channels.
+root=o['Travel']
+fork=o['Steering']
+front=o['Front wheel']
+attached=[front,o['Lamp shell'],o['Swept bar'],o['Mudguard.001'],
+          *bpy.data.collections['Market basket'].objects]
+rest={part:part.matrix_world.copy() for part in attached}
+origin=fork.matrix_world.copy()
+travel=root.matrix_world.translation.copy()
+tire=o['Front Whitewall']
+vertices=np.array([tuple(v.co) for v in tire.data.vertices])
+heights=[]
+for frame in range(97,194):
+    s.frame_set(frame)
+    angle=radians(root['steering_deg'])
+    if frame in (97,121,169,193):
+        assert abs(angle-radians({97:0,121:30,169:-30,193:0}[frame]))<1e-6
+    assert (root.matrix_world.translation-travel).length<1e-6
+    rotation=origin @ Matrix.Rotation(angle,4,'Z') @ origin.inverted()
+    compensation=o['Ground correction'].matrix_world
+    expected=compensation @ Matrix.Translation(-compensation.translation) @ rotation
+    for part in attached:
+        assert np.allclose(part.matrix_world,expected @ rest[part],atol=3e-6), (part.name,frame)
+    if (frame-97)%8==0:
+        tubes=[bvh_from(*evaluated_geometry(o[key])) for key in ('Cradle','Step through','Seat tube')]
+        for part in (tire,o['Mudguard.001']):
+            surface=bvh_from(*evaluated_geometry(part))
+            assert not any(surface.overlap(tube) for tube in tubes), (part.name,frame)
+    row=np.array(tire.matrix_world[2])
+    heights.append((vertices @ row[:3]).min()+row[3])
+print('Tyre ground range (mm)',min(heights)*1000,max(heights)*1000)
+assert max(map(abs,heights)) < .0005

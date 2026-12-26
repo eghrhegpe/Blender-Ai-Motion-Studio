@@ -13,7 +13,7 @@ import chassis, wheels, basket
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s = bpy.context.scene
-s.frame_end = 97
+s.frame_end = 193
 s.render.fps = 24
 s.unit_settings.system = 'METRIC'
 start = perf_counter()
@@ -27,8 +27,11 @@ mat = {name: mk.make_material('Kaze '+name, color, metal, rough, coat) for name,
     ('rubber', (.018,.022,.026), .02,.62,0),
     ('red', (.84,.045,.015), .21,.24,.4)]}
 rear, front = wheels.build(mk.ensure_collection('Wheelsets',bike),mat)
-chassis.build(mk.ensure_collection('Chassis',bike),mat)
-basket.build(mk.ensure_collection('Market basket',bike),mat)
+moving, cable, lower, upper = chassis.build(mk.ensure_collection('Chassis',bike),mat)
+carrier=mk.ensure_collection('Market basket',bike)
+basket.build(carrier,mat)
+moving.update(carrier.objects)
+moving.add(front)
 drive = mk.ensure_collection('Belt and cranks',bike)
 trim = mk.ensure_collection('Guards and lamps',bike)
 
@@ -103,6 +106,7 @@ for sign in (-1,1):
     rod('Reflector',(-.021,.045*sign,0),(.021,.045*sign,0),.004,'brass',pedal)
 
 for x,begin,end in [(-.54,.79,3.27),(.54,.39,2.55)]:
+    before=set(trim.objects)
     # Curved channel across each mudguard.
     verts=[]
     faces=[]
@@ -123,20 +127,58 @@ for x,begin,end in [(-.54,.79,3.27),(.54,.39,2.55)]:
         rail("Piping",verts[j::13],.0016,'brass',trim)
         y=-.04 if j else .04
         rod('Stay',(x,y,.335),verts[(72 if x<0 else 9)*13+j],.0025,'steel',coll=trim)
+    if x>0:
+        moving.update(set(trim.objects)-before)
+before=set(trim.objects)
 rod('Lamp stem',(.6905,0,.738),(.72,0,.696),.006,'steel',coll=trim)
 rod('Lamp shell',(.696,0,.692),(.763,0,.692),.035,'pine',coll=trim)
 rod('Lamp bezel',(.763,0,.692),(.772,0,.692),.036,'brass',coll=trim)
 rod('Lens',(.772,0,.692),(.778,0,.692),.031,'cream',coll=trim)
+moving.update(set(trim.objects)-before)
 rod('Tail reflector',(-.903,0,.367),(-.894,0,.367),.019,'red',coll=trim)
 
 root=pivot('Travel', (0,0,0))
+# Pitch about the rear axle as the inclined steering axis changes front tyre height.
+pitch=pivot('Ground correction',rear.location,root)
+axis=pivot('Headset axis',lower-rear.location,pitch)
+axis.rotation_mode='QUATERNION'
+axis.rotation_quaternion=(upper-lower).to_track_quat('Z','Y')
+steer=pivot('Steering',(0,0,0),axis)
+steer.lock_location=steer.lock_scale=(True,True,True)
+steer.lock_rotation=(True,True,False)
+stop=steer.constraints.new('LIMIT_ROTATION')
+stop.owner_space='LOCAL'
+stop.use_limit_z=True
+stop.min_z,stop.max_z=-pi/6,pi/6
+bpy.context.view_layer.update()
 for obj in list(bike.all_objects):
     if obj!=root and obj.parent is None:
-        obj.parent=root
+        obj.parent=steer if obj in moving else pitch
+        obj.matrix_parent_inverse=obj.parent.matrix_world.inverted()
+# Follow the lever with the first three knots and leave the rear brake anchor fixed.
+hook=cable.modifiers.new('Lever end','HOOK')
+hook.object=steer
+hook.matrix_inverse=steer.matrix_world.inverted()
+hook.vertex_indices_set(list(range(9)))
+root['steering_deg']=0.0
+root.id_properties_ui('steering_deg').update(min=-30.,max=30.)
+for frame,angle in [(97,0),(121,30),(169,-30),(193,0)]:
+    root['steering_deg']=float(angle)
+    root.keyframe_insert(data_path='["steering_deg"]',frame=frame)
+# Approximate crown height loss minus fork offset drop over a 1.08 m wheelbase.
+for obj,index,expr in [(steer,2,'radians(turn)'),
+        (pitch,1,'(0.0153*sin(radians(turn))**2 - 0.0059*(1-cos(radians(turn))))/1.08')]:
+    driver=obj.driver_add('rotation_euler',index).driver
+    v=driver.variables.new()
+    v.name='turn'
+    v.type='SINGLE_PROP'
+    v.targets[0].id=root
+    v.targets[0].data_path='["steering_deg"]'
+    driver.expression=expr
 for frame,distance in [(1,0),(97,2*tau*.335)]:
     root.location.x=distance
     root.keyframe_insert(data_path='location',index=0,frame=frame)
-for key in root.animation_data.action.fcurves[0].keyframe_points:
+for key in root.animation_data.action.fcurves.find('location',index=0).keyframe_points:
     key.interpolation='LINEAR'
 for ob,ratio in [(rear,1),(front,1),(crank,.5),*((p,-.5) for p in pedals)]:
     driver=ob.driver_add('rotation_euler',1).driver
@@ -184,4 +226,5 @@ for area in bpy.context.screen.areas:
         area.spaces.active.region_3d.view_perspective='CAMERA'
         area.spaces.active.overlay.show_overlays=False
 bpy.ops.wm.save_as_mainfile(filepath=str(here/'kaze.blend'))
-bpy.ops.render.render(write_still=True)
+if '--no-render' not in sys.argv:
+    bpy.ops.render.render(write_still=True)

@@ -1,4 +1,5 @@
 """Lightweight tracking shot with stationary distance marks for judging roll."""
+import sys
 from pathlib import Path
 import bpy
 
@@ -12,8 +13,15 @@ s.render.ffmpeg.format='MPEG4'
 s.render.ffmpeg.codec='H264'
 s.render.ffmpeg.constant_rate_factor='HIGH'
 s.render.filepath=str(Path(__file__).resolve().parent/'roll.mp4')
+if "--steer" in sys.argv:
+    from mathutils import Vector
+    s.camera.location=(2.3,-2.3,2.55)
+    s.camera.rotation_euler=(Vector((.06,0,.48))-s.camera.location).to_track_quat("-Z","Y").to_euler()
+    s.camera.data.lens=59
+    s.render.filepath=str(Path(__file__).resolve().parent/"steer.mp4")
+    s.frame_start=97
 s.render.fps=12
-s.frame_end=96
+s.frame_end=s.frame_start+95
 s.frame_step=2
 paint=bpy.data.materials.new('Lane paint')
 paint.diffuse_color=(.96,.87,.61,1)

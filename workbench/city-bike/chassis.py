@@ -35,6 +35,7 @@ def build(coll, mat):
         obj = bpy.data.objects.new(name, data)
         coll.objects.link(obj)
         data.materials.append(mat[color])
+        return obj
 
     bb = V((-.095,0,.285))
     seat = V((-.225,0,.766))
@@ -56,6 +57,7 @@ def build(coll, mat):
         rod('Seat panel trim',bb.lerp(seat,t),bb.lerp(seat,t+.012),.0176,'brass')
     rod('Seat panel',bb.lerp(seat,.602),bb.lerp(seat,.742),.0173,'cream')
     rod('Seatpost',seat,bb.lerp(seat,1.135),.013)
+    fixed = set(coll.objects)
     rod('Fork crown',(.4,-.047,.703),(.4,.047,.703),.016,'pine')
     rod('Lower headset',lower.lerp(upper,-.044),lower.lerp(upper,.03),.024)
     rod('Quill',upper,lower.lerp(upper,1.52),.012)
@@ -66,12 +68,14 @@ def build(coll, mat):
         def pt(x,y,z):
             return (x,s*y,z)
         rear = pt(-.54,.053,.335)
+        before = set(coll.objects)
         tube('Chainstay',[bb,pt(-.193,.042,.297),rear],.011,'pine',[1,.94,.65])
         tube('Seatstay',[rear,pt(-.33,.043,.604),bb.lerp(seat,.94)],.009,'pine',[.8,1,.92])
+        rod('Rear dropout',pt(-.54,.048,.335),pt(-.54,.058,.335),.016,'pine')
+        fixed.update(set(coll.objects)-before)
         tube('Raked fork',[pt(.4,.039,.703),pt(.419,.048,.642),
                            pt(.5,.05,.404),pt(.54,.05,.335)],.014,'pine',[1.1,1,.7,.48])
-        for x,y in [(-.54,.053),(.54,.05)]:
-            rod('Dropout',pt(x,y-.005,.335),pt(x,y+.005,.335),.016,'pine')
+        rod('Front dropout',pt(.54,.045,.335),pt(.54,.055,.335),.016,'pine')
         grip = V(pt(.292,.227,1.06))
         end = V(pt(.171,.262,1.05))
         tube('Swept bar',[(.37,0,1.01),pt(.37,.117,1.01),
@@ -93,12 +97,18 @@ def build(coll, mat):
         cable += ([pt(.418,.05,.74),pt(.414,.042,.672)] if s<0 else
                   [pt(.354,.039,.822),pt(.178,.022,.54),pt(.028,.021,.434),
                    pt(-.143,.022,.439),pt(-.29,.045,.655)])
-        tube('Bowden cable',cable,.0026,'rubber')
+        housing=tube('Bowden cable',cable,.0026,'rubber')
+        if s>0:
+            rear_cable=housing
+            fixed.add(rear_cable)
+        before = set(coll.objects)
         rod('Saddle rail',pt(-.315,.047,.838),pt(-.158,.017,.846),.004)
         rod('Spring mount',pt(-.315,.047,.837),pt(-.24,0,.823),.005)
         tube('Saddle spring',[pt(-.315+.015*cos(tau*i/12),.047+.015*sin(tau*i/12),
                                 .837+i*.00075) for i in range(49)],.0027,'steel')
-    rod('Seat clamp',(-.24,-.031,.836),(-.24,.031,.836),.013)
+        fixed.update(set(coll.objects)-before)
+    clamp=rod('Seat clamp',(-.24,-.031,.836),(-.24,.031,.836),.013)
+    fixed.add(clamp)
     rod('Bell post',(.37,-.118,1.01),(.37,-.118,1.041),.006)
     rod('Bell rim',(.37,-.118,1.034),(.37,-.118,1.039),.027,'rubber')
     rod('Thumb striker',(.37,-.118,1.035),(.333,-.14,1.035),.004,'brass')
@@ -120,6 +130,7 @@ def build(coll, mat):
     angles = [tau*i/32 for i in range(32)]
     shell('Brass bell',[[ (.37+r*cos(t),-.118+r*sin(t),z) for t in angles]
           for r,z in [(.026,1.038),(.027,1.041),(.025,1.052),(.014,1.061),(.002,1.062)]],'brass')
+    moving = set(coll.objects)-fixed
     sections = [(-.374,.006,.883,.006),(-.366,.072,.881,.02),(-.318,.105,.88,.026),
                 (-.253,.093,.873,.024),(-.196,.035,.866,.018),(-.12,.027,.868,.018),
                 (-.106,.005,.868,.006)]
@@ -129,3 +140,4 @@ def build(coll, mat):
         tube('Saddle piping',[(x,s*w*.94,z-h*.37) for x,w,z,h in sections],.0016,'cream')
         for x,w,z in [(-.337,.092,.88),(-.31,.098,.879),(-.284,.096,.876)]:
             rod('Leather rivet',(x,s*(w-.01),z),(x,s*(w+.002),z),.004,'brass')
+    return moving, rear_cable, lower, upper
