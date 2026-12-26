@@ -1,0 +1,378 @@
+[
+  {
+    "scene": "n19",
+    "sourceStates": 829,
+    "fast4x": 130,
+    "idealSeconds": 731.5,
+    "chapters": [
+      {
+        "title": "建筑体块与真实门窗洞口 · 首组",
+        "start": 1,
+        "end": 3,
+        "states": 3,
+        "fast4x": 0,
+        "idealSeconds": 3.0
+      },
+      {
+        "title": "建筑体块与真实门窗洞口 · 完整",
+        "start": 4,
+        "end": 7,
+        "states": 4,
+        "fast4x": 0,
+        "idealSeconds": 4.0
+      },
+      {
+        "title": "地板排布、墙裙与收边",
+        "start": 8,
+        "end": 105,
+        "states": 98,
+        "fast4x": 52,
+        "idealSeconds": 59.0
+      },
+      {
+        "title": "雨夜窗景及窗框分格",
+        "start": 106,
+        "end": 178,
+        "states": 73,
+        "fast4x": 16,
+        "idealSeconds": 61.0
+      },
+      {
+        "title": "书柜外框、层板与立柱 · 首组",
+        "start": 179,
+        "end": 181,
+        "states": 3,
+        "fast4x": 0,
+        "idealSeconds": 3.0
+      },
+      {
+        "title": "书柜外框、层板与立柱 · 完整",
+        "start": 182,
+        "end": 252,
+        "states": 71,
+        "fast4x": 9,
+        "idealSeconds": 64.25
+      },
+      {
+        "title": "依书架层高陈列书本 · 首组",
+        "start": 253,
+        "end": 254,
+        "states": 2,
+        "fast4x": 0,
+        "idealSeconds": 2.0
+      },
+      {
+        "title": "依书架层高陈列书本 · 完整",
+        "start": 255,
+        "end": 544,
+        "states": 290,
+        "fast4x": 0,
+        "idealSeconds": 290.0
+      },
+      {
+        "title": "中央展示区",
+        "start": 545,
+        "end": 583,
+        "states": 39,
+        "fast4x": 4,
+        "idealSeconds": 36.0
+      },
+      {
+        "title": "窗前阅读区 · 首组",
+        "start": 584,
+        "end": 586,
+        "states": 3,
+        "fast4x": 0,
+        "idealSeconds": 3.0
+      },
+      {
+        "title": "窗前阅读区 · 完整",
+        "start": 587,
+        "end": 653,
+        "states": 67,
+        "fast4x": 9,
+        "idealSeconds": 60.25
+      },
+      {
+        "title": "右侧收银及前场",
+        "start": 654,
+        "end": 742,
+        "states": 89,
+        "fast4x": 17,
+        "idealSeconds": 76.25
+      },
+      {
+        "title": "地毯、植物、软装与照明道具",
+        "start": 743,
+        "end": 829,
+        "states": 87,
+        "fast4x": 23,
+        "idealSeconds": 69.75
+      }
+    ]
+  },
+  {
+    "scene": "n20",
+    "sourceStates": 1195,
+    "fast4x": 158,
+    "idealSeconds": 1076.5,
+    "chapters": [
+      {
+        "title": "01 · 胡桃木错缝地板",
+        "start": 1,
+        "end": 71,
+        "states": 71,
+        "fast4x": 50,
+        "idealSeconds": 33.5
+      },
+      {
+        "title": "02 · 墙体与拱窗开口",
+        "start": 72,
+        "end": 101,
+        "states": 30,
+        "fast4x": 21,
+        "idealSeconds": 14.25
+      },
+      {
+        "title": "03 · 午夜蓝绿护墙板与镶铜线",
+        "start": 102,
+        "end": 190,
+        "states": 89,
+        "fast4x": 0,
+        "idealSeconds": 89.0
+      },
+      {
+        "title": "04 · 高拱窗与雨夜色玻璃",
+        "start": 191,
+        "end": 306,
+        "states": 116,
+        "fast4x": 30,
+        "idealSeconds": 93.5
+      },
+      {
+        "title": "05 · 顶线、柱与梁",
+        "start": 307,
+        "end": 331,
+        "states": 25,
+        "fast4x": 6,
+        "idealSeconds": 20.5
+      },
+      {
+        "title": "修表工作台与抽屉",
+        "start": 332,
+        "end": 396,
+        "states": 65,
+        "fast4x": 2,
+        "idealSeconds": 63.5
+      },
+      {
+        "title": "黄铜可调照明灯",
+        "start": 397,
+        "end": 417,
+        "states": 21,
+        "fast4x": 0,
+        "idealSeconds": 21.0
+      },
+      {
+        "title": "机芯拆解与齿轮定位",
+        "start": 418,
+        "end": 542,
+        "states": 125,
+        "fast4x": 0,
+        "idealSeconds": 125.0
+      },
+      {
+        "title": "精密工具与收纳托盘",
+        "start": 543,
+        "end": 597,
+        "states": 55,
+        "fast4x": 0,
+        "idealSeconds": 55.0
+      },
+      {
+        "title": "零件柜与展示台",
+        "start": 598,
+        "end": 717,
+        "states": 120,
+        "fast4x": 0,
+        "idealSeconds": 120.0
+      },
+      {
+        "title": "机械原理展示板",
+        "start": 718,
+        "end": 844,
+        "states": 127,
+        "fast4x": 7,
+        "idealSeconds": 121.75
+      },
+      {
+        "title": "原生齿轮组",
+        "start": 845,
+        "end": 938,
+        "states": 94,
+        "fast4x": 2,
+        "idealSeconds": 92.5
+      },
+      {
+        "title": "座钟外壳",
+        "start": 939,
+        "end": 971,
+        "states": 33,
+        "fast4x": 0,
+        "idealSeconds": 33.0
+      },
+      {
+        "title": "座钟内部与钟面",
+        "start": 972,
+        "end": 1051,
+        "states": 80,
+        "fast4x": 7,
+        "idealSeconds": 74.75
+      },
+      {
+        "title": "墙钟系列",
+        "start": 1052,
+        "end": 1153,
+        "states": 102,
+        "fast4x": 5,
+        "idealSeconds": 98.25
+      },
+      {
+        "title": "织物地毯与前场动线",
+        "start": 1154,
+        "end": 1195,
+        "states": 42,
+        "fast4x": 28,
+        "idealSeconds": 21.0
+      }
+    ]
+  },
+  {
+    "scene": "n21",
+    "sourceStates": 1505,
+    "fast4x": 334,
+    "idealSeconds": 1254.5,
+    "chapters": [
+      {
+        "title": "石材地台、赤陶步道与错缝铺砖",
+        "start": 1,
+        "end": 184,
+        "states": 184,
+        "fast4x": 141,
+        "idealSeconds": 78.25
+      },
+      {
+        "title": "低墙基座、通风格窗与后部入口",
+        "start": 185,
+        "end": 327,
+        "states": 143,
+        "fast4x": 80,
+        "idealSeconds": 83.0
+      },
+      {
+        "title": "十九世纪温室拱肋、檩条与扇窗",
+        "start": 328,
+        "end": 520,
+        "states": 193,
+        "fast4x": 16,
+        "idealSeconds": 181.0
+      },
+      {
+        "title": "园艺工作台与下层架",
+        "start": 521,
+        "end": 582,
+        "states": 62,
+        "fast4x": 11,
+        "idealSeconds": 53.75
+      },
+      {
+        "title": "陶土花盆与浇水工具",
+        "start": 583,
+        "end": 650,
+        "states": 68,
+        "fast4x": 1,
+        "idealSeconds": 67.25
+      },
+      {
+        "title": "分层育苗架、种苗与号码牌",
+        "start": 651,
+        "end": 780,
+        "states": 130,
+        "fast4x": 15,
+        "idealSeconds": 118.75
+      },
+      {
+        "title": "休憩长凳与通道留白",
+        "start": 781,
+        "end": 796,
+        "states": 16,
+        "fast4x": 3,
+        "idealSeconds": 13.75
+      },
+      {
+        "title": "蒲扇棕榈与陶盆",
+        "start": 797,
+        "end": 862,
+        "states": 66,
+        "fast4x": 0,
+        "idealSeconds": 66.0
+      },
+      {
+        "title": "龟背叶式分裂轮廓",
+        "start": 863,
+        "end": 940,
+        "states": 78,
+        "fast4x": 0,
+        "idealSeconds": 78.0
+      },
+      {
+        "title": "蕨类羽状叶阵列",
+        "start": 941,
+        "end": 1072,
+        "states": 132,
+        "fast4x": 0,
+        "idealSeconds": 132.0
+      },
+      {
+        "title": "彩叶竹芋与红叶丛",
+        "start": 1073,
+        "end": 1192,
+        "states": 120,
+        "fast4x": 0,
+        "idealSeconds": 120.0
+      },
+      {
+        "title": "兰花分枝与花冠",
+        "start": 1193,
+        "end": 1286,
+        "states": 94,
+        "fast4x": 1,
+        "idealSeconds": 93.25
+      },
+      {
+        "title": "高株橡皮树层次",
+        "start": 1287,
+        "end": 1312,
+        "states": 26,
+        "fast4x": 0,
+        "idealSeconds": 26.0
+      },
+      {
+        "title": "玻璃候选分格",
+        "start": 1313,
+        "end": 1504,
+        "states": 192,
+        "fast4x": 66,
+        "idealSeconds": 142.5
+      },
+      {
+        "title": "玻璃透射派生与原生导入",
+        "start": 1505,
+        "end": 1505,
+        "states": 1,
+        "fast4x": 0,
+        "idealSeconds": 1.0
+      }
+    ]
+  }
+]

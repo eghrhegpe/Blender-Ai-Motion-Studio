@@ -1,0 +1,162 @@
+[
+  {
+    "course": "bow",
+    "version": "V4",
+    "file": "cover.jpg",
+    "sha256": "fa4917ca8b4d50c8cf14b7c2c004881e6f56066b260b14db0b0f8a91c470634d",
+    "size": 128561,
+    "local": "covers/bow_V4.jpg",
+    "lessonBytes": 14197658,
+    "shared": false
+  },
+  {
+    "course": "breakfast-tray",
+    "version": "V2",
+    "file": "cover.jpg",
+    "sha256": "b50a30d37040963e4f1101641f30a03d91f8797eac86dc623c27c2433bd1f9a7",
+    "size": 120574,
+    "local": "covers/breakfast-tray_V2.jpg",
+    "lessonBytes": 7471092,
+    "shared": false
+  },
+  {
+    "course": "chair",
+    "version": "V4",
+    "file": "cover.jpg",
+    "sha256": "520b445129470b094fdb232a2affc4160222fa150387e20c2f165c1e1619cd10",
+    "size": 135470,
+    "local": "covers/chair_V4.jpg",
+    "lessonBytes": 10833054,
+    "shared": false
+  },
+  {
+    "course": "cup",
+    "version": "V4",
+    "file": "cover.jpg",
+    "sha256": "2f6b6c8376f5899e071d4c07fee6985ad218f3bc66a67673d4d417a28a3eaf98",
+    "size": 146862,
+    "local": "covers/cup_V4.jpg",
+    "lessonBytes": 6693993,
+    "shared": false
+  },
+  {
+    "course": "desk",
+    "version": "V5",
+    "file": "cover.jpg",
+    "sha256": "b85cb6d62fdcd827908f4baa526d46e56c4cec4a392f922e98c4dabebb7cbbf7",
+    "size": 137480,
+    "local": "covers/desk_V5.jpg",
+    "lessonBytes": 14550122,
+    "shared": false
+  },
+  {
+    "course": "goblet",
+    "version": "V7",
+    "file": "cover.jpg",
+    "sha256": "afdb27560d4179fd3a9e426c07ce3e791e2e1d68ef2e35b74b5d17996a3b1ee2",
+    "size": 143403,
+    "local": "covers/goblet_V7.jpg",
+    "lessonBytes": 11296930,
+    "shared": false
+  },
+  {
+    "course": "lamp",
+    "version": "V5",
+    "file": "cover.jpg",
+    "sha256": "02926fc84335cb2908f3874bbd0322607f5d8200ffe0421256cb5928ee5fba8f",
+    "size": 134101,
+    "local": "covers/lamp_V5.jpg",
+    "lessonBytes": 14132264,
+    "shared": false
+  },
+  {
+    "course": "mug",
+    "version": "V3",
+    "file": "cover.jpg",
+    "sha256": "eca5a8f2785a81ff3a0554a073811eab7ffc08d64d80a2ba9be557e48e318000",
+    "size": 150740,
+    "local": "covers/mug_V3.jpg",
+    "lessonBytes": 13694360,
+    "shared": false
+  },
+  {
+    "course": "nightstand",
+    "version": "V4",
+    "file": "cover.jpg",
+    "sha256": "bd7f5b575b9c8fa0035e5b6ab4783d285cd89cc838b3a9b6c4502119831e922f",
+    "size": 150402,
+    "local": "covers/nightstand_V4.jpg",
+    "lessonBytes": 13291926,
+    "shared": false
+  },
+  {
+    "course": "shelf",
+    "version": "V5",
+    "file": "cover-source.png",
+    "sha256": "79f342d62d46b8a57081f01caface698e8bb07e445020de7e2484e44ace102b1",
+    "size": 261145,
+    "local": "covers/shelf_V5.png",
+    "lessonBytes": 9976674,
+    "shared": true
+  },
+  {
+    "course": "sink",
+    "version": "V2",
+    "file": "cover.jpg",
+    "sha256": "6e9e5eb20fc8d9209f034b7a5021241714190eeaa9e5e7c7ceaad20fdd90d180",
+    "size": 146251,
+    "local": "covers/sink_V2.jpg",
+    "lessonBytes": 9494762,
+    "shared": false
+  },
+  {
+    "course": "skirt",
+    "version": "V4",
+    "file": "cover.jpg",
+    "sha256": "b6222d3383ed0ae44fbf06ccd3992bfb08908a81fd6878c9f830258f72d35ec1",
+    "size": 140727,
+    "local": "covers/skirt_V4.jpg",
+    "lessonBytes": 13383740,
+    "shared": false
+  },
+  {
+    "course": "study-chair",
+    "version": "V3",
+    "file": "cover.jpg",
+    "sha256": "373fc51cceef57d9507f3bce9377026f32e35dabf7cfca4b09d165e694c63d41",
+    "size": 153095,
+    "local": "covers/study-chair_V3.jpg",
+    "lessonBytes": 22021677,
+    "shared": false
+  },
+  {
+    "course": "tap",
+    "version": "V2",
+    "file": "cover.jpg",
+    "sha256": "ce648925d4e14e4aea18a62bd374f0b9f696898580a0469f49b589991f385d8f",
+    "size": 128590,
+    "local": "covers/tap_V2.jpg",
+    "lessonBytes": 14751801,
+    "shared": false
+  },
+  {
+    "course": "tshirt-d",
+    "version": "V5",
+    "file": "cover.jpg",
+    "sha256": "4ebbf729515864f53461b9c60cd963b505c3bacf1ab2199e8f72f193fefefa3d",
+    "size": 144514,
+    "local": "covers/tshirt-d_V5.jpg",
+    "lessonBytes": 9162559,
+    "shared": false
+  },
+  {
+    "course": "umbrella",
+    "version": "V2",
+    "file": "cover.jpg",
+    "sha256": "9e6246c12f03164a7f54fa040f0e4a3f5b17ad571b7795fc655f3e4a1475b393",
+    "size": 120181,
+    "local": "covers/umbrella_V2.jpg",
+    "lessonBytes": 17581102,
+    "shared": false
+  }
+]

@@ -25,7 +25,7 @@ class Video extends Element{
 }
 const semanticSrc=fs.readFileSync(join(__dirname,'../scripts/arachne_native_route.js'),'utf8');
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
-function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false}={}){
+function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false}={}){
  const elems={},total=829;const video=new Video(badDuration?38.5:total);
  if(frameCallback){
   video.requestVideoFrameCallback=f=>{video.frameCallback=f};
@@ -44,7 +44,7 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
     {index:5,kind:'material-annex',chapter:3,start:828,end:829,count:0,revision:null,repetitions:[]}]};
   data.parts[828]={name:'derived glass',chapter:3,annex:true,params:{affectedPanels:192,opaqueMaterial:{},derivedMaterial:{}}};
  }
- if(observe){data.observationRates=Array.from({length:total},(_,i)=>i>=1&&i<=3?4:1); data.parts[0].gui={menu:['创建','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0]};
+ if(observe){data.observationRates=Array.from({length:total},(_,i)=>!noRepetitions&&i>=1&&i<=3?4:1); data.parts[0].gui={menu:['创建','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0]};
   const cli={kind:'part add',part:'part2',input:'micro/002.json',argv:['--json','part','add','--file','state.json','--from','micro/002.json'],sha256:'a'.repeat(64),shell:'arachne --json part add --file state.json --from micro/002.json'};
   Object.assign(data.parts[1],{params:{shape:'cube',size:[1,2,3],position:[0,0,0],rotation:[0,0,0],material:{}},gui:{status:'candidate-not-executed',menu:['物体模式','Shift+A','网格','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0],rotationXYZ_Zup_deg:[0,0,0]},teaching:{perPartReplayVerified:true,geometry:{sourcePart:{shape:'cube',size:[1,2,3]}},singlePartCLI:cli}});
  }
@@ -113,9 +113,9 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
 }
 {
  const {elems:e,video:v}=load({observe:true,batches:true});
- assert.equal(e.observe.disabled,false);assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/尺寸 1 × 2 × 3 m/);assert.equal(e.teachingHUD.children.some(x=>x.className==='semantic-route'),false);
+ assert.equal(e.observe.disabled,false);assert.equal(e.observe.checked,true);assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/尺寸 1 × 2 × 3 m/);assert.equal(e.teachingHUD.children.some(x=>x.className==='semantic-route'),false);
  assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/未核验/);
- e.observe.checked=true;e.observe.onchange();assert.equal(v.playbackRate,1);
+ assert.equal(v.playbackRate,1);
  e.play.click();v.advance(1.1);assert.equal(v.playbackRate,4);assert.match(e.observeInfo.textContent,/重复件/);
  v.advance(4.01);assert.equal(v.playbackRate,1);assert.match(e.observeInfo.textContent,/代表件/);
  e.stepInput.value='2';e.go.click();assert.equal(v.currentTime,1.5);assert.equal(v.playbackRate,4);
@@ -123,6 +123,7 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  e.practice.checked=true;e.practice.onchange();assert.equal(v.playbackRate,1);assert.equal(e.observe.checked,false);assert.equal(e.observe.disabled,true);
  e.play.click();v.advance(2.6);assert.equal(v.currentTime,2.5);assert.equal(v.paused,true);
  e.practice.checked=false;e.practice.onchange();e.observe.checked=true;e.observe.onchange();e.speed.value='1.5';e.speed.onchange();assert.equal(v.playbackRate,1.5);assert.equal(e.observe.checked,false);
+ e.stepInput.value='2';e.go.click();assert.equal(e.observe.checked,false);assert.equal(v.playbackRate,1.5);
  e.stepInput.value='829';e.go.click();assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/独立材质派生/);
 }
 
@@ -158,4 +159,5 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  e.practice.checked=true;e.practice.onchange();assert.equal(e.observe.checked,false);
  v.advance(4.6);assert.equal(v.currentTime,4.5);assert.equal(v.paused,true);
 }
+{const {elems:e,video:v}=load({observe:true,noRepetitions:true});assert.equal(e.observe.checked,false);assert.equal(e.observe.disabled,true);e.play.click();v.advance(2);assert.equal(v.playbackRate,1);}
 console.log('Full-player runtime: navigation, exact pause, mismatches, format sync, batch/annex, observation boundary guard, frame and coarse fallbacks passed');

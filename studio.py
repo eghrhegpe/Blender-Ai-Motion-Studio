@@ -216,7 +216,7 @@ def engine_hashes(folder, *, excluded=()):
 SHARED_FILES=("tools/formal_shared_render.py","tools/compose_blender_shared.py","tools/capture_blender_raw.py",
               "tools/capture_bookends.py","tools/assemble_blender_shared.py","tools/verify_blender_detail_visibility.py",
               "scripts/blender_dsl_floating_hud.mjs","scripts/arachne_floating_hud.mjs",
-              "scripts/arachne_hud.mjs","scripts/arachne_hud_backdrop.mjs",
+              "scripts/arachne_hud.mjs","scripts/arachne_native_route.js","scripts/arachne_hud_backdrop.mjs",
               "scripts/arachne_target_callout.mjs","scripts/arachne_gui_evidence.mjs","scripts/arachne_ui_recording_evidence.mjs","scripts/bams_compiled_evidence.mjs",
               "scripts/hex_cup_gui_bridge.mjs","scripts/bams_open_boundary_extrude.mjs",
               "scripts/blender_shared_player.css")

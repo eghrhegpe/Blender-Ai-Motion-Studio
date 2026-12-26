@@ -394,6 +394,48 @@ class CliErrorContractTest(unittest.TestCase):
                  for f in published.rglob("*") if f.is_file()}
         self.assertEqual(after, before)
 
+    @unittest.skipUnless(shutil.which("node"), "Node required for frozen import check")
+    def test_shared_frozen_js_import_closure(self):
+        """Exercise the real studio freeze stage, then resolve the real Node
+        compositor entry's static imports from that isolated tree. No film
+        render or external V8 fixture is needed for this dependency control.
+        """
+        published = self.seed_packable_build()
+        before = {f.relative_to(published).as_posix(): f.read_bytes()
+                  for f in published.rglob("*") if f.is_file()}
+        argv, files = self.prepare_shared_cli(matching_pin=True)
+        calls = []
+        real_run = subprocess.run
+        stage_runner = self.shared_stage_runner(calls)
+        def mock(command, cwd=None, **kwargs):
+            if any(Path(part).name == "formal_shared_render.py" for part in command):
+                calls.append("formal_shared_render.py")
+                work = Path(cwd)
+                dependency = "scripts/arachne_native_route.js"
+                self.assertIn(dependency, files)
+                self.assertEqual((work / dependency).read_bytes(),
+                                 (ROOT / dependency).read_bytes())
+                # Import the actual compositor entry; this resolves the HUDs
+                # and their full static import graph without running main().
+                cmd = ["node", "--input-type=module", "-e",
+                       "import {composeBamsRawFrame} from './scripts/blender_dsl_floating_hud.mjs';"
+                       "if(typeof composeBamsRawFrame!=='function') process.exit(3);"]
+                good = real_run(cmd, cwd=work, capture_output=True, text=True, timeout=20)
+                self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+                # Removing only the newly required file must make real Node
+                # resolution fail (not accidentally resolve the repo copy).
+                (work / dependency).unlink()
+                bad = real_run(cmd, cwd=work, capture_output=True, text=True, timeout=20)
+                self.assertNotEqual(bad.returncode, 0)
+                self.assertIn("ERR_MODULE_NOT_FOUND", bad.stderr)
+                self.assertIn("arachne_native_route.js", bad.stderr)
+                return subprocess.CompletedProcess(command, 7, stdout=bad.stderr)
+            return stage_runner(command, cwd=cwd, **kwargs)
+        code = self.cli(argv, mock)
+        self.assert_shared_failure_keeps_old_output(published, before, code, "shared-render")
+        self.assertEqual(calls, ["native_replay.py", "replay.py", "check.py",
+                                 "formal_shared_render.py"])
+
     def test_shared_wrong_v8_pin_is_state_error_before_render(self):
         published = self.seed_packable_build()
         before = {f.relative_to(published).as_posix(): f.read_bytes()

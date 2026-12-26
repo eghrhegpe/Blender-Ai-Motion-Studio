@@ -1,0 +1,20 @@
+[
+  {
+    "course": "cup",
+    "version": "V4",
+    "coverToFirstFrameMae": 8.319623842592593,
+    "firstTo2sMae": 38.67401041666667
+  },
+  {
+    "course": "tshirt-d",
+    "version": "V5",
+    "coverToFirstFrameMae": 6.770931712962963,
+    "firstTo2sMae": 50.18997685185185
+  },
+  {
+    "course": "shelf",
+    "version": "V5",
+    "coverToFirstFrameMae": 0.0,
+    "firstTo2sMae": 33.70833912037037
+  }
+]

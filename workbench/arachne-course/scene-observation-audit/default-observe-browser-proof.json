@@ -1,0 +1,22 @@
+[
+  {
+    "width": 390,
+    "defaultObservation": true,
+    "representativeRate": 1,
+    "repeatRate": 4,
+    "practiceRate": 1,
+    "manualRate": 1.5,
+    "manualPersistsOnSeek": true,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "defaultObservation": true,
+    "representativeRate": 1,
+    "repeatRate": 4,
+    "practiceRate": 1,
+    "manualRate": 1.5,
+    "manualPersistsOnSeek": true,
+    "errors": []
+  }
+]

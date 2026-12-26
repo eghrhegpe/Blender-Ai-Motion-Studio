@@ -19,6 +19,9 @@ function add(dl,label,value){if(value===undefined||value===null)return;
 const observe=$('observe'), hud=$('teachingHUD'), observeInfo=$('observeInfo');
 const rates=data.observationRates;
 const canObserve=Array.isArray(rates)&&rates.length===total&&rates.every(r=>r===1||r===4)&&rates.includes(4);
+// Watch defaults to the proven observation pace. Explicit practice and manual
+// speed changes still opt out; never re-enable it on a seek or format switch.
+if(observe)observe.checked=Boolean(canObserve&&!$('practice').checked);
 const smart=()=>Boolean(canObserve&&observe?.checked&&!$('practice').checked);
 // The video and its 1 s source states stay unchanged. At 4× a normal
 // timeupdate interval (up to ~250 ms) can consume a whole representative

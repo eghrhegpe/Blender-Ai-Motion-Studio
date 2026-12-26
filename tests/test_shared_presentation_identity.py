@@ -17,8 +17,8 @@ class SharedIdentityTest(unittest.TestCase):
         self.r=Path(self.tmp.name)
         self.visual=put(self.r/'visual.mjs',b'pinned visual')
         pin=hashlib.sha1(b'blob 13\0pinned visual').hexdigest()
-        put(self.r/'studio.py',f'SHARED_FILES=("tools/formal.py","scripts/hud.mjs","scripts/player.css")\nSHARED_PIN="{pin}"\n'.encode())
-        put(self.r/'tools/formal.py',b'formal');put(self.r/'scripts/hud.mjs',b'hud');put(self.r/'scripts/player.css',b'.hud{}')
+        put(self.r/'studio.py',f'SHARED_FILES=("tools/formal.py","scripts/hud.mjs","scripts/route.js","scripts/player.css")\nSHARED_PIN="{pin}"\n'.encode())
+        put(self.r/'tools/formal.py',b'formal');put(self.r/'scripts/hud.mjs',b'hud');put(self.r/'scripts/player.css',b'.hud{}');put(self.r/'scripts/route.js',b'route')
         put(self.r/'courses/x/x.json',b'{"title":"x"}');put(self.r/'engine/a.py',b'a')
         self.font=put(self.r/'font.ttf',b'font')
     def identity(self,mode='legacy'):
@@ -45,6 +45,25 @@ class SharedIdentityTest(unittest.TestCase):
         self.assertFalse(p.safe_name('../player.css'))
         self.assertFalse(p.safe_name('scripts/../player.css'))
         self.assertIn('scripts/blender_shared_player.css',p.declaration(ROOT)[0])
+    def test_shared_js_dependency_is_bound_and_required(self):
+        legacy=self.identity();shared=self.identity('shared')
+        name='scripts/route.js'
+        self.assertEqual(shared['presentation']['dependencies'][name],sha(b'route'))
+        self.assertIn('scripts/arachne_native_route.js',p.declaration(ROOT)[0])
+        self.assertTrue(p.safe_name(name))
+        for invalid in ('scripts/../route.js','tools/sub/route.js','/scripts/route.js','scripts/route.js.exe'):
+            self.assertFalse(p.safe_name(invalid),invalid)
+        put(self.r/name,b'route v2')
+        updated=self.identity('shared')
+        self.assertEqual(updated['presentation']['dependencies'][name],sha(b'route v2'))
+        self.assertNotEqual(updated['build_id'],shared['build_id'])
+        self.assertNotEqual(ef.fingerprint(shared,['a.py']),ef.fingerprint(updated,['a.py']))
+        self.assertEqual(self.identity(),legacy)
+        (self.r/name).unlink()
+        with self.assertRaisesRegex(ValueError,'missing shared presentation dependency scripts/route.js'):
+            self.identity('shared')
+        self.assertEqual(self.identity(),legacy)
+
     def test_selected_mode_default_and_only_shared_inputs(self):
         self.assertEqual(p.selection(self.r,'x'),'legacy')
         self.assertIsNone(p.selected_inputs(self.r,'x'))
