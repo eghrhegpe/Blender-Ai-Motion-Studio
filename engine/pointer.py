@@ -3,6 +3,7 @@ from bisect import bisect_right
 import numpy as np
 from PIL import ImageDraw
 from film import layout, data, overlay, starts, duration, ease, font
+import director
 from timeline import S, events, counts, starts12, state
 
 def viewtime(i,f,q):
@@ -16,8 +17,17 @@ def target(i,f):
     op=S[i]['op']
     _,q=state(i,f)
     rows=data(starts[i]+duration(op)*q/2)[2]
-    origin,vec=layout(viewtime(i,f,q),rows)[-2:]
-    v=overlay.topo[i]['target']
+    right,up,eye,zoom,close,origin,vec=layout(viewtime(i,f,q),rows)
+    rec=overlay.topo[i];v=rec['target']
+    # Click inside the visible part of the face, not on its centre: after the
+    # camera turns, a centre that is on an edge or behind geometry would teach
+    # the wrong spot.
+    if rec.get('triangles') and rec.get('sel') and rec['sel'][2]:
+        verts=np.asarray(rec['v'],dtype=float)
+        tris=verts[np.asarray(rec['triangles'],dtype=int).reshape(-1,3)]
+        extent=float(np.linalg.norm(np.ptp(verts[:,:3],axis=0)))
+        click=director.safe_point(rec,eye,tris,max(1e-6,1e-5*extent))
+        if click is not None:v=click
     return np.array(origin)+vec(*v)
 
 path={}

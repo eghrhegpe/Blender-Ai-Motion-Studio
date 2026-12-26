@@ -37,14 +37,17 @@ class ViewHistory:
 
     def sample(self, t):
         if self.variable:
-            # Unequal blends can overlap, so replay the events in order instead of
-            # resuming from a prefix that assumes each blend has settled.
-            view = self.initial.copy()
+            # Unequal blends can overlap, so the settled prefix stops at the last
+            # event that has finished; only the few live blends are replayed.
+            settled = 0
+            while settled < len(self.starts) and t > self.ends[settled]:
+                settled += 1
+            view = self.prefix[settled].copy()
             moving = 0
-            for i, start in enumerate(self.starts):
-                if not t > start:
+            for i in range(settled, len(self.starts)):
+                if not t > self.starts[i]:
                     break
-                fraction = (t - start) / self.durs[i]
+                fraction = (t - self.starts[i]) / self.durs[i]
                 if fraction >= 1.:
                     view += (self.targets[i] - view) * self.ease(1.)
                 else:

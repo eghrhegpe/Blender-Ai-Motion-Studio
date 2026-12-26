@@ -1,4 +1,4 @@
-"""Pick a camera view from the real selection geometry.
+"""Pick a camera view, and a click point, from the real selection geometry.
 
 A step already says what it wants: `FACE` names a world-space face through its
 selection, `I`/`E` name the face being edited.  Until now the camera ignored that
@@ -6,22 +6,33 @@ and stayed on the course's global view, so a step that asks for the bottom face 
 a cup was filmed from above — the text said "click the face below" while the face
 was hidden behind the object.
 
-This module derives the view from that same operation intent:
+Everything here works in the renderer's own projection model: `film.camera()`
+gives an orthonormal (right, up, eye) frame and `film.layout()` projects with
+``screen = origin + zoom * (p·right, -p·up)`` — an orthographic view, so sight
+lines are parallel to ``eye`` and nearer geometry has a larger ``p·eye``.  The
+visibility test below projects triangles into that basis and compares depths,
+instead of inventing a perspective eye point of its own.
 
-1. take the selected faces of the step, compute their area-weighted world normal
-   and their sample points;
+Pipeline:
+
+1. take the selected faces, find their real triangles (the exporter writes
+   Blender's own triangulation), and sample points *inside* those triangles with
+   an area-weighted budget — a concave or disjoint selection never produces a
+   sample off the surface;
 2. if the current view already faces the target and nothing occludes it, keep the
    camera still (no gratuitous movement);
 3. otherwise score candidate (azimuth, elevation) pairs by front-facing margin,
-   how many sample points are really visible (ray/triangle test) and how far the
-   camera has to travel;
-4. apply the winner to the step's `view` and give that turn a longer blend than
-   the default for large swings;
+   how many samples are really visible and how far the camera turns — the turn is
+   the spherical angle between the two eye directions, so 179° → -179° is 2°;
+4. write the winner to the step's `view` and give the turn a blend length that
+   grows with that angle;
 5. put the course view back when the step stops being about a local patch — a
-   whole-object step (`ALL`), or leaving edit mode.
+   whole-object step (`ALL`), leaving edit mode, or a selection covering half the
+   faces.
 
-No course-specific numbers: everything comes from the selection, the mesh and the
-normal the step already declared.
+The same sampling and occlusion code answers "where should the mouse click"
+(`safe_point`): inside the target's visible area, as far from its outline as the
+candidates allow, so a click lands where the face really is.
 """
 import json
 import math
@@ -35,9 +46,9 @@ DEFAULT_BLEND = 0.38      # the player's historical camera blend, in seconds
 MAX_BLEND = 1.4
 FRONT_MIN = 0.30          # cos margin below this means "you are looking at the back"
 KEEP_MARGIN = 0.12        # score gain needed before the camera is allowed to move
-EPS = 0.995               # a ray landing this close to the sample point is not an occluder
+SAMPLE_BUDGET = 8         # visibility probes spread over the selected faces
 AZ_STEPS = (-60, -40, -20, 0, 20, 40, 60)
-EL_STEPS = (-55, -40, -25, -10, 10, 25, 40, 55)
+EL_STEPS = (-55, -40, -25, -10, 10, 25, 40, 60)
 OPS = ('FACE', 'I', 'E')
 
 
@@ -50,14 +61,29 @@ def matrix(rot):
     return rz @ ry @ rx
 
 
-def blend_for(delta):
-    """Seconds a camera turn needs: short hops keep the old pace, big swings slow down."""
-    return round(min(DEFAULT_BLEND + abs(delta) / 90.0 * 0.55, MAX_BLEND), 3)
+def basis(az_deg, el_deg):
+    """(right, up, eye) for one view — the same frame film.camera() builds."""
+    az, el = math.radians(az_deg), math.radians(el_deg)
+    c, s, h, g = math.cos(az), math.sin(az), math.sin(el), math.cos(el)
+    return (np.array([c, s, 0.]),
+            np.array([-s * h, c * h, g]),
+            np.array([s * g, -c * g, h]))
 
 
 def eye_vector(az_deg, el_deg):
-    az, el = math.radians(az_deg), math.radians(el_deg)
-    return np.array([math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)])
+    return basis(az_deg, el_deg)[2]
+
+
+def turn_between(first, second):
+    """Spherical angle in degrees between two views (shortest way round)."""
+    a = eye_vector(*first)
+    b = eye_vector(*second)
+    return math.degrees(math.acos(float(np.clip(np.dot(a, b), -1.0, 1.0))))
+
+
+def blend_for(turn):
+    """Seconds a camera turn needs: short hops keep the old pace, big swings slow down."""
+    return round(min(DEFAULT_BLEND + abs(turn) / 90.0 * 0.55, MAX_BLEND), 3)
 
 
 def view_of(direction, fallback_az=0.0):
@@ -82,79 +108,170 @@ def face_normal(points):
     return n / length if length > 1e-12 else None
 
 
-def sample_points(loops, limit=5, inset=0.15):
-    """Centroid plus points pulled inside the face.
+def face_triangles(rec, face):
+    """Triangles of one face: the exporter's triangulation when it is there.
 
-    The corners themselves are a bad visibility probe: a ray to a corner runs
-    almost inside the neighbouring faces, so a face that is plainly visible reads
-    as half hidden.  Pulling each sample a little towards the centroid removes
-    that grazing self-intersection without weakening the occlusion test.
+    The exporter writes Blender's own triangulation, which is the only correct one
+    for a concave polygon.  When it is missing we fan the loop, then drop any piece
+    whose centroid falls outside the outline — a fan across a concave corner would
+    otherwise put samples in thin air.
     """
-    pts = np.vstack(loops)
-    centre = pts.mean(axis=0)
-    if len(pts) > limit - 1:
-        step = max(1, len(pts) // (limit - 1))
-        pts = pts[::step][:limit - 1]
-    inner = centre + (pts - centre) * (1.0 - inset)
-    return np.vstack([centre, inner])
+    idx = rec['f'][face]
+    loop = set(idx)
+    flat = rec.get('triangles') or []
+    own = [flat[k:k + 3] for k in range(0, len(flat) - 2, 3)
+           if loop.issuperset(flat[k:k + 3])]
+    if own:
+        return own
+    fanned = [[idx[0], idx[k], idx[k + 1]] for k in range(1, len(idx) - 1)]
+    verts = np.asarray(rec['v'], dtype=float)
+    ring = verts[idx][:, :3]
+    normal = face_normal(ring)
+    if normal is None:
+        return fanned
+    frame = planar_frame(normal)
+    poly = ring @ frame.T
+    return [t for t in fanned
+            if _inside_polygon(poly, verts[t][:, :3].mean(axis=0) @ frame.T)]
 
 
-def visible(origin, points, triangles):
-    """Fraction of sample points with an unobstructed straight line to `origin`."""
-    if not len(triangles):
+def planar_frame(normal):
+    """Two orthonormal in-plane axes for a normal."""
+    n = np.asarray(normal, dtype=float)
+    helper = np.array([0., 0., 1.]) if abs(n[2]) < 0.9 else np.array([1., 0., 0.])
+    a = np.cross(n, helper)
+    a = a / np.linalg.norm(a)
+    b = np.cross(n, a)
+    return np.array([a, b])
+
+
+def _inside_polygon(poly, point):
+    """Even-odd containment for a projected polygon."""
+    x, y = float(point[0]), float(point[1])
+    inside = False
+    for (x1, y1), (x2, y2) in zip(poly, np.roll(poly, -1, axis=0)):
+        if (y1 > y) != (y2 > y):
+            xc = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            if x < xc:
+                inside = not inside
+    return inside
+
+
+def _triangle_area(verts, tri):
+    a, b, c = verts[tri[0]], verts[tri[1]], verts[tri[2]]
+    return 0.5 * float(np.linalg.norm(np.cross(b - a, c - a)))
+
+
+def _inside_points(verts, tri, steps=3):
+    """Grid points strictly inside one triangle, kept off its edges."""
+    a, b, c = verts[tri[0]], verts[tri[1]], verts[tri[2]]
+    pts = []
+    for i in range(1, steps + 1):
+        for j in range(1, steps + 2 - i):
+            k = steps + 1 - i - j
+            if k < 1:
+                continue
+            pts.append((a * i + b * j + c * k) / (steps + 1))
+    return pts
+
+
+def samples(rec, faces, budget=SAMPLE_BUDGET):
+    """Points inside the selected faces, area-weighted so a big face gets more probes."""
+    verts = np.asarray(rec['v'], dtype=float)
+    parts = []
+    for face in faces:
+        tris = face_triangles(rec, face)
+        areas = np.array([_triangle_area(verts, t) for t in tris])
+        parts.append((tris, areas, float(areas.sum())))
+    total = sum(p[2] for p in parts)
+    if total <= 0:
+        return []
+    out = []
+    for tris, areas, area in parts:
+        want = max(1, int(round(budget * area / total)))
+        order = list(np.argsort(areas)[::-1])
+        share = [max(1, int(round(want * areas[k] / area))) if area else 1 for k in order]
+        while sum(share) > want and max(share) > 1:
+            share[int(np.argmax(share))] -= 1
+        for k, n in zip(order, share):
+            n = max(1, n)
+            inside = _inside_points(verts, tris[k])
+            if not inside:
+                inside = [verts[tris[k]].mean(axis=0)]
+            if n >= len(inside):
+                out.extend(inside)
+            else:
+                step = len(inside) / n
+                out.extend(inside[int(j * step)] for j in range(n))
+    return out
+
+
+def camera_frame(eye):
+    """(right, up) for an eye direction — matches film.camera()'s roll-free frame."""
+    right = np.cross(eye, np.array([0., 0., 1.]))
+    if np.linalg.norm(right) < 1e-6:
+        right = np.array([1., 0., 0.])
+    right = right / np.linalg.norm(right)
+    up = np.cross(eye, right)
+    return right, up
+
+
+def visible(points, triangles, eye, eps):
+    """Fraction of sample points the camera can see, tested in the orthographic frame.
+
+    A point is hidden when a nearer triangle covers the same screen spot: with
+    parallel sight lines along `eye`, "nearer" is simply a larger ``p·eye``.
+    """
+    if not len(triangles) or not len(points):
         return 1.0
-    v0 = triangles[:, 0]
-    e1 = triangles[:, 1] - v0
-    e2 = triangles[:, 2] - v0
+    right, up = camera_frame(eye)
+    frame = np.array([right, up, eye])
+    tri = np.asarray(triangles, dtype=float) @ frame.T
+    a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
+    v0 = b - a
+    v1 = c - a
+    den = v0[:, 0] * v1[:, 1] - v1[:, 0] * v0[:, 1]
+    ok = np.abs(den) > 1e-14
+    inv = np.zeros_like(den)
+    inv[ok] = 1.0 / den[ok]
     seen = 0
     for point in points:
-        d = point - origin
-        length = np.linalg.norm(d)
-        if length < 1e-9:
+        p = frame @ np.asarray(point, dtype=float)[:3]
+        v2x = p[0] - a[:, 0]
+        v2y = p[1] - a[:, 1]
+        u = (v2x * v1[:, 1] - v1[:, 0] * v2y) * inv
+        v = (v0[:, 0] * v2y - v2x * v0[:, 1]) * inv
+        inside = ok & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)
+        if not inside.any():
             seen += 1
             continue
-        d = d / length
-        h = np.cross(d, e2)
-        a = np.einsum('ij,ij->i', e1, h)
-        ok = np.abs(a) > 1e-12
-        inv = np.zeros_like(a)
-        inv[ok] = 1.0 / a[ok]
-        s = origin - v0
-        u = inv * np.einsum('ij,ij->i', s, h)
-        q = np.cross(s, e1)
-        v = inv * (q @ d)
-        t = inv * np.einsum('ij,ij->i', e2, q)
-        hit = ok & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
-        hit &= (t > 1e-6) & (t < length * EPS - 1e-6)
-        if not hit.any():
+        depth = a[:, 2] + u * (b[:, 2] - a[:, 2]) + v * (c[:, 2] - a[:, 2])
+        if not (inside & (depth > p[2] + eps)).any():
             seen += 1
     return seen / len(points)
 
 
-def score_view(normal, points, triangles, centre, distance, az, el, current):
+def score_view(normal, points, triangles, az, el, current, eps):
     eye = eye_vector(az, el)
     margin = float(np.dot(normal, eye))
-    origin = centre + eye * distance
-    seen = visible(origin, points, triangles)
-    travel = max(abs(az - current[0]), abs(el - current[1]))
-    return 2.0 * seen + margin - 0.6 * travel / 90.0, seen, margin
+    seen = visible(points, triangles, eye, eps)
+    return 2.0 * seen + margin - 0.6 * turn_between((az, el), current) / 90.0, seen, margin
 
 
-def choose_view(normal, points, triangles, centre, distance, current):
+def choose_view(normal, points, triangles, current, eps):
     """Return (az, el, why) — or current when the target is already clear."""
-    base_az, base_el = view_of(normal, fallback_az=current[0])
-    best = None
+    now, seen_now, margin_now = score_view(normal, points, triangles, current[0], current[1],
+                                           current, eps)
+    if margin_now >= FRONT_MIN and seen_now >= 0.999:
+        return current[0], current[1], 'kept'
+    base_az, _base_el = view_of(normal, fallback_az=current[0])
+    best = (now, current[0], current[1], seen_now, margin_now)
     for daz in AZ_STEPS:
         for el in EL_STEPS:
             az = base_az + daz
-            score, seen, margin = score_view(normal, points, triangles, centre, distance,
-                                             az, el, current)
-            if best is None or score > best[0]:
+            score, seen, margin = score_view(normal, points, triangles, az, el, current, eps)
+            if score > best[0]:
                 best = (score, az, el, seen, margin)
-    now, seen_now, margin_now = score_view(normal, points, triangles, centre, distance,
-                                           current[0], current[1], current)
-    if margin_now >= FRONT_MIN and seen_now >= 0.999:
-        return current[0], current[1], 'kept'
     if best[0] < now + KEEP_MARGIN:
         return current[0], current[1], 'kept'
     return best[1], best[2], f'seen={best[3]:.2f} margin={best[4]:.2f}'
@@ -166,51 +283,57 @@ def _triangles(snaps, pieces, index):
     chunks = []
     for key, loc, rot, scale, _name in rows:
         verts, _edges, tris = pieces[key]
-        world = (np.asarray(verts, dtype=float) * scale) @ np.asarray(matrix(rot)).T + loc
         if not len(tris):
             continue
-        chunks.append(world[np.asarray(tris, dtype=int)])
+        world = (np.asarray(verts, dtype=float) * scale) @ np.asarray(matrix(rot)).T + loc
+        chunks.append(world[np.asarray([list(t[:3]) for t in tris], dtype=int)])
     return np.vstack(chunks) if chunks else np.zeros((0, 3, 3))
 
 
+def _polygon_area(ring):
+    p = np.asarray(ring, dtype=float)
+    c = p.mean(axis=0)
+    area = 0.0
+    for a, b in zip(p, np.roll(p, -1, axis=0)):
+        area += float(np.linalg.norm(np.cross(a - c, b - c)))
+    return area
+
+
 def _selection(rec):
-    """(world normal, sample points, centre, share of faces) of a step's selection."""
+    """(world normal, sample points, share of faces) of a step's selection."""
     if not rec or not rec.get('f') or not rec.get('sel') or not rec['sel'][2]:
         return None
     verts = np.asarray(rec['v'], dtype=float)
     loops, weighted = [], np.zeros(3)
     for face in rec['sel'][2]:
-        idx = rec['f'][face]
-        ring = verts[idx]
+        ring = verts[rec['f'][face]]
         loops.append(ring)
         n = face_normal(ring)
         if n is None:
             continue
-        area = 0.0
-        for a, b in zip(ring, np.roll(ring, -1, axis=0)):
-            area += float(np.linalg.norm(np.cross(a - ring.mean(axis=0), b - ring.mean(axis=0))))
-        weighted += n * area
+        weighted += n * _polygon_area(ring)
     if not loops or not np.linalg.norm(weighted):
         return None
-    normal = weighted / np.linalg.norm(weighted)
-    points = sample_points(loops)
-    total = len(rec.get('f') or [])
-    frac = len(loops) / total if total else 1.0
-    return normal, points, points[0], frac
+    points = samples(rec, rec['sel'][2])
+    if not points:
+        return None
+    total = len(rec['f'])
+    return weighted / np.linalg.norm(weighted), points, len(loops) / total if total else 1.0
 
 
-def plan(steps, topo, snaps, pieces, home, distance):
+def plan(steps, topo, snaps, pieces, home, extent):
     """Write `view`/`view_dur` on the steps that need a different camera. Returns what moved."""
     home = list(home)
     current = list(home)
     moved = {}
+    eps = max(1e-6, 1e-5 * float(extent))
 
-    def restore(step, i, reason):
+    def restore(step, i):
         nonlocal current
         step['view'] = list(home)
-        step['view_dur'] = blend_for(max(abs(home[0] - current[0]), abs(home[1] - current[1])))
+        step['view_dur'] = blend_for(turn_between(current, home))
         current = list(home)
-        moved[i + 1] = reason
+        moved[i + 1] = 'restore'
 
     for i, step in enumerate(steps):
         explicit = step.get('view')
@@ -220,31 +343,71 @@ def plan(steps, topo, snaps, pieces, home, distance):
         if step['op'] in RESTORE_OPS:
             # Whole-object step: back out of any local detour.
             if current != home:
-                restore(step, i, 'restore')
+                restore(step, i)
             continue
         if step['op'] not in OPS:
             # Leaving edit mode ends the local detour.
             if step['op'] == 'EXIT' and current != home:
-                restore(step, i, 'restore')
+                restore(step, i)
             continue
         found = _selection(topo[i] if i < len(topo) else None)
         if not found:
             continue
-        normal, points, centre, frac = found
+        normal, points, frac = found
         if frac >= LOCAL_MAX:
             # Whole-object selection: the learner is looking at the object, not a patch.
             if current != home:
-                restore(step, i, 'restore')
+                restore(step, i)
             continue
-        az, el, why = choose_view(normal, points, _triangles(snaps, pieces, i),
-                                  centre, distance, current)
-        if why == 'kept' and (az, el) == (current[0], current[1]):
+        az, el, why = choose_view(normal, points, _triangles(snaps, pieces, i), current, eps)
+        if why == 'kept':
             continue
         step['view'] = [round(az, 1), round(el, 1)]
-        step['view_dur'] = blend_for(max(abs(az - current[0]), abs(el - current[1])))
+        step['view_dur'] = blend_for(turn_between(current, [az, el]))
         current = list(step['view'])
         moved[i + 1] = why
     return moved
+
+
+def safe_point(rec, eye, triangles, eps):
+    """World point to click: visible, and as far from the face outline as candidates allow.
+
+    ``argmax d(p, ∂M)`` over a barycentric candidate grid approximates the centre
+    of the visible region without a distance transform or an extra render pass.
+    """
+    if not rec or not rec.get('sel') or not rec['sel'][2]:
+        return None
+    faces = rec['sel'][2]
+    verts = np.asarray(rec['v'], dtype=float)
+    right, up = camera_frame(np.asarray(eye, dtype=float))
+    candidates = samples(rec, faces, budget=24)
+    if not candidates:
+        return None
+    edges = []
+    for face in faces:
+        ring = verts[rec['f'][face]]
+        for a, b in zip(ring, np.roll(ring, -1, axis=0)):
+            edges.append((a, b))
+    seg_a = np.array([e[0][:3] for e in edges]) @ np.array([right, up]).T
+    seg_b = np.array([e[1][:3] for e in edges]) @ np.array([right, up]).T
+    best = None
+    for point in candidates:
+        if visible([point], triangles, eye, eps) < 0.999:
+            continue
+        p = np.array([point[:3] @ right, point[:3] @ up])
+        score = min(_distance_to_segments(p, seg_a, seg_b), 60.0)
+        if best is None or score > best[0]:
+            best = (score, np.asarray(point, dtype=float))
+    return None if best is None else best[1]
+
+
+def _distance_to_segments(p, seg_a, seg_b):
+    d = seg_b - seg_a
+    denom = np.einsum('ij,ij->i', d, d)
+    denom[denom < 1e-18] = 1e-18
+    t = np.clip(np.einsum('ij,ij->i', d, p - seg_a) / denom, 0.0, 1.0)
+    foot = seg_a + d * t[:, None]
+    return float(np.min(np.linalg.norm(foot - p, axis=1)))
 
 
 def apply(workspace=None, enabled=None):
@@ -263,4 +426,4 @@ def apply(workspace=None, enabled=None):
         return {}
     extent = float(np.linalg.norm(np.ptp(np.vstack([v[0] for v in wire.values()]), axis=0))) \
         if wire else 1.0
-    return plan(S, topo, snaps, wire, L.get('view') or [28, 18], max(extent * 1.6, 0.2))
+    return plan(S, topo, snaps, wire, L.get('view') or [28, 18], extent)

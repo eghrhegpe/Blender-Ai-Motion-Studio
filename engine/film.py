@@ -327,6 +327,9 @@ def fit_track():
  return result
 track=run_track(Path.cwd(),os.environ.get('MOTION_STUDIO_RUN_TRACK'),frames,fit_track)
 
+MAG_CORNERS=((626,470),(34,470),(626,36),(34,36))
+MAG_GIZMO=(820,20,940,100)   # keep the axis gizmo readable
+MAG_PULL=.74
 THEME=theme.active(course=L.get('theme'))
 def font(n,b=True):return theme.font(THEME,n,b)
 white='#f0f3f7';muted='#9faab9';orange='#ffa444';rgb=['#f56178','#96d661','#5daaff']
@@ -355,6 +358,13 @@ def frame(t,view=None):
   for row in a:row.setflags(write=False)
   a=gpu._certify_rows(a)
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
+ # A zoom-detail panel needs room: pull the whole view back about the viewport centre
+ # on the steps that show one, so the panel can sit in a corner without covering the
+ # geometry it explains (screen' = 480 + k*(screen-480) ⇒ zoom,origin both scale).
+ zoom0=zoom
+ if magnifier_target:
+  zoom=zoom*MAG_PULL
+  origin=(480+MAG_PULL*(origin[0]-480),405+MAG_PULL*(origin[1]-405))
  finish=ease((t-end)/1.55);gray=np.array([.87,.91,.963]);base=(1-finish)*gray+finish*np.array(L['color'])
  cols=L.get('colors',{})
  tints=[(1-finish)*gray+finish*np.array(cols.get(name,L['color']),float) for name in objects]
@@ -371,14 +381,17 @@ def frame(t,view=None):
   off=np.array(vec(*target));scale=6
   perf.inc('film.magnifier')
   crop=(330,270,630,540)
-  detail=gpu.render_terminal(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,
+  # The pull-back above already clears the right-hand strip, so the panel keeps its
+  # familiar position and the connector still points at the real edge.
+  px,py=626,248
+  detail=gpu.render_terminal(a,right,up,eye,np.array([480,405])-scale*off,zoom0*scale,base,0,0,0,[],None,mats,
                              crop=crop,fabric=fabric,overlay_args=overlay.render_args(info))
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
   d.ellipse((x-17,y-17,x+17,y+17),outline='#ffb54e',width=2)
-  d.line((x+17,y,626,383),'#ffb54e',2)
-  im.paste(detail.crop(crop),(626,248))
-  d.rectangle((625,247,926,518),outline='#ffb54e',width=2)
-  d.text((626,219),'边缘细节     × 6',font=font(19),fill='#ffd193',anchor='lm')
+  d.line((x+17,y,px,py+135),'#ffb54e',2)
+  im.paste(detail.crop(crop),(px,py))
+  d.rectangle((px-1,py-1,px+299,py+269),outline='#ffb54e',width=2)
+  d.text((px,py-29),'边缘细节     × 6',font=font(19),fill='#ffd193',anchor='lm')
  d=ImageDraw.Draw(im,'RGBA')
  if op in ('G','S','D','R') and len(S[i]['args'])==2 and .18<q<1.8:
   axis_name=S[i]['args'][0]
