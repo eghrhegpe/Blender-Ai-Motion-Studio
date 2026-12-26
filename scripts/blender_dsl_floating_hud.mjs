@@ -34,7 +34,7 @@ function sourceGuideOccupancy(rgb,width,height,facts){
   for(let y=t;y<=b;y++)if(lo[y]<=r&&hi[y]>=l)return true;return false;};
  return {occupied:pixels?occupied:null,pixels,axis};
 }
-export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext=null,headerCache=null,hexGuiInput=null,scopedGuiInput=null}){
+export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext=null,headerCache=null,hexGuiInput=null,scopedGuiInput=null,previousFrameEvidence=null}){
  const result=verifyCompiledBamsEvidence({rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext});
  if(!result.verified)throw Error('BAMS derived-route proof failed: '+result.reason);
  if(hexGuiInput&&scopedGuiInput)throw Error('Conflicting scoped GUI inputs');
@@ -58,7 +58,10 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  plan={...plan,visual:layout.plan.visual};
  const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:v.detailVisibility?.status==='suppressed'?'特写暂不可见':'',detail:'',value:''}};
  const guide=sourceGuideOccupancy(rgb,W,H,facts);
- const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,hexGuiProof,region:[24,118,W-24,H-54],occupied:guide.occupied});
+ const previous=previousFrameEvidence;
+ const priorRail=previous?.sourceFrame===timing.frame-1&&previous.sourceStep===v.stepIndex&&!guiInput?
+  previous.hud.popups.find(p=>p.kind==='keys'&&p.layout==='compact-horizontal-rail'):null;
+ const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,hexGuiProof,region:[24,118,W-24,H-54],occupied:guide.occupied,preferredHorizontalRail:priorRail?.rect??null});
  const svg=await sharp(h.svg).resize(v.width,v.height,{fit:'fill'}).png().toBuffer();
  const headerKey=JSON.stringify([plan.visual,W,H]);
  let measured=headerCache?.get(headerKey);
@@ -101,7 +104,7 @@ async function main(){
   if(!Number.isInteger(entry.frame)||entry.frame<0)throw Error('Invalid host source frame index');
   const stem='frame-'+String(entry.frame).padStart(6,'0');
   const [factsBytes,rawBytes,compiledStepBytes]=await Promise.all(['.json','.raw.png','.compiled-step.json'].map(ext=>fs.readFile(path.join(rawDirectory,stem+ext))));
-  const {png,svg,evidence}=await composeBamsRawFrame({overlay,...shared,factsBytes,rawBytes,compiledStepBytes,sourceContext,headerCache,expected:{...host.expected,...entry.expected}});
+  const {png,svg,evidence}=await composeBamsRawFrame({overlay,...shared,factsBytes,rawBytes,compiledStepBytes,sourceContext,headerCache,previousFrameEvidence:results.at(-1)??null,expected:{...host.expected,...entry.expected}});
   if(evidence.sourceFrame!==entry.frame)throw Error('Frame digest is bound to a different source time');
   await fs.writeFile(path.join(out,stem+'.png'),png,{flag:'wx'});
   await fs.writeFile(path.join(out,stem+'.svg'),svg,{flag:'wx'});

@@ -297,3 +297,49 @@ export ARACHNE_RESOURCES=/path/to/verified/official/resources
 node workbench/arachne-course/cardcase_ui_flow.mjs /path/to/cardcase.arcd /tmp/cardcase-ui-proof
 python workbench/arachne-course/verify_cardcase_ui_flow.py /path/to/cardcase.arcd /tmp/cardcase-ui-proof
 ```
+
+### Stored rigid matrix frame and fitted camera extension
+
+The same archive preview入口 now accepts the native recipe's embedded rigid
+object-matrix frame before an actual mesh operation. It rejects duplicate,
+terminal, non-rigid, UV/vertex, or hierarchical frame shapes outside this
+pilot. The native evaluator receives the original committed prefix and exact
+baked bytes as separate inputs; the intermediate display is explicitly a stored
+matrix frame, not an extra committed mesh operation. Independent JSON/BIN
+comparison checks that only the archived node matrices changed. The plan
+compares every operation/frame against the archive's embedded recipe and binds
+actual native capture SHA, mesh inventory and camera. No synthesized input keys.
+
+`--camera-profile fitted-oblique` derives one safe common camera from the
+actual native loader's union of all prefix bounds, rather than copying the
+cardcase-specific camera. Existing cardcase default and film remain unchanged.
+The 26-operation folded Sea Breeze eyewear ARCD yields 27 real viewport captures
+(26 mesh operations + one embedded 4-object rigid frame), 768 video frames at
+24fps (32s), final GLB byte-identical to the original. The transform row derives
+82°/90° from actual relative matrices; no continuous folding trajectory or GUI
+recording is invented. 24 visible target anchors; missing anchors are suppressed,
+not guessed. The initial full material title on state 22 did not fit; reusing the
+existing short operation card restores the action and actual color, while the
+full source material name remains in proof. All 27 semantic cards remain
+visible. Complete cardcase rerun still yields original MP4 `5c96ed88…`.
+
+```bash
+python workbench/arachne-course/run_cardcase_archive_preview.py \
+  --archive /path/to/folded-eyewear.arcd --runtime /path/to/official/resources \
+  --v8-file /path/to/pinned/lesson-visuals.mjs --title '海风·椭圆太阳镜' \
+  --camera-profile fitted-oblique --out /tmp/eyewear-preview
+```
+
+Real UI extension evidence (separate experiment source ZIPs): the original
+foldable eyewear, without modifying its mesh or object origins, was opened in
+the official sandboxed GUI. Numeric 3D cursor, pivot mode, Ctrl multi-selection
+and actual `R Z -90 Enter` then `R Z 82 Enter` rotated each pair of barrel/arm
+objects. Each isolated operation was officially recorded, undone, and replayed;
+wrong model fingerprint or stale revision were rejected. Official Rust effective
+GLB export compared all 21 nodes and 21,712 vertex records against the authored
+folded reference, max world difference 3.836e-17m, UV/index equality; only the
+selected hinge pairs rotated. The second undo preserved the first hinge action.
+This demonstrates real GUI rotation, not automatic semantic translation of every
+archived matrix; the separate cardcase screenshot verifier currently supports
+only one object translation, and must not be reused to claim eyewear GUI HUD
+proof before rotation-specific binding is implemented.

@@ -43,6 +43,7 @@ async function main(){
   await checked('--archive',p.sourceArchiveSha256);
   const replay=JSON.parse(await checked('--replay-report',p.replayReportSha256)),native=JSON.parse(await checked('--native-report',p.nativeReportSha256));
   check(replay.finalByteExact===true&&native.status==='passed'&&replay.sourceGLBSha256===p.sourceGLBSha256&&native.sourceGLBSha256===p.sourceGLBSha256&&replay.rows.length===native.rows.length&&native.rows.length===p.rows.length&&p.rows.at(-1).checkpointSha256===p.sourceGLBSha256,'archive prefix chain differs');
+  if(p.recipeOperations!=null){check(p.recipeOperations===replay.recipeOperations&&p.storedMatrixFrames===replay.storedMatrixFrames&&p.recipeOperations+p.storedMatrixFrames===p.rows.length,'archive operation/frame counts differ');for(const [i,r] of p.rows.entries())check(r.nativeType==='matrixFrame'?r.matrixFrameAt===replay.rows[i].recipeAnchor&&r.committedMeshOperation===false:r.recipeStep===replay.rows[i].recipeStep&&r.committedMeshOperation===true,'archive operation/frame basis differs');}
   for(const [i,r] of p.rows.entries())check(r.state===replay.rows[i].index&&r.state===native.rows[i].index&&r.checkpointSha256===replay.rows[i].sha256&&r.checkpointSha256===native.rows[i].inputSha256&&r.nativeCaptureSha256===native.rows[i].nativeCaptureSha256&&r.nativeType===replay.rows[i].operation.type,'archive prefix row identity differs');
  }
  const {background,overlay}=await import(pathToFileURL(v8file)),rows=p.rows;
@@ -64,7 +65,7 @@ async function main(){
  const visual={title,credit:archivePrefix?'Arachne 工程复现':'Arachne 原生事务',creditX:Math.min(W-400,Math.max(155,50+Array.from(title).length*27)),theme:'建模过程 / NATIVE TRANSACTION',intro:'已验证的原生终态 · 成品独立预览',outro:'原生终态 · 不含历史按键'};
  const plan={W,H,fps:p.fps,frames:{length:p.sourceFrames},chapters:p.chapters.map(c=>({...c,start:c.sourceFrame})),visual};
  const report={schema:'bams-native-transaction-v8-composite-v1',status:'rendering',renderer:'existing exact V8 background + overlay; original native RGBA',v8GitBlob:PIN,planSha256:sha(await fs.readFile(planfile)),sourceArchiveSha256:p.sourceArchiveSha256,sourceCourseSha256:p.sourceCourseSha256,sourceEventsSha256:p.sourceEventsSha256,sourceTimelineSha256:p.sourceTimelineSha256,nativeReportSha256:p.nativeReportSha256,width:p.width,height:p.height,fps:p.fps,frames:p.sourceFrames,seconds:p.sourceFrames/p.fps,sourceEventCount:rows.length,heroSeparate:true,historicalKeys:false,holds:[]};
- if(archivePrefix){report.schema='bams-native-archive-prefix-composite-v1';report.sourceKind='archive-only-prefix';report.sourceGLBSha256=p.sourceGLBSha256;report.derivedTeachingTiming=true;report.replayReportSha256=p.replayReportSha256;report.authoringReceipts=false;report.sourceFilm=false;}
+ if(archivePrefix){report.schema='bams-native-archive-prefix-composite-v1';report.sourceKind='archive-only-prefix';report.sourceGLBSha256=p.sourceGLBSha256;report.derivedTeachingTiming=true;report.replayReportSha256=p.replayReportSha256;report.authoringReceipts=false;report.sourceFilm=false;report.recipeOperations=p.recipeOperations??rows.length;report.storedMatrixFrames=p.storedMatrixFrames??0;report.displayStateCount=rows.length;}
  const point=a=>a==null?null:[a[0]*sx,a[1]*sy];
  async function composite(row,hero=false){
   const native=await fs.readFile(row.png);
@@ -85,10 +86,16 @@ async function main(){
   const bg=await sharp(background(f,r,W,H)).resize(p.width,p.height).png().toBuffer();
   if(archivePrefix&&!hero){
    const scaled=a=>a.map((v,k)=>v*(k%2?sy:sx));
-   const floating=floatingHudOverlay({overlay,frame:{...f,activeLabel:row.sourceObjectName},render:r,plan,hudEvidence:{level:'procedural',basis:'exact archived recipe prefix, not GUI input'},sourceStep:row.measuredSizeM?{params:{size:row.measuredSizeM}}:null,targetRect:scaled(row.targetRect),groupRect:scaled(row.nativeAlphaBounds),region:[24,H*205/720+12,W-24,H-135],occupied:alphaOccupancy(await sharp(layer).ensureAlpha().raw().toBuffer(),p.width,p.height,W,H)});
+   const floatingArgs={overlay,render:r,plan,hudEvidence:{level:'procedural',basis:'exact archived recipe prefix, not GUI input'},sourceStep:row.measuredSizeM?{params:{size:row.measuredSizeM}}:null,targetRect:scaled(row.targetRect),groupRect:scaled(row.nativeAlphaBounds),region:[24,H*205/720+12,W-24,H-135],occupied:alphaOccupancy(await sharp(layer).ensureAlpha().raw().toBuffer(),p.width,p.height,W,H)};
+   let floating=floatingHudOverlay({...floatingArgs,frame:{...f,activeLabel:row.sourceObjectName}});
+   let compactTitle=false;
+   if(row.nativeType==='assignMaterial'&&floating.popups.some(p=>p.kind==='operation'&&p.mode==='suppressed-no-safe-space')){
+    const retry=floatingHudOverlay({...floatingArgs,frame:{...f,activeLabel:row.sourceObjectName,op:{...f.op,title:'设置材质'}}});
+    if(!retry.popups.some(p=>p.mode==='suppressed-no-safe-space')){floating=retry;compactTitle=true;}
+   }
    check(floating.header.operation===''&&floating.header.status==='','archive popup must not bloat header');
    const measured=await makeMeasuredHudBackdrop({sharp,overlay,floating,render:r,plan,width:p.width,height:p.height});
-   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header});
+   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,...(compactTitle?{sourceOperationTitle:row.op.title,compactTitleBasis:'material name preserved in source; exact action and color remain visible'}:{}),popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header});
    const hud=await sharp(floating.svg).resize(p.width,p.height).png().toBuffer();
    return sharp(bg).composite([{input:layer},measured.layer,{input:hud}]).png().toBuffer();
   }
@@ -97,7 +104,7 @@ async function main(){
  for(const row of rows){
   const png=await composite(row),file=path.join(frameDir,String(row.state).padStart(4,'0')+'.png');
   await fs.writeFile(file,png);
-  report.holds.push({state:row.state,eventIndex:row.eventIndex,sourceFrame:row.sourceFrame,hold:row.hold,nativeCaptureSha256:row.nativeCaptureSha256,checkpointSha256:row.checkpointSha256,frameSha256:sha(png),activeAnchor:row.anchors.active,sourceAnchor:row.anchors.source,sourceLine:row.sourceLine,presentationCrop:row.presentationCrop??null});
+  report.holds.push({state:row.state,eventIndex:row.eventIndex,...(archivePrefix?{recipeStep:row.recipeStep??null,matrixFrameAt:row.matrixFrameAt??null,committedMeshOperation:row.committedMeshOperation??true,matrixAnglesDegrees:row.matrixAnglesDegrees??[],matrixTranslationsMm:row.matrixTranslationsMm??[]}:{}),sourceFrame:row.sourceFrame,hold:row.hold,nativeCaptureSha256:row.nativeCaptureSha256,checkpointSha256:row.checkpointSha256,frameSha256:sha(png),activeAnchor:row.anchors.active,sourceAnchor:row.anchors.source,sourceLine:row.sourceLine,presentationCrop:row.presentationCrop??null});
  }
  const hero=await composite(rows.at(-1),true); await fs.writeFile(path.join(out,'hero.png'),hero);
  report.heroSha256=sha(hero);

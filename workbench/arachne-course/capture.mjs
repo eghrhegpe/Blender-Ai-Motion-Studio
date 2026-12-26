@@ -1,6 +1,100 @@
-/** Archive prefix GLB capture experiment. Reuses official Arachne viewport and camera readback; no GUI/history assertion. */
-import fs from 'node:fs/promises';import path from 'node:path';import net from 'node:net';import {spawn} from 'node:child_process';import {createHash} from 'node:crypto';import {pathToFileURL} from 'node:url';
-const [runtime,root]=process.argv.slice(2);const c=path.join(runtime,'workspace/workbench/console'),node=path.join(runtime,'runtime/node/bin/node'),browserPath=path.join(runtime,'runtime/browser/chrome-headless-shell');const sha=b=>createHash('sha256').update(b).digest('hex');const check=(v,e)=>{if(!v)throw Error(e)};const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json')));check(build.version==='0.4.0'&&build.sourceDirty===false,'official clean 0.4.0');const replay=JSON.parse(await fs.readFile(path.join(root,'replay.json')));check(replay.finalByteExact===true,'exact prefix reconstruction required');const width=960,height=540;const dir=path.join(root,'native');await fs.mkdir(dir);const port=await new Promise((ok,err)=>{const s=net.createServer();s.on('error',err);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>ok(p));});});const base='http://127.0.0.1:'+port;const log=await fs.open(path.join(dir,'service.log'),'w');const svc=spawn(node,[path.join(c,'server.mjs'),'--port',String(port)],{env:{...process.env,ARACHNE_DATA_DIR:path.join(dir,'data'),ARACHNE_ALLOW_EXTERNAL_DATA:'1',ARACHNE_BROWSER:browserPath,ARACHNE_LINUX_BROWSER_FALLBACK:'chromium',NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost'},stdio:['ignore',log.fd,log.fd]});let browser;const rows=[];const t=performance.now();
-try{let ready=false;for(let i=0;i<150;i++){if(svc.exitCode!==null)throw Error('service died');try{if((await fetch(base+'/')).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,200));}check(ready,'native service timeout');const {launchRenderBrowser,hardwareRenderArgs}=await import(pathToFileURL(path.join(c,'render-browser.mjs')));browser=await launchRenderBrowser({executablePath:browserPath,args:['--disable-background-networking',...hardwareRenderArgs()]});const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});const map=(await fs.readFile(path.join(c,'public/paint.html'),'utf8')).match(/<script type="importmap">.*?<\/script>/s)?.[0];check(map,'missing importmap');const models=new Map();for(const r of replay.rows){const b=await fs.readFile(path.join(root,'states',r.file));check(sha(b)===r.sha256,'state bytes changed');models.set('/'+r.file,b);}await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname==='/prefix')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style><body></body>'});if(models.has(u.pathname))return route.fulfill({contentType:'model/gltf-binary',body:models.get(u.pathname)});return route.continue()});await page.goto(base+'/prefix');
-for(const row of replay.rows){const result=await page.evaluate(async ({file,width,height})=>{const [{createViewport},{createViewportModelLoader},T]=await Promise.all([import('/viewport3d.mjs'),import('/viewport-model-loader.mjs'),import('three')]);const loader=createViewportModelLoader({embeddedOnly:true}),{scene}=await loader.parseAsync(await(await fetch('/'+file)).arrayBuffer(),'');const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);const messages=[],view=createViewport({host,previewOnly:true,localUI:true,onStatus(m,k){messages.push([m,k]);}});try{view.showPreviewModel(scene);if(host.dataset.state!=='ready')throw Error('native preview not ready '+JSON.stringify(messages));view.setDisplay('material',false,false);view.setOverlays(false);view.setEnvironment({environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',backgroundColor:'#E5E9DF',exposure:0});const target=new T.Vector3(0,0,-.031),eye=target.clone().add(new T.Vector3(.09,.20,-.11)),z=eye.clone().sub(target).normalize(),right=new T.Vector3().crossVectors(new T.Vector3(0,0,-1),z).normalize(),up=new T.Vector3().crossVectors(z,right);const camera={eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight:.113};view.applyCamera(camera);const png=view.capture(),actual=view.readCamera();if(actual.projection!==camera.projection||actual.eye.some((x,k)=>Math.abs(x-camera.eye[k])>1e-6)||actual.target.some((x,k)=>Math.abs(x-camera.target[k])>1e-6)||Math.abs(actual.orthoHeight-camera.orthoHeight)>1e-6)throw Error('native camera mismatch '+JSON.stringify(actual));let meshes=0,triangles=0;scene.updateMatrixWorld(true);scene.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});return {png,camera:actual,meshCount:meshes,triangleCount:triangles};}finally{view.dispose();host.remove();}},{file:row.file,width,height});const png=Buffer.from(result.png.split(',')[1],'base64');check(png.readUInt32BE(16)===width&&png.readUInt32BE(20)===height&&png[25]===6,'native RGBA dimensions');const file=`state-${String(row.index).padStart(3,'0')}.png`;await fs.writeFile(path.join(dir,file),png);delete result.png;rows.push({...result,index:row.index,nativeCaptureSha256:sha(png),inputSha256:row.sha256,file});console.log(row.index,result.meshCount,result.triangleCount);}
-await fs.writeFile(path.join(dir,'capture.json'),JSON.stringify({status:'passed',runtime:build,sourceGLBSha256:replay.sourceGLBSha256,width,height,rows,wallMs:performance.now()-t},null,2));}finally{if(browser)await browser.close();svc.kill();await log.close()}
+/** Archive prefix GLB capture experiment. Official Arachne viewport and camera
+ * readback only; never a historical GUI recording. */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+
+const [runtime,root,profile='cardcase']=process.argv.slice(2);
+const c=path.join(runtime,'workspace/workbench/console');
+const node=path.join(runtime,'runtime/node/bin/node');
+const browserPath=path.join(runtime,'runtime/browser/chrome-headless-shell');
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const check=(v,e)=>{if(!v)throw Error(e)};
+check(['cardcase','fitted-oblique'].includes(profile),'unknown camera profile');
+const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json')));
+check(build.version==='0.4.0'&&build.sourceDirty===false,'official clean 0.4.0');
+const replay=JSON.parse(await fs.readFile(path.join(root,'replay.json')));
+check(replay.finalByteExact===true,'exact prefix reconstruction required');
+const width=960,height=540,dir=path.join(root,'native');
+await fs.mkdir(dir);
+const port=await new Promise((ok,err)=>{const s=net.createServer();s.on('error',err);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>ok(p));});});
+const base='http://127.0.0.1:'+port,log=await fs.open(path.join(dir,'service.log'),'w');
+const svc=spawn(node,[path.join(c,'server.mjs'),'--port',String(port)],{
+  env:{...process.env,ARACHNE_DATA_DIR:path.join(dir,'data'),ARACHNE_ALLOW_EXTERNAL_DATA:'1',ARACHNE_BROWSER:browserPath,ARACHNE_LINUX_BROWSER_FALLBACK:'chromium',NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost'},stdio:['ignore',log.fd,log.fd]});
+let browser;const rows=[],t=performance.now();
+try{
+  let ready=false;
+  for(let i=0;i<150;i++){
+    if(svc.exitCode!==null)throw Error('service died');
+    try{if((await fetch(base+'/')).ok){ready=true;break}}catch{}
+    await new Promise(r=>setTimeout(r,200));
+  }
+  check(ready,'native service timeout');
+  const {launchRenderBrowser,hardwareRenderArgs}=await import(pathToFileURL(path.join(c,'render-browser.mjs')));
+  browser=await launchRenderBrowser({executablePath:browserPath,args:['--disable-background-networking',...hardwareRenderArgs()]});
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
+  const map=(await fs.readFile(path.join(c,'public/paint.html'),'utf8')).match(/<script type="importmap">.*?<\/script>/s)?.[0];
+  check(map,'missing importmap');const models=new Map();
+  for(const r of replay.rows){
+    const b=await fs.readFile(path.join(root,'states',r.file));check(sha(b)===r.sha256,'state bytes changed');models.set('/'+r.file,b);
+  }
+  await page.route('**/*',route=>{
+    const u=new URL(route.request().url());if(u.origin!==base)return route.abort();
+    if(u.pathname==='/prefix')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style><body></body>'});
+    if(models.has(u.pathname))return route.fulfill({contentType:'model/gltf-binary',body:models.get(u.pathname)});
+    return route.continue();
+  });
+  await page.goto(base+'/prefix');
+  // Preserve the earlier cardcase framing. The opt-in fitted camera derives
+  // one common frame from real loader geometry for every stored prefix,
+  // including the intermediate rigid frame; no crop or fabricated pose.
+  const cameraPlan=await page.evaluate(async ({profile,files,width,height})=>{
+    const T=await import('three');
+    if(profile==='cardcase'){
+      const target=new T.Vector3(0,0,-.031),eye=target.clone().add(new T.Vector3(.09,.20,-.11)),z=eye.clone().sub(target).normalize();
+      const right=new T.Vector3().crossVectors(new T.Vector3(0,0,-1),z).normalize(),up=new T.Vector3().crossVectors(z,right);
+      return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight:.113},basis:'preserved cardcase camera'};
+    }
+    const {createViewportModelLoader}=await import('/viewport-model-loader.mjs');
+    const loader=createViewportModelLoader({embeddedOnly:true}),bounds=new T.Box3();
+    for(const file of files){
+      const {scene}=await loader.parseAsync(await(await fetch('/'+file)).arrayBuffer(),'');
+      scene.updateMatrixWorld(true);bounds.union(new T.Box3().setFromObject(scene));
+      scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material??[]))m.dispose();}});
+    }
+    if(bounds.isEmpty())throw Error('empty prefix bounds');
+    const target=bounds.getCenter(new T.Vector3()),back=new T.Vector3(.8,.85,1.35).normalize();
+    const right=new T.Vector3().crossVectors(new T.Vector3(0,1,0),back).normalize(),up=new T.Vector3().crossVectors(back,right);
+    const corners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new T.Vector3(x,y,z).sub(target));
+    const maxX=Math.max(...corners.map(v=>Math.abs(v.dot(right)))),maxY=Math.max(...corners.map(v=>Math.abs(v.dot(up))));
+    const orthoHeight=2*Math.max(maxY,maxX*height/width)/.72,eye=target.clone().addScaledVector(back,Math.max(.2,bounds.getSize(new T.Vector3()).length()*3));
+    return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight},basis:'common camera fitted to real union of prefix model bounds',bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}};
+  },{profile,files:replay.rows.map(r=>r.file),width,height});
+  for(const row of replay.rows){
+    const result=await page.evaluate(async ({file,camera})=>{
+      const [{createViewport},{createViewportModelLoader}]=await Promise.all([import('/viewport3d.mjs'),import('/viewport-model-loader.mjs')]);
+      const loader=createViewportModelLoader({embeddedOnly:true}),{scene}=await loader.parseAsync(await(await fetch('/'+file)).arrayBuffer(),'');
+      const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);
+      const messages=[],view=createViewport({host,previewOnly:true,localUI:true,onStatus(m,k){messages.push([m,k]);}});
+      try{
+        view.showPreviewModel(scene);if(host.dataset.state!=='ready')throw Error('native preview not ready '+JSON.stringify(messages));
+        view.setDisplay('material',false,false);view.setOverlays(false);
+        view.setEnvironment({environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',backgroundColor:'#E5E9DF',exposure:0});
+        view.applyCamera(camera);const png=view.capture(),actual=view.readCamera();
+        if(actual.projection!==camera.projection||actual.eye.some((x,k)=>Math.abs(x-camera.eye[k])>1e-6)||actual.target.some((x,k)=>Math.abs(x-camera.target[k])>1e-6)||Math.abs(actual.orthoHeight-camera.orthoHeight)>1e-6||actual.up.some((x,k)=>Math.abs(x-camera.up[k])>1e-6))throw Error('native camera mismatch '+JSON.stringify(actual));
+        let meshes=0,triangles=0;scene.updateMatrixWorld(true);
+        scene.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+        return {png,camera:actual,meshCount:meshes,triangleCount:triangles};
+      }finally{view.dispose();host.remove();}
+    },{file:row.file,camera:cameraPlan.camera});
+    const png=Buffer.from(result.png.split(',')[1],'base64');
+    check(png.readUInt32BE(16)===width&&png.readUInt32BE(20)===height&&png[25]===6,'native RGBA dimensions');
+    const file=`state-${String(row.index).padStart(3,'0')}.png`;await fs.writeFile(path.join(dir,file),png,{flag:'wx'});
+    delete result.png;rows.push({...result,index:row.index,nativeCaptureSha256:sha(png),inputSha256:row.sha256,file});
+    console.log(row.index,result.meshCount,result.triangleCount);
+  }
+  await fs.writeFile(path.join(dir,'capture.json'),JSON.stringify({status:'passed',runtime:build,sourceGLBSha256:replay.sourceGLBSha256,width,height,profile,cameraPlan,rows,wallMs:performance.now()-t},null,2),{flag:'wx'});
+}finally{if(browser)await browser.close();svc.kill();await log.close()}

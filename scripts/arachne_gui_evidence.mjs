@@ -4,6 +4,8 @@
  * run (not from the receipt, course, renderer frame or a user-supplied flag).
  * Nothing here upgrades a Blender receipt to Arachne-native GUI equivalence. */
 import {createHash} from 'node:crypto';
+import {verifyArachneUiRecording,isTrustedArachneUiRecording} from './arachne_ui_recording_evidence.mjs';
+export {verifyArachneUiRecording};
 // Bind the unforgeable brand to the exact authorized run, not only a demo case.
 const checked = new WeakMap();
 const sourceManifest=o=>o&&typeof o==="object"&&!Array.isArray(o)&&eq(Object.keys(o).sort(),["observer.py","reference.py","run_gui_proof.py"])&&Object.values(o).every(digest);
@@ -89,6 +91,7 @@ export function verifyGuiEvidence({receiptBytes,evidenceFiles,expected}={}){
 /** Receipt claims and serialized copies never carry the verifier brand.
  * A verified Blender proof is only accepted on its matching Blender route. */
 export function isTrustedGuiVerification(value,context){
+ if(context?.software==='Arachne')return isTrustedArachneUiRecording(value,context);
  const binding=checked.get(value);
  return !!binding&&context?.software==='Blender'&&context.blenderVersion===value.blenderVersion&&context.buildHash===value.buildHash&&context.case===value.case&&context.step===value.step&&context.operation===value.operation&&
   context.sessionNonce===binding.sessionNonce&&context.receiptSha256===binding.receiptSha256&&context.beforeSha256===binding.beforeSha256&&context.afterSha256===binding.afterSha256&&!!sourceEqual(context.sourceSha256,binding.sourceSha256);
