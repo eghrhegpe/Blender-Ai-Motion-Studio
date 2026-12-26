@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_director_verify import (_reveal_steps,_reveal_ray_hit,_reveal_fit,_reveal_geometry,
-    _project_box,_verify_visibility_reveal,compare_v6_baseline,_linked_detail_steps,_verify_callout)
+    _project_box,_verify_visibility_reveal,compare_v6_baseline,_linked_detail_steps,_verify_callout,_verified_callout_context,_check_composited_context,_scrim_rgb)
 from arachne_glb_bounds import verified_document,step_world_bounds
 
 CAM={'eye':[0,-.25,2],'target':[0,0,0],'up':[0,1,0],'projection':'perspective','fov':37,'orthoHeight':1}
@@ -72,18 +72,58 @@ class RevealProof(unittest.TestCase):
         composite=raw.copy()
         c={'basis':'native world mesh AABB projected through actual captured camera','canvas':[w,h],
            'padding':12,'anchor':anchor,'targetRect':target,'groupRect':group,
-           'originalPanelRect':[430,300,700,370],'mode':'target-safe-card',
-           'panelRect':[118,295,388,365],'endpoint':[388,330],'side':'left','groupClear':True}
+           'originalPanelRect':[430,300,700,350],'mode':'target-safe-card',
+           'panelRect':[118,305,388,355],'endpoint':[388,330],'side':'left','groupClear':True}
         self.assertEqual(_verify_callout(c,anchor,target,group,raw.tobytes(),composite.tobytes(),w,h)[0],'target-safe-card')
         for changes in ({'panelRect':[470,300,740,370]}, {'targetRect':[100,100,200,200]},
                         {'panelRect':[510,300,780,370]}, {'padding':0}):
             with self.assertRaises(ValueError):
                 _verify_callout({**c,**changes},anchor,target,group,raw.tobytes(),composite.tobytes(),w,h)
-        fallback={**c,'originalPanelRect':[0,0,1280,720],'mode':'anchor-only','panelRect':None,'endpoint':None,'side':None,'groupClear':False}
-        self.assertEqual(_verify_callout(fallback,anchor,target,group,raw.tobytes(),composite.tobytes(),w,h)[0],'anchor-only')
+        fallback={**c,'groupRect':[0,205,1280,666],'mode':'anchor-only','panelRect':None,'endpoint':None,'side':None,'groupClear':False}
+        self.assertEqual(_verify_callout(fallback,anchor,target,fallback['groupRect'],raw.tobytes(),composite.tobytes(),w,h)[0],'anchor-only')
         composite[310:355,420:480]=[7,7,7,255]
         with self.assertRaisesRegex(ValueError,'covers native'):
             _verify_callout(c,anchor,target,group,raw.tobytes(),composite.tobytes(),w,h)
+
+    def test_precise_callout_context_mask_negative_controls(self):
+        import numpy as np
+        w,h=1280,720;target=[420,310,480,360];group=[400,300,500,400];anchor=[450,330]
+        raw=np.zeros((h,w,4),dtype=np.uint8);raw[:]=[240,240,240,255]
+        composite=raw.copy()
+        for y in range(205):composite[y,:,:3]=_scrim_rgb([240]*3,y,h)
+        c={'basis':'native world mesh AABB projected through actual captured camera','canvas':[w,h],
+           'padding':12,'anchor':anchor,'targetRect':target,'groupRect':group,
+           'originalPanelRect':[430,300,700,350],'mode':'target-safe-card',
+           'panelRect':[118,305,388,355],'endpoint':[388,330],'side':'left','groupClear':True}
+        composite[305:355,118:388,:3]=[14,36,46]
+        composite[330,388:451,:3]=[155,241,221]
+        args=(anchor,target,group,raw.tobytes())
+        proof,metrics=_verified_callout_context(c,*args,composite.tobytes(),w,h)
+        self.assertGreater(metrics['visibleOpaqueFraction'],.97)
+        self.assertEqual(metrics['fullRGBMAE'],0)
+        self.assertGreater(metrics['unmaskedRGBMAE'],0)
+        for changes in [{'originalPanelRect':[0,0,500,50]},
+                        {'panelRect':[0,305,388,355]},
+                        {'panelRect':[410,305,680,355]},
+                        {'endpoint':[388,340]}]:
+            with self.assertRaises(ValueError):
+                _verified_callout_context({**c,**changes},*args,composite.tobytes(),w,h)
+        wrong=composite.copy();wrong[330,388:451,:3]=[240]*3
+        wrong[340,388:451,:3]=[155,241,221]
+        with self.assertRaisesRegex(ValueError,'leader absent'):
+            _verified_callout_context(c,*args,wrong.tobytes(),w,h)
+        missing=composite.copy();missing[305:355,118:388,:3]=[240]*3
+        with self.assertRaisesRegex(ValueError,'card missing'):
+            _verified_callout_context(c,*args,missing.tobytes(),w,h)
+        over=composite.copy();over[350:620,70:390,:3]=[14,36,46]
+        with self.assertRaisesRegex(ValueError,'does not show'):
+            _verified_callout_context(c,*args,over.tobytes(),w,h)
+        overlap=composite.copy();overlap[320:350,425:475,:3]=[14,36,46]
+        with self.assertRaisesRegex(ValueError,'covers native'):
+            _verified_callout_context(c,*args,overlap.tobytes(),w,h)
+        # Normal/no-callout frames keep strict original full-context check.
+        with self.assertRaisesRegex(ValueError,'does not show'):
+            _check_composited_context(raw.tobytes(),over.tobytes(),w,h,True)
 
     def test_independent_first_hit_and_prefix(self):
         import numpy as np

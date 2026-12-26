@@ -33,7 +33,93 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gui-proof:
+    if: inputs.scene == 'gui-proof'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Guard isolated real GUI experiment
+        env:
+          MODE: ${{ inputs.mode }}
+          LAYOUT: ${{ inputs.format }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/exp/director-native-preview && "$MODE" == smoke && "$LAYOUT" == landscape && "$PUBLISH" == false ]]
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Install official runner GUI and Blender packages
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          version=$(apt-cache policy blender | awk '/Candidate:/ {print $2}')
+          test -n "$version" && test "$version" != '(none)'
+          sudo apt-get install -y --no-install-recommends "blender=$version" xvfb xdotool xauth imagemagick fonts-noto-cjk ffmpeg
+          dpkg-query -W blender xvfb xdotool
+          blender --version
+      - name: Run actual Blender GUI scale and independent geometry reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1
+          version=$(blender --version | sed -n '1s/^Blender //p')
+          nonce=$(openssl rand -hex 16)
+          printf '%s' "$nonce" > "$RUNNER_TEMP/gui-nonce"
+          printf '%s' "$version" > "$RUNNER_TEMP/gui-blender-version"
+          blender --background --factory-startup --python-expr 'import bpy, json; print("BAMS_RUNTIME="+json.dumps({"version":bpy.app.version_string,"buildHash":bpy.app.build_hash.decode()}))' > "$RUNNER_TEMP/gui-runtime.log"
+          python3 tools/gui-proof/run_gui_proof.py --blender "$(command -v blender)" --version "$version" --nonce "$nonce" --record --out "$RUNNER_TEMP/cube-gui-proof"
+      - name: Bind proof to independently known runner and source bytes
+        run: |
+          set -euo pipefail
+          python3 - <<'PYBOUND'
+          import os,json,hashlib,pathlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP']); out=root/'cube-gui-proof'
+          runtime=json.loads(next(l.split('=',1)[1] for l in (root/'gui-runtime.log').read_text().splitlines() if l.startswith('BAMS_RUNTIME=')))
+          version=(root/'gui-blender-version').read_text(); assert runtime['version']==version
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          expected={'software':'Blender','case':'cube-scale','step':1,'operation':'S 0.25','blenderVersion':version,'buildHash':runtime['buildHash'],'sessionNonce':(root/'gui-nonce').read_text(),
+            'sourceSha256':{n:sha(pathlib.Path('tools/gui-proof')/n) for n in ['observer.py','reference.py','run_gui_proof.py']},
+            'receiptSha256':sha(out/'receipt.json'),'beforeSha256':sha(out/'before.png'),'afterSha256':sha(out/'after.png')}
+          (out/'trusted-host-expected.json').write_text(json.dumps(expected,indent=2)+'\n')
+          print(json.dumps(expected))
+          PYBOUND
+      - name: Fetch immutable existing overlay source
+        uses: actions/checkout@v4
+        with:
+          repository: eghrhegpe/arachne
+          ref: 853a9a6f6cd2e38b01aee0f79e3d8037efdcc359
+          path: .external-v8
+          persist-credentials: false
+          sparse-checkout: workbench/console/scripts/lesson/lesson-visuals.mjs
+          sparse-checkout-cone-mode: false
+      - name: Verify receipt and render original keycap HUD
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false sharp@0.35.6
+          export V8_OVERLAY_TEST="$GITHUB_WORKSPACE/.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs"
+          node --test tests/test_arachne_hud.mjs tests/test_gui_evidence.mjs tests/test_gui_adapter_independent.mjs tests/test_blender_verified_hud.mjs
+          node scripts/blender_verified_hud.mjs "$RUNNER_TEMP/cube-gui-proof/receipt.json" "$RUNNER_TEMP/cube-gui-proof/trusted-host-expected.json" "$RUNNER_TEMP/cube-gui-proof/after.png" '.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs' "$RUNNER_TEMP/cube-gui-proof/hud"
+          cat "$RUNNER_TEMP/cube-gui-proof/hud/evidence.json"
+      - name: Upload verified proof after validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-gui-proof
+          path: ${{ runner.temp }}/cube-gui-proof
+          retention-days: 7
+      - name: Upload original proof even on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-gui-proof-diagnostic
+          path: ${{ runner.temp }}/cube-gui-proof
+          if-no-files-found: warn
+          retention-days: 7
   plan:
+    if: inputs.scene != 'gui-proof'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:

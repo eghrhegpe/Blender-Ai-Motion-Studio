@@ -1,4 +1,5 @@
 /** Presentation-only captions for verified native source states. No keyboard replay. */
+import {isTrustedGuiVerification} from './arachne_gui_evidence.mjs';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const short=(value,max)=>{const a=Array.from(String(value??''));return a.length>max?a.slice(0,max-1).join('')+'…':a.join('');};
 const mm=v=>String(Number((v*1000).toFixed(3)))+'mm';
@@ -68,7 +69,10 @@ export function equivalentNativeRoute(s){
  const shape=names[p?.shape];
  const vec=v=>Array.isArray(v)&&v.length===3&&v.every(finite);
  const eq=(a,b)=>vec(a)&&vec(b)&&a.every((v,i)=>Math.abs(v-b[i])<1e-8);
- if(!shape||!archivedCandidate(s)||!p.material||t?.perPartReplayVerified!==true||cli?.kind!=='part add'||cli.part!==s.name||
+ const input=cli?.input,argv=['--json','part','add','--file','state.json','--from',input];
+ const cliShape=typeof input==='string'&&/^micro\/[0-9]+\.json$/.test(input)&&
+   JSON.stringify(cli.argv)===JSON.stringify(argv)&&cli.shell==='arachne '+argv.join(' ');
+ if(!shape||!archivedCandidate(s)||!p.material||t?.perPartReplayVerified!==true||cli?.kind!=='part add'||cli.part!==s.name||!cliShape||
    !/^[a-f0-9]{64}$/.test(cli.sha256??'')||sp?.shape!==p.shape||sp.bevel||sp.radius||!eq(sp.size,p.size)||
    !vec(p.size)||p.size.some(v=>v<=0)||!vec(p.position)||!eq(p.rotation,[0,0,0])||
    !eq(g.rotationXYZ_Zup_deg,[0,0,0])||!eq(g.positionXYZ_Zup_m,[p.position[0],-p.position[2],p.position[1]])||
@@ -82,18 +86,15 @@ export function equivalentNativeRoute(s){
  * Never populate it from a course JSON, frame fields or a user-supplied flag.
  * Current native render entrypoint intentionally supplies NONE (all procedural).
  */
-export function hudTrust({nativeSource=false,trustedVerification=null,width=1280,sourceStep=null}={}){
- const verification=trustedVerification;
- const proven=verification&&typeof verification.evidenceSha256==='string'&&/^[a-f0-9]{64}$/.test(verification.evidenceSha256)
-  &&verification.sameOperation===true&&verification.sameState===true&&verification.checked===true;
+export function hudTrust({nativeSource=false,trustedVerification=null,verificationContext=null,width=1280,sourceStep=null}={}){
+ const verification=nativeSource?null:trustedVerification;
+ const proven=!nativeSource&&isTrustedGuiVerification(verification,verificationContext);
  let level=nativeSource?'procedural':'unknown',keys=[],verificationSha256=null,basis=nativeSource?'original native recipe or derived material state; no GUI receipt':'no verified operation source',route='';
  const mapped=nativeSource?equivalentNativeRoute(sourceStep):null;
  if(mapped)route=mapped.route; // scoped base-shape route, never a whole-transaction upgrade
  if(proven&&verification.kind==='gui-replayed'&&verification.actualInput===true){
   level='gui-tested';basis='independently checked GUI execution receipt';verificationSha256=verification.evidenceSha256;keys=verifiedKeys(verification.keys,Math.max(0,width-62));
- }else if(proven&&verification.kind==='equivalence-proven'&&verification.operationMappingVerified===true){
-  level='equivalent-derived';basis='independently checked operation mapping; not GUI execution';verificationSha256=verification.evidenceSha256;keys=verifiedKeys(verification.keys,Math.max(0,width-62));
- }
+ } // No equivalence verifier is wired yet; unauthenticated claims stay unknown.
  return {level,label:trustLevels[level],keys,basis,route,verificationSha256};
 }
 const textWidth=s=>/[\u0000-\u00ff]/u.test(s)?0.65:1;
@@ -109,9 +110,9 @@ export function compactHudText(value,budget){
  * Prior verbose teaching metadata remains in evidence, never lost or silently
  * upgraded. Only independent, actionable numerics survive on the surface.
  */
-export function compactHud(frame,{nativeSource=false,trustedVerification=null,width=1280,part='',usePartInTitle=false,semanticCue='',sourceStep=null,step=null}={}){
+export function compactHud(frame,{nativeSource=false,trustedVerification=null,verificationContext=null,width=1280,part='',usePartInTitle=false,semanticCue='',sourceStep=null,step=null}={}){
  if(!frame.op)return {frame,evidence:null};
- const old=frame.op,trust=hudTrust({nativeSource,trustedVerification,width,sourceStep});
+ const old=frame.op,trust=hudTrust({nativeSource,trustedVerification,verificationContext,width,sourceStep});
  const narrow=width<1000,titleBudget=narrow?24:35,lineBudget=narrow?32:51;
  const originalTitle=String(old.title??'');
  const suffix=part?' · '+part:'';

@@ -632,7 +632,11 @@ def _verify_callout(c,anchor,target,group,raw,composite,w,h):
             require(_same(_values(c.get(key),4),rect,1),'callout projection differs from original GLB')
     original=_values(c.get('originalPanelRect'),4)
     size=[original[2]-original[0],original[3]-original[1]]
-    require(all(v>0 for v in size),'invalid original panel extent')
+    # Exact maximum from pinned V8 callout(): width clamp 122..350,
+    # one-line height30 or confirmed secondary annotation height50.
+    require(122<=size[0]<=350 and abs(size[0]-round(size[0]))<1e-6
+            and any(abs(size[1]-h0)<1e-6 for h0 in (30,50)),
+            'invalid original panel extent')
     expected=_expected_panel(target,group,anchor,size,w,h)
     mode=c.get('mode')
     require(mode in ('target-safe-card','anchor-only'),'unknown safe callout mode')
@@ -685,6 +689,60 @@ def _verify_callout(c,anchor,target,group,raw,composite,w,h):
     require(sum(counts)>0,'safe callout lacks independent visible pixel samples')
     return mode,errors,counts
 
+def _verified_callout_context(c,anchor,target,group,raw,composite,w,h):
+    # Keep target/group proof as an independent prerequisite. No crop,
+    # enlarged exclusion strip, or untrusted overlay mask is accepted.
+    proof=_verify_callout(c,anchor,target,group,raw,composite,w,h)
+    import numpy as np
+    A=np.frombuffer(raw,dtype=np.uint8).reshape(h,w,4)
+    B=np.frombuffer(composite,dtype=np.uint8).reshape(h,w,4)
+    yy,xx=np.mgrid[170:h-66,0:w]
+    opaque=A[yy,xx,3]>=250
+    a=np.asarray(anchor,dtype=float);ep=np.asarray(c.get('endpoint') or anchor,dtype=float)
+    v=ep-a;den=float(v@v);dx=xx-a[0];dy=yy-a[1]
+    q=np.clip((dx*v[0]+dy*v[1])/den,0,1) if den else 0
+    anchor_mask=dx**2+dy**2<=5**2  # r3 + 1px stroke + AA
+    leader_mask=((dx-q*v[0])**2+(dy-q*v[1])**2<=2**2) if den else np.zeros_like(opaque)
+    panel_mask=np.zeros_like(opaque)
+    if c['mode']=='target-safe-card':
+        l,t,r,b=c['panelRect']
+        panel_mask=(xx>=l-2)&(xx<=r+2)&(yy>=t-2)&(yy<=b+2)
+        # The pinned opaque #0e242e card must actually occupy its predicted
+        # position rather than an arbitrary mask hiding a wrong render.
+        interior=B[math.ceil(t+4):math.floor(b-4),math.ceil(l+4):math.floor(r-4),:3]
+        needfill=(np.abs(interior.astype(int)-[14,36,46]).max(axis=2)<=3).mean()
+        require(needfill>=.40,'predicted callout card missing from composited pixels')
+        # On opaque contrast backgrounds, independently observe the expected
+        # 1px mint leader rather than accept a declared path with no drawing.
+        if den:
+            loc=(q>.04)&(q<.96)&(opaque)&(~panel_mask)&(~anchor_mask)&(leader_mask)
+            native=A[yy,xx,:3].astype(float);direction=np.asarray([155,241,221])-native
+            contrast=(direction**2).sum(axis=2)
+            loc &= contrast>=60**2
+            if loc.sum()>=30:
+                delta=B[yy,xx,:3].astype(float)-native
+                progress=(delta*direction).sum(axis=2)/np.maximum(contrast,1)
+                require((progress[loc]>.15).mean()>=.08,'expected callout leader absent from composited pixels')
+    excluded=panel_mask|leader_mask|anchor_mask
+    require(excluded.sum()<=w*h*.025,'callout exclusion exceeds pinned pixel budget')
+    keep=opaque&~excluded
+    require(keep.sum()>=100 and keep.sum()>=opaque.sum()*.90,'callout hides excessive native context')
+    # Preserve the original <=5 RGB MAE threshold on full-resolution opaque
+    # pixels and on the legacy 4px sample lattice. Keep excluded-area counts
+    # alongside unmasked MAE, never silently report occlusion as absent.
+    alpha=np.asarray([_scrim_alpha(y,h) for y in range(170,h-66)])[:,None,None]
+    expected=np.floor((A[170:h-66,:,:3].astype(float)*(255-alpha)+np.asarray(HUD_SCRIM['rgb'])*alpha)/255+.5)
+    delta=np.abs(expected-B[170:h-66,:,:3]).mean(axis=2)
+    lattice=np.zeros_like(keep);lattice[::4,::4]=True
+    sample=keep&lattice
+    require(sample.sum()>=100,'too few original context lattice samples')
+    error=float(delta[keep].mean());sample_error=float(delta[sample].mean())
+    require(error<=5 and sample_error<=5,'final composite does not show transformed native context')
+    return proof,{'unmaskedRGBMAE':float(delta[opaque].mean()),'fullRGBMAE':error,
+        'latticeRGBMAE':sample_error,'opaquePixels':int(opaque.sum()),'excludedOpaquePixels':int((opaque&excluded).sum()),
+        'excludedCanvasPixels':int(excluded.sum()),'verifiedOpaquePixels':int(keep.sum()),
+        'visibleOpaqueFraction':float(keep.sum()/opaque.sum())}
+
 def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles,require_safe_callout=False):
     steps=_reveal_steps(plan)
     if not steps:
@@ -700,7 +758,7 @@ def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangle
     box,ndc,elevation=_reveal_fit(cfg,source_geometry,data,w,h)
     geo=_reveal_geometry(*source_geometry,data['steps'],steps[-1])
     require(len(geo[0])==prefix_triangles[steps[-1]],'decoded reveal triangle prefix mismatch')
-    paths=[];sample_indices=[];ray_results={};errors=[];opaque_counts=[];counts={};callouts=[]
+    paths=[];sample_indices=[];ray_results={};errors=[];opaque_counts=[];counts={};callouts=[];context_proofs=[]
     for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
         st=r['sourceStep'];v=f.get('visibilityReveal')
         if st not in steps:
@@ -749,14 +807,16 @@ def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangle
         require(px.get('rgba')==pixel and pixel[3]>0,'native reveal raw anchor pixel mismatch')
         opaque_counts.append(sum(q>=250 for q in alphas))
         composite=_raw_image(render/f['file'],w,h)
-        errors.append(_check_composited_context(raw,composite,w,h,True))
         callout=v.get('calloutPlacement')
         if require_safe_callout or callout is not None:
             bounds=[step_world_bounds(*source_geometry,data['steps'][n-1]) for n in cfg['groupSteps'] if n<=st]
             union=[[fn(v[k][j] for v in bounds) for j in range(3)] for k,fn in ((0,min),(1,max))]
             group=_safe_rect(_project_box(union,v['actualCamera'],w,h),w,h)
             actual_target=_safe_rect(_project_box(step_world_bounds(*source_geometry,data['steps'][st-1]),v['actualCamera'],w,h),w,h)
-            callouts.append(_verify_callout(callout,a,actual_target,group,raw,composite,w,h))
+            checked,context_proof=_verified_callout_context(callout,a,actual_target,group,raw,composite,w,h)
+            callouts.append(checked);context_proofs.append(context_proof);errors.append(context_proof['fullRGBMAE'])
+        else:
+            errors.append(_check_composited_context(raw,composite,w,h,True))
         require(f.get('detailPopover') is None and f.get('detailTransition') is None
                 and not f.get('detailSuppressed'),'reveal cannot be mislabeled as linked inset')
         if st not in counts:sample_indices.append(i)
@@ -771,7 +831,13 @@ def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangle
             **({'safeCallout':{'modeCounts':{mode:sum(c[0]==mode for c in callouts) for mode in ('target-safe-card','anchor-only')},
                 'maxTargetRGBMAE':max((c[1][0] for c in callouts if c[1][0] is not None),default=None),
                 'maxGroupRGBMAE':max((c[1][1] for c in callouts if c[1][1] is not None),default=None),
-                'verifiedTargetPixels':sum(c[2][0] for c in callouts),'verifiedGroupPixels':sum(c[2][1] for c in callouts)}}
+                'verifiedTargetPixels':sum(c[2][0] for c in callouts),'verifiedGroupPixels':sum(c[2][1] for c in callouts),
+                'contextCoverage':{'minVisibleOpaqueFraction':min(c['visibleOpaqueFraction'] for c in context_proofs),
+                    'maxExcludedCanvasPixels':max(c['excludedCanvasPixels'] for c in context_proofs),
+                    'maxExcludedOpaquePixels':max(c['excludedOpaquePixels'] for c in context_proofs),
+                    'maxUnmaskedRGBMAE':max(c['unmaskedRGBMAE'] for c in context_proofs),
+                    'maxFullRGBMAE':max(c['fullRGBMAE'] for c in context_proofs),
+                    'maxLatticeRGBMAE':max(c['latticeRGBMAE'] for c in context_proofs)}}}
                if callouts else {}),'proofScope':'native full-frame capture + independent original GLB pixel-ray first-hit; no historical GUI claim'},paths,sample_indices
 
 def compare_v6_baseline(old,new,reveal_steps):
