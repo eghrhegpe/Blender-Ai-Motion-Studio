@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观星球 · 从一条母线到四重环</title>
+<style>
+*{box-sizing:border-box}body{background:#101b2b;color:#e7edf4;font:16px/1.6 system-ui;margin:auto;max-width:1280px;padding:3vw}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,small,a{color:#93cfcf}main{display:grid;grid-template-columns:52% 48%;align-items:center}
+img{width:100%;max-height:78vh;object-fit:contain}article{background:#18273a;padding:24px;border-radius:16px}h1{font-size:26px;margin:6px 0}
+b{color:#ffd392}pre{font:14px/1.65 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto;color:#c1d3e2}
+button,select{font:inherit;border:none;background:#29415b;color:white;border-radius:7px;padding:9px;cursor:pointer}
+button:disabled{opacity:.35}#next{background:#ffcf8d;color:#152237}footer{font-size:13px;color:#adbbcb;margin-top:20px}
+@media(max-width:760px){main{display:block}article{padding:14px}img{max-height:44vh;object-fit:contain}}
+</style>
+<header>秋庭观星画室　/　OPUS 5.6　 ·　结构分解<select aria-label="选择步骤"></select></header>
+<main><img alt="观星球分阶段几何"><article>
+<small></small><h1></h1><b></b><p></p><a id="src" target="_blank" rel="noopener"></a><pre></pre>
+<nav><button id="prev">← 上一步</button><button id="swap">按住看上一步</button><button id="next">下一步 →</button></nav>
+</article></main>
+<footer>原作收录于 Wendystar · AI-All-Round-Bench　/　原几何与动画采样，简化布光，未呈现原着色器和光效
+<a href="../../LICENSE.upstream">MIT · 2026 Wendystar</a><details><summary>License</summary><pre>LICENSE_TEXT</pre></details></footer>
+<script>
+const frames=/*FRAMES*/;
+const $=s=>document.querySelector(s), menu=$('select');
+frames.forEach((f,i)=>menu.add(new Option((i+1)+' · '+f.title+' / '+f.time+' s',i)));
+let pos=0;
+function show(i){
+ pos=Math.max(0,Math.min(i,frames.length-1));menu.selectedIndex=pos;
+ const f=frames[pos], before=frames[pos-1], add=f.triangles-(before?.triangles||0);
+ $('img').src=f.image;
+ $('small').textContent=(pos+1)+' / '+frames.length+'　·　场景时间 '+f.time+' s';
+ $('h1').textContent=f.title;
+ $('b').textContent=f.triangles.toLocaleString()+' 三角面　+'+add+'　·　独立网格 '+f.objects+'（另有静态合批）';
+ $('p').textContent=pos>=8?'对照 21 秒和 69 秒。每个环转过整数个半圈，环面重合。小星体按各自周期运行，位置有何变化？':
+ f.objects>(before?.objects||0)?'本段增加 '+(f.objects-(before?.objects||0))+' 个独立网格。对照源码，哪些部件需要单独更新变换？':
+ '静态网格增加了 '+add+' 个三角面。按住对照按钮，找出这段代码改变的轮廓。';
+ $('#src').textContent='starglobe.js · L'+f.line+' ↗';
+ $('#src').href='https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/Claude/Opus5.6/秋庭观星画室/submission/src/scene/starglobe.js#L'+f.line;
+ $('article pre').textContent=f.source;$('article pre').scrollTop=0;
+ $('#prev').disabled=$('#swap').disabled=!pos;$('#next').disabled=pos===frames.length-1;
+}
+menu.onchange=()=>show(menu.selectedIndex);
+$('#prev').onclick=()=>show(pos-1);$('#next').onclick=()=>show(pos+1);
+$('#swap').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);$('img').src=frames[pos-1].image};
+$('#swap').onlostpointercapture=()=>$('img').src=frames[pos].image;
+onkeydown=e=>{if(e.target!==menu&&['ArrowLeft','ArrowRight'].includes(e.key))show(pos+(e.key==='ArrowLeft'?-1:1))};
+show(0);
+</script></html>
