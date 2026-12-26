@@ -20,10 +20,16 @@ test('floating native popup routes are explicit, never confirmed; true no-anchor
  const compact=compactHud(frame,{nativeSource:true,sourceStep:step});
  const options={overlay,frame:compact.frame,render:{anchors:{},grid:[]},plan,hudEvidence:compact.evidence,sourceStep:step,occupied:()=>false,dimension:nativeDimensionText(step)};
  const result=floatingHudOverlay(options);
- assert.deepEqual(result.header,{keys:[],cue:'',detail:'',value:''});
+ assert.deepEqual(result.header,{title:'Test',credit:'Arachne',theme:'Fixture',operation:'',status:'',keys:[],cue:'',detail:'',value:''});
  assert.equal(result.popups[0].mode,'floating-card');assert.equal(result.popups[0].anchor,null);
  assert.equal(result.popups[1].scope,'形体入口 · 未实测');assert.deepEqual(result.popups[1].keys,['Shift+A']);
- const svg=String(result.svg);assert.equal((svg.match(/尺寸 1 × 2 × 3 m/g)||[]).length,1);
+ const svg=String(result.svg);
+ const prefix=xml=>xml.slice(0,xml.indexOf('<rect width="1280" height="44" x="0" y="676"'));
+ const second=floatingHudOverlay({...options,frame:{...compact.frame,index:1,phase:2,op:{...compact.frame.op,title:'另一步操作'}},hudEvidence:{...compact.evidence,label:'程序化操作'}});
+ assert.equal(prefix(svg),prefix(String(second.svg)),'static top must be identical across changing operation and stage');
+ assert(!prefix(svg).includes('新增')&&!prefix(svg).includes('程序化操作'));
+ assert(String(result.svg).includes('新增 · 程序化操作'));
+ assert(String(second.svg).includes('另一步操作 · 程序化操作'));assert.equal((svg.match(/尺寸 1 × 2 × 3 m/g)||[]).length,1);
  assert(!svg.includes('>G</text>'));assert(!svg.includes('<circle'));assert(!svg.includes('fill="#99f0dc"'));assert(!svg.includes('fill="#78dcc5"'));
  assert(svg.includes('fill="#152731"')); // candidate keycap inactive
  assert.throws(()=>floatingHudOverlay({...options,dimension:'尺寸 9 × 9 × 9 m'}),/does not match/);

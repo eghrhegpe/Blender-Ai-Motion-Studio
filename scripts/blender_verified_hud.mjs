@@ -19,7 +19,7 @@ const gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).u
 export function renderVerifiedBlenderHud({overlay,verifiedContext,expected,width,height,observedDimensions=null,viewportRegion=null,selectedPixelRect=null}){
  if(!isTrustedGuiVerification(verifiedContext,expected)||expected.software!=='Blender')throw Error('Expected verified matching Blender GUI receipt');
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<640||height<360)throw Error('GUI screenshot extent is too small for complete keycaps');
- const plan={W:width,H:height,fps:24,frames:{length:2},chapters:[],visual:{title:'立方体 · 缩放练习',credit:'Blender',creditX:300,theme:'基础变换 / 均匀缩放'}};
+ const plan={W:width,H:height,fps:24,frames:{length:2},chapters:[],visual:{title:'立方体 · 缩放练习',credit:'Blender',creditX:300,theme:'基础变换'}};
  const frame={kind:'operation',index:0,phase:1,confirmed:true,cueIndex:verifiedContext.keys.length-1,op:{title:'均匀缩放',keys:[]}};
  const compact=compactHud(frame,{trustedVerification:verifiedContext,verificationContext:expected,width,step:verifiedContext.step});
  if(compact.evidence.level!=='gui-tested'||compact.frame.op.keys.length!==verifiedContext.keys.length)throw Error('Verified sequence cannot be shown in full');
@@ -29,7 +29,7 @@ export function renderVerifiedBlenderHud({overlay,verifiedContext,expected,width
   dimension,dimensionBasis:'verified Blender worldVertices bounds (m)',guiProof:true,verifiedContext,verificationContext:expected,targetRect:selectedPixelRect,
   region:viewportRegion,guiHeaderOffset:{x:40,y:118,right:viewportRegion[2]-110}});
  if(!r.popups.some(p=>p.kind==='keys'&&p.mode==='floating-card')||!r.popups.some(p=>p.kind==='dimensions'&&p.mode==='floating-card'))throw Error('Actual proof has no safe popup placement');
- compact.evidence.header=r.header;compact.evidence.popups=r.popups;compact.evidence.visible={...compact.evidence.visible,keys:[],cue:'',detail:''};
+ compact.evidence.header=r.header;compact.evidence.operation=r.operation;compact.evidence.popups=r.popups;compact.evidence.visible={...compact.evidence.visible,title:'',keys:[],cue:'',detail:''};
  return {svg:r.svg,hud:compact.evidence};
 }
 export async function composeVerifiedBlenderHud({receiptBytes,evidenceFiles,expected,screenshotBytes,v8Path}){

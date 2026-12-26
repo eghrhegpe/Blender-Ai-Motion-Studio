@@ -72,11 +72,11 @@ test('measured mask covers actual compact header but not footer or floating card
  const m=await makeMeasuredHudBackdrop(args),{input}=m.layer,{evidence}=m;
  assert.deepEqual(evidence.boxes,[[18,12,377,91],[1075,18,1248,34]]);
  assert.equal(evidence.glyphMaxY,91);assert.equal(evidence.minGlyphAlpha,237);
- assert.equal(evidence.maxY,118);
+ assert.equal(evidence.maxY,112);
  assert(evidence.affectedPixels<1280*205*.3);
  const glyph=await sharp(m.headerSvg).ensureAlpha().raw().toBuffer();
  for(let i=3;i<input.length;i+=4)if(glyph[i])assert.equal(input[i],237);
- assert(input.subarray(119*1280*4).every(x=>x===0));
+ assert(input.subarray(113*1280*4).every(x=>x===0));
  assert.equal(input[(90*1280+640)*4+3],0);
  assert.equal(input[(510*1280+720)*4+3],0);
  assert.equal(makeHudBackdrop(1280,720).input[(170*1280+640)*4+3],230);
@@ -93,5 +93,5 @@ test('measured header rendering validates actual prefix, compact source, and phy
  await assert.rejects(makeMeasuredHudBackdrop({...args,width:1280,height:719}),/extent/);
  const small=await makeMeasuredHudBackdrop({...args,width:640,height:360});
  assert.equal(small.evidence.minGlyphAlpha,237);
- assert(small.evidence.maxY<=Math.ceil(118/2)+2);
+ assert(small.evidence.maxY<=Math.ceil(112/2)+2);
 });

@@ -87,7 +87,19 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const mapped=!guiProof&&hudEvidence?.level==='procedural'?equivalentNativeRoute(sourceStep):null;
  const candidateKeys=mapped?sourceStep.gui.menu.slice(1,2):[];
  const scoped=(compiled?{keys:compiledContext.keys,scope:compiledContext.scope,basis:compiledContext.basis,menu:compiledContext.menu,confirmed:false}:actualKeys.length?{keys:actualKeys,scope:'Blender · 已实测',basis:'verified GUI receipt',menu:null,confirmed:true}:candidateKeys.length?{keys:candidateKeys,scope:'形体入口 · 未实测',basis:mapped.basis,menu:sourceStep.gui.menu.slice(2).join(' › '),confirmed:false}:null);
- const f={...frame,op:{...frame.op,...(compiled?{status:compiledContext.label,title:compiledContext.title}:{}),keys:[],cue:'',detail:'',value:'',annotation:dimension||null}};
+ // Static editorial header: pinned V8 draws empty op strings (no glyphs).
+ // The actual operation and credibility remain once in a source-scoped card.
+ const opTitle=compiled?compiledContext.title:String(frame.op?.title??'当前操作');
+ const opLabel=compiled?compiledContext.label:guiProof?'已实测':hudEvidence?.level==='procedural'?'程序化操作':'待核验';
+ const take=(s,n)=>Array.from(String(s)).slice(0,n).join('');
+ const opText=label=>take(opTitle,Math.max(1,23-Array.from(label).length-3))+' · '+label;
+ const operationTitle=opText(opLabel);
+ const noKeyOperation=!scoped;
+ const targetLabel=String(frame.activeLabel??'').replace(/^当前新增 · /,'').split(' · ').at(-1).trim();
+ const available=23-Array.from(operationTitle).length-3;
+ const activeLabel=noKeyOperation?operationTitle+(targetLabel&&available>0&&!opTitle.includes(targetLabel)?' · '+take(targetLabel,available):''):frame.activeLabel;
+ const displayDimension=compiled?dimension.replace(/^倒角 /,'宽度 '):dimension;
+ const f={...frame,activeLabel,op:{...frame.op,title:'',status:'',keys:[],cue:'',detail:'',value:'',annotation:displayDimension||null}};
  let base,placement=null;
  const active=f.active!=null&&render.anchors?.active;
  if(active){
@@ -115,17 +127,19 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   base=insert(base,fragment);guards.push(rect);popups.push({kind,mode:'floating-card',rect,...meta});
  };
  if(dimension&&dimensionBasis&&placement?.mode!=='target-safe-card')
-  add('dimensions',cardFragment(overlay,f,render,plan,'尺寸 · '+(guiProof?'几何读数':compiled?'倒角参数':'工程参数'),dimension),null,{value:dimension,basis:dimensionBasis,anchor:null});
+  add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:('尺寸 · '+(guiProof?'几何读数':'工程参数')),displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  else if(dimension&&dimensionBasis&&placement?.mode==='target-safe-card')
-  popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:dimension,basis:dimensionBasis,anchor:placement.anchor});
+  popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:placement.anchor,...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  if(scoped){
   const {keys,scope,basis,menu,confirmed}=scoped;
   // At real 960px width the original 38px keycaps need their full size.
   // The compiled route's one-line scope already says this is not real input;
   // wheel count is text, not fabricated keycap. Keep the full source hint in evidence.
-  const label=compiled?'未实测 · Ctrl+B后滚轮'+compiledContext.sequence[1]:scope;
-  add('keys',cardFragment(overlay,f,render,plan,label,compiled?null:menu),keyFragment(overlay,f,render,plan,keys,confirmed),{keys,scope,basis,menu,anchor:null,...(compiled?{compiledSequence:compiledContext.sequence,displayLabel:label}: {})});
+  const label=compiled?opTitle+' · 等效推导 · 未实测 · 滚轮'+compiledContext.sequence[1]:operationTitle;
+  const secondary=compiled||guiProof?null:'形体入口未实测 · '+menu;
+  add('keys',cardFragment(overlay,f,render,plan,label,secondary),keyFragment(overlay,f,render,plan,keys,confirmed),{keys,scope,basis,menu,anchor:null,operation:{title:opTitle,label:opLabel},displayLabel:label,...(compiled?{compiledSequence:compiledContext.sequence}: {})});
  }
+ if(noKeyOperation&&!dimension&&placement?.mode!=='target-safe-card')add('operation',cardFragment(overlay,f,render,plan,operationTitle,null),null,{operation:{title:opTitle,label:opLabel},anchor:null});
  if(frame.op.cue)add('semantic',cardFragment(overlay,f,render,plan,'操作提示',frame.op.cue),null,{value:frame.op.cue,basis:'existing verified semantic cue',anchor:null});
- return {svg:Buffer.from(base),placement,popups,header:{keys:[],detail:'',cue:'',value:''},frame:f};
+ return {svg:Buffer.from(base),placement,popups,header:{title:plan.visual.title,credit:plan.visual.credit,theme:plan.visual.theme,operation:'',status:'',keys:[],detail:'',cue:'',value:''},operation:{title:opTitle,label:opLabel,basis:compiled?compiledContext.basis:guiProof?'verified GUI receipt':hudEvidence?.basis??'native source; no GUI receipt'},frame:f};
 }

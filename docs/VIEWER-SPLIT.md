@@ -129,9 +129,9 @@ window.MOTION_LESSON_DATA = {
 
 ## 共享 V8 浮窗：Blender DSL 原始视口试验入口（2026-12-26）
 
-Blender 原有 `engine/cut.py` 右栏占 480px，Arachne 原生出片独立调用固定 V8 `lesson-visuals.mjs`。现在将共同呈现层放在 `scripts/arachne_floating_hud.mjs`（共用真实 GUI 静态证明、Blender DSL 试验与原生实验），把键帽、尺寸、章名、调用凭据和实际模型内容分开。外部原始模块固定为 [853a9a6](https://github.com/eghrhegpe/arachne/blob/853a9a6f6cd2e38b01aee0f79e3d8037efdcc359/workbench/console/scripts/lesson/lesson-visuals.mjs)，Git blob `590ad52aaef95db5e66cc5150ce9d190803174a6`。
+Blender 原有 `engine/cut.py` 右栏占 480px，Arachne 原生出片独立调用固定 V8 `lesson-visuals.mjs`。现在将共同呈现层放在 `scripts/arachne_floating_hud.mjs`（共用真实 GUI 静态证明、Blender DSL 试验与原生实验），把键帽、尺寸、章名、调用凭据和实际模型内容分开。顶栏在整轮建模中固定为作品名、已登记署名/软件及全课主题；章节移至现有进度轨，当前操作与可信度在独立浮窗，不再占据顶栏。外部原始模块固定为 [853a9a6](https://github.com/eghrhegpe/arachne/blob/853a9a6f6cd2e38b01aee0f79e3d8037efdcc359/workbench/console/scripts/lesson/lesson-visuals.mjs)，Git blob `590ad52aaef95db5e66cc5150ce9d190803174a6`。
 
-`engine/film.py:frame(t, view, raw=True)` 从同一次真实 GPU 绘制返回 960×810 RGB、实际步骤/快照、正交基、原始选区、边缘特写和坐标轴，在旧顶栏、`cut._lesson_panel`、旧按键 HUD 及鼠标包装之前输出；默认调用仍走原 legacy。绝不把已烧入旧 UI 的影片抠图当作原始几何。`scripts/arachne_hud_backdrop.mjs` 的新 `makeMeasuredHudBackdrop()` 由实际字形范围构建局部遮罩（4px 留边、24px 平滑过渡）；固定旧遮罩函数和独立原生验证标准不变。图层不产生新的几何或锚点。
+`engine/film.py:frame(t, view, raw=True)` 从同一次真实 GPU 绘制返回 960×810 RGB、实际步骤/快照、正交基、原始选区、边缘特写和坐标轴，在旧顶栏、`cut._lesson_panel`、旧按键 HUD 及鼠标包装之前输出；默认调用仍走原 legacy。绝不把已烧入旧 UI 的影片抠图当作原始几何。`scripts/arachne_hud_backdrop.mjs` 的新 `makeMeasuredHudBackdrop()` 由实际字形范围构建局部遮罩（4px 留边、18px 平滑过渡）；固定旧遮罩函数和独立原生验证标准不变。图层不产生新的几何或锚点。
 
 单次有证据的成片入口（需标准 Blender DSL 导出及 Node sharp、FFmpeg；Linux 可设 `MOTION_STUDIO_GL_BACKEND=egl`）：
 
@@ -141,6 +141,8 @@ python tools/compose_blender_shared.py /path/to/hex-cup-v2.json \
   --out shared-proof --allow-unsealed-export
 ```
 
-正式已构建课程可传课程 ID，工具检验当前课程源码 seal；直接本地导出必须显式标记未封存。入口调用原有模型渲染一次、共享 overlay 批量一次，核对原始 source/mesh/topology/compiled-step/PNG 哈希和原 fps/帧序后编码。不改变课程、源工程、旧播放器、发布注册或 `studio.py build` 默认路径。当前只放行真实证据的边倒角 BEVEL 步，更多操作须逐步接入而非伪造历史按键。已在 Blender 4.3.2 的八角笔筒实测 89 个连续 GPU RGB 原始帧（1081–1169，30fps），第1108帧切换48/88/42至400/792/394，两个 legacy 基准图逐字节一致。89帧实际合成独立保护区域像素零差异；最终按键14/19px、参数12px，遮罩最低真实对比约6.27:1，最大 y123，原模型/倒角特写/轴的保护区完全未暗化。标记为「等效推导／未实测」，不是 Blender GUI 实录。
+正式已构建课程可传课程 ID，工具检验当前课程源码 seal；直接本地导出必须显式标记未封存。入口调用原有模型渲染一次、共享 overlay 批量一次，核对原始 source/mesh/topology/compiled-step/PNG 哈希和原 fps/帧序后编码。不改变课程、源工程、旧播放器、发布注册或 `studio.py build` 默认路径。当前只放行真实证据的边倒角 BEVEL 步，更多操作须逐步接入而非伪造历史按键。已在 Blender 4.3.2 的八角笔筒实测 89 个连续 GPU RGB 原始帧（1081–1169，30fps），第1108帧切换48/88/42至400/792/394，两个 legacy 基准图逐字节一致。89帧实际合成独立保护区域像素零差异；最终按键14/19px、参数12px，遮罩最低真实对比仍超过4.5:1，固定头最高 y67（原动态头 y123），原模型/倒角特写/轴的保护区完全未暗化。标记为「等效推导／未实测」，不是 Blender GUI 实录。
 
 `tests/test_bams_compiled_evidence.mjs` 和 `tests/test_compiled_evidence_actual_portable.mjs` 的真源集成用例需显式传各自环境变量，缺素材标 skip 而非虚构已测。原生长凳浮窗实验还存在真实像素边缘的验收问题，本次未把其 workflow、渲染器、发布或不通过的影片一并迁入。不要仅凭主分支有共享模块就说所有正式课程已切换。
+
+2026-12-26 固定顶栏复验：相同 89 帧的最后一次真实重合成保持作品/软件/全课主题位置与文字不变；N20 原生归档第1章立方体与第7章圆柱体的同款头 SVG 逐字节相同，N21 两种操作同样一致。原生仍只是实际源帧重合成，不表示完整原生发布产线已切换。

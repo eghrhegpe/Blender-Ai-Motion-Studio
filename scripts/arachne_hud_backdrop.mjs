@@ -53,7 +53,7 @@ export const MEASURED_HUD_SCRIM=Object.freeze({
   policy:'measured-compact-header-v1',
   baseHeight:720,
   coreMargin:4,
-  halo:24,
+  halo:18,
   columnGap:64,
   rgb:HUD_SCRIM.rgb,
   alpha:HUD_SCRIM.topAlpha,

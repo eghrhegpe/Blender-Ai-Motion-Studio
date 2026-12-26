@@ -26,7 +26,7 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const timing=facts.timing;
  if(!Number.isInteger(timing.frame)||timing.frame<0||!Number.isInteger(timing.totalFrames)||timing.frame>=timing.totalFrames||!Number.isFinite(timing.fps)||timing.fps<=0)throw Error('Invalid original timeline');
  const plan={W,H,fps:timing.fps,frames:{length:timing.totalFrames},chapters:facts.course.chapters,
-  visual:{title:v.courseTitle,credit:'Blender · BAMS',creditX:Math.min(320,Math.max(155,50+Array.from(v.courseTitle).length*28)),theme:String(facts.step.chapter).padStart(2,'0')+' · '+v.chapterTitle}};
+  visual:{title:v.courseTitle,credit:'Blender · BAMS',creditX:Math.min(320,Math.max(155,50+Array.from(v.courseTitle).length*28)),theme:'网格造形 / 建模练习'}};
  const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:'',detail:'',value:''}};
  const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,region:[24,118,W-24,H-54]});
  const svg=await sharp(h.svg).resize(v.width,v.height,{fit:'fill'}).png().toBuffer();
@@ -49,7 +49,7 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const png=await sharp(rawBytes).composite([...(applied?[measured.layer]:[]),{input:svg}]).removeAlpha().png().toBuffer();
  const evidence={schema:'bams-shared-floating-frame-v1',visualSourceGitBlob:pin,geometrySource:'original BAMS GPU RGB with embedded detail and axes; no new geometry or camera',
   ...v.source,rawPixelSha256:sha(rgb),compositeSha256:sha(png),width:v.width,height:v.height,logicalCanvas:[W,H],sourceFrame:timing.frame,sourceFps:timing.fps,sourceStep:v.stepIndex,snapshotIndex:facts.snapshotIndex,originalCueIndex:timing.cueIndex,originalCueText:timing.cueText,
-  hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,dimensionBasis:v.dimensionBasis},
+  hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,operation:h.operation,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,dimensionBasis:v.dimensionBasis},
   geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,anchorAuthority:'embedded source detail projection only; no additional model anchor or ray claim'}};
  return {png,svg:h.svg,evidence};
 }

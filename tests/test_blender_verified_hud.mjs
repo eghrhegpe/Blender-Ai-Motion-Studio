@@ -27,7 +27,9 @@ test('exact external V8 overlay receives all verified chip glyphs', {skip:!proce
  const {svg,hud}=renderVerifiedBlenderHud({overlay,verifiedContext:verified,expected:good.expected,width:1200,height:800,observedDimensions:[.5,.5,.5],viewportRegion:[64,240,958,680],selectedPixelRect:[482,359,509,389]});
  const xml=String(svg);
  for(const key of ['S','0.25','Enter']) assert(xml.includes('>'+key+'</text>'),key);
- assert(!xml.includes('>G</text>'));assert(xml.includes('>已实测</text>'));
+ assert(!xml.includes('>G</text>'));assert(xml.includes('>均匀缩放 · 已实测</text>'));
+ assert.deepEqual(hud.header,{title:'立方体 · 缩放练习',credit:'Blender',theme:'基础变换',operation:'',status:'',keys:[],cue:'',detail:'',value:''});
+ assert.deepEqual(hud.operation,{title:'均匀缩放',label:'已实测',basis:'verified GUI receipt'});
  assert.deepEqual(hud.visible.keys,[]);assert.deepEqual(hud.popups.find(p=>p.kind==='keys').keys,['S','0.25','Enter']);
  assert.equal(hud.popups.find(p=>p.kind==='dimensions').value,'尺寸 0.5 × 0.5 × 0.5 m');
  // 1x1 synthetic PNG cannot be rendered as actual GUI screenshot.
