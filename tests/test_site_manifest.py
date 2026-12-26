@@ -55,6 +55,12 @@ class SiteManifestContractTest(SiteBuildCase):
                     self.assertIn('<script src="lab.js"></script>', html)
                     self.assertNotIn('src="http', html)
                     continue
+                if rel in {f"docs/media/arachne/n{n}/view.html" for n in (19, 20, 21)}:
+                    self.assertEqual(re.findall(r'<script src="([^"]+)">', html),
+                                     ["lesson-steps.js", "player.js", "../../../../arachne/scene-player.js"])
+                    self.assertEqual(html.count("<script"), 3)
+                    self.assertNotIn('src="http', html)
+                    continue
                 if rel in {f"docs/media/arachne/n{n}/player.html" for n in (19, 20, 21)}:
                     # Only these already-delivered portable players are scripted; the gallery shell is not.
                     self.assertEqual(re.findall(r'<script src="([^"]+)">', html),

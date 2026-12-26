@@ -7,6 +7,7 @@ from pathlib import Path
 
 from site_common import register_asset, rel_url, render_shell
 import arachne_full_player
+import arachne_scene_presentation
 from attribution_display import render_attribution_summary, render_attribution_details
 
 CATALOG = "docs/media/arachne/catalog.json"
@@ -120,8 +121,11 @@ def render_gallery(plan):
                       if entry["mirror"] else '<p class="note">尚未准备网站视频镜像，请直接下载 MP4 使用本地播放器。</p>')
             full_parts.append(f'<details class="arachne-downloads"><summary>完整逐件 · {orientation} · {duration} · {r["totalSteps"]} 步</summary>{player}<p class="note">真实原生几何按部件顺序派生的完整影像；不是真实历史 GUI 录屏。不使用旧短片章轴。</p><div class="cta-row"><a class="btn small" href="{download}">下载完整 MP4</a><a class="btn small" href="{release}">查看发布与证据</a></div></details>')
         full_entry = "".join(full_parts) if full_parts else '<p class="note">完整逐件成片：尚无已核验的当前版本公开发布。</p>'
-        if arachne_full_player.ready_entries(full_rows):
-            full_entry += f'<div class="cta-row"><a class="btn primary" href="{e(rel_url(out, arachne_full_player.player_output(wid)), quote=True)}">完整逐件 · 窄窗跟练 →</a></div>'
+        ready = arachne_full_player.ready_entries(full_rows)
+        online = e(rel_url(out, arachne_scene_presentation.online_output(wid)), quote=True)
+        primary = e(rel_url(out, arachne_full_player.player_output(wid)), quote=True) if ready else online
+        label = "完整逐件回放 →" if ready else "观看与章节回放 →"
+        short_link = f'<a class="btn small" href="{online}">阶段导览</a>' if ready else ""
         cards.append(f'''<article class="arachne-card" id="{wid}">
   <img src="{a(scene_cover(item))}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="1200" height="675">
   <div class="arachne-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
@@ -129,13 +133,14 @@ def render_gallery(plan):
   {render_attribution_summary(getattr(plan,"attributions",{}).get(wid))}
   {render_attribution_details(getattr(plan,"attributions",{}).get(wid))}
   <p class="arachne-meta">{item["parts"]} 件 · 阶段导览 {item["chapters"]} 章 / {item["duration"]:g} 秒</p>
-  <div class="cta-row"><a class="btn primary" href="{a("player.html")}">在线播放与章节跟练 →</a></div>
+  <div class="cta-row"><a class="btn primary" href="{primary}">{label}</a>
+  {short_link}</div>
   <p class="arachne-evidence">{e(item["geometry"])}</p>{full_entry}
   <details class="arachne-downloads"><summary>工程、成片与离线资料</summary>
   <div class="cta-row"><a class="btn small" href="{a("scene.arcd")}" download>原生 ARCD</a>
   <a class="btn small" href="{a("landscape.mp4")}">横屏视频</a>
   <a class="btn small" href="{a("portrait.mp4")}">竖屏视频</a>
-  <a class="btn small" href="{a("tutorial.zip")}" download>跟练 ZIP</a>
+  <a class="btn small" href="{a("tutorial.zip")}" download>跟练 ZIP</a><a class="btn small" href="{a("player.html")}">历史窄窗版</a>
   <a class="btn small" href="{a("source.zip")}" download>源码与证据</a>{proof}</div></details></div>
 </article>''')
     title = plan.gallery_conf.get("title") or "原生场景"

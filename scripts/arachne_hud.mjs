@@ -1,3 +1,5 @@
+import nativeRoute from './arachne_native_route.js';
+export const {archivedCandidate,equivalentNativeRoute}=nativeRoute;
 /** Presentation-only captions for verified native source states. No keyboard replay. */
 import {isTrustedGuiVerification} from './arachne_gui_evidence.mjs';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -11,12 +13,6 @@ export function chapterHeading(spec,index,fallback='',portrait=false){
  const title=String(original).replace(/^\s*\d+\s*[·．.、]\s*/,'');
  const n=ids.size||index,prefix=String(index).padStart(2,'0')+'/'+String(n).padStart(2,'0')+' · ';
  return short(prefix+title,portrait?19:32);
-}
-export function archivedCandidate(s){
- const g=s?.gui,p=s?.params;
- if(!p||g?.status!=='candidate-not-executed'||Object.hasOwn(g,'keys')||p.bevel||p.radius||
-    !Array.isArray(g.menu)||!g.menu.length||!g.menu.every(x=>typeof x==='string'&&x.trim()))return null;
- return '候选路径（未核验） '+g.menu.join(' › ');
 }
 export function layoutCue(group,step){
  const l=group?.layout,p=l?.period,rows=l?.rowCounts,first=l?.firstLengthsM;
@@ -63,23 +59,6 @@ function verifiedKeys(keys,budget){
 // For these simple axis-aligned primitives only, confirm source kind, exact
 // archived menu, source dimensions and position mapped from Y-up to Z-up,
 // no modifiers or inferred Euler conversion. Material/UV remain unverified.
-export function equivalentNativeRoute(s){
- const p=s?.params,g=s?.gui,t=s?.teaching,sp=t?.geometry?.sourcePart,cli=t?.singlePartCLI;
- const names={cube:'立方体',cylinder:'圆柱体',sphere:'UV 球体',cone:'圆锥体'};
- const shape=names[p?.shape];
- const vec=v=>Array.isArray(v)&&v.length===3&&v.every(finite);
- const eq=(a,b)=>vec(a)&&vec(b)&&a.every((v,i)=>Math.abs(v-b[i])<1e-8);
- const input=cli?.input,argv=['--json','part','add','--file','state.json','--from',input];
- const cliShape=typeof input==='string'&&/^micro\/[0-9]+\.json$/.test(input)&&
-   JSON.stringify(cli.argv)===JSON.stringify(argv)&&cli.shell==='arachne '+argv.join(' ');
- if(!shape||!archivedCandidate(s)||!p.material||t?.perPartReplayVerified!==true||cli?.kind!=='part add'||cli.part!==s.name||!cliShape||
-   !/^[a-f0-9]{64}$/.test(cli.sha256??'')||sp?.shape!==p.shape||sp.bevel||sp.radius||!eq(sp.size,p.size)||
-   !vec(p.size)||p.size.some(v=>v<=0)||!vec(p.position)||!eq(p.rotation,[0,0,0])||
-   !eq(g.rotationXYZ_Zup_deg,[0,0,0])||!eq(g.positionXYZ_Zup_m,[p.position[0],-p.position[2],p.position[1]])||
-   !eq(g.dimensionsXYZ_Zup_m,[p.size[0],p.size[2],p.size[1]])||
-   JSON.stringify(g.menu)!==JSON.stringify(['物体模式','Shift+A','网格',shape]))return null;
- return {route:g.menu.slice(1).join(' › '),basis:'archived primitive + dimensions/position axis mapping; no GUI, UV or material equivalence proof'};
-}
 /**
  * Trusted-verifier adapter boundary, not a GUI receipt validator. A caller
  * may provide trustedVerification only as output of its independent verifier.

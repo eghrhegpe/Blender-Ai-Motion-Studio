@@ -8,9 +8,10 @@ from argparse import ArgumentParser
 from hashlib import sha256, file_digest
 from pathlib import Path
 import json
+import os
 import re
 import tempfile
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 import zipfile
@@ -119,12 +120,38 @@ def safe_url(url):
 class Redirects(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         require(safe_url(newurl), "release redirected outside public GitHub hosts")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None:
+            # No credentials on any redirect, even back to api.github.com.
+            # add_unredirected_header already prevents urllib propagation; this
+            # explicit removal protects against future header-creation changes.
+            redirected.remove_header("Authorization")
+        return redirected
+
+
+def is_release_metadata_url(url):
+    p = urlsplit(url)
+    return (p.scheme == "https" and p.netloc == "api.github.com"
+            and not p.query and not p.fragment
+            and re.fullmatch(r"/repos/" + re.escape(REPO) + r"/releases/tags/[A-Za-z0-9_.-]+", p.path) is not None)
+
+
+def error_kind(exc):
+    # Report status without printing exception URLs (which may contain signed
+    # download credentials), response bodies or request headers.
+    return f"HTTPError {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
 
 
 def open_public(url):
     require(safe_url(url), "invalid public release URL")
     req = Request(url, headers={"User-Agent": "BAMS-Arachne-Pages/1", "Accept": "application/vnd.github+json"})
+    # GitHub-hosted runners share anonymous API quotas. Use the workflow's
+    # read-only repository token only for release metadata; signed asset
+    # redirects and all public download requests must remain unauthenticated.
+    if is_release_metadata_url(url):
+        token = os.environ.get("GITHUB_TOKEN")
+        if token:
+            req.add_unredirected_header("Authorization", "Bearer " + token)
     resp = build_opener(Redirects()).open(req, timeout=60)
     require(safe_url(resp.geturl()), "release resolved outside public GitHub hosts")
     return resp
@@ -207,7 +234,7 @@ def stage(root, assets_dir):
                 release = json.load(resp)
             receipt = validate_public(row, release)
         except (OSError, URLError, ValueError) as exc:
-            print(f"Arachne {row['scene']} {row['format']}: release not verified; hidden ({type(exc).__name__})")
+            print(f"Arachne {row['scene']} {row['format']}: release not verified; hidden ({error_kind(exc)})")
             continue
         vid, expected = folder / row["video"]["file"], row["video"]
         mirror_ready = False
@@ -234,7 +261,7 @@ def stage(root, assets_dir):
                 mirror_ready = True
             except (OSError, URLError, ValueError) as exc:
                 vid.unlink(missing_ok=True)
-                print(f"Arachne {row['scene']} {row['format']}: no local mirror; download retained ({type(exc).__name__})")
+                print(f"Arachne {row['scene']} {row['format']}: no local mirror; download retained ({error_kind(exc)})")
         elif vid.exists():
             vid.unlink()
         if mirror_ready:
@@ -244,7 +271,7 @@ def stage(root, assets_dir):
                 receipt["navigationStepsSha256"] = timeline["stepsSha256"]
             except (OSError, URLError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
                 # No navigation receipt this run: stale cached metadata is not advertised.
-                print(f"Arachne {row['scene']} {row['format']}: chapter navigation unavailable ({type(exc).__name__})")
+                print(f"Arachne {row['scene']} {row['format']}: chapter navigation unavailable ({error_kind(exc)})")
         proof.write_text(json.dumps(receipt, sort_keys=True) + "\n", encoding="utf-8")
 
 

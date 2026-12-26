@@ -1,3 +1,5 @@
+import nativeRoute from './arachne_native_route.js';
+export const {nativeDimensionText}=nativeRoute;
 /** Presentation adapter for exact pinned V8 overlay. Keep emitted glyphs/cards;
  * move only the presentation fragments, never invent an anchor or key event. */
 import {nativeCalloutFragment,targetSafeOverlay} from './arachne_target_callout.mjs';
@@ -107,11 +109,6 @@ function panelPosition(width,height,region,guards,occupied,allowDense=false){
  // region more closely, without shrinking the panel or ignoring geometry.
  const denseX=Array.from({length:Math.floor((r-l-width)/16)+1},(_,i)=>l+i*16),denseY=Array.from({length:Math.floor((b-t-height)/16)+1},(_,i)=>b-height-i*16);
  return choose([r-width,...denseX],[t,...denseY]);
-}
-export function nativeDimensionText(step){
- const p=step?.params;if(!p||!Array.isArray(p.size)||p.size.length!==3||p.size.some(v=>!finite(v)||v<=0))return '';
- const fmt=v=>String(Number(v.toFixed(4)));
- return '尺寸 '+p.size.map(fmt).join(' × ')+' m'+(finite(p.bevel)&&p.bevel>0?' · 圆角 '+fmt(p.bevel)+' m':'')+(finite(p.radius)&&p.radius>0?' · 轮廓半径 '+fmt(p.radius)+' m':'');
 }
 /** Mask only used if projection unavailable: prove full candidate rectangle
  * empty of native alpha, not just one pixel. Coordinates are logical V8 space. */

@@ -139,7 +139,9 @@ class FullPlayerTests(unittest.TestCase):
             credits=course_attribution.load(ROOT,course_attribution.ids_for_root(ROOT))["n19"]
             outputs=player.build_player({"id":"n19","title":"雨夜书店"},[entry],attribution=credits)
             html=outputs["arachne/full/n19.html"].decode()
-            self.assertIn("窄窗适配",html);self.assertIn("第",html)
+            self.assertIn("完整画幅",html);self.assertIn("第",html)
+            self.assertIn('href="../scene-theme.css"',html)
+            self.assertIn('src="native-route.js"',html)
             self.assertIn("创建：Dot（协同） · 模型未登记",html)
             self.assertIn('src="n19-landscape.mp4"',html);self.assertNotIn('data-format="portrait"',html)
             with patch("arachne_release_index.inspect",return_value={"n19":[entry],"n20":[],"n21":[]}):

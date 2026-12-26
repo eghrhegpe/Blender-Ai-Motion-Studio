@@ -138,6 +138,7 @@ import site_course_actions  # noqa: E402
 import site_arachne  # noqa: E402
 import arachne_release_index  # noqa: E402
 import arachne_full_player  # noqa: E402
+import arachne_scene_presentation  # noqa: E402
 import viewer_split  # noqa: E402  (latest player shell over versioned published lesson data)
 import viewer_shell  # noqa: E402  (lesson data serialization for the progressive base payload)
 import lesson_chunks  # noqa: E402  (R7-A progressive geometry chunk plan + reconstruction check)
@@ -1630,6 +1631,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         files[posixpath.join(posixpath.dirname(plan.presentation_out), PRESENTATION_CSS_FILE)] = (
             presentation_css(plan).encode("utf-8"))
     if plan.gallery_out:
+        files.update(arachne_scene_presentation.shared_assets(root))
+        for item in plan.gallery_works:
+            original = root / site_arachne.ASSET_ROOT / item["id"] / "player.html"
+            files[arachne_scene_presentation.online_output(item["id"])] = arachne_scene_presentation.short_page(original.read_text(encoding="utf-8"), item).encode()
         for entries in plan.gallery_full.values():
             for entry in entries:
                 if entry["mirror"] is not None:

@@ -1,0 +1,41 @@
+:root{color-scheme:dark;font:15px system-ui,sans-serif;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}body{margin:0}main{width:min(100%,1440px);margin:auto;padding:12px;display:grid;gap:12px}
+.studio-header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0}
+.studio-header h1{font-size:1.35rem;margin:0;line-height:1.2;overflow-wrap:anywhere}
+.studio-brand{font-size:.75rem;font-weight:700;letter-spacing:.08em;color:var(--primary)}
+.studio-chip{border:1px solid var(--rule);background:var(--button);border-radius:var(--key-radius);padding:.3rem .6rem;color:var(--secondary);font-size:.78rem;margin-left:auto}
+a{color:var(--primary)}.studio-header a{text-decoration:none}
+.scene-workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(16rem,1fr);gap:12px;align-items:start}
+.scene-card-panel{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);min-width:0;overflow:hidden}
+.scene-panel-head{padding:.75rem .9rem;font-weight:700;border-bottom:1px solid var(--rule);color:var(--text)}
+.scene-panel-head::before{content:"";display:inline-block;width:.45em;height:.45em;background:var(--primary);border-radius:50%;margin-right:.5em;vertical-align:.08em}
+.stage{width:100%;background:var(--panel);display:grid;place-items:center}
+video{display:block;width:100%;height:auto;max-height:min(68dvh,760px);object-fit:contain}
+.stage-name{padding:.7rem .9rem 0;font-weight:700;color:var(--primary);margin:0;overflow-wrap:anywhere}
+.details{width:100%;padding:.4rem .9rem .9rem}
+.details summary{padding:.4rem 0;cursor:pointer;color:var(--primary);overflow-wrap:anywhere}
+.detailBody{max-height:min(51dvh,590px);overflow:auto;overscroll-behavior:contain;font-size:var(--param-size,15px);line-height:1.5;overflow-wrap:anywhere}
+.detailBody h2,.detailBody h3{font-size:1em;margin:.55em 0;color:var(--text)}
+.detailBody p{margin:.35em 0}
+.detailBody dl{margin:.35em 0}.detailBody .datum{display:grid;gap:2px;margin:.35em 0;border-bottom:1px solid var(--rule);padding-bottom:.3em}
+.detailBody dt,.detailBody .basis{color:var(--secondary);font-size:.82em}.detailBody dd{margin:0;font-variant-numeric:tabular-nums}
+.detailBody details{border:1px solid var(--rule);border-radius:var(--key-radius);margin:4px 0;padding:0 .5rem}
+.detailFont{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav{background:var(--panel);padding:8px 12px;border:1px solid var(--rule);border-radius:var(--radius);display:grid;gap:6px;min-width:0}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.row .spacer{flex:1}
+button,select{font:inherit;color:var(--text);background:var(--button);border:1px solid var(--rule);border-radius:var(--key-radius);padding:.45rem .65rem;min-height:34px;text-align:left}
+button:enabled{cursor:pointer}button[aria-pressed=true]{background:var(--primary);color:var(--on-accent)}
+button:disabled,select:disabled{opacity:.5}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent)}
+#sceneChapter{flex:1;min-width:0;max-width:100%;width:0}
+#seek{flex:1;min-width:60px;accent-color:var(--primary);margin:0}
+#phase,#clock,#statusMsg{font-size:.8rem;color:var(--secondary)}#clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+#statusMsg{color:var(--accent);overflow-wrap:anywhere}#statusMsg:empty{display:none}
+@media(max-width:760px){main{padding:8px;gap:8px}.scene-workspace{grid-template-columns:1fr;gap:8px}video{max-height:58dvh}.detailBody{max-height:32dvh}.studio-chip{margin-left:0}.studio-header h1{font-size:1.15rem}}
+/* Chapter label is already the disclosure summary. Keep the live region for
+   the original player without spending an extra row on the same sentence. */
+.stage-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+@media(max-width:760px){
+ main{grid-template-areas:"head" "film" "nav" "params"}
+ .studio-header{grid-area:head}.scene-workspace{display:contents}
+ .scene-card-panel:not(.scene-semantic){grid-area:film}nav{grid-area:nav}.scene-semantic{grid-area:params}
+}

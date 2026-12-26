@@ -23,6 +23,7 @@ class Video extends Element{
  advance(t){this._time=t;this.fire('timeupdate')}
  load(){const p=this.src.includes('portrait');if(p&&this.failPortrait){this.fire('error');return;}this.videoHeight=p?1280:720;this.videoWidth=p?720:1280;this._time=0;this.fire('loadedmetadata')}
 }
+const semanticSrc=fs.readFileSync(join(__dirname,'../scripts/arachne_native_route.js'),'utf8');
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
 function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false}={}){
  const elems={},total=829;const video=new Video(badDuration?38.5:total);
@@ -43,7 +44,10 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
     {index:5,kind:'material-annex',chapter:3,start:828,end:829,count:0,revision:null,repetitions:[]}]};
   data.parts[828]={name:'derived glass',chapter:3,annex:true,params:{affectedPanels:192,opaqueMaterial:{},derivedMaterial:{}}};
  }
- if(observe){data.observationRates=Array.from({length:total},(_,i)=>i>=1&&i<=3?4:1); data.parts[0].gui={menu:['创建','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0]};}
+ if(observe){data.observationRates=Array.from({length:total},(_,i)=>i>=1&&i<=3?4:1); data.parts[0].gui={menu:['创建','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0]};
+  const cli={kind:'part add',part:'part2',input:'micro/002.json',argv:['--json','part','add','--file','state.json','--from','micro/002.json'],sha256:'a'.repeat(64),shell:'arachne --json part add --file state.json --from micro/002.json'};
+  Object.assign(data.parts[1],{params:{shape:'cube',size:[1,2,3],position:[0,0,0],rotation:[0,0,0],material:{}},gui:{status:'candidate-not-executed',menu:['物体模式','Shift+A','网格','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0],rotationXYZ_Zup_deg:[0,0,0]},teaching:{perPartReplayVerified:true,geometry:{sourcePart:{shape:'cube',size:[1,2,3]}},singlePartCLI:cli}});
+ }
  const ids=['chapter','prev','next','stepInput','go','play','practice','speed','status','params','counter','partName','evidence','fullDownload'];
  if(observe)ids.push('observe','observeInfo','teachingHUD');
  if(batches)ids.push('batch','batchEnd','pauseUnit');
@@ -54,7 +58,7 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  querySelectorAll:()=>buttons,activeElement:null,hidden:false,
  addEventListener(n,cb){this[n]=cb;}};
  const context={ARACHNE_FULL:data,document:doc};
- vm.runInNewContext(src,context);
+ vm.createContext(context);vm.runInContext(semanticSrc,context);vm.runInContext(src,context);
  return {elems,video,buttons,doc};
 }
 {
@@ -109,12 +113,13 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
 }
 {
  const {elems:e,video:v}=load({observe:true,batches:true});
- assert.equal(e.observe.disabled,false);assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/候选尺寸 XYZ 1 \/ 3 \/ 2/);
+ assert.equal(e.observe.disabled,false);assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/尺寸 1 × 2 × 3 m/);assert.equal(e.teachingHUD.children.some(x=>x.className==='semantic-route'),false);
  assert.match(e.teachingHUD.children.map(x=>x.textContent).join(' '),/未核验/);
  e.observe.checked=true;e.observe.onchange();assert.equal(v.playbackRate,1);
  e.play.click();v.advance(1.1);assert.equal(v.playbackRate,4);assert.match(e.observeInfo.textContent,/重复件/);
  v.advance(4.01);assert.equal(v.playbackRate,1);assert.match(e.observeInfo.textContent,/代表件/);
  e.stepInput.value='2';e.go.click();assert.equal(v.currentTime,1.5);assert.equal(v.playbackRate,4);
+ const route=e.teachingHUD.children.find(x=>x.className==='semantic-route');assert.ok(route);assert.equal(route.children[0].textContent,'形体入口 · 未实测');assert.equal(route.children[1].textContent,'Shift+A');
  e.practice.checked=true;e.practice.onchange();assert.equal(v.playbackRate,1);assert.equal(e.observe.checked,false);assert.equal(e.observe.disabled,true);
  e.play.click();v.advance(2.6);assert.equal(v.currentTime,2.5);assert.equal(v.paused,true);
  e.practice.checked=false;e.practice.onchange();e.observe.checked=true;e.observe.onchange();e.speed.value='1.5';e.speed.onchange();assert.equal(v.playbackRate,1.5);assert.equal(e.observe.checked,false);

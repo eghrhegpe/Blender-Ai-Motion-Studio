@@ -46,14 +46,21 @@ function renderHUD(s){
  const label='新增 '+(a.bevel>0?'圆角':'')+(shapeLabels[a.shape]||'原生 '+(a.shape||'形状'));
  const spans=[e('strong',label)];
  const field=(name,value,unit='')=>{if(value!==undefined&&value!==null)spans.push(e('span',name+' '+nums(value)+unit));};
+ const semantic=globalThis.ARACHNE_NATIVE_ROUTE;
+ const dimension=semantic?.nativeDimensionText(s);
+ if(dimension){const card=e('div',dimension);card.className='semantic-dimension';spans.push(card);}
+ else field('原生尺寸 XYZ',a.size,' m');
+ const mapped=semantic?.equivalentNativeRoute(s);
+ if(mapped){const card=e('div');card.className='semantic-route';
+  card.append(e('span','形体入口 · 未实测'), e('kbd',g.menu[1]), e('span',g.menu.slice(2).join(' › ')));
+  spans.push(card);}
  const candidate=Boolean(g.menu?.length&&g.dimensionsXYZ_Zup_m&&g.positionXYZ_Zup_m);
- field(candidate?'候选尺寸 XYZ':'原生尺寸 XYZ',candidate?g.dimensionsXYZ_Zup_m:a.size,' m');
- field(candidate?'候选位置 XYZ':'原生位置 XYZ',candidate?g.positionXYZ_Zup_m:a.position,' m');
- if(a.rotation?.some(x=>x!==0))field(candidate&&g.rotationXYZ_Zup_deg?'候选旋转 XYZ':'原生旋转 XYZ',candidate&&g.rotationXYZ_Zup_deg?g.rotationXYZ_Zup_deg:a.rotation,'°');
- if(a.bevel>0)field('圆角',a.bevel,' m');
- if(a.radius!==undefined&&a.radius!==null)field('半径',a.radius,' m');
+ field('原生位置 XYZ',a.position,' m');
+ if(a.rotation?.some(x=>x!==0))field('原生旋转 XYZ',a.rotation,'°');
+ if(!dimension&&a.bevel>0)field('圆角',a.bevel,' m');
+ if(!dimension&&a.radius!==undefined&&a.radius!==null)field('半径',a.radius,' m');
  if(a.material){const chip=e('span',(a.material.name||'')+' '+(a.material.color||''));chip.className='material-chip';spans.push(chip);}
- spans.push(e('span',(candidate?'候选 Z-up · 未核验；':'原生 Y-up；')+(g.menu?.length?'候选操作：'+g.menu.join(' › ')+'（未核验）':'无已证明等价界面映射')));
+ spans.push(e('span','原生 Y-up；'+(mapped?'形体入口仅为等效候选，非实际按键':candidate?'候选界面参数见详情（未核验）':'无已证明等价界面映射')));
  hud.replaceChildren(...spans);
 }
 function cadence(reset=false,frameTime=v.currentTime){

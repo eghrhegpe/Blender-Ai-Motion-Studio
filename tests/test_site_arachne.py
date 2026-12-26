@@ -41,6 +41,16 @@ class ArachneGalleryTests(SiteBuildCase):
                 else:
                     self.assertIn(path, html + files[base + "player.js"].decode())
             self.assertIn(f"../{base}player.html", gallery)
+            self.assertIn(f"../{base}view.html", gallery)
+            derived = files[base+"view.html"].decode()
+            self.assertIn('href="../../../../arachne/scene-theme.css"', derived)
+            self.assertIn('id="sceneChapter"', derived)
+            self.assertIn('id="detailPanel" open', derived)
+            self.assertEqual(re.findall(r'<script src="([^"]+)">', derived),
+                             ["lesson-steps.js","player.js","../../../../arachne/scene-player.js"])
+            self.assertIn("var(--primary)", files["arachne/scene-player.css"].decode())
+            theme = json.loads((ROOT/"engine/themes/studio.json").read_text())
+            self.assertIn("--primary:"+theme["colors"]["primary"], files["arachne/scene-theme.css"].decode())
             self.assertNotIn(f"practice/{wid}/index.html", files)
         self.assertIn("GUI", gallery)
         self.assertIn("不计入 Blender 课程数", gallery)

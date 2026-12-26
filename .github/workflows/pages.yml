@@ -16,6 +16,9 @@ concurrency:
 
 jobs:
   build:
+    # Fetch/stage has no repository or Pages write permissions.
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +43,8 @@ jobs:
           mkdir -p release-assets
           python scripts/play_mirror.py --index releases.index.json --assets-dir release-assets --fetch
       - name: Stage verified Arachne full-movie releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # read-only contents; API metadata only
         run: python scripts/arachne_release_index.py --root . --assets-dir release-assets
       - name: Build static site
         shell: bash
