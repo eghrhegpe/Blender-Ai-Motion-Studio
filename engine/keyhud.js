@@ -57,10 +57,15 @@ function updateKeyHud(index,timelineStep,cue,frame,ending){
   return
  }
  box.style.setProperty('--hud-progress',Math.round((index+1)/Math.max(1,list.length)*100)+'%')
- if(metaEl)metaEl.textContent=String(index+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0')
+ if(metaEl)metaEl.textContent=String(index+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0')+(source.evidenceLevel==='equivalent-derived'?' · 等效推导':'')
  if(chapterEl)chapterEl.textContent=crumb
  const title=String(source.title??'')
  titleEl.textContent=title
+ if(source.evidenceLevel==='recorded-programmatic'){
+  rowsEl.innerHTML='<li class="hud-idle">程序化操作 · '+hudEsc(source.recordedCommand)+'（手动路线未验证）</li>'
+  box.setAttribute('aria-label','第 '+(index+1)+' 步 '+title+'，程序化操作，手动路线未验证')
+  return
+ }
  let active=-1
  const isEnterStep=tokens.raw.length>0&&/^(Enter|回车)$/.test(tokens.raw[tokens.raw.length-1])
  if(ending)active=tokens.raw.length

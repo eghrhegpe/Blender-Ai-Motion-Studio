@@ -146,6 +146,12 @@ def render(course,visuals,source_commit):
     samples=timeline['samples'];need(samples and [x['frame'] for x in samples]==list(range(samples[0]['frame'],samples[-1]['frame']+1)),'incomplete source timeline')
     expected={'fps':timeline['fps'],'introEnd':samples[0]['frame'],'outroStart':samples[-1]['frame']+1,'totalFrames':timeline['totalFrames']}
     book=stage/'bookends'
+    # Exact verified operation grades decide the hint, not course title or
+    # filename. Existing all-equivalent shared films retain existing hero.
+    if operation_levels["counts"]["steps"].get("recorded-programmatic"):
+        env["MOTION_STUDIO_SHARED_INTRO_HINT"]="按键等效推导 · 程序化步骤另标注"
+    else:
+        env.pop("MOTION_STUDIO_SHARED_INTRO_HINT",None)
     run(sys.executable,tools/'capture_bookends.py',course,'--output',book,'--expected',json.dumps(expected),'--source-commit',source_commit,'--export-proof',proof)
     preset,crf=encode_profile()
     composed=stage/'assembled'

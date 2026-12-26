@@ -315,6 +315,8 @@ def call(work, script, *extra, engine=None, camera_track=None, stage=None, log_d
     engine = engine or root/"engine"
     env = os.environ.copy()
     env.pop("MOTION_STUDIO_RUN_TRACK", None)
+    env.pop("MOTION_STUDIO_SHARED_PROOF", None)
+    env.pop("MOTION_STUDIO_SHARED_INTRO_HINT", None)
     if camera_track is not None:
         env["MOTION_STUDIO_RUN_TRACK"] = camera_track
     if THEME_SPEC:
@@ -510,7 +512,8 @@ def build(action):
         with timed("render"):
             call(work, "render", engine=engine, camera_track="read", stage="render")
     with timed("page"):
-        call(work, "page", engine=engine, camera_track="read", stage="page")
+        call(work, "page", engine=engine, camera_track="read", stage="page",
+             extra_env={"MOTION_STUDIO_SHARED_PROOF": str(work/"shared-render"/SHARED_PROOF)} if SHARED else {})
     if SHARED:
         # Keep the existing viewer/step runtime. Only the film aspect and
         # exact poster derivative differ in the explicit shared build.

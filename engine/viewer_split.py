@@ -50,6 +50,10 @@ class _LegacyParser(HTMLParser):
             self._step = {"at": float(attrs["data-at"]), "d": float(attrs["data-d"]),
                           "title": "", "keys": attrs.get("data-keys", "").strip(),
                           "chapter": len(self.chapters) - 1}
+            if "data-evidence-level" in attrs:
+                self._step["evidenceLevel"]=attrs["data-evidence-level"]
+            if "data-recorded-command" in attrs:
+                self._step["recordedCommand"]=attrs["data-recorded-command"]
         elif self._step is not None and tag in ("span", "small"):
             self._capture, self._buffer = tag, []
 
@@ -170,6 +174,8 @@ def validate_lesson_data(data):
     timeline_steps = timeline.get("steps")
     if not isinstance(timeline_steps, list) or len(timeline_steps) != len(steps):
         raise ValueError("lesson steps do not match timeline steps")
+    if any(isinstance(s,dict) and "evidenceLevel" in s for s in steps) and not all(isinstance(s,dict) and "evidenceLevel" in s for s in steps):
+        raise ValueError("incomplete teaching evidence grades")
     for index, step in enumerate(steps):
         if not isinstance(step, dict):
             raise ValueError(f"step {index} must be an object")
@@ -181,6 +187,13 @@ def validate_lesson_data(data):
             raise ValueError(f"step {index} needs keys")
         if not isinstance(step.get("hints", []), list):
             raise ValueError(f"step {index} hints must be a list")
+        level=step.get("evidenceLevel")
+        if level is not None and level not in ("recorded-programmatic","equivalent-derived"):
+            raise ValueError("invalid teaching evidence grade")
+        if level=="recorded-programmatic" and (step["keys"] or step.get("hints") or not step.get("recordedCommand")):
+            raise ValueError("recorded step claims keys or lacks source command")
+        if level!="recorded-programmatic" and "recordedCommand" in step:
+            raise ValueError("recorded command lacks applicable grade")
         for field in ("at", "d"):
             value = step.get(field)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
@@ -234,11 +247,21 @@ def extract_legacy_data(html, course_steps=None):
             if index >= len(course_steps):
                 raise ValueError(f"course source has fewer than {len(parser.steps)} steps")
             source = course_steps[index]
-            expected_keys = str(source["keys"]).replace("Enter", "回车")
+            level=raw.get("evidenceLevel")
+            if level=="recorded-programmatic":
+                command=" ".join([source["op"],*source["args"]])
+                if raw.get("recordedCommand")!=command:
+                    raise ValueError("published recorded command differs from supplied course source")
+                expected_keys=""
+            else:
+                expected_keys = str(source["keys"]).replace("Enter", "回车")
             if source["title"] != raw["title"] or expected_keys != keys or source["chapter"] != chapter:
                 raise ValueError(f"published step {index + 1} does not match the supplied course source")
             hints = [str(hint) for hint in (source.get("hints") or [])]
             narration = str(source.get("narration") or "")
+            if level=="recorded-programmatic":
+                hints=[]
+                narration="程序化操作 · "+command+"（未验证手动操作路线，仅复盘实际结果）"
         entry = {
             "index": index,
             "chapter": chapter,
@@ -248,6 +271,8 @@ def extract_legacy_data(html, course_steps=None):
             "at": raw["at"],
             "d": raw["d"],
         }
+        for field in ("evidenceLevel","recordedCommand"):
+            if field in raw:entry[field]=raw[field]
         if narration:
             entry["narration"] = narration
         if course_steps is not None and course_steps[index].get("material"):
@@ -365,7 +390,7 @@ import scene
 print(json.dumps({
     "chapters": [row["title"] for row in scene.R],
     "steps": [{"chapter": step["chapter"], "title": step["title"],
-               "keys": step["keys"], "hints": step["hints"],
+               "keys": step["keys"], "hints": step["hints"], "op":step["op"],"args":step["args"],
                "narration": step["narration"],
                **({"material": step["material"]} if step.get("material") else {})}
               for step in scene.S],

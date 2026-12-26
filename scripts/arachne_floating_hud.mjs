@@ -166,7 +166,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const present=named?compiledContext.objectPresent===true:false;
  const objectMeta=named?{objectName:named,objectPresent:present,objectRole:present?'current-object':'planned-target'}:{};
  const kindByOp={ADD:'尺寸',CYL:'尺寸',S:'尺寸',APPLY:'参数',G:'位移',D:'位移',I:'尺寸',BEVEL:'尺寸',FACE:'选区',BOUNDARY:'选区',CLEAR:'选区',ALL:'选区',R:'旋转',E:'位移'};
- const parameterTitle=named?(!present?'目标 · ':((kindByOp[compiledContext.operation]??'参数')+' · '))+named:((recordedUi?'位移':'尺寸')+' · '+(guiProof?'几何读数':'工程参数'));
+ const parameterTitle=named?(!present?'目标 · ':((kindByOp[compiledContext.operation]??'参数')+' · '))+named:((recordedUi?(verifiedContext.operationKind==='rotation'?'角度':'位移'):'尺寸')+' · '+(guiProof?'几何读数':'工程参数'));
  const f={...frame,activeLabel,op:{...frame.op,title:'',status:'',keys:[],cue:'',detail:'',value:'',annotation:displayDimension||null}};
  let base,placement=null;
  const active=f.active!=null&&render.anchors?.active;

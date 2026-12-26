@@ -133,10 +133,15 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
                 chapter = step["chapter"]
                 rows.append(f"<h2>0{chapter + 1}　{escape(_chapter_title(chapters, chapter))}</h2>")
             title_text = escape(step["title"])
+            evidence_attr=""
+            if "evidenceLevel" in step:
+                evidence_attr=f' data-evidence-level="{escape(step["evidenceLevel"],quote=True)}"'
+                if step.get("recordedCommand"):
+                    evidence_attr+=f' data-recorded-command="{escape(step["recordedCommand"],quote=True)}"'
             rows.append(
                 f'<button data-at="{at[i]}" data-d="{lengths[i]}" '
                 f'data-keys="{escape(str(step["keys"]).replace("Enter", "回车"), quote=True)}" '
-                f'title="{escape(step["title"], quote=True)}">'
+                f'title="{escape(step["title"], quote=True)}"{evidence_attr}>'
                 f'<span class="sr-only">{title_text}</span></button>'
             )
         chrome = viewer_chrome_html(

@@ -181,6 +181,8 @@ def moves_dialog_html(steps, chapters, *, dynamic=False):
                     label = f"<em>{escape(hint)}</em>" if hint else ""
                     ops.append(f'<span class="move-op"><kbd>{escape(token)}</kbd>{label}</span>')
                 keys_html = "<i>→</i>".join(ops)
+                if step.get("evidenceLevel")=="recorded-programmatic":
+                    keys_html=escape("程序化操作 · "+step["recordedCommand"]+"（手动路线未验证）")
                 step_title = str(step.get("title", ""))
                 rows.append(
                     f'<li class="move-item"><button type="button" class="move-row" data-step="{index}">'

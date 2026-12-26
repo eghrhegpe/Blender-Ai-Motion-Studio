@@ -41,7 +41,7 @@ function hydrateLessonUi(data){
     return '<li class="move-item"><button type="button" class="move-row" data-step="'+index+'">'
      +'<span class="move-no">'+no+'</span>'
      +'<span class="move-copy"><strong>'+esc(title)+'</strong>'
-     +'<span class="move-keys">'+keysHtml(step.keys,hints)+'</span></span></button>'
+     +'<span class="move-keys">'+(step.evidenceLevel==='recorded-programmatic'?esc('程序化操作 · '+step.recordedCommand+'（手动路线未验证）'):keysHtml(step.keys,hints))+'</span></span></button>'
      +'<button type="button" class="move-practice" data-practice="'+index+'" '
      +'aria-label="跟练第 '+(index+1)+' 步：'+esc(title)+'">练</button></li>'
    }).join('')

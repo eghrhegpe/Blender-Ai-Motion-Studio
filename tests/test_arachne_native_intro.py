@@ -26,6 +26,26 @@ class NativeIntroTests(unittest.TestCase):
         self.assertEqual(mod.render_plan.opening_subtitle({"op":"UNKNOWN"},primitives),"从首个建模操作开始")
         self.assertEqual(mod.render_plan.opening_subtitle({"op":"ADD"},primitives,"特例标题"),"特例标题")
 
+    def test_archive_opening_from_recipe_not_fake_course(self):
+        plan={"schema":"bams-native-archive-prefix-v1","status":"passed","title":"眼镜","recipeOperations":2,"storedMatrixFrames":1,
+              "rows":[{"nativeType":"retopology","committedMeshOperation":True},{"nativeType":"matrixFrame","committedMeshOperation":False},{"nativeType":"assignMaterial","committedMeshOperation":True}]}
+        words,n=mod.archive_intro_text(plan)
+        self.assertEqual(n,2)
+        self.assertEqual(words["subtitle"],"从四边面网格开始")
+        self.assertEqual(words["footer"],"2 次原生操作 · 1 个存档变换帧")
+        self.assertNotIn("按键",str(words))
+        with self.assertRaises(ValueError):mod.archive_intro_text({**plan,"recipeOperations":3})
+
+    def test_common_hero_text_extent_respects_most_constrained_frame(self):
+        words={"title":"海风 · 椭圆太阳镜","number":"","meta":"ARACHNE / 原生建模","subtitle":"从四边面网格开始","hint":"实际构造与材质","footer":"26 次原生操作"}
+        bg=Image.new("RGBA",(960,540),(25,43,48,255))
+        a,b=Image.new("RGBA",(640,540),0),Image.new("RGBA",(640,540),0)
+        ImageDraw.Draw(a).rectangle((90,100,550,450),fill=(155,100,60,255))
+        ImageDraw.Draw(b).rectangle((160,100,550,450),fill=(155,100,60,255))
+        first,_=mod.layout_image(bg,a,24,words,26,90)
+        second,_=mod.layout_image(bg,b,24,words,26,90)
+        self.assertEqual(first.crop((0,0,400,540)).tobytes(),second.crop((0,0,400,540)).tobytes())
+
     def test_title_layout_over_verified_stage_extent(self):
         _, events, words = mod.intro_text(ROOT/"courses/n26-native-boots/n26-native-boots.json")
         bg=Image.new("RGBA",(960,540),(25,43,48,255))

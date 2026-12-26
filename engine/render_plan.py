@@ -913,7 +913,7 @@ def opening_subtitle(first_step, primitives, override=None):
 
 
 def hero_layout(*, title, number="01", subtitle=None, closing=None, summary=None, step_count,
-                title_offset=0, ending=False, plan=None):
+                title_offset=0, ending=False, plan=None, intro_hint=None):
     """Resolve the master-movie hero/outro text slots from the shared shell plan."""
     plan = plan or master_shell_plan()
     mark = plan.region("hero_mark").rect
@@ -929,7 +929,7 @@ def hero_layout(*, title, number="01", subtitle=None, closing=None, summary=None
         hint_text = summary if summary is not None else "按 Tab 查看模型网格"
     else:
         subtitle_text = subtitle if subtitle is not None else "从基础几何体开始"
-        hint_text = "跟着亮起的按键操作"
+        hint_text = intro_hint if intro_hint is not None else "跟着亮起的按键操作"
     footer_text = "材质为效果预览，工程保留白模" if ending else f"{step_count} 步     ·     从空场景开始"
     dy = float(title_offset)
     return HeroLayout(

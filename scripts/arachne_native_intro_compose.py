@@ -71,7 +71,19 @@ def intro_text(course):
                         "footer":f"{len(events)} 次真实事务  ·  {data['source']['parts']} 个可编辑部件"}
 
 
-def layout_image(bg,rgba,index,words,step_count):
+def archive_intro_text(plan,mesh_count=None):
+    """Use only actual archive prefix facts; no made-up course or historical keys."""
+    check(plan.get('schema')=='bams-native-archive-prefix-v1' and plan.get('status')=='passed','invalid archive prefix plan')
+    rows=plan['rows'];n=plan['recipeOperations'];m=plan['storedMatrixFrames']
+    check(n>0 and m>=0 and len(rows)==n+m and rows[0]['committedMeshOperation'] is True,'archive prefix event counts differ')
+    kinds={r['nativeType'] for r in rows};first=rows[0]['nativeType']
+    subtitle={'retopology':'从四边面网格开始','loft':'从截面放样开始'}.get(first,'从首个原生操作开始')
+    hint=' · '.join(word for kind,word in [('retopology','四边面构造'),('loft','截面放样'),('assignMaterial','材质'),('matrixFrame','刚体变换')] if kind in kinds)
+    footer=f'{n} 次原生操作' + (f' · {m} 个存档变换帧' if m else f' · {mesh_count} 个网格对象' if type(mesh_count) is int and mesh_count>0 else '')
+    return {'title':plan['title'],'number':'','meta':'ARACHNE    /    原生建模','subtitle':subtitle,'hint':hint,'footer':footer},n
+
+
+def layout_image(bg,rgba,index,words,step_count,common_left=None):
     # The real Blender master movie uses this same hero_layout() with 1440×810
     # coordinates. Scale the existing regions once for our 960×540 delivery.
     s=2/3
@@ -98,7 +110,7 @@ def layout_image(bg,rgba,index,words,step_count):
         msg=words[key]
         # Respect actual width against the current native-model left boundary,
         # retaining the shared slot and an editorial hierarchy.
-        maxRight=x+box[0]-15
+        maxRight=x+(box[0] if common_left is None else min(common_left,box[0]))-15
         while round(slot.x*s)+face.getlength(msg)>maxRight and size>12:
             size-=1;face=typeface.font(size,slot.bold)
         check(round(slot.x*s)+face.getlength(msg)<=maxRight, "hero text conflicts with captured model")
@@ -106,7 +118,7 @@ def layout_image(bg,rgba,index,words,step_count):
     return canvas.convert("RGB"),[box[0]+x,box[1]+y,box[2]+x,box[3]+y]
 
 
-def run(capture,v8,course,out):
+def run(capture,v8,course,out,archive_plan=None):
     capture=Path(capture).resolve();out=Path(out).resolve()
     report_path=capture/"capture-report.json"
     raw=report_path.read_bytes();r=json.loads(raw)
@@ -115,7 +127,25 @@ def run(capture,v8,course,out):
     check(r["frames"]==len(rows)==N and r["fps"]==FPS and r["seconds"]==3 and r["width"]==640 and r["height"]==540,"invalid native orbit format")
     check([x["index"] for x in rows]==list(range(N)) and abs(rows[-1]["angleDegrees"]-rows[0]["angleDegrees"]-15)<1e-6,"orbit count/angle mismatch")
     check(len({x["sha256"] for x in rows})==N,"repeated native captures")
-    data,events,words=intro_text(course)
+    if archive_plan is not None:
+        check(course is None and r.get('archivePrefix') is True,'archive plan requires archive-prefix native capture')
+        source=Path(archive_plan).read_bytes();plan=json.loads(source)
+        check(sha(source)==r['sourcePlanSha256'] and plan['sourceArchiveSha256']==r['sourceArchiveSha256'] and plan['sourceGLBSha256']==r['sourceGLBSha256'] and plan['nativeReportSha256']==r['sourceNativeReportSha256'],'archive intro source mismatch')
+        words,step_count=archive_intro_text(plan,r["geometry"]["before"]["meshes"])
+        # The live native viewport already supplies every orbit frame. Fit all
+        # text to their common left edge once so the title cannot change size.
+        lefts=[]
+        for row in rows:
+            p=(capture/row['file']).resolve();check(p.is_relative_to(capture) and not p.is_symlink(),'unsafe orbit capture')
+            b=p.read_bytes();check(sha(b)==row['sha256'],'native capture changed')
+            with Image.open(io.BytesIO(b)) as im:
+                check(im.mode=='RGBA' and im.getbbox() is not None,'invalid native alpha');lefts.append(im.getchannel('A').getbbox()[0])
+        common_left=min(lefts)
+        source_fields={'sourceArchivePlanSha256':sha(source),'sourceKind':'archive-only-prefix','commonNativeLeftPx':common_left}
+    else:
+        check(course is not None and not r.get('archivePrefix'),'course intro requires original course evidence')
+        data,events,words=intro_text(course);step_count=len(events);common_left=None
+        source_fields={'sourceCourseSha256':sha(Path(course).read_bytes())}
     check(not out.exists() and not out.is_relative_to(capture) and not capture.is_relative_to(out),"output overlaps source")
     out.mkdir();folder=out/"frames";folder.mkdir()
     bg=background(v8);proof=[]
@@ -125,7 +155,7 @@ def run(capture,v8,course,out):
         b=p.read_bytes();check(sha(b)==row["sha256"],"native capture changed")
         with Image.open(io.BytesIO(b)) as rgba:
             check(rgba.mode=="RGBA","non-alpha native capture")
-            im,bbox=layout_image(bg,rgba,index,words,len(events))
+            im,bbox=layout_image(bg,rgba,index,words,step_count,common_left)
         f=folder/f"{index:04}.png";im.save(f)
         proof.append({"index":index,"nativeCaptureSha256":row["sha256"],"compositeSha256":sha(f.read_bytes()),"actualYawDegrees":row["angleDegrees"],"modelBounds":bbox})
     video=out/"intro.mp4"
@@ -152,7 +182,7 @@ def run(capture,v8,course,out):
     contact.save(out/"intro-contact.jpg",quality=92)
     output={"schema":"bams-arachne-hero-intro-v1","status":"passed","scope":"native camera-only 15-degree orbit; independent 3-second movie prefix, original event clock unchanged",
             "captureReportSha256":sha(raw),"sourceGLBSha256":r["sourceGLBSha256"],"sourceArchiveSha256":r["sourceArchiveSha256"],
-            "sourceCourseSha256":sha(Path(course).read_bytes()),"v8GitBlob":PIN,"layout":"engine.render_plan.hero_layout, 2/3 scale",
+            **source_fields,"v8GitBlob":PIN,"layout":"engine.render_plan.hero_layout, 2/3 scale",
             "text":words,"width":W,"height":H,"fps":FPS,"frames":N,"seconds":3,"nativeOrbitDegrees":rows[-1]["angleDegrees"]-rows[0]["angleDegrees"],
             "distinctNativeCaptures":N,"geometryInvariant":r["geometry"],"videoSha256":sha(video.read_bytes()),"videoBytes":video.stat().st_size,
             "decodedParity":{"samples":N,"maxRGB8MAE":max(errors),"threshold":8},"proof":proof}
@@ -162,6 +192,8 @@ def run(capture,v8,course,out):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    for name in ["capture","v8","course","out"]:
+    for name in ["capture","v8","out"]:
         parser.add_argument("--"+name,type=Path,required=True)
-    args=parser.parse_args();run(args.capture,args.v8,args.course,args.out)
+    source=parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--course",type=Path);source.add_argument("--archive-plan",type=Path)
+    args=parser.parse_args();run(args.capture,args.v8,args.course,args.out,args.archive_plan)

@@ -47,7 +47,7 @@ function wbInfo(step){
  return {
   meta,title,narration,chapterIndex:wbChapterIndex(meta),
   chapter:wbChapterName(meta),
-  keys:String(meta.keys||authored.keys||'').replace(/Enter/g,'回车'),
+  keys:String(meta.evidenceLevel==='recorded-programmatic'?'':meta.keys||authored.keys||'').replace(/Enter/g,'回车'),
   hints:Array.isArray(meta.hints)?meta.hints:(authored.hints||[]),
   op:authored.operation?.op||'',
  }
@@ -74,6 +74,7 @@ function wbTokenSpec(text){
 }
 function wbTokens(step){
  const info=wbInfo(step)
+ if(info.meta.evidenceLevel==='recorded-programmatic')return [{label:'查看结果',mode:'review',hint:info.meta.recordedCommand}]
  const raw=info.keys.split('→').map(t=>t.trim().replace(/Enter/g,'回车')).filter(Boolean)
  if(!raw.length)return [{...wbTokenSpec('完成本步'),hint:''}]
  return raw.map((token,index)=>({...wbTokenSpec(token),hint:String(info.hints[index]??'')}))
@@ -518,10 +519,10 @@ function wbRenderRail(tokens,pos,finished){
  rail.replaceChildren()
  tokens.forEach((tok,idx)=>{
   const li=document.createElement('li')
-  const state=finished||idx<pos?'done':idx===pos?'current':'pending'
+  const state=finished&&tok.mode==='review'?'reviewed':finished||idx<pos?'done':idx===pos?'current':'pending'
   li.className='practice-item '+state+(idx===pos&&practice.wrong?' wrong':'')
   if(state==='current')li.setAttribute('aria-current','step')
-  const k=document.createElement('kbd')
+  const k=document.createElement(tok.mode==='review'?'span':'kbd')
   if(state==='current'&&tok.mode==='chars'&&practice.char>0){
    k.textContent=tok.chars.slice(0,practice.char).join('')+'…'
   }else k.textContent=tok.label
@@ -540,11 +541,12 @@ function renderPractice(){
  const total=list.length
  const set=(id,text)=>{const el=wb$(id);if(el)el.textContent=text}
  set('wbChapter','当前任务 · '+(info.chapter||('第 '+(info.chapterIndex+1)+' 章')))
- set('wbMeta',wbPad(practice.step+1)+' / '+wbPad(total)+' 步')
+ const recorded=info.meta.evidenceLevel==='recorded-programmatic'
+ set('wbMeta',wbPad(practice.step+1)+' / '+wbPad(total)+' 步'+(recorded?' · 程序化操作':info.meta.evidenceLevel==='equivalent-derived'?' · 等效推导':''))
  set('wbTitle',info.title)
  set('wbNarration',info.narration||('本步操作：'+(info.keys||info.title)))
  set('wbResult',facts.result)
- set('practiceActionCount',(finished?tokens.length:Math.min(pos+1,tokens.length))+' / '+tokens.length+' 个动作')
+ set('practiceActionCount',recorded?'复盘实际结果':(finished?tokens.length:Math.min(pos+1,tokens.length))+' / '+tokens.length+' 个动作')
  wbRenderDelta(facts.chips)
  wbRenderRail(tokens,pos,finished)
  const prompt=wb$('practicePrompt'),feedback=wb$('practiceFeedback')
@@ -553,7 +555,8 @@ function renderPractice(){
  if(next)next.hidden=!(finished&&practice.step+1<total)
  if(hintBtn)hintBtn.textContent=practice.hint?'隐藏提示':'提示'
  if(prompt){
-  if(finished)prompt.textContent='操作完成。对照 3D 里的浅色操作前轮廓，看看新增或移动的部分。'
+  if(recorded)prompt.textContent=finished?'已查看实际结果（未验证手动操作）。':'程序化操作：'+info.meta.recordedCommand+'。没有经过验证的手动操作路线，请查看实际结果。'
+  else if(finished)prompt.textContent='操作完成。对照 3D 里的浅色操作前轮廓，看看新增或移动的部分。'
   else{
    const spec=tokens[pos]
    if(spec.mode==='manual'){
@@ -565,12 +568,12 @@ function renderPractice(){
    }
   }
  }
- if(manual)manual.hidden=finished||!tokens[pos]||tokens[pos].mode!=='manual'
+ if(manual){manual.hidden=finished||!tokens[pos]||!['manual','review'].includes(tokens[pos].mode);manual.textContent=recorded?'查看结果':'完成这一项'}
  if(feedback){
   feedback.className='practice-feedback'+(practice.wrong?' bad':practice.justOk?' ok':'')
-  feedback.textContent=practice.wrong||(practice.justOk?'正确 ✓':'')
+  feedback.textContent=recorded?'未验证手动操作路线':practice.wrong||(practice.justOk?'正确 ✓':'')
  }
- wbEl.classList.toggle('done',!!finished)
+ wbEl.classList.toggle('done',!!finished&&!recorded)
  wbDisableLab()
  const ml=wbMaterial();if(ml)ml.sync(practice.step)
  wbSyncPhase()
@@ -667,7 +670,7 @@ function exitPractice(){
 }
 function finishPractice(){
  if(!practice||practice.loading)return
- practice.finished=true;practice.wrong='';practice.justOk=true
+ practice.finished=true;practice.wrong='';practice.justOk=wbInfo(practice.step).meta.evidenceLevel!=='recorded-programmatic'
  wbDisableLab()
  wbClearContract()
  const s=ir.steps[practice.step]
@@ -679,7 +682,7 @@ function finishPractice(){
 }
 function advancePractice(){
  if(!practice||practice.loading||practice.finished)return
- practice.pos++;practice.char=0;practice.hint=false;practice.wrong='';practice.justOk=true
+ practice.pos++;practice.char=0;practice.hint=false;practice.wrong='';practice.justOk=wbInfo(practice.step).meta.evidenceLevel!=='recorded-programmatic'
  if(practice.pos>=practice.tokens.length)finishPractice()
  else renderPractice()
 }
@@ -712,7 +715,7 @@ function practiceKey(e){
  const target=e.target
  if(target&&target.closest&&target.closest('input,select,textarea,[contenteditable="true"]'))return
  const spec=practice.tokens[practice.pos]
- if(!spec)return
+ if(!spec||spec.mode==='review')return
  if(e.key==='Tab'&&spec.label!=='Tab')return
  if((e.ctrlKey||e.metaKey)&&!(/Ctrl/i.test(spec.label)&&!e.metaKey))return
  if(spec.mode==='manual'){

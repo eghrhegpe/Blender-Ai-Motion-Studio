@@ -20,24 +20,40 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,e)=>{if(!v)throw Error(e)};
 const reportBytes=await fs.readFile(nativeReport),source=JSON.parse(reportBytes),raw=await fs.readFile(glb),ab=await fs.readFile(archive),build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
 const pinnedCommit='9b5084f59ce06e45e129710192a976996c4f2f61',pinnedCLI='bb0eb8c4604c41898e68c60eead2d24fc43152a7bb79542beb6dcade09c58852';
-check(build.version==='0.4.0'&&build.sourceCommit===pinnedCommit&&build.sourceDirty===false&&sha(await fs.readFile(path.join(c,'arachne')))===pinnedCLI,'wrong native runtime');
-check(source.status==='passed'&&source.sourceOnly===true&&source.runtimeCommit===pinnedCommit&&source.sourceArchiveSha256===sha(ab)&&source.sourceGLBSha256===sha(raw)&&source.finalReferenceSha256===sha(raw),'source archive / GLB / native report not bound');
+const archivePrefix=!!arg['--archive-prefix-plan'];let prefixPlan=null,final;
+if(archivePrefix){
+  // Separate opt-in experimental official CI build; never loosen the existing
+  // published course runtime pin or substitute a different native tool.
+  const ciCommit='fefa56c33d593cef0d112ed7af4baac38e156b97',ciCLI='4efec3282f57abc967b613489c4b1a29265c3161030920e7fa0f262362e71d61';
+  check(build.version==='0.4.0'&&build.sourceCommit===ciCommit&&build.sourceDirty===false&&sha(await fs.readFile(path.join(c,'arachne')))===ciCLI,'wrong archive-prefix runtime');
+  check(arg['--replay-report'],'archive prefix replay report required');
+  const planBytes=await fs.readFile(path.resolve(arg['--archive-prefix-plan'])),replayBytes=await fs.readFile(path.resolve(arg['--replay-report'])),plan=JSON.parse(planBytes),replay=JSON.parse(replayBytes);
+  check(plan.schema==='bams-native-archive-prefix-v1'&&plan.status==='passed'&&plan.sourceArchiveSha256===sha(ab)&&plan.sourceGLBSha256===sha(raw)&&plan.nativeReportSha256===sha(reportBytes)&&plan.replayReportSha256===sha(replayBytes),'archive prefix source proof mismatch');
+  check(replay.finalByteExact&&replay.sourceGLBSha256===sha(raw)&&source.status==='passed'&&source.sourceGLBSha256===sha(raw)&&JSON.stringify(source.runtime)===JSON.stringify(build)&&plan.rows.length===source.rows.length&&source.rows.length===replay.rows.length&&replay.rows.at(-1).sha256===sha(raw),'archive prefix native/replay chain mismatch');
+  const row=source.rows.at(-1);check(plan.rows.at(-1).checkpointSha256===sha(raw)&&plan.rows.at(-1).nativeCaptureSha256===row.nativeCaptureSha256,'archive prefix final row mismatch');
+  final={camera:row.camera,inputSha256:row.inputSha256,geometry:{meshCount:row.meshCount,triangles:row.triangleCount}};
+  prefixPlan={sha256:sha(planBytes),replaySha256:sha(replayBytes)};
+}else{
+  check(build.version==='0.4.0'&&build.sourceCommit===pinnedCommit&&build.sourceDirty===false&&sha(await fs.readFile(path.join(c,'arachne')))===pinnedCLI,'wrong native runtime');
+  check(source.status==='passed'&&source.sourceOnly===true&&source.runtimeCommit===pinnedCommit&&source.sourceArchiveSha256===sha(ab)&&source.sourceGLBSha256===sha(raw)&&source.finalReferenceSha256===sha(raw),'source archive / GLB / native report not bound');
+  final=source.frames.at(-1);
+}
 const archiveInfo=await run('unzip',['-Z1',archive],{maxBuffer:1024*1024});
 const members=archiveInfo.stdout.trim().split('\n');
 const entry=members.includes('registration/model.glb')?'registration/model.glb':'model.glb';
 check(members.filter(x=>x===entry).length===1,'ambiguous archived final GLB');
 const archiveRead=await run('unzip',['-p',archive,entry],{encoding:'buffer',maxBuffer:100*1024*1024});
 check(archiveRead.stdout.equals(raw),'ARCD final model bytes differ');
-const final=source.frames.at(-1);
 check(final.camera?.projection==='orthographic'&&final.inputSha256===sha(raw)&&final.geometry.meshCount>0&&final.geometry.triangles>0,'missing final native frame camera or verified geometry');
 check([runtime,glb,archive,nativeReport].every(p=>{const r=path.relative(out,p);return r.startsWith('..'+path.sep)||r==='..'}),'output overlaps source');
 const fps=24,frames=72,angleDegrees=15,width=640,height=540;
+const orbitAxis=archivePrefix&&source.profile==='cardcase'?[0,0,-1]:[0,1,0];
 await fs.mkdir(out,{recursive:false});await fs.mkdir(path.join(out,'raw'));await fs.mkdir(path.join(out,'native-data'));
 const log=await fs.open(path.join(out,'service.log'),'w'),port=await new Promise((ok,err)=>{const s=net.createServer();s.on('error',err);s.listen(0,'127.0.0.1',()=>{const a=s.address().port;s.close(()=>ok(a));});});
 const base='http://127.0.0.1:'+port,began=performance.now();
 const env={...process.env,ARACHNE_DATA_DIR:path.join(out,'native-data'),ARACHNE_ALLOW_EXTERNAL_DATA:'1',ARACHNE_BROWSER:browserPath,NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost',ARACHNE_LINUX_BROWSER_FALLBACK:'chromium'};
 const service=spawn(node,[path.join(c,'server.mjs'),'--port',String(port)],{env,stdio:['ignore',log.fd,log.fd]});
-const report={schema:'bams-arachne-native-intro-capture-v1',status:'running',scope:'actual native final GLB viewport capture, camera only; intro separate from source teaching timeline',nativeRuntime:build,sourceArchiveSha256:sha(ab),sourceGLBSha256:sha(raw),sourceNativeReportSha256:sha(reportBytes),fps,frames,seconds:frames/fps,width,height,angleDegrees,rows:[]};
+const report={schema:'bams-arachne-native-intro-capture-v1',status:'running',scope:'actual native final GLB viewport capture, camera only; intro separate from source teaching timeline',nativeRuntime:build,sourceArchiveSha256:sha(ab),sourceGLBSha256:sha(raw),sourceNativeReportSha256:sha(reportBytes),fps,frames,seconds:frames/fps,width,height,angleDegrees,rows:[],...(archivePrefix?{archivePrefix:true,sourcePlanSha256:prefixPlan.sha256,sourceReplaySha256:prefixPlan.replaySha256}:{})};
 const write=()=>fs.writeFile(path.join(out,'capture-report.json'),JSON.stringify(report,null,2)+'\n');
 let browser;
 try{
@@ -60,14 +76,22 @@ try{
     if(row.index%12===0){await write();console.log('native camera frame',row.index,'/',frames);}
   });
   await page.goto(base+'/native-hero');
-  const result=await page.evaluate(async({camera:original,frames,angleDegrees,geometry})=>{
+  const result=await page.evaluate(async({camera:original,frames,angleDegrees,geometry,archivePrefix,width,height,orbitAxis})=>{
       const [{createViewport},{createViewportModelLoader},T]=await Promise.all([import('/viewport3d.mjs'),import('/viewport-model-loader.mjs'),import('three')]);
       const loader=createViewportModelLoader({embeddedOnly:true}),g=await loader.parseAsync(await(await fetch('/final.glb')).arrayBuffer(),'');
       const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);
       const messages=[],view=createViewport({host,previewOnly:true,localUI:true,onStatus(m,k){messages.push([m,k]);}});
-      const vec=x=>new T.Vector3(...x),target=vec(original.target),offset=vec(original.eye).sub(target),worldUp=new T.Vector3(0,1,0),startAngle=-angleDegrees/2*Math.PI/180;
+      const vec=x=>new T.Vector3(...x),worldUp=new T.Vector3(...orbitAxis).normalize(),startAngle=-angleDegrees/2*Math.PI/180;
+      const scene=g.scene;scene.updateMatrixWorld(true);
+      const bounds=new T.Box3().setFromObject(scene),target=archivePrefix?bounds.getCenter(new T.Vector3()):vec(original.target),offset=vec(original.eye).sub(vec(original.target));
       const z=vec(original.eye).sub(target).normalize(),r=new T.Vector3().crossVectors(worldUp,z).normalize(),up=new T.Vector3().crossVectors(z,r);
-      const scene=g.scene;
+      let orbitHeight=original.orthoHeight;
+      if(archivePrefix){
+        const corners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new T.Vector3(x,y,z).sub(target));
+        let maxX=0,maxY=0;for(const yaw of [startAngle,0,-startAngle]){const rr=r.clone().applyAxisAngle(worldUp,yaw),uu=up.clone().applyAxisAngle(worldUp,yaw);for(const q of corners){maxX=Math.max(maxX,Math.abs(q.dot(rr)));maxY=Math.max(maxY,Math.abs(q.dot(uu)));}}
+        orbitHeight=2*Math.max(maxY,maxX*height/width)/.77;
+        if(!Number.isFinite(orbitHeight)||orbitHeight<=0)throw Error('invalid fitted hero camera');
+      }
       function inventory(){
         let meshes=0,triangles=0;const geometryRows=[];scene.updateMatrixWorld(true);
         scene.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position.array,i=o.geometry.index?.array;triangles+=(i?.length??p.length/3)/3;geometryRows.push({position:[...p],indices:i?[...i]:null,matrix:o.matrixWorld.toArray(),material:o.material?.uuid??null});});
@@ -87,11 +111,11 @@ try{
           // Linear turn ensures each rendered frame conveys real camera motion.
           const fraction=i/(frames-1),radians=startAngle+angleDegrees*Math.PI/180*fraction;
           const eye=offset.clone().applyAxisAngle(worldUp,radians).add(target);
-          const camera={...original,eye:eye.toArray(),target:target.toArray(),up:up.clone().applyAxisAngle(worldUp,radians).toArray()};
+          const camera={...original,eye:eye.toArray(),target:target.toArray(),up:up.clone().applyAxisAngle(worldUp,radians).toArray(),orthoHeight:orbitHeight};
           view.applyCamera(camera);
           const png=view.capture(),actual=view.readCamera();
           if(actual.projection!=='orthographic'||actual.eye.some((v,k)=>Math.abs(v-camera.eye[k])>1e-7)||actual.target.some((v,k)=>Math.abs(v-camera.target[k])>1e-7)||Math.abs(actual.orthoHeight-camera.orthoHeight)>1e-7)throw Error('native camera differs from intended orbit');
-          const actualOffset=vec(actual.eye).sub(target),a0=offset.clone();a0.y=0;actualOffset.y=0;
+          const actualOffset=vec(actual.eye).sub(target),a0=offset.clone();a0.addScaledVector(worldUp,-a0.dot(worldUp));actualOffset.addScaledVector(worldUp,-actualOffset.dot(worldUp));
           const degree=Math.atan2(worldUp.dot(new T.Vector3().crossVectors(a0,actualOffset)),a0.dot(actualOffset))*180/Math.PI;
           if(Math.abs(degree-radians*180/Math.PI)>1e-6)throw Error('camera yaw readback mismatch');
           await window.saveHeroFrame({index:i,angleDegrees:degree,camera:actual,png});
@@ -100,7 +124,7 @@ try{
         if(JSON.stringify(before)!==JSON.stringify(after))throw Error('hero geometry changed during orbit');
         return {before,after,geometryUnchanged:true};
       }finally{view.dispose();host.remove();}
-    },{camera:final.camera,frames,angleDegrees,geometry:final.geometry});
+    },{camera:final.camera,frames,angleDegrees,geometry:final.geometry,archivePrefix,width,height,orbitAxis});
   check(report.rows.length===frames&&Math.abs(report.rows.at(-1).angleDegrees-report.rows[0].angleDegrees-angleDegrees)<1e-6,'incomplete or wrong orbit angle');
   report.geometry=result;report.wallSeconds=(performance.now()-began)/1000;report.status='passed';await write();
   console.log(JSON.stringify({status:'passed',frames,angleDegrees,wallSeconds:report.wallSeconds,geometry:result.before}));

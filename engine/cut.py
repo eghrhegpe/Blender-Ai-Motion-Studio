@@ -1,3 +1,4 @@
+import os
 import hashlib, time
 from lesson_ir import sample
 import director
@@ -55,7 +56,8 @@ def hero(t,ending=False):
  im=gpu.render_terminal(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats,fabric=L.get('material')=='fabric')
  layout=render_plan.hero_layout(title=L['title'],number=L.get('number','01'),
    subtitle=render_plan.opening_subtitle(S[0] if S else None,primitives,L.get('subtitle')),closing=L.get('closing'),summary=L.get('summary'),
-   step_count=len(S),title_offset=round(14*(1-ease(t/.58))),ending=ending,plan=PLAN)
+   step_count=len(S),title_offset=round(14*(1-ease(t/.58))),ending=ending,plan=PLAN,
+   intro_hint=os.environ.get("MOTION_STUDIO_SHARED_INTRO_HINT"))
  canvas=Image.new('RGB',(int(layout.plan.width),int(layout.plan.height)),ink)
  canvas.paste(im,(int(layout.model_origin[0]),int(layout.model_origin[1])))
  gx,gy,gw,gh=layout.gradient_rect

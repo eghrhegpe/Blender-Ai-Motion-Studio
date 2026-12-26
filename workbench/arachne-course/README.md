@@ -340,6 +340,33 @@ GLB export compared all 21 nodes and 21,712 vertex records against the authored
 folded reference, max world difference 3.836e-17m, UV/index equality; only the
 selected hinge pairs rotated. The second undo preserved the first hinge action.
 This demonstrates real GUI rotation, not automatic semantic translation of every
-archived matrix; the separate cardcase screenshot verifier currently supports
-only one object translation, and must not be reused to claim eyewear GUI HUD
-proof before rotation-specific binding is implemented.
+archived matrix; the earlier separate cardcase screenshot verifier supported only one object
+translation. The later rotation-specific binding is described below.
+
+### Optional archive-derived hero and exact cover
+
+`--intro` adds an opt-in 3-second, 15-degree native camera orbit from the exact
+registered final GLB; 72 different rendered images, unchanged model geometry.
+It reuses `arachne_native_intro_capture.mjs` and `arachne_native_intro_compose.py`
+with the existing `engine.render_plan.hero_layout`. Archive-prefix mode binds
+archive/GLB/plan/replay/native capture digests to the exact clean official Linux
+CI runtime and CLI hash; the older published-course runtime pin is unchanged.
+The subtitle derives from the first archived operation; all title text is fitted
+to the common real native image bounds across the orbit, retaining one font
+size. Existing `attach_procedural_intro` stream-copy verifies all decoded
+frames and does not change the teaching operation time axis. The exact cover
+extractor verifies the 1200×675 lossless WebP is identical to frame 0 resized;
+`local-preview` sidecar is not a release registry entry.
+
+On the folded eyewear archive, the 3s hero plus 32s source geometry movie
+produced 840/840 identical decoded frames, including all 768 original teaching
+frames. The title is 「海风·椭圆太阳镜 / 从四边面网格开始」, with no fabricated
+human keys. To generate the independent local preview, append `--intro` to the
+previous archive-only command. The geometry-only film remains available as the
+unchanged source track.
+
+### 归档动画与真实键鼠交叉验证
+
+- 原生 ARCD 片头在眼镜、薄卡包两份独立最终工程上实际渲染，每份 72 个不同的相机角度帧（3 秒、15°）；分别与原 768/318 帧合成并逐帧验证，首帧封面不另行排版。
+- 真实 UI 验证扩展到眼镜左右镜腿的 R Z -90 / +82，以及 NAGI 滑轨注册副本的两个选择对象 G Z -0.025。后者来自原 Blender 工程六个部件的隔离注册副本（只为副本补 UV），不是原作者 GUI 操作证据。真实记录、轴/枢轴、对象矩阵及不变部件经独立核对；X 轴尚无真实样本。普通 CLI 配方仍为程序化，不由相似快捷键升级。
+- [动画归档恢复实验](animation_archive/README.md) 复用了现有 timing projection，对保存的眼镜 ARCD 独立读回 386 个关键帧、5 条轨道、28 步历史，重渲染 96 帧并由运动变化识别六章。只读观察使用标准 WebVTT，不把动画帧当作建模步骤。只在此验证过的刚体根对象和访问器结构内使用，不是通用动画验证器。

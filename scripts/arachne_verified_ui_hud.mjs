@@ -24,19 +24,22 @@ export async function composeArachneRecordedUi({packageBytes,expected,runtimeBui
  // Screenshot-specific conservative exclusion region of the entire visible
  // cardcase, manually measured against both real screenshots (no 3D leader
  // or guessed model anchor); other app viewport toolbars remain unobscured.
- const targetRect=[250,237,970,634],viewportRegion=[60,124,1132,676];
- const plan={W:meta.width,H:meta.height,fps:1,frames:{length:2},chapters:[],visual:{title:'海风卡包 · 实测',credit:'Arachne',creditX:300,theme:'实际物体变换'}};
+ const rotation=v.operationKind==='rotation',translation=v.operationKind==='translation',imported=translation&&!!v.registeredCopy;
+ // Rotation capture retains the native N-panel (cursor values): reserve its
+ // entire right side as well as the conservative common eyewear model box.
+ const targetRect=rotation?[285,315,899,617]:translation?[440,94,736,679]:[250,237,970,634],viewportRegion=rotation?[60,124,840,676]:[60,124,1132,676];
+ const plan={W:meta.width,H:meta.height,fps:1,frames:{length:2},chapters:[],visual:{title:rotation||translation?String(expected.displayTitle??'物体变换 · 实测').slice(0,35):'海风卡包 · 实测',credit:imported?'Blender 注册副本':'Arachne',creditX:imported?245:300,theme:imported?'':'实际物体变换'}};
  const stage=expected.screenshotName==='03-moved.png'?'操作完成':expected.screenshotName==='02-keyboard-modal.png'?'确认前态':'操作前态';
- const frame={kind:'operation',index:0,phase:1,confirmed:stage==='操作完成',cueIndex:-1,op:{title:'沿 Y 移动',keys:[]}};
+ const frame={kind:'operation',index:0,phase:1,confirmed:stage==='操作完成',cueIndex:-1,op:{title:rotation?'绕 3D 游标 Z 旋转':translation?'沿 '+v.userAxis+' 移动':'沿 Y 移动',keys:[]}};
  const compact=compactHud(frame,{nativeSource:false,trustedVerification:v,verificationContext:expected,width:meta.width,step:v.step});
  if(compact.evidence.level!=='gui-tested'||compact.frame.op.keys.length!==v.keys.length)throw Error('Actual recording keys not displayed in full');
  // Same HUD helper as Blender GUI proof. Scope must remain recorded-ui,
  // never the nativeSource path or a generic CLI operation.
  const h=floatingHudOverlay({overlay,frame:compact.frame,render:{grid:[],anchors:{}},plan,hudEvidence:compact.evidence,
-  dimension:'Y +'+String(Number((-v.deltaMeters[2]*1000).toFixed(3)))+' mm',
-  dimensionBasis:'actual Arachne world Y translation, GLTF -Z world mesh delta verified',
+  dimension:rotation?'Z '+(v.angleDegrees>0?'+':'')+String(v.angleDegrees)+'° · '+v.objectIds.length+' 件':translation?v.userAxis+' '+(v.amountMeters>0?'+':'')+Number((v.amountMeters*1000).toFixed(3))+' mm · '+v.objectIds.length+' 件':'Y +'+String(Number((-v.deltaMeters[2]*1000).toFixed(3)))+' mm',
+  dimensionBasis:rotation?'actual global Z cursor rotation, GLTF +Y fixed axis; exact targets and world mesh verified':translation?'actual Arachne world '+v.userAxis+' rigid translation; exact targets and GLTF world mesh verified':'actual Arachne world Y translation, GLTF -Z world mesh delta verified',
   guiProof:true,verifiedContext:v,verificationContext:expected,recordedUiScreenshotSha256:sha(screenshotBytes),targetRect,groupRect:[50,98,250,140],
-  region:viewportRegion,guiHeaderOffset:{x:320,y:72,right:1110}});
+  region:viewportRegion,guiHeaderOffset:imported?{x:60,y:146,right:420}:{x:320,y:72,right:rotation?800:1110}});
  if(!h.popups.some(p=>p.kind==='keys'&&p.mode==='floating-card')||!h.popups.some(p=>p.kind==='dimensions'&&p.mode==='floating-card'))throw Error('No safe visible recorded UI popup placement '+JSON.stringify(h.popups));
  const layer=await sharp(h.svg).png().toBuffer(),png=await sharp(screenshotBytes).composite([{input:layer}]).png().toBuffer();
  const control=hudTrust({nativeSource:true,trustedVerification:v,verificationContext:expected});
@@ -45,7 +48,7 @@ export async function composeArachneRecordedUi({packageBytes,expected,runtimeBui
   actualFrameSha256:sha(screenshotBytes),compositeSha256:sha(png),visualSourceGitBlob:pin,sourceArchiveSha256:v.sourceArchiveSha256,
   evidencePackageSha256:v.evidenceSha256,verifiedOperation:v,hasHistoricalTiming:false,
   operation:h.operation,popups:h.popups,targetExclusion:{basis:'conservative manually inspected screenshot model bounding rectangle; not a 3D anchor',rect:targetRect},header:h.header,
-  width:meta.width,height:meta.height,nativeCliControl:control.level,kind:'actual Arachne GUI screenshot + authentic V8 verified floating cards; no interpolated video'};
+  ...(imported?{sourceViewportLimitation:'original GUI viewport already clips lower subassembly; HUD does not crop or alter it',originalAuthoring:'Blender only; registration UV added on isolated copy; actual verification covers one Arachne move'}:{}),width:meta.width,height:meta.height,nativeCliControl:control.level,kind:'actual Arachne GUI screenshot + authentic V8 verified floating cards; no interpolated video'};
  return {png,svg:h.svg,evidence};
 }
 async function main(){
