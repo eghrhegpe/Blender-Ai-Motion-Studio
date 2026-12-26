@@ -1,5 +1,6 @@
 {
   "category": "furniture",
   "status": "formal",
-  "hidden": false
+  "hidden": false,
+  "presentation": "shared"
 }

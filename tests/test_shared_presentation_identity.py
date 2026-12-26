@@ -1,5 +1,5 @@
 """Contract controls, not evidence of a rendered film."""
-import hashlib,json,sys,tempfile,unittest,re
+import hashlib,json,sys,tempfile,unittest,re,os,shutil,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -61,8 +61,14 @@ class SharedIdentityTest(unittest.TestCase):
         text=(ROOT/".github/workflows/course-release.yml").read_text()
         blocks=re.split(r"(?m)^      - name: ",text)
         proof=[b for b in blocks if b.startswith("PROOF")]
-        self.assertEqual(len(proof),2)
+        self.assertEqual(len(proof),1)
         self.assertTrue(all("env.VERIFY_ONLY == 'true'" in b for b in proof))
+        preflight=next(b for b in blocks if b.startswith("VERIFIED — preflight canonical"))
+        self.assertIn("if: steps.existing.outputs.idempotent != 'true'",preflight)
+        self.assertNotIn("VERIFY_ONLY",preflight)
+        self.assertLess(text.index("- name: VERIFIED — preflight"),text.index("- name: Save resumable"))
+        self.assertLess(text.index("- name: VERIFIED — preflight"),text.index("- name: PINNED"))
+        self.assertLess(text.index("- name: VERIFIED — preflight"),text.index("- name: PUBLISHED"))
         for command in ("git tag -a", "gh release create", "git push origin HEAD:master", "actions/workflows/pages.yml/dispatches"):
             hits=[b for b in blocks if command in b]
             # First doc comment may mention the command; actual execution has a run block.
@@ -75,9 +81,9 @@ class SharedIdentityTest(unittest.TestCase):
         mode=self.identity('shared')['presentation']
         f=self.r/'x-V1'
         vals={'index.html':b'<video poster="cover-source.png"></video>','lesson.mp4':b'video','silent.mp4':b'silent','cover.jpg':b'jpeg','cover-source.png':b'exact','x-V1-offline.zip':b'archive'}
-        proof={'schema':'bams.formal.shared.v1','verifiedGui':False,'v8Sha256':mode['v8_sha256'],'lessonSha256':sha(vals['lesson.mp4']),'silentSha256':sha(vals['silent.mp4']),'cover':{'frame':0,'sourcePngSha256':sha(vals['cover-source.png']),'jpegSha256':sha(vals['cover.jpg'])}}
+        proof={'sourceCommit':'a'*40,'inputSourceCommit':'a'*40,'export':{'sourceCommit':'a'*40},'schema':'bams.formal.shared.v1','verifiedGui':False,'v8Sha256':mode['v8_sha256'],'lessonSha256':sha(vals['lesson.mp4']),'silentSha256':sha(vals['silent.mp4']),'cover':{'frame':0,'sourcePngSha256':sha(vals['cover-source.png']),'jpegSha256':sha(vals['cover.jpg'])}}
         vals['shared-render-proof.json']=json.dumps(proof).encode()
-        rec={'schema':1,'course_sha256':'a'*64,'engine':{'a.py':'a'*64},'pipeline_sha256':'b'*64,'presentation':mode,'shared_proof_sha256':sha(vals['shared-render-proof.json']),'silent_sha256':sha(vals['silent.mp4']),'artifacts':{k:sha(v) for k,v in vals.items()}}
+        rec={'build_identity':{'source_commit':'a'*40},'schema':1,'course_sha256':'a'*64,'engine':{'a.py':'a'*64},'pipeline_sha256':'b'*64,'presentation':mode,'shared_proof_sha256':sha(vals['shared-render-proof.json']),'silent_sha256':sha(vals['silent.mp4']),'artifacts':{k:sha(v) for k,v in vals.items()}}
         vals['build-inputs.json']=json.dumps(rec).encode()
         for name,data in vals.items():put(f/name,data)
         row=ri.entry_from_folder(f,'x','V1','a/b')
@@ -85,6 +91,20 @@ class SharedIdentityTest(unittest.TestCase):
         self.assertEqual(row['viewer']['poster'],'cover-source.png')
         self.assertIn('cover-source.png',row['assets'])
         self.assertEqual(len(ri.upsert(ri.empty_index(),row)['releases']),1)
+        # Rehash malicious/stale proof bytes so only source binding catches the
+        # mismatch; test the same entry point used by the workflow preflight.
+        for field in ("sourceCommit","inputSourceCommit","export"):
+            original=json.loads((f/'shared-render-proof.json').read_bytes())
+            changed={**original,field:({'sourceCommit':'b'*40} if field=="export" else 'b'*40)}
+            data=json.dumps(changed).encode()
+            put(f/'shared-render-proof.json',data)
+            rec['artifacts']['shared-render-proof.json']=rec['shared_proof_sha256']=sha(data)
+            put(f/'build-inputs.json',json.dumps(rec).encode())
+            with self.assertRaisesRegex(ValueError,'source commit disagrees'):
+                ri.entry_from_folder(f,'x','V1','a/b')
+            put(f/'shared-render-proof.json',vals['shared-render-proof.json'])
+            rec['artifacts']['shared-render-proof.json']=rec['shared_proof_sha256']=sha(vals['shared-render-proof.json'])
+            put(f/'build-inputs.json',json.dumps(rec).encode())
         put(f/'index.html',b'<video poster="cover.jpg"></video>')
         rec['artifacts']['index.html']=sha((f/'index.html').read_bytes())
         put(f/'build-inputs.json',json.dumps(rec).encode())

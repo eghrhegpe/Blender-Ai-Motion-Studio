@@ -423,17 +423,8 @@ jobs:
           ffprobe -v error -show_entries format=duration -of default=nw=1 \
             "releases/$COURSE-$VERSION/lesson.mp4"
 
-      - name: Save resumable build/pack cache
-        if: steps.existing.outputs.idempotent != 'true' && steps.state_cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/${{ env.COURSE }}
-            releases/${{ env.COURSE }}-${{ env.VERSION }}
-          key: course-release-state-v1-${{ steps.identity.outputs.build_id }}
-
-      - name: PROOF — verify canonical registry projection without writing it
-        if: env.VERIFY_ONLY == 'true'
+      - name: VERIFIED — preflight canonical registry projection before publication
+        if: steps.existing.outputs.idempotent != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -444,6 +435,15 @@ jobs:
           releases_index.upsert(releases_index.empty_index(),item)
           print("Canonical single-release projection valid; nothing registered")
           PYPROOF
+
+      - name: Save resumable build/pack cache
+        if: steps.existing.outputs.idempotent != 'true' && steps.state_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/${{ env.COURSE }}
+            releases/${{ env.COURSE }}-${{ env.VERSION }}
+          key: course-release-state-v1-${{ steps.identity.outputs.build_id }}
 
       - name: PROOF — preserve verified local pack (not a Release)
         if: env.VERIFY_ONLY == 'true'

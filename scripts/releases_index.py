@@ -281,6 +281,15 @@ def entry_from_folder(folder, course, version, repo):
         proof=json.loads((folder/"shared-render-proof.json").read_text(encoding="utf8"))
         bound=receipt.get("artifacts",{})
         cover=proof.get("cover",{})
+        # Shared packs are stamped with the same frozen identity that launched
+        # the renderer. Hash agreement alone does not bind the proof to it.
+        identity=receipt.get("build_identity")
+        source=identity.get("source_commit") if isinstance(identity,dict) else None
+        export=proof.get("export",{})
+        if (not isinstance(source,str) or not re.fullmatch(r"[0-9a-f]{40}",source)
+                or proof.get("sourceCommit")!=source or proof.get("inputSourceCommit")!=source
+                or not isinstance(export,dict) or export.get("sourceCommit")!=source):
+            raise ValueError("shared release proof source commit disagrees with build identity")
         if not (receipt.get("shared_proof_sha256")==assets["shared-render-proof.json"]["sha256"]
                 and proof.get("schema")=="bams.formal.shared.v1"
                 and proof.get("verifiedGui") is False
