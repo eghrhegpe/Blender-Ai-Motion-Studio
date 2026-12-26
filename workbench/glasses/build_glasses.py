@@ -135,20 +135,72 @@ for side,label in [(-1,'L '),(1,'R ')]:
     pad=oval(label+'Nose pad',(side*8.4,7,-6),(3.4,7,12),PAD)
     pad.rotation_euler.y=-side*.24
     oval(label+'Pad rivet',(side*8.6,6,-6),(1.9,2,3.5),GOLD)
-    wire(label+'Endpiece',path([(60.6,0,6),(66,0,6.6),(70,1,6.6),(71,5,6.6)]),1.5,GOLD)
+    wire(label+'Endpiece',path([(60.6,0,6),(66,0,6.6),(70,0.3,6.6),(71,.7,6.6)]),1.5,GOLD)
     for x in (64,67):
         oval(label+'Rivet',(side*x,-1.43,6.57),(1.18,.65,1.18),TEAL)
+    # Local Z is the hinge axis. The second pivot has an 8 degree
+    # cant so the second arm clears the first as it swings across.
+    pivot=pt(side*71,5,6.6)
+    cant=math.radians(8 if side==1 else 0)
+    axis=Vector((0,math.sin(cant),math.cos(cant)))
+    hinge=bpy.data.objects.new(label+'Pivot',None)
+    hinge.empty_display_size=.006
+    hinge.empty_display_type='ARROWS'
+    FRAME.objects.link(hinge)
+    hinge.location=pivot
+    hinge.rotation_mode='ZYX'
+    hinge.rotation_euler.x=-cant
+    # Use a fixed rest frame and animate a single local rotation channel.
+    bpy.context.view_layer.update()
+    rest_inv=hinge.matrix_world.inverted()
     for k in range(3):
-        z=3.6+k*2
-        cylinder_between(label+'Knuckle',pt(side*71,5,z),pt(side*71,5,z+1.92),.00195,GOLD_DARK if k==1 else GOLD,FRAME)
-    cylinder_between(label+'Pin',pt(side*71,5,3.35),pt(side*71,5,9.85),.001,GOLD_DARK,FRAME)
-    wire(label+'Temple',path([(71,5,6.6),(72,18,6.5),(73,55,6),(73,93,5),(73,103,4)]),1.07,GOLD)
+        v=[]
+        faces=[]
+        for h,r in [(-.96,1.95),(.96,1.95),(.96,1.06),(-.96,1.06)]:
+            for n in range(48):
+                t=math.tau*n/48
+                v.append(Vector((r*math.cos(t),r*math.sin(t),h))*.001)
+        for k0 in range(4):
+            for n in range(48):
+                a=k0*48
+                b=(k0+1)%4*48
+                j=(n+1)%48
+                faces.append((a+n,a+j,b+j,b+n))
+        me=bpy.data.meshes.new(label+'Annulus')
+        me.from_pydata(v,[],faces)
+        barrel=bpy.data.objects.new(label+'Knuckle',me)
+        FRAME.objects.link(barrel)
+        barrel.location=pivot+axis*((k-1)*.002)
+        barrel.rotation_euler.x=-cant
+        me.materials.append(GOLD_DARK if k==1 else GOLD)
+        bevel=barrel.modifiers.new('Polished lips','BEVEL')
+        bevel.width=.000095
+        bevel.segments=3
+        if k==1:
+            barrel.parent=hinge
+            barrel.matrix_parent_inverse=rest_inv
+    cylinder_between(label+'Pin',pivot-axis*.00325,pivot+axis*.00325,.001,GOLD_DARK,FRAME)
+    for k in (-1,1):
+        start=pt(side*70.4,.45,6.6)
+        end=pivot+axis*(.002*k)+Vector((0,-.00158,0))
+        wire(label+'Fork',[(start-ORIGIN)*1000,(side*71,1.6,6.6+2*k),(end-ORIGIN)*1000],.68,GOLD)
+    fixed=set(FRAME.objects)
+    wire(label+'Link',path([(71,6.55,6.6-1.55*math.tan(cant)),(71.2,8.9,6.5)]),.67,GOLD)
+    wire(label+'Temple',path([(71.2,8.6,6.5),(72,18,6.5),(73,55,6),(73,93,5),(73,103,4)]),1.07,GOLD)
     for y in (15,18,21,24):
         cylinder_between(label+'Band',pt(side*72,y,6.5),pt(side*72,y+.95,6.5),.00125,TEAL,FRAME)
     wire(label+'Acetate sleeve',path([(73,97,4.7),(73,107,3),(72,119,-4),(69,132,-15),(66,138,-19.5)]),2,TEAL)
     oval(label+'Ear tip',(side*66,138,-19.5),(4.4,4.6,4.6),TEAL)
     cylinder_between(label+'Cuff',pt(side*73,96,4.8),pt(side*73,99,4.5),.00214,GOLD_DARK,FRAME)
-    oval(label+'Auricle',(side*76,100,-14),(15,23,34),SKIN,HEAD)
+    for o in set(FRAME.objects)-fixed:
+        o.parent=hinge
+        o.matrix_parent_inverse=rest_inv
+    start=91 if side==-1 else 117
+    angle=-85 if side==-1 else 76
+    for frame,deg in [(start,0),(start+24,angle)]:
+        hinge.rotation_euler.z=math.radians(deg)
+        hinge.keyframe_insert(data_path='rotation_euler',index=2,frame=frame)
+    oval(label+'Auricle' ,(side*76,100,-14),(15,23,34),SKIN,HEAD)
     oval(label+'Eye',(side*34,20,0),(12,5,7),HAIR,HEAD)
     wire(label+'Brow',path([(19,15,14),(30,18,17),(43,26,15)]),1.1,HAIR,HEAD)
 oval('Ceramic head',(0,97,-7),(140,176,201),SKIN,HEAD)
@@ -170,7 +222,7 @@ for pos,power,size,color in [((-.12,-.36,1.77),3,.24,(1,.84,.67)),((.25,.16,1.65
     lamp.data.color=color
     aim(lamp,ORIGIN)
 cameras={}
-for name,pos,target,scale in [('front',(175,-370,168),(0,57,1),211),('side',(415,-65,70),(0,67,0),202),('fit',(180,-410,76),(0,58,0),243)]:
+for name,pos,target,scale in [('folded',(-137,340,305),(0,14,2),186),('front',(175,-370,168),(0,57,1),211),('side',(415,-65,70),(0,67,0),202),('fit',(180,-410,76),(0,58,0),243)]:
     bpy.ops.object.camera_add(location=pt(*pos))
     cam=link(bpy.context.object,STUDIO)
     cam.name=name
@@ -179,8 +231,14 @@ for name,pos,target,scale in [('front',(175,-370,168),(0,57,1),211),('side',(415
     cam.data.clip_start=.001
     aim(cam,pt(*target))
     cameras[name]=cam
+scene.frame_end=151
+for f,title in [(1,'Open'),(91,'Fold left'),(117,'Fold right'),(141,'Folded')]:
+    scene.timeline_markers.new(title,frame=f)
+scene.frame_set(1)
 scene.render.engine='CYCLES'
-scene.cycles.samples=8
+scene.cycles.samples=10
+scene.cycles.caustics_refractive=False
+scene.cycles.caustics_reflective=False
 scene.cycles.use_denoising=False
 scene.render.resolution_x=840
 scene.render.resolution_y=600
@@ -197,6 +255,7 @@ bpy.context.view_layer.update()
 print('Parts',len(FRAME.objects),'min Z',min((o.matrix_world@Vector(p)).z for o in FRAME.objects for p in o.bound_box))
 bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
 for name,cam in cameras.items():
+    scene.frame_set(141 if name=='folded' else 1)
     HEAD.hide_render=HEAD.hide_viewport=name!='fit'
     floor.hide_render=name=='fit'
     scene.camera=cam

@@ -181,27 +181,80 @@ def strap_segment(name,a,b,width,thick,material,coll):
     o=cube(name,mid,(width,thick,delta.length+.012),material,coll,bevel=min(.004,thick*.32),seg=3)
     o.rotation_mode='QUATERNION';o.rotation_quaternion=delta.to_track_quat('Z','Y');return o
 
+def make_pocket(side):
+    # Folded 2 mm leather walls with independent floor and sole caps.
+    cx=side*.141
+    outer=rounded_rect(.016,.122,.006,n=9)
+    inner=rounded_rect(.012,.118,.004,n=9)
+    n=len(outer)
+    rings=[(outer,.082),(outer,.207),(inner,.207),(inner,.084)]
+    vertices=[(cx+x,y,z) for ring,z in rings for x,y in ring]
+    faces=[]
+    for base in (0,n,2*n):
+        for i in range(n):
+            a=base+i
+            b=base+(i+1)%n
+            faces.append((a,b,b+n,a+n))
+    faces.extend([tuple(reversed(range(n))),tuple(range(3*n,4*n))])
+    mesh=bpy.data.meshes.new('Pocket · continuous wall')
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    obj=bpy.data.objects.new(f'Open slip pocket · {side:+d}',mesh)
+    CORE.objects.link(obj)
+    mesh.materials.append(LEATHER)
+    mesh.materials.append(LINING)
+    for poly in mesh.polygons:
+        poly.material_index=int(2*n<=poly.index<3*n or poly.index==3*n+1)
+    bevel=obj.modifiers.new('Pressed leather · 0.5 mm','BEVEL')
+    bevel.width=.0005
+    bevel.segments=3
+    obj.modifiers.new('Pocket normals','WEIGHTED_NORMAL')
+    rolled=[(cx+x,y,.207) for x,y in rounded_rect(.014,.120,.005,n=9)]
+    curve('Turned slip pocket rim',rolled,.00125,LEATHER2,CORE,True)
+    seam('Mouth stitching',[(side*.149,-.052,.201),(side*.149,.052,.201)],CORE)
+
+
+def make_ruler():
+    # Keep graduation marks in the ruler mesh, so it can be lifted as one object.
+    ruler=cube('Removable ruler · 150 mm scale',(.141,.037,.164),
+               (.003,.023,.160),LINING,CORE,.001)
+    mesh=ruler.data
+    mesh.materials.append(DARK)
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    for i in range(151):
+        length=.008 if i%10==0 else (.005 if i%5==0 else .003)
+        z=.075-.001*i
+        face=bm.faces.new([bm.verts.new((.001505,y,h)) for y,h in
+            [(-.010,z-.00013),(-.010+length,z-.00013),
+             (-.010+length,z+.00013),(-.010,z+.00013)]])
+        face.material_index=1
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+
+
 # ---------- build editable asset ----------
 make_shell()
 # Protected lower gusset, front welt, side pockets and grounding feet.
 cube('Front welt · base rail',(0,.102,.035),(.250,.010,.020),LEATHER2,CORE,.006)
 for side in (-1,1):
     cube(f'Side gusset · {side:+d}',(side*.129,0,.174),(.008,.176,.296),LEATHER2,CORE,.006)
-    cube(f'Expandable side pocket · {side:+d}',(side*.137,0,.145),(.018,.122,.125),LEATHER,CORE,.010)
+    make_pocket(side)
     # Small brass eyelets on both gussets.
     for z in (.075,.275):
         sphere(f'Gusset rivet · {side:+d} · {z:.3f}',(side*.134,.035,z),(.008,.008,.008),BRASS,CORE,16,8)
+make_ruler()
 # A slim internal divider and rear sleeve are separate, edit-friendly parts.
 cube('Interior divider · canvas',(0,-.010,.174),(.224,.004,.235),LINING,CORE,.003)
 cube('Interior sleeve · rear',(0,-.075,.177),(.205,.006,.190),LEATHER2,CORE,.008)
 # Carry handle as a smooth leather curve near the rear edge.
 curve('Top carry handle · rolled leather',[(-.070,-.045,.338),(-.070,-.060,.385),(-.045,-.073,.405),(0,-.075,.410),(.045,-.073,.405),(.070,-.060,.385),(.070,-.045,.338)],.010,LEATHER,CORE)
 for side in (-1,1):
-    sx=side*.146
+    sx=side*.149
     seam('Pocket saddle stitch',[(sx,-.052,.2),(sx,-.052,.093),(sx,.052,.093),(sx,.052,.2)],CORE)
-    cube('Pocket folded edge',(sx,0,.199),(.005,.118,.011),LEATHER2,CORE,.002)
     cube('D ring keeper',(side*.136,0,.266),(.009,.032,.063),LEATHER,CORE,.004)
-    ring=torus('Harness ring',(side*.141,0,.221),.019,.0028,BRASS,CORE)
+    ring=torus('Harness ring',(side*.141,0,.238),.019,.0028,BRASS,CORE)
     ring.rotation_euler.y=math.pi/2
     sphere('Keeper rivet',(side*.141,0,.281),(.005,.009,.009),BRASS,CORE)
     for y in [-.078,.078]:
@@ -324,6 +377,7 @@ main['camera_views']='Front/three-quarter default; side, rear and top details ar
 # Create static cameras as camera objects without changing active camera.
 cam_side=camera(main,'Camera · side', (1.65,.15,.25),(0,0,.17),.60)
 cam_rear=camera(main,'Camera · rear padded side',(.15,-1.8,.25),(0,0,.17),.62)
+cam_pocket=camera(main,"Camera · ruler and pocket",(.65,.22,.61),(.141,0,.191),.21)
 # Open state shares the core collection and uses only the open flap variant.
 open_scene=bpy.data.scenes.new('02 · Open · cavity and contents');link_collection(open_scene,CORE);link_collection(open_scene,OPEN)
 open_scene['product_state']='Flap raised to 102 degrees; internal sleeve, divider and contents visible.'
@@ -348,6 +402,7 @@ def render(sc,cam,path):
     bpy.ops.render.render(write_still=True,scene=sc.name)
     print('RENDERED',path)
 render(main,main.camera,RENDERS/'01-product-front-34.png')
+render(main,cam_pocket,RENDERS/"06-slip-pocket.png")
 render(main,cam_side,RENDERS/'02-product-side.png')
 render(main,cam_rear,RENDERS/'03-product-back-padding.png')
 render(open_scene,open_scene.camera,RENDERS/'04-open-cavity.png')

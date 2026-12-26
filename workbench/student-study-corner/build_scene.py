@@ -96,7 +96,10 @@ def curve(name,pts,r,material,coll,cyclic=False):
 def parent_group(objects,name,pivot,target,rotation=(0,0,0)):
     empty=bpy.data.objects.new(name,None); ROOM.objects.link(empty); empty.location=pivot
     bpy.context.view_layer.update(); inv=empty.matrix_world.inverted()
-    for o in objects:o.parent=empty; o.matrix_parent_inverse=inv
+    for o in objects:
+        if o.parent is None:
+            o.parent=empty
+            o.matrix_parent_inverse=inv
     empty.rotation_euler=rotation; empty.location=target; bpy.context.view_layer.update(); return empty
 
 def append_collections(path,names):
@@ -190,6 +193,10 @@ cube('Chair · backrest inset',(.03,-.763,.84),(.32,.014,.105),FABRIC,FURN,.014,
 cube('Study book · bottom',(.28,.23,.7715),(.32,.23,.018),RUST,STUDY,.005)
 cube('Study book · middle',(.28,.23,.791),(.30,.22,.021),PAPER,STUDY,.004)
 cube('Study book · top',(.28,.23,.81125),(.29,.215,.0195),NAVY,STUDY,.005)
+for x,y,z,w,h in [(.28,.115,.7715,.32,.018),(.28,.12,.791,.30,.021),(.28,.1225,.81125,.29,.0195)]:
+    cube('Page block',(x,y,z),(w-.018,.002,h-.006),PAPER,STUDY,.0007)
+    for offset in (-.003,0,.003):
+        cube('Page edges',(x,y-.001,z+offset),(w-.02,.0002,.00025),OAK,STUDY)
 cube('Notebook · left page',(-.31,.15,.771),(.28,.34,.012),PAPER,STUDY,.004)
 cube('Notebook · right page',(-.02,.15,.771),(.28,.34,.012),PAPER,STUDY,.004)
 cube('Notebook · blue cover',(-.165,.15,.757),(.59,.36,.018),NAVY,STUDY,.005)
@@ -198,30 +205,108 @@ for y in (.025,.065,.105,.145,.185,.225,.265):
     curve('Notebook · ruled line',[(-.13,y,.779),(.10,y,.779)],.00065,INK,STUDY)
 curve('Notebook · center fold',[(-.165,-.02,.779),(-.165,.32,.779)],.001,PAPER,STUDY)
 
-# Pencils in a simple cup, plus a ceramic mug.
-cylinder('Pencil cup · body',(.54,.36,.7625),(.54,.36,.90),.048,MUG,STUDY,32,r2=.041)
-cylinder('Pencil cup · dark opening',(.54,.36,.897),(.54,.36,.901),.037,OAK_EDGE,STUDY,32)
-for i,(x,y) in enumerate(((.515,.35),(.54,.37),(.565,.35),(.535,.39))):
-    cylinder(f'Pencil {i+1}',(x,y,.89),(x+.012,y+.005,1.02-(i%2)*.025),.0045,PENCIL,STUDY,12,r2=.0025)
-    cylinder(f'Pencil {i+1} · graphite',(x+.012,y+.005,1.02-(i%2)*.025),(x+.013,y+.005,1.026-(i%2)*.025),.0025,METAL,STUDY,8,r2=.0003)
-cylinder('Tea mug · celadon body',(.52,.04,.7625),(.52,.04,.865),.047,MUG,STUDY,32,r2=.041)
-cylinder('Tea mug · tea surface',(.52,.04,.864),(.52,.04,.866),.035,OAK_EDGE,STUDY,32)
-curve('Tea mug · handle',[(.56,.04,.845),(.61,.04,.845),(.622,.04,.81),(.61,.04,.78),(.56,.04,.78)],.008,MUG,STUDY)
+# Continuous open vessels. Profiles run from underside to rim to inner floor.
+def vessel(name, x, y, z, profile, material, sides=64):
+    verts=[]
+    for radius,height in profile:
+        for i in range(sides):
+            angle=math.tau*i/sides
+            verts.append((radius*math.cos(angle),radius*math.sin(angle),height))
+    return shell(name,verts,sides,(x,y,z),material)
 
-# Open spectacle case, beside a small stand that keeps the open glasses visible.
-cube('Spectacle case · lower shell',(.25,-.13,.779),(.18,.09,.032),CASE,STUDY,.012,4)
-cube('Spectacle case · velvet well',(.25,-.13,.797),(.15,.064,.009),CASE_LINING,STUDY,.015,4)
-cube('Spectacle case · open lid',(.25,-.075,.835),(.18,.014,.092),CASE,STUDY,.010,4)
-cube('Spectacle case · lid lining',(.25,-.084,.835),(.153,.006,.068),CASE_LINING,STUDY,.012,4)
-for x in (.19,.25,.31):
-    cylinder('Spectacle case · hinge',(x,-.071,.792),(x+.022,-.071,.792),.0045,METAL,STUDY,16)
+def shell(name,verts,n,pos,material):
+    faces=[tuple(reversed(range(n)))]
+    for a in range(0,len(verts)-n,n):
+        for i in range(n):
+            j=(i+1)%n
+            faces.append((a+i,a+j,a+n+j,a+n+i))
+    faces.append(tuple(range(len(verts)-n,len(verts))))
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata(verts,[],faces)
+    obj=bpy.data.objects.new(name,mesh)
+    obj.location=pos
+    STUDY.objects.link(obj)
+    mesh.materials.append(material)
+    for face in mesh.polygons:
+        face.use_smooth=len(face.vertices)==4
+    return obj
+
+def band(x,y,z,r,material):
+    curve('Glaze line',[(x+r*math.cos(i*math.pi/48),y+r*math.sin(i*math.pi/48),z)
+                        for i in range(96)],.0008,material,STUDY,True)
+
+gold=mat('Gilt',(.78,.4,.095),.24,.68)
+tea=mat('Roasted tea',(.135,.037,.007),.13)
+vessel('Celadon cup',.52,.04,.7625,[(.029,0),(.031,.002),(.031,.005),(.038,.009),
+    (.042,.018),(.043,.093),(.042,.095),(.040,.095),(.039,.093),(.038,.02),(.035,.014),(.03,.012)],MUG)
+band(.52,.04,.854,.043,gold)
+band(.52,.04,.784,.042,NAVY)
+cylinder('Tea',(.52,.04,.841),(.52,.04,.842),.03895,tea,STUDY,64)
+curve('Loop handle',[(.56+.033*math.sin(i*math.pi/32),.04,.812+.028*math.cos(i*math.pi/32))
+                     for i in range(33)],.006,MUG,STUDY)
+vessel('Fluted pen pot',.54,.36,.7625,[(.037,0),(.04,.004),(.04,.116),(.039,.118),
+    (.036,.118),(.035,.116),(.035,.007),(.033,.005)],NAVY)
+for i in range(32):
+    a=math.tau*i/32
+    x,y=.54+.04*math.cos(a),.36+.04*math.sin(a)
+    cylinder('Flute',(x,y,.77),(x,y,.874),.0014,NAVY,STUDY,10)
+band(.54,.36,.878,.04,gold)
+for i,material in enumerate([RUST,PENCIL,MUG,FRAME,NAVY]):
+    a=i*math.tau/5
+    def tip(r,h):
+        return (.54+r*math.cos(a),.36+r*math.sin(a),.7675+h)
+    h=.158+.012*(i%3)
+    cylinder('Pencil',tip(.013,0),tip(.033,h),.004,material,STUDY,6)
+    cylinder('Wood',tip(.033,h),tip(.0345,h+.012),.004,OAK_LIGHT,STUDY,6,r2=.001)
+    cylinder('Lead',tip(.0345,h+.012),tip(.035,h+.016),.001,METAL,STUDY,8,r2=.0001)
+
+# Two recessed trays, the lid slightly past vertical.
+def tray(name,depth):
+    verts=[]
+    for inset,height in [(3,0),(1,1),(0,4),(0,depth-1),(1,depth),(3,depth),(4,depth-1),(4,6),(6,4)]:
+        for j,(cx,cy) in enumerate([(74,25),(-74,25),(-74,-25),(74,-25)]):
+            for k in range(10):
+                a=(j+k/9)*math.pi/2
+                verts.append(((cx+(15-inset)*math.cos(a))*.001,
+                              (cy+(15-inset)*math.sin(a))*.001,height*.001))
+    obj=shell(name,verts,40,(.54,.19,.7625),CASE)
+    obj.data.materials.append(CASE_LINING)
+    for face in obj.data.polygons:
+        if face.index>200:
+            face.material_index=1
+    return obj
+tray('Spectacle well',26)
+lid=tray('Case lid',13)
+lid.rotation_euler.x=math.radians(105)
+lid.location=(.54,.256,.830)
+cylinder('Case hinge',(.47,.232,.789),(.61,.232,.789),.003,gold,STUDY)
+cube('Case clasp',(.54,.149,.784),(.024,.004,.008),gold,STUDY,.002)
 
 for obj in STUDY.objects:
-    if obj.name.startswith('Spectacle case'):
-        obj.location+=Vector((.29,.32,-.0005))
     if obj.name.startswith('Notebook'):
         obj.location.z+=.006
 
+# Sun motif repeated in the homework sketch.
+for i in range(4):
+    y=.20+i*.009
+    curve('Study · waves',[(-.40+j*.002,y+.005*math.sin(j*.18+i*.36),.7858)
+                          for j in range(81)],.0007,INK,STUDY)
+curve('Study · setting sun',[(-.32+.036*math.cos(i*math.pi/40),
+    .23+.036*math.sin(i*math.pi/40),.7858) for i in range(41)],.001,RUST,STUDY)
+# Windowsill peperomia, two tones of waxy leaves.
+leaf=mat('Jade',(.055,.24,.116),.45)
+vessel('Stoneware pot',.075,.756,1.0225,[(.04,0),(.044,.005),(.056,.092),(.054,.095),
+       (.05,.095),(.049,.092),(.038,.009)],RUST)
+cylinder('Soil',(.075,.756,1.103),(.075,.756,1.104),.048,OAK_EDGE,STUDY,48)
+for i in range(14):
+    a=math.tau*i*.382
+    length=.054+.02*math.cos(i)
+    dx,dy=length*math.cos(a),length*math.sin(a)
+    top=1.146+.009*i
+    curve('Stem',[(.075,.756,1.1),(.075+dx*.4,.756+dy*.4,top-.018),
+                  (.075+dx,.756+dy,top)],.0016,leaf,STUDY)
+    blade=sphere('Leaf',(.075+dx,.756+dy,top),(.078,.045,.009),leaf if i%3 else FABRIC,STUDY)
+    blade.rotation_euler=(.23*math.cos(i),-.3,a)
 # Desk lamp, hinged arm, conical shade and warm LED.
 cylinder('Lamp · weighted base',(-.52,.37,.7625),(-.52,.37,.795),.085,METAL,STUDY,32,r2=.073)
 cylinder('Lamp · lower arm',(-.52,.37,.79),(-.48,.34,1.03),.012,METAL,STUDY)
@@ -260,7 +345,7 @@ def camera(name,loc,target,ortho=None,lens=52):
     else:o.data.lens=lens
     return o
 maincam=camera('Camera · whole student corner',(1.21,-3.35,2.59),(-.10,.11,1.02),3.57)
-detailcam=camera('Camera · desktop detail',(.62,-.86,1.55),(.313,.134,.801),.64)
+detailcam=camera('Camera · desktop detail',(.62,-.86,1.55),(.338,.14,.801),.74)
 
 scene.render.engine='CYCLES'
 scene.cycles.samples=20

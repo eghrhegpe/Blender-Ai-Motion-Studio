@@ -6,7 +6,7 @@ A first-pass editable Japanese schoolbag concept, built in Blender 4.3.2 as a pr
 
 - `randoseru-study.blend` — three Scenes: closed product views, open cavity, and static fit against a neutral mannequin proxy.
 - `build_randoseru.py` — reproducible native Blender asset builder.
-- `renders/` — three-quarter front, side, padded back, open cavity, and proxy fit images.
+- `renders/` — three-quarter front, side, padded back, open cavity, proxy fit and slip-pocket images.
 
 The main shell is modeled at 260 × 200 × 340 mm with a 4 mm wall. It has a real open mouth and interior floor, separate lining/divider, side pockets, a connected L-shaped flap, independent lock parts, piping, handle, support pads, and strap pieces.
 
@@ -28,8 +28,12 @@ blender -b --factory-startup --python-exit-code 1 --python workbench/randoseru/b
 
 ## Finish revision
 
-The curved flap now carries a rolled edge, double saddle stitching and brass twist catch. Opening the flap moves those parts together. Leather grain uses a procedural bump map. The side pockets remain solid styling pieces, and shoulder straps belong to the proxy scene. The five 720 px Cycles previews received a light edge-preserving noise reduction pass after rendering (ImageMagick, run here):
+The curved flap now carries a rolled edge, double saddle stitching and brass twist catch. Opening the flap moves those parts together. Leather grain uses a procedural bump map. Shoulder straps belong to the proxy scene. The six 720 px Cycles previews received a light edge-preserving noise reduction pass after rendering (ImageMagick, run here):
 
 ```sh
 mogrify -selective-blur 2x1+15% renders/*.png
 ```
+
+## Side storage
+
+Both slip pockets have separate outer and inner floor caps and a bound open lip. The 16 × 122 × 125 mm pocket body encloses a nominal 12 × 118 × 123 mm cavity before rolled trim, with a 2 mm wall and base. A brass ring sits above the centre of the opening, so insert narrow items off-centre. The right pocket holds an independent 3 × 23 × 160 mm ruler with a 150 mm scale. Select `Removable ruler · 150 mm scale` and translate +Z by 0.13 m to lift it out. The accessory is part of the shared product collection in all views.

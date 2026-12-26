@@ -6,6 +6,8 @@ The scene includes the editable room corner, window, desk, chair, lamp, books, n
 
 Open `student-study-corner.blend` in Blender. Use frames 1, 25, and 41 for closed, 65° and 105° poses. The tin root converts millimetres to metres. Review `renders/after-school-corner.png` for the full composition and `renders/after-school-detail.png` for the props on the desk.
 
+The mug, pencil holder and glasses case have hollow interiors. The appended bag includes the removable ruler. The eyewear retains both hinge pivots. Extend the playback end to 141 to see the temples fold after the tin sequence.
+
 Rebuild from the repository root:
 
 ```sh
