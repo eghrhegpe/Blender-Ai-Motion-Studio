@@ -339,7 +339,7 @@ def layout(t,a):
  def vec(*v):return zoom*np.dot(right,v),-zoom*np.dot(up,v)
  return right,up,eye,zoom,close,origin,vec
 
-def frame(t,view=None):
+def frame(t,view=None,chrome=True):
  perf.inc('film.frame')
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
  # Freeze dynamic rows only when a second consumer can reuse packing.
@@ -402,6 +402,9 @@ def frame(t,view=None):
    elif axis_name=='X' and angle:
     pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
     d.line(pts,orange,4)
+ # 接缝：到这一行为止，模型、选区、放大镜、方向引导都已画完，旧版顶栏/右栏还没落笔。
+ # chrome=False 直接返回这块 960×810 视口，交给固定 V8 overlay 去画顶栏、键帽、尺寸和进度条。
+ if not chrome:return im
  canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im);d=ImageDraw.Draw(canvas)
  def txt(x,y,l,n=20,col=white,anchor='lm',b=True):d.text((x,y),l,font=font(n,b),fill=col,anchor=anchor)
  def rect(x,y,w,l,fill,r=0):d.rounded_rectangle((x,y,x+w,y+l),r,fill)
