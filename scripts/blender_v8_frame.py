@@ -21,6 +21,15 @@ SHARP = os.environ.get("MOTION_STUDIO_SHARP",
 MODULE = os.environ.get("MOTION_STUDIO_V8", "/tmp/v8/lesson-visuals.mjs")
 
 
+def dimension(film, step):
+    """这一步结束时的几何读数：直接用快照顶点算包络，不引用别的通道。"""
+    import numpy as np
+    rows = film.data(film.starts[step] + film.duration(film.S[step]["op"]) / 2)[2]
+    pts = np.vstack([np.asarray(p)[:, :3].reshape(-1, 3) for p in rows if len(p)])
+    size = pts.max(0) - pts.min(0)
+    return "尺寸 " + " × ".join("%.4f" % v for v in size) + " m"
+
+
 def hud(facts, out_png):
     payload = Path(out_png).with_suffix(".facts.json")
     payload.write_text(json.dumps(facts, ensure_ascii=False), encoding="utf-8")
@@ -58,16 +67,27 @@ def main():
         fps = m.get("fps", 30)
         last = m["steps"][-1]
         total = last["start"] + last["length"]
-        chapter = m["chapters"][film.S[step].get("chapter", 1) - 1]
+        ch = m["steps"][step].get("chapter", 1)
+        chapter = m["chapters"][min(max(int(ch), 1), len(m["chapters"])) - 1]
+        chapters, seen = [], set()
+        for st in m["steps"]:
+            if st["chapter"] in seen:
+                continue
+            seen.add(st["chapter"])
+            chapters.append({"phase": st["chapter"], "start": st["start"],
+                             "label": "%02d" % st["chapter"]})
     else:
-        keys, detail, fps, total, chapter = [], "", 30, None, ""
+        keys, detail, fps, total, chapter, chapters = [], "", 30, None, "", []
     total = total or int(sum(film.duration(s["op"]) / 2 for s in film.S) * fps) + 2 * fps
 
     facts = {"W": W, "H": H, "fps": fps, "totalFrames": total,
              "index": int(t * fps), "phase": film.S[step].get("chapter", 1),
              "title": film.L.get("title", ""), "credit": film.L.get("brand", "Blender") + " · 原生视口",
+             "chapters": chapters,
              "theme": chapter, "opTitle": film.S[step].get("title", ""),
-             "status": "等效按键", "keys": keys, "detail": detail}
+             "status": "等效按键", "keys": keys,
+             # 有键帽时 overlay 把 detail 与 value 画在同一行，二者只留一个
+             "detail": detail if keys else "", "value": "" if keys else dimension(film, step)}
     hud(facts, Path(out).with_suffix(".hud.png"))
 
     final = Image.alpha_composite(canvas.convert("RGBA"),
