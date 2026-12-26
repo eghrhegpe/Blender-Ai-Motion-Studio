@@ -77,3 +77,26 @@ test('auto detail uses a genuinely larger native crop with full frame context an
  assert.deepEqual(detailTransitionForHold(0,20,true).contextTransform,{left:0,top:0,width:1280,height:720});
  assert.deepEqual(detailTransitionForHold(19,20,true).contextTransform,{left:0,top:0,width:1280,height:720});
 });
+
+test('tight auto detail preserves context size while genuinely improving N19 foundation crop',()=>{
+ const close=[310.8847922942156,218.6949488896854,1051.3948242562744,621.7307441398221];
+ const target=[264.0541161483032,338.46190107209486,531.4262791468857,495.8652334748018];
+ const crop=detailCrop(close,1280,720,true,true);
+ assert.equal(crop[2],752);
+ const transform=detailTransitionForHold(5,20,true).contextTransform;
+ assert.equal(transform.width,752);
+ assert.equal(verifyReservedPanel({...detailPanelPosition,width:386,height:250},transform),true);
+ const ratio=Math.min((close[2]-close[0])*370/crop[2]/(target[2]-target[0]),(close[3]-close[1])*208/crop[3]/(target[3]-target[1]));
+ assert.ok(ratio>=1.25);
+ assert.ok(crop[0]<=close[0]&&crop[1]<=close[1]&&crop[0]+crop[2]>=close[2]&&crop[1]+crop[3]>=close[3]);
+});
+
+test('tall native target fills portrait popover without shrinking overview',()=>{
+ const close=[455.2704548950095,93.68078377428895,808.5846615403841,588.4180007747433];
+ const crop=detailCrop(close,1280,720,true,true,true);
+ assert.deepEqual(crop.slice(2),[375,500]);
+ const transform=detailTransitionForHold(5,20,true).contextTransform;
+ assert.equal(transform.width,752);
+ assert.equal(verifyReservedPanel({...detailPanelPosition,width:256,height:362},transform),true);
+ assert.ok(crop[0]<=close[0]&&crop[1]<=close[1]&&crop[0]+crop[2]>=close[2]&&crop[1]+crop[3]>=close[3]);
+});

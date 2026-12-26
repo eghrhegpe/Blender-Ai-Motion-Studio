@@ -261,10 +261,11 @@ jobs:
           $out=Join-Path $env:RUNNER_TEMP 'v8-render'
           $semanticArgs = @()
           if ($env:MATERIAL_ANNEX -eq 'true') {
-            node scripts/arachne_native_render.mjs --mode legacy-fixed --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1 --material-annex-proof 1
+            node scripts/arachne_native_render.mjs --mode legacy-fixed --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --seconds-per-part 1 --material-annex-proof 1 --chapter-index (Join-Path $inputDir "chapter-plans/chapter-index.json")
           } else {
             if ($env:FULL_CHAPTER -eq 'true') {
               Copy-Item (Join-Path $inputDir "chapter-plans/$env:PLAN_FILE") (Join-Path $inputDir "camera-plan.json")
+              $semanticArgs += "--chapter-index"; $semanticArgs += (Join-Path $inputDir "chapter-plans/chapter-index.json")
             } elseif ($env:SCENE -eq 'n20') { $semanticArgs += "--native-placement"; $semanticArgs += "1" }
             node scripts/arachne_native_render.mjs --mode directed-proof --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto @semanticArgs
           }

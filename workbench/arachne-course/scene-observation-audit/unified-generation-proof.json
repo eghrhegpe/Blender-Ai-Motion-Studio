@@ -1,0 +1,104 @@
+{
+  "schema": "bams-unified-generation-experiment-summary-v1",
+  "status": "proof-only-except-nightstand-presentation-selection",
+  "sourceBase": "f7e1b2bb93b7c20deb1288e5ddb56f78ee116d09",
+  "n19": {
+    "introChapterProofVideo": {
+      "file": "lesson.mp4",
+      "bytes": 1112487,
+      "sha256": "4a98517a57578ac14d85d4f3f99b48fd1f4119bab9323b0b89e507833e93d6a9"
+    },
+    "introProof": {
+      "captureReportSha256": "e46e2da0258ced330fbe575d37846aa051222b8df5fae3023ad6369672db6932",
+      "introReportSha256": "cc3ea05006ac4c1d3ed699c84a67e5380bee23446671ada320a3955365a4c739",
+      "bodyVideoSha256": "8e93b8e2f6707f36778c89488c1465a1feb1f3f174c3682a9fb9d2aaf2b2a9bf",
+      "bodyManifestSha256": "034b2e0719e507bc982174775a966e44e90884d8abf25c379efe75f0a256c64a",
+      "bodyDecodedSha256": "8d2b9fa40d800083d378fc03bef414ee7556bd0daa3e019d72b2daf4724616e0",
+      "introDecodedSha256": "f577211b5d5f5ef53be9b5c5dad058e559f9dded2f1bdfae08b0c6a650d49296",
+      "joinedDecodedSha256": "de52fb23248d3f2099491030464c015bbfb2f4626029c8062b412ac919c03a4e",
+      "coverFrame": 0,
+      "coverSha256": "583e53a946e20c917241965193224e3449d6137a98e3232ae1c6fe0cdf2d9b94",
+      "maxRGB8MAE": 2.131172839506173
+    },
+    "sourceStateCount": 829,
+    "firstChapter": {
+      "nativeCaptures": 48,
+      "encodedFrames": 96,
+      "minProjectedMagnification": 1.2765772229521977,
+      "proofSha256": "bd6c1473ba0dc5e70de1eb380d5235e5113c75b00eab3d020606f51d8b47aaf1"
+    },
+    "secondChapter": {
+      "nativeCaptures": 60,
+      "encodedFrames": 120,
+      "minProjectedMagnification": 1.4351605050789193,
+      "proofSha256": "67805eb4de555687873bb379e72f5c2c1b105d136028038fad85bf0f901c84ed",
+      "presentationClock": {
+        "kind": "verified-chapter-index-v1",
+        "chapterIndexSha256": "41c6688df6b47d3ef05e01ff12f98c871d24a8c7abfb36d9f26605025b755ebb",
+        "startFrame": 96,
+        "endFrame": 216,
+        "totalFrames": 17652
+      }
+    }
+  },
+  "n21": {
+    "diagnosticReportSha256": "298213e266713abf31cefc900b83a295d84e0586cb60f741e6cc426e0fe444b1",
+    "videoSha256": "1c256784f3efd45218916c04a6d3b90c02b5db01960c1a34aed4a978f1dd213c",
+    "scope": "three genuine native fixed states, 72 frames; not directed full chapter"
+  },
+  "n29": {
+    "binding": {
+      "schema": "bams-procedural-intro-v1",
+      "status": "passed",
+      "fps": 24,
+      "leadFrames": 72,
+      "geometryFrames": 318,
+      "totalFrames": 390,
+      "seconds": 16.25,
+      "introSha256": "60312b348e67097048688f51db55238ed006865f2e24c55322460297f21d29c6",
+      "geometrySha256": "cff39cc3658e9a22123fa1d3212b023d542edc50fa78cebce0bfcb0bc8aa4ce6",
+      "videoSha256": "5d50c3eb1abd7d3b4ba8639ca032a32fe73d0088f86f87cce29090e672e7ef1f",
+      "videoBytes": 203031,
+      "decodedFramesIdentical": 390,
+      "decodedGeometryFramesIdentical": 318,
+      "mode": "stream-copy; decoded frame hashes matched exactly"
+    },
+    "sourceArchiveSha256": "90d47a08841eaf016744528b7fc9c21b33776272f6e202b4c9c97282c65c522d",
+    "exactCheckpoints": 12
+  },
+  "n24": {
+    "binding": {
+      "schema": "bams-procedural-intro-v1",
+      "status": "passed",
+      "fps": 24,
+      "leadFrames": 72,
+      "geometryFrames": 1584,
+      "totalFrames": 1656,
+      "seconds": 69.0,
+      "introSha256": "feafcf3ee221ae96386deda65eccd511d8b7ff804f96ec2d13171cbf440104f6",
+      "geometrySha256": "866244b109a3b4c0df57a60901bb90a1cd958e47d11da3ebd2d7423c0dce599e",
+      "videoSha256": "d1aee890f637359c9c4b0fbd876862873788ca3f865585dcb6e23c5ef8ce14d0",
+      "videoBytes": 700070,
+      "decodedFramesIdentical": 1656,
+      "decodedGeometryFramesIdentical": 1584,
+      "mode": "stream-copy; decoded frame hashes matched exactly"
+    },
+    "sourceArchiveSha256": "0167c5ba0c15a2b18d4e7f21ba8674adf62c8f928eabc24e24307c90c5f8c13f",
+    "exactCheckpoints": 58,
+    "visibleAnchors": 57,
+    "scope": "separate historical exact evaluator and current native renderer"
+  },
+  "nightstand": {
+    "proofSha256": "4f56c750b9980604246039e9830596567a7320518c8236a4d5520e9d172aae49",
+    "silentSha256": "afb8fe6f98fd04d06ab17ad9ae1c517148b53667d6dd2761bcc89cffcc170a09",
+    "mobileSilentSha256": "f0d14fc26d6996bf04c994aab2610f735a01dfc2e1267bce274ec551c1ca3bdb",
+    "browserEvidenceSha256": "b6c9240d80184d0f1bca2f91f65729d5fee36303c097470e319b2eab4979dd45",
+    "frames": 3908,
+    "steps": 48,
+    "detailFrames": 428,
+    "verifiedCueStops": 231,
+    "sourceCommit": "f7e1b2bb93b7c20deb1288e5ddb56f78ee116d09",
+    "releasePlan": "course-nightstand-V6",
+    "actualReleaseCreated": false
+  }
+}

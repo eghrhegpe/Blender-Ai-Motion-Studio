@@ -384,6 +384,11 @@ def combine(args):
         v=folder/'lesson.mp4';require(sha(v)==manifest['video']['sha256'] and v.stat().st_size==manifest['video']['bytes'],'shard video changed')
         vp=video_probe(v,manifest['encodedFrameCount'],args.width,args.height)
         if chapter_index:
+            require(manifest.get('presentationClock')==dict(kind='verified-chapter-index-v1',
+                chapterIndexSha256=sha(args.plan),startFrame=encoded_cursor,
+                endFrame=encoded_cursor+manifest['encodedFrameCount'],
+                totalFrames=sum(e['encodedFrameCount'] for e in desc['entries'])),
+                'chapter presentation clock mismatch')
             require(manifest.get('encodingPolicy')=='proof-cfr-no-b-v1' and
                     vp['streams'][0].get('has_b_frames')==0,
                     'chapter proof requires independently verified no-B-frame encoding')
@@ -434,6 +439,10 @@ def combine(args):
     manifest={'schema':'arachne-native-v8-merged-v1','scene':args.scene,'mode':args.mode,'layout':args.layout,'complete':args.mode=='full','source':digests,'totalSteps':total,'renderedSteps':target,'fps':24,'width':args.width,'height':args.height,'encodedFrameCount':target*24,'frames':all_frames,'shards':shard_reports,'samples':sample_records,'allPNGsBundled':False,'mergedDecodedSampleParity':True,'sampledFramesPerState':2,'video':{'file':video.name,'bytes':video.stat().st_size,'sha256':sha(video)},'videoProbe':probe}
     if directed:
         manifest.update(merged_timing,source=digests,decodedFramesCompared=encoded_cursor)
+        if chapter_index:
+            manifest['encodingPolicy']='proof-cfr-no-b-v1'
+            manifest['presentationClock']=dict(kind='verified-chapter-index-v1',chapterIndexSha256=sha(args.plan),
+                startFrame=0,endFrame=encoded_cursor,totalFrames=encoded_cursor)
         manifest.pop('sampledFramesPerState')
         manifest['publicReleaseEligible']=False
         from_manifest((args.input/'steps.json').read_bytes(),manifest)
@@ -445,6 +454,126 @@ def combine(args):
     print(f'{args.scene}: verified merged {target} native states, {encoded_cursor} video frames')
 
 
+def attach_intro(args):
+    """Prefix a verified registered-scene native orbit to an existing directed
+    proof. Geometry/body video are never re-rendered. The input bundle remains
+    intact and the result stays proof-only, including full source coverage.
+    """
+    from arachne_native_intro_compose import run as compose
+    src=args.bundle.resolve(); out=args.out.resolve()
+    require(not out.exists() and not out.is_relative_to(src) and not src.is_relative_to(out),
+            'intro output overlaps source bundle')
+    check_sums(src)
+    _, proof, _, digests=source(args.input)
+    sb=(args.input/'steps.json').read_bytes()
+    m=load(src/'frame-manifest.json')
+    timing=from_manifest(sb,m)
+    require(m['schema'] in (DIRECTED_MERGED,DIRECTED_PART) and m.get('publicReleaseEligible') is False and
+            m.get('source')==digests and timing['sourceStart']==1 and not timing['introFrameCount'],
+            'intro requires a verified intro-free directed proof starting at source step 1')
+    is_part=m['schema']==DIRECTED_PART
+    if is_part:
+        verify_manifest(args.input,m,1,timing['sourceEnd'],m['width'],m['height'])
+        raw=load(src/'director-preview-manifest.json'); receipt=load(src/'director-proof.json')
+        plan=(src/'director-camera-plan.json').read_bytes()
+        require(canonicalize_preview(raw,receipt,sb,plan)==m,'directed shard receipt mismatch')
+        shard=load(src/'shard-proof.json')
+        parity=shard['decodedCaptureParity']
+        require(shard['range']==m['range'] and shard['source']==digests and shard['verifiedAllPNG'] is True and
+                parity['method']=='directed-capture-span-v1' and parity['decodedFramesCompared']==timing['encodedFrameCount'] and
+                parity['maxMeanAbsoluteRGB8Error']==receipt['maxThumbnailMeanRGB8Error'],'directed shard parity mismatch')
+        m=dict(m,scene=proof['scene'],layout='landscape',samples=shard['samples'])
+    else:
+        require(m.get('scene')==proof['scene'] and m.get('mergedDecodedSampleParity') is True and
+                m.get('decodedFramesCompared')==timing['encodedFrameCount'],'merged proof parity mismatch')
+        require((src/'steps.json').read_bytes()==sb and
+                (src/'source-proof.json').read_bytes()==(args.input/'proof.json').read_bytes(),
+                'intro bundle source bytes mismatch')
+    # A staged part is only a chapter proof, never eligible for publication.
+    for sample in m['samples']:
+        require(sample['file']==f"sample-{sample['step']:06d}.png" and
+                sha(src/sample['file'])==sample['sha256'],'body sample digest mismatch')
+    w,h=m['width'],m['height']; count=timing['encodedFrameCount']
+    require(m.get('layout')=='landscape' and w*9==h*16, 'registered hero supports landscape only')
+    filename=m['video']['file']
+    require(re.fullmatch(r'[a-z0-9-]+\.mp4',filename),'unsafe body video name')
+    body=src/filename
+    require(sha(body)==m['video']['sha256'] and body.stat().st_size==m['video']['bytes'],'body video mismatch')
+    body_probe=video_probe(body,count,w,h)
+    require(body_probe['streams'][0].get('has_b_frames')==0,'body must use no-B-frame proof encoding')
+    with tempfile.TemporaryDirectory() as td:
+        tmp=Path(td); intro=tmp/'hero'
+        # Re-run the existing native-capture title compositor, validating all
+        # 72 source frame digests and actual source archive bindings.
+        compose(args.capture,args.v8_dir/'lesson-visuals.mjs',None,intro,registered_input=args.input)
+        report=load(intro/'intro-report.json')
+        lead=report['frames']
+        require(lead==72 and report['status']=='passed' and report['sourceKind']=='registered-scene'
+                and report['sourceStepsSha256']==digests['stepsSha256']
+                and report['sourceArchiveSha256']==digests['archiveSha256']
+                and report['sourceGLBSha256']==digests['glbSha256'],'registered intro source mismatch')
+        prefix=tmp/'prefix.mp4'
+        subprocess.run(['ffmpeg','-v','error','-n','-framerate','24','-start_number','0',
+            '-i',str(intro/'frames/%04d.png'),'-vf',f'scale={w}:{h}:flags=lanczos',
+            '-frames:v',str(lead),'-c:v','libx264','-threads','2','-preset','veryfast','-bf','0','-crf','20',
+            '-pix_fmt','yuv420p','-an','-movflags','+faststart',str(prefix)],check=True)
+        video_probe(prefix,lead,w,h)
+        # Verify encoded prefix against all actual title composites, then
+        # stream-copy both clips and check the entire ordered decoded sequence.
+        raw=subprocess.check_output(thumbnail_args(prefix,w,h,True)[0]); k=96*54*3
+        ref=subprocess.check_output(['ffmpeg','-v','error','-threads','1','-framerate','24','-start_number','0',
+            '-i',str(intro/'frames/%04d.png'),'-vf',f'scale={w}:{h}:flags=lanczos,scale=96:54:flags=area',
+            '-frames:v',str(lead),'-f','rawvideo','-pix_fmt','rgb24','-'])
+        require(len(raw)==len(ref)==lead*k,'intro encoded parity frame count mismatch')
+        worst=max(sum(abs(x-y) for x,y in zip(raw[i*k:(i+1)*k],ref[i*k:(i+1)*k]))/k for i in range(lead))
+        require(worst<=8,'intro encoded parity failed')
+        combined=tmp/'joined.mp4'; concat=tmp/'concat.txt'
+        require(all("'" not in p.as_posix() and '\n' not in p.as_posix() for p in (prefix,body)),'unsupported concat path')
+        concat.write_text(f"file '{prefix.as_posix()}'\nduration {lead/24:.9f}\nfile '{body.as_posix()}'\nduration {count/24:.9f}\n",encoding='utf-8')
+        subprocess.run(['ffmpeg','-v','error','-n','-f','concat','-safe','0','-i',str(concat),
+            '-c','copy','-movflags','+faststart',str(combined)],check=True)
+        probe=video_probe(combined,count+lead,w,h)
+        stream=hashlib.sha256()
+        prefix_digest=decoded_digest(prefix,w,h,lead,stream)
+        body_digest=decoded_digest(body,w,h,count,stream)
+        require(decoded_digest(combined,w,h,count+lead)==stream.hexdigest(),'intro/body decoded sequence mismatch')
+        # Actual decoded first frame, not an independent cover renderer.
+        cover=tmp/'cover.png'
+        subprocess.run(['ffmpeg','-v','error','-n','-i',str(combined),'-frames:v','1',str(cover)],check=True)
+        output=tmp/'output';output.mkdir()
+        for p in src.iterdir():
+            if p.name not in (filename,'frame-manifest.json','SHA256SUMS'):
+                require(p.is_file() and not p.is_symlink(),'unsafe bundle member')
+                shutil.copyfile(p,output/p.name)
+        if is_part:
+            shutil.copyfile(args.input/'steps.json',output/'steps.json')
+            shutil.copyfile(args.input/'proof.json',output/'source-proof.json')
+        shutil.copyfile(combined,output/filename);shutil.copyfile(cover,output/'cover-frame0.png')
+        shutil.copyfile(intro/'intro-report.json',output/'intro-report.json')
+        shutil.copyfile(args.capture/'capture-report.json',output/'intro-capture-report.json')
+        def shift(row):
+            return dict(row,startFrame=row['startFrame']+lead,endFrame=row['endFrame']+lead)
+        m.update(introFrameCount=lead,introFrames=[dict(file=f'intro-frames/{i+1:06d}.png',startFrame=i,endFrame=i+1,
+            nativeCaptureSha256=r['nativeCaptureSha256'],sha256=r['compositeSha256'])
+            for i,r in enumerate(report['proof'])],frames=[shift(f) for f in m['frames']],
+            samples=[shift(f) for f in m['samples']],encodedFrameCount=count+lead,
+            durationSeconds=(count+lead)/24,decodedFramesCompared=count+lead,videoProbe=probe,
+            video=dict(file=filename,bytes=(output/filename).stat().st_size,sha256=sha(output/filename)),
+            encodingPolicy='proof-cfr-no-b-v1',publicReleaseEligible=False,
+            introProof=dict(captureReportSha256=sha(output/'intro-capture-report.json'),
+                introReportSha256=sha(output/'intro-report.json'),bodyVideoSha256=sha(body),
+                bodyManifestSha256=sha(src/'frame-manifest.json'),bodyDecodedSha256=body_digest,
+                introDecodedSha256=prefix_digest,joinedDecodedSha256=stream.hexdigest(),
+                coverFrame=0,coverSha256=sha(output/'cover-frame0.png'),maxRGB8MAE=worst))
+        # No intro is reported as modeling action; all states shift by exactly 72.
+        from_manifest(sb,m)
+        save(output/'frame-manifest.json',m)
+        require((output/'frame-manifest.json').stat().st_size<=MAX_EVIDENCE_BYTES,'intro evidence exceeds limit')
+        sums(output);check_sums(output)
+        shutil.copytree(output,out)
+    print(f"{proof['scene']}: verified native intro {lead} + body {count} frames, proof-only")
+
+
 def main():
     cli=argparse.ArgumentParser();sub=cli.add_subparsers(dest='cmd',required=True)
     p=sub.add_parser('plan');p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scene',required=True,help='safe catalog scene ID or all');p.add_argument('--mode',choices=['smoke','full'],required=True);p.add_argument('--layout',choices=['landscape','portrait'],required=True);p.add_argument('--shard-size',type=int,default=250)
@@ -454,7 +583,10 @@ def main():
             p.add_argument('--render',type=Path,required=True);p.add_argument('--start',type=int,required=True);p.add_argument('--end',type=int,required=True);p.add_argument('--directed',action='store_true');p.add_argument('--v8-dir',type=Path)
         else:
             p.add_argument('--scene',required=True,help='safe catalog scene ID');p.add_argument('--mode',choices=['smoke','full'],required=True);p.add_argument('--layout',choices=['landscape','portrait'],required=True);p.add_argument('--plan',type=Path,required=True);p.add_argument('--shards',type=Path,required=True)
-    a=cli.parse_args(); {'plan':plan,'shard':shard,'combine':combine}[a.cmd](a)
+    p=sub.add_parser('attach-intro')
+    for name in ('input','bundle','capture','v8-dir','out'):
+        p.add_argument('--'+name,type=Path,required=True)
+    a=cli.parse_args(); {'plan':plan,'shard':shard,'combine':combine,'attach-intro':attach_intro}[a.cmd](a)
 
 
 if __name__=='__main__':main()

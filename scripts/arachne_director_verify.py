@@ -67,9 +67,9 @@ def _alpha_overlap(raw,w,rect):
 def _affine(v,x,y,sx,sy):
     return [k*(sx if i%2==0 else sy)+(x if i%2==0 else y) for i,k in enumerate(v)]
 
-def _expected_crop(rect,w,h,margin=1.16):
+def _expected_crop(rect,w,h,margin=1.16,portrait=False):
     l,t,r,b=rect;cx=(l+r)/2;cy=(t+b)/2
-    cw=min(w,math.ceil(max(r-l,(b-t)*w/h)*margin/16)*16);ch=cw*9//16
+    cw=min(math.floor(min(w/3,h/4))*3,math.ceil(max(r-l+4,(b-t+4)*.75)/3)*3) if portrait else min(w,math.ceil((max(r-l+4,(b-t+4)*w/h) if margin is None else max(r-l,(b-t)*w/h)*margin)/16)*16);ch=cw*4//3 if portrait else cw*9//16
     roundjs=lambda v:math.floor(v+.5)
     left=roundjs(max(0,min(w-cw,cx-cw/2)));top=roundjs(max(0,min(h-ch,cy-ch/2)))
     require(left<=l and top<=t and left+cw>=r and top+ch>=b,'detail crop clips native target')
@@ -105,10 +105,13 @@ def _group_representatives(plan):
     group=plan['sourceGroup']
     return group['repSteps'] if _is_span(plan) else group['layout']['repSteps']
 
-def _detail_layout(plan):
+def _detail_layout(plan,manifest=None):
     # Layout contract derives from the independently verified camera policy,
     # not a claimed manifest width. Historical V6/V7 preserve exact values.
     auto=plan.get('semanticPolicy')=='verified-chapter-semantic-v1' or (plan.get('visibilityClose') or {}).get('policy')=='first-blocked-pair-v1'
+    policy=(manifest or {}).get('detailLayoutPolicy')
+    require(policy in (None,'tight-native-v1','adaptive-native-v2') and (policy is None or auto),'invalid detail layout policy')
+    if policy in ('tight-native-v1','adaptive-native-v2'):return (752,370,208,None)
     return (752,362,204,1.08) if auto else (832,346,195,1.16)
 
 def _linked_detail_steps(plan):
@@ -498,7 +501,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     detail_paths=[];wide_paths=[];magnifications=[];details_rgb_errors=[];context_alpha_errors=[];shown=set();suppressed={};shown_indices=[]
     opaque_seen=set();fade_seen=set();fade_errors=[];context_rgb_errors=[];composite_context_errors=[]
     transition_samples=[];opaque_frames=0;fade_frames=0
-    settled_width,expected_rw,expected_rh,crop_margin=_detail_layout(plan)
+    settled_width,expected_rw,expected_rh,crop_margin=_detail_layout(plan,m)
     backed=m.get('hudBackdrop')==HUD_SCRIM;static=m.get('hudBackdrop')==STATIC_SCRIM;header_error=header_samples=header_contrast=0
     assets=_static_header_assets(m,render,w,h) if static else None
     empty_error=empty_samples=empty_glyph_samples=empty_frames=0
@@ -581,10 +584,12 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         anchor=_values(f['screenAnchor'],2);point=_values(pop['point'],2)
         require(_same(point,_affine([anchor[0]*w,anchor[1]*h],x,y,sx,sy),1.0) and _pixel_in(point,target),'transformed ray anchor mismatch')
         px,py,pw,ph,rw,rh=(pop[k] for k in ('x','y','width','height','rw','rh'))
-        require(all(isinstance(v,int) for v in (px,py,pw,ph,rw,rh)) and rw==expected_rw and rh==expected_rh and pw==rw+16 and ph==rh+42,'popover layout extent mismatch')
+        close_rect=c['rect'];tall=m.get('detailLayoutPolicy')=='adaptive-native-v2' and (close_rect[2]-close_rect[0])/(close_rect[3]-close_rect[1])<.85
+        expected_size=(240,320) if tall else (expected_rw,expected_rh)
+        require(all(isinstance(v,int) for v in (px,py,pw,ph,rw,rh)) and (rw,rh)==expected_size and pw==rw+16 and ph==rh+42,'popover layout extent mismatch')
         require(24<=px and 200<=py and px+pw<=w-24 and py+ph<=h-50 and pw*ph<=w*h*.105,'popover outside V8 safe layout')
         require(not _alpha_overlap(layout,w,(px-8,py-8,px+pw+8,py+ph+8)),'actual popover overlaps native geometry including padding')
-        crop=pop['sourceCrop'];require(crop==_expected_crop(c['rect'],w,h,crop_margin),'popover source crop mismatch')
+        crop=pop['sourceCrop'];require(crop==_expected_crop(c['rect'],w,h,crop_margin,tall),'popover source crop mismatch')
         l,t,sw,sh=crop
         ratio=min((c['rect'][2]-c['rect'][0])*rw/sw/(target[2]-target[0]),(c['rect'][3]-c['rect'][1])*rh/sh/(target[3]-target[1]))
         require(ratio>=1.25,'native detail insufficient projected magnification')

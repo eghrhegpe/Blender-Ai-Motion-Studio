@@ -4,7 +4,7 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const norm=v=>{const l=Math.hypot(...v);if(!Number.isFinite(l)||l<1e-8)throw Error('degenerate native detail camera');return mul(v,1/l)};
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
-export function deriveNativeDetailCamera(camera,bounds,width,height){
+export function deriveNativeDetailCamera(camera,bounds,width,height,tight=false){
  const [lo,hi]=bounds;
  if(!vec(lo)||!vec(hi)||lo.some((v,i)=>v>hi[i])||!vec(camera.eye)||!vec(camera.target)||!vec(camera.up)||!(width>0&&height>0))throw Error('invalid native detail bounds/camera');
  const extent=Math.hypot(...sub(hi,lo));if(extent<1e-6)throw Error('empty native detail bounds');
@@ -20,7 +20,7 @@ export function deriveNativeDetailCamera(camera,bounds,width,height){
   orthoHeight=2*Math.max(...corners.map(v=>Math.max(Math.abs(dot(v,right))/aspect,Math.abs(dot(v,up)))))/margin;
   distance=Math.max(distance,Math.hypot(...sub(camera.eye,camera.target)));
  }else if(camera.projection!=='perspective')throw Error('unsupported native detail projection');
- return {...camera,eye:add(target,mul(back,distance*1.05)),target,up:camera.up.slice(),orthoHeight};
+ return {...camera,eye:add(target,mul(back,distance*(tight?1.02:1.05))),target,up:camera.up.slice(),orthoHeight};
 }
 
 /** Reserve right-hand space without changing/cropping the complete native image. */
@@ -29,6 +29,10 @@ export const contextTransform=Object.freeze({left:12,top:140,width:832,height:46
 // reserved strip. Whole-context resize remains lossless in spatial coverage.
 export const autoDetailContextTransform=Object.freeze({left:12,top:140,width:752,height:423});
 export const autoDetailPanel=Object.freeze({rw:362,rh:204,width:378,height:246});
+// Use the existing reserved strip, not a smaller context. At most 10.5% of the frame.
+export const tightDetailPanel=Object.freeze({rw:370,rh:208,width:386,height:250});
+export const tallDetailPanel=Object.freeze({rw:240,rh:320,width:256,height:362});
+export const tallNativeDetail=rect=>(rect[2]-rect[0])/(rect[3]-rect[1])<.85;
 export function contextPoint(point,t=contextTransform){return point?[t.left+point[0]*t.width/1280,t.top+point[1]*t.height/720]:null;}
 export function contextRect(rect,t=contextTransform){return rect?[...contextPoint(rect.slice(0,2),t),...contextPoint(rect.slice(2),t)]:null;}
 
@@ -36,10 +40,10 @@ export function contextRect(rect,t=contextTransform){return rect?[...contextPoin
 // The V8 generic crop reserves abundant context around the object, which can
 // defeat magnification for elongated boards. Fit the actual second-camera
 // bounding rectangle with 16% total margin and preserve the 16:9 aspect.
-export function detailCrop(rect,w=1280,h=720,auto=false){
+export function detailCrop(rect,w=1280,h=720,auto=false,tight=false,portrait=false){
  if(!Array.isArray(rect)||rect.length!==4||!rect.every(Number.isFinite)||w*9!==h*16||w%16)throw Error('invalid detail crop input');
  const [l,t,r,b]=rect;if(!(0<=l&&l<r&&r<=w&&0<=t&&t<b&&b<=h))throw Error('invalid detail projection');
- const cw=Math.min(w,Math.ceil(Math.max(r-l,(b-t)*w/h)*(auto?1.08:1.16)/16)*16),ch=cw*9/16;
+ const cw=portrait?Math.min(Math.floor(Math.min(w/3,h/4))*3,Math.ceil(Math.max(r-l+4,(b-t+4)*.75)/3)*3):Math.min(w,Math.ceil((tight?Math.max(r-l+4,(b-t+4)*w/h):Math.max(r-l,(b-t)*w/h)*(auto?1.08:1.16))/16)*16),ch=portrait?cw*4/3:cw*9/16;
  const x=Math.round(Math.max(0,Math.min(w-cw,(l+r-cw)/2))),y=Math.round(Math.max(0,Math.min(h-ch,(t+b-ch)/2)));
  if(x>l||y>t||x+cw<r||y+ch<b)throw Error('detail crop clips target');
  return [x,y,cw,ch];

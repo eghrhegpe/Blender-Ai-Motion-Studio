@@ -43,3 +43,22 @@ test('small registration contract rejects bad source flags, bytes and camera wit
  assert.throws(()=>registeredIntroSource({...source,archiveBytes:Buffer.from('wrong')}),/source hash mismatch/);
  assert.throws(()=>registeredIntroSource({...source,editableBytes:json({geometry:{modelSha256:sha(gb)},paint:{renderCamera:{...camera,fov:65}}})}),/archive members mismatch/);
 });
+
+test('registered tutorial fallback is bound to each verified source snapshot', {skip:!process.env.BAMS_N19_INTRO_INPUT},()=>{
+ const root=process.env.BAMS_N19_INTRO_INPUT,arc=process.env.BAMS_N19_INTRO_ARCHIVE;
+ const get=n=>fs.readFileSync(path.join(root,n));
+ const extract=n=>execFileSync('unzip',['-p',arc,n],{maxBuffer:100*1024*1024});
+ const source={proofBytes:get('proof.json'),stepsBytes:get('steps.json'),archiveBytes:fs.readFileSync(arc),
+  glbBytes:get('model.glb'),editableBytes:extract('editable/manifest.json'),registrationBytes:extract('registration/registration.json'),archivedGlbBytes:extract('registration/model.glb')};
+ const valid=registeredIntroSource(source);
+ assert.equal(valid.source.registeredScene,'n19');
+ assert.equal(valid.source.registeredSnapshotFallback,true);
+ assert.equal(valid.source.registeredParts,829);
+ for(const mutate of [p=>p.sourceSnapshotsVerified--,p=>delete p.catalogInputs['tutorial.zip']]){
+  const p=JSON.parse(source.proofBytes);mutate(p);
+  assert.throws(()=>registeredIntroSource({...source,proofBytes:json(p)}),/unverified registered scene source/);
+ }
+ const spec=JSON.parse(source.stepsBytes);spec.chapters[1].sourceSnapshotSha256='bad';
+ const sb=json(spec),proof=JSON.parse(source.proofBytes);proof.stepsSha256=sha(sb);
+ assert.throws(()=>registeredIntroSource({...source,stepsBytes:sb,proofBytes:json(proof)}),/unverified registered scene source/);
+});

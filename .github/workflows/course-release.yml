@@ -423,6 +423,27 @@ jobs:
           ffprobe -v error -show_entries format=duration -of default=nw=1 \
             "releases/$COURSE-$VERSION/lesson.mp4"
 
+      - name: VERIFIED — shared viewer uses exactly the encoded film timing
+        if: steps.existing.outputs.idempotent != 'true' && env.PRESENTATION == 'shared'
+        shell: bash
+        run: |
+          set -euo pipefail
+          GATE=scripts/formal_viewer_timing.py
+          # A manually selected historical course commit predates the gate.
+          # Verify with the exact workflow commit in a separate read-only tree;
+          # never overwrite the frozen build checkout or its input identity.
+          if [ ! -f "$GATE" ]; then
+            GATE_ROOT="$RUNNER_TEMP/formal-viewer-gate"
+            mkdir -p "$GATE_ROOT"
+            git archive "$GITHUB_SHA" scripts engine | tar -x -C "$GATE_ROOT"
+            GATE="$GATE_ROOT/scripts/formal_viewer_timing.py"
+          fi
+          python3 "$GATE" \
+            --course "courses/$COURSE/$COURSE.json" \
+            --proof "releases/$COURSE-$VERSION/shared-render-proof.json" \
+            --html "releases/$COURSE-$VERSION/index.html" \
+            --video "releases/$COURSE-$VERSION/lesson.mp4"
+
       - name: VERIFIED — preflight canonical registry projection before publication
         if: steps.existing.outputs.idempotent != 'true'
         shell: bash

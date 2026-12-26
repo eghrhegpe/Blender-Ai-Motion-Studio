@@ -2,12 +2,21 @@
 import {createHash} from 'node:crypto';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,e)=>{if(!v)throw Error(e)};
+const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
 const integer=n=>Number.isInteger(n)&&n>0;
 const vector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 export function registeredIntroSource({proofBytes,stepsBytes,archiveBytes,glbBytes,editableBytes,registrationBytes,archivedGlbBytes}){
  const proof=JSON.parse(proofBytes),spec=JSON.parse(stepsBytes),editable=JSON.parse(editableBytes);
  const archiveSha=sha(archiveBytes),glbSha=sha(glbBytes);
- check(proof.schema==='arachne-full-derived-v1'&&spec.scene===proof.scene&&proof.allOriginalNodeMappingsVerified===true&&proof.allNonDerivedNumericPBRVerified===true&&proof.snapshotFallback===false&&proof.individualHistoricalFramesAvailable===false,'unverified registered scene source');
+ // The N19 source archive lacks some *historical checkpoint JSONs*; the
+ // derivation verifies the bound tutorial ZIP fallback against every receipt
+ // and cumulative payload. This is not a fallback final GLB or camera.
+ const verifiedTutorialFallback=proof.snapshotFallback===true&&
+   proof.sourceSnapshotsVerified===proof.chapters+1&&digest(proof.catalogInputs?.['tutorial.zip']?.sha256)&&
+   Array.isArray(spec.chapters)&&spec.chapters.length===proof.sourceSnapshotsVerified&&
+   spec.chapters.some(c=>c.sourceSnapshot?.startsWith('tutorial.zip:'))&&
+   spec.chapters.every(c=>/^(source|tutorial)\.zip:/.test(c.sourceSnapshot)&&digest(c.sourceSnapshotSha256));
+ check(proof.schema==='arachne-full-derived-v1'&&spec.scene===proof.scene&&proof.allOriginalNodeMappingsVerified===true&&proof.allNonDerivedNumericPBRVerified===true&&(proof.snapshotFallback===false||verifiedTutorialFallback)&&proof.individualHistoricalFramesAvailable===false,'unverified registered scene source');
  check(proof.stepsSha256===sha(stepsBytes)&&proof.glbSha256===glbSha&&proof.catalogInputs?.['scene.arcd']?.sha256===archiveSha&&spec.sourceArchive?.sha256===archiveSha,'registered scene source hash mismatch');
  check(archivedGlbBytes.equals(glbBytes)&&proof.nativeRenderMetadata?.editableManifestSha256===sha(editableBytes)&&proof.nativeRenderMetadata?.registrationSha256===sha(registrationBytes)&&editable.geometry?.modelSha256===glbSha,'registered scene archive members mismatch');
  check(JSON.stringify(spec.registration)===JSON.stringify(JSON.parse(registrationBytes))&&JSON.stringify(spec.renderCamera)===JSON.stringify(editable.paint?.renderCamera),'registered scene camera/registration mismatch');
@@ -35,5 +44,5 @@ export function registeredIntroSource({proofBytes,stepsBytes,archiveBytes,glbByt
  }
  check(integer(primitiveCount)&&integer(triangleCount),'empty registered scene');
  return {camera,inputSha256:glbSha,geometry:{meshCount:primitiveCount,triangles:triangleCount},
-  source:{sourceDerivedProofSha256:sha(proofBytes),sourceStepsSha256:sha(stepsBytes),sourceEditableManifestSha256:sha(editableBytes),sourceRegistrationSha256:sha(registrationBytes),registeredScene:proof.scene,registeredParts:steps.length,registeredChapters:proof.chapters,sourceCamera:camera}};
+  source:{sourceDerivedProofSha256:sha(proofBytes),sourceStepsSha256:sha(stepsBytes),sourceEditableManifestSha256:sha(editableBytes),sourceRegistrationSha256:sha(registrationBytes),registeredScene:proof.scene,registeredParts:steps.length,registeredChapters:proof.chapters,registeredSnapshotFallback:verifiedTutorialFallback,sourceCamera:camera}};
 }

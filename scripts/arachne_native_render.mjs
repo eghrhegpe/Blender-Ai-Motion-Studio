@@ -7,7 +7,7 @@ import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,v
 import {floatingHudOverlay,nativeDimensionText,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
 import {MEASURED_HUD_SCRIM,makeMeasuredHudBackdrop,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
-import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,autoDetailPanel,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -16,7 +16,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 const run=promisify(execFile),require=createRequire(import.meta.url);
-const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement','--material-annex-proof']);
+const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement','--material-annex-proof','--chapter-index']);
 const argv=process.argv.slice(2),arg={};
 if(argv.length%2)throw Error('Expected flag/value pairs');
 for(let i=0;i<argv.length;i+=2){
@@ -83,6 +83,29 @@ if(director){
  if(prior!==end||director.frames[0].sourceStep!==start)throw Error('Derived preview must retain all source states');
 }
 const captures=director?director.frames.length:count;
+let presentationClock=null, chapterRail=null;
+if(arg['--chapter-index']){
+ if(!proofEncoding)throw Error('Whole-course presentation clock is proof-only');
+ const indexPath=path.resolve(arg['--chapter-index']);
+ if(path.basename(indexPath)!=='chapter-index.json'||path.dirname(indexPath)!==path.join(input,'chapter-plans'))throw Error('Chapter index must be the verified input chapter-plans index');
+ const planner=path.join(path.dirname(fileURLToPath(import.meta.url)),'arachne_director_plan.py');
+ await run(process.platform==='win32'?'python':'python3',[planner,path.join(input,'steps.json'),path.dirname(indexPath),'--verify-existing']);
+ const bytes=await fs.readFile(indexPath),index=JSON.parse(bytes);
+ if(index.schema!=='arachne-native-chapter-index-v1'||index.sourceStepsSha256!==sha(sb)||index.glbSha256!==sha(gb)||index.sourceTotalSteps!==total)throw Error('Whole-course clock source mismatch');
+ chapterRail=[];let pos=0,next=1,selected=null;
+ for(const entry of index.entries){
+  if(entry.start!==next||!Number.isInteger(entry.end)||entry.end<entry.start||!Number.isInteger(entry.encodedFrameCount)||entry.encodedFrameCount<1)throw Error('Invalid whole-course chapter clock');
+  const phase=entry.kind==='fixed-native-material-annex'?spec.glassAnnex?.chapter:spec.steps[entry.start-1]?.chapter;
+  if(!Number.isInteger(phase))throw Error('Unknown whole-course chapter phase');
+  chapterRail.push({phase,start:pos,label:String(phase).padStart(2,'0')});
+  if(entry.start===start&&entry.end===end)selected={entry,offset:pos};
+  pos+=entry.encodedFrameCount;next=entry.end+1;
+ }
+ if(!selected||next!==total+1||selected.entry.encodedFrameCount!==(director?captures*fps/director.fps:count*seconds*fps)||
+    (director?(selected.entry.kind!=='director'||selected.entry.planSha256!==sha(directorBytes)):selected.entry.kind!=='fixed-native-material-annex'))
+  throw Error('Selected render not bound to full chapter clock');
+ presentationClock={kind:'verified-chapter-index-v1',chapterIndexSha256:sha(bytes),startFrame:selected.offset,endFrame:selected.offset+selected.entry.encodedFrameCount,totalFrames:pos};
+}
 const semanticPolicy=director?.semanticPolicy==='verified-chapter-semantic-v1';
 // Full-chapter proof defaults to the same detail and placement as a chapter pilot;
 // no manual override is allowed to silently omit planned evidence.
@@ -132,10 +155,11 @@ if(director){
   if(!plan.chapters.length||plan.chapters.at(-1).phase!==chapter)plan.chapters.push({phase:chapter,start:row.frame*fps/director.fps,label:String(chapter).padStart(2,'0')});
  }
 }
+if(presentationClock){plan.frames={length:presentationClock.totalFrames};plan.chapters=chapterRail;manifest.presentationClock=presentationClock;}
 if(director)manifest.hudPresentation='static-floating-hud-v1';
 let staticHeaderLayout=null;
 if(visibilityClose)manifest.visibilityClose=visibilityClose;
-if(detailSteps.length){manifest.detailSteps=detailSteps;manifest.detailCaptures=[];manifest.detailPresentation='whole-source context ease + fixed independent native closeview fade; unchanged native camera';}
+if(detailSteps.length){manifest.detailSteps=detailSteps;manifest.detailCaptures=[];manifest.detailPresentation='whole-source context ease + fixed independent native closeview fade; unchanged native camera';if(autoDetailLayout)manifest.detailLayoutPolicy='adaptive-native-v2';}
 const write=()=>fs.writeFile(path.join(out,'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'};
 const fmt=a=>a.map(x=>Number(Number(x).toFixed(4))).join(' × ');
@@ -194,6 +218,7 @@ async function compositeFixedNative(row){
  const anchor=row.anchor?row.anchor.map((v,k)=>v*(k?scaleY:scaleX)):null;
  const cue=chapterStart&&!derived?String(s.chapterCue||s.chapterTitle).split('；')[0]:candidate?menu.join(' › '):'';
  const f=derived?{kind:'operation',index:(i+1)*seconds*fps-1,phase:spec.glassAnnex.chapter??spec.chapters.length,confirmed:true,op:{title:'玻璃透射材质导入',status:'独立材质派生 · 最终原生工程状态',keys:[],detail:glassNodes.length+' 块采光板 · KHR_materials_transmission'}}:{kind:'operation',index:(i+1)*seconds*fps-1,phase:s.chapter,active:anchor?i:null,activeLabel:'当前新增 · '+(human||source),confirmed:true,op:{title:'添加'+shape+(human?' · '+human:''),status:(spec.perPartReplayVerified?'逐件 CLI 已验证':'原生 CLI 配方')+(candidate?' · 界面候选未核验':' · GUI 等价步骤未核验'),keys:[],cue,detail:anchor?'':dim,annotation:dim}};
+ if(presentationClock)f.index=presentationClock.startFrame+(i+1-start+1)*seconds*fps-1;
  const r={grid:row.grid.map(a=>a.map((v,k)=>v*(k%2?scaleY:scaleX))),anchors:{active:anchor}};
  const native=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(native).metadata();if(meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
  const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer(),hud=await sharp(overlay(f,r,plan)).resize(width,height).png().toBuffer();
@@ -221,7 +246,7 @@ async function compositeNative(row){
  if(!derived&&chapterCue&&candidate)f.op.value=candidateText;
  if(director){
   const shot=director.frames[row.outputIndex-1],layout=teachingLayoutCue(i+1);
-  f.index=shot.frame*fps/director.fps;
+  f.index=(presentationClock?.startFrame??0)+shot.frame*fps/director.fps;
   f.op.title=(layout&&!shot.representative&&shot.mode==='growth'?'连续新增 · ':'新增 ')+shape;
   const why=(shot.mode===VISIBILITY_CLOSE_MODE?'低机位实拍 · 原生首交核验':directorReason(shot.why))+(shot.why==='first material variant'&&p.material?.color?' '+p.material.color:'');
   f.op.cue=shot.representative?[why,layout].filter(Boolean).join(' · '):layout||'原生步骤 '+(i+1);
@@ -292,14 +317,15 @@ async function compositeNative(row){
    if(pop){
     // A deterministic card position in reserved space eliminates frame-to-frame
     // V8 nearest-position jitter. Retain exact V8 size, locator and overlay.
-    Object.assign(pop,detailPanelPosition,autoDetailLayout?autoDetailPanel:{});
+    const tall=autoDetailLayout&&tallNativeDetail(cached.capture.rect);
+    Object.assign(pop,detailPanelPosition,autoDetailLayout?(tall?tallDetailPanel:tightDetailPanel):{});
     const qx=Math.max(pop.x,Math.min(pop.x+pop.width,pop.point[0])),qy=Math.max(pop.y,Math.min(pop.y+pop.height,pop.point[1]));
     pop.score=Math.hypot(qx-pop.point[0],qy-pop.point[1])+.18*Math.abs(pop.y+pop.height/2-pop.point[1]);
     if(!verifyReservedPanel(pop,t,width,height))throw Error('Unsafe reserved detail placement');
     const halo=await sharp(layoutNative).extract({left:pop.x-8,top:pop.y-8,width:pop.width+16,height:pop.height+16}).ensureAlpha().raw().toBuffer();
     if(hasOccupiedAlpha(halo))throw Error('Detail card safety halo contains model alpha');
     if(!cached.tightCrop){
-     const [left,top,cropWidth,cropHeight]=detailCrop(cached.capture.rect,width,height,autoDetailLayout);
+     const [left,top,cropWidth,cropHeight]=detailCrop(cached.capture.rect,width,height,autoDetailLayout,autoDetailLayout,tall);
      const png=await sharp(cached.detail).extract({left,top,width:cropWidth,height:cropHeight}).resize(pop.rw,pop.rh).flatten({background:"#182a33"}).png().toBuffer();
      cached.tightCrop={sourceCrop:[left,top,cropWidth,cropHeight],png:png.toString("base64")};
     }
@@ -415,7 +441,7 @@ try{
  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
  const html=await fs.readFile(path.join(c,'public/paint.html'),'utf8'),map=html.match(/<script type="importmap">.*?<\/script>/s)?.[0];if(!map)throw Error('Missing native importmap');
  await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname==='/native-capture')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#24343c}</style><body></body>'});return route.continue();});
- await page.exposeFunction('writeNativeFrame',compositeNative);await page.exposeFunction('deriveDetailCamera',deriveNativeDetailCamera);
+ await page.exposeFunction('writeNativeFrame',compositeNative);await page.exposeFunction('deriveDetailCamera',(...args)=>deriveNativeDetailCamera(...args,autoDetailLayout));
  await page.exposeFunction('revealOpaqueCenters',async(data,seeds)=>{
   if(typeof data!=='string'||!data.startsWith('data:image/png;base64,'))throw Error('Expected exact PNG for strict interior scan');
   const png=Buffer.from(data.split(',')[1],'base64'),meta=await sharp(png).metadata();

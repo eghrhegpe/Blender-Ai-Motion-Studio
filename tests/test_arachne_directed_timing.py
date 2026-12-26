@@ -85,7 +85,7 @@ class RealMux(unittest.TestCase):
             frames.append({'step':s,'visible':s,'node':s,'file':f,'sha256':bundle.sha(render/f),'outputFrame':i,
                            'hasHistoricalKeys':False,'startFrame':2*i,'endFrame':2*(i+1)})
         v=render/'lesson.mp4';subprocess.run(['ffmpeg','-v','error','-framerate','12','-i',str(render/'frames/%06d.png'),
-             '-vf','fps=24','-frames:v',str(n*2),'-c:v','libx264','-pix_fmt','yuv420p',str(v)],check=True)
+             '-vf','fps=24','-frames:v',str(n*2),'-c:v','libx264','-bf','0','-pix_fmt','yuv420p',str(v)],check=True)
         video={'file':v.name,'sha256':bundle.sha(v),'bytes':v.stat().st_size}
         raw={'schema':'arachne-directed-preview-v1','renderer':'arachne-native-v8','status':'passed','source':self.digests,
              'range':{'start':start,'end':end},'cameraPlanSHA256':bundle.sha(self.input/'camera-plan.json'),
@@ -129,6 +129,38 @@ class RealMux(unittest.TestCase):
         bad=self.combine('bad');self.assertNotEqual(bad.returncode,0)
         self.assertIn('canonical directed manifest differs',bad.stderr)
 
+    def test_attach_intro_real_mux_and_source_rejection(self):
+        self.render(self.ranges[0],[1,1,2]); self.render(self.ranges[1],[3,3])
+        done=self.combine('body');self.assertEqual(done.returncode,0,done.stderr)
+        capture=self.p/'capture';capture.mkdir()
+        bundle.save(capture/'capture-report.json',{'syntheticFixture':True})
+        def compose(c,v,course,out,registered_input=None):
+            # The native compositor alone is stubbed. The actual renderer is
+            # independently tested on registered N19; this checks the mux/gates.
+            (out/'frames').mkdir(parents=True)
+            rows=[]
+            for i in range(72):
+                f=out/'frames'/f'{i:04}.png';png(f,(i*3,90,150))
+                rows.append({'nativeCaptureSha256':bundle.sha(f),'compositeSha256':bundle.sha(f)})
+            bundle.save(out/'intro-report.json',{'status':'passed','sourceKind':'registered-scene','frames':72,
+                'sourceStepsSha256':self.digests['stepsSha256'],'sourceArchiveSha256':self.digests['archiveSha256'],
+                'sourceGLBSha256':self.digests['glbSha256'],'proof':rows})
+        args=types.SimpleNamespace(bundle=self.p/'body',input=self.input,capture=capture,v8_dir=self.p,out=self.p/'joined')
+        with patch.dict(sys.modules,{'arachne_native_intro_compose':types.SimpleNamespace(run=compose)}):
+            bundle.attach_intro(args)
+            m=bundle.load(args.out/'frame-manifest.json')
+            self.assertEqual(m['introFrameCount'],72);self.assertEqual(m['encodedFrameCount'],82)
+            self.assertFalse(m['publicReleaseEligible'])
+            self.assertEqual(m['frames'][0]['startFrame'],72)
+            self.assertEqual(m['samples'][-1]['startFrame'],78)
+            self.assertEqual(m['introProof']['coverSha256'],bundle.sha(args.out/'cover-frame0.png'))
+            bundle.check_sums(args.out)
+            with self.assertRaisesRegex(ValueError,'intro-free'):
+                bundle.attach_intro(types.SimpleNamespace(**dict(vars(args),bundle=args.out,out=self.p/'again')))
+            body=args.bundle/'steps.json';body.write_text('wrong source');bundle.sums(args.bundle)
+            with self.assertRaisesRegex(ValueError,'source bytes mismatch'):
+                bundle.attach_intro(types.SimpleNamespace(**dict(vars(args),out=self.p/'bad')))
+
 @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'),'FFmpeg required')
 class MaterialAnnex(unittest.TestCase):
     def test_mixed_chapter_actual_mux_with_glass_contract(self):
@@ -167,6 +199,7 @@ class MaterialAnnex(unittest.TestCase):
                 m=dict(schema='arachne-directed-preview-v1' if i==1 else 'arachne-fixed-part-render-v1',
                        renderer='arachne-native-v8',status='passed',source=d,range=dict(start=i,end=i),complete=False,
                        encodingPolicy='proof-cfr-no-b-v1',
+                       presentationClock=dict(kind='verified-chapter-index-v1',chapterIndexSha256=bundle.sha(idx),startFrame=0 if i==1 else 2,endFrame=2 if i==1 else 26,totalFrames=26),
                        provenance=dict(runtimeVersion='0.4.0',v8Commit='853a9a6f6cd2e38b01aee0f79e3d8037efdcc359',native=native),
                        totalParts=1,totalSteps=2,renderedSteps=1,renderedDistinctStates=1,frameCount=1,encodedFrameCount=count,
                        durationSeconds=count/24,fps=24,width=128,height=72,glassObjects=1,glassDerivedStep=2,frames=[frame],video=video)
@@ -198,6 +231,16 @@ class MaterialAnnex(unittest.TestCase):
             self.assertEqual(m['frames'][-1]['sourceStateKind'],'fixed-native-material-annex')
             self.assertEqual((m['frames'][-1]['startFrame'],m['frames'][-1]['endFrame']),(2,26))
             self.assertEqual(m['shards'][-1]['decodedFramesCompared'],24)
+            self.assertEqual(m['presentationClock']['totalFrames'],26)
+            # A visually encoded chapter reset must not enter global merge.
+            tail=shards/'director-proof-shard-n21-000002-000002-landscape'
+            original=bundle.load(tail/'frame-manifest.json');bad_clock=json.loads(json.dumps(original))
+            bad_clock['presentationClock']['startFrame']=0
+            bundle.save(tail/'frame-manifest.json',bad_clock);bundle.sums(tail)
+            args.out=p/'clock-reset'
+            with patch.dict(sys.modules,{'arachne_director_plan':types.SimpleNamespace(write_or_verify_chapters=lambda *a,**k:index)}):
+                with self.assertRaisesRegex(ValueError,'presentation clock mismatch'):bundle.combine(args)
+            bundle.save(tail/'frame-manifest.json',original);bundle.sums(tail)
             # Even a correctly bound fixed-state video may contain B-frames.
             # The chapter merge refuses it rather than silently clipping time.
             tail=shards/'director-proof-shard-n21-000002-000002-landscape'

@@ -15,7 +15,7 @@ import arachne_transaction_visual as v
 TEACHING_HOLD={'retopology':30,'loft':30,'addPrimitive':24,'vertexPatch':36,
                'vertexBevel':36,'extrude':42,'inset':42,'deleteElements':42,
                'subdivideEdges':42,'bridgeEdges':42,'solidify':42,
-               'assignMaterial':18,'matrixFrame':48}
+               'assignMaterial':18,'matrixFrame':48,'duplicateObjects':24,'autoBevel':36}
 
 
 def glb_document(b):
@@ -198,6 +198,85 @@ def verify_material_surface(before_faces,before_owners,after_faces,after_owners)
     v.require(signature(before_faces,before_owners)==signature(after_faces,after_owners),'material operation changed oriented surface geometry')
 
 
+def object_mesh_binding(doc,binary,node):
+    """Compare actual vertex/index attribute rows and material bindings, not names."""
+    nd=doc['nodes'][node];primitives=doc['meshes'][nd['mesh']]['primitives']
+    dtypes={5120:'i1',5121:'u1',5122:'<i2',5123:'<u2',5125:'<u4',5126:'<f4'}
+    dimensions={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
+    # glb_document returns remaining GLB bytes including the BIN chunk header.
+    payload=binary[8:]
+    def accessor(i):
+        a=doc['accessors'][i];view=doc['bufferViews'][a['bufferView']]
+        v.require(not a.get('sparse') and view.get('buffer',0)==0 and a['type'] in dimensions and a['componentType'] in dtypes,'unsupported native attribute')
+        dt=np.dtype(dtypes[a['componentType']]);c=dimensions[a['type']]
+        x=np.ndarray((a['count'],c),dtype=dt,buffer=payload,offset=view.get('byteOffset',0)+a.get('byteOffset',0),strides=(view.get('byteStride',dt.itemsize*c),dt.itemsize))
+        return (a['type'],a['componentType'],a['count'],bool(a.get('normalized')),x.tobytes())
+    return [(pr.get('mode',4),pr.get('material'),accessor(pr['indices']),
+             [(name,accessor(i)) for name,i in sorted(pr['attributes'].items())]) for pr in primitives]
+
+
+def verified_duplicate(op,previous,current):
+    before,bb=glb_document(previous);after,ab=glb_document(current)
+    old=len(before['nodes']);sources=op.get('nodes') or [op['node']]
+    v.require(sources and len(set(sources))==len(sources) and all(type(x) is int and 0<=x<old for x in sources),'invalid duplicate source nodes')
+    v.require(len(after['nodes'])==old+len(sources) and before['materials']==after['materials'],'duplicate object/material count mismatch')
+    offset=np.asarray(op['offset'],dtype=float);v.require(offset.shape==(3,) and np.isfinite(offset).all(),'invalid duplicate offset')
+    for i in range(old):
+        v.require(before['nodes'][i]==after['nodes'][i] and object_mesh_binding(before,bb,i)==object_mesh_binding(after,ab,i),'duplicate modified original object')
+    created=list(range(old,len(after['nodes'])))
+    for src,dst in zip(sources,created):
+        lhs=geometry_matrix(before['nodes'][src]).copy();lhs[:3,3]+=np.array([offset[0],offset[2],-offset[1]])
+        rhs=geometry_matrix(after['nodes'][dst])
+        v.require(np.allclose(lhs,rhs,rtol=0,atol=1e-8) and object_mesh_binding(before,bb,src)==object_mesh_binding(after,ab,dst),'duplicate actual geometry/material/offset mismatch')
+    return set(created),sources,{'createdNodes':created,'sourceNodes':sources,'offsetM':offset.tolist(),'copiedMeshAttributesExact':True}
+
+
+def verified_auto_bevel(op,previous,current,before_faces,before_owners,faces,owners):
+    before,bb=glb_document(previous);after,ab=glb_document(current);n=op['node'];j=op['primitive']
+    v.require(type(n) is int and type(j) is int and len(before['nodes'])==len(after['nodes']) and 0<=n<len(before['nodes']),'auto bevel node count mismatch')
+    pp=before['meshes'][before['nodes'][n]['mesh']]['primitives'];ap=after['meshes'][after['nodes'][n]['mesh']]['primitives']
+    v.require(op.get('uniqueMaterial') is False and before['materials']==after['materials'] and 0<=j<len(pp) and len(ap)==len(pp) and pp[j].get('material')==ap[j].get('material') and np.array_equal(geometry_matrix(before['nodes'][n]),geometry_matrix(after['nodes'][n])),'auto bevel target transform/primitive mismatch')
+    for i in range(len(before['nodes'])):
+        if i!=n:v.require(before['nodes'][i]==after['nodes'][i] and object_mesh_binding(before,bb,i)==object_mesh_binding(after,ab,i),'auto bevel changed unrelated node')
+    ob,oa=object_mesh_binding(before,bb,n),object_mesh_binding(after,ab,n)
+    v.require(all(x==y for k,(x,y) in enumerate(zip(ob,oa)) if k!=j),'auto bevel changed unrelated primitive')
+    a,b=int((before_owners==n).sum()),int((owners==n).sum())
+    width=op.get('mm');segments=op.get('segments')
+    v.require(type(width) in (int,float) and math.isfinite(width) and width>0 and type(segments) is int and segments>=1 and b>a and ob[j]!=oa[j],'auto bevel actual topology or requested width invalid')
+    return {'beforeTriangles':a,'afterTriangles':b,'requestedWidthMm':width,'segments':segments,
+            'scope':'native recipe input width is not evaluated edge width; bystander geometry exact'}
+
+
+def existing_material_color(op, before, after, active):
+    """Derive a display swatch from a verified existing material assignment.
+
+    The native request intentionally carries a name, not a color. The old
+    material must survive unchanged and the destination primitives must really
+    reference it. The sRGB hex describes actual PBR data, not a typed input.
+    """
+    v.require(op.get('mode')=='existing' and 'color' not in op
+              and isinstance(op.get('name'),str) and op['name'] and active and not op.get('parts'),
+              'existing material selection needs independent per-face binding')
+    def unique(doc):
+        matches=[(i,m) for i,m in enumerate(doc.get('materials',[])) if m.get('name')==op['name']]
+        v.require(len(matches)==1,'material name absent or ambiguous')
+        return matches[0]
+    _,old=unique(before);index,actual=unique(after)
+    v.require(old==actual,'existing material properties changed')
+    for node in active:
+        primitives=after['meshes'][after['nodes'][node]['mesh']]['primitives']
+        assigned=[p.get('material')==index for p in primitives]
+        v.require(bool(assigned) and all(assigned),
+                  'existing material not assigned to target')
+    rgba=actual.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])
+    v.require(isinstance(rgba,list) and len(rgba)==4 and
+              all(type(x) in (int,float) and math.isfinite(x) and 0<=x<=1 for x in rgba),
+              'invalid actual material color')
+    def srgb(x):
+        return round(255*(12.92*x if x<=.0031308 else 1.055*x**(1/2.4)-.055))
+    return '#'+''.join(f'{srgb(x):02X}' for x in rgba[:3])
+
+
 def paired_end_redistribution(before, before_owners, after, after_owners, active):
     """Conservative world-coordinate description, not material sliding.
 
@@ -267,6 +346,10 @@ def build(archive,root,title):
         else:
             v.require(recipe_cursor<len(steps) and op==steps[recipe_cursor] and s.get('recipeStep',recipe_cursor+1)==recipe_cursor+1,'operation not bound to embedded recipe');recipe_cursor+=1
             active=set(op.get('nodes') or [op['node']])
+        duplicate_sources=[];duplicate_metrics=None
+        if typ=='duplicateObjects':
+            v.require(prev_bytes is not None,'duplicate has no prior checkpoint')
+            active,duplicate_sources,duplicate_metrics=verified_duplicate(op,prev_bytes,b)
         v.require(active<=set(range(len(nodes))),'invalid target');part=faces[np.isin(owners,list(active))];span=np.ptp(part.reshape(-1,3),axis=0)*1000
         projected=project(faces);anchor=v.visible_anchor(projected,owners,opaque,double,active,alpha)
         q=projected[np.isin(owners,list(active))].reshape(-1,3);targetRect=[float(q[:,0].min()),float(q[:,1].min()),float(q[:,0].max()),float(q[:,1].max())]
@@ -284,6 +367,12 @@ def build(archive,root,title):
                 title_op='两端长度重分配'
                 cue=f"端点 {position_metrics['endShiftMm']:+.1f} mm · 跨度不变"
                 topology_metrics=position_metrics
+        elif typ=='duplicateObjects':
+            title_op='复制并移动';cue=f"{len(active)} 个部件";detail='偏移 '+ ' / '.join(f'{x*1000:+.1f}' for x in duplicate_metrics['offsetM'])+' mm';topology_metrics=duplicate_metrics;hold=TEACHING_HOLD[typ];category='array'
+        elif typ=='autoBevel':
+            v.require(prev_bytes is not None,'bevel has no prior checkpoint')
+            topology_metrics=verified_auto_bevel(op,prev_bytes,b,prev_faces,prev_owners,faces,owners)
+            title_op='自动倒角 · '+op['nodeName'];cue=f"宽度请求 {op['mm']:g} mm · {op['segments']} 段";detail=f"三角面 {topology_metrics['beforeTriangles']} → {topology_metrics['afterTriangles']}";hold=TEACHING_HOLD[typ];category='corner'
         elif typ=='vertexBevel':
             title_op='顶点倒角 · '+op['nodeName'];cue=f"{op['mm']:g} mm · {op.get('segments',1) if op.get('roundCorners') else 1} 段";hold=TEACHING_HOLD[typ];category='corner'
             native_corner=corner_detail(s,c,root,faces,owners,opaque,double,project,alpha,W,H,prev_faces,prev_owners)
@@ -297,6 +386,12 @@ def build(archive,root,title):
             hold=TEACHING_HOLD[typ];category='surface'
         elif typ=='assignMaterial':
             title_op='设置材质 · '+op['name'];hold=TEACHING_HOLD[typ];category='material'
+            existing=op.get('mode')=='existing' and 'color' not in op
+            if existing:
+                v.require(prev_bytes is not None,'missing existing material source state')
+                before_doc,_=glb_document(prev_bytes)
+                color=existing_material_color(op,before_doc,d,active)
+            else:color=op['color']
             if op.get('parts'):
                 v.require(prev_bytes is not None and active=={op['node']},'partial material target not bound to previous prefix')
                 before_doc,_=glb_document(prev_bytes)
@@ -308,9 +403,10 @@ def build(archive,root,title):
                 v.require(len(prev_faces)==count,'material assignment changed actual scene triangle inventory')
                 verify_material_surface(prev_faces,prev_owners,faces,owners)
                 title_op='局部赋材'
-                cue=f"选区 {selected_triangles} 条三角记录 · {op['color']}"
+                cue=f"选区 {selected_triangles} 条三角记录 · {color}"
                 topology_metrics={'selectedTriangleRows':selected_triangles,'beforePrimitives':len(pp),'afterPrimitives':len(nodes[op['node']]['primitives']),'materialName':op['name'],'orientedSurfaceExact':True}
-            else:cue=f"{len(active)} 个部件 · {op['color']}"
+            else:cue=f"{len(active)} 个部件 · {color}"
+            if existing:cue="复用材质 · "+cue
         elif typ=='matrixFrame':
             title_op='存档刚体变换';parts=[f'{len(active)} 个部件'];
             if angles:parts.append('转角 '+ '/'.join(f'{a:g}°' for a in angles))
@@ -322,12 +418,56 @@ def build(archive,root,title):
         elif category!=previous_category:phase+=1
         previous_category=category
         axes={a:[float(right@x),-float(up@x)] for a,x in zip('XYZ',np.asarray([[1,0,0],[0,0,-1],[0,1,0]]))}
-        rows.append({'state':i,'eventIndex':i-1,'phase':phase,'sourceLine':None,'nativeType':typ,'nativeAlphaBounds':bbox,'png':str(png),'nativeCaptureSha256':c['nativeCaptureSha256'],'checkpointSha256':s['sha256'],'sourceFrame':cursor,'hold':hold,'anchors':{'active':anchor,'source':None},'activeNodes':sorted(active),'sourceNodes':[],'targetRect':targetRect,'sourceObjectName':op['nodeName'],'nativePrimitiveShape':op['shape'] if typ=='addPrimitive' else None,'nativeCornerDetail':native_corner,'nativeTopologyMetrics':topology_metrics,'measuredSizeM':measured,'axisDirections':axes,'grid':[],'recipeStep':recipe_cursor if typ!='matrixFrame' else None,'matrixFrameAt':recipe_cursor if typ=='matrixFrame' else None,'committedMeshOperation':typ!='matrixFrame','matrixAnglesDegrees':angles,'matrixTranslationsMm':translations,'op':{'title':title_op,'status':'工程配方复现 · 非录屏','keys':[],'cue':cue,'detail':detail,'annotation':detail}});cursor+=hold;prev_bytes=b;prev_faces=faces;prev_owners=owners
+        rows.append({'state':i,'eventIndex':i-1,'phase':phase,'sourceLine':None,'nativeType':typ,'nativeAlphaBounds':bbox,'png':str(png),'nativeCaptureSha256':c['nativeCaptureSha256'],'checkpointSha256':s['sha256'],'sourceFrame':cursor,'hold':hold,'anchors':{'active':anchor,'source':v.visible_anchor(projected,owners,opaque,double,set(duplicate_sources),alpha) if duplicate_sources else None},'activeNodes':sorted(active),'sourceNodes':duplicate_sources,'targetRect':targetRect,'sourceObjectName':op['nodeName'],'nativePrimitiveShape':op['shape'] if typ=='addPrimitive' else None,'nativeCornerDetail':native_corner,'nativeTopologyMetrics':topology_metrics,'measuredSizeM':measured,'axisDirections':axes,'grid':[],'recipeStep':recipe_cursor if typ!='matrixFrame' else None,'matrixFrameAt':recipe_cursor if typ=='matrixFrame' else None,'committedMeshOperation':typ!='matrixFrame','matrixAnglesDegrees':angles,'matrixTranslationsMm':translations,'op':{'title':title_op,'status':'工程配方复现 · 非录屏','keys':[],'cue':cue,'detail':detail,'annotation':detail}});cursor+=hold;prev_bytes=b;prev_faces=faces;prev_owners=owners
     v.require(recipe_cursor==len(steps) and frame_cursor==len(frames),'incomplete embedded recipe')
     chapters=[]
     for r in rows:
         if not chapters or chapters[-1]['phase']!=r['phase']:chapters.append({'phase':r['phase'],'sourceFrame':r['sourceFrame'],'label':f'{r["phase"]:02}'})
     return {'schema':'bams-native-archive-prefix-v1','status':'passed','scope':'exact archive-only recipe prefix and stored rigid frame; newly derived teaching duration, no historical GUI or authoring receipts','title':title,'width':W,'height':H,'fps':24,'sourceFrames':cursor,'sourceArchiveSha256':v.sha(archive),'sourceGLBSha256':final,'replayReportSha256':v.sha(rp),'nativeReportSha256':v.sha(cp),'v8GitBlob':v.V8_BLOB,'recipeOperations':len(steps),'storedMatrixFrames':len(frames),'finalMeshObjectCount':len(nodes),'finalPrimitiveCount':primitive_count,'chapters':chapters,'rows':rows}
+
+def bind_source_timing(plan,course,film):
+    """Use the original verified procedural clock iff every state is sampled.
+
+    This remains an archive-derived render. It neither claims that the new
+    captures are the original pixels nor treats a sampled interval as a new
+    historical checkpoint. Sparse-event courses must keep their distinct clock.
+    """
+    from film_timing_query import project_procedural_bound
+    from engine.procedural_contract import load_bound
+    course=Path(course).resolve();film=Path(film).resolve()
+    bound=load_bound(course,media_path=film,require_media=True)
+    timing=project_procedural_bound(bound)
+    events=bound['events'];rows=plan['rows']
+    source=bound['course']['evidence']
+    payload=v.load(course.parent/'events.json')
+    evidence=payload.get('nativeEvidence',{})
+    v.require(bound['media_verified'] and bound['media_metrics_verified']
+              and timing['fps']==plan['fps']==24 and timing['allSourceStepsSampled']
+              and plan['storedMatrixFrames']==0 and plan['recipeOperations']==len(rows)==len(events)==len(timing['steps'])
+              and evidence.get('archiveSha256')==plan['sourceArchiveSha256']==payload.get('sourceArchiveSha256')
+              and evidence.get('registeredGlbSha256')==plan['sourceGLBSha256']
+              and evidence.get('allCheckpointsByteExact') is True,'original native source clock is not fully bound')
+    result=copy.deepcopy(plan)
+    result['sourceFrames']=timing['encodedFrameCount']
+    for i,(row,event,span) in enumerate(zip(result['rows'],events,timing['steps'])):
+        v.require(span['step']==event['index']==row['eventIndex']==i and row['state']==event.get('nativeStateIndex')==event.get('nativeRevision')==i+1
+                  and row['committedMeshOperation'] is True
+                  and row['nativeType']==event.get('nativeType')
+                  and row['checkpointSha256']==event.get('checkpointSha256')
+                  and span['sampleFrames']==[span['startFrame']]
+                  and (i>0 or span['startFrame']==0),'original sampled event identity differs')
+        row['sourceFrame']=span['startFrame']
+        row['hold']=span['endFrame']-span['startFrame']
+    result['chapters']=[]
+    for i,ch in enumerate(bound['course']['chapters'],1):
+        start,end=ch['steps']
+        for row in result['rows'][start:end+1]:row['phase']=i
+        result['chapters'].append({'phase':i,'sourceFrame':result['rows'][start]['sourceFrame'],'label':f'{i:02}'})
+    result['sourceTiming']={'sourceCourseSha256':v.sha(course),'sourceEventsSha256':source['events']['sha256'],
+                            'sourceTimelineSha256':source['timeline']['sha256'],'sourceFilmSha256':source['film']['sha256'],
+                            'sourceFrames':timing['encodedFrameCount'],'sampledStates':len(events)}
+    return result
+
 
 if __name__=='__main__':
     import argparse
@@ -336,14 +476,23 @@ if __name__=='__main__':
     parser.add_argument('title');parser.add_argument('out',type=Path)
     parser.add_argument('--reference-archive',type=Path)
     parser.add_argument('--verify-reference-pacing',action='store_true')
+    parser.add_argument('--source-course',type=Path);parser.add_argument('--source-film',type=Path)
+    parser.add_argument('--verify-source-timing',action='store_true')
     a=parser.parse_args()
-    if a.verify_reference_pacing:
+    v.require(bool(a.source_course)==bool(a.source_film) and not (a.source_course and a.reference_archive),'source timing and reference pacing are distinct clocks')
+    if a.verify_source_timing:
+        v.require(a.source_course is not None,'source course/movie required')
+        plan=v.load(a.out)
+        v.require('sourceTiming' in plan and bind_source_timing(plan,a.source_course,a.source_film)==plan,'source timing differs from bound course')
+        print('verified original sampled source clock')
+    elif a.verify_reference_pacing:
         from archive_prefix_pacing import verify_reference_timing
         v.require(a.reference_archive is not None,'reference archive required for pacing verification')
         verify_reference_timing(a.archive,a.reference_archive,a.root if a.root.is_file() else a.root/'replay.json',v.load(a.out))
         print('verified reference prefix and teaching clocks')
     else:
         p=build(a.archive,a.root,a.title)
+        if a.source_course is not None:p=bind_source_timing(p,a.source_course,a.source_film)
         if a.reference_archive is not None:
             from archive_prefix_pacing import prove_reference_prefix,with_reference_timing
             p=with_reference_timing(p,prove_reference_prefix(a.archive,a.reference_archive,a.root/'replay.json'))

@@ -8,17 +8,63 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {deriveNativeDetailCamera} from '../../scripts/arachne_native_detail.mjs';
 
-const [runtime,root,profile='cardcase']=process.argv.slice(2);
+const [runtime,root,profile='cardcase',sourceCourse,sourceArchive]=process.argv.slice(2);
 const c=path.join(runtime,'workspace/workbench/console');
 const node=path.join(runtime,'runtime/node/bin/node');
 const browserPath=path.join(runtime,'runtime/browser/chrome-headless-shell');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,e)=>{if(!v)throw Error(e)};
-check(['cardcase','fitted-oblique'].includes(profile),'unknown camera profile');
+const archiveCamera=profile==='archive-camera-report';
+check(['cardcase','fitted-oblique','source-camera','archive-camera-report'].includes(profile)&&Boolean(sourceCourse)===(profile==='source-camera'||archiveCamera)&&Boolean(sourceArchive)===archiveCamera,'unknown camera profile or missing explicit source archive/report');
 const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json')));
 check(build.version==='0.4.0'&&build.sourceDirty===false,'official clean 0.4.0');
 const replay=JSON.parse(await fs.readFile(path.join(root,'replay.json')));
 check(replay.finalByteExact===true,'exact prefix reconstruction required');
+// Reuse the source course's explicitly bound native camera, not a new
+// fitted angle which may expose backface-culled interiors of thin shells.
+let sourceCapture=null;
+if(profile==='source-camera'){
+ const course=JSON.parse(await fs.readFile(sourceCourse)),base=path.dirname(sourceCourse);
+ const bytes=await fs.readFile(path.join(base,'native-report.json'));
+ const eventsBytes=await fs.readFile(path.join(base,'events.json')),timelineBytes=await fs.readFile(path.join(base,'timeline.json'));
+ const events=JSON.parse(eventsBytes),timeline=JSON.parse(timelineBytes),native=JSON.parse(bytes),evidence=events.nativeEvidence;
+ check(course.kind==='procedural'&&sha(eventsBytes)===course.evidence.events.sha256&&sha(timelineBytes)===course.evidence.timeline.sha256&&
+       sha(bytes)===timeline.nativeReportSha256&&sha(bytes)===evidence.captureReportSha256&&
+       native.status==='passed'&&native.sourceOnly===true&&native.sourceGLBSha256===replay.sourceGLBSha256&&
+       evidence.registeredGlbSha256===replay.sourceGLBSha256&&native.sourceArchiveSha256===evidence.archiveSha256&&
+       native.frames.length===replay.rows.length+1&&native.frames[0].empty===true&&
+       events.events.length===replay.rows.length&&native.width===960&&native.height===540,
+       'original native camera report is not bound to the reconstructed course');
+ const rows=native.frames.slice(1);
+ for(const [i,r] of rows.entries()){
+  const recorded=events.events[i],actual=replay.rows[i],camera=r.camera;
+  check(r.index===actual.index&&r.inputSha256===actual.sha256&&recorded.checkpointSha256===actual.sha256&&
+        recorded.nativeType===actual.operation.type&&r.nativeTriangleInventoryMatchesReplay===true&&
+        camera?.projection==='orthographic'&&[camera.eye,camera.target,camera.up].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))&&
+        Number.isFinite(camera.orthoHeight)&&camera.orthoHeight>0&&Number.isFinite(camera.fov),
+        'recorded source camera/state identity differs');
+ }
+ sourceCapture={nativeReportSha256:sha(bytes),cameras:rows.map(r=>r.camera)};
+}
+
+if(archiveCamera){
+ // The archive-only input has no procedural course sidecars. Bind the
+ // preserved native camera report to the exact archive and all reconstructed
+ // native prefix bytes; use the cameras only, never its old rendered pixels.
+ const bytes=await fs.readFile(sourceCourse),native=JSON.parse(bytes),sourceBytes=await fs.readFile(sourceArchive);
+ check(native.status==='passed'&&native.sourceOnly===true&&native.sourceArchiveSha256===sha(sourceBytes)&&
+       native.sourceGLBSha256===replay.sourceGLBSha256&&native.frames.length===replay.rows.length+1&&native.frames[0].empty===true,
+       'original archive camera report does not bind exact reconstructed source');
+ const rows=native.frames.slice(1);
+ for(const [i,r] of rows.entries()){
+  const actual=replay.rows[i],camera=r.camera;
+  check(r.index===actual.index&&r.inputSha256===actual.sha256&&r.nativeTriangleInventoryMatchesReplay===true&&
+        camera?.projection==='orthographic'&&[camera.eye,camera.target,camera.up].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))&&
+        Number.isFinite(camera.orthoHeight)&&camera.orthoHeight>0&&Number.isFinite(camera.fov),'archive source camera/state identity differs');
+ }
+ sourceCapture={nativeReportSha256:sha(bytes),sourceArchiveSha256:native.sourceArchiveSha256,cameras:rows.map(r=>r.camera)};
+}
+
 const width=960,height=540,dir=path.join(root,'native');
 await fs.mkdir(dir);
 const port=await new Promise((ok,err)=>{const s=net.createServer();s.on('error',err);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>ok(p));});});
@@ -52,7 +98,7 @@ try{
   // Preserve the earlier cardcase framing. The opt-in fitted camera derives
   // one common frame from real loader geometry for every stored prefix,
   // including the intermediate rigid frame; no crop or fabricated pose.
-  const cameraPlan=await page.evaluate(async ({profile,files,width,height})=>{
+  const cameraPlan=sourceCapture?{camera:sourceCapture.cameras.at(-1),basis:'verified original source camera readbacks',sourceNativeReportSha256:sourceCapture.nativeReportSha256,...(sourceCapture.sourceArchiveSha256?{sourceArchiveSha256:sourceCapture.sourceArchiveSha256}:{})}:await page.evaluate(async ({profile,files,width,height})=>{
     const T=await import('three');
     if(profile==='cardcase'){
       const target=new T.Vector3(0,0,-.031),eye=target.clone().add(new T.Vector3(.09,.20,-.11)),z=eye.clone().sub(target).normalize();
@@ -60,10 +106,10 @@ try{
       return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight:.113},basis:'preserved cardcase camera'};
     }
     const {createViewportModelLoader}=await import('/viewport-model-loader.mjs');
-    const loader=createViewportModelLoader({embeddedOnly:true}),bounds=new T.Box3();
+    const loader=createViewportModelLoader({embeddedOnly:true}),bounds=new T.Box3();let smallestRadius=Infinity;
     for(const file of files){
       const {scene}=await loader.parseAsync(await(await fetch('/'+file)).arrayBuffer(),'');
-      scene.updateMatrixWorld(true);bounds.union(new T.Box3().setFromObject(scene));
+      scene.updateMatrixWorld(true);const stateBounds=new T.Box3().setFromObject(scene);bounds.union(stateBounds);smallestRadius=Math.min(smallestRadius,Math.max(stateBounds.getSize(new T.Vector3()).length()*.5,.001));
       scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material??[]))m.dispose();}});
     }
     if(bounds.isEmpty())throw Error('empty prefix bounds');
@@ -71,13 +117,16 @@ try{
     const right=new T.Vector3().crossVectors(new T.Vector3(0,1,0),back).normalize(),up=new T.Vector3().crossVectors(back,right);
     const corners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new T.Vector3(x,y,z).sub(target));
     const maxX=Math.max(...corners.map(v=>Math.abs(v.dot(right)))),maxY=Math.max(...corners.map(v=>Math.abs(v.dot(up))));
-    const orthoHeight=2*Math.max(maxY,maxX*height/width)/.72,eye=target.clone().addScaledVector(back,Math.max(.2,bounds.getSize(new T.Vector3()).length()*3));
-    return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight},basis:'common camera fitted to real union of prefix model bounds',bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}};
+    const orthoHeight=2*Math.max(maxY,maxX*height/width)/.72,maxDepth=Math.max(...corners.map(v=>v.dot(back))),requestedDistance=Math.max(.2,bounds.getSize(new T.Vector3()).length()*3),distance=Math.min(requestedDistance,smallestRadius*35);
+    if(!(distance>maxDepth+.002))throw Error('native camera distance cannot fit all prefix geometry within control bound');
+    const eye=target.clone().addScaledVector(back,distance);
+    return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight},basis:'common camera fitted to real union of prefix model bounds, eye distance within every native radius control bound',smallestRadius,requestedDistance,distance,maxDepth,bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}};
   },{profile,files:replay.rows.map(r=>r.file),width,height});
   for(const row of replay.rows){
     const feature=row.cornerFeature?.status==='verified'?row.cornerFeature:null;
     if(feature)check(feature.beforeSha256===row.before&&feature.afterSha256===row.sha256,'corner feature state binding');
-    const detailCamera=feature?deriveNativeDetailCamera(cameraPlan.camera,feature.worldBounds,width,height):null;
+    const requestedCamera=sourceCapture?sourceCapture.cameras[row.index-1]:cameraPlan.camera;
+    const detailCamera=feature?deriveNativeDetailCamera(requestedCamera,feature.worldBounds,width,height):null;
     const result=await page.evaluate(async ({file,camera,detailCamera})=>{
       const [{createViewport},{createViewportModelLoader}]=await Promise.all([import('/viewport3d.mjs'),import('/viewport-model-loader.mjs')]);
       const loader=createViewportModelLoader({embeddedOnly:true}),{scene}=await loader.parseAsync(await(await fetch('/'+file)).arrayBuffer(),'');
@@ -89,7 +138,7 @@ try{
         view.setEnvironment({environment:'soft',environmentStrength:.65,lightStrength:1,ground:false,grid:false,background:'transparent',backgroundColor:'#E5E9DF',exposure:0});
         function captureCamera(requested){
           view.applyCamera(requested);const png=view.capture(),actual=view.readCamera();
-          if(actual.projection!==requested.projection||actual.eye.some((x,k)=>Math.abs(x-requested.eye[k])>1e-6)||actual.target.some((x,k)=>Math.abs(x-requested.target[k])>1e-6)||Math.abs(actual.orthoHeight-requested.orthoHeight)>1e-6||actual.up.some((x,k)=>Math.abs(x-requested.up[k])>1e-6))throw Error('native camera mismatch '+JSON.stringify(actual));
+          if(actual.projection!==requested.projection||actual.eye.some((x,k)=>Math.abs(x-requested.eye[k])>1e-6)||actual.target.some((x,k)=>Math.abs(x-requested.target[k])>1e-6)||Math.abs(actual.orthoHeight-requested.orthoHeight)>1e-6||actual.up.some((x,k)=>Math.abs(x-requested.up[k])>1e-6))throw Error('native camera mismatch '+JSON.stringify({actual,requested}));
           return {png,camera:actual};
         }
         const {png,camera:actual}=captureCamera(camera);
@@ -99,7 +148,7 @@ try{
         scene.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
         return {png,camera:actual,meshCount:meshes,triangleCount:triangles,detail,restored};
       }finally{view.dispose();host.remove();}
-    },{file:row.file,camera:cameraPlan.camera,detailCamera});
+    },{file:row.file,camera:requestedCamera,detailCamera});
     const png=Buffer.from(result.png.split(',')[1],'base64');
     check(png.readUInt32BE(16)===width&&png.readUInt32BE(20)===height&&png[25]===6,'native RGBA dimensions');
     const file=`state-${String(row.index).padStart(3,'0')}.png`;await fs.writeFile(path.join(dir,file),png,{flag:'wx'});
