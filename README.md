@@ -38,6 +38,8 @@ Motion Studio 让 AI 的建模作品与制作过程可以被观察、复现和�
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数以 [命令参考](docs/COMMANDS.md) 为准；查看器操作、引擎边界与发布约定仍以 README 与 [架构边界](docs/ARCHITECTURE.md) 为准。
 
+[工作台建模能力速查](workbench/MODELING.md) · 原生 Blender 调用示例、单位、装配与 Arachne 截面对账。
+
 **仓库布局：**根目录只保留入口脚本和仓库级声明：`studio.py`（静态预检 `check`、预览、构建、打包、`new` 新建课程骨架）、`run_tests.py`（回归测试总入口）、`README.md`、`LICENSE`，以及两份声明清单 `site.json`（静态站）与 `releases.index.json`（唯一正式发布清单，含原生与普通课程）。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages / 发版工作流，`tests/` 放测试与夹具，`scripts/` 放课程库、静态站生成器与发布清单工具，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`experiments/` 保留独立 GUI 键鼠及可见性研究的原路径，`workbench/` 放资产制作与复现实验，`docs/` 放建模、架构、许可范围、交接文档与文档索引（`docs/INDEX.md`）。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
 
 **许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](docs/LICENSE-SCOPE.md)。

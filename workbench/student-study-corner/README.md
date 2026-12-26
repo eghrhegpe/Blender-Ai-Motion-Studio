@@ -16,8 +16,8 @@ blender -b --factory-startup --python workbench/student-study-corner/build_scene
 
 ## Evening study
 
-Play through frame 214. The spectacles fold from 91 to 141, then the window and room lights fade to evening as the drawer slides out 295 mm. It holds from 165 to 190 and returns by 214. For the night composition select `Camera · lamplight` at frame 165, or see [the night render](renders/after-school-night.png). Switch back to the whole-corner camera at frame 41 for the daytime preview.
+Play through frame 262. The spectacles fold from 91 to 141, then the window and room lights fade to evening as the drawer slides out 295 mm. It holds from 165 to 190 and returns by 214. For the night composition select `Camera · lamplight` at frame 165, or see [the night render](renders/after-school-night.png). Switch back to the whole-corner camera at frame 41 for the daytime preview.
 
-The tray, felt liner, dividers and brass pull share the animated slide parent. The bentwood chair and spring-arm lamp are static assemblies. The lamp's practical light is separate from the shade. Move both if repositioning the head.
+The tray, felt liner, dividers and brass pull share the animated slide parent. The drawer has a local Y limit. The lamp has three local Z hinges under a fixed axle frame. From 214 to 238 the base, elbow and head rotate by +12°, +6° and −14°, then return by 262. Set the local Z keys on `Lamp · hinge base`, `elbow` and `head` within ±15°, ±20° and ±30°. The practical light follows the head. Springs are rigid details on each link. See [reach pose](renders/lamp-reach.png) or run `blender -b student-study-corner.blend --python-exit-code 1 -P check_lamp.py` here to check the saved rig.
 
-For the checked-in previews, run `mogrify -selective-blur 3x1.4+21% renders/after-school-*.png` once in this folder after rendering (ImageMagick).
+For the checked-in previews, run `mogrify -selective-blur 3x1.4+21% renders/after-school-*.png renders/lamp-reach.png` once in this folder after rendering (ImageMagick).

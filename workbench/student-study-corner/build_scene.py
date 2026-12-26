@@ -134,7 +134,7 @@ for obj in dst.objects:
     if not obj.parent:
         obj.scale=(.001,)*3
         obj.location=(.262,.005,.7625)
-scene.frame_end=214
+scene.frame_end=262
 scene.frame_set(41)
 
 # Room corner: floor, back wall, left return wall, and a broad window.
@@ -183,6 +183,12 @@ for x in (.168,.552):
 drawer=bpy.data.objects.new('Desk · drawer slide',None)
 FURN.objects.link(drawer)
 drawer.empty_display_size=.04
+drawer.lock_location=(True,False,True)
+drawer.lock_rotation=drawer.lock_scale=(True,True,True)
+slide_limit=drawer.constraints.new('LIMIT_LOCATION')
+slide_limit.owner_space='LOCAL'
+slide_limit.use_min_y=slide_limit.use_max_y=True
+slide_limit.min_y,slide_limit.max_y=-.321,-.026
 drawer.location=(.36,-.026,.564)
 def tray_board(label,loc,size,finish):
     o=cube('Drawer · '+label,loc,size,finish,FURN,.002)
@@ -219,7 +225,7 @@ def student_chair():
         for t in (-1,1):
             foot=(x+s*.021,-.53+t*.19,.006)
             cylinder('Chair · felt glide',(*foot[:2],0),(*foot[:2],.009),.013,OAK_EDGE,FURN)
-            cylinder('Chair · tapered leg',foot,(x,-.53+t*.166,.431),.014,OAK,FURN,32,.021)
+            cylinder('Chair · tapered leg',foot,(x,-.53+t*.166,.431),.014,OAK,FURN,verts=32,r2=.021)
         cube('Chair · side rail',(x,-.53,.406),(.026,.332,.04),OAK,FURN,.005)
         cylinder('Chair · stretcher',(x+s*.013,-.71,.17),(x+s*.013,-.35,.17),.012,OAK,FURN)
         cylinder('Chair · back post',(x,-.723,.438),(x,-.741,.817),.018,OAK,FURN,32,.014)
@@ -382,13 +388,49 @@ def task_lamp():
     elbow=Vector((-.562,.405,1.109))
     head=Vector((-.33,.21,1.248))
     axle=Vector((.195,.232,0)).normalized()
-    for center in (base,elbow,head):
+    # All three pins are parallel. Express each offset in the fixed foot frame.
+    mount=bpy.data.objects.new('Lamp · fixed axle frame',None)
+    STUDY.objects.link(mount)
+    mount.location=base
+    mount.rotation_mode='QUATERNION'
+    mount.rotation_quaternion=axle.to_track_quat('Z','Y')
+    mount.empty_display_size=.02
+    axes=mount.rotation_quaternion.inverted()
+    parent=mount
+    joints=[]
+    for label,offset,limit in [('base',base-base,15),('elbow',elbow-base,20),('head',head-elbow,30)]:
+        joint=bpy.data.objects.new('Lamp · hinge '+label,None)
+        STUDY.objects.link(joint)
+        joint.parent=parent
+        joint.location=axes @ offset
+        joint.empty_display_type='CIRCLE'
+        joint.empty_display_size=.034
+        joint.lock_location=joint.lock_scale=(True,True,True)
+        joint.lock_rotation=(True,True,False)
+        stop=joint.constraints.new('LIMIT_ROTATION')
+        stop.owner_space='LOCAL'
+        stop.use_limit_x=stop.use_limit_y=stop.use_limit_z=True
+        stop.min_z=-math.radians(limit)
+        stop.max_z=math.radians(limit)
+        joints.append(joint)
+        parent=joint
+    bpy.context.view_layer.update()
+
+    def attach_new(before,joint):
+        for part in set(STUDY.objects)-before:
+            part.parent=joint
+            part.matrix_parent_inverse=joint.matrix_world.inverted()
+
+    for center,joint in zip((base,elbow,head),joints):
+        before=set(STUDY.objects)
         cylinder('Lamp · pivot drum',center-axle*.022,center+axle*.022,.016,enamel,STUDY,48)
         for sign in (-1,1):
             v=axle*sign
             cylinder('Lamp · washer',center+v*.022,center+v*.025,.012,brass,STUDY,40)
             cylinder('Lamp · hex bolt',center+v*.025,center+v*.029,.007,METAL,STUDY,6)
-    for a,b in ((base,elbow),(elbow,head)):
+        attach_new(before,joint)
+    for a,b,joint in ((base,elbow,joints[0]),(elbow,head,joints[1])):
+        before=set(STUDY.objects)
         d=b-a
         radial=d.cross(axle).normalized()
         for sign in (-1,1):
@@ -401,6 +443,8 @@ def task_lamp():
             phase=math.tau*i/16
             turns.append(a+(.065+.385*i/320)*d+.006*(math.cos(phase)*axle+math.sin(phase)*radial))
         curve('Lamp · tension spring',turns,.00125,brass,STUDY)
+        attach_new(before,joint)
+    before=set(STUDY.objects)
     axis=Vector((.45,-.25,-1)).normalized()
     def along(t):
         return head+t*axis
@@ -421,9 +465,15 @@ def task_lamp():
         ring=(face.index-1)//96
         face.material_index=2 if ring>=13 else int(ring>=8)
     sphere('Lamp · opal bulb',along(.11),(.053,)*3,WARM,STUDY)
-    return along(.153)
+    attach_new(before,joints[2])
+    for joint,degrees in zip(joints,(12,6,-14)):
+        for frame,value in [(214,0),(238,degrees),(262,0)]:
+            joint.rotation_euler.z=math.radians(value)
+            joint.keyframe_insert(data_path='rotation_euler',index=2,frame=frame)
+    scene.frame_set(41)
+    return along(.153),joints[2]
 
-lamp_light_position=task_lamp()
+lamp_light_position,head_joint=task_lamp()
 
 
 # Small wall shelf, a few books and a pinned note; they frame the window without crowding it.
@@ -446,6 +496,8 @@ fill=area('Soft fill · front',(.1,-1.8,1.65),(0,.2,.8),28,1.5,(.74,.82,1.0))
 rim=area('Rim · upper left',(-1.1,.15,1.7),(-.2,.15,.8),12,.9,(1.0,.84,.65))
 bpy.ops.object.light_add(type='POINT',location=lamp_light_position); bulb=bpy.context.object; bulb.name='Desk lamp · warm practical'
 for c in list(bulb.users_collection):c.objects.unlink(bulb)
+bulb.parent=head_joint
+bulb.matrix_parent_inverse=head_joint.matrix_world.inverted()
 LIGHTS.objects.link(bulb); bulb.data.energy=6; bulb.data.color=(1.0,.59,.30); bulb.data.shadow_soft_size=.025
 
 def camera(name,loc,target,ortho=None,lens=52):
@@ -481,7 +533,7 @@ moon=sunmat.node_tree.nodes['Principled BSDF']
 for key in ('Base Color','Emission Color'):
     dusk(moon.inputs[key],'default_value',tuple(moon.inputs[key].default_value),(.55,.76,1,1))
 dusk(WARM.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'],'default_value',.35,3)
-for f,label in [(41,'Tin open'),(141,'Temples folded'),(165,'Drawer open · night'),(214,'Drawer closed')]:
+for f,label in [(41,'Tin open'),(141,'Temples folded'),(165,'Drawer open · night'),(214,'Drawer closed'),(238,'Lamp · reach'),(262,'Lamp · rest')]:
     scene.timeline_markers.new(label,frame=f)
 scene.frame_set(41)
 
@@ -489,9 +541,10 @@ for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
         area.spaces.active.region_3d.view_perspective='CAMERA'
         area.spaces.active.overlay.show_overlays=False
-for cam,frame,path in ((nightcam,165,RENDERS/"after-school-night.png"),(maincam,41,RENDERS/'after-school-corner.png'),(detailcam,41,RENDERS/'after-school-detail.png')):
+lampcam=camera('Camera · spring arm',(-1.24,-.62,1.39),(-.39,.25,1.01),lens=48)
+for cam,frame,path in ((lampcam,238,RENDERS/'lamp-reach.png'),(nightcam,165,RENDERS/"after-school-night.png"),(maincam,41,RENDERS/'after-school-corner.png'),(detailcam,41,RENDERS/'after-school-detail.png')):
     scene.frame_set(frame)
-    scene.cycles.samples=80 if cam==nightcam else 20
+    scene.cycles.samples=80 if cam==nightcam else 40 if cam==lampcam else 20
     scene.camera=cam; scene.render.filepath=str(path); bpy.ops.render.render(write_still=True)
 scene.camera=maincam; scene.render.filepath='//renders/after-school-corner.png'
 scene['concept']='After school: randoseru on its wall peg; spectacles on books beside an open notebook.'
