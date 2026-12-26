@@ -19,7 +19,7 @@ def digest(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 def safe_name(name):
-    return isinstance(name,str) and re.fullmatch(r'(?:scripts|tools)/[A-Za-z0-9_]+\.(?:py|mjs)',name) is not None
+    return isinstance(name,str) and re.fullmatch(r'(?:scripts|tools)/[A-Za-z0-9_]+\.(?:py|mjs|css)',name) is not None
 
 def validate(mode):
     if mode is None:

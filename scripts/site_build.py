@@ -1470,7 +1470,18 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                 continue
             if mirror["state"] == "ready":
                 split_done = False
-                if plan.split_viewer:
+                # Shared presentations bind the renderer-specific layout and exact
+                # decoded frame poster to the verified Release HTML. The current
+                # split shell discards that style and hardcodes the JPEG, which can
+                # crop the film and break the authoritative poster. Mirror these
+                # self-contained pages verbatim until split supports the full contract.
+                # Select by the published receipt, not today's course setting.
+                shared_release = ((mirror["entry"].get("inputs") or {}).get("presentation") or {}).get("renderer") == "shared"
+                if plan.split_viewer and shared_release:
+                    mirror["player_state"] = "shared-release"
+                    split_reports[cid] = {"state": "shared-release",
+                                          "reason": "preserve verified shared presentation HTML and poster"}
+                elif plan.split_viewer:
                     try:
                         derived, source_ref = derive_split_practice(root, cid, mirror)
                     except Exception as error:  # best-effort: keep the published viewer functional

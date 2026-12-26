@@ -118,12 +118,45 @@ export function verifyPlaneSurface(after,cursor){
   assert(shared.length===2&&Math.abs(corners[shared[0]][0]-corners[shared[1]][0])>1&&Math.abs(corners[shared[0]][1]-corners[shared[1]][1])>1,'plane triangles do not share the actual diagonal');
   assert(triangles.every(t=>near(cross(sub(t[1],t[0]),sub(t[2],t[0])),[0,0,4])),'plane triangle area or upward winding differs');
 }
+// Exact edit-cage translation only: modifiers or changed triangulation which
+// cannot be mapped to both real surface endpoints are declined, not guessed.
+export function verifyEditMove(before,after,b,a,delta){
+ assert(vec(delta,3)&&norm(delta)>0,'invalid edit move vector');
+ topologyState(b);topologyState(a);
+ assert(b&&a&&b.mode===a.mode&&equal(b.e,a.e)&&equal(b.f,a.f)&&equal(b.sel,a.sel)&&a.v.length===b.v.length&&b.f.length>0,'edit move must preserve topology and selection');
+ const chosen=new Set(b.sel[0]);
+ assert(chosen.size>0,'edit move requires selected vertices');
+ const selectedEdges=b.sel[1].flatMap(i=>b.e[i]),selectedFaces=b.sel[2].flatMap(i=>b.f[i]);
+ assert(selectedEdges.concat(selectedFaces).every(i=>chosen.has(i)),'edit move inconsistent vertex/edge/face selection');
+ const modeVertices=b.mode==='EDGE'?selectedEdges:b.mode==='FACE'?selectedFaces:null;
+ if(modeVertices)assert(equal([...new Set(modeVertices)].sort((x,y)=>x-y),[...chosen].sort((x,y)=>x-y)),'edit move selected mode does not own its vertices');
+ assert(a.v.every((p,i)=>near(p,chosen.has(i)?add(b.v[i],delta):b.v[i])),'edit move selected or unselected vertex delta mismatch');
+ assert(Array.isArray(a.origins)&&a.origins.length===b.v.length&&a.origins.every((p,i)=>near(p,b.v[i])),'edit move origin cage differs from before');
+ assert(Array.isArray(a.triangles)&&a.triangles.length===before.length&&before.length===after.length&&a.triangles.length%3===0&&a.triangles.every(i=>Number.isInteger(i)&&i>=0&&i<a.v.length)&&new Set(a.triangles).size===a.v.length,'edit move evaluated triangle correspondence unavailable');
+ assert(a.triangles.every((i,j)=>near(before[j],b.v[i])&&near(after[j],a.v[i])),'edit move evaluated surface differs from source cage');
+ const faces=a.f.map(f=>new Set(f)),counts=faces.map(()=>0),triKeys=new Set();
+ for(let j=0;j<a.triangles.length;j+=3){
+  const tri=a.triangles.slice(j,j+3),owners=faces.map((f,i)=>tri.every(v=>f.has(v))?i:-1).filter(i=>i>=0);
+  const key=tri.slice().sort((x,y)=>x-y).join(',');
+  assert(new Set(tri).size===3&&owners.length===1&&!triKeys.has(key),'edit move triangle not uniquely owned by valid cage face');
+  counts[owners[0]]++;triKeys.add(key);
+ }
+ assert(counts.every((n,i)=>n===a.f[i].length-2),'edit move triangulation coverage differs from cage faces');
+ return chosen.size;
+}
+// A selection-only operation must preserve actual cage and evaluated geometry.
+export function verifyEdgeModeClear(before,after){
+ topologyState(before);topologyState(after);
+ assert(before&&after&&after.mode==='EDGE','edge-mode clear route mismatch');
+ assert(equal(before.v,after.v)&&equal(before.e,after.e)&&equal(before.f,after.f),'edge-mode clear changed actual cage');
+ assert(after.sel.every(g=>g.length===0),'edge-mode clear left selected geometry');
+}
 function measureRoute(d,idx){
  if(d.routeCache.has(idx))return d.routeCache.get(idx);
  const c=d.compiled[idx],original=d.original[idx],seq=c.keys.split(' → '),arg=c.args,op=c.op,b=d.topology[idx-1]??null,a=d.topology[idx]??null;
  const sb=d.snaps[idx],sa=d.snaps[idx+1],creating=['ADD','CYL','PLANE','D'].includes(op),scope=objectScope(d,idx,creating),old=scope.old,active=scope.active;
  const before=objectWorld(d,old),after=objectWorld(d,active);
- const labels={ADD:'添加立方体',PLANE:'添加平面',D:'复制并移动',BOUNDARY:'选择边界',CLEAR:'取消选择',CYL:'添加圆柱',S:'缩放',APPLY:'应用缩放',G:'移动',TAB:'编辑模式',FACE:'选择面',I:'内插',R:'旋转',E:'挤出',ALL:'全选',BEVEL:'倒角',EXIT:'物体模式'};
+ const labels={ADD:'添加立方体',PLANE:'添加平面',D:'复制并移动',PRE:'切换边选择并清空',BOUNDARY:'选择边界',CLEAR:'取消选择',CYL:'添加圆柱',S:'缩放',APPLY:'应用缩放',G:'移动',TAB:'编辑模式',FACE:'选择面',I:'内插',R:'旋转',E:'挤出',ALL:'全选',BEVEL:'倒角',EXIT:'物体模式'};
  assert(labels[op]&&original.cmd.split(' ')[0]===op,'unsupported or inconsistent operation');
  let keys=seq.slice(),menu='',dimension='',dimensionBasis='bound compiled parameters, independently checked actual mesh result',title=labels[op];
  const args=original.cmd.split(' ').slice(1),noargs=()=>assert(arg.length===0&&args.length===0,'unexpected arguments');
@@ -195,7 +228,16 @@ function measureRoute(d,idx){
  }else if(op==='APPLY'){
   noargs();one();same();assert(equal(seq,['Ctrl+A','缩放'])&&near(active[3],[1,1,1])&&near(old[1],active[1])&&near(old[2],active[2]),'apply scale mismatch');keys=['Ctrl+A'];menu='选择「缩放」';dimension='缩放归 1';
  }else if(op==='G'){
-  actual();one();assert(!c.in_edit&&arg.length===2&&equal(seq,['G',...arg,'Enter']),'unsupported move route');const delta=scale(axis(arg[0]),Number(arg[1]));assert(near(active[1],add(old[1],delta))&&near(old[2],active[2])&&near(old[3],active[3])&&equal(d.meshes[old[0]],d.meshes[active[0]])&&samePoints(before.map(p=>add(p,delta)),after),'actual active object move mismatch');dimension=arg[0]+' '+Number(arg[1])*1000+' mm';
+  actual();one();assert(arg.length===2&&equal(seq,['G',...arg,'Enter'])&&finite(Number(arg[1])),'unsupported move route');const delta=scale(axis(arg[0]),Number(arg[1]));
+  dimension=arg[0]+' '+Number(arg[1])*1000+' mm';
+  if(c.in_edit){
+   assert(equal(old.slice(1,4),active.slice(1,4))&&old[3].every(x=>x>0)&&sb.filter(o=>o[0]===old[0]).length===1,'edit move must preserve positive transform and exclusive mesh ownership');
+   const selected=verifyEditMove(before,after,b,a,delta);
+   dimension=arg[0]+' '+Number((Number(arg[1])*1000).toFixed(6))+' mm · '+selected+' 顶点';
+   dimensionBasis='bound global-axis edit move; checked selected/unselected world-coordinate vertices, exact evaluated triangles and unchanged transform';
+  }else{
+   assert(near(active[1],add(old[1],delta))&&near(old[2],active[2])&&near(old[3],active[3])&&equal(d.meshes[old[0]],d.meshes[active[0]])&&samePoints(before.map(p=>add(p,delta)),after),'actual active object move mismatch');
+  }
  }else if(op==='D'){
   actual();assert(!c.in_edit&&old&&arg.length===2&&equal(seq,[c.linked?'Alt+D':'Shift+D',...arg,'Enter'])&&(!c.name||c.name===active[4]),'duplicate recipe or identity mismatch');
   const delta=scale(axis(arg[0]),Number(arg[1]));
@@ -228,6 +270,11 @@ function measureRoute(d,idx){
   const actualEdges=new Set(a.sel[1].map(i=>a.e[i].slice().sort((u,v)=>u-v).join(',')));
   assert(actualEdges.size===perimeter.size&&[...perimeter].every(k=>actualEdges.has(k))&&equal([...a.sel[0]].sort((u,v)=>u-v),[...ring].sort((u,v)=>u-v)),'actual selected edges do not equal selected face perimeter');
   dimension='外围 '+perimeter.size+' 条边';
+ }else if(op==='PRE'){
+  noargs();one();same();assert(c.in_edit&&b&&a&&equal(seq,['2','Alt+A'])&&a.mode==='EDGE','edge-mode clear route mismatch');
+  assert(equal(old.slice(1,4),active.slice(1,4))&&equal(d.meshes[old[0]],d.meshes[active[0]]),'edge-mode clear changed evaluated geometry');
+  verifyEdgeModeClear(b,a);
+  dimension='边选择 · 选区清空';
  }else if(op==='CLEAR'){
   noargs();same();assert(b&&a&&b.mode==='EDGE'&&equal(seq,['Alt+A'])&&a.mode==='EDGE'&&equal(b.v,a.v)&&equal(b.e,a.e)&&equal(b.f,a.f)&&a.sel.every(g=>g.length===0),'actual clear-selection state mismatch');
   dimension='选区清空';menu='';
@@ -242,10 +289,11 @@ function measureRoute(d,idx){
 function selectionAt(d,idx,q){
  const op=d.compiled[idx].op;
  if(op==='TAB'&&q<.15||op==='EXIT'&&q>.15)return null;
- const th={FACE:.55,BOUNDARY:.55,CLEAR:.25,BEVEL:.48,I:.48,E:.48,S:.48,EXIT:2,ALL:.1}[op]??0;
+ const th={FACE:.55,PRE:.55,G:.48,BOUNDARY:.55,CLEAR:.25,BEVEL:.48,I:.48,E:.48,S:.48,EXIT:2,ALL:.1}[op]??0;
  const rec=d.topology[q<th?idx-1:idx];if(!rec)return null;
  let mode=rec.mode,sel=rec.sel;
  if(op==='FACE'&&.05<=q&&q<.55){mode='FACE';sel=[[],[],[]];}
+ if(op==='PRE'&&.05<=q&&q<.55)mode='EDGE';
  if(mode==='EDGE')sel=[sel[0],sel[1],[]];
  const count=topologyState(rec);return {mode,vertexCount:count.vertices,edgeCount:count.edges,faceCount:count.faces,selectedVertices:sel[0],selectedEdges:sel[1],selectedFaces:sel[2]};
 }
@@ -337,8 +385,8 @@ export function verifyCompiledBamsEvidence(input={}){
   // Orthographic stable endpoints can be checked exactly. During existing
   // interpolation, route proof is based on endpoints; only the source-bound
   // actual render footprint is used as a conservative placement guard.
-  const stable=q>=1.8||['CYL','ADD','PLANE'].includes(c.op)&&q<.85||c.op==='BEVEL'&&q<.48||['TAB','FACE','ALL','EXIT','APPLY','BOUNDARY','CLEAR'].includes(c.op);
-  if(c.op==='S'&&c.in_edit){
+  const stable=q>=1.8||['CYL','ADD','PLANE'].includes(c.op)&&q<.85||c.op==='BEVEL'&&q<.48||['TAB','FACE','ALL','EXIT','APPLY','BOUNDARY','CLEAR','PRE'].includes(c.op);
+  if(['S','G'].includes(c.op)&&c.in_edit){
    // Source commits at .48, then smoothstep (q-.47)/1.15. Endpoint
    // correspondence was independently proven; check the actual projected
    // interpolation, including unchanged bystanders, not just its envelope.
@@ -346,7 +394,7 @@ export function verifyCompiledBamsEvidence(input={}){
    const blend=post.triangles.map(i=>add(scale(pre.v[i],1-u),scale(post.v[i],u)));
    const bystanders=d.snaps[idx].slice(0,-1).flatMap(o=>objectWorld(d,o));
    const bound=boxOf(bystanders.concat(blend),project);
-   assert(bound&&rect(modelRect,w,h)&&modelRect.every((v,i)=>Math.abs(v-bound[i])<=2),'edit scale intermediate projection differs from verified cage morph');
+   assert(bound&&rect(modelRect,w,h)&&modelRect.every((v,i)=>Math.abs(v-bound[i])<=2),'edit '+(c.op==='G'?'move':'scale')+' intermediate projection differs from verified cage morph');
   }else if(stable){const bound=boxOf(current,project);assert(bound?rect(modelRect,w,h)&&modelRect.every((v,i)=>Math.abs(v-bound[i])<=2):modelRect===null,'stable model projection mismatch');}
   else if(modelRect){
    assert(rect(modelRect,w,h),'invalid model projection during source interpolation');

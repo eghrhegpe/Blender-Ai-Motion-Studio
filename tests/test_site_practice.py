@@ -203,6 +203,84 @@ class SitePracticeContractTest(SiteBuildCase):
             self.assertTrue(report["reason"])
 
 
+    def test_shared_release_preserves_verified_player_and_poster_without_resplitting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            cfg = json.loads((root / "site.json").read_text())
+            cfg["practice"]["split_viewer"] = True
+            (root / "site.json").write_text(json.dumps(cfg), encoding="utf-8")
+            self.online_entry(root, "chair", "V1")
+            folder = root / "staging" / "chair-V1"
+            legacy_html = self._split_legacy_html(root, "chair")
+            style = '<style id="shared-film-fit">video#v{object-fit:contain}</style>'
+            shared_html = legacy_html.replace("<header>", style+"<header>", 1).replace(
+                'poster="cover.jpg"', 'poster="cover-source.png"', 1)
+            (folder / "index.html").write_text(shared_html, encoding="utf-8")
+            for name, value in (("cover-source.png", b"exact frame"),
+                                ("cover.jpg", b"jpeg derivative"),
+                                ("silent.mp4", b"silent")):
+                (folder / name).write_bytes(value)
+            h = lambda name: sha256((folder / name).read_bytes()).hexdigest()
+            receipt = json.loads((folder / "build-inputs.json").read_text())
+            receipt["course_sha256"] = sha256(
+                (root / "courses/chair/chair.json").read_bytes()).hexdigest()
+            receipt["presentation"] = {"renderer":"shared", "dependencies":{"tools/f.py":"a"*64},
+                                       "v8_git_blob":"a"*40, "v8_sha256":"b"*64}
+            commit = "a"*40
+            receipt["build_identity"] = {"source_commit": commit}
+            receipt["silent_sha256"] = h("silent.mp4")
+            proof = {"schema":"bams.formal.shared.v1", "sourceCommit":commit,
+                     "inputSourceCommit":commit, "export":{"sourceCommit":commit},
+                     "verifiedGui":False, "v8Sha256":"b"*64,
+                     "lessonSha256":h("lesson.mp4"), "silentSha256":h("silent.mp4"),
+                     "cover":{"frame":0,"sourcePngSha256":h("cover-source.png"),
+                              "jpegSha256":h("cover.jpg")}}
+            (folder / "shared-render-proof.json").write_text(json.dumps(proof))
+            receipt["shared_proof_sha256"] = h("shared-render-proof.json")
+            receipt["artifacts"] = {n:h(n) for n in ("index.html","lesson.mp4",
+                "cover-source.png","cover.jpg","shared-render-proof.json")}
+            (folder / "build-inputs.json").write_text(json.dumps(receipt))
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            index_path = root / "releases.index.json"
+            releases_index.write_index(index_path, releases_index.upsert(releases_index.empty_index(), entry))
+            assets = root / "release-assets"
+            tag_dir = assets / entry["tag"]
+            tag_dir.mkdir(parents=True)
+            for name in ("index.html","lesson.mp4","cover-source.png","cover.jpg"):
+                (tag_dir / name).write_bytes((folder / name).read_bytes())
+
+            shared = site_build.build(root, use_releases=False, release_assets=assets)
+            self.assertEqual(shared["practice/chair/index.html"], shared_html.encode("utf-8"))
+            self.assertEqual(shared["practice/chair/lesson.mp4"], (folder / "lesson.mp4").read_bytes())
+            self.assertEqual(shared["practice/chair/cover-source.png"], b"exact frame")
+            self.assertNotIn("practice/chair/cover.jpg", shared)
+            self.assertNotIn("practice/chair/lesson.data.js", shared)
+            manifest = json.loads(shared["site-manifest.json"])
+            self.assertEqual(manifest["split"]["chair"]["state"], "shared-release")
+            self.assertIn('src="../../practice/chair/index.html"',
+                          shared["learn/chair/index.html"].decode("utf-8"))
+
+            # A damaged authoritative poster cannot quietly fall back to the JPEG.
+            (tag_dir / "cover-source.png").write_bytes(b"damaged")
+            bad = site_build.build(root, use_releases=False, release_assets=assets)
+            self.assertEqual(json.loads(bad["site-manifest.json"])["mirror"]["chair"]["state"], "unavailable")
+            self.assertNotIn("practice/chair/lesson.mp4", bad)
+            self.assertNotIn("practice/chair/cover.jpg", bad)
+
+            # A legacy release stays split even if its HTML happens to have a
+            # style marker; never guess publication mode from HTML or poster name.
+            receipt.pop("presentation")
+            (folder / "build-inputs.json").write_text(json.dumps(receipt))
+            (folder / "index.html").write_text(legacy_html.replace("<header>", style+"<header>", 1))
+            (tag_dir / "index.html").write_bytes((folder / "index.html").read_bytes())
+            legacy = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            releases_index.write_index(index_path, releases_index.upsert(releases_index.empty_index(), legacy))
+            old = site_build.build(root, use_releases=False, release_assets=assets)
+            self.assertEqual(json.loads(old["site-manifest.json"])["split"]["chair"]["state"], "split")
+            self.assertIn("practice/chair/lesson.data.js", old)
+            self.assertNotIn("shared-film-fit", old["practice/chair/index.html"].decode("utf-8"))
+            self.assertEqual(old["practice/chair/cover.jpg"], b"jpeg derivative")
+
     def test_published_counts_do_not_follow_newer_course_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)

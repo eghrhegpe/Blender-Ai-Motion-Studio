@@ -217,7 +217,8 @@ SHARED_FILES=("tools/formal_shared_render.py","tools/compose_blender_shared.py",
               "tools/capture_bookends.py","tools/assemble_blender_shared.py","tools/verify_blender_detail_visibility.py",
               "scripts/blender_dsl_floating_hud.mjs","scripts/arachne_floating_hud.mjs",
               "scripts/arachne_hud.mjs","scripts/arachne_hud_backdrop.mjs",
-              "scripts/arachne_target_callout.mjs","scripts/arachne_gui_evidence.mjs","scripts/bams_compiled_evidence.mjs")
+              "scripts/arachne_target_callout.mjs","scripts/arachne_gui_evidence.mjs","scripts/bams_compiled_evidence.mjs",
+              "scripts/blender_shared_player.css")
 SHARED_PIN="590ad52aaef95db5e66cc5150ce9d190803174a6"
 SHARED_PROOF="shared-render-proof.json"
 SHARED_COVER_SOURCE="cover-source.png"
@@ -518,20 +519,10 @@ def build(action):
         if "<header>" not in html or html.count('poster="cover.jpg"')!=1:
             raise studio_error("E_ARTIFACT","Shared player document has no unique original poster or viewer chrome",stage="page")
         # Shared viewer: make the mobile step controls reachable without hiding key hints.
-        override='''<style id="shared-film-fit">html[data-view-layout] video#v,video#v{aspect-ratio:16/9;object-fit:contain;object-position:center}@media(max-width:600px) {
-html:not([data-study-mode="practice"]) .pair {gap:8px}
-html:not([data-study-mode="practice"]) .pair>section>.bar {min-height:42px}
-html:not([data-study-mode="practice"]) #scrub {margin-block:12px}
-html:not([data-study-mode="practice"]) .key-hud {padding:8px 10px;gap:6px;border-left:0;border-top:1px solid var(--rule)}
-html:not([data-study-mode="practice"]) .key-hud-head {flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}
-html:not([data-study-mode="practice"]) .key-hud-top {flex:none;padding-bottom:0;border:0;background:none}
-html:not([data-study-mode="practice"]) .key-hud-chapter {display:none}
-html:not([data-study-mode="practice"]) .key-hud-rows {display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:0}
-html:not([data-study-mode="practice"]) .hud-row {display:inline-flex;align-items:center;gap:4px;padding:3px 5px;border-radius:6px}
-html:not([data-study-mode="practice"]) .hud-cap {min-width:38px;height:30px;padding:0 6px;font:600 .86rem var(--font-mono)}
-html:not([data-study-mode="practice"]) .hud-label {font-size:.8rem;line-height:1.3}
-html:not([data-study-mode="practice"]) .hud-check {width:14px;height:14px}
-}</style>'''
+        css=(work/"scripts/blender_shared_player.css").read_text(encoding="utf8").rstrip("\n")
+        override='<style id="shared-film-fit">'+css+'</style>'
+        if shared_hashes(root)!=deps or shared_hashes(work)!=deps:
+            raise studio_error("E_STATE","Shared renderer source changed before page assembly",stage="page")
         page.write_text(html.replace('poster="cover.jpg"', 'poster="cover-source.png"',1).replace("<header>",override+"<header>",1),encoding="utf8")
         for name in ("cover.jpg",SHARED_COVER_SOURCE,SHARED_PROOF):
             shutil.copy2(stage/name,fresh/name)

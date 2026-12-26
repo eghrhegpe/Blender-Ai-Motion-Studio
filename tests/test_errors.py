@@ -361,7 +361,7 @@ class CliErrorContractTest(unittest.TestCase):
                 constants["SHARED_FILES"])
 
     def shared_stage_runner(self, calls, *, render_failure=None,
-                            mutate_source=None, bad_page=None):
+                            mutate_source=None, bad_page=None, mutate_page_source=None):
         def mock(command, cwd=None, **kwargs):
             if command[0] == "git":
                 self.assertEqual(command[-2:], ["rev-parse", "HEAD"])
@@ -378,6 +378,8 @@ class CliErrorContractTest(unittest.TestCase):
                 fresh = Path(cwd) / "output/demo"
                 fresh.mkdir(parents=True)
                 (fresh / "index.html").write_text(bad_page, encoding="utf-8")
+                if mutate_page_source is not None:
+                    mutate_page_source.write_bytes(b"CSS changed during page")
             return subprocess.CompletedProcess(command, 0, stdout="")
         return mock
 
@@ -449,6 +451,22 @@ class CliErrorContractTest(unittest.TestCase):
         self.assert_shared_failure_keeps_old_output(published, before, code, "page")
         self.assertIn("[studio] ERROR [E_ARTIFACT]", self.stderr.getvalue())
         self.assertIn("no unique original poster or viewer chrome", self.stderr.getvalue())
+        self.assertEqual(calls, ["native_replay.py", "replay.py", "check.py",
+                                 "formal_shared_render.py", "page.py"])
+
+    def test_shared_css_mutation_during_page_is_rejected_before_publish(self):
+        published = self.seed_packable_build()
+        before = {f.relative_to(published).as_posix(): f.read_bytes()
+                  for f in published.rglob("*") if f.is_file()}
+        argv, _ = self.prepare_shared_cli(matching_pin=True)
+        calls = []
+        source = self.root / "scripts/blender_shared_player.css"
+        code = self.cli(argv, self.shared_stage_runner(
+            calls, bad_page='<header></header><video poster="cover.jpg"></video>',
+            mutate_page_source=source))
+        self.assert_shared_failure_keeps_old_output(published, before, code, "page")
+        self.assertIn("[studio] ERROR [E_STATE]", self.stderr.getvalue())
+        self.assertIn("Shared renderer source changed before page assembly", self.stderr.getvalue())
         self.assertEqual(calls, ["native_replay.py", "replay.py", "check.py",
                                  "formal_shared_render.py", "page.py"])
 
@@ -782,6 +800,7 @@ class StageCoverageAuditTest(unittest.TestCase):
         ("zip-verify", "E_ARTIFACT"),
         ("shared-render", "E_STATE"),
         ("page", "E_ARTIFACT"),
+        ("page", "E_STATE"),
     }
 
     def studio_ast(self):
