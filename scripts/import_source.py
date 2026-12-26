@@ -35,7 +35,7 @@ def fetch(source, cache, offline):
         expected, blob = spec["sha256"], spec["blob"]
         if not re.fullmatch("[0-9a-f]{40}", blob):
             raise ValueError("Invalid blob")
-        if not re.fullmatch(r"src/\w+/\w+\.js", name) or not re.fullmatch("[0-9a-f]{64}", expected):
+        if not re.fullmatch(r"(?:src/\w+|gen(?:/lib)?|shared)/\w+\.m?js", name) or not re.fullmatch("[0-9a-f]{64}", expected):
             raise ValueError(f"Invalid source entry: {name}")
         file = cache / name
         if file.is_file() and digest(file) == expected:
@@ -73,14 +73,18 @@ def import_course(cid, offline=False):
     if not manifest.is_file():
         raise ValueError(f"No reviewed manifest: {cid}")
     source = json.loads(manifest.read_text(encoding="utf-8"))
-    # This adapter embeds links and attribution for exactly one reviewed submission.
+    adapters = {
+        "opus-atelier": ("秋庭观星画室", ATELIER),
+        "opus-park": ("晴空水上乐园", ATELIER.parents[1] / "park"),
+    }
+    if cid not in adapters or source["adapter"] != cid or source["license"] != "MIT":
+        raise ValueError("Unsupported adapter or license")
+    topic, adapter = adapters[cid]
     if (source["repository"], source["revision"], source["path"]) != (
         "Wendystar0628/AI-All-Round-Bench", "c083134787cb132a1cf887357833838cd430ae6f",
-        "archives/aesthetics/Claude/Opus5.6/秋庭观星画室/submission",
+        f"archives/aesthetics/Claude/Opus5.6/{topic}/submission",
     ):
         raise ValueError("Submission does not match the reviewed adapter")
-    if source["adapter"] != "opus-atelier" or source["license"] != "MIT":
-        raise ValueError("Unsupported adapter or license")
     cache = ROOT / "build" / cid / "source" / source["revision"]
     fetch(source, cache, offline)
     store = ROOT / "releases" / "source-lessons" / cid
@@ -99,7 +103,7 @@ def import_course(cid, offline=False):
             shutil.copyfile(SOURCES / name, work / name)
         subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund",
                         *(["--offline"] if offline else [])], cwd=work, check=True)
-        subprocess.run([sys.executable, ATELIER / "build.py", src, work / "node_modules/three/build",
+        subprocess.run([sys.executable, adapter / "build.py", src, work / "node_modules/three/build",
                         "--verify", "--output", out], check=True, timeout=180)
         shutil.copyfile(ATELIER.parents[1] / "LICENSE.upstream", out / "LICENSE.upstream")
         shutil.copyfile(manifest, out / "source.json")

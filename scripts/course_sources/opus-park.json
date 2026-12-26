@@ -1,0 +1,26 @@
+{
+  "title": "晴空水上乐园",
+  "repository": "Wendystar0628/AI-All-Round-Bench",
+  "revision": "c083134787cb132a1cf887357833838cd430ae6f",
+  "path": "archives/aesthetics/Claude/Opus5.6/晴空水上乐园/submission",
+  "adapter": "opus-park",
+  "license": "MIT",
+  "files": {
+    "gen/models.mjs": {
+      "sha256": "0880b1accbf40d9ccd6747721f47696a52e99db29169a6e5a6a6b760b611919d",
+      "blob": "4b11758a06dafa942ddc657865c28bbac5d8fc4e"
+    },
+    "gen/lib/vox.mjs": {
+      "sha256": "b3b28ad3fc386a5bf2f912a579267277049b392ce6876616ed7570f4e29ade8c",
+      "blob": "0dcada91ebc9a0f463858b490e4fb6b8cb7852ea"
+    },
+    "gen/lib/math.mjs": {
+      "sha256": "b139d3f095ae7a37d80694e5d79654b6a02ab8cd495f4699a19e4d0828fcbb4b",
+      "blob": "c1e90188a689473d4b688aafe22455c2347cf626"
+    },
+    "shared/palette.js": {
+      "sha256": "94bfe9ed964b4b009e014fa4904fd3b6bba7928ad11d7e15a9cfa9173b46f939",
+      "blob": "d4711da2ac1d5a2f53aba6672cdf2c9c3910da68"
+    }
+  }
+}

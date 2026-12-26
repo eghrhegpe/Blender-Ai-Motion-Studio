@@ -67,7 +67,7 @@ const ops={
 function methods(r){
  const strip=$('#sites'),stats=$('#stats');
  strip.replaceChildren();stats.replaceChildren();
- const sites=[...r.methods].sort((a,b)=>a.line-b.line||a.column-b.column);
+ const sites=[...(r.methods||[])].sort((a,b)=>a.line-b.line||a.column-b.column);
  function tab(title,action){
   const btn=document.createElement('button');
   btn.textContent=title;strip.append(btn);
@@ -77,6 +77,21 @@ function methods(r){
    action();
   };
   return btn;
+ }
+ if(r.steps){
+  const final=tab('成品',()=>{
+   $('figure img').src=r.image;
+   stats.textContent='按执行顺序合并连续同名调用。选择步骤查看当时的体素状态。';
+  });
+  r.steps.forEach((step,i)=>tab((i+1)+' · '+step.name+' × '+step.count,()=>{
+   $('figure img').src=step.image||r.image;
+   stats.textContent=(step.empty?'此步没有占用体素，保留成品作参照。':'')+'新增 '+step.add+' · 更换材质 '+step.paint+' · 清除 '+step.clear+'　（累计写入次数）';
+  }));
+  if(r.experiment)tab('变体 · 伞杆 0.09 m',()=>{
+   $('figure img').src=r.experiment.image;
+   stats.textContent='只改 dome 的 pr，0.07 → 0.09 m。最近体素中心距轴 '+(r.unit/Math.sqrt(2)).toFixed(4)+' m。伞杆首次写入 '+r.experiment.pole+' 格，最终净增 '+r.experiment.extra+' 格。点「成品」看原版。';
+  });
+  final.click();strip.scrollLeft=0;return;
  }
  const all=tab('全部 · '+sites.length+' 处',()=>{
   $('figure img').src=r.image;
@@ -112,7 +127,7 @@ function show(i){
  $('small').textContent=(k+1)+' / '+ids.length+'　·　'+r.chapter;
  $('h2').textContent=r.title;methods(r);
  $('figure img').src=r.image;
- $('b').textContent='新增 '+r.delta.toLocaleString()+' 个三角面';
+ $('b').textContent=r.steps?r.occupied+' 个体素 · 边长 '+r.unit+' m':'新增 '+r.delta.toLocaleString()+' 个三角面';
  $('a').href=r.link;$('a').textContent=r.name+' · L'+r.line+'–'+r.end+' ↗';
  $('article pre').textContent=r.source;$('article pre').scrollTop=0;
  $('#prev').disabled=k===0;$('#next').disabled=k===ids.length-1;
