@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "engine"))
 import releases_index  # noqa: E402
+import presentation_identity  # noqa: E402
 import theme as presentation_theme  # noqa: E402
 import typeface  # noqa: E402
 
@@ -142,7 +143,8 @@ def resolve_theme(course_doc, explicit=None, env=None):
 
 
 def compute_identity(root, course, source_commit=None, blender=None, ffmpeg=None,
-                     theme=None, share="none", font_regular=None, font_bold=None):
+                     theme=None, share="none", font_regular=None, font_bold=None,
+                     presentation="legacy", v8_visuals=None):
     """Return the complete build identity document including its derived build_id."""
     root = Path(root).resolve()
     source = root / "courses" / course / f"{course}.json"
@@ -190,6 +192,12 @@ def compute_identity(root, course, source_commit=None, blender=None, ffmpeg=None
         "theme": theme_info,
         "config": {"share": share or "none"},
     }
+    mode = presentation_identity.compute(root, presentation, v8_visuals)
+    selected = presentation_identity.selected_inputs(root, course)
+    if selected is not None and mode != selected:
+        raise ValueError("build differs from selected course presentation identity")
+    if mode is not None:
+        payload["presentation"] = mode
     return {**payload, "build_id": hashlib.sha256(canonical(payload)).hexdigest()}
 
 
@@ -202,6 +210,11 @@ def _identity_from(path):
         raise ValueError(f"{path}: identity schema must be 1")
     if not isinstance(data.get("build_id"), str) or not HEX64.fullmatch(data["build_id"]):
         raise ValueError(f"{path}: identity build_id must be 64 lowercase hex characters")
+    if data.get("presentation") is not None:
+        presentation_identity.validate(data["presentation"])
+        payload={k:v for k,v in data.items() if k!="build_id"}
+        if hashlib.sha256(canonical(payload)).hexdigest()!=data["build_id"]:
+            raise ValueError("shared BuildID differs from its input identity")
     return data
 
 
@@ -214,6 +227,7 @@ def _require_matching_identity(receipt, identity, where):
         raise ValueError(f"{where}: engine hashes do not match build identity")
     if receipt.get("pipeline_sha256") != identity.get("pipeline_sha256"):
         raise ValueError(f"{where}: studio.py hash does not match build identity")
+    presentation_identity.matching(receipt, identity)
     recorded = receipt.get("build_identity")
     if not isinstance(recorded, dict):
         raise ValueError(f"{where}: missing build_identity")
@@ -224,6 +238,8 @@ def _require_matching_identity(receipt, identity, where):
         )
     if recorded.get("source_commit") != identity.get("source_commit"):
         raise ValueError(f"{where}: source_commit does not match build identity")
+    if recorded.get("presentation") != identity.get("presentation"):
+        raise ValueError(f"{where}: recorded presentation differs from build identity")
 
 
 def stamp_receipt(root, course, identity, receipt=None):
@@ -239,6 +255,7 @@ def stamp_receipt(root, course, identity, receipt=None):
     for key in ("course_sha256", "engine", "pipeline_sha256"):
         if data.get(key) != identity.get(key):
             raise ValueError(f"{receipt_path}: receipt {key} does not match build identity")
+    presentation_identity.matching(data, identity)
     data["build_identity"] = identity
     text = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
@@ -338,6 +355,13 @@ def compare_receipt(identity, receipt_path):
     recorded = receipt.get("build_identity") if isinstance(receipt, dict) else None
     if not isinstance(recorded, dict):
         return False, "existing release receipt has no build_identity"
+    if receipt.get("presentation") is not None or identity.get("presentation") is not None:
+        try:
+            presentation_identity.matching(receipt, identity)
+        except ValueError as exc:
+            return False, str(exc)
+        if recorded.get("presentation") != identity.get("presentation"):
+            return False, "recorded presentation differs"
     if recorded.get("build_id") != identity.get("build_id"):
         return False, f"BuildID differs ({recorded.get('build_id')!r} != {identity.get('build_id')!r})"
     if recorded.get("source_commit") != identity.get("source_commit"):
@@ -359,6 +383,8 @@ def main(argv=None):
     compute.add_argument("--share", default="none")
     compute.add_argument("--font-regular")
     compute.add_argument("--font-bold")
+    compute.add_argument("--presentation", choices=("legacy", "shared"), default="legacy")
+    compute.add_argument("--v8-visuals", type=Path)
     compute.add_argument("--out", type=Path)
 
     stamp = commands.add_parser("stamp")
@@ -400,6 +426,7 @@ def main(argv=None):
                 args.root, args.course, source_commit=args.source_commit,
                 blender=args.blender_version, ffmpeg=args.ffmpeg_version, theme=args.theme,
                 share=args.share, font_regular=args.font_regular, font_bold=args.font_bold,
+                presentation=args.presentation, v8_visuals=args.v8_visuals,
             )
             text = json.dumps(identity, ensure_ascii=False, indent=2) + "\n"
             if args.out:

@@ -32,6 +32,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import presentation_identity
 import course_catalog  # noqa: E402
 import releases_index  # noqa: E402
 
@@ -68,11 +69,14 @@ def current_inputs(root, course):
     root = Path(root)
     source = root / "courses" / course / f"{course}.json"
     studio = root / "studio.py"
-    return {
+    result = {
         "course_sha256": digest(source) if source.is_file() else None,
         "engine": engine_hashes(root / "engine"),
         "pipeline_sha256": digest(studio) if studio.is_file() else None,
     }
+    mode=presentation_identity.selected_inputs(root,course)
+    if mode is not None:result["presentation"]=mode
+    return result
 
 
 def compare(inputs, identity):
@@ -88,10 +92,12 @@ def compare(inputs, identity):
     modified = sorted(name for name in set(engine) & set(inputs["engine"])
                       if engine[name] != inputs["engine"][name])
     engine_ok = bool(engine) and not (added or removed or modified)
+    presentation_ok=inputs.get("presentation")==identity.get("presentation")
     return {
-        "matches": bool(course_ok and pipeline_ok and engine_ok),
+        "matches": bool(course_ok and pipeline_ok and engine_ok and presentation_ok),
         "changed": {"course": not course_ok, "pipeline": not pipeline_ok,
-                    "engine_added": added, "engine_removed": removed, "engine_modified": modified},
+                    "engine_added": added, "engine_removed": removed, "engine_modified": modified,
+                    **({"presentation": not presentation_ok} if "presentation" in inputs or "presentation" in identity else {})},
     }
 
 

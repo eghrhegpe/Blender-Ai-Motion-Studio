@@ -19,6 +19,8 @@ cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertic
 cli.add_argument("--theme", help="preview/frames/build: presentation theme preset (studio, classroom, minimal) or theme JSON path")
 cli.add_argument("--encode", choices=["final","fast"],
                  help="build only: x264 profile for lesson.mp4 — final = veryfast/crf15, fast = ultrafast/crf18 (bigger file, shorter wall time)")
+cli.add_argument("--presentation", choices=["legacy","shared"], help="build only: explicit shared presentation, default legacy")
+cli.add_argument("--v8-visuals", type=Path, help="shared build only: exact pinned V8 lesson visuals source")
 args = cli.parse_args()
 
 
@@ -43,6 +45,15 @@ if args.course in (".", "..") or Path(args.course).name != args.course:
     usage_error(f"argument course: invalid choice: {args.course!r}",
                 hint="Use a folder name from courses/<id>/<id>.json.")
 
+if args.presentation is not None and args.action!="build":
+    usage_error("--presentation only applies to build")
+SHARED=args.presentation=="shared"
+if SHARED != bool(args.v8_visuals):
+    usage_error("--presentation shared requires --v8-visuals (and vice versa)")
+if SHARED and (args.share or args.theme):
+    usage_error("shared formal pilot does not yet support --share or --theme; use default theme")
+if SHARED and os.environ.get("MOTION_STUDIO_FILM_SEGMENTS")=="1":
+    usage_error("shared formal pilot is whole-course only; unset MOTION_STUDIO_FILM_SEGMENTS")
 COURSE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 
 
@@ -202,9 +213,20 @@ def engine_hashes(folder, *, excluded=()):
     return result
 
 
+SHARED_FILES=("tools/formal_shared_render.py","tools/compose_blender_shared.py","tools/capture_blender_raw.py",
+              "tools/capture_bookends.py","tools/assemble_blender_shared.py",
+              "scripts/blender_dsl_floating_hud.mjs","scripts/arachne_floating_hud.mjs",
+              "scripts/arachne_hud.mjs","scripts/arachne_hud_backdrop.mjs",
+              "scripts/arachne_target_callout.mjs","scripts/arachne_gui_evidence.mjs","scripts/bams_compiled_evidence.mjs")
+SHARED_PIN="590ad52aaef95db5e66cc5150ce9d190803174a6"
+SHARED_PROOF="shared-render-proof.json"
+SHARED_COVER_SOURCE="cover-source.png"
+def shared_hashes(folder):
+    return {rel:digest(folder/rel) for rel in SHARED_FILES}
 def archive_files(folder):
     share = folder/"share"
-    return [*RELEASE_FILES, *(p.relative_to(folder).as_posix()
+    extras=[SHARED_PROOF,SHARED_COVER_SOURCE] if (folder/SHARED_PROOF).exists() else []
+    return [*RELEASE_FILES,*extras, *(p.relative_to(folder).as_posix()
             for p in sorted(share.rglob("*")) if p.is_file())]
 
 
@@ -448,7 +470,36 @@ def build(action):
                   cwd=work, log_dir=work, tool="Blender")
     with timed("geometry-check"):
         call(work, "check", engine=engine, camera_track="write", stage="geometry-check")
-    if os.environ.get("MOTION_STUDIO_FILM_SEGMENTS") == "1":
+    if SHARED:
+        with timed("shared-render"):
+            # Freeze only the dependencies used by this explicit presentation;
+            # the default build does not read or fingerprint the shared path.
+            deps=shared_hashes(root)
+            for rel in SHARED_FILES:
+                target=work/rel
+                target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(root/rel,target)
+            if shared_hashes(work)!=deps:
+                raise studio_error("E_STATE","Shared renderer inputs changed while freezing",stage="shared-render")
+            visual=work/"lesson-visuals.mjs"
+            shutil.copy2(args.v8_visuals.resolve(),visual)
+            raw=visual.read_bytes()
+            if hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()!=SHARED_PIN:
+                raise studio_error("E_STATE","Shared V8 source does not match exact pinned blob",stage="shared-render")
+            env=os.environ.copy()
+            env.update(MOTION_STUDIO_RUN_TRACK="read",
+                       PYTHONPATH=str(engine)+(os.pathsep+env["PYTHONPATH"] if env.get("PYTHONPATH") else ""))
+            env.pop("MOTION_STUDIO_THEME",None)
+            if ENCODE:env["MOTION_STUDIO_ENCODE"]=ENCODE
+            else:env.pop("MOTION_STUDIO_ENCODE",None)
+            source_commit=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
+            run_stage("shared-render",[sys.executable,work/"tools/formal_shared_render.py",course,
+                      "--v8-visuals",visual,"--source-commit",source_commit],
+                      cwd=work,env=env,log_dir=work)
+            if shared_hashes(root)!=deps or shared_hashes(work)!=deps:
+                raise studio_error("E_STATE","Shared renderer source changed during build",stage="shared-render")
+            receipt["presentation"]={"renderer":"shared","dependencies":deps,"v8_git_blob":SHARED_PIN,"v8_sha256":digest(visual)}
+    elif os.environ.get("MOTION_STUDIO_FILM_SEGMENTS") == "1":
         # Chapter-segment render: reuses every unchanged chapter from build/<course>/film-segments.
         with timed("render"):
             call(work, "film_segments", engine=engine, camera_track="read", stage="render",
@@ -458,6 +509,19 @@ def build(action):
             call(work, "render", engine=engine, camera_track="read", stage="render")
     with timed("page"):
         call(work, "page", engine=engine, camera_track="read", stage="page")
+    if SHARED:
+        # Keep the existing viewer/step runtime. Only the film aspect and
+        # exact poster derivative differ in the explicit shared build.
+        stage=work/"shared-render"
+        page=fresh/"index.html"
+        html=page.read_text(encoding="utf8")
+        if "<header>" not in html or html.count('poster="cover.jpg"')!=1:
+            raise studio_error("E_ARTIFACT","Shared player document has no unique original poster or viewer chrome",stage="page")
+        override='<style id="shared-film-fit">html[data-view-layout] video#v,video#v{aspect-ratio:16/9;object-fit:contain;object-position:center}</style>'
+        page.write_text(html.replace('poster="cover.jpg"', 'poster="cover-source.png"',1).replace("<header>",override+"<header>",1),encoding="utf8")
+        for name in ("cover.jpg",SHARED_COVER_SOURCE,SHARED_PROOF):
+            shutil.copy2(stage/name,fresh/name)
+        receipt["shared_proof_sha256"]=digest(fresh/SHARED_PROOF)
     if args.share:
         with timed("share"):
             call(work, "share", *(["--only", args.share] if args.share != "all" else []),
@@ -607,6 +671,22 @@ def pack():
                 or not isinstance(receipt["artifacts"], dict)
                 or not isinstance(receipt["silent_sha256"], str)):
             raise ValueError("course or engine changed")
+        mode=receipt.get("presentation")
+        if mode is not None:
+            if (mode.get("renderer")!="shared" or mode.get("dependencies")!=shared_hashes(root)
+                    or mode.get("v8_git_blob")!=SHARED_PIN
+                    or receipt.get("shared_proof_sha256")!=digest(published/SHARED_PROOF)):
+                raise ValueError("shared presentation input changed")
+            proof=json.loads((published/SHARED_PROOF).read_text(encoding="utf8"))
+            if (proof.get("schema")!="bams.formal.shared.v1" or proof.get("verifiedGui") is not False
+                    or proof.get("v8Sha256")!=mode.get("v8_sha256")
+                    or proof.get("lessonSha256")!=digest(published/"lesson.mp4")
+                    or proof.get("silentSha256")!=digest(base/"silent.mp4")
+                    or proof["cover"]["sourcePngSha256"]!=digest(published/SHARED_COVER_SOURCE)
+                    or proof["cover"]["jpegSha256"]!=digest(published/"cover.jpg")):
+                raise ValueError("shared proof does not match staged media")
+        elif (published/SHARED_PROOF).exists():
+            raise ValueError("undeclared shared presentation")
     except (OSError, ValueError, KeyError, TypeError):
         raise studio_error(
             "E_STATE", "Build this version of the course before packing (missing or stale build receipt)",

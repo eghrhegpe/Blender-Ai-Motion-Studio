@@ -57,6 +57,7 @@ def main():
     p.add_argument('course')
     p.add_argument('--frame',action='append',default=[],help='Source frame or inclusive range e.g. 1081..1169')
     p.add_argument('--all-operations',action='store_true',help='All original operation frames, no intro/outro synthesis')
+    p.add_argument('--camera-track',type=Path,help='Existing geometry-check run directory, for formal opt-in only')
     p.add_argument('--raw-dir',type=Path,help='Reuse trusted raw capture after exact source, timeline and file verification')
     p.add_argument('--v8-visuals',required=True,type=Path)
     p.add_argument('--out',required=True,type=Path)
@@ -91,7 +92,7 @@ samples=[]
 for frame in range(timeline.starts12[0],round(timeline.last*timeline.FPS)):
     m=lesson_ir.sample(frame)
     samples.append({'frame':frame,'stepIndex':m.step+1,'snapshotIndex':lesson_ir.snapshot(m.step,m.phase),'phase':m.phase,'local':m.local,'fps':timeline.FPS,'cueIndex':m.cue.row if m.cue else None,'cueText':m.cue.text if m.cue else None,'sceneTime':m.scene_time})
-Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline.counts,'fps':timeline.FPS,'samples':samples}),encoding='utf-8')
+Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline.counts,'fps':timeline.FPS,'totalFrames':round(timeline.total*timeline.FPS),'samples':samples}),encoding='utf-8')
 """
     timing=out/'compiler-timeline.json'
     env=os.environ.copy()
@@ -112,7 +113,12 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
     if not a.raw_dir:
         args=[sys.executable,str(ROOT/'tools/capture_blender_raw.py'),str(course),'--step',str(min(selected_steps)),'--out',str(raw)]
         for n in frames:args.extend(['--frame',str(n)])
-        subprocess.run(args,cwd=out,env=env,check=True) # exactly one GPU capture process
+        capture_env=env.copy();capture_cwd=out
+        if a.camera_track:
+            capture_cwd=a.camera_track.resolve()
+            require(capture_cwd==course.parent and (capture_cwd/'.camera-track.npy').is_file(),'formal raw capture requires the same geometry-check run camera track')
+            capture_env['MOTION_STUDIO_RUN_TRACK']='read'
+        subprocess.run(args,cwd=capture_cwd,env=capture_env,check=True) # exactly one GPU capture process
     for k,f in files.items():require(sha(f)==expected[keymap[k]],'source changed during capture: '+k)
     raw_manifest=json.loads((raw/'manifest.json').read_text())
     require(all(raw_manifest['source'][k]==v for k,v in before.items()),'reused raw manifest source mismatch')

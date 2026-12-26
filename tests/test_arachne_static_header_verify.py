@@ -1,6 +1,7 @@
 """Independent synthetic guard tests; retained native recompose is external evidence."""
 import copy, hashlib, json, math, sys, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
 import numpy as np
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
@@ -8,6 +9,18 @@ from arachne_director_verify import STATIC_SCRIM,_static_header_assets,_verify_s
 
 class StaticHeaderTest(unittest.TestCase):
     def test_exact_glyph_derived_mask_and_pixel_tampering(self):
+        # Synthetic unit fixtures use Pillow's lossless decoder. The actual
+        # renderer/verifier still uses independently installed FFmpeg.
+        def fixture_rgba(path, expected, w, h):
+            payload=path.read_bytes()
+            if hashlib.sha256(payload).hexdigest()!=expected: raise ValueError('fixture digest mismatch')
+            with Image.open(path) as im:
+                if im.format!='PNG' or im.mode!='RGBA' or im.size!=(w,h): raise ValueError('fixture RGBA extent mismatch')
+                return im.tobytes()
+        with patch('arachne_director_verify._raw_evidence',side_effect=fixture_rgba), patch('arachne_director_verify.subprocess.check_output',side_effect=FileNotFoundError('ffmpeg intentionally unavailable in pure unit test')):
+            self._exercise_synthetic_mask()
+
+    def _exercise_synthetic_mask(self):
         w,h=1280,720
         glyph=np.zeros((h,w,4),np.uint8);glyph[12:43,18:100]=[215,183,124,255];glyph[18:36,120:200]=[141,162,166,255];glyph[18:36,1040:1250]=[141,162,166,255]
         boxes=[[18,12,199,42],[1040,18,1249,35]]

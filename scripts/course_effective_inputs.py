@@ -121,4 +121,6 @@ def fingerprint(inputs, selected):
     core = {"course_sha256": inputs.get("course_sha256"),
             "pipeline_sha256": inputs.get("pipeline_sha256"),
             "engine": {n: inputs.get("engine", {}).get(n) for n in selected}}
+    if inputs.get("presentation") is not None:
+        core["presentation"] = inputs["presentation"]
     return hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

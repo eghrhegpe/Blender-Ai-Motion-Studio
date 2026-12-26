@@ -43,6 +43,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import presentation_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = "releases.index.json"
@@ -89,6 +90,7 @@ def _validate_inputs(inputs, origin):
         raise ValueError(f"{origin}: inputs.course_sha256 must be a sha256 hex digest")
     if not isinstance(inputs.get("pipeline_sha256"), str) or not HEX64.fullmatch(inputs["pipeline_sha256"]):
         raise ValueError(f"{origin}: inputs.pipeline_sha256 must be a sha256 hex digest")
+    presentation_identity.validate(inputs.get("presentation"))
     engine = inputs.get("engine")
     if not isinstance(engine, dict) or not engine:
         raise ValueError(f"{origin}: inputs.engine must be a non-empty object")
@@ -165,6 +167,8 @@ def validate_index(data, origin=INDEX):
         if schema == SCHEMA:
             _validate_assets(item.get("assets"), files, f"{origin}: {tag}")
             _validate_viewer(item.get("viewer"), files, f"{origin}: {tag}")
+            if item["inputs"].get("presentation") and (item["viewer"].get("poster")!="cover-source.png" or not {"shared-render-proof.json","cover-source.png","cover.jpg","silent.mp4"}.issubset(files)):
+                raise ValueError(f"{origin}: {tag}: shared release must register exact poster and proof")
     if "artifacts" in data:
         # One authoritative Release index, with typed viewer/evidence records for
         # non-DSL releases and historical viewer-only releases. No fake Blender receipt.
@@ -257,6 +261,8 @@ def entry_from_folder(folder, course, version, repo):
         raise ValueError(f"{folder.name}: build-inputs.json schema must be 1")
     inputs = {"course_sha256": receipt.get("course_sha256"), "engine": receipt.get("engine"),
               "pipeline_sha256": receipt.get("pipeline_sha256")}
+    if "presentation" in receipt:
+        inputs["presentation"] = receipt["presentation"]
     _validate_inputs(inputs, f"{folder.name}/build-inputs.json")
     names = sorted(path.name for path in folder.iterdir() if path.is_file() and not path.is_symlink())
     package = f"{expected_folder}-offline.zip"
@@ -268,7 +274,33 @@ def entry_from_folder(folder, course, version, repo):
     assets = {name: {"sha256": hash_file(folder / name), "size": (folder / name).stat().st_size}
               for name in names}
     viewer = {"html": "index.html", "video": "lesson.mp4"}
-    if "cover.jpg" in names:
+    if inputs.get("presentation"):
+        need={"shared-render-proof.json","cover-source.png","cover.jpg","lesson.mp4","silent.mp4","index.html"}
+        if not need.issubset(assets):
+            raise ValueError("shared release lacks exact film/cover evidence")
+        proof=json.loads((folder/"shared-render-proof.json").read_text(encoding="utf8"))
+        bound=receipt.get("artifacts",{})
+        cover=proof.get("cover",{})
+        if not (receipt.get("shared_proof_sha256")==assets["shared-render-proof.json"]["sha256"]
+                and proof.get("schema")=="bams.formal.shared.v1"
+                and proof.get("verifiedGui") is False
+                and proof.get("v8Sha256")==inputs["presentation"]["v8_sha256"]
+                and proof.get("lessonSha256")==assets["lesson.mp4"]["sha256"]
+                and receipt.get("silent_sha256")==proof.get("silentSha256")==assets["silent.mp4"]["sha256"]
+                and cover.get("frame")==0
+                and cover.get("sourcePngSha256")==assets["cover-source.png"]["sha256"]
+                and cover.get("jpegSha256")==assets["cover.jpg"]["sha256"]
+                and all(bound.get(n)==assets[n]["sha256"] for n in need-{"silent.mp4"})):
+            raise ValueError("shared release proof disagrees with delivered bytes")
+        # One registered poster is the exact decoded video frame and the
+        # self-contained HTML must use that same byte-authoritative asset.
+        # The JPEG remains an offline compatibility derivative, not a second
+        # published poster. Refuse older pilots with only a JPEG viewer.
+        html = (folder/"index.html").read_text(encoding="utf8")
+        if html.count('poster="cover-source.png"')!=1 or 'poster="cover.jpg"' in html:
+            raise ValueError("shared viewer must use the exact registered video-frame poster")
+        viewer["poster"]="cover-source.png"
+    elif "cover.jpg" in names:
         viewer["poster"] = "cover.jpg"
     return {
         "course": course,

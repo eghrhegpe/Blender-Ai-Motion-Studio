@@ -6,25 +6,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import wave
 from pathlib import Path
 from render_feed import encode_profile, encoder_overlap_enabled, feed_encoder
-hz=48000
-audio=np.zeros(round(total*hz));rng=np.random.default_rng(17)
-def put(t,s):
- j=round(t*hz);audio[j:j+len(s)]+=s
-def chime(t,f,amp):
- x=np.arange(hz)/hz
- put(t,amp*(1-np.exp(-x*180))*np.exp(-x*6)*(np.sin(x*2*pi*f)+.18*np.sin(x*2*pi*f*2.005)))
-for i,b in enumerate(at):
- if i in offsets:chime(b,392 if i else 523.25,.072)
- for z,cue in enumerate(events[i]):
-  t=b+cue.frame/FPS
-  x=np.arange(3840)/hz;f=680+z*92
-  noise=np.convolve(rng.normal(size=len(x)),np.ones(5)/5,'same')
-  put(t,(.19*noise*np.exp(-x*190)+.085*np.sin(x*2*pi*f)*np.exp(-x*120)+.084*np.sin(x*2*pi*253)*np.exp(-x*110))*(1-np.exp(-1800*x)))
-for t in [.04,last+.08]:
- for n,f in enumerate([392,587.33,783.99]):chime(t+.115*n,f,.093)
+from render_cues import cue_bytes
 def publish(local,dest):
  dest=Path(dest);dest.parent.mkdir(parents=True,exist_ok=True)
  staged=dest.with_name(dest.name+f'.tmp-{os.getpid()}')
@@ -35,12 +19,16 @@ def publish(local,dest):
 with tempfile.TemporaryDirectory(prefix='motion-studio-render-') as temp:
  local=Path(temp)
  cue=local/'cue.wav'
- with wave.open(str(cue),'wb') as w:
-  w.setparams((1,2,hz,0,'NONE',''));w.writeframes((audio*48000).clip(-32000,32000).astype('<i2').tobytes())
  lesson=local/'lesson.mp4'
- cue_sha256=hashlib.sha256(cue.read_bytes()).hexdigest()
+ cue_sha256=None
+ # The segmented scheduler makes its own immutable cue independently of cache
+ # hits; children need no audio unless an explicit standalone caller requests it.
+ if (not os.environ.get('MOTION_STUDIO_FRAME_RANGE') or os.environ.get('MOTION_STUDIO_CUE')
+     or os.environ.get('MOTION_STUDIO_RENDER_STATS')=='1'):
+  wav=cue_bytes(at,events,offsets,last,total,FPS)
+  cue.write_bytes(wav)
+  cue_sha256=hashlib.sha256(wav).hexdigest()
  if os.environ.get('MOTION_STUDIO_CUE'):
-  # A segmented render muxes one shared cue track at the end, so keep it outside the temp dir.
   publish(cue,Path(os.environ['MOTION_STUDIO_CUE']))
  hash_path=os.environ.get('MOTION_STUDIO_FRAME_HASHES')
  frame_hashes=[] if hash_path else None

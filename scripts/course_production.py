@@ -25,6 +25,7 @@ import course_artifacts  # noqa: E402
 import course_impact  # noqa: E402
 import course_catalog  # noqa: E402
 import course_effective_inputs  # noqa: E402
+import presentation_identity
 import release_check  # noqa: E402
 import releases_index  # noqa: E402
 
@@ -245,6 +246,9 @@ def plan_daily(root, inventory=None):
                            key=lambda r: releases_index.version_key(r["version"]), reverse=True)
         current = {"course_sha256": release_check.digest(root / "courses" / cid / f"{cid}.json"),
                    "engine": engine, "pipeline_sha256": pipeline}
+        selected_presentation = presentation_identity.selected_inputs(root, cid)
+        if selected_presentation is not None:
+            current["presentation"] = selected_presentation
         latest = published[0] if published else None
         selected, mode = course_effective_inputs.dependencies(root, cid, engine)
         # An absent historical file might have been a live dependency; removal

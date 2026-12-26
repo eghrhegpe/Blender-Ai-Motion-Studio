@@ -1,0 +1,94 @@
+"""Contract controls, not evidence of a rendered film."""
+import hashlib,json,sys,tempfile,unittest,re
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'scripts'))
+import presentation_identity as p
+import build_identity as b
+import releases_index as ri
+import course_effective_inputs as ef
+
+def put(path, data):
+    path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data);return path
+def sha(b):return hashlib.sha256(b).hexdigest()
+class SharedIdentityTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.r=Path(self.tmp.name)
+        self.visual=put(self.r/'visual.mjs',b'pinned visual')
+        pin=hashlib.sha1(b'blob 13\0pinned visual').hexdigest()
+        put(self.r/'studio.py',f'SHARED_FILES=("tools/formal.py","scripts/hud.mjs")\nSHARED_PIN="{pin}"\n'.encode())
+        put(self.r/'tools/formal.py',b'formal');put(self.r/'scripts/hud.mjs',b'hud')
+        put(self.r/'courses/x/x.json',b'{"title":"x"}');put(self.r/'engine/a.py',b'a')
+        self.font=put(self.r/'font.ttf',b'font')
+    def identity(self,mode='legacy'):
+        return b.compute_identity(self.r,'x',source_commit='a'*40,blender='4',ffmpeg='7',font_regular=self.font,font_bold=self.font,presentation=mode,v8_visuals=self.visual if mode=='shared' else None)
+    def test_shared_dependency_affects_only_shared_identity(self):
+        legacy=self.identity();shared=self.identity('shared')
+        self.assertNotIn('presentation',legacy);self.assertNotEqual(legacy['build_id'],shared['build_id'])
+        put(self.r/'scripts/hud.mjs',b'hud v2')
+        self.assertEqual(self.identity(),legacy)
+        self.assertNotEqual(self.identity('shared')['build_id'],shared['build_id'])
+        self.assertNotEqual(ef.fingerprint(shared,['a.py']),ef.fingerprint(self.identity('shared'),['a.py']))
+        self.assertEqual(ef.fingerprint(legacy,['a.py']),ef.fingerprint(self.identity(),['a.py']))
+        put(self.visual,b'unpinned')
+        with self.assertRaisesRegex(ValueError,'pinned blob'):self.identity('shared')
+    def test_selected_mode_default_and_only_shared_inputs(self):
+        self.assertEqual(p.selection(self.r,'x'),'legacy')
+        self.assertIsNone(p.selected_inputs(self.r,'x'))
+        put(self.r/'courses/x/catalog-entry.json',b'{"presentation":"shared"}')
+        pin=p.declaration(self.r)[1]
+        p.VERIFIED_V8_SHA256[pin]=sha(self.visual.read_bytes())
+        self.addCleanup(p.VERIFIED_V8_SHA256.pop,pin)
+        expected=p.selected_inputs(self.r,'x')
+        self.assertEqual(expected,self.identity('shared')['presentation'])
+        with self.assertRaisesRegex(ValueError,'selected course presentation'):self.identity()
+        put(self.r/'courses/y/catalog-entry.json',b'{}')
+        self.assertIsNone(p.selected_inputs(self.r,'y'))
+        put(self.r/'scripts/hud.mjs',b'new only shared input')
+        self.assertNotEqual(expected,p.selected_inputs(self.r,'x'))
+        self.assertIsNone(p.selected_inputs(self.r,'y'))
+    def test_stamp_rejects_cross_mode_and_dependency(self):
+        legacy=self.identity();shared=self.identity('shared')
+        output=self.r/'rec.json'
+        rec={k:shared[k] for k in ('course_sha256','engine','pipeline_sha256','presentation')};rec['schema']=1
+        put(output,json.dumps(rec).encode())
+        with self.assertRaisesRegex(ValueError,'presentation'):b.stamp_receipt(self.r,'x',legacy,receipt=output)
+        b.stamp_receipt(self.r,'x',shared,receipt=output)
+        put(self.r/'scripts/hud.mjs',b'changed')
+        with self.assertRaisesRegex(ValueError,'presentation'):b.stamp_receipt(self.r,'x',self.identity('shared'),receipt=output)
+    def test_manual_proof_has_no_publication_path(self):
+        text=(ROOT/".github/workflows/course-release.yml").read_text()
+        blocks=re.split(r"(?m)^      - name: ",text)
+        proof=[b for b in blocks if b.startswith("PROOF")]
+        self.assertEqual(len(proof),2)
+        self.assertTrue(all("env.VERIFY_ONLY == 'true'" in b for b in proof))
+        for command in ("git tag -a", "gh release create", "git push origin HEAD:master", "actions/workflows/pages.yml/dispatches"):
+            hits=[b for b in blocks if command in b]
+            # First doc comment may mention the command; actual execution has a run block.
+            hits=[b for b in hits if "run: |" in b]
+            self.assertEqual(len(hits),1,command)
+            self.assertIn("env.VERIFY_ONLY != 'true'",hits[0],command)
+        self.assertIn("presentation override requires proof-only",text)
+
+    def test_one_registry_row_binds_exact_source_and_mode(self):
+        mode=self.identity('shared')['presentation']
+        f=self.r/'x-V1'
+        vals={'index.html':b'<video poster="cover-source.png"></video>','lesson.mp4':b'video','silent.mp4':b'silent','cover.jpg':b'jpeg','cover-source.png':b'exact','x-V1-offline.zip':b'archive'}
+        proof={'schema':'bams.formal.shared.v1','verifiedGui':False,'v8Sha256':mode['v8_sha256'],'lessonSha256':sha(vals['lesson.mp4']),'silentSha256':sha(vals['silent.mp4']),'cover':{'frame':0,'sourcePngSha256':sha(vals['cover-source.png']),'jpegSha256':sha(vals['cover.jpg'])}}
+        vals['shared-render-proof.json']=json.dumps(proof).encode()
+        rec={'schema':1,'course_sha256':'a'*64,'engine':{'a.py':'a'*64},'pipeline_sha256':'b'*64,'presentation':mode,'shared_proof_sha256':sha(vals['shared-render-proof.json']),'silent_sha256':sha(vals['silent.mp4']),'artifacts':{k:sha(v) for k,v in vals.items()}}
+        vals['build-inputs.json']=json.dumps(rec).encode()
+        for name,data in vals.items():put(f/name,data)
+        row=ri.entry_from_folder(f,'x','V1','a/b')
+        self.assertEqual(row['inputs']['presentation'],mode)
+        self.assertEqual(row['viewer']['poster'],'cover-source.png')
+        self.assertIn('cover-source.png',row['assets'])
+        self.assertEqual(len(ri.upsert(ri.empty_index(),row)['releases']),1)
+        put(f/'index.html',b'<video poster="cover.jpg"></video>')
+        rec['artifacts']['index.html']=sha((f/'index.html').read_bytes())
+        put(f/'build-inputs.json',json.dumps(rec).encode())
+        with self.assertRaisesRegex(ValueError,'exact registered'):ri.entry_from_folder(f,'x','V1','a/b')
+        put(f/'cover-source.png',b'changed')
+        with self.assertRaisesRegex(ValueError,'proof disagrees'):ri.entry_from_folder(f,'x','V1','a/b')
+if __name__=='__main__':unittest.main()

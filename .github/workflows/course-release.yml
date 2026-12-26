@@ -36,6 +36,15 @@ on:
         type: choice
         default: none
         options: [none, all, gif, vertical]
+      verify_only:
+        description: "Build, pack and verify only; never tag, publish, register or deploy"
+        type: boolean
+        default: false
+      proof_presentation:
+        description: "Verification-only override of the frozen course presentation"
+        type: choice
+        default: selected
+        options: [selected, shared, legacy]
   workflow_call:
     inputs:
       course:
@@ -78,6 +87,8 @@ jobs:
       tag: ${{ steps.resolve.outputs.tag }}
       share: ${{ steps.resolve.outputs.share }}
       source_commit: ${{ steps.resolve.outputs.source_commit }}
+      verify_only: ${{ steps.resolve.outputs.verify_only }}
+      proof_presentation: ${{ steps.resolve.outputs.proof_presentation }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -102,6 +113,8 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_SHARE: ${{ inputs.share }}
           INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
+          INPUT_VERIFY_ONLY: ${{ inputs.verify_only }}
+          INPUT_PROOF_PRESENTATION: ${{ inputs.proof_presentation }}
         run: |
           set -euo pipefail
           REPORT="$RUNNER_TEMP/tag.json"
@@ -132,9 +145,19 @@ jobs:
             fi
             SHARE="none"
           fi
+          VERIFY_ONLY="${INPUT_VERIFY_ONLY:-false}"
+          PROOF_PRESENTATION="${INPUT_PROOF_PRESENTATION:-selected}"
+          [[ "$VERIFY_ONLY" == true || "$VERIFY_ONLY" == false ]]
+          [[ "$PROOF_PRESENTATION" == selected || "$PROOF_PRESENTATION" == shared || "$PROOF_PRESENTATION" == legacy ]]
+          if [[ "$VERIFY_ONLY" == true && "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            echo "proof-only mode must be manually dispatched" >&2; exit 1
+          fi
+          if [[ "$VERIFY_ONLY" != true && "$PROOF_PRESENTATION" != selected ]]; then
+            echo "presentation override requires proof-only" >&2; exit 1
+          fi
           INFO=$(cat "$REPORT")
           echo "$INFO"
-          python3 - "$REPORT" "$SHARE" >> "$GITHUB_OUTPUT" <<'PY'
+          python3 - "$REPORT" "$SHARE" "$VERIFY_ONLY" "$PROOF_PRESENTATION" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
           info = json.load(open(sys.argv[1], encoding="utf-8"))
           if not info.get("ok"):
@@ -142,6 +165,8 @@ jobs:
           for key in ("course", "version", "tag", "source_commit"):
               print(f"{key}={info[key]}")
           print(f"share={sys.argv[2]}")
+          print(f"verify_only={sys.argv[3]}")
+          print(f"proof_presentation={sys.argv[4]}")
           PY
 
   release:
@@ -158,6 +183,8 @@ jobs:
       TAG: ${{ needs.prepare.outputs.tag }}
       SHARE: ${{ needs.prepare.outputs.share }}
       SOURCE_COMMIT: ${{ needs.prepare.outputs.source_commit }}
+      VERIFY_ONLY: ${{ needs.prepare.outputs.verify_only }}
+      PROOF_PRESENTATION: ${{ needs.prepare.outputs.proof_presentation }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout (fresh workspace; no host build cache assumed)
@@ -170,6 +197,53 @@ jobs:
       - name: Assert checkout source identity
         shell: bash
         run: test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+
+      - name: Resolve presentation from frozen course metadata
+        id: presentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Legacy is still the default for every course that has not explicitly
+          # selected shared presentation in its existing catalog sidecar.
+          MODE="$(python3 scripts/presentation_identity.py "$COURSE")"
+          if [[ "$VERIFY_ONLY" == true && "$PROOF_PRESENTATION" != selected ]]; then
+            MODE="$PROOF_PRESENTATION"
+          fi
+          [[ "$MODE" == legacy || "$MODE" == shared ]]
+          if [[ "$MODE" == shared && "$SHARE" != none ]]; then
+            echo "shared presentation does not support optional share tracks yet" >&2
+            exit 1
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "PRESENTATION=$MODE" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        if: steps.presentation.outputs.mode == 'shared'
+        with:
+          node-version: '24.22.3'
+
+      - name: Checkout exact external V8 lesson visual
+        if: steps.presentation.outputs.mode == 'shared'
+        uses: actions/checkout@v4
+        with:
+          repository: eghrhegpe/arachne
+          ref: 853a9a6f6cd2e38b01aee0f79e3d8037efdcc359
+          path: .external-v8
+          persist-credentials: false
+          sparse-checkout: workbench/console/scripts/lesson/lesson-visuals.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Install shared presentation host
+        if: steps.presentation.outputs.mode == 'shared'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/shared-node" --no-save --package-lock=false sharp@0.35.6
+          V8="$GITHUB_WORKSPACE/.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs"
+          echo "V8_VISUALS=$V8" >> "$GITHUB_ENV"
+          echo "NODE_PATH=$RUNNER_TEMP/shared-node/node_modules" >> "$GITHUB_ENV"
+          # Both Git blob and SHA-256 are checked against the actual frozen
+          # studio declaration during BuildID computation, before reuse/build.
 
       - name: Set up Python 3.12 (cache pip wheels)
         uses: actions/setup-python@v5
@@ -246,8 +320,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
+          MODE_ARGS=()
+          if [[ "$PRESENTATION" == shared ]]; then
+            MODE_ARGS=(--presentation shared --v8-visuals "$V8_VISUALS")
+          fi
           python3 scripts/build_identity.py compute "$COURSE" \
-            --source-commit "$SOURCE_COMMIT" --share "$SHARE" \
+            --source-commit "$SOURCE_COMMIT" --share "$SHARE" "${MODE_ARGS[@]}" \
             --out build/release-identity.json >/dev/null
           BUILD_ID=$(python3 -c 'import json; print(json.load(open("build/release-identity.json"))["build_id"])')
           echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
@@ -260,6 +338,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check existing Release (idempotency)
+        if: env.VERIFY_ONLY != 'true'
         id: existing
         shell: bash
         run: |
@@ -318,7 +397,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$SHARE" = "none" ]; then
+          if [[ "$PRESENTATION" == shared ]]; then
+            xvfb-run -a -s "-screen 0 1440x900x24" python3 studio.py build "$COURSE" --presentation shared --v8-visuals "$V8_VISUALS"
+          elif [ "$SHARE" = "none" ]; then
             xvfb-run -a -s "-screen 0 1440x900x24" python3 studio.py build "$COURSE"
           else
             xvfb-run -a -s "-screen 0 1440x900x24" python3 studio.py build "$COURSE" --share "$SHARE"
@@ -351,7 +432,30 @@ jobs:
             releases/${{ env.COURSE }}-${{ env.VERSION }}
           key: course-release-state-v1-${{ steps.identity.outputs.build_id }}
 
+      - name: PROOF — verify canonical registry projection without writing it
+        if: env.VERIFY_ONLY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 - "$COURSE" "$VERSION" "$GITHUB_REPOSITORY" <<'PYPROOF'
+          import sys, pathlib, releases_index
+          c,v,repo=sys.argv[1:]
+          item=releases_index.entry_from_folder(pathlib.Path("releases")/f"{c}-{v}",c,v,repo)
+          releases_index.upsert(releases_index.empty_index(),item)
+          print("Canonical single-release projection valid; nothing registered")
+          PYPROOF
+
+      - name: PROOF — preserve verified local pack (not a Release)
+        if: env.VERIFY_ONLY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-course-proof-${{ env.COURSE }}
+          path: releases/${{ env.COURSE }}-${{ env.VERSION }}/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: PINNED — ensure release tag matches built source
+        if: env.VERIFY_ONLY != 'true'
         shell: bash
         env:
           EXISTING_RELEASE: ${{ steps.existing.outputs.idempotent }}
@@ -384,7 +488,7 @@ jobs:
           fi
 
       - name: PUBLISHED — upload GitHub Release assets
-        if: steps.existing.outputs.idempotent != 'true'
+        if: env.VERIFY_ONLY != 'true' && steps.existing.outputs.idempotent != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -399,7 +503,7 @@ jobs:
             --notes "Motion Studio course $COURSE $VERSION — built and packed by .github/workflows/course-release.yml on a GitHub-hosted ubuntu-24.04 runner. Source commit: $SOURCE_COMMIT. BuildID: $BUILD_ID. Download the offline ZIP, unzip it and open index.html. Build inputs are recorded in build-inputs.json."
 
       - name: REGISTERED — fetch existing Release assets if the local pack is gone
-        if: steps.existing.outputs.idempotent == 'true'
+        if: env.VERIFY_ONLY != 'true' && steps.existing.outputs.idempotent == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -411,6 +515,7 @@ jobs:
           fi
 
       - name: REGISTERED — register release in releases.index.json
+        if: env.VERIFY_ONLY != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -440,7 +545,7 @@ jobs:
           exit 1
 
       - name: TRIGGERED — dispatch Pages rebuild
-        if: ${{ inputs.dispatch_pages != 'false' }}
+        if: ${{ env.VERIFY_ONLY != 'true' && inputs.dispatch_pages != 'false' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

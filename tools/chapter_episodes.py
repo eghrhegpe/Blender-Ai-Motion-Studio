@@ -6,6 +6,8 @@ track to the same span, mux". Frame counts come from segments.json, never from f
 so an episode boundary can be checked against the film timeline.
 """
 import argparse
+import hashlib
+import wave
 import json
 import subprocess
 from pathlib import Path
@@ -43,6 +45,29 @@ def _run(command):
         raise SystemExit(f"ffmpeg failed: {' '.join(map(str, command))}\n{proc.stderr[-800:]}")
 
 
+def verified_cue(cache, manifest):
+    descriptor=manifest.get("cue",{})
+    digest=descriptor.get("sha256")
+    if (manifest.get("schema")!=2 or not isinstance(digest,str) or len(digest)!=64
+            or any(c not in "0123456789abcdef" for c in digest)
+            or descriptor.get("file")!="cue."+digest+".wav"):
+        raise SystemExit("Legacy/unbound segment cue: rebuild with MOTION_STUDIO_FILM_SEGMENTS=1")
+    cue=Path(cache)/descriptor["file"]
+    try:
+        with cue.open("rb") as f:
+            if hashlib.file_digest(f,"sha256").hexdigest()!=digest:
+                raise ValueError("SHA-256 differs")
+        with wave.open(str(cue),"rb") as f:
+            if (f.getframerate()!=descriptor["sample_rate"] or f.getnframes()!=descriptor["samples"]
+                    or f.getnchannels()!=1 or f.getsampwidth()!=2
+                    or descriptor["sample_rate"]!=48000
+                    or descriptor["samples"]!=round(manifest["total_frames"]*48000/FPS)):
+                raise ValueError("cue duration or PCM format differs")
+    except (OSError,ValueError,KeyError,wave.Error,EOFError) as exc:
+        raise SystemExit(f"Invalid segment cue {cue}: {exc}; rebuild segment cache") from exc
+    return cue
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("course")
@@ -52,9 +77,7 @@ def main():
 
     cache = ROOT / "build" / args.course / "film-segments"
     manifest = json.loads((cache / "segments.json").read_text(encoding="utf-8"))
-    cue = cache / "cue.wav"
-    if not cue.is_file():
-        raise SystemExit(f"no shared cue track at {cue}; rebuild with MOTION_STUDIO_FILM_SEGMENTS=1")
+    cue = verified_cue(cache, manifest)
     out = args.out or ROOT / "build" / args.course / "episodes"
     out.mkdir(parents=True, exist_ok=True)
 

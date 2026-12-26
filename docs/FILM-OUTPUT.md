@@ -46,7 +46,7 @@ MOTION_STUDIO_PIPE_BYTES=0 python3 studio.py build study-scene   # 回到 64 KiB
 
 ## 4. 章节分段缓存（本轮已实现）
 
-`MOTION_STUDIO_FILM_SEGMENTS=1` 把整片按章切段：每段用 `MOTION_STUDIO_FRAME_RANGE` 单独渲染成无声 mp4，全部完成后 `-c copy` 拼接、再与共享 cue 轨合成。每段的 key 覆盖**该章及其之前所有章节的内容 + 引擎哈希 + 主题 + 编码参数**，所以改第 k 章只失效 k 及以后，永不失效之前。
+`MOTION_STUDIO_FILM_SEGMENTS=1` 把整片按章切段：每段用 `MOTION_STUDIO_FRAME_RANGE` 单独渲染成无声 mp4，全部完成后 `-c copy` 拼接、再与共享 cue 轨合成。新版 schema2 的每段 key 绑定**完整课程顶层输入/总步数、绝对帧区间、章节前缀和实际求值几何、取景与指针采样、引擎/字体/主题/编码**。首尾段额外绑定最终成品几何；修改末章可能同时失效首段，只有完整依赖未改变的中间章继续复用。
 
 | 场景 | 整片单次 | 分段首跑 | 无改动重跑 | 改末章 |
 | --- | --- | --- | --- | --- |
@@ -59,7 +59,8 @@ MOTION_STUDIO_PIPE_BYTES=0 python3 studio.py build study-scene   # 回到 64 KiB
 2. **首跑要付 12–13% 的启动税**：22 段就是 22 次进程启动 + 加载课程状态，一次性的；之后都走缓存。
 3. **迭代成本从「整片」降到「一章」**：改末章 42.5 s vs 500 s。章越长省得越少，`study-scene` 每章 84–1 325 帧（中位 799），所以最坏情况约 45 s。
 
-缓存落在 `build/<course>/film-segments/<key16>/`，`segments.json` 记录每段的帧区间、key 与命中情况。副产品：**每段本身就是一章 mp4**，所以「按章切 B 站分集」不需要二次渲染，直接从缓存取。
+新版缓存落在 `build/<course>/film-segments/<key>/`，每段 receipt 验证影片与帧指纹。
+`segments.json` schema2 记录每段的帧区间、key、命中情况与独立音轨 SHA；真实 cue 按内容摘要命名 `cue.<sha256>.wav`，即使所有段命中也会核验/恢复当前音轨，旧 schema1 无法确保音轨匹配，分集前须重建。上表是旧版实测，不能直接当作新版修改末章耗时。副产品：**每段本身就是一章 mp4**，所以「按章切 B 站分集」不需要二次渲染，直接从缓存取。
 
 ```bash
 MOTION_STUDIO_FILM_SEGMENTS=1 python3 studio.py build study-scene   # 首跑建缓存，再跑命中
@@ -127,3 +128,23 @@ MOTION_STUDIO_ENCODER_OVERLAP=0 MOTION_STUDIO_RENDER_STATS=1 python3 studio.py b
 - 帧数 14 800 ≠ 课程标称 11 889：成片含片头与章间过渡，实际帧数是 `round(total*30)`。
 - `--encode` 只影响交付视频的编码参数，不改几何、时间轴与 `built.sha256`。
 - 分段模式默认关闭；开启后成片字节与整片单次编码不完全相同（每段各自以 IDR 开头），但**解码后的每一帧一致**，已用 1208 帧逐帧指纹验证。
+### 显式共享呈现与发布身份（单一 Release，暂未启用课程）
+
+本地试验入口仍由已有冻结工作流负责：
+
+```bash
+python studio.py build shelf --presentation shared --v8-visuals /path/to/pinned/lesson-visuals.mjs
+python scripts/build_identity.py compute shelf --presentation shared --v8-visuals /path/to/pinned/lesson-visuals.mjs --out build/shared-identity.json
+python scripts/build_identity.py stamp shelf --identity build/shared-identity.json
+python studio.py pack shelf --version V0.1
+```
+
+这是同一个 `studio.py` build/pack，不是第二套发版入口。使用原生冻结 replay、原有 geometry check、真实原始视口、原有片头片尾与原 cue 音轨，完整保留原30fps帧数；共享操作画面先以原始960×810像素完整居中放入正式1440×810画幅，不拉伸。旧播放器只对共享影片启用 contain，原几何/按键时间索引不变。正式注册要求网页 poster 指向成片第0帧的无损 `cover-source.png`，JPEG 仅保留兼容派生物，不能作为另一事实源。旧课程原样不动。
+
+已有 `courses/<id>/catalog-entry.json` 可显式声明 `"presentation":"shared"`；未声明即 legacy。本轮不设置任何课程的公开选择。相同 `course-release.yml` 从冻结课程侧车读取选择；仅 shared 安装 Node、固定外部 V8，BuildID、receipt、pack、Release registry 与每日有效输入使用相同的 shared dependency SHA 及 V8 blob/SHA，不另建索引。旧发布仍按其原有模式和输入比较。实际当前16门正式课程的离线规划在本轮合并候选前后都为16门（旧发布本来已经过期，不能把它归因于本轮）；隔离把 shelf 选为 shared 后改变共享HUD，只改变 shelf 的有效输入而不改变 legacy desk。真正公开迁移应先审查完整候选，单门明确选择，再让现有每日流程接管。
+
+本地完整书架试验使用初始显式共享源码，最终媒体的无损首帧已归档；本次最终源码将网页与注册poster统一指向该无损资产，旧JPEG试验产物不得冒充按新规则发布的成品。未改变任何公开课程文件或上传Release。
+
+第一次本地试跑在最后至少2251/2695张正式画面合成时执行机断线，临时构建被清空。已保存冻结几何五文件SHA一致、全部2530操作帧/约2.96亿保护像素无变化、全部165真实片头片尾生成的验证；不能声称完成影片/pack。随后在保留下来的120张实际合成RGB上验证直接流式编码，与旧PNG物化路径的解码逐帧哈希一致；本次样本落盘+编码23.1s、直接流式5.4s，最终实现再次通过120帧对照，并且独立解码抽样MAE1.78<6。这不是全片耗时倍数。正式共享组装以源PNG SHA和送入编码器的每帧RGB SHA独立记录，不再物化第二套全量PNG，保留完整源帧；每步抽样和首尾实际解码对账。
+
+同一个 Course release 工作流现在支持手动 `verify_only=true`、`proof_presentation=shared`（仅验证可覆写课程模式）；正常发版仍由冻结课程元数据选择模式。验证方式运行原 build、BuildID、pack、校验以及 canonical registry 的内存投影，仅上传 Actions artifact，禁止创建 tag、上传 Release、注册索引或部署 Pages。这样可将完整试验交给云端而不阻塞本地建模。
