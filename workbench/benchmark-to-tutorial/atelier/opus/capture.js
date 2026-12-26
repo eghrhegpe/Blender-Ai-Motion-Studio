@@ -13,9 +13,19 @@ const meshes = () => {
   return list;
 };
 const stages = [];
-ctx.mark = line => stages.push({line, count:ctx.batch('inside').ni, objects:meshes()});
+globalThis.__bamsStop = id => {
+  const count = ctx.groups.get('inside')?.b.ni ?? 0;
+  const objects = meshes(), prev = stages.at(-1) ?? {count:0, objects:[]};
+  if (count < prev.count || prev.objects.some(m=>!objects.includes(m)))
+    throw Error('Non-additive geometry needs snapshots');
+  if (count !== prev.count || objects.length !== prev.objects.length)
+    stages.push({id,count,objects});
+};
 buildStarGlobe(ctx);
+delete globalThis.__bamsStop;
 const dynamic = meshes();
+if (stages.at(-1).count !== ctx.groups.get('inside').b.ni ||
+    stages.at(-1).objects.length !== dynamic.length) throw Error('Uncaptured geometry');
 ctx.flush();
 const base = ctx.refs.inside;
 const view = VIEWS.find(v => v.id === 'globe');
@@ -40,9 +50,32 @@ for (const mesh of meshes()) {
     ? new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide})
     : new T.MeshStandardMaterial({color:0x62cafa,emissive:0x164384});
 }
+// Frame only small static additions. Both sides of a comparison use
+// the same orthographic camera and keep neighbouring geometry visible.
+function detail(stage) {
+  const previous = stages[stages.indexOf(stage)-1];
+  if (!previous || previous.count === stage.count) return {};
+  const {index,attributes} = base.geometry;
+  const bounds = new T.Box3(), v = new T.Vector3();
+  for (let i=previous.count;i<stage.count;i++) {
+    bounds.expandByPoint(v.fromBufferAttribute(attributes.position,index.getX(i)));
+  }
+  const size = bounds.getSize(v).length();
+  if (size >= base.geometry.boundingSphere.radius * .8) return {};
+  const r = size * .58, target = bounds.getCenter(new T.Vector3());
+  const close = new T.OrthographicCamera(-r,r,r,-r,.01,10);
+  close.position.copy(target).add(new T.Vector3(.45,1.35,1));
+  close.lookAt(target);
+  function draw(count) {
+    base.geometry.setDrawRange(0,count);
+    renderer.render(scene,close);
+    return renderer.domElement.toDataURL('image/jpeg',.9);
+  }
+  return {before:draw(previous.count),after:draw(stage.count)};
+}
 const frames = [];
-function snapshot(stage,time) {
-  const {line,count,objects} = stage;
+function snapshot(stage,time,animation=false) {
+  const {id,count,objects} = stage;
   base.geometry.setDrawRange(0,count);
   for (const m of dynamic) m.visible = objects.includes(m);
   for (const update of ctx.anim) update(time,{shade:()=>0});
@@ -54,9 +87,10 @@ function snapshot(stage,time) {
   const triangles = renderer.info.render.triangles;
   const expected = (count + objects.reduce((n,m)=>n+m.geometry.index.count,0))/3;
   if (triangles !== expected) throw Error('Unexpected draw count '+triangles+' / '+expected);
-  frames.push({line,time,triangles,objects:objects.length,
-    image:renderer.domElement.toDataURL('image/jpeg',.91)});
+  frames.push({id,animation,time,triangles,objects:objects.length,
+    image:renderer.domElement.toDataURL('image/jpeg',.91),
+    ...(!animation && detail(stage))});
 }
 for (const stage of stages) snapshot(stage,9);
-for (const time of [21,21+PERIOD]) snapshot(stages.at(-1),time);
+for (const time of [21,21+PERIOD]) snapshot(stages.at(-1),time,true);
 window.framesOut = frames;

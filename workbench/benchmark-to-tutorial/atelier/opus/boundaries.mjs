@@ -1,0 +1,93 @@
+// Analyse a module without importing or executing the submission.
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+
+const [file, entry, deps] = process.argv.slice(2);
+const {parse} = createRequire(resolve(deps, 'package.json'))('acorn');
+const src = readFileSync(file, 'utf8');
+const comments = [];
+const options = {sourceType:'module', ecmaVersion:'latest', locations:true};
+const ast = parse(src, {...options, onComment:comments});
+const functions = new Map(ast.body.map(n=>n.declaration ?? n)
+  .filter(n=>n.type==='FunctionDeclaration').map(n=>[n.id.name,n]));
+const stops = [], edits = [], visited = new Set();
+
+// A utility called from several sites can also run inside a loop or a
+// deferred callback. Never emit stops inside such shared definitions.
+const calls = new Map();
+function countCalls(node) {
+  if (node.type==='CallExpression' && node.callee.type==='Identifier') {
+    const key = node.callee.name;
+    calls.set(key,(calls.get(key) ?? 0)+1);
+  }
+  for (const child of Object.values(node)) {
+    if (Array.isArray(child)) child.filter(x=>x?.type).forEach(countCalls);
+    else if (child?.type) countCalls(child);
+  }
+}
+countCalls(ast);
+
+function headingBefore(previous,stmt) {
+  return comments.filter(c=>c.start>=previous && c.end<=stmt.start &&
+    !src.slice(src.lastIndexOf('\n',c.start-1)+1,c.start).trim()).at(-1);
+}
+
+// Keep an unlabelled helper (e.g. a pastry shape) with its caller's chapter.
+function hasSections(fn) {
+  const body = fn.body.body;
+  return body.some((stmt,i)=>headingBefore(i ? body[i-1].end : fn.body.start+1,stmt));
+}
+
+function analyse(name) {
+  if (visited.has(name)) return;
+  visited.add(name);
+  const fn = functions.get(name);
+  if (!fn) throw Error('Missing function '+name);
+  const doc = comments.find(c=>c.loc.end.line===fn.loc.start.line-1 &&
+    !src.slice(c.end, fn.start).trim());
+  let previous = fn.body.start+1, group;
+  function close() {
+    if (!group) return;
+    const {first,last,title,kind} = group;
+    const id = stops.length;
+    stops.push({name,title,kind,line:first.loc.start.line,end:last.loc.end.line,
+      source:src.slice(first.start,last.end)});
+    // Insert only after a complete statement, never inside loops or callbacks.
+    edits.push([last.end,';globalThis.__bamsStop('+id+');']);
+    group = undefined;
+  }
+  for (const stmt of fn.body.body) {
+    const heading = headingBefore(previous,stmt);
+    const label = heading?.value.replace(/^[\s—=]+|[\s—=]+$/gu,'');
+    const call = stmt.expression?.type==='CallExpression' ? stmt.expression : null;
+    const helper = call?.callee.type==='Identifier' && functions.has(call.callee.name) &&
+      calls.get(call.callee.name)===1 && hasSections(functions.get(call.callee.name))
+      ? call.callee.name : null;
+    const animation = call && src.slice(call.callee.start,call.callee.end)==='ctx.anim.push';
+    // Registering motion does not end a construction chapter. A second
+    // component under the same heading may follow the animation callback.
+    if (animation) {
+      stops.push({name, title:name, kind:'animation', line:stmt.loc.start.line,
+        end:stmt.loc.end.line, source:src.slice(stmt.start,stmt.end)});
+      previous = stmt.end;
+      continue;
+    }
+    if (label || helper) close();
+    if (helper) {
+      analyse(helper);
+    } else if (!stmt.directive) {
+      group ??= {first:label ? heading : stmt,title:label || doc?.value.trim() || name,
+                 kind:'geometry'};
+      group.last = stmt;
+    }
+    previous = stmt.end;
+  }
+  close();
+}
+analyse(entry);
+let probe = src;
+for (const [index,code] of edits.sort(([a],[b])=>b-a))
+  probe = probe.slice(0,index)+code+probe.slice(index);
+parse(probe, options);
+process.stdout.write(JSON.stringify({stops,probe}));

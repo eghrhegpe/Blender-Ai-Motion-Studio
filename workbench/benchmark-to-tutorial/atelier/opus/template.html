@@ -13,7 +13,7 @@ button:disabled{opacity:.35}#next{background:#ffcf8d;color:#152237}footer{font-s
 <header>秋庭观星画室　/　OPUS 5.6　 ·　结构分解<select aria-label="选择步骤"></select></header>
 <main><img alt="观星球分阶段几何"><article>
 <small></small><h1></h1><b></b><p></p><a id="src" target="_blank" rel="noopener"></a><pre></pre>
-<nav><button id="prev">← 上一步</button><button id="swap">按住看上一步</button><button id="next">下一步 →</button></nav>
+<nav><button id="zoom">局部</button><button id="prev">← 上一步</button><button id="swap">按住看上一步</button><button id="next">下一步 →</button></nav>
 </article></main>
 <footer>原作收录于 Wendystar · AI-All-Round-Bench　/　原几何与动画采样，简化布光，未呈现原着色器和光效
 <a href="../../LICENSE.upstream">MIT · 2026 Wendystar</a><details><summary>License</summary><pre>LICENSE_TEXT</pre></details></footer>
@@ -25,22 +25,30 @@ let pos=0;
 function show(i){
  pos=Math.max(0,Math.min(i,frames.length-1));menu.selectedIndex=pos;
  const f=frames[pos], before=frames[pos-1], add=f.triangles-(before?.triangles||0);
- $('img').src=f.image;
+ $('#zoom').hidden=!f.after;
+ $('#zoom').textContent='全景';
+ $('img').src=f.after || f.image;
  $('small').textContent=(pos+1)+' / '+frames.length+'　·　场景时间 '+f.time+' s';
  $('h1').textContent=f.title;
  $('b').textContent=f.triangles.toLocaleString()+' 三角面　+'+add+'　·　独立网格 '+f.objects+'（另有静态合批）';
- $('p').textContent=pos>=8?'对照 21 秒和 69 秒。每个环转过整数个半圈，环面重合。小星体按各自周期运行，位置有何变化？':
+ $('p').textContent=f.animation?'对照 21 秒和 69 秒。每个环转过整数个半圈，环面重合。小星体按各自周期运行，位置有何变化？':
  f.objects>(before?.objects||0)?'本段增加 '+(f.objects-(before?.objects||0))+' 个独立网格。对照源码，哪些部件需要单独更新变换？':
  '静态网格增加了 '+add+' 个三角面。按住对照按钮，找出这段代码改变的轮廓。';
- $('#src').textContent='starglobe.js · L'+f.line+' ↗';
+ $('#src').textContent='starglobe.js · L'+f.line+'–'+f.end+' · '+f.name+' ↗';
  $('#src').href='https://github.com/Wendystar0628/AI-All-Round-Bench/blob/c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/Claude/Opus5.6/秋庭观星画室/submission/src/scene/starglobe.js#L'+f.line;
  $('article pre').textContent=f.source;$('article pre').scrollTop=0;
  $('#prev').disabled=$('#swap').disabled=!pos;$('#next').disabled=pos===frames.length-1;
 }
 menu.onchange=()=>show(menu.selectedIndex);
 $('#prev').onclick=()=>show(pos-1);$('#next').onclick=()=>show(pos+1);
-$('#swap').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);$('img').src=frames[pos-1].image};
-$('#swap').onlostpointercapture=()=>$('img').src=frames[pos].image;
+$('#zoom').onclick=()=>{
+ const f=frames[pos], wide=$('img').src===f.image;
+ $('img').src=wide?f.after:f.image;
+ $('#zoom').textContent=wide?'全景':'局部';
+};
+let restore;
+$('#swap').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);restore=$('img').src;$('img').src=restore===frames[pos].after?frames[pos].before:frames[pos-1].image};
+$('#swap').onlostpointercapture=()=>{const f=frames[pos];$('img').src=restore===f.after?f.after:f.image};
 onkeydown=e=>{if(e.target!==menu&&['ArrowLeft','ArrowRight'].includes(e.key))show(pos+(e.key==='ArrowLeft'?-1:1))};
 show(0);
 </script></html>
