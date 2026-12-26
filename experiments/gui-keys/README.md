@@ -206,3 +206,14 @@ best edge 26  px(381.2, 126.0)  screen_len 200.6px  hit_face 8  offset 1.7cm
 ## 代价
 
 `E` 的按键从 4 张键帽变成 6 张，所有用过 `E <轴> <米>` 的课程（boot-sole、bow、breakfast-tray、cable-tray、cup、desk、goblet、goblet_cavity、hex-cup、hex-cup-v2）成片里的按键都要重新生成才有意义；本轮只重建了 hex-cup（渲染 52.7 s / 1116 帧）。
+
+## 误差口径（补）
+
+`compare_with_engine.py` 现在同时给未舍入的双向最近顶点距离和六位小数版本。hex-cup 实测：
+
+```
+hausdorff_approx_m = 7.450580596923828e-09 m   （7 nm，浮点残差）
+hausdorff_reported_m = 0.0
+```
+
+所以准确说法是「在 7 nm 的浮点残差内无法区分」，不是数学意义上的严格相等；顶点集重合也不等于面连接关系一致，环/边集合的对账仍要做。
