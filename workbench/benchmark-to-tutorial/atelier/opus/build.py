@@ -34,7 +34,7 @@ def serve(route):
         body = plans[p]['probe']
     elif p.endswith('?original') and p[:-9] in plans:
         body = (root/p[:-9]).read_text()
-    elif p in ('capture.js','verify.js'):
+    elif p in ('capture.js','verify.js','details.js'):
         body = (here / p).read_text()
     elif re.fullmatch(r'src/\w+/\w+\.js', p):
         body = (root / p).read_text()
@@ -54,12 +54,13 @@ with sync_playwright() as pw:
     frames = page.evaluate('framesOut')
     if verify:
         page.add_script_tag(url='/verify.js',type='module')
-        page.wait_for_function('window.done',timeout=15000)
+        page.wait_for_function('window.done',timeout=40000)
         report = ['# 原作执行记录 · 章节候选', '',
                   '仅统计场景中的静态合批与独立网格，不含光效。行号链接到原作。']
         base = ('https://github.com/Wendystar0628/AI-All-Round-Bench/blob/'
                 'c083134787cb132a1cf887357833838cd430ae6f/archives/aesthetics/'
                 'Claude/Opus5.6/秋庭观星画室/submission/src/scene/')
+        interior = []
         for module,result in page.evaluate('results').items():
             candidates = plans[f'src/scene/{module}.js']['stops']
             print(module, result['meshes'], 'matching mesh buffers;',len(result['stages']), 'stages')
@@ -73,8 +74,14 @@ with sync_playwright() as pw:
                 count = event['triangles']
                 report.append(f"| [{start}–{end}]({base}{module}.js#L{start}-L{end}) "
                               f"| {stop['title']} | {count-previous} | {count} |")
+                if module == "interior":
+                    interior.append(dict(stop, image=event["image"], alternate=event["alternate"], delta=count-previous,
+                                         link=f"{base}{module}.js#L{start}-L{end}"))
                 previous = count
         (here/'stages.md').write_text('\n'.join(report)+'\n')
+        (here/'interior.html').write_text((here/'index.template.html').read_text()
+            .replace('LICENSE_TEXT', (here.parents[1]/'LICENSE.upstream').read_text())
+            .replace('DATA_JSON',json.dumps(interior,ensure_ascii=False,indent=1).replace('</',r'<\/')))
     browser.close()
 for frame in frames:
     stop = stops[frame.pop('id')]

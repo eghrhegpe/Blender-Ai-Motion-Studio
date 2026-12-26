@@ -49,6 +49,7 @@ const frames=[
   "name": "buildStarGlobe",
   "title": "基座",
   "kind": "geometry",
+  "chapter": "buildStarGlobe",
   "line": 15,
   "end": 19,
   "source": "// —— 基座 ——\n  b.save().T(X, y0, Z);\n  b.mat(PAT.wood, '#6d3f2a', { par: 0.35 }); b.lathe([[0, 0.0], [0.60, 0.0], [0.60, 0.05], [0.56, 0.075], [0.56, 0.12], [0.50, 0.14], [0.47, 0.19]], 8);\n  b.mat(PAT.wood, '#7d4a31', { par: 0.35 }); b.lathe([[0.47, 0.19], [0.44, 0.21], [0.30, 0.24], [0.235, 0.30], [0.225, 0.36], [0.27, 0.42], [0.31, 0.50], [0.29, 0.58], [0.20, 0.645], [0.155, 0.70], [0.15, 0.76], [0.21, 0.80], [0.25, 0.835], [0.25, 0.865], [0, 0.87]], 32);\n  b.mat(PAT.metal, BD, { par: 0.5 }); for (const [r, y] of [[0.475, 0.19], [0.232, 0.33], [0.158, 0.73], [0.252, 0.85]]) { b.save().T(0, y, 0); b.torus(r, 0.013, 40, 8); b.restore(); }"
@@ -62,6 +63,7 @@ const frames=[
   "name": "buildStarGlobe",
   "title": "莲瓣与卷草浮雕",
   "kind": "geometry",
+  "chapter": "buildStarGlobe",
   "line": 20,
   "end": 22,
   "source": "// 莲瓣与卷草浮雕\n  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; b.save().RY(a).T(0, 0.405, 0.285).RX(-0.30); b.mat(PAT.wood, i % 2 ? '#8d5738' : '#955e3d', { par: 0.4 }); b.surf(6, 8, (u, v) => { const w = 0.062 * Math.sin(Math.PI * Math.pow(v, 0.7)) + 0.004, x = (u - 0.5) * 2; return [x * w, v * 0.20, 0.022 * (1 - x * x) * Math.sin(Math.PI * v) + 0.012 * v]; }); b.restore(); }\n  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.3927; b.save().RY(a).T(0, 0.095, 0.535); b.mat(PAT.metal, BR, { par: 0.5 }); b.tube(spline([[-0.15, -0.01, 0], [-0.10, 0.016, 0.004], [-0.045, -0.008, 0.004], [0, 0.018, 0.008], [0.045, -0.008, 0.004], [0.10, 0.016, 0.004], [0.15, -0.01, 0]], 20), 0.0055, 5); b.plate(star(0.019, 0.008), 0.018); b.restore(); }"
@@ -75,6 +77,7 @@ const frames=[
   "name": "buildStarGlobe",
   "title": "四条托臂",
   "kind": "geometry",
+  "chapter": "buildStarGlobe",
   "line": 23,
   "end": 24,
   "source": "// 四条托臂\n  for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + Math.PI / 4; b.save().RY(a); b.mat(PAT.metal, BD, { par: 0.55 }); const p = spline([[0, 0.84, 0.14], [0, 0.90, 0.36], [0, 1.06, 0.56], [0, 1.24, 0.70], [0, 1.46, 0.84], [0, 1.675, 0.955]], 26); b.tube(p, (t) => lerp(0.030, 0.017, t), 9, { flat: [0.8, 1.25] }); b.tube(spline([[0, 0.93, 0.42], [0, 1.02, 0.32], [0, 1.12, 0.34], [0, 1.13, 0.42], [0, 1.07, 0.43]], 16), (t) => 0.014 * (1 - t * 0.5), 6); b.sph(0, 1.13, 0.40, 0.018, 0.018, 0.018, 8); b.restore(); }"
@@ -88,6 +91,7 @@ const frames=[
   "name": "buildStarGlobe",
   "title": "固定的地平环与子午环",
   "kind": "geometry",
+  "chapter": "buildStarGlobe",
   "line": 25,
   "end": 28,
   "source": "// 固定的地平环与子午环\n  b.save().T(0, Y - y0, 0); ring(b, 0.965, 0.030, 0.075, 'flat'); b.save().RX(Math.PI / 2).RZ(0.0); ring(b, 0.905, 0.045, 0.020, 'band'); b.restore();\n  b.mat(PAT.metal, BD, { par: 0.5 }); b.cyl(0, 0.90, 0, 0.022, 0.010, 0.10, 10); b.sph(0, 1.02, 0, 0.026, 0.026, 0.026, 12); b.save().T(0, 1.09, 0); b.plate(star(0.055, 0.022), 0.012); b.restore(); b.restore();\n  b.restore();"
@@ -101,6 +105,7 @@ const frames=[
   "name": "buildStarGlobe",
   "title": "转动的环",
   "kind": "geometry",
+  "chapter": "buildStarGlobe",
   "line": 30,
   "end": 33,
   "source": "// —— 转动的环 ——\n  const grp = ctx.group(X, Y, Z), tilt = ctx.group(0, 0, 0, grp); tilt.rotation.set(0.42, 0.25, 0.10);\n  const defs = [[0.835, 0.055, 0.018, 3, 0.0, 'band'], [0.745, 0.050, 0.016, -4, 1.1, 'band'], [0.655, 0.050, 0.015, 5, 2.1, 'band'], [0.565, 0.020, 0.042, -2, 2.8, 'flat']], rings = [];\n  for (const [R, w, th, n, ax, kind] of defs) { const m = ctx.dyn((q) => { ring(q, R, w, th, kind, n); q.mat(PAT.metal, BD, { par: 0.5 }); for (const s of [1, -1]) { q.save().RY(-ax); q.rod([s * (R + 0.002), 0, 0], [s * (R + 0.055), 0, 0], 0.011, 0.011, 8); q.sph(s * (R + 0.03), 0, 0, 0.019, 0.019, 0.019, 10); q.restore(); } }, { parent: tilt }); rings.push({ m, n, axis: new THREE.Vector3(Math.cos(ax), 0, Math.sin(ax)) }); }"
@@ -114,6 +119,7 @@ const frames=[
   "name": "buildStarGlobe",
   "title": "星球",
   "kind": "geometry",
+  "chapter": "buildStarGlobe",
   "line": 34,
   "end": 44,
   "source": "// —— 星球 ——\n  const oU = { uFlash: { value: 0 }, uPulse: { value: 1 } };\n  const orbM = shader({ uniforms: oU, vertexShader: `${ENV} uniform mat4 uVM; out vec3 vL; out vec3 vN; out vec3 vP; void main(){ vL = position; vec4 w = modelMatrix*vec4(position, 1.0); vP = w.xyz; vN = mat3(modelMatrix)*normal; gl_Position = projectionMatrix*viewMatrix*w; }`,\n    fragmentShader: `${ENV}${COMMON} in vec3 vL; in vec3 vN; in vec3 vP; layout(location=0) out vec4 oC; layout(location=1) out vec4 oG; uniform float uFlash, uPulse; uniform mat4 uViewM;\n      void main(){ vec3 n = normalize(vL), N = normalize(vN), V = normalize(uEye - vP); float a = atan(n.z, n.x)/6.28318, f = dot(N, V);\n        vec2 q = vec2(a*2.0 + n.y*0.45, n.y*0.62); float w = texture(uBrush, q*0.5 + vec2(uTime*0.010, 0.0)).r, s = texture(uBrush, q + vec2(uTime*0.022, w*0.30)).r, k = texture(uBrush, q*vec2(1.0,2.2) - vec2(uTime*0.016, w*0.22)).r;\n        float e = s*0.62 + k*0.38; vec3 c = mix(vec3(0.20,0.42,0.94), vec3(0.34,0.72,1.05), smoothstep(0.36,0.40,e)); c = mix(c, vec3(0.74,0.95,1.12), smoothstep(0.55,0.58,e)); c = mix(c, vec3(1.18,1.04,0.70), smoothstep(0.70,0.73,e));\n        float line = smoothstep(0.030, 0.010, abs(fract(e*5.0 + uTime*0.03) - 0.5)); c += vec3(0.5,0.55,0.45)*line*0.55;\n        c = mix(c, vec3(0.80,0.97,1.18), smoothstep(0.52, 0.10, f)*0.75); c = mix(c, vec3(1.10,1.08,0.98), smoothstep(0.84,0.97,f)*0.22);\n        c *= 0.80 + 0.10*uPulse + 0.20*uFlash; oC = vec4(c, 0.0); oG = vec4(octE(normalize(mat3(uViewM)*N)), 0.9, 0.35); }` });\n  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.27, 48, 32), orbM); orb.userData = { reflect: 2, depth: false }; grp.add(orb);"
@@ -127,6 +133,7 @@ const frames=[
   "name": "buildStarGlobe",
   "title": "小星体",
   "kind": "geometry",
+  "chapter": "buildStarGlobe",
   "line": 45,
   "end": 47,
   "source": "// 小星体\n  const bodies = [[0.365, 0.030, '#f2c25a', 9, 0.5, 0.2], [0.450, 0.024, '#e88a5c', -13, -0.7, 0.9], [1.045, 0.050, '#8fc3ee', 21, 0.35, 0.4], [1.150, 0.034, '#f5dc94', -29, -0.28, 2.2], [1.265, 0.060, '#c9b2ea', 37, 0.22, 1.2]];\n  const sat = bodies.map(([R, s, c, P, inc, ph], i) => { const m = ctx.dyn((q) => { q.mat(PAT.glaze, c, { par: 0.6, emi: 0.42 }); q.sph(0, 0, 0, s, s, s, 16); if (i === 4) { q.mat(PAT.metal, BL, { par: 0.5 }); q.save().RX(0.4); q.hoop(s * 1.75, 0.003, s * 0.55, 40); q.restore(); } }, { parent: grp }); return { m, R, P, inc, ph }; });"
@@ -142,6 +149,7 @@ const frames=[
   "name": "instruments",
   "title": "垫布",
   "kind": "geometry",
+  "chapter": "基座旁的观测仪器：星盘、沙漏、六分仪",
   "line": 110,
   "end": 111,
   "source": "// 垫布\n  b.mat(PAT.cloth, '#3c4f7a', { line: 0.7 }); b.save().T(-7.62, y + 0.004, -4.22).RY(-0.35); b.surf(14, 10, (u, v) => [(u - 0.5) * 0.92, 0.006 + 0.010 * Math.sin(u * 9 + v * 4) * Math.sin(v * 7), (v - 0.5) * 0.62], { us: 0.9, vs: 0.6 }); b.mat(PAT.cloth, '#d8b25a', { line: 0 }); for (const s of [-1, 1]) b.box(0, 0.014, s * 0.285, 0.88, 0.004, 0.012); b.restore();"
@@ -157,6 +165,7 @@ const frames=[
   "name": "instruments",
   "title": "星盘（靠在基座上）",
   "kind": "geometry",
+  "chapter": "基座旁的观测仪器：星盘、沙漏、六分仪",
   "line": 112,
   "end": 113,
   "source": "// 星盘（靠在基座上）\n  b.save().T(-7.86, y + 0.012, -4.40).RY(0.95).RX(-0.30); b.save().T(0, 0.165, 0).RX(Math.PI / 2); b.mat(PAT.metal, BR, { par: 0.6 }); b.hoop(0.150, 0.020, 0.016, 56); b.mat(PAT.metal, BD, { par: 0.4 }); b.cyl(0, -0.006, 0, 0.145, 0.145, 0.008, 48); b.mat(PAT.metal, BL, { par: 0.7 }); b.save().T(0.028, 0.008, 0.012); b.hoop(0.088, 0.005, 0.010, 40); b.restore(); b.save().T(0, 0.008, 0); b.hoop(0.120, 0.005, 0.005, 40); for (let i = 0; i < 7; i++) { const a = i * 0.9; b.save().RY(a).T(0.06 + (i % 3) * 0.022, 0.002, 0).RX(-Math.PI / 2); b.plate([[0, 0.012], [0.026, 0], [0, -0.012], [0.006, 0]], 0.004); b.restore(); } b.save().RY(0.6); b.box(0, 0.010, 0, 0.27, 0.005, 0.016); b.restore(); b.cyl(0, 0, 0, 0.012, 0.010, 0.022, 12); b.restore(); b.mat(PAT.plain, '#6b4418', { line: 0 }); for (let i = 0; i < 36; i++) { b.save().RY((i / 36) * TAU).T(0.150, 0.0105, 0); b.box(0, 0, 0, i % 3 ? 0.007 : 0.013, 0.001, 0.0022); b.restore(); } b.restore(); b.save().T(0, 0.335, 0); b.mat(PAT.metal, BR, { par: 0.6 }); b.save().RX(Math.PI / 2); b.torus(0.022, 0.0045, 20, 6); b.restore(); b.restore(); b.restore();"
@@ -172,6 +181,7 @@ const frames=[
   "name": "instruments",
   "title": "沙漏",
   "kind": "geometry",
+  "chapter": "基座旁的观测仪器：星盘、沙漏、六分仪",
   "line": 114,
   "end": 116,
   "source": "// 沙漏\n  b.save().T(-7.40, y + 0.012, -4.42); b.mat(PAT.wood, '#7a4630', { par: 0.4 }); for (const h of [0, 0.215]) b.lathe([[0, h], [0.066, h], [0.070, h + 0.008], [0.066, h + 0.018], [0, h + 0.018]], 20); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.5; b.mat(PAT.metal, BD, { par: 0.5 }); b.rod([Math.cos(a) * 0.055, 0.016, Math.sin(a) * 0.055], [Math.cos(a) * 0.055, 0.217, Math.sin(a) * 0.055], 0.0055, 0.0055, 8); }\n  b.mat(PAT.glaze, '#e6f2f4', { par: 0.9, line: 0.8 }); b.lathe([[0.012, 0.022], [0.040, 0.030], [0.046, 0.055], [0.034, 0.088], [0.006, 0.117], [0.034, 0.146], [0.046, 0.180], [0.040, 0.205], [0.012, 0.212]], 22); b.mat(PAT.plain, '#efc36a', { line: 0.4 }); b.lathe([[0.0475, 0.030], [0.0480, 0.058], [0.036, 0.072], [0, 0.080]], 20); b.lathe([[0.0, 0.124], [0.020, 0.134], [0.0360, 0.147], [0.0, 0.151]], 18); b.restore();"
@@ -187,6 +197,7 @@ const frames=[
   "name": "instruments",
   "title": "六分仪",
   "kind": "geometry",
+  "chapter": "基座旁的观测仪器：星盘、沙漏、六分仪",
   "line": 117,
   "end": 120,
   "source": "// 六分仪\n  b.save().T(-7.60, y + 0.020, -3.98).RY(-0.5); b.save().RX(-Math.PI / 2).RX(0.14); b.mat(PAT.metal, BR, { par: 0.6 }); const R = 0.26, a0 = -Math.PI / 2 - 0.55, a1 = -Math.PI / 2 + 0.55; const O = [0, 0.15]; const P = (a, r) => [O[0] + Math.cos(a) * r, O[1] + Math.sin(a) * r];\n  b.plate([...arcPts(0, 0.15, R, a0, a1, 14), ...arcPts(0, 0.15, R - 0.034, a1, a0, 14)], 0.010); for (const a of [a0 + 0.03, a1 - 0.03]) b.rod([O[0], O[1], 0], [...P(a, R - 0.02), 0], 0.0075, 0.0075, 7); b.rod([...P(a0 + 0.05, 0.15), 0], [...P(a1 - 0.05, 0.15), 0], 0.006, 0.006, 6); b.mat(PAT.plain, '#6b4418', { line: 0 }); for (let i = 0; i <= 24; i++) { const a = lerp(a0 + 0.02, a1 - 0.02, i / 24), p = P(a, R - 0.008); b.save().T(p[0], p[1], 0.0058).RZ(a); b.box(0, 0, 0, i % 4 ? 0.007 : 0.014, 0.0016, 0.001); b.restore(); }\n  b.mat(PAT.metal, BL, { par: 0.7 }); b.rod([O[0], O[1], 0.012], [...P(-Math.PI / 2 + 0.16, R + 0.01), 0.012], 0.0085, 0.006, 7); b.mat(PAT.metal, BD, { par: 0.5 }); b.rod([-0.13, 0.055, 0.034], [0.035, 0.055, 0.034], 0.017, 0.013, 12); b.mat(PAT.wood, '#4b2c20', { par: 0.5 }); b.rod([0.055, 0.02, -0.03], [0.055, -0.06, -0.03], 0.012, 0.012, 8); b.mat(PAT.glaze, '#9fd0e4', { par: 0.9 }); b.box(0, 0.158, 0.03, 0.045, 0.004, 0.04); b.box(0.075, 0.075, 0.03, 0.032, 0.004, 0.034); b.restore(); b.restore();"

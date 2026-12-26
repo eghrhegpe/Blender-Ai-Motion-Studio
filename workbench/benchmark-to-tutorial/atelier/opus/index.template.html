@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>秋庭观星画室 · 室内构造图册</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1460px;background:#101923;color:#e5edf6;font:16px/1.55 system-ui}
+main{display:grid;grid-template-columns:minmax(240px,26%) 1fr;gap:2vw}header,footer,.nav{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+summary{cursor:pointer;padding:12px;color:#81d6c1}details{border-top:1px solid #30404f}
+button,input{background:#213143;color:inherit;font:inherit;border:0;padding:9px 12px;border-radius:7px;cursor:pointer}
+input{cursor:text;width:min(100%,320px)}aside button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:transparent;margin-bottom:3px;font-size:14px}
+button:hover{background:#31475b}button[aria-current=true]{background:#344557;color:#ffe0a7}button:disabled{opacity:.4}
+aside img{width:55px;border-radius:4px}aside{max-height:75vh;overflow:auto}
+article{min-width:0}h1{font-size:clamp(20px,2.1vw,32px)}h2{margin:8px 0;font-size:22px}
+figure{margin:0;background:#14212e;border-radius:14px;text-align:center}figure img{max-width:100%;width:512px;vertical-align:middle}
+a,b{color:#f9cc89}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace;background:#1b2837;padding:16px;max-height:30vh;overflow:auto}
+small,footer{color:#9fb6ca;font-size:14px}footer{margin-top:1rem}
+@media(max-width:740px){main{display:block}aside{max-height:28vh;margin-bottom:14px}h2{font-size:18px}figure img{max-height:32vh;object-fit:contain}}
+</style>
+<header><h1>秋庭观星画室　<span style="color:#81d6c1">室内构造图册</span></h1><input type="search" placeholder="查找物件或函数，如书架" aria-label="查找物件或函数"></header>
+<main><aside></aside><article>
+<div class="nav"><small></small><div><button id="angle">换角度</button> <button id="prev">← 上一段</button> <button id="next">下一段 →</button></div></div>
+<h2></h2><figure><img alt="本段新增几何"></figure>
+<p class="nav"><b></b><a target="_blank" rel="noopener"></a></p>
+<pre></pre></article></main>
+<footer>Opus 5.6 · 仅展示新增几何，使用简化顶点色，不含贴图、光效和动画播放。
+<details><summary>Wendystar · AI-All-Round-Bench · MIT</summary><pre>LICENSE_TEXT</pre></details></footer>
+<script>
+const rows=DATA_JSON;
+const $=s=>document.querySelector(s), side=$('aside'), search=$('input');
+let ids=[], current=0;
+function list(){
+ side.replaceChildren();
+ const groups=new Map();
+ ids=[];
+ rows.forEach((r,i)=>{
+  if(![r.title,r.chapter,r.name].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))return;
+  ids.push(i);
+  if(!groups.has(r.chapter))groups.set(r.chapter,[]);
+  groups.get(r.chapter).push(i);
+ });
+ for(const [chapter,indices] of groups){
+  const section=document.createElement('details'), title=document.createElement('summary');
+  title.textContent=chapter+' · '+indices.length;
+  section.append(title);
+  for(const i of indices){
+   const btn=document.createElement('button'), pic=new Image();
+   pic.src=rows[i].image;pic.alt='';
+   btn.append(pic,rows[i].title);btn.dataset.id=i;btn.onclick=()=>show(i);section.append(btn);
+  }
+  section.open=!!search.value;side.append(section);
+ }
+ $('article').hidden=!ids.length;
+ if(!ids.length){side.textContent='未找到匹配段落';return;}
+ show(ids.includes(current)?current:ids[0]);
+}
+function show(i){
+ const k=ids.indexOf(i);if(k<0)return;
+ current=i;
+ const r=rows[i];
+ $('small').textContent=(k+1)+' / '+ids.length+'　·　'+r.chapter;
+ $('h2').textContent=r.title;
+ $('figure img').src=r.image;
+ $('b').textContent='新增 '+r.delta.toLocaleString()+' 个三角面';
+ $('a').href=r.link;$('a').textContent=r.name+' · L'+r.line+'–'+r.end+' ↗';
+ $('article pre').textContent=r.source;$('article pre').scrollTop=0;
+ $('#prev').disabled=k===0;$('#next').disabled=k===ids.length-1;
+ for(const btn of side.querySelectorAll('button')){
+  const active=Number(btn.dataset.id)===i;
+  btn.setAttribute('aria-current',active);
+  if(active){
+   btn.parentElement.open=true;
+   const box=btn.getBoundingClientRect(),outer=side.getBoundingClientRect();
+   if(box.top<outer.top||box.bottom>outer.bottom)side.scrollTop+=box.top-outer.top-outer.height*.35;
+  }
+ }
+}
+search.oninput=list;
+$("#angle").onclick=()=>{const pic=$("figure img"),r=rows[current];pic.src=pic.src===r.image?r.alternate:r.image};
+$('#prev').onclick=()=>show(ids[ids.indexOf(current)-1]);
+$('#next').onclick=()=>show(ids[ids.indexOf(current)+1]);
+onkeydown=e=>{if(e.target===search)return;if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()};
+list();
+</script></html>

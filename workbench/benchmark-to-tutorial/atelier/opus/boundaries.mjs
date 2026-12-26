@@ -28,15 +28,15 @@ function countCalls(node) {
 }
 countCalls(ast);
 
-function headingBefore(previous,stmt) {
+function headings(previous,stmt) {
   return comments.filter(c=>c.start>=previous && c.end<=stmt.start &&
-    !src.slice(src.lastIndexOf('\n',c.start-1)+1,c.start).trim()).at(-1);
+    !src.slice(src.lastIndexOf('\n',c.start-1)+1,c.start).trim());
 }
 
 // Keep an unlabelled helper (e.g. a pastry shape) with its caller's chapter.
 function hasSections(fn) {
   const body = fn.body.body;
-  return body.some((stmt,i)=>headingBefore(i ? body[i-1].end : fn.body.start+1,stmt));
+  return body.some((stmt,i)=>headings(i ? body[i-1].end : fn.body.start+1,stmt).length);
 }
 
 function analyse(name) {
@@ -46,19 +46,21 @@ function analyse(name) {
   if (!fn) throw Error('Missing function '+name);
   const doc = comments.find(c=>c.loc.end.line===fn.loc.start.line-1 &&
     !src.slice(c.end, fn.start).trim());
-  let previous = fn.body.start+1, group;
+  let previous = fn.body.start+1, group, chapter = doc?.value.trim() || name;
   function close() {
     if (!group) return;
     const {first,last,title,kind} = group;
     const id = stops.length;
-    stops.push({name,title,kind,line:first.loc.start.line,end:last.loc.end.line,
+    stops.push({name,title,kind,chapter:group.chapter,line:first.loc.start.line,end:last.loc.end.line,
       source:src.slice(first.start,last.end)});
     // Insert only after a complete statement, never inside loops or callbacks.
     edits.push([last.end,';globalThis.__bamsStop('+id+');']);
     group = undefined;
   }
   for (const stmt of fn.body.body) {
-    const heading = headingBefore(previous,stmt);
+    const notes = headings(previous,stmt);
+    const heading = notes.at(-1);
+    const section = notes.map(c=>c.value.match(/^\s*={3,}\s*(.+?)\s*={3,}\s*$/u)).find(Boolean);
     const label = heading?.value.replace(/^[\s—=]+|[\s—=]+$/gu,'');
     const call = stmt.expression?.type==='CallExpression' ? stmt.expression : null;
     const helper = call?.callee.type==='Identifier' && functions.has(call.callee.name) &&
@@ -73,11 +75,12 @@ function analyse(name) {
       previous = stmt.end;
       continue;
     }
-    if (label || helper) close();
+    if (label || helper || section) close();
+    if (section) chapter = section[1];
     if (helper) {
       analyse(helper);
     } else if (!stmt.directive) {
-      group ??= {first:label ? heading : stmt,title:label || doc?.value.trim() || name,
+      group ??= {chapter,first:label ? heading : stmt,title:label || doc?.value.trim() || name,
                  kind:'geometry'};
       group.last = stmt;
     }
