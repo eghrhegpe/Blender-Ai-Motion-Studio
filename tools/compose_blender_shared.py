@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in BAMS DSL shared floating-HUD proof clip (edge BEVEL only).
+"""Opt-in BAMS DSL shared floating-HUD proof of supported operations (no synthetic intro/outro).
 
 Take a sealed, previously exported course rather than rebuilding/redesigning it.
 The existing GPU capture and existing pinned V8 batch composer each run once;
@@ -55,7 +55,9 @@ def verified_course(arg,out,allow_unsealed):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('course')
-    p.add_argument('--frame',action='append',required=True,help='Source frame or inclusive range e.g. 1081..1169')
+    p.add_argument('--frame',action='append',default=[],help='Source frame or inclusive range e.g. 1081..1169')
+    p.add_argument('--all-operations',action='store_true',help='All original operation frames, no intro/outro synthesis')
+    p.add_argument('--raw-dir',type=Path,help='Reuse trusted raw capture after exact source, timeline and file verification')
     p.add_argument('--v8-visuals',required=True,type=Path)
     p.add_argument('--out',required=True,type=Path)
     p.add_argument('--allow-unsealed-export',action='store_true')
@@ -63,8 +65,8 @@ def main():
     p.add_argument('--node',default='node')
     p.add_argument('--ffmpeg',default='ffmpeg')
     p.add_argument('--ffprobe',default='ffprobe')
-    a=p.parse_args();frames=frame_range(a.frame)
-    require(a.still_only or frames==list(range(frames[0],frames[-1]+1)),'MP4 requires contiguous original frames; use --still-only for sparse samples')
+    a=p.parse_args();require(not(a.frame and a.all_operations),'choose --frame or --all-operations')
+    frames=frame_range(a.frame) if a.frame else None
     v8=a.v8_visuals.resolve()
     require(v8.is_file() and blob(v8)==PIN,'V8 lesson-visuals source differs from exact pinned Git blob')
     out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
@@ -76,16 +78,20 @@ def main():
             'rendererBytes':'rendererSha256','sceneBytes':'sceneSha256','lessonIrBytes':'lessonIrSha256'}
     before={keymap[k]:sha(f) for k,f in files.items() if k!='compiledBytes'}
     # Real compiler invocation independently from the GPU capture. The renderer
-    # can apply director views; the currently supported BEVEL step must match
+    # can apply director views; the actual operation semantics must match
     # these compiled bytes before the Node adapter will annotate a route.
     cmd="""import sys,json
 from pathlib import Path
 course,engine,compiled,timing=sys.argv[1:]
 sys.argv=[sys.argv[0],course]
 sys.path.insert(0,engine)
-import scene,timeline
+import scene,timeline,lesson_ir
 Path(compiled).write_text(json.dumps(scene.S,ensure_ascii=False,indent=2,allow_nan=False)+'\\n',encoding='utf-8')
-Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline.counts,'fps':timeline.FPS}),encoding='utf-8')
+samples=[]
+for frame in range(timeline.starts12[0],round(timeline.last*timeline.FPS)):
+    m=lesson_ir.sample(frame)
+    samples.append({'frame':frame,'stepIndex':m.step+1,'snapshotIndex':lesson_ir.snapshot(m.step,m.phase),'phase':m.phase,'local':m.local,'fps':timeline.FPS,'cueIndex':m.cue.row if m.cue else None,'cueText':m.cue.text if m.cue else None,'sceneTime':m.scene_time})
+Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline.counts,'fps':timeline.FPS,'samples':samples}),encoding='utf-8')
 """
     timing=out/'compiler-timeline.json'
     env=os.environ.copy()
@@ -93,30 +99,38 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
     subprocess.run([sys.executable,'-c',cmd,str(course),str(engine),str(files['compiledBytes']),str(timing)],cwd=out,env=env,check=True)
     compiled=json.loads(files['compiledBytes'].read_text())
     ti=json.loads(timing.read_text())
-    selected_steps={i for f in frames for i,(start,count) in enumerate(zip(ti['starts'],ti['counts'])) if start<=f<start+count}
-    require(len(selected_steps)==1 and all(any(start<=f<start+count for start,count in zip(ti['starts'],ti['counts'])) for f in frames),
-            'shared DSL proof currently supports frames belonging to one operation, not intro/outro or mixed steps')
-    idx=selected_steps.pop();require(compiled[idx]['op']=='BEVEL' and compiled[idx].get('in_edit') is True and len(compiled[idx]['args'])==2,
-            'only verified edge-BEVEL equivalent route is currently supported')
-    expected={'software':'Blender','stepIndex':idx+1,**before,'compiledSha256':sha(files['compiledBytes'])}
-    args=[sys.executable,str(ROOT/'tools/capture_blender_raw.py'),str(course),'--step',str(idx+1),'--out',str(out/'raw')]
-    for n in frames:args.extend(['--frame',str(n)])
-    subprocess.run(args,cwd=out,env=env,check=True) # exactly one GPU capture process
+    sample_map={s['frame']:s for s in ti['samples']}
+    if a.all_operations:frames=list(sample_map)
+    elif frames is None and a.raw_dir:frames=[r['frame'] for r in json.loads((a.raw_dir/'manifest.json').read_text())['frames']]
+    require(frames and len(set(frames))==len(frames) and frames==sorted(frames) and all(n in sample_map for n in frames),'select actual operation frames only, not intro/outro')
+    require(a.still_only or frames==list(range(frames[0],frames[-1]+1)),'MP4 requires contiguous original frames; use --still-only for sparse samples')
+    allowed={'CYL','S','APPLY','G','TAB','FACE','I','R','E','ALL','BEVEL','EXIT'}
+    selected_steps={sample_map[n]['stepIndex'] for n in frames}
+    require(all(compiled[i-1]['op'] in allowed for i in selected_steps),'unsupported operation in selected course; no synthetic route')
+    expected={'software':'Blender',**before,'compiledSha256':sha(files['compiledBytes'])}
+    raw=a.raw_dir.resolve() if a.raw_dir else out/'raw'
+    if not a.raw_dir:
+        args=[sys.executable,str(ROOT/'tools/capture_blender_raw.py'),str(course),'--step',str(min(selected_steps)),'--out',str(raw)]
+        for n in frames:args.extend(['--frame',str(n)])
+        subprocess.run(args,cwd=out,env=env,check=True) # exactly one GPU capture process
     for k,f in files.items():require(sha(f)==expected[keymap[k]],'source changed during capture: '+k)
-    raw=out/'raw';raw_manifest=json.loads((raw/'manifest.json').read_text())
+    raw_manifest=json.loads((raw/'manifest.json').read_text())
+    require(all(raw_manifest['source'][k]==v for k,v in before.items()),'reused raw manifest source mismatch')
     require([r['frame'] for r in raw_manifest['frames']]==frames,'capture omitted or reordered actual frames')
     host_rows=[]
     for row in raw_manifest['frames']:
         n=row['frame'];stem=f'frame-{n:06d}'
         require(row['raw']==stem+'.raw.png' and row['evidence']==stem+'.json','unexpected captured artifact path')
         raw_png,raw_json,raw_comp=(raw/(stem+ext) for ext in ('.raw.png','.json','.compiled-step.json'))
-        facts=json.loads(raw_json.read_text())
+        facts=json.loads(raw_json.read_text());sample=sample_map[n];idx=sample['stepIndex']-1
         require(sha(raw_png)==row['rawSha256'] and sha(raw_json)==row['evidenceSha256'],'capture manifest does not match raw disk bytes')
         require(facts['timing']['frame']==n and facts['step']['index']==idx+1 and facts['timing']['fps']==ti['fps'],
                 'capture step/time differs from independent compiler timeline')
-        require(json.loads(raw_comp.read_text())==compiled[idx],'captured operation differs from independent compiler')
+        def semantic(s):return {k:v for k,v in s.items() if k not in ('view','view_dur','view_auto')}
+        require(semantic(json.loads(raw_comp.read_text()))==semantic(compiled[idx]),'captured operation differs from independent compiler')
+        require(facts['snapshotIndex']==sample['snapshotIndex'] and abs(facts['actualPhase']-sample['phase'])<1e-8 and facts['timing']['cueIndex']==sample['cueIndex'] and facts['timing']['cueText']==sample['cueText'],'capture frame differs from independent lesson_ir')
         require(all(facts['source'][k]==v for k,v in before.items()),'actual input source binding mismatch')
-        host_rows.append({'frame':n,'expected':{'factsSha256':sha(raw_json),'rawSha256':sha(raw_png),'compiledStepSha256':sha(raw_comp)}})
+        host_rows.append({'frame':n,'expected':{'stepIndex':idx+1,'timing':sample,'factsSha256':sha(raw_json),'rawSha256':sha(raw_png),'compiledStepSha256':sha(raw_comp)}})
     host=out/'trusted-host-manifest.json'
     write(host,{'files':{k:str(v.resolve()) for k,v in files.items()},'expected':expected,'frames':host_rows})
     shared=out/'shared'
@@ -133,7 +147,7 @@ Path(timing).write_text(json.dumps({'starts':timeline.starts12,'counts':timeline
         fps_num,fps_den=map(int,stream['r_frame_rate'].split('/'))
         require(fps_num/fps_den==ti['fps'],'encoded FPS differs from original timeline')
         write(out/'video-probe.json',probe)
-    write(out/'result.json',{'schema':'bams-opt-in-shared-proof-v1','scope':scope,'source':expected,'sourceFrames':frames,'fps':ti['fps'],'visualGitBlob':PIN,
+    write(out/'result.json',{'schema':'bams-opt-in-shared-proof-v1','scope':scope,'source':expected,'sourceFrames':frames,'sourceSteps':sorted(selected_steps),'fps':ti['fps'],'visualGitBlob':PIN,
           'rawManifestSha256':sha(raw/'manifest.json'),'sharedManifestSha256':sha(shared/'manifest.json'),'videoSha256':sha(video) if video else None,
           'verifiedGui':False,'presentation':'derived BAMS recipe with actual GPU source, not GUI historical keys'})
     print('Shared proof:'+str(out)+' | frames '+str(len(frames)))

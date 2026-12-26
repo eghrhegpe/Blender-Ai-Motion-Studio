@@ -146,3 +146,30 @@ python tools/compose_blender_shared.py /path/to/hex-cup-v2.json \
 `tests/test_bams_compiled_evidence.mjs` 和 `tests/test_compiled_evidence_actual_portable.mjs` 的真源集成用例需显式传各自环境变量，缺素材标 skip 而非虚构已测。原生长凳浮窗实验还存在真实像素边缘的验收问题，本次未把其 workflow、渲染器、发布或不通过的影片一并迁入。不要仅凭主分支有共享模块就说所有正式课程已切换。
 
 2026-12-26 固定顶栏复验：相同 89 帧的最后一次真实重合成保持作品/软件/全课主题位置与文字不变；N20 原生归档第1章立方体与第7章圆柱体的同款头 SVG 逐字节相同，N21 两种操作同样一致。原生仍只是实际源帧重合成，不表示完整原生发布产线已切换。
+
+### 15 步真实课程迁移（仍为可选验证入口）
+
+以当前 `hex-cup-v2` 课程和 Blender 4.3.2 直接导出的 mesh/topology 为输入，而非复用旧版快照。`--all-operations` 覆盖真实课程操作段 60–1265（1206 帧 / 30 fps，40.2 秒）；`--raw-dir` 可复用来自同一受控导出的原始 GPU RGB 捕获，必须逐帧绑定原始来源、编译步骤和独立采样时间轴，而不能把旧成片或近似模型作为原始视口。普通调用仍可用 `--frame` 选取连续范围，`--still-only` 可快速抽样。
+
+```sh
+python tools/compose_blender_shared.py /path/to/hex-cup-v2.json \
+  --all-operations --v8-visuals /path/to/lesson-visuals.mjs \
+  --out all-operations-proof --allow-unsealed-export
+```
+
+已验证的范围为单物体圆柱创建、等比缩放、应用缩放、物体轴向移动、编辑模式切换、按法线选单面、单面内插、选区轴向旋转/挤出、全选和边倒角。编译事实、真实世界坐标与选区、原时间轴独立绑定。未知命令、未覆盖多对象/非均匀缩放等变体不进入共享合成。键帽只展示编译序列中的物理输入；菜单、点击、滚轮另用文字，长键序分行，当前高亮来自编译 cue（等效推导，并非实际键鼠记录）。尺寸始终在独立参数浮窗，头部静态身份不变。
+
+覆盖审计：813ef1e 的16门可见正式 DSL 课程共有826步；12种操作名称名义匹配531步，按单对象/参数/模式约束保守静态上界194步（不是实测通过）。下一项迁移应以书架/床头柜/办公桌共享的轴向缩放、多对象操作、ADD/D/BOUNDARY/CLEAR 为目标，不为单课程另写专用渲染器。
+
+保持 `studio.py build`、Release、Pages 和旧缓存路径默认不变。正式切换前必须在冻结构建输入之后复用真实几何并保留完整原时间轴、首/尾、与同一最终视频帧绑定的封面；共享脚本及 pin、运行时、布局角色应进入实际生效的版本指纹，未启用课程不应因试验工具自动重渲。正式发行仍仅通过现有 Release registry，不建立第二发布源。八角笔筒 V2 当前未登记为公开课程。
+
+完整本地影片可用现有 `cut.hero` 生成同一时间轴片头/片尾（不新增标题布局），再使用 `tools/assemble_blender_shared.py` 与已验操作段拼接。两端和操作段必须是同一真实导出，核对 course/film/mesh/topology SHA、全帧序、FPS 与源图缩放后的核心像素。几何导出证明使用 `sourceCommit`、`source` 和 `artifacts` SHA 字段；工具不产生 Release 或修改源课程。
+
+```sh
+PYTHONPATH=engine python tools/capture_bookends.py /path/to/hex-cup-v2.json \
+    --output bookends --expected '{"fps":30,"introEnd":60,"outroStart":1266,"totalFrames":1371}' \
+    --source-commit 813ef1e4aa9ff60406ffeee07cbf8638170d11fa --export-proof /path/to/export-proof.json
+python tools/assemble_blender_shared.py bookends/manifest.json all-operations-proof --out full-proof
+```
+
+全操作共1206帧，全部键窗可见，1154个适用尺寸窗全部可见，930帧有物理键 cue 焦点（不表示历史键鼠输入），完整影片1371帧/45.7秒。独立验收比较241,727,349个保护像素样本，零变化；45个真实旧视口样帧也零差异。16个真实 mesh 快照、15类逐步几何负控及不可信时间轴均有验证。证据测试需要实际 host/raw 及固定 V8 文件（见 `tests/test_actual_course_routes.mjs`）。本地另外验证了 `cut.hero` 长副题换行候选，未把它或原生浏览器像素修复合入本次默认引擎。完整影片采用等比容纳原片头/片尾的960×810输出，这是试验画幅，不是现有正式网页视频规格的切换。

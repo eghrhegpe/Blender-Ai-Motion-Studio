@@ -9,7 +9,7 @@ import {composeBamsRawFrame} from '../scripts/blender_dsl_floating_hud.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const enabled=!!(process.env.BAMS_HOST_MANIFEST&&process.env.BAMS_RAW_DIRECTORY&&process.env.V8_OVERLAY_TEST);
 async function actual(i){
- const file=process.env.BAMS_HOST_MANIFEST,host=JSON.parse(await fs.readFile(file)),entry=host.frames[i];
+ const file=process.env.BAMS_HOST_MANIFEST,host=JSON.parse(await fs.readFile(file)),entries=host.frames.filter(q=>q.expected.stepIndex===14),entry=entries[i===0?0:entries.length-1];assert(entry,'actual BEVEL host required');
  const req=Object.fromEntries(await Promise.all(Object.entries(host.files).map(async([k,v])=>[k,await fs.readFile(path.resolve(path.dirname(file),v))])));
  const stem=path.join(process.env.BAMS_RAW_DIRECTORY,'frame-'+String(entry.frame).padStart(6,'0'));
  return {...req,factsBytes:await fs.readFile(stem+'.json'),rawBytes:await fs.readFile(stem+'.raw.png'),compiledStepBytes:await fs.readFile(stem+'.compiled-step.json'),expected:{...host.expected,...entry.expected}};
@@ -18,7 +18,7 @@ test('no source proof cannot be branded, serialized flags not trusted',()=>{
  assert.equal(verifyCompiledBamsEvidence({}).verified,null);
  assert.equal(isTrustedCompiledBamsEvidence({kind:'bams-equivalent-derived',keys:['Ctrl+B','G'],level:'equivalent-derived'}),false);
 });
-test('actual compiled before/after input verifies and all emitted keys stay neutral', {skip:!enabled}, async()=>{
+test('actual compiled before/after input verifies and current keyboard focus follows source cue without false confirmed GUI appearance', {skip:!enabled}, async()=>{
  const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
  let staticHeader=null;
  for(const i of [0,2]){
@@ -37,10 +37,13 @@ test('actual compiled before/after input verifies and all emitted keys stay neut
   const prefix=xml.slice(0,xml.indexOf('<rect width="960" height="44" x="0" y="766"'));
   if(staticHeader!==null)assert.equal(prefix,staticHeader);else staticHeader=prefix;
   assert(!prefix.includes('倒角')&&!prefix.includes('等效推导'));
-  assert(xml.includes('倒角 · 等效推导 · 未实测 · 滚轮2段'));assert(xml.includes('宽度 1.5 mm · 两段'));
+  assert(xml.includes('倒角 · 等效推导'));assert(xml.includes('Ctrl+B 后滚轮调至 2 段'));assert(xml.includes('宽度 1.5 mm · 两段'));
   assert.equal(evidence.hud.popups.length,2);assert(evidence.hud.popups.every(x=>x.anchor===null&&x.mode==='floating-card'));
   for(const key of ['Ctrl+B','0.0015','Enter'])assert(xml.includes('>'+key+'</text>'),key);
-  assert(!xml.includes('>2段</text>'));assert(!xml.includes('>已实测</text>'));assert(!xml.includes('fill="#99f0dc"'));assert(!xml.includes('fill="#78dcc5"'));
+  assert(!xml.includes('>2段</text>'));assert(!xml.includes('>已实测</text>'));const key=evidence.hud.popups.find(x=>x.kind==='keys'),cue=JSON.parse(req.factsBytes).timing.cueIndex;
+  const focus=[0,2,3].indexOf(cue);assert.equal(key.focusIndex,focus);
+  assert.equal((xml.match(/fill="#99f0dc"/g)||[]).length,focus>=0?1:0);
+  assert(!xml.includes('fill="#78dcc5"'));
   assert(evidence.hud.headerBackdrop.minAfter>=4.5&&evidence.hud.headerBackdrop.maxY<=70&&evidence.hud.headerBackdrop.glyphMaxY<=42);
  }
 });

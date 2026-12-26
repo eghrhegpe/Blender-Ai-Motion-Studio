@@ -18,9 +18,9 @@ function delta(a,b){
  if(start<0||a!==b.slice(0,start)+fragment+b.slice(start))throw Error('Non-contiguous pinned overlay fragment');
  return fragment;
 }
-function keyFragment(overlay,f,r,plan,keys,confirmed){
+function keyFragment(overlay,f,r,plan,keys,confirmed,focus=-1){
  const base={...f,active:null,source:null,popover:null,extraSvg:'',op:{...f.op,keys:[],cue:'',detail:'',value:''}};
- const a={...base,confirmed,cueIndex:confirmed?keys.length-1:-1,op:{...base.op,keys}};
+ const a={...base,confirmed,cueIndex:confirmed?keys.length-1:focus,frac:1,op:{...base.op,keys}};
  // Use same confirmed state for diff so existing status color doesn't change.
  const empty={...base,confirmed};
  const fragment=delta(String(overlay(a,r,plan)),String(overlay(empty,r,plan)));
@@ -29,6 +29,27 @@ function keyFragment(overlay,f,r,plan,keys,confirmed){
  const x=attr(rects[0],'x'),last=rects.at(-1),width=attr(last,'x')+attr(last,'width')-x;
  if(!finite(width)||width<=0)throw Error('Invalid pinned keycap width');
  return {fragment,x,y:105,width,height:38};
+}
+// Reuse exact pinned keycap fragments; break long plans into readable rows
+// without converting menu labels or pointer actions into physical keys.
+function compiledKeyRows(overlay,f,r,plan,keys,focus){
+ const rows=[];let part=[],offset=0,w=0;const max=250;
+ for(const k of keys){const kw=Math.max(37,k.length*13+18),next=w+(part.length?7:0)+kw;
+  if(part.length&&next>max){rows.push({keys:part,offset});offset+=part.length;part=[];w=0;}
+  w+=(part.length?7:0)+kw;part.push(k);
+ }
+ if(part.length)rows.push({keys:part,offset});
+ if(!rows.length)return null;
+ const groups=rows.map((row,i)=>{const q=keyFragment(overlay,f,r,plan,row.keys,false,focus>=row.offset&&focus<row.offset+row.keys.length?focus-row.offset:-1);return {...q,fragment:move(q.fragment,-q.x,i*44-q.y)};});
+ return {fragment:groups.map(q=>q.fragment).join(''),x:0,y:0,width:Math.max(...groups.map(q=>q.width)),height:groups.length*44-6,rows:rows.map(q=>q.keys)};
+}
+function compiledFocus(ctx){
+ const row=ctx.cueIndex;if(!Number.isInteger(row)||row<0||row>=ctx.sequence.length)return -1;
+ // The verifier supplies the full course-derived sequence and its physical-key
+ // subsequence. Match monotonically so duplicate keys cannot steal a cue.
+ const map=[];let cursor=0;
+ for(const k of ctx.keys){const at=ctx.sequence.indexOf(k,cursor);if(at<0)throw Error('compiled key is not an ordered subsequence');map.push(at);cursor=at+1;}
+ return map.indexOf(row);
 }
 function cardFragment(overlay,f,r,plan,label,secondary){
  // This is a markup-only point: the exact emitted leader/dot are discarded.
@@ -135,9 +156,11 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   // At real 960px width the original 38px keycaps need their full size.
   // The compiled route's one-line scope already says this is not real input;
   // wheel count is text, not fabricated keycap. Keep the full source hint in evidence.
-  const label=compiled?opTitle+' · 等效推导 · 未实测 · 滚轮'+compiledContext.sequence[1]:operationTitle;
-  const secondary=compiled||guiProof?null:'形体入口未实测 · '+menu;
-  add('keys',cardFragment(overlay,f,render,plan,label,secondary),keyFragment(overlay,f,render,plan,keys,confirmed),{keys,scope,basis,menu,anchor:null,operation:{title:opTitle,label:opLabel},displayLabel:label,...(compiled?{compiledSequence:compiledContext.sequence}: {})});
+  const label=compiled?opTitle+' · 等效推导':operationTitle;
+  const secondary=compiled?(['TAB','EXIT'].includes(compiledContext.operation)?null:(menu||null)):guiProof?null:'形体入口未实测 · '+menu;
+  const focus=compiled?compiledFocus(compiledContext):-1;
+  const keyRows=compiled?compiledKeyRows(overlay,f,render,plan,keys,focus):keyFragment(overlay,f,render,plan,keys,confirmed);
+  add('keys',cardFragment(overlay,f,render,plan,label,secondary),keyRows,{keys,scope,basis,menu,anchor:null,operation:{title:opTitle,label:opLabel},displayLabel:label,...(compiled?{compiledSequence:compiledContext.sequence,focusIndex:focus,focusBasis:'original compiled teaching cue, not historical input',cueText:compiledContext.cueText,rows:keyRows?.rows??[]}: {})});
  }
  if(noKeyOperation&&!dimension&&placement?.mode!=='target-safe-card')add('operation',cardFragment(overlay,f,render,plan,operationTitle,null),null,{operation:{title:opTitle,label:opLabel},anchor:null});
  if(frame.op.cue)add('semantic',cardFragment(overlay,f,render,plan,'操作提示',frame.op.cue),null,{value:frame.op.cue,basis:'existing verified semantic cue',anchor:null});

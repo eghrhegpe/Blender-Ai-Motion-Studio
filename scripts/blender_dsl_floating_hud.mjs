@@ -9,14 +9,14 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {verifyCompiledBamsEvidence} from './bams_compiled_evidence.mjs';
+import {verifyCompiledBamsEvidence,prepareCompiledBamsSource} from './bams_compiled_evidence.mjs';
 import {floatingHudOverlay} from './arachne_floating_hud.mjs';
 import {makeMeasuredHudBackdrop,HUD_SCRIM} from './arachne_hud_backdrop.mjs';
 const require=createRequire(import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 const gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
 const pin='590ad52aaef95db5e66cc5150ce9d190803174a6';
-export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected}){
- const result=verifyCompiledBamsEvidence({rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected});
+export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext=null,headerCache=null}){
+ const result=verifyCompiledBamsEvidence({rawBytes,factsBytes,courseBytes,compiledBytes,compiledStepBytes,meshBytes,topologyBytes,rendererBytes,sceneBytes,lessonIrBytes,expected,sourceContext});
  if(!result.verified)throw Error('BAMS derived-route proof failed: '+result.reason);
  const v=result.verified,facts=JSON.parse(factsBytes),sharp=require('sharp'),meta=await sharp(rawBytes).metadata();
  if(meta.format!=='png'||meta.channels!==3||meta.hasAlpha||meta.width!==v.width||meta.height!==v.height)throw Error('Expected exact camera RGB capture, not generated alpha');
@@ -30,7 +30,9 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const frame={kind:'operation',index:timing.frame,phase:facts.step.chapter,confirmed:false,cueIndex:-1,active:null,op:{title:v.title,status:v.label,keys:[],cue:'',detail:'',value:''}};
  const h=floatingHudOverlay({overlay,frame,render:{grid:[],anchors:{}},plan,hudEvidence:{level:v.level},compiledContext:v,region:[24,118,W-24,H-54]});
  const svg=await sharp(h.svg).resize(v.width,v.height,{fit:'fill'}).png().toBuffer();
- const measured=await makeMeasuredHudBackdrop({sharp,overlay,floating:h,render:{grid:[],anchors:{}},plan,width:v.width,height:v.height});
+ const headerKey=JSON.stringify([plan.visual,W,H]);
+ let measured=headerCache?.get(headerKey);
+ if(!measured){measured=await makeMeasuredHudBackdrop({sharp,overlay,floating:h,render:{grid:[],anchors:{}},plan,width:v.width,height:v.height});headerCache?.set(headerKey,measured);}
  // Use actual emitted text palette (not alpha-edge colors) against the entire
  // measured glyph-box RGB, a conservative contrast floor. Apply the existing
  // content-bounded profile only if the original dark canvas needs it.
@@ -50,7 +52,7 @@ export async function composeBamsRawFrame({overlay,rawBytes,factsBytes,courseByt
  const evidence={schema:'bams-shared-floating-frame-v1',visualSourceGitBlob:pin,geometrySource:'original BAMS GPU RGB with embedded detail and axes; no new geometry or camera',
   ...v.source,rawPixelSha256:sha(rgb),compositeSha256:sha(png),width:v.width,height:v.height,logicalCanvas:[W,H],sourceFrame:timing.frame,sourceFps:timing.fps,sourceStep:v.stepIndex,snapshotIndex:facts.snapshotIndex,originalCueIndex:timing.cueIndex,originalCueText:timing.cueText,
   hud:{level:v.level,label:v.label,basis:v.basis,header:h.header,operation:h.operation,headerBackdrop,popups:h.popups,compiledSequence:v.sequence,hasHistoricalKeys:false,sourceStep:v.stepIndex,dimensionBasis:v.dimensionBasis},
-  geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,anchorAuthority:'embedded source detail projection only; no additional model anchor or ray claim'}};
+  geometry:{modelRect:v.modelRect,realDetailRect:v.detailRect,axisRect:v.axisRect,protectedRects:v.guards,topology:v.topology,anchorAuthority:v.detailRect?'embedded source detail projection only; no additional model anchor or ray claim':'no model anchor or ray claim'}};
  return {png,svg:h.svg,evidence};
 }
 async function main(){
@@ -61,6 +63,7 @@ async function main(){
  const {overlay}=await import(pathToFileURL(path.resolve(v8Path)));
  const read=key=>fs.readFile(path.resolve(path.dirname(manifestPath),host.files[key]));
  const shared=Object.fromEntries(await Promise.all(['courseBytes','compiledBytes','meshBytes','topologyBytes','rendererBytes','sceneBytes','lessonIrBytes'].map(async key=>[key,await read(key)])));
+ const prep=prepareCompiledBamsSource(shared,host.expected);if(!prep.context)throw Error(prep.reason);const sourceContext=prep.context,headerCache=new Map();
  const results=[];
  if(!Array.isArray(host.frames)||!host.frames.length)throw Error('Missing independently selected actual source frames');
  await fs.mkdir(out,{recursive:false});
@@ -68,7 +71,7 @@ async function main(){
   if(!Number.isInteger(entry.frame)||entry.frame<0)throw Error('Invalid host source frame index');
   const stem='frame-'+String(entry.frame).padStart(6,'0');
   const [factsBytes,rawBytes,compiledStepBytes]=await Promise.all(['.json','.raw.png','.compiled-step.json'].map(ext=>fs.readFile(path.join(rawDirectory,stem+ext))));
-  const {png,svg,evidence}=await composeBamsRawFrame({overlay,...shared,factsBytes,rawBytes,compiledStepBytes,expected:{...host.expected,...entry.expected}});
+  const {png,svg,evidence}=await composeBamsRawFrame({overlay,...shared,factsBytes,rawBytes,compiledStepBytes,sourceContext,headerCache,expected:{...host.expected,...entry.expected}});
   if(evidence.sourceFrame!==entry.frame)throw Error('Frame digest is bound to a different source time');
   await fs.writeFile(path.join(out,stem+'.png'),png,{flag:'wx'});
   await fs.writeFile(path.join(out,stem+'.svg'),svg,{flag:'wx'});
