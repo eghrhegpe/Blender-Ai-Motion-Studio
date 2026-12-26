@@ -1,0 +1,107 @@
+{
+  "scope": "Independent Arachne CLI parameter study, not Opus reconstruction nor GUI/ARCD transaction-history proof",
+  "state_archive_sha256": [
+    "eb539c7d14de1cd13d00138db625fe5d51379ee20160e0eb7c3bc6c73c4cdd10",
+    "92b479c4be4680e3484fb1ff59818ab9b3686ed6a441ec5f48350a65609c0a7e",
+    "6ca3b08de72fed768c866448b8f546f138b6acdfbd564315c536a509a21db2b2"
+  ],
+  "parts": [
+    {
+      "name": "Outer brass",
+      "triangles": 384,
+      "radial_vertex_mm": [
+        121.00000342628175,
+        129.0000094920549
+      ],
+      "axial_mm": 16.0,
+      "max_parameter_error_mm": 9.492054892090707e-06,
+      "rotation_matrix_max_error": 1.6081226496766364e-16,
+      "material": {
+        "name": "Outer brass",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.5394794890121072,
+            0.32314320911295075,
+            0.0822827071298148,
+            1.0
+          ],
+          "metallicFactor": 0.6,
+          "roughnessFactor": 0.4
+        },
+        "extras": {
+          "sourceMaterial": "Outer brass"
+        }
+      },
+      "min_spherical_radius_mm": 120.74093319044594,
+      "max_spherical_radius_mm": 129.24783344006295,
+      "sha256_position": "cb0941dc75874320d39fcadddde350bb91d0c8a8533d6d595deef09482497bbc",
+      "sha256_indices": "be81a759a41b00848812bf06970fd85b2ff912de919e3addd257c24b8c2d2cc0"
+    },
+    {
+      "name": "Copper mid",
+      "triangles": 384,
+      "radial_vertex_mm": [
+        97.99999541502744,
+        104.00000180631997
+      ],
+      "axial_mm": 12.0,
+      "max_parameter_error_mm": 4.584972568277834e-06,
+      "rotation_matrix_max_error": 1.1102230246251565e-16,
+      "material": {
+        "name": "Copper mid",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.45078578283822346,
+            0.1589608350608804,
+            0.08021982031446832,
+            1.0
+          ],
+          "metallicFactor": 0.6,
+          "roughnessFactor": 0.4
+        },
+        "extras": {
+          "sourceMaterial": "Copper mid"
+        }
+      },
+      "min_spherical_radius_mm": 97.79017098647671,
+      "max_spherical_radius_mm": 104.17293494816472,
+      "sha256_position": "dc0011a49f2c08b2c55f1b4510bdd26b3676db46a58ecff72c48ab33dbeb0adc",
+      "sha256_indices": "be81a759a41b00848812bf06970fd85b2ff912de919e3addd257c24b8c2d2cc0"
+    },
+    {
+      "name": "Jade inner",
+      "triangles": 384,
+      "radial_vertex_mm": [
+        71.4999982508792,
+        76.5000033244303
+      ],
+      "axial_mm": 9.000000000000002,
+      "max_parameter_error_mm": 3.324430300488679e-06,
+      "rotation_matrix_max_error": 0.0,
+      "material": {
+        "name": "Jade inner",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.07227185068231748,
+            0.3467040563550296,
+            0.2961382707983211,
+            1.0
+          ],
+          "metallicFactor": 0.6,
+          "roughnessFactor": 0.4
+        },
+        "extras": {
+          "sourceMaterial": "Jade inner"
+        }
+      },
+      "min_spherical_radius_mm": 71.3469117414136,
+      "max_spherical_radius_mm": 76.63224196536238,
+      "sha256_position": "32565187da67e8d1c9cc1535e6392030d5f632054e01f68c07c35da9de71345d",
+      "sha256_indices": "be81a759a41b00848812bf06970fd85b2ff912de919e3addd257c24b8c2d2cc0"
+    }
+  ],
+  "conservative_radial_clearance_mm": [
+    16.56799824228122,
+    21.157929021114327
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "observer_source_commit": "37797c4ee1bbedeb299b2da7587b5f347fd17be4",
+  "node_base_seconds": [
+    0.571,
+    0.997
+  ],
+  "node_repeat_seconds": [
+    2.416,
+    2.312
+  ],
+  "capture_wall_seconds": [
+    43.686,
+    41.225
+  ],
+  "capture_parallel": true,
+  "lesson_html_bytes": 549278,
+  "chapters": [
+    {
+      "title": "四重观星环 · 参数变化与构造分支",
+      "events": 4,
+      "emitted": 4,
+      "signatures": 2,
+      "closeups": 2,
+      "assembly_triangles": 23152
+    },
+    {
+      "title": "础石与短柱 · 二维布置",
+      "events": 36,
+      "emitted": 36,
+      "signatures": 1,
+      "closeups": 1,
+      "assembly_triangles": 13104
+    },
+    {
+      "title": "榻榻米 · 交替方向",
+      "events": 32,
+      "emitted": 32,
+      "signatures": 2,
+      "closeups": 2,
+      "assembly_triangles": 1152
+    }
+  ]
+}

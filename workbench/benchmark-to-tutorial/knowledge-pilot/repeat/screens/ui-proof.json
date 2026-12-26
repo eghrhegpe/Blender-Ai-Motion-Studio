@@ -1,0 +1,30 @@
+[
+  {
+    "width": 1280,
+    "stateTabs": 3,
+    "keyboard_select": true,
+    "imageDecoded": true,
+    "params": [
+      4,
+      36,
+      32
+    ],
+    "externalRequests": [],
+    "errors": [],
+    "noOverflow": true
+  },
+  {
+    "width": 390,
+    "stateTabs": 3,
+    "keyboard_select": true,
+    "imageDecoded": true,
+    "params": [
+      4,
+      36,
+      32
+    ],
+    "externalRequests": [],
+    "errors": [],
+    "noOverflow": true
+  }
+]

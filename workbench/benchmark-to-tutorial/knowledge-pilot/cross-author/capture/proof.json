@@ -1,0 +1,91 @@
+{
+  "source": "mrdoob/three.js, webgl_geometry_extrude_shapes.html",
+  "commit": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+  "sourceSha256": "4b26f060872f543a041acff28464a75b1be8827968d7bcbd2300957c3f0103bf",
+  "seed": "LCG 0x379a, Three.js randFloat calls only",
+  "omitted": [
+    "InstancedMesh (not present)",
+    "custom ShaderMaterial (not present)",
+    "GPU animation not exercised"
+  ],
+  "chapters": 3,
+  "loopSamples": 33,
+  "uniqueLoopSamples": 23,
+  "chapterFinalMeshCount": [
+    1,
+    2,
+    3
+  ],
+  "chapterTriangles": [
+    602,
+    4016,
+    76
+  ],
+  "overlayStateHashes": [
+    "e6add814d0c788192420217c041ee91fb104579d841f21d5e4618648c5276e2a",
+    "bf7f071a7853ce80f19a0d9b44d2afaf930e2cb8919c14ae0aa44a2f39646ba2",
+    "f49d20556e3fd13a8b3afddb637931aeae242b79fcbf427024651f210391d62d"
+  ],
+  "originalBrowserPixelEqualOutsideStaticDOMHeader": true,
+  "originalStaticDomHeader": {
+    "x": 0,
+    "y": 10,
+    "width": 960,
+    "height": 24
+  },
+  "instrumentedBaselineFullCanvasPixelEqual": true,
+  "commentAblationEvidenceAndPixelsEqual": true,
+  "baselineGeometryAndWorldStateExact": true,
+  "variantDepth": [
+    20,
+    32
+  ],
+  "variantMeasuredDepth": [
+    24,
+    36
+  ],
+  "externalRequests": 0,
+  "files": {
+    "variant-events.json": "3dd09abeb5eb7c202dd0829e01b029175355a3cd8d44d91e6529d3d35f5d7561",
+    "variant-2-focus.png": "b8994caf3f6bca6b1b4f93e218f6e8fa5335c1788a20a2923b1150dc0c324845",
+    "variant-2-image.png": "33221d1d6e3c723d0379c597661f972fd727f106b24087a91767f026feb6c506",
+    "variant-1-focus.png": "a8298282531e917b90acf020c2787f1cb946407fdee0848f57e0f02b76597305",
+    "variant-1-image.png": "25ee7e3e145a78f8debf89961b46c807d58a02046f86f9a27025ee9a4c325334",
+    "variant-0-focus.png": "43fcd4dae26632b6e33b4ae1d718e3468339fd0dda0125e8dafbdb79e5e45e70",
+    "variant-0-image.png": "fa95c0ceb2d0de3643bd4162ee4e7aea78023ee8fd4026fd2d05fd4f1f84e04f",
+    "variant-state.json": "de06688efbafa2eb9a197543bace6d9afd1a3aa4985c96184087e6bce3a51f56",
+    "variant-full.png": "33221d1d6e3c723d0379c597661f972fd727f106b24087a91767f026feb6c506",
+    "stripped-events.json": "4f13fc62925767c4c63e25dccd5177975feef1ecf0c3e89e9e499ad2bbe866e9",
+    "stripped-2-focus.png": "d8ab8560d0bb3ab983d485bea7ef9071194307f5e144cae2a66772911d95703b",
+    "stripped-2-image.png": "fb16907f01462149f4934938ed6fa1ba71e4507421b6464b68058d92cddfd3d0",
+    "stripped-1-focus.png": "a8298282531e917b90acf020c2787f1cb946407fdee0848f57e0f02b76597305",
+    "stripped-1-image.png": "25ee7e3e145a78f8debf89961b46c807d58a02046f86f9a27025ee9a4c325334",
+    "stripped-0-focus.png": "43fcd4dae26632b6e33b4ae1d718e3468339fd0dda0125e8dafbdb79e5e45e70",
+    "stripped-0-image.png": "fa95c0ceb2d0de3643bd4162ee4e7aea78023ee8fd4026fd2d05fd4f1f84e04f",
+    "stripped-state.json": "f49d20556e3fd13a8b3afddb637931aeae242b79fcbf427024651f210391d62d",
+    "stripped-full.png": "fb16907f01462149f4934938ed6fa1ba71e4507421b6464b68058d92cddfd3d0",
+    "instrumented-events.json": "4f13fc62925767c4c63e25dccd5177975feef1ecf0c3e89e9e499ad2bbe866e9",
+    "instrumented-2-focus.png": "d8ab8560d0bb3ab983d485bea7ef9071194307f5e144cae2a66772911d95703b",
+    "instrumented-2-image.png": "fb16907f01462149f4934938ed6fa1ba71e4507421b6464b68058d92cddfd3d0",
+    "instrumented-1-focus.png": "a8298282531e917b90acf020c2787f1cb946407fdee0848f57e0f02b76597305",
+    "instrumented-1-image.png": "25ee7e3e145a78f8debf89961b46c807d58a02046f86f9a27025ee9a4c325334",
+    "instrumented-0-focus.png": "43fcd4dae26632b6e33b4ae1d718e3468339fd0dda0125e8dafbdb79e5e45e70",
+    "instrumented-0-image.png": "fa95c0ceb2d0de3643bd4162ee4e7aea78023ee8fd4026fd2d05fd4f1f84e04f",
+    "instrumented-state.json": "f49d20556e3fd13a8b3afddb637931aeae242b79fcbf427024651f210391d62d",
+    "instrumented-full.png": "fb16907f01462149f4934938ed6fa1ba71e4507421b6464b68058d92cddfd3d0",
+    "baseline-events.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "baseline-state.json": "f49d20556e3fd13a8b3afddb637931aeae242b79fcbf427024651f210391d62d",
+    "baseline-full.png": "fb16907f01462149f4934938ed6fa1ba71e4507421b6464b68058d92cddfd3d0",
+    "original-events.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "original-state.json": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "original-full.png": "c0c24853caccb722a86ea7c9afbd66316a0a0e80abc378ecccbea2d4e64edd39"
+  },
+  "requestsBySource": [
+    "http://lesson.test/examples/webgl_geometry_extrude_shapes.html",
+    "http://lesson.test/examples/main.css",
+    "http://lesson.test/build/three.module.js",
+    "http://lesson.test/examples/jsm/controls/TrackballControls.js",
+    "http://lesson.test/build/three.core.js"
+  ],
+  "sourceManifestSha256": "bc9fb7931f94cdda8ced79243226f05da3f72cff9324cbe935dab17cd4a76c9b"
+}

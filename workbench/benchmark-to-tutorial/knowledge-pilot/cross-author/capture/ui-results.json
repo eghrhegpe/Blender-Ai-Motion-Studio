@@ -1,0 +1,26 @@
+[
+  {
+    "viewport": [
+      1280,
+      920
+    ],
+    "engine": "Chromium",
+    "checks": "file://; hero/chapters; actual profile; source; focus; depth comparison; no overflow; zero network/runtime errors"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "engine": "Chromium",
+    "checks": "file://; hero/chapters; actual profile; source; focus; depth comparison; no overflow; zero network/runtime errors"
+  },
+  {
+    "viewport": [
+      320,
+      740
+    ],
+    "engine": "Chromium",
+    "checks": "file://; hero/chapters; actual profile; source; focus; depth comparison; no overflow; zero network/runtime errors"
+  }
+]

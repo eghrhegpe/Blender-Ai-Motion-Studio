@@ -1,0 +1,15 @@
+{
+  "name": "bams-nonappend-probe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node measure.mjs",
+    "build": "node measure.mjs && node build.mjs"
+  },
+  "dependencies": {
+    "acorn": "8.15.0",
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
+  }
+}

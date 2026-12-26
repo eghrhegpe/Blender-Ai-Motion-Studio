@@ -1,0 +1,120 @@
+{
+  "node": "v24.24.0",
+  "scope": "Original independent Three.js fixture; seven state boundaries; previously rejected mutation classes retained, not original Opus geometry.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "安装薄板与定位帽",
+      "sha256": "dd9cebe6f3eb4f8eadc9b85c85e230f0cd26310ec519ba0d35da29c18d8146a3",
+      "triangles": {
+        "panel": 18,
+        "pin": 80
+      },
+      "ops": []
+    },
+    {
+      "step": 1,
+      "title": "打开中心透光口",
+      "sha256": "be5c84d3e81248b96e0adac77feb09afcf5f503f19ca2bb9183050ff416f3935",
+      "triangles": {
+        "panel": 16,
+        "pin": 80
+      },
+      "ops": [
+        [
+          "setAttr",
+          "panel",
+          "@index"
+        ]
+      ]
+    },
+    {
+      "step": 2,
+      "title": "抬起一角",
+      "sha256": "09eeb9ec616d0c7ea0939e26174406f23cacc4adef493b34df8b60623bf786db",
+      "triangles": {
+        "panel": 16,
+        "pin": 80
+      },
+      "ops": [
+        [
+          "bytes",
+          "panel",
+          "position"
+        ]
+      ]
+    },
+    {
+      "step": 3,
+      "title": "改换折面对角线",
+      "sha256": "6aeacd9deda03db3dd87888fc506b17199fec82b1a5dd5109ab9a476d424e9d5",
+      "triangles": {
+        "panel": 16,
+        "pin": 80
+      },
+      "ops": [
+        [
+          "bytes",
+          "panel",
+          "@index"
+        ]
+      ]
+    },
+    {
+      "step": 4,
+      "title": "标出上方折边",
+      "sha256": "fca3e65c4b52cd35870110291cd5a5627211b7e23b4f41ade1cde3baeaca94cd",
+      "triangles": {
+        "panel": 16,
+        "pin": 80
+      },
+      "ops": [
+        [
+          "bytes",
+          "panel",
+          "color"
+        ]
+      ]
+    },
+    {
+      "step": 5,
+      "title": "移开定位帽",
+      "sha256": "cddb972f4e8af5eefed628a442b0afd9d580d224319c3a630d268b0218bd7738",
+      "triangles": {
+        "panel": 16,
+        "pin": 80
+      },
+      "ops": [
+        [
+          "meta",
+          "pin",
+          "record"
+        ]
+      ]
+    },
+    {
+      "step": 6,
+      "title": "移除定位帽",
+      "sha256": "a78461f39c437250eee8dbc7807f7c956a892aa098f4706ea93017a46ccab789",
+      "triangles": {
+        "panel": 16
+      },
+      "ops": [
+        [
+          "remove",
+          "pin"
+        ]
+      ]
+    }
+  ],
+  "bytesCompleteJSON": 45797,
+  "bytesDeltasJSON": 8242,
+  "bytesCheckpoint3JSON": 16633,
+  "totalVerifyMs": 28.376064999999997,
+  "medianSevenIndependentSeeksMs": {
+    "full": 2.166637999999992,
+    "delta": 2.579978000000011,
+    "checkpoint3": 2.1511039999999753
+  },
+  "omittedColorNegativeRejected": true
+}

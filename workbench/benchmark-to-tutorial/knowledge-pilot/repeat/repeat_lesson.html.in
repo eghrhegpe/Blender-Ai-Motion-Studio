@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观星画室：从首件看懂重复构造</title>
+<style>
+:root{color-scheme:dark;--paper:#121d2c;--panel:#1b293a;--ink:#f2eddb;--muted:#bcc6cd;--gold:#efd198;--mint:#9ed5bf}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1280px;padding:clamp(14px,3vw,42px);margin:auto}
+h1{font-size:clamp(29px,6vw,52px);line-height:1.12;letter-spacing:-.04em;margin:.3em 0}
+h2{margin:.2em 0}p{margin:.5em 0;color:var(--muted)}.kicker{color:var(--gold);font-weight:650;letter-spacing:.1em}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:1.3em 0}.tab{background:transparent;border:1px solid #506479;border-radius:8px;color:var(--ink);padding:.65em 1em;font:inherit;cursor:pointer}
+.tab[aria-current=true]{background:var(--gold);color:#162233;border-color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin:14px 0}
+.card{min-width:0;border:1px solid #3a4e60;background:var(--panel);border-radius:12px;overflow:hidden}
+.cap{padding:12px 14px}.cap p{font-size:14px}
+.view{position:relative;aspect-ratio:850 / 535}.view img,.view svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.view svg{pointer-events:none}.measure{stroke:var(--gold);stroke-width:2;fill:none}.measure-label{fill:var(--gold);paint-order:stroke;stroke:#151d2b;stroke-width:7;font:600 26px system-ui}
+select{width:100%;max-width:100%;background:#0e1723;color:var(--ink);padding:.5em;border:1px solid #546578;border-radius:8px;font:inherit}
+.summary{color:var(--mint);margin:.6em 0;font-weight:600}
+details{margin:.8em 0;border:1px solid #455769;background:#152130;border-radius:8px;padding:.8em;overflow:hidden}
+summary{cursor:pointer;color:var(--gold)}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:14px}
+th,td{padding:.55em .65em;border-bottom:1px solid #415267}
+pre,.scroll{overflow:auto;max-width:100%}pre{font:13px/1.6 ui-monospace,monospace;color:#cce4d9}
+a{color:var(--mint)}footer{font-size:13px;color:var(--muted);margin-top:24px}
+@media(max-width:680px){.layout{display:block}.card{margin:12px 0}nav{gap:6px}.tab{font-size:14px;padding:.5em .7em}}
+</style>
+<main>
+<div class="kicker">BAMS 源码观察实验 · 秋庭观星画室</div>
+<h1>从首件看懂重复构造</h1>
+<p>同一套程序可能造出几十件东西。先放大一件，再对照参数与排列，不必把每件都看一遍。</p>
+<nav id="nav" aria-label="教学片段"></nav>
+<h2 id="unit"></h2><p id="tip"></p><p class="summary" id="summary"></p>
+<section class="layout" aria-label="首件与装配对照">
+<div class="card"><div class="cap"><label for="variant"><strong>局部特写</strong></label><select id="variant"></select></div>
+<div class="view"><img id="detail" alt="原执行几何的局部特写"><svg viewBox="0 0 850 535" id="dims" role="img" aria-label="世界坐标轴包围盒尺寸线"></svg></div>
+<div class="cap"><p id="dimsText"></p></div></div>
+<div class="card"><div class="cap"><strong>本循环的完整装配</strong><p id="assemblyText"></p></div>
+<div class="view"><img id="assembly" alt="该循环的所有新增部件"></div></div>
+</section>
+<details id="params"><summary>展开参数与实测几何</summary><p>参数来自运行时循环变量，尺寸与中心来自实际几何。长度单位为原场景单位，不换算为实物尺寸。</p><div class="scroll"><table id="table"></table></div></details>
+<details><summary>查看原始源码与选段</summary><p><a id="source" target="_blank" rel="noopener noreferrer"></a></p><pre id="code"></pre></details>
+<details id="scene"><summary>在整个构造结果中看位置</summary><div class="view"><img id="context" alt="本模块的完整原始几何渲染"></div><p id="sceneText"></p></details>
+<footer>来源：Claude Opus 5.6，《秋庭观星画室》，Wendystar / AI-All-Round-Bench 固定提交。几何为原代码实际生成，材质、光照和观察镜头简化；不是 GUI 录制，也不是原作完整美术重现。<details><summary>上游仓库许可文本</summary><pre>LICENSE_UPSTREAM</pre></details></footer>
+</main>
+<script>
+const LESSON=/* LESSON */, ROOT=/* ROOT */;
+const $=s=>document.querySelector(s);
+const txt=(s,v)=>{$(s).textContent=v;};
+const fmt=(n)=>Number(n).toLocaleString('zh-CN',{maximumFractionDigits:4});
+const seq=a=>a.map(fmt).join(' × ');
+const labels={
+ R:'R · 半径',w:'w · 宽度',th:'th · 厚度',n:'n · 转角系数',ax:'ax · 轴方位（弧度）',kind:'kind · 构造分支',
+ x:'x · 布置位置',z:'z · 布置位置',i:'i · 行',j:'j · 列',k:'k · 组内序号'
+};
+const tips=[
+ '先看一件环的环带、刻线与两端枢轴，再比较半径、宽度、厚度与旋转轴。三个环使用 band；第四个走 flat 分支，值得单独看。',
+ '每个网格位置由石基与木短柱组成。先看单元如何叠放，再看原执行中的 x / z 两层循环怎样铺成网格。',
+ '每格两张席。内层循环构造单张席及两道包边；外层通过行列奇偶改变朝向。用两种方向的实物收口验证规则。'
+];
+function svg(tag,attrs){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;
+}
+function detail(chapter,i){
+ const shot=chapter.reps[i],img=$('#detail');
+ img.src=shot.data;
+ const p=chapter.rows.find(r=>r.id===shot.id),inv='#'+(chapter.rows.indexOf(p)+1);
+ txt('#dimsText',inv+' · '+shot.triangles.toLocaleString()+' 三角面 · 外包尺寸 '+seq(shot.size)+' 场景单位');
+ const overlay=$('#dims');overlay.replaceChildren();
+ for(const {axis,size,from,to} of shot.dimensionLines){
+  const [x1,y1]=from,[x2,y2]=to;
+  if(size<=0)continue;
+  overlay.append(svg('line',{x1,y1,x2,y2,class:'measure'}));
+  for(const [cx,cy] of [from,to])overlay.append(svg('circle',{cx,cy,r:4,fill:'#efd198'}));
+  const e=svg('text',{x:(x1+x2)/2,y:(y1+y2)/2-7,'text-anchor':'middle',class:'measure-label'});
+  e.textContent=axis+' '+fmt(size);overlay.append(e);
+ }
+}
+const headsFor=(r)=>Object.keys(r.rows[0].params);
+const tableCell=(r,tag,s)=>{const td=document.createElement(tag);td.textContent=s;r.append(td);};
+function table(q,i){
+ const t=$('#table');t.replaceChildren();
+ const head=t.createTHead().insertRow(),k=headsFor(q);
+ ['迭代',...k.map(x=>labels[x]??x),...(i===0?['角速度 °/s']:[]),'实测外包 X × Y × Z','几何中心 X / Y / Z','三角面'].forEach(x=>tableCell(head,'th',x));
+ const b=t.createTBody();
+ q.rows.forEach((r,j)=>{
+  const tr=b.insertRow();
+  ['#'+(j+1),...k.map(x=>typeof r.params[x]==='number'?fmt(r.params[x]):r.params[x]?.opaque?'未展开':String(r.params[x])),...(i===0?[fmt(r.params.n*180/48)]:[]),seq(r.size),r.center.map(fmt).join(' / '),r.triangles.toLocaleString()].forEach(x=>tableCell(tr,'td',x));
+ });
+}
+function show(i){
+ const q=LESSON[i];[...$('#nav').children].forEach((b,j)=>b.setAttribute('aria-current',i===j));
+ txt('#unit',q.title);txt('#tip',tips[i]??'比较首件、参数和本循环整体布局。');
+ txt('#summary',q.events+' 次实际进入循环 · '+q.emitted+' 件新增几何 · '+q.reps.length+' 个教学特写');
+ const picker=$('#variant');picker.replaceChildren();
+ q.reps.forEach((s,j)=>{const no=q.rows.findIndex(r=>r.id===s.id)+1;picker.add(new Option(j===0?'实际首件 #'+no:'代表变体 #'+no,j));});
+ picker.onchange=()=>detail(q,Number(picker.value));detail(q,0);
+ $('#assembly').src=q.assembly.data;$('#context').src=q.context.data;
+ txt('#assemblyText',q.emitted+' 件，'+q.assembly.triangles.toLocaleString()+' 三角面。只渲染此循环新增的几何，不修改原件。');
+ txt('#sceneText','完整模块可见 '+q.context.drawnTriangles.toLocaleString()+' 三角面（简化教学材质）。');
+ const source=ROOT.replace('{rev}',q.source.sourceCommit)+q.site.file;
+ $('#source').href=source+'#L'+q.site.line+'-L'+q.site.endLine;
+ txt('#source',q.site.file+' · L'+q.site.line+'–'+q.site.endLine+' ↗');txt('#code',q.excerpt);
+ table(q,i);
+}
+LESSON.forEach((r,i)=>{const b=document.createElement('button');b.className='tab';b.type='button';b.textContent=r.title.split(' · ')[0];b.onclick=()=>show(i);$('#nav').append(b);});
+show(0);
+</script>
+</html>

@@ -1,0 +1,55 @@
+{
+  "browser": "145.0.7632.6",
+  "viewportDesktop": [
+    1050,
+    750
+  ],
+  "viewportMobile": [
+    390,
+    844
+  ],
+  "controls": "compare, next, chapter select, orbit",
+  "errors": [],
+  "elapsedSec": 2.2741286950003996,
+  "states": [
+    {
+      "state": 0,
+      "pixelMismatchNativeVsReplay": 0,
+      "pixelsChangedFromPrevious": null
+    },
+    {
+      "state": 1,
+      "pixelMismatchNativeVsReplay": 0,
+      "pixelsChangedFromPrevious": 6117
+    },
+    {
+      "state": 2,
+      "pixelMismatchNativeVsReplay": 0,
+      "pixelsChangedFromPrevious": 6942
+    },
+    {
+      "state": 3,
+      "pixelMismatchNativeVsReplay": 0,
+      "pixelsChangedFromPrevious": 5664
+    },
+    {
+      "state": 4,
+      "pixelMismatchNativeVsReplay": 0,
+      "pixelsChangedFromPrevious": 17713
+    },
+    {
+      "state": 5,
+      "pixelMismatchNativeVsReplay": 0,
+      "pixelsChangedFromPrevious": 3168
+    },
+    {
+      "state": 6,
+      "pixelMismatchNativeVsReplay": 0,
+      "pixelsChangedFromPrevious": 1587
+    }
+  ],
+  "frameSize": [
+    584,
+    360
+  ]
+}

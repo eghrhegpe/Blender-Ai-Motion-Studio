@@ -1,0 +1,22 @@
+{
+  "continue-break": {
+    "originalEventsEqual": true,
+    "finalEqual": true,
+    "observedIterations": 4,
+    "observedGeometryChanges": 2,
+    "repeatFailures": []
+  },
+  "transient-position-edit": {
+    "originalEventsEqual": true,
+    "finalEqual": true,
+    "observedIterations": 2,
+    "observedGeometryChanges": 2,
+    "repeatFailures": [
+      {
+        "event": 2,
+        "id": "batch:test",
+        "reason": "position prefix rewritten"
+      }
+    ]
+  }
+}

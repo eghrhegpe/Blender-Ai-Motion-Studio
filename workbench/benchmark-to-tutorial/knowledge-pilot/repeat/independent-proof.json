@@ -1,0 +1,54 @@
+{
+  "globe": {
+    "baselineEvents": 43,
+    "verifiedCheckpointCount": 347,
+    "recordedLoopEntries": 1004,
+    "originalFinalStateExact": true,
+    "independentActualFirstIterationStates": [
+      {
+        "sourceLine": 33,
+        "sourceColumn": 2,
+        "state": 258,
+        "triangleCount": 26404,
+        "sha256": "fff96619cc7b9c6d182632660272ac7629c4c1345eccf73197fc680d219b4e6a",
+        "testedProperties": [
+          "all batches and direct objects",
+          "six typed batch attribute arrays and triangle indices",
+          "world matrices, visibility, counts"
+        ]
+      }
+    ]
+  },
+  "studio": {
+    "baselineEvents": 105,
+    "verifiedCheckpointCount": 371,
+    "recordedLoopEntries": 422,
+    "originalFinalStateExact": true,
+    "independentActualFirstIterationStates": [
+      {
+        "sourceLine": 17,
+        "sourceColumn": 22,
+        "state": 1,
+        "triangleCount": 364,
+        "sha256": "9dd70f58e3f3554f1ee7c47b3f3f8c3ae27cb1a46295a9c2248a280f7ab29378",
+        "testedProperties": [
+          "all batches and direct objects",
+          "six typed batch attribute arrays and triangle indices",
+          "world matrices, visibility, counts"
+        ]
+      },
+      {
+        "sourceLine": 36,
+        "sourceColumn": 4,
+        "state": 58,
+        "triangleCount": 18152,
+        "sha256": "1f727df776e2ae3eb14e21b2294c274547eab15a00c24660496b7ce67dbc1744",
+        "testedProperties": [
+          "all batches and direct objects",
+          "six typed batch attribute arrays and triangle indices",
+          "world matrices, visibility, counts"
+        ]
+      }
+    ]
+  }
+}

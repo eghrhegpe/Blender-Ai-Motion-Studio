@@ -1,0 +1,35 @@
+{
+  "sources": {
+    "source/examples/webgl_geometry_extrude_shapes.html": {
+      "sha": "0f95cc9f06302dc3774c875f39ed39a3ee218788",
+      "display_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/webgl_geometry_extrude_shapes.html",
+      "sha256": "4b26f060872f543a041acff28464a75b1be8827968d7bcbd2300957c3f0103bf"
+    },
+    "source/LICENSE": {
+      "sha": "cf781430404b0ae0ba7d8dea3457a3515dd7c9b9",
+      "display_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/LICENSE",
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+    },
+    "source/examples/jsm/controls/TrackballControls.js": {
+      "sha": "3693294c86460f172c26cdda62d27cafc4a10715",
+      "display_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/controls/TrackballControls.js",
+      "sha256": "34e097b83260d8f40d23473bc7511889909660f89de9734e46928df9128fd2a8"
+    },
+    "source/examples/main.css": {
+      "sha": "d496122b4cfb54f811495bd9f80ca48151beeb3b",
+      "display_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/main.css",
+      "sha256": "57bbd270f4befef0dc767537cd803c30cab549f84aac1bbe86c748520bdfc3fe"
+    },
+    "source/package.json": {
+      "sha": "fb4fe9d2224cffaf922f006cbff4b4adda87ecf5",
+      "display_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/package.json",
+      "sha256": "aa42494664dba4cf76d89c6975ee38321a402f09a048672e190bad6f13beec93"
+    }
+  },
+  "dependencies": {
+    "package-lock.json": "bcc42e087e6c38ac4f1dd1b09fa1a1dbb2f94df8d60a449933fd24311f93f1b1",
+    "node_modules/three/build/three.module.js": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
+    "node_modules/three/build/three.core.js": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20"
+  },
+  "license": "MIT, three.js authors"
+}

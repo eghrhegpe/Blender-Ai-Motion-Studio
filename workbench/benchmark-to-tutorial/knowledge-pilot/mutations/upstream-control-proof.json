@@ -1,0 +1,64 @@
+{
+  "originalControlBlob": "679aaf185c9fca1142b9060decc1590378f9487f",
+  "sourceCommit": "c083134787cb132a1cf887357833838cd430ae6f",
+  "inputs": {
+    "src/scene/starglobe.js": "c929e445562d2fad00023365c6e756d672124b16b01f91520f0bdae0a0c64997",
+    "src/core/context.js": "b8a23687a1a154a99e7591922253619321aac462a0ae00640643bca40aa8fd6a",
+    "src/camera/views.js": "5f760f8adb816fd3b4d17c5d095004460028fef609f060062fff50b2e85b13ed",
+    "src/core/materials.js": "9b1802a1fdb1c5ebb4bf1960ba61d5e9a224dd41ec4cd181fcc3c2857645e409",
+    "src/core/geo.js": "15f76a1c419b34fc84b702376563607fe92f77c764e89f364223bf76c1542510",
+    "src/core/util.js": "9d3b6abefcbd6d8679ff75ae053641aa93b147c29928f37a31a4203148bb1580",
+    "src/scene/layout.js": "d37030e79478281be60cadbc20e72febb2771c56ff82f6ccacd4cc18938d01e6",
+    "src/scene/kit.js": "22498694c72f8a2bc2bc5568784cf6478c9209ef83e27e935514f257d2b71ba7",
+    "src/core/textures.js": "2f18b315f2eb8fbba88f2ae65a18e838a48c8f209fef6e4e7fb4cc84c085060a",
+    "src/core/shaders.js": "55faccda08bf2322d5fa1a3c608593c8a7d147d33f83615a7192f6110a21c1b3",
+    "src/scene/studio.js": "e72c16229f9e79ccbc764bed3f762e21ded73f7798caf9744df7dbaa382af615",
+    "vendor/three.core.js": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
+    "vendor/three.module.js": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a"
+  },
+  "materialScope": "Preview only; geometry attributes and world matrices preserved. Stable names apply to these fixture contexts only.",
+  "cases": [
+    {
+      "originalFixture": "append",
+      "observedAfterStatements": 4,
+      "changedStates": 3,
+      "allStateDigestsMatched": true,
+      "finalStateSha256": "f7389e55bc1e6bd3f407cc45f92cfb19191aab3ec20897eaf16774fa99d29dad"
+    },
+    {
+      "originalFixture": "rewritePosition",
+      "observedAfterStatements": 4,
+      "changedStates": 3,
+      "allStateDigestsMatched": true,
+      "finalStateSha256": "5d08b0a86a63aa4062e9a1d70dbe5f0ff678ee9a160629706994c6a6749e55d1"
+    },
+    {
+      "originalFixture": "rewriteIndex",
+      "observedAfterStatements": 6,
+      "changedStates": 4,
+      "allStateDigestsMatched": true,
+      "finalStateSha256": "b72053d887e4d37df5f05004a7ee38339148f5cf2a27d8d78b02b9b1ffc2cb60"
+    },
+    {
+      "originalFixture": "deleteObject",
+      "observedAfterStatements": 2,
+      "changedStates": 2,
+      "allStateDigestsMatched": true,
+      "finalStateSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "originalFixture": "transformObject",
+      "observedAfterStatements": 2,
+      "changedStates": 2,
+      "allStateDigestsMatched": true,
+      "finalStateSha256": "20f053a650fdbc67686eb56f474ec7d4403c283b147fc6f9271f495295fb7df6"
+    },
+    {
+      "originalFixture": "changedColor",
+      "observedAfterStatements": 3,
+      "changedStates": 2,
+      "allStateDigestsMatched": true,
+      "finalStateSha256": "f73f2013266e2ba2129d028a5ff910de9318d3c5f7567b13478219c2925cfdfd"
+    }
+  ]
+}
