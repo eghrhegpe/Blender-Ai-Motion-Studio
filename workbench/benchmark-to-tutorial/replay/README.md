@@ -23,7 +23,7 @@ python "$d/verify.py" "$tmp/model/topology.json"
 node "$d/bridge.mjs" /path/to/arachne/workbench/console
 ```
 
-录制脚本会更新本目录的两份 JSON。它临时给 op-recorder 加入 transform，按实际向量补回单轴缩放方向（原转换器只读 value[0]），另写中文解释。记录的是九次 operator 调用，不含鼠标或真实键盘输入。回放退出编辑模式前，8 个顶点与录制值逐点相差小于 0.0001 mm，6 个面绕序一致。Arachne 另取上下边环，用 bridgeEdges 生成的 4 个侧面与 Blender 一致，未比较布尔切孔。
+录制脚本会更新本目录的两份 JSON。它临时给 op-recorder 加入 transform，按实际向量补回单轴缩放方向（由共享转换器处理），另写中文解释。记录的是九次 operator 调用，不含鼠标或真实键盘输入。回放退出编辑模式前，8 个顶点与录制值逐点相差小于 0.0001 mm，6 个面绕序一致。Arachne 另取上下边环，用 bridgeEdges 生成的 4 个侧面与 Blender 一致，未比较布尔切孔。
 
 生成教学视频时，在空闲课程名下使用现成发布入口。工作台样例不进正式目录索引。
 

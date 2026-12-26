@@ -51,17 +51,20 @@ def step_to_cmd(step):
         raise ValueError("BEVMOD needs modifier values that were set outside the call; fold them first")
     elif cmd == "I":
         row["cmd"] = f'I {num(kw.get("thickness", 0.01))}'
-    elif cmd == "E":
-        value = kw.get("TRANSFORM_OT_translate", {}).get("value", [0, 0, 0])
-        axis = "XYZ"[max(range(3), key=lambda i: abs(value[i]))]
-        row["cmd"] = f'E {axis} {num(value["XYZ".index(axis)])}'
-    elif cmd == "S":
-        value = kw.get("value", [1, 1, 1])
-        row["cmd"] = f"S {num(value[0])}"
-    elif cmd == "G":
-        value = kw.get("value", [0, 0, 0])
-        axis = "XYZ"[max(range(3), key=lambda i: abs(value[i]))]
-        row["cmd"] = f'G {axis} {num(value["XYZ".index(axis)])}'
+    elif cmd in ("E", "G", "S"):
+        params = kw.get("TRANSFORM_OT_translate", {}) if cmd == "E" else kw
+        neutral = 1 if cmd == "S" else 0
+        value = params.get("value", ())
+        if len(value) != 3 or any(float(num(v)) != v for v in value):
+            raise ValueError(f"{cmd}: missing vector or lossy numeric conversion")
+        axes = [(axis, v) for axis, v in zip("XYZ", value) if v != neutral]
+        if cmd == "S" and len(set(value)) == 1:
+            row["cmd"] = f"S {num(value[0])}"
+        elif len(axes) == 1:
+            axis, v = axes[0]
+            row["cmd"] = f"{cmd} {axis} {num(v)}"
+        else:
+            raise ValueError(f"{cmd}: cannot represent vector {value} in one command")
     elif cmd in ("TOR", "ADD", "PLANE", "SMOOTH", "APPLY", "MODAPPLY", "TAB", "EXIT", "ALL", "DESEL"):
         pass  # parameterless in the vocabulary
     else:

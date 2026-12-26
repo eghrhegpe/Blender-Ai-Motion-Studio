@@ -43,13 +43,8 @@ titles = [
     '从底面向上挤出 12 mm，保留 Z=0 基准',
     '返回物体模式，核对三轴尺寸再开孔',
 ]
-for step, row, title in zip(log, chapter['steps'], titles, strict=True):
-    # The prototype converter only reads value[0] for S. Here each recorded
-    # resize changes exactly one axis, so recover that axis explicitly.
-    if step['id']=='transform.resize':
-        (axis, factor), = [(k,v) for k,v in zip('XYZ',step['kwargs']['value']) if v!=1]
-        row['cmd'] = f'S {axis} {factor}'
-    row['title'] = title
+for row, title in zip(chapter["steps"], titles, strict=True):
+    row["title"] = title
 
 for name, data in [('trace',payload),('flange',lesson)]:
     (here/f'{name}.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

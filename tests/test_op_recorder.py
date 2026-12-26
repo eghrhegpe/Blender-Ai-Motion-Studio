@@ -157,6 +157,24 @@ class TraceToLessonTest(unittest.TestCase):
         self.assertNotIn("_dropped", lesson)
 
 
+    def test_vectors_keep_axes_or_refuse_loss(self):
+        def convert(op, value):
+            return self.t2l.step_to_cmd(self._step(op, kwargs={"value": value}))["cmd"]
+        self.assertEqual(convert("transform.resize", [1, .053, 1]), "S Y 0.053")
+        self.assertEqual(convert("transform.resize", [2, 2, 2]), "S 2")
+        for value in ([1, 2, 0], [0, 0, .00001]):
+            with self.assertRaises(ValueError):
+                convert("transform.translate", value)
+
+    def test_source_hints_fail_closed(self):
+        from source_steps import keys
+        step = dict(id="mesh.select_all", args=[], kwargs={"action": "SELECT"}, ret=["FINISHED"])
+        self.assertEqual(keys(step, "EDIT_MESH"), "A")
+        self.assertIsNone(keys(dict(step, ret=["CANCELLED"]), "EDIT_MESH"))
+        self.assertIsNone(keys(dict(step, kwargs={"action": "INVERT"}), "EDIT_MESH"))
+        self.assertIsNone(keys(dict(step, id="mesh.primitive_cylinder_add",
+                                   kwargs={"radius": .5}), "OBJECT"))
+
 class ClosedLoopEvidenceTest(unittest.TestCase):
     def test_recorded_session_becomes_a_matching_lesson(self):
         loop = load()["closed_loop"]
