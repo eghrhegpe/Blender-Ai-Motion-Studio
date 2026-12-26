@@ -23,9 +23,13 @@ if "--steer" in sys.argv:
 s.render.fps=12
 s.frame_end=s.frame_start+95
 if "--ride" in sys.argv:
-    s.render.filepath=str(Path(__file__).resolve().parent/"ride.mp4")
+    s.render.filepath=str(Path(__file__).resolve().parent/("rider.mp4" if "--rider" in sys.argv else "ride.mp4"))
     s.frame_end=144
 s.frame_step=2
+if "--rider" in sys.argv:
+    s.render.fps=24
+    s.frame_step=1
+    s.render.resolution_percentage=80
 if "--ride" not in sys.argv:
     paint=bpy.data.materials.new('Lane paint')
     paint.diffuse_color=(.96,.87,.61,1)
