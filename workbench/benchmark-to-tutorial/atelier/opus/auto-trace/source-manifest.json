@@ -1,0 +1,79 @@
+{
+  "repo": "Wendystar0628/AI-All-Round-Bench",
+  "sourceCommit": "c083134787cb132a1cf887357833838cd430ae6f",
+  "sourceRoot": "archives/aesthetics/Claude/Opus5.6/秋庭观星画室/submission",
+  "files": {
+    "src/scene/starglobe.js": {
+      "gitBlob": "620e2eedc859756f4fbc8bf10aef17d79aa99d96",
+      "sha256": "c929e445562d2fad00023365c6e756d672124b16b01f91520f0bdae0a0c64997",
+      "bytes": 16855
+    },
+    "src/core/context.js": {
+      "gitBlob": "cc35a257834c1b09459fbe3108c5ece783c2e9cb",
+      "sha256": "b8a23687a1a154a99e7591922253619321aac462a0ae00640643bca40aa8fd6a",
+      "bytes": 4379
+    },
+    "src/camera/views.js": {
+      "gitBlob": "9000b4e70b410a4a93f3072021c27dbfe2a65749",
+      "sha256": "5f760f8adb816fd3b4d17c5d095004460028fef609f060062fff50b2e85b13ed",
+      "bytes": 3162
+    },
+    "src/core/materials.js": {
+      "gitBlob": "de8573c05a49f8c06758e884e9472a779d709a91",
+      "sha256": "9b1802a1fdb1c5ebb4bf1960ba61d5e9a224dd41ec4cd181fcc3c2857645e409",
+      "bytes": 4170
+    },
+    "src/core/geo.js": {
+      "gitBlob": "e425b163d5e0410ab8eac00cef32178960653316",
+      "sha256": "15f76a1c419b34fc84b702376563607fe92f77c764e89f364223bf76c1542510",
+      "bytes": 26010
+    },
+    "src/core/util.js": {
+      "gitBlob": "0a9d23999df5c473cc492635d3bcd8c68b699fe1",
+      "sha256": "9d3b6abefcbd6d8679ff75ae053641aa93b147c29928f37a31a4203148bb1580",
+      "bytes": 5693
+    },
+    "src/scene/layout.js": {
+      "gitBlob": "4b8a7849f29713f1477bfeb76161b1af0612d870",
+      "sha256": "d37030e79478281be60cadbc20e72febb2771c56ff82f6ccacd4cc18938d01e6",
+      "bytes": 4766
+    },
+    "src/scene/kit.js": {
+      "gitBlob": "63674d6204c6422dee75659d078c6512b533a866",
+      "sha256": "22498694c72f8a2bc2bc5568784cf6478c9209ef83e27e935514f257d2b71ba7",
+      "bytes": 8723
+    },
+    "src/core/textures.js": {
+      "gitBlob": "c672906d1e7acd04e389d9932ba897f30e41faa2",
+      "sha256": "2f18b315f2eb8fbba88f2ae65a18e838a48c8f209fef6e4e7fb4cc84c085060a",
+      "bytes": 7111
+    },
+    "src/core/shaders.js": {
+      "gitBlob": "1c018afaa6027d66444782109cf0bd3c542802d5",
+      "sha256": "55faccda08bf2322d5fa1a3c608593c8a7d147d33f83615a7192f6110a21c1b3",
+      "bytes": 22034
+    },
+    "src/scene/studio.js": {
+      "gitBlob": "db08a2250c545dddec1c7cdff9db06eb511baf45",
+      "sha256": "e72c16229f9e79ccbc764bed3f762e21ded73f7798caf9744df7dbaa382af615",
+      "bytes": 21779
+    },
+    "vendor/three.core.js": {
+      "origin": "npm three@0.180.0",
+      "sha256": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
+      "bytes": 1403455
+    },
+    "vendor/three.module.js": {
+      "origin": "npm three@0.180.0",
+      "sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
+      "bytes": 603113
+    }
+  },
+  "npmLockSha256": "3017515f604c6bfc47e5b8f12cb02a1608bc49c4fa47d94ec414c7eacd36fee1",
+  "packages": {
+    "three": "0.180.0",
+    "acorn": "8.15.0",
+    "js-sha256": "0.11.1"
+  },
+  "browserHashSha256": "4b53da9acab6a5d4010107be2025002fe1a22da64804dd5200b46895cb899219"
+}

@@ -1,0 +1,255 @@
+{
+  "status": "passed",
+  "scope": "local benchmark source construction observation; not original GUI history or full rendering",
+  "sourceManifestSha256": "f5fe0eebddcc0a63c82edfb388e58dee5f939d812ae743525ed02c983b67e799",
+  "experiments": {
+    "globe": {
+      "eventCount": 43,
+      "groupCount": 13,
+      "triangles": 52372,
+      "visibleTriangles": 52372,
+      "prefix": {
+        "ok": true,
+        "failures": []
+      },
+      "browserTraceExact": true,
+      "actualDrawnTriangleCounts": [
+        3552,
+        6672,
+        9752,
+        20268,
+        43420,
+        46396,
+        48316,
+        48316,
+        48316,
+        48620,
+        50716,
+        51744,
+        52372
+      ],
+      "traceSha256": "a18e9529bea1e27de2da985114033c480a18e5441547082f6590420ef3d6b3cb",
+      "groupsSha256": "fe1194df2429f9e92537881979811e9cefc56b5d274f0be8a39593aa80f1883c",
+      "captureProofSha256": "478931605ce44b87a286a8db77ae02c38176444658b9fb5c81bc9b3fac5c2681",
+      "lessonSha256": "8a218f3123db101fec605b93f88a7537b709dab2b1cb36f48f7d80ccda12190f"
+    },
+    "studio": {
+      "eventCount": 105,
+      "groupCount": 29,
+      "triangles": 91386,
+      "visibleTriangles": 91362,
+      "prefix": {
+        "ok": true,
+        "failures": []
+      },
+      "browserTraceExact": true,
+      "actualDrawnTriangleCounts": [
+        13656,
+        18072,
+        19268,
+        21952,
+        22156,
+        23716,
+        23848,
+        24356,
+        24888,
+        26372,
+        26432,
+        26492,
+        26604,
+        28348,
+        30776,
+        31504,
+        56588,
+        57660,
+        62932,
+        63064,
+        67816,
+        67828,
+        67840,
+        73016,
+        88856,
+        90868,
+        91352,
+        91352,
+        91362
+      ],
+      "traceSha256": "46c05aaf9b428b4ac096ccf686ff1c80e2a0f1433b6ac22297f94389f1894128",
+      "groupsSha256": "84ae84bd89f05466f436e8a49fcbbbc6a7b8480fa6123cb23a0f714e1782b5dc",
+      "captureProofSha256": "8389bd2ac96e807486f2efcc389dd4576e135b2ac663c628a1a774a2a08db3a6",
+      "lessonSha256": "bfd5e68706b85aef4be71cbe4da3906498830b1704e4aa7a52494551a46a66be"
+    }
+  },
+  "controls": {
+    "append": {
+      "returncode": 0,
+      "prefixOk": true,
+      "failures": []
+    },
+    "rewritePosition": {
+      "returncode": 2,
+      "prefixOk": false,
+      "failures": [
+        {
+          "event": 0,
+          "id": "batch:a",
+          "reason": "position prefix rewritten"
+        }
+      ]
+    },
+    "rewriteIndex": {
+      "returncode": 2,
+      "prefixOk": false,
+      "failures": [
+        {
+          "event": 0,
+          "id": "batch:a",
+          "reason": "index prefix rewritten"
+        },
+        {
+          "event": 1,
+          "id": "batch:a",
+          "reason": "index prefix rewritten"
+        }
+      ]
+    },
+    "changedColor": {
+      "returncode": 2,
+      "prefixOk": false,
+      "failures": [
+        {
+          "event": 0,
+          "id": "batch:a",
+          "reason": "color prefix rewritten"
+        }
+      ]
+    },
+    "deleteObject": {
+      "returncode": 2,
+      "prefixOk": false,
+      "failures": [
+        {
+          "event": 0,
+          "id": "scene:1",
+          "reason": "mesh deleted"
+        }
+      ]
+    },
+    "transformObject": {
+      "returncode": 2,
+      "prefixOk": false,
+      "failures": [
+        {
+          "event": 0,
+          "id": "scene:1",
+          "reason": "mesh matrixWorld changed"
+        }
+      ]
+    }
+  },
+  "ui": [
+    {
+      "lesson": "globe",
+      "width": 1280,
+      "chapters": 13,
+      "hero": true,
+      "next": true,
+      "select": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "lesson": "globe",
+      "width": 390,
+      "chapters": 13,
+      "hero": true,
+      "next": true,
+      "select": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "lesson": "studio",
+      "width": 1280,
+      "chapters": 29,
+      "hero": true,
+      "next": true,
+      "select": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "lesson": "studio",
+      "width": 390,
+      "chapters": 29,
+      "hero": true,
+      "next": true,
+      "select": true,
+      "noOverflow": true,
+      "errors": []
+    }
+  ],
+  "motion": {
+    "proofSha256": "b94053c753ebfea33f6d4223fcb3d9622ae6e078efa86230f0a02089916846c9",
+    "signedDot21vs69": [
+      -1.0,
+      1.0000000000000002,
+      -1.0,
+      1.0
+    ],
+    "satelliteDisplacement21vs69": [
+      0.6321985447626406,
+      0.7406854793042918,
+      1.6340277983581815,
+      2.0320777022258523,
+      2.034112739828358
+    ],
+    "cases": [
+      {
+        "case": "actual",
+        "time": 9,
+        "status": "passed"
+      },
+      {
+        "case": "actual",
+        "time": 21,
+        "status": "passed"
+      },
+      {
+        "case": "actual",
+        "time": 69,
+        "status": "passed"
+      },
+      {
+        "case": "static-rings-negative",
+        "time": 9,
+        "status": "rejected"
+      },
+      {
+        "case": "static-rings-negative",
+        "time": 21,
+        "status": "passed"
+      },
+      {
+        "case": "static-rings-negative",
+        "time": 69,
+        "status": "rejected"
+      },
+      {
+        "case": "wrong-phase-negative",
+        "time": 9,
+        "status": "rejected"
+      },
+      {
+        "case": "wrong-phase-negative",
+        "time": 21,
+        "status": "rejected"
+      },
+      {
+        "case": "wrong-phase-negative",
+        "time": 69,
+        "status": "rejected"
+      }
+    ]
+  }
+}
