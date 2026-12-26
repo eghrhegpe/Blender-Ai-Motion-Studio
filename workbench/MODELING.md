@@ -38,6 +38,8 @@ print(mk.exact_intersections(plate, rod, limit=1))
 
 ## 作品中的局部做法
 
+- [MORI 桌钟](desk-clock/model.py) 用同一组等点数圆角轮廓制作外壳和嵌框，表盘局部 XY 绕 X 转 90° 面向 −Y，三个指针绕世界 Y 轴线性转动。见[复用记录](desk-clock/README.md)。
+
 - [书房](student-study-corner/build_scene.py) 的 `cube` 用完整尺寸和独立倒角宽度，`cylinder(name, a, b, r, material, coll, verts=32, r2=.021)` 的 `r2` 是终点半径。`curve` 用 POLY 路径和圆形倒角半径，`vessel` 绕 Z 旋转一列 (半径, 高度) 并封两端，内腔需让母线折回。
 - [眼镜](glasses/build_glasses.py) 的 `pt`、`wire` 使用桥位相对毫米，`tube` 使用米。镜腿绕 Empty 局部 Z 旋转，挂接时用静止姿态逆矩阵保持位置。[铅笔盒](pencil-case/build.py) 的盒盖绕 X 旋转，原始坐标用毫米，书房装配只在根对象缩放一次 0.001。书房抽屉沿 Y 平移，只给父对象对应的单个分量打关键帧。
 - 显式轮廓参考 [水槽](kitchen/build_scene.py) 的 `sink_asset`、[书包](randoseru/build_randoseru.py) 的 `make_shell`。铅笔盒局部 `loft` 的截面始终闭合，`closed=True` 连接首尾环，`False` 封两端，不能直接用于两端开放的水槽。
