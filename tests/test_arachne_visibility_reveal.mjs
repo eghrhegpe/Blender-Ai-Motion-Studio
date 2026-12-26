@@ -81,3 +81,43 @@ test('automatic middle-pair policy filters only existing first-three detail reps
  const old=director();old.sourceGroup.repSteps=[397,401,414,416];
  assert.deepEqual(visibleAutoDetailSteps(old),[397,401,414]);
 });
+
+import {opaqueInteriorCandidates,INTERIOR_ANCHOR_POLICY,INTERIOR_RADIUS} from '../scripts/arachne_visibility_reveal.mjs';
+
+test('bounded deterministic pixel-center scan keeps full 3x3 opacity, omits edge and deduplicates seeds',()=>{
+ const w=128,h=72,rgba=new Uint8Array(w*h*4);rgba.fill(255);
+ const seed=[80.785,35.684];
+ // AA edge and clear exterior; actual model membership is NOT inferred.
+ for(let y=0;y<h;y++){rgba[(y*w+80)*4+3]=192;for(let x=81;x<w;x++)rgba[(y*w+x)*4+3]=0;}
+ const c=opaqueInteriorCandidates(rgba,w,h,[seed,seed]);
+ assert.deepEqual(c[0],{point:[78.5,35.5],seed,seedIndex:0});
+ assert(c.every(({point:p})=>p[0]-Math.floor(p[0])===.5&&p[1]-Math.floor(p[1])===.5&&
+   Math.abs(Math.floor(p[0])-Math.floor(seed[0]))<=INTERIOR_RADIUS&&Math.abs(Math.floor(p[1])-Math.floor(seed[1]))<=INTERIOR_RADIUS));
+ assert.equal(new Set(c.map(q=>q.point.join(','))).size,c.length);
+ assert(c.every(q=>Math.floor(q.point[0])<=78));
+ assert.deepEqual(opaqueInteriorCandidates(new Uint8Array(w*h*4),w,h,[seed]),[]);
+ assert.throws(()=>opaqueInteriorCandidates(rgba,w,h,[[80,10]]),/input/);
+ assert.throws(()=>opaqueInteriorCandidates(rgba,w,h,Array(26).fill(seed)),/input/);
+});
+
+test('automatic reveal evidence requires exact bounded pixel center and full-opacity receipt; legacy unchanged',async()=>{
+ const {VISIBILITY_PAIR_WHY}=await import('../scripts/arachne_visibility_reveal.mjs');
+ function get(){
+  const f=sample(),seed=f.row.anchor;f.shot.why=VISIBILITY_PAIR_WHY;
+  f.row.anchor=f.row.visibilityProbe.anchor=[510.5,376.5];
+  f.row.visibilityProbe.interiorSelection={policy:INTERIOR_ANCHOR_POLICY,radiusPixels:3,minNeighborhoodAlpha:255,
+    seed,seedIndex:0,candidateCount:12,checked:1};
+  return f;
+ }
+ assert.equal(evidence(get()).interiorSelection.minNeighborhoodAlpha,255);
+ for(const mutate of [f=>delete f.row.visibilityProbe.interiorSelection,
+  f=>f.rawAnchorPixel.rgba[3]=192,
+  f=>f.row.visibilityProbe.interiorSelection.minNeighborhoodAlpha=254,
+  f=>f.row.visibilityProbe.interiorSelection.seed=[517,376],
+  f=>f.row.visibilityProbe.interiorSelection.seedIndex=4,
+  f=>f.row.visibilityProbe.interiorSelection.candidateCount=129,
+  f=>f.row.visibilityProbe.interiorSelection.checked=13,
+  f=>{f.row.anchor=[510.4,376.5];f.row.visibilityProbe.anchor=f.row.anchor;}]){
+  const f=get();mutate(f);assert.throws(()=>evidence(f),/strict interior native/);
+ }
+});

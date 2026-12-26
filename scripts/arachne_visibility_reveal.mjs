@@ -53,8 +53,54 @@ export function visibilityRevealEvidence(row,shot,name,node,rawFile,rawSha256,ra
     rawAnchorPixel.y!==Math.min(height-1,Math.floor(row.anchor[1]))||
     rawFile!=='native-reveal/'+String(row.outputIndex).padStart(6,'0')+'.png'||!/^[0-9a-f]{64}$/.test(rawSha256))
   throw Error('Missing actual native visibility-close evidence '+row.step);
+ const interior=p.interiorSelection;
+ if(shot.why===VISIBILITY_PAIR_WHY){
+  if(!interior||interior.policy!==INTERIOR_ANCHOR_POLICY||interior.radiusPixels!==INTERIOR_RADIUS||
+     interior.minNeighborhoodAlpha!==255||rawAnchorPixel.rgba[3]!==255||
+     row.anchor.some(v=>v-Math.floor(v)!==.5)||
+     !Array.isArray(interior.seed)||interior.seed.length!==2||!interior.seed.every(Number.isFinite)||
+     interior.seed[0]<0||interior.seed[0]>=width||interior.seed[1]<height*255/720||interior.seed[1]>height*666/720||
+     row.anchor.some((v,i)=>Math.abs(Math.floor(v)-Math.floor(interior.seed[i]))>INTERIOR_RADIUS)||
+     !Number.isInteger(interior.seedIndex)||interior.seedIndex<0||interior.seedIndex>=p.safeFirstHits||
+     !Number.isInteger(interior.candidateCount)||interior.candidateCount<1||interior.candidateCount>INTERIOR_MAX_CANDIDATES||
+     !Number.isInteger(interior.checked)||interior.checked<1||interior.checked>interior.candidateCount)
+      throw Error('Missing strict interior native visibility-close evidence '+row.step);
+ }else if(interior!==undefined)throw Error('Unexpected interior anchor policy');
  return {kind:'native-full-frame',step:row.step,visible:row.visible,triangles:row.triangles,
   camera:shot.camera,actualCamera:c,anchor:row.anchor,firstHitTarget:name,firstHitNode:node,
   sampleCount:p.sampleCount,inFrustumSamples:p.inFrustumSamples,targetFirstHits:p.targetFirstHits,safeFirstHits:p.safeFirstHits,
-  rawAnchorPixel,rawFile,rawSha256};
+  rawAnchorPixel,rawFile,rawSha256,...(interior?{interiorSelection:interior}:{})};
+}
+
+/** Pixel-center scan: only for automatic pair reveals. Input is the exact
+ * decoded native RGBA capture, not scene color guesses or processed footage.
+ * Candidates stay within a fixed 7×7 stencil of an already safe first-hit
+ * sample. Raster opacity alone never establishes object membership; caller
+ * MUST re-ray each candidate against the full native prefix before use.
+ */
+export const INTERIOR_ANCHOR_POLICY='opaque-interior-pixel-v1';
+export const INTERIOR_RADIUS=3,INTERIOR_MAX_SEEDS=25,INTERIOR_MAX_CANDIDATES=128;
+export function opaqueInteriorCandidates(rgba,width,height,seeds){
+ if(!Number.isInteger(width)||width<3||!Number.isInteger(height)||height<3||
+    !ArrayBuffer.isView(rgba)||rgba.BYTES_PER_ELEMENT!==1||rgba.length!==width*height*4||
+    !Array.isArray(seeds)||seeds.length<1||seeds.length>INTERIOR_MAX_SEEDS||
+    seeds.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p[0]<0||p[0]>=width||
+        p[1]<height*255/720||p[1]>height*666/720))throw Error('Invalid strict interior scan input');
+ const candidates=[],seen=new Set();
+ for(const [seedIndex,seed] of seeds.entries()){
+  const sx=Math.floor(seed[0]),sy=Math.floor(seed[1]),local=[];
+  for(let y=sy-INTERIOR_RADIUS;y<=sy+INTERIOR_RADIUS;y++)for(let x=sx-INTERIOR_RADIUS;x<=sx+INTERIOR_RADIUS;x++){
+   if(x<1||x>=width-1||y<1||y>=height-1||y+.5<height*255/720||y+.5>height*666/720)continue;
+   let opaque=true;
+   for(let dy=-1;dy<=1&&opaque;dy++)for(let dx=-1;dx<=1;dx++)if(rgba[((y+dy)*width+x+dx)*4+3]!==255){opaque=false;break;}
+   if(opaque)local.push({point:[x+.5,y+.5],seed:[...seed],seedIndex,dist:(x+.5-seed[0])**2+(y+.5-seed[1])**2});
+  }
+  local.sort((a,b)=>a.dist-b.dist||a.point[1]-b.point[1]||a.point[0]-b.point[0]);
+  for(const {point,seed,seedIndex} of local){
+   const key=point.join(',');if(seen.has(key))continue;seen.add(key);
+   candidates.push({point,seed,seedIndex});
+   if(candidates.length===INTERIOR_MAX_CANDIDATES)return candidates;
+  }
+ }
+ return candidates;
 }

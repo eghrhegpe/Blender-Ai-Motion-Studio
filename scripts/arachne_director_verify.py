@@ -743,6 +743,37 @@ def _verified_callout_context(c,anchor,target,group,raw,composite,w,h):
         'excludedCanvasPixels':int(excluded.sum()),'verifiedOpaquePixels':int(keep.sum()),
         'visibleOpaqueFraction':float(keep.sum()/opaque.sum())}
 
+def _verify_interior_anchor(v,a,raw,w,h,geo,st,ray_results):
+    """Stricter opt-in proof: actual pixel center, bounded native seed, all 3x3
+    raw pixels exactly opaque and independent full-prefix first-hit geometry.
+    The legacy rounded-alpha gate remains independently enforced.
+    """
+    p=v.get('interiorSelection')
+    require(isinstance(p,dict) and p.get('policy')=='opaque-interior-pixel-v1'
+            and p.get('radiusPixels')==3 and p.get('minNeighborhoodAlpha')==255,
+            'missing strict interior reveal policy')
+    radius=3
+    xi,yi=math.floor(a[0]),math.floor(a[1])
+    require(a==[xi+.5,yi+.5] and 1<=xi<w-1 and 1<=yi<h-1,
+            'strict reveal anchor is not an interior pixel center')
+    seed=_values(p.get('seed'),2)
+    require(0<=seed[0]<w and h*255/720<=seed[1]<=h*666/720 and
+            abs(xi-math.floor(seed[0]))<=radius and abs(yi-math.floor(seed[1]))<=radius,
+            'strict reveal pixel outside bounded safe seed scan')
+    count,checked,index=p.get('candidateCount'),p.get('checked'),p.get('seedIndex')
+    require(type(count) is int and type(checked) is int and type(index) is int
+            and 1<=checked<=count<=min(128,v['safeFirstHits']*(2*radius+1)**2)
+            and 0<=index<v['safeFirstHits'],
+            'invalid strict interior scan counters')
+    for label,point in (('seed',seed),('center',a)):
+        key=(st,*point)
+        if key not in ray_results:ray_results[key]=_reveal_ray_hit(geo,v['actualCamera'],point,st,w,h)
+        require(ray_results[key]==st,'strict interior '+label+' is not original GLB target first-hit')
+    require(len(raw)==w*h*4 and all(raw[(y*w+x)*4+3]==255
+                for y in range(yi-1,yi+2) for x in range(xi-1,xi+2)),
+            'strict interior reveal 3x3 alpha is not fully opaque')
+    return 9
+
 def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles,require_safe_callout=False):
     steps=_reveal_steps(plan)
     if not steps:
@@ -805,6 +836,10 @@ def _verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangle
                 'native reveal raw anchor pixel is not the projected hit')
         pixel=list(raw[(yi*w+xi)*4:(yi*w+xi)*4+4])
         require(px.get('rgba')==pixel and pixel[3]>0,'native reveal raw anchor pixel mismatch')
+        if cfg.get('policy')=='first-blocked-pair-v1':
+            _verify_interior_anchor(v,a,raw,w,h,geo,st,ray_results)
+        else:
+            require('interiorSelection' not in v,'unexpected strict interior reveal policy')
         opaque_counts.append(sum(q>=250 for q in alphas))
         composite=_raw_image(render/f['file'],w,h)
         callout=v.get('calloutPlacement')

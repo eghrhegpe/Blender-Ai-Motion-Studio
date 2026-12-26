@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_director_verify import (_reveal_steps,_reveal_ray_hit,_reveal_fit,_reveal_geometry,
-    _project_box,_verify_visibility_reveal,compare_v6_baseline,_linked_detail_steps,_verify_callout,_verified_callout_context,_check_composited_context,_scrim_rgb)
+    _project_box,_verify_visibility_reveal,compare_v6_baseline,_linked_detail_steps,_verify_callout,_verified_callout_context,_check_composited_context,_scrim_rgb,_verify_interior_anchor)
 from arachne_glb_bounds import verified_document,step_world_bounds
 
 CAM={'eye':[0,-.25,2],'target':[0,0,0],'up':[0,1,0],'projection':'perspective','fov':37,'orthoHeight':1}
@@ -144,6 +144,32 @@ class RevealProof(unittest.TestCase):
         coincident=(np.asarray([far,far],float),g[1],g[2],g[3])
         self.assertIsNone(_reveal_ray_hit(coincident,camera,[640,360],4,1280,720))
 
+    def test_strict_interior_opaque_pixel_center_and_seed(self):
+        import numpy as np
+        w,h=128,72
+        camera={**CAM,'eye':[0,0,2]}
+        near=[[-1,-1,1],[1,-1,1],[0,1,1]]
+        far=[[-1,-1,0],[1,-1,0],[0,1,0]]
+        geo=(np.asarray([near,far],float),np.array([5,4]),np.array([True,True]),np.array([False,False]))
+        a=[64.5,36.5];raw=bytes([240,240,240,255])*(w*h)
+        v={'actualCamera':camera,'safeFirstHits':1,'interiorSelection':{
+           'policy':'opaque-interior-pixel-v1','radiusPixels':3,'minNeighborhoodAlpha':255,
+           'seed':[64.2,36.2],'seedIndex':0,'candidateCount':9,'checked':1}}
+        self.assertEqual(_verify_interior_anchor(v,a,raw,w,h,geo,4,{}),9)
+        with self.assertRaisesRegex(ValueError,'target first-hit'):
+            _verify_interior_anchor(v,a,raw,w,h,(geo[0],np.array([3,4]),geo[2],geo[3]),4,{})
+        wrong=bytearray(raw);wrong[(35*w+63)*4+3]=254
+        with self.assertRaisesRegex(ValueError,'3x3 alpha'):
+            _verify_interior_anchor(v,a,bytes(wrong),w,h,geo,4,{})
+        with self.assertRaisesRegex(ValueError,'pixel center'):
+            _verify_interior_anchor(v,[64.4,36.5],raw,w,h,geo,4,{})
+        q=copy.deepcopy(v);q['interiorSelection']['seed']=[69,36]
+        with self.assertRaisesRegex(ValueError,'bounded'):
+            _verify_interior_anchor(q,a,raw,w,h,geo,4,{})
+        q=copy.deepcopy(v);q['interiorSelection']['candidateCount']=50
+        with self.assertRaisesRegex(ValueError,'counters'):
+            _verify_interior_anchor(q,a,raw,w,h,geo,4,{})
+ 
     def test_baseline_tampering(self):
         old,new=baseline_fixture()
         p=compare_v6_baseline(old,new,[9,10]);self.assertEqual(p['unchangedNativeFrames'],5)
