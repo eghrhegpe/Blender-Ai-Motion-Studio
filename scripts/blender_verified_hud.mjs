@@ -10,19 +10,27 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {compactHud} from './arachne_hud.mjs';
+import {floatingHudOverlay} from './arachne_floating_hud.mjs';
 import {verifyGuiEvidence,isTrustedGuiVerification} from './arachne_gui_evidence.mjs';
 const require=createRequire(import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 const pin='590ad52aaef95db5e66cc5150ce9d190803174a6';
 const gitBlob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
 
-export function renderVerifiedBlenderHud({overlay,verifiedContext,expected,width,height}){
+export function renderVerifiedBlenderHud({overlay,verifiedContext,expected,width,height,observedDimensions=null,viewportRegion=null,selectedPixelRect=null}){
  if(!isTrustedGuiVerification(verifiedContext,expected)||expected.software!=='Blender')throw Error('Expected verified matching Blender GUI receipt');
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<640||height<360)throw Error('GUI screenshot extent is too small for complete keycaps');
  const plan={W:width,H:height,fps:24,frames:{length:2},chapters:[],visual:{title:'立方体 · 缩放练习',credit:'Blender',creditX:300,theme:'基础变换 / 均匀缩放'}};
  const frame={kind:'operation',index:0,phase:1,confirmed:true,cueIndex:verifiedContext.keys.length-1,op:{title:'均匀缩放',keys:[]}};
  const compact=compactHud(frame,{trustedVerification:verifiedContext,verificationContext:expected,width,step:verifiedContext.step});
  if(compact.evidence.level!=='gui-tested'||compact.frame.op.keys.length!==verifiedContext.keys.length)throw Error('Verified sequence cannot be shown in full');
- return {svg:overlay(compact.frame,{grid:[],anchors:{}},plan),hud:compact.evidence};
+ if(!viewportRegion||!selectedPixelRect||!Array.isArray(observedDimensions)||observedDimensions.length!==3||observedDimensions.some(v=>!Number.isFinite(v)||v<=0))throw Error('Missing actual screenshot safety bounds or geometry readout');
+ const dimension='尺寸 '+observedDimensions.map(v=>Number(v.toFixed(4))).join(' × ')+' m';
+ const r=floatingHudOverlay({overlay,frame:compact.frame,render:{grid:[],anchors:{}},plan,hudEvidence:compact.evidence,
+  dimension,dimensionBasis:'verified Blender worldVertices bounds (m)',guiProof:true,verifiedContext,verificationContext:expected,targetRect:selectedPixelRect,
+  region:viewportRegion,guiHeaderOffset:{x:40,y:118,right:viewportRegion[2]-110}});
+ if(!r.popups.some(p=>p.kind==='keys'&&p.mode==='floating-card')||!r.popups.some(p=>p.kind==='dimensions'&&p.mode==='floating-card'))throw Error('Actual proof has no safe popup placement');
+ compact.evidence.header=r.header;compact.evidence.popups=r.popups;compact.evidence.visible={...compact.evidence.visible,keys:[],cue:'',detail:''};
+ return {svg:r.svg,hud:compact.evidence};
 }
 export async function composeVerifiedBlenderHud({receiptBytes,evidenceFiles,expected,screenshotBytes,v8Path}){
  const verifiedContext=verifyGuiEvidence({receiptBytes,evidenceFiles,expected});
@@ -34,7 +42,25 @@ export async function composeVerifiedBlenderHud({receiptBytes,evidenceFiles,expe
  const {overlay}=await import(pathToFileURL(path.resolve(v8Path)));
  const sharp=require('sharp'),meta=await sharp(screenshotBytes).metadata();
  if(meta.format!=='png')throw Error('Expected actual PNG capture');
- const {svg,hud}=renderVerifiedBlenderHud({overlay,verifiedContext,expected,width:meta.width,height:meta.height});
+ if(meta.width<640||meta.height<360)throw Error('GUI screenshot extent is too small for complete keycaps');
+ const observed=receipt.steps[0].after,vertices=observed.objects[0].worldVertices;
+ const dimensions=[0,1,2].map(k=>Math.max(...vertices.map(v=>v[k]))-Math.min(...vertices.map(v=>v[k])));
+ const {width,height}=meta,center=observed.viewportCenter;
+ if(!Array.isArray(center)||center.length!==2||!center.every(Number.isFinite)||observed.windowSize[0]!==width||observed.windowSize[1]!==height)throw Error('Receipt screenshot extent mismatch');
+ const viewportRegion=[64,240,Math.min(width-32,Math.round(center[0]*2)-32),Math.min(height-120,Math.round(center[1]*2)-68)];
+ // Orange selection pixels are a measured exclusion region, NOT a 3D anchor.
+ // Only the verified case's central viewport ROI is inspected, not toolbars.
+ const rgba=await sharp(screenshotBytes).ensureAlpha().raw().toBuffer();
+ let x0=width,y0=height,x1=-1,y1=-1,count=0;
+ for(let y=Math.max(150,Math.floor(center[1]-180));y<Math.min(viewportRegion[3],Math.ceil(center[1]+180));y++)
+  for(let x=Math.max(70,Math.floor(center[0]-180));x<Math.min(viewportRegion[2],Math.ceil(center[0]+180));x++){
+   const i=(y*width+x)*4,[R,G,B]=rgba.subarray(i,i+3);
+   if(R>170&&G>55&&G<210&&B<130&&R>1.3*G&&R>1.6*B){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);count++;}
+  }
+ if(count<12)throw Error('No measurable selected region in actual screenshot');
+ const selectedPixelRect=[x0,y0,x1+1,y1+1];
+ const {svg,hud}=renderVerifiedBlenderHud({overlay,verifiedContext,expected,width,height,observedDimensions:dimensions,viewportRegion,selectedPixelRect});
+ hud.screenshotExclusion={basis:'orange selected pixels in receipt screenshot central viewport ROI; not model anchor',rect:selectedPixelRect,count};
  // Reuse existing V8 keycap rendering. Original after.png remains independently
  // bound to the GUI receipt. This is a proof overlay still, NOT original GUI footage.
  const layer=await sharp(svg).png().toBuffer();

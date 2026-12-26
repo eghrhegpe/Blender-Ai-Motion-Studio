@@ -53,7 +53,7 @@ export function safeCalloutPanel({targetRect,groupRect,anchor,cardWidth,cardHeig
  return {panelRect,endpoint,side,groupClear};
 }
 
-function nativeCalloutFragment(activeSvg,inactiveSvg,anchor){
+export function nativeCalloutFragment(activeSvg,inactiveSvg,anchor){
  // V8 is Git-blob verified by the caller. Its active callout is a contiguous
  // insertion into the identical no-active overlay; check that relation and
  // the emitted path/circle/card structure before moving anything.
@@ -76,7 +76,7 @@ function nativeCalloutFragment(activeSvg,inactiveSvg,anchor){
 }
 
 /** Return the same V8 overlay except for the active callout placement. */
-export function targetSafeOverlay({overlay,frame,render,plan,targetRect,groupRect}){
+export function targetSafeOverlay({overlay,frame,render,plan,targetRect,groupRect,floatingDimensions=false}){
  const anchor=render.anchors?.active,w=plan.W,h=plan.H;
  if(frame.active==null||!Array.isArray(anchor)||anchor.length!==2||!anchor.every(finite))throw Error('Missing true active ray anchor');
  const active=String(overlay(frame,render,plan)),inactive=String(overlay({...frame,active:null},render,plan));
@@ -88,7 +88,7 @@ export function targetSafeOverlay({overlay,frame,render,plan,targetRect,groupRec
  if(!placed){
   // No rectangle that fits safely: retain the exact V8 point glyph, move the
   // dimensional line into the existing HUD, and omit any obscuring card.
-  const a={...frame,active:null,op:{...frame.op,detail:frame.op.detail||frame.op.annotation||''},
+  const a={...frame,active:null,op:{...frame.op,detail:floatingDimensions?'':frame.op.detail||frame.op.annotation||''},
            extraSvg:(frame.extraSvg||'')+f.circle};
   return {svg:overlay(a,render,plan),placement:{...evidence,mode:'anchor-only',panelRect:null,groupClear:false}};
  }

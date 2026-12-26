@@ -101,7 +101,7 @@ jobs:
           set -euo pipefail
           npm install --no-save --package-lock=false sharp@0.35.6
           export V8_OVERLAY_TEST="$GITHUB_WORKSPACE/.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs"
-          node --test tests/test_arachne_hud.mjs tests/test_gui_evidence.mjs tests/test_gui_adapter_independent.mjs tests/test_blender_verified_hud.mjs
+          node --test tests/test_arachne_hud.mjs tests/test_gui_evidence.mjs tests/test_gui_adapter_independent.mjs tests/test_blender_verified_hud.mjs tests/test_arachne_floating_hud.mjs
           node scripts/blender_verified_hud.mjs "$RUNNER_TEMP/cube-gui-proof/receipt.json" "$RUNNER_TEMP/cube-gui-proof/trusted-host-expected.json" "$RUNNER_TEMP/cube-gui-proof/after.png" '.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs' "$RUNNER_TEMP/cube-gui-proof/hud"
           cat "$RUNNER_TEMP/cube-gui-proof/hud/evidence.json"
       - name: Upload verified proof after validation
@@ -154,7 +154,7 @@ jobs:
           if [[ "$GITHUB_REF" != refs/heads/exp/director-native-preview || "$MODE" != smoke || ( "$SCENE" != n20 && "$SCENE" != n19 && "$SCENE" != n19,n20 && "$SCENE" != n20-lamp && "$SCENE" != n20-lamp-reveal && "$SCENE" != n21-bench-reveal ) || "$LAYOUT" != landscape || "$PUBLISH" != false ]]; then
             echo '::error::Experimental native director only: exp/director-native-preview, n19 or n20 or n19,n20 or n20-lamp or n20-lamp-reveal or n21-bench-reveal, smoke, landscape, publish=false'; exit 1
           fi
-          python -m pip install numpy==2.2.6
+          python -m pip install numpy==2.2.6 Pillow==11.3.0
           export OPENBLAS_NUM_THREADS=1
           python tests/test_arachne_director_plan.py
           python tests/test_arachne_timing_projection.py
@@ -166,6 +166,8 @@ jobs:
           python tests/test_arachne_director_transition_verify.py
           python tests/test_arachne_hud_scrim_verify.py
           python tests/test_arachne_hud_credibility_verify.py
+          python tests/test_popup_layout_contract.py
+          node --test tests/test_arachne_floating_hud.mjs
           if [[ "$SCENE" == n20-lamp || "$SCENE" == n20-lamp-reveal ]]; then
             extra=()
             if [[ "$SCENE" == n20-lamp-reveal ]]; then extra+=(--visibility-close); fi
@@ -274,6 +276,9 @@ jobs:
           $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs'
           $blob=(git hash-object --no-filters "$v8").Trim()
           if ($LASTEXITCODE -ne 0 -or $blob -ne '590ad52aaef95db5e66cc5150ce9d190803174a6') { throw 'Pinned V8 visual source mismatch' }
+          $env:V8_OVERLAY_TEST=$v8
+          node --test tests/test_arachne_floating_hud.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ('${{ matrix.reveal }}' -eq 'true') {
             python -m pip install numpy==2.2.6
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

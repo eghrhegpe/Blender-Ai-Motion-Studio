@@ -1,0 +1,120 @@
+/** Presentation adapter for exact pinned V8 overlay. Keep emitted glyphs/cards;
+ * move only the presentation fragments, never invent an anchor or key event. */
+import {nativeCalloutFragment,targetSafeOverlay} from './arachne_target_callout.mjs';
+import {equivalentNativeRoute} from './arachne_hud.mjs';
+import {isTrustedGuiVerification} from './arachne_gui_evidence.mjs';
+const finite=Number.isFinite;
+const box=(x,y,w,h)=>[x,y,x+w,y+h];
+const sane=(r,w,h)=>Array.isArray(r)&&r.length===4&&r.every(finite)&&r[0]>=0&&r[1]>=0&&r[2]<=w&&r[3]<=h&&r[0]<r[2]&&r[1]<r[3];
+const clear=(a,b,pad=12)=>a[2]+pad<=b[0]||b[2]+pad<=a[0]||a[3]+pad<=b[1]||b[3]+pad<=a[1];
+const attr=(s,k)=>Number(s.match(new RegExp('\\b'+k+'="([-+0-9.eE]+)"'))?.[1]);
+const insert=(s,extra)=>{const i=s.lastIndexOf('</svg>');if(i<0)throw Error('Missing pinned SVG close');return s.slice(0,i)+extra+s.slice(i);};
+const move=(s,x,y)=>'<g transform="translate('+x+' '+y+')">'+s+'</g>';
+function delta(a,b){
+ const n=a.length-b.length;if(n<=0)throw Error('Missing pinned overlay fragment');
+ let i=0;while(a[i]===b[i]&&i<b.length)i++;
+ const start=a.lastIndexOf('<',i),fragment=a.slice(start,start+n);
+ if(start<0||a!==b.slice(0,start)+fragment+b.slice(start))throw Error('Non-contiguous pinned overlay fragment');
+ return fragment;
+}
+function keyFragment(overlay,f,r,plan,keys,confirmed){
+ const base={...f,active:null,source:null,popover:null,extraSvg:'',op:{...f.op,keys:[],cue:'',detail:'',value:''}};
+ const a={...base,confirmed,cueIndex:confirmed?keys.length-1:-1,op:{...base.op,keys}};
+ // Use same confirmed state for diff so existing status color doesn't change.
+ const empty={...base,confirmed};
+ const fragment=delta(String(overlay(a,r,plan)),String(overlay(empty,r,plan)));
+ const rects=[...fragment.matchAll(/<rect [^<>]+\/>/g)].map(m=>m[0]);
+ if(rects.length!==keys.length||rects.some(t=>attr(t,'y')!==105||attr(t,'height')!==38))throw Error('Pinned keycap geometry changed');
+ const x=attr(rects[0],'x'),last=rects.at(-1),width=attr(last,'x')+attr(last,'width')-x;
+ if(!finite(width)||width<=0)throw Error('Invalid pinned keycap width');
+ return {fragment,x,y:105,width,height:38};
+}
+function cardFragment(overlay,f,r,plan,label,secondary){
+ // This is a markup-only point: the exact emitted leader/dot are discarded.
+ // No synthetic point ever enters the visible SVG or evidence.
+ const point=[plan.W/2,plan.H/2],base={...f,active:null,source:null,popover:null,extraSvg:'',confirmed:true,
+  op:{...f.op,keys:[],cue:'',detail:'',value:'',annotation:secondary||null}};
+ const rr={...r,anchors:{active:point}};
+ const a=String(overlay({...base,active:0,activeLabel:label},rr,plan)),b=String(overlay(base,rr,plan));
+ return nativeCalloutFragment(a,b,point);
+}
+function panelPosition(width,height,region,guards,occupied){
+ if(width<=0||height<=0||region[2]-region[0]<width||region[3]-region[1]<height)return null;
+ // Fixed lower left/right first; then conservative grid search. No panel over
+ // another popup, true target, assembly, or supplied captured-pixel bounds.
+ const [l,t,r,b]=region.map(Math.round),ys=[b-height,t,...Array.from({length:8},(_,i)=>Math.round(t+(b-height-t)*i/7))];
+ const xs=[l,r-width,...Array.from({length:10},(_,i)=>Math.round(l+(r-width-l)*i/9))];
+ for(const y of ys)for(const x of xs){
+  const p=box(Math.round(x),Math.round(y),width,height);
+  if(p[0]<l||p[1]<t||p[2]>r||p[3]>b||!guards.every(g=>clear(p,g))||occupied?.(p))continue;
+  return p;
+ }
+ return null;
+}
+export function nativeDimensionText(step){
+ const p=step?.params;if(!p||!Array.isArray(p.size)||p.size.length!==3||p.size.some(v=>!finite(v)||v<=0))return '';
+ const fmt=v=>String(Number(v.toFixed(4)));
+ return '尺寸 '+p.size.map(fmt).join(' × ')+' m'+(finite(p.bevel)&&p.bevel>0?' · 圆角 '+fmt(p.bevel)+' m':'')+(finite(p.radius)&&p.radius>0?' · 轮廓半径 '+fmt(p.radius)+' m':'');
+}
+/** Mask only used if projection unavailable: prove full candidate rectangle
+ * empty of native alpha, not just one pixel. Coordinates are logical V8 space. */
+export function alphaOccupancy(data,width,height,W=width,H=height){
+ if(data.length!==width*height*4)throw Error('Expected raw RGBA for occupancy');
+ const stride=width+1,ii=new Uint32Array(stride*(height+1));
+ for(let y=0;y<height;y++){let n=0;for(let x=0;x<width;x++){n+=data[(y*width+x)*4+3]>0?1:0;ii[(y+1)*stride+x+1]=ii[y*stride+x+1]+n;}}
+ return p=>{const x0=Math.max(0,Math.floor((p[0]-12)*width/W)),y0=Math.max(0,Math.floor((p[1]-12)*height/H)),
+ x1=Math.min(width,Math.ceil((p[2]+12)*width/W)),y1=Math.min(height,Math.ceil((p[3]+12)*height/H));
+ return ii[y1*stride+x1]-ii[y1*stride+x0]-ii[y0*stride+x1]+ii[y0*stride+x0]>0;};
+}
+/** Compact header surface + existing V8 floating fragments. */
+export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null}){
+ const W=plan.W,H=plan.H,hasTarget=sane(targetRect,W,H),guards=[targetRect,groupRect,popoverRect].filter(r=>sane(r,W,H));
+ const unplaced=!guiProof&&(!(frame.active!=null&&render.anchors?.active)||popoverRect||!hasTarget&&!sane(groupRect,W,H))?occupied??(()=>true):null;
+ if(guiProof&&!isTrustedGuiVerification(verifiedContext,verificationContext))throw Error('Floating GUI panel requires independently verified receipt');
+ if(!guiProof){
+  const derived=nativeDimensionText(sourceStep);
+  if(dimension&&dimension!==derived)throw Error('Dimension popup does not match source parameters');
+  dimension=derived;dimensionBasis=dimension?'archived native params.size (m), optional bevel/radius':null;
+ }
+ const actualKeys=guiProof?verifiedContext.keys:[];
+ const mapped=!guiProof&&hudEvidence?.level==='procedural'?equivalentNativeRoute(sourceStep):null;
+ const candidateKeys=mapped?sourceStep.gui.menu.slice(1,2):[];
+ const scoped=(actualKeys.length?{keys:actualKeys,scope:'Blender · 已实测',basis:'verified GUI receipt',menu:null,confirmed:true}:candidateKeys.length?{keys:candidateKeys,scope:'形体入口 · 未实测',basis:mapped.basis,menu:sourceStep.gui.menu.slice(2).join(' › '),confirmed:false}:null);
+ const f={...frame,op:{...frame.op,keys:[],cue:'',detail:'',value:'',annotation:dimension||null}};
+ let base,placement=null;
+ const active=f.active!=null&&render.anchors?.active;
+ if(active){
+  // All model callouts, not just visibility-close, use the existing safety path.
+  const safe=targetSafeOverlay({overlay,frame:f,render,plan,targetRect,groupRect,floatingDimensions:true});
+  base=String(safe.svg);placement=safe.placement;
+  if(placement.panelRect)guards.push(placement.panelRect);
+ }else base=String(overlay({...f,active:null},render,plan));
+ // Actual proof is a still; move existing header within the captured viewport,
+ // remove only the synthetic programme time rail which overlaps Blender timeline.
+ if(guiProof&&guiHeaderOffset){
+  const m=base.match(/^(<svg[^>]+><defs>[\s\S]*?<\/defs>)([\s\S]*?)(<rect width="[^"]+" height="44"[^>]*fill="url\(#fade\)"[\s\S]*)<\/svg>$/);
+  if(!m)throw Error('Pinned proof header/footer structure changed');
+  const header=m[2].replace('x="'+(W-30)+'" y="33"','x="'+(guiHeaderOffset.right-guiHeaderOffset.x)+'" y="33"');
+  base=m[1]+move(header,guiHeaderOffset.x,guiHeaderOffset.y)+'</svg>';
+ }
+ const popupRegion=region??[24,H*205/720+12,W-24,H-54*H/720];
+ const popups=[],add=(kind,card,keys=null,meta={})=>{
+  const kw=keys?.width??0,ph=card.height+(keys?6+keys.height:0),pw=Math.max(card.width,kw);
+  const rect=panelPosition(pw,ph,popupRegion,guards,unplaced);
+  if(!rect){popups.push({kind,mode:'suppressed-no-safe-space',rect:null,...meta});return;}
+  const [x,y]=rect;
+  let fragment=move(card.card,x-card.x,y-card.y);
+  if(keys)fragment+=move(keys.fragment,x-keys.x,y+card.height+6-keys.y);
+  base=insert(base,fragment);guards.push(rect);popups.push({kind,mode:'floating-card',rect,...meta});
+ };
+ if(dimension&&dimensionBasis&&placement?.mode!=='target-safe-card')
+  add('dimensions',cardFragment(overlay,f,render,plan,'尺寸 · '+(guiProof?'几何读数':'工程参数'),dimension),null,{value:dimension,basis:dimensionBasis,anchor:null});
+ else if(dimension&&dimensionBasis&&placement?.mode==='target-safe-card')
+  popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:dimension,basis:dimensionBasis,anchor:placement.anchor});
+ if(scoped){
+  const {keys,scope,basis,menu,confirmed}=scoped;
+  add('keys',cardFragment(overlay,f,render,plan,scope,menu),keyFragment(overlay,f,render,plan,keys,confirmed),{keys,scope,basis,menu,anchor:null});
+ }
+ if(frame.op.cue)add('semantic',cardFragment(overlay,f,render,plan,'操作提示',frame.op.cue),null,{value:frame.op.cue,basis:'existing verified semantic cue',anchor:null});
+ return {svg:Buffer.from(base),placement,popups,header:{keys:[],detail:'',cue:'',value:''},frame:f};
+}

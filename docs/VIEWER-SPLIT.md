@@ -125,3 +125,12 @@ window.MOTION_LESSON_DATA = {
 完整教学轨的 `intro` 角色必须同时声明 `intro_frames` 与 `intro_source_sha256`；源 geometry 轨照常验证，拼接后帧数、时长及所有被解码的前后帧严格一致。片头不增加课程步骤：N26 72帧/3秒，后接原 765 帧；浏览器按轨道减去片头帧数再定位原事件，第一步主动跳转到 3 秒。原版轨仍可播放。
 
 正式 Blender 课程的概念封面由 `engine/page.py` 的 `hero(1)` 输出。目录旧的 repo cover override 优先于发布封面，曾使 T恤D 和 JK裙显示普通模型或中间阶段，第一帧本身并没有退化。本轮从已核验 V3 / V2 的真实 `lesson.mp4` 第0帧无损缩放为1200×675 WebP，未重渲、未修改课程。归档 JPG SHA（供对照）分别为 `348f4423cc939771150a07218eb265d38a15c2f875f0b42d08ee3398fac80f55`、`675fb3aef100d79389603daf5cdef31699ce397fec2100ec7ed290013b2bc690`。JK 现有发布 V2 标示 76 步，当前大纲有 85 步，封面忠实保留已发布版本，不冒充新片。保留蝴蝶结、陶瓷杯的有意精修 override；以后默认使用已验证的成品概念首屏，只有明确的精修图才应覆盖它。
+
+
+## 教学成片统一呈现接口（隔离实验，2026-12-26）
+
+当前有两个实际成片入口：Blender DSL 的 `engine/film.py` / `engine/cut.py` / `engine/render_plan.py`（960×810 模型视口 + 480×810 固定右栏），原生 Arachne 的 `scripts/arachne_native_render.mjs`（固定 upstream `lesson-visuals.mjs` Git blob `590ad52aaef95db5e66cc5150ce9d190803174a6`）。不要把一个入口的视觉改进误称为另一个入口的线上更新。
+
+本实验在 `scripts/arachne_floating_hud.mjs` 复用 pinned V8 overlay 实际生成的键帽、卡片、引导线和文字。标题区仅作品/当前操作/可信等级及章节；按键和尺寸分别进入浮窗。真实定位点可用才画线，否则使用无引导卡；无安全空间保留证据而不强行覆盖当前目标。归档候选只展示形体入口、未实测的原始路径，不亮起键帽。`scripts/blender_verified_hud.mjs` 已使用同一浮窗模块与真实 Blender 4.0.2 回执及截图验证 `S → 0.25 → Enter`，不能用 Blender 回执冒充 Arachne GUI 实测。
+
+给 Blender DSL 接入的最小边界（尚未接线）：`film.frame()` 的真实 `gpu.render_terminal` 结果、`overlay.editstate`、同一相机 `right/up/eye/zoom/origin` 与目标投影，在画旧品牌顶栏和 `cut._lesson_panel` 之前导出。保留原真实选区、几何/倒角特写和坐标轴。`lesson_ir.sample` 和 `viewtime` 提供时间轴，生成现有 V8 `f`/`plan`/`r` 观测数据，调用同一个 `floatingHudOverlay`；不裁切已烧入旧 UI 的成片、不重复标题/按键、不重建导演系统。当前 Blender GPU 读回为 RGB，保持真实底图；真正有原生 RGBA 时才可复用 V8 背景和 alpha 空白判定。真实 GUI 状态必须有 independently verified receipt，不从编译器键帽推断已实测。八角笔筒 `hex-cup-v2` 未进入正式发布索引，需兄弟会话真实构建资产或统一入口实跑后验收；不将实验 UI 宣称已上线。

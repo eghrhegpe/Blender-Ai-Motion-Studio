@@ -4,7 +4,7 @@
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
 import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,visibleAutoDetailSteps} from './arachne_visibility_reveal.mjs';
-import {targetSafeOverlay} from './arachne_target_callout.mjs';
+import {floatingHudOverlay,nativeDimensionText,alphaOccupancy} from './arachne_floating_hud.mjs';
 import {HUD_SCRIM,makeHudBackdrop} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
 import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,autoDetailPanel,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
@@ -140,7 +140,7 @@ async function compositeNative(row){
  const {human,source}=s?readableName(s):{human:null,source:'玻璃透射材质导入'};
  const candidateText=archivedCandidate(s),candidate=candidateText!==null;
  const chapterStart=i===0||(!derived&&spec.steps[i-1].chapter!==s.chapter);
- const dim=p?'尺寸 '+fmt(p.size)+' m'+(p.bevel?' · 圆角 '+p.bevel+' m':'')+(p.radius?' · 轮廓半径 '+p.radius+' m':''):'';
+ const dim=nativeDimensionText(s);
  const anchor=row.anchor?row.anchor.map((v,k)=>v*(k?scaleY:scaleX)):null;
  const chapterCue=!derived&&chapterStart?String(s.chapterCue||s.chapterTitle).split('；')[0]:'';
  const cue=chapterCue||candidateText||'';
@@ -251,21 +251,27 @@ async function compositeNative(row){
   sourceStep:s,step:i+1};
  let compact=compactHud(f,compactOpts);
  f=compact.frame;
- let hudSource;
- if(visibilityReveal){
-  // The native low camera has an authentic ray anchor and actual-mesh
-  // projections from its captured viewport. The V8 card must not cover it.
-  const overlayRect=rect=>rect?.map((v,k)=>v*(k%2?scaleY:scaleX))??null;
-  let safe=targetSafeOverlay({overlay,frame:f,render:r,plan,targetRect:overlayRect(row.targetRect),groupRect:overlayRect(row.visibilityGroupRect)});
-  if(safe.placement.mode==='anchor-only'){
-   compact=compactHud(fullEvidenceFrame,{...compactOpts,usePartInTitle:true});
-   f=compact.frame;
-   safe=targetSafeOverlay({overlay,frame:f,render:r,plan,targetRect:overlayRect(row.targetRect),groupRect:overlayRect(row.visibilityGroupRect)});
-   compact.evidence.visible.detail=f.op.detail||f.op.annotation||'';
-  }
-  visibilityReveal.calloutPlacement=safe.placement;
-  hudSource=safe.svg;
- }else hudSource=overlay(f,r,plan);
+ const overlayRect=rect=>rect?.map((v,k)=>v*(k%2?scaleY:scaleX))??null;
+ const mappedTarget=detailTransition?contextRect(row.targetRect,detailTransition.contextTransform):row.targetRect;
+ const popupRect=detailPopover?[detailPopover.x,detailPopover.y,detailPopover.x+detailPopover.width,detailPopover.y+detailPopover.height]:null;
+ // An anchorless or detail-transition card is permitted only in genuinely
+ // empty native pixels; projected target guards remain additional evidence.
+ const occupancyNeeded=!f.active&&f.active!==0||!!detailTransition||!mappedTarget;
+ const occupancy=occupancyNeeded?alphaOccupancy(await sharp(displayNative).ensureAlpha().raw().toBuffer(),width,height,W,H):null;
+ const floatingArgs={overlay,render:r,plan,hudEvidence:compact.evidence,sourceStep:s,dimension:dim,
+  dimensionBasis:dim?'archived native params.size (m), optional bevel/radius':null,targetRect:overlayRect(mappedTarget),
+  groupRect:overlayRect(row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal};
+ let floating=floatingHudOverlay({...floatingArgs,frame:f});
+ if(floating.placement?.mode==='anchor-only'){
+  compact=compactHud(fullEvidenceFrame,{...compactOpts,usePartInTitle:true});
+  f=compact.frame;
+  floating=floatingHudOverlay({...floatingArgs,hudEvidence:compact.evidence,frame:f});
+ }
+ if(visibilityReveal)visibilityReveal.calloutPlacement=floating.placement;
+ compact.evidence.header=floating.header;
+ compact.evidence.popups=floating.popups;
+ compact.evidence.visible={...compact.evidence.visible,keys:[],cue:'',detail:''};
+ const hudSource=floating.svg;
  const hud=await sharp(hudSource).resize(width,height).png().toBuffer();
  const layers=overlayLayer=>[{input:displayNative},...(headerBackdrop?[headerBackdrop]:[]),{input:overlayLayer}];
  const png=await sharp(bg).composite(layers(hud)).png().toBuffer(),file='frames/'+String(director?row.outputIndex:i+1).padStart(6,'0')+'.png',hash=sha(png);
@@ -274,7 +280,7 @@ async function compositeNative(row){
   // same-frame endpoint composites; no extra native capture or camera move.
   const frameNo=String(row.outputIndex).padStart(6,'0');
   const makeReference=async opacity=>{
-   const h=await sharp(overlay({...f,popupOpacity:opacity},r,plan)).resize(width,height).png().toBuffer();
+   const h=await sharp(floatingHudOverlay({...floatingArgs,hudEvidence:compact.evidence,frame:{...f,popupOpacity:opacity}}).svg).resize(width,height).png().toBuffer();
    return sharp(bg).composite(layers(h)).png().toBuffer();
   };
   const base=await makeReference(0),opaque=await makeReference(1),baseFile='fade-proof/base-'+frameNo+'.png',opaqueFile='fade-proof/opaque-'+frameNo+'.png';
@@ -411,7 +417,7 @@ try{
     const triangles=triangleCount(ob),wideGrid=grid(drawn.camera);
     if(visibilityReveal&&(!visibilityProbe||drawn.byName.size!==n||names.slice(0,n).some(v=>!drawn.byName.has(v))||triangleCount(drawn)!==triangles))
       throw Error('Visibility-close native first-hit or full-prefix readback failed '+n);
-    let detailCapture=null,targetRect=null,visibilityGroupRect=null;
+    let detailCapture=null,targetRect=n<=names.length?projectedRect(nativeBounds(drawn,names[n-1]),drawn.camera):null,visibilityGroupRect=null;
     if(visibilityReveal){
      // Use actual current native meshes only (no future, excluded geometry).
      targetRect=projectedRect(nativeBounds(drawn,names[n-1]),drawn.camera);
