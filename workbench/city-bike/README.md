@@ -58,3 +58,21 @@ blender -b rider.blend --python-exit-code 1 -P preview.py -- --ride --rider
 双脚沿踏板各外移 17 mm，调整髋部与膝盖弯曲方向。手套在握把局部坐标中排列，手指以曲线绕握把弯曲。check_contacts.py 对 145 个整数帧的骑手与 KAZE 网格、曲线求值，先用包围盒筛选，再用 BVH 查三角面相交。仅允许鞋底与踏板橡胶条接触，另由 check_rider.py 验证四根橡胶条最高点与鞋底平面的偏差小于 0.01 mm。此版本实测最大偏差 0.00023 mm。
 
 表面检测不能排除完全包含、帧间穿插或骑手自身碰撞。手套与鞍座的位置仍由造型和参考点控制，未验证接触压力或软组织形变。
+
+## [秋日归途 · 住宅街跟拍](street.mp4)
+
+打开 [street.blend](street.blend) 从相机视图播放。沿用 rider.blend 的骑手和车辆动作，街道沿 S 弯起终点连线铺设。镜头从前侧移向后侧。道路、住宅、庭院和公用设施分别在 01–04 集合内。住宅是外景布置，镜头一侧留空。复制物件共享基础网格，单独编辑形状前可先将网格设为单用户。
+
+在本目录以 Blender 4.3.2 运行
+
+```sh
+blender -b rider.blend --python-exit-code 1 -P street.py
+blender -b street.blend --python-exit-code 1 -P check_street.py -P check_rider.py
+blender -b street.blend --python-exit-code 1 -P film.py
+blender -b street.blend --python-exit-code 1 -P sunset.py
+mogrify -selective-blur 2x1+16% sunset.png
+```
+
+视频是 Workbench 材质色与投影，960 × 540，24 fps，导出第 1–144 帧。[第 38 帧夕阳静帧](sunset.png) 使用 Cycles 并用 ImageMagick 轻度降噪，光照和材质外观会有差异。没有音轨。
+
+检查覆盖第 1–145 帧。两个轮心至路缘内沿最小横向距离 0.922 m。相机到头盔顶、鞍座定位点、两轮轴心与轴心下方 310 mm 处的六条射线均未碰到环境网格；这些点距最近画面边缘至少为对应宽或高的 11.2%。这项检查不覆盖全部轮廓或帧间运动。
