@@ -153,3 +153,28 @@ notification; a diagnostic fence may shift completion time, and PNG data URL
 includes conversion/readback/base64. Separate 2D encoding is a control, not
 a claim of identical WebGL encoder internals. Never subtract timings as a
 causal GPU/PNG split when pixel or execution paths differ.
+
+### First actual Windows run (2026-12-27)
+
+Run [52103480495](https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/actions/runs/52103480495)
+retained all 40 native diagnostic captures and raw-data receipts. Its job
+failed the independent **hold motion** quality gate at frame 245: strong
+RGB-change fraction 0.01000868 exceeded 0.01 (8 pixels over budget). The
+gate is unchanged. The capture-cost verifier was then run independently
+on the exact retained ZIP and derived input, fixing its GLB bytes/path
+mismatch. All A/B/C/A2 original PNGs matched byte-for-byte at each of 10
+sample cameras; each repeated raw readback matched exactly. Raw and PNG
+decode were not byte-equivalent: 50 pixels across 9,216,000 pixels differed,
+all with partial alpha and no alpha-channel changes. The native context
+has premultiplied alpha, consistent with the differences. The 2D encoder
+control is not a substitute for the native PNG.
+
+Actual backend: ANGLE Vulkan SwiftShader (software); CDP Microsoft Basic
+Render Driver; GPU timer query unavailable. Median ms: A wall 1735.05,
+preSerialize 2.10, original dataURL 1732.90; B finish 0.0, dataURL 1715.10;
+C first read 1694.05, repeated read 2.90, native dataURL after read 20.50,
+2D encode 15.20; A2 wall 1708.95. This isolates the first read/materialization
+boundary on that software renderer, not pure GPU, readback or PNG compute
+causality. No formal render changed and no full rerender needed. Compare
+hardware/software backends with the exact same camera/scene/output before
+considering a capture rewrite; preserve native alpha-aware PNG semantics.

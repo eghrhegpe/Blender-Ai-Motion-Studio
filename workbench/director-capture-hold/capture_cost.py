@@ -38,7 +38,7 @@ def verify_cost(plan, report, spec, triangles, directory):
     if [(r['planFrame'],r['variant']) for r in rows]!=[(i,v) for i in wanted for v in VARIANTS]:
         raise ValueError('Sample/variant order differs')
     names=[s['name'] for s in spec['steps']]
-    compared=[]; timing={v:{f:[] for f in FIELDS} for v in VARIANTS}; baseline=None; allowed=set()
+    compared=[]; timing={v:{f:[] for f in FIELDS} for v in VARIANTS}; baseline=None; baseline_sha=None; png_byte_parity=True; allowed=set()
     def file(ref, digest, expected):
         if ref!=expected: raise ValueError('Unexpected diagnostic path')
         p=directory/ref
@@ -62,8 +62,10 @@ def verify_cost(plan, report, spec, triangles, directory):
         if v in ('B','C') and r.get('pack',{}).get('rowLength')!=0: raise ValueError('Pixel pack state differs')
         prefix=f'capture-cost/{i:06d}-{v}'
         actual=_image(file(r['pngFile'],r['pngSha256'],prefix+'.png'),1280,720)
-        if v=='A': baseline=actual
-        elif not np.array_equal(actual,baseline): raise ValueError('Native PNG changed under diagnostic at '+prefix)
+        if v=='A': baseline=actual; baseline_sha=r['pngSha256']
+        else:
+            if not np.array_equal(actual,baseline): raise ValueError('Native PNG changed under diagnostic at '+prefix)
+            png_byte_parity &= r['pngSha256']==baseline_sha
         if v=='C':
             raw=np.frombuffer(file(r['rawFile'],r['rawSha256'],prefix+'.rgba').read_bytes(),dtype=np.uint8)
             if raw.size!=1280*720*4 or r['repeatEqual'] is not True: raise ValueError('Unstable repeated native readback')
@@ -71,13 +73,17 @@ def verify_cost(plan, report, spec, triangles, directory):
             fixed=_image(file(r['fixedFile'],r['fixedSha256'],prefix+'-fixed.png'),1280,720)
             def parity(a,b):
                 delta=np.abs(a.astype(np.int16)-b.astype(np.int16))
+                changed=np.any(delta!=0,axis=2)
                 return {'exact':bool(np.array_equal(a,b)),'maxError':int(delta.max()),'meanAbsError':float(delta.mean()),
-                        'changedPixels':int(np.any(delta!=0,axis=2).sum())}
+                        'changedPixels':int(changed.sum()),'alphaChangedPixels':int((delta[:,:,3]!=0).sum()),
+                        'opaqueChangedPixels':int((changed & (b[:,:,3]==255)).sum()),
+                        'zeroAlphaChangedPixels':int((changed & (b[:,:,3]==0)).sum()),
+                        'partialAlphaChangedPixels':int((changed & (b[:,:,3]>0) & (b[:,:,3]<255)).sum())}
             compared.append({'frame':i,'step':n,'rawVsNative':parity(raw,actual),'fixedVsNative':parity(fixed,actual),'fixedVsRaw':parity(fixed,raw)})
     observed={p.relative_to(directory).as_posix() for p in (directory/'capture-cost').iterdir()}
     if observed!=allowed: raise ValueError('Unexpected or missing diagnostic files')
     return {'schema':'native-capture-cost-diagnostic-v1','status':'passed','publicReleaseEligible':False,'nativeProof':False,
-            'backend':cost['backend'],'cdpGPU':cost['cdpGPU'],'selectedFrames':wanted,'nativePngParity':True,
+            'backend':cost['backend'],'cdpGPU':cost['cdpGPU'],'selectedFrames':wanted,'nativePngParity':True,'nativePngByteParity':bool(png_byte_parity),
             'pixelComparability':all(x['rawVsNative']['exact'] and x['fixedVsRaw']['exact'] for x in compared),
             'comparisons':compared,'timings':{v:{f:{'count':len(a),'medianMs':statistics.median(a),'minMs':min(a),'maxMs':max(a)} for f,a in d.items() if a} for v,d in timing.items()},
             'scope':'native PNG wrapper A/B/C/A2; preSerialize includes prepare + draw submit + notify; finish is diagnostic; PNG call includes base64, implicit synchronization and browser conversion; 2D encode is separate control; subtraction is not causal'}
@@ -86,7 +92,12 @@ def main():
     for key in ('plan','input','bundle'):p.add_argument(key,type=Path)
     a=p.parse_args(); plan=json.loads(a.plan.read_bytes()); report=json.loads((a.bundle/'hold-ab-report.json').read_bytes())
     if report['cameraPlanSHA256']!=sha(a.plan.read_bytes()):raise ValueError('Plan digest differs')
-    spec=json.loads((a.input/'steps.json').read_bytes());proof=json.loads((a.input/'proof.json').read_bytes())
-    t=_triangles(a.input/'model.glb',proof,spec['steps'])
+    steps=(a.input/'steps.json').read_bytes();glb=(a.input/'model.glb').read_bytes()
+    spec=json.loads(steps);proof=json.loads((a.input/'proof.json').read_bytes())
+    if (report['source']['stepsSha256']!=sha(steps) or report['source']['glbSha256']!=sha(glb)
+            or report['source']['archiveSha256']!=proof['catalogInputs']['scene.arcd']['sha256']
+            or plan['stepsSha256']!=sha(steps) or not proof.get('allOriginalNodeMappingsVerified')):
+        raise ValueError('Source/plan/GLB binding differs')
+    t=_triangles(glb,proof,spec['steps'])
     print(json.dumps(verify_cost(plan,report,spec,t,a.bundle),ensure_ascii=False))
 if __name__=='__main__':main()

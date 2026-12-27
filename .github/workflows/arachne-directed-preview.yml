@@ -408,11 +408,14 @@ jobs:
           Copy-Item "$plan" (Join-Path $out 'camera-plan.json')
           Copy-Item "$side" (Join-Path $out 'hold-ab-schedule.json')
           python workbench/director-capture-hold/arachne_capture_hold_ab.py verify "$plan" "$side" "$inputDir" "$archive" "$out" > (Join-Path $out 'hold-ab-independent.json')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $holdExit = $LASTEXITCODE
           if ($env:CAPTURE_COST_PROBE -eq 'true') {
             python workbench/director-capture-hold/capture_cost.py "$plan" "$inputDir" "$out" > (Join-Path $out 'capture-cost-independent.json')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+          # Hold pixel quality remains a separate strict gate; retain diagnostic
+          # results even when the held camera approximation exceeds its budget.
+          if ($holdExit -ne 0) { exit $holdExit }
       - uses: actions/upload-artifact@v4
         if: ${{ matrix.hold_ab_probe == true }}
         with:
@@ -433,6 +436,10 @@ jobs:
           name: native-capture-cost-failure-${{ matrix.id }}
           path: |
             ${{ runner.temp }}/v8-render/hold-ab-report.json
+            ${{ runner.temp }}/v8-render/hold-ab-independent.json
+            ${{ runner.temp }}/v8-render/capture-cost-independent.json
+            ${{ runner.temp }}/v8-render/camera-plan.json
+            ${{ runner.temp }}/v8-render/hold-ab-schedule.json
             ${{ runner.temp }}/v8-render/capture-cost/
             ${{ runner.temp }}/v8-render/frames/
           if-no-files-found: ignore
