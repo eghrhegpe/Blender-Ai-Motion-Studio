@@ -1157,9 +1157,16 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     require(hold and not plan.get('visibilityClose') and m.get('publicReleaseEligible') is False,
             'dense HUD fit is limited to opaque capture-hold chapter proof')
     w,h=m['width'],m['height'];require((w,h)==(1280,720),'dense fit extent')
-    require(profile=={'policy':'dense-native-hud-fit-v1','sourceFrame':0,'sourceFile':'hud-fit-origin.png',
-        'sourceSha256':m['frames'][0]['nativeCaptureSha256'],'alphaCoverage':profile.get('alphaCoverage'),
-        'threshold':.95,'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL},'dense fit profile mismatch')
+    storage=profile.get('rawStorage');require(storage in (None,'reuse-held-native-v1'),'unknown dense raw evidence storage')
+    first=m['frames'][0]
+    origin_path=(first.get('detailWideFile') or (first.get('hudFit') or {}).get('rawFile')) if storage else 'hud-fit-origin.png'
+    expected_profile={'policy':'dense-native-hud-fit-v1','sourceFrame':0,'sourceFile':origin_path,
+        'sourceSha256':first['nativeCaptureSha256'],'alphaCoverage':profile.get('alphaCoverage'),
+        'threshold':.95,'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL}
+    if storage:
+        expected_profile['rawStorage']=storage
+        require(origin_path in ('native-wide/000001.png','hud-fit-raw/000001.png','native-hold/000001.png'),'dense origin is not first actual key')
+    require(profile==expected_profile,'dense fit profile mismatch')
     origin=render/profile['sourceFile'];_raw_evidence(origin,profile['sourceSha256'],w,h,decode=False)
     with Image.open(origin) as im:
         alpha=np.asarray(im.getchannel('A'))
@@ -1168,6 +1175,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
     rail=DENSE_HUD_RAIL; paths=[origin];keys=set();raws=set();layouts=set()
     last=None;cached=None;ctx_rgb=ctx_alpha=comp_rgb=0.;representative=ordinary_visible=repeat_count=detail_visible=0;steps=set();shown=set()
+    held_worst=0.;held_covered=held_visible=aliases=alias_bytes=0
     for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
         st=f['step'];step=data['steps'][st-1]
         if r['representative']:steps.add(st)
@@ -1180,7 +1188,9 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             continue
         q=f.get('hudFit');require(isinstance(q,dict),'dense chapter wide frame missing fit')
         key=hold['rows'][i]['nativeCapturePlanFrame']
-        rawfile=f'hud-fit-raw/{key+1:06d}.png';layoutfile=f'hud-fit-layout/{key+1:06d}.png'
+        canonical_hold=m['frames'][key].get('rawHoldFile') if storage else None
+        if canonical_hold:require(canonical_hold==f'native-hold/{key+1:06d}.png','dense raw alias is not matching true key')
+        rawfile=canonical_hold or f'hud-fit-raw/{key+1:06d}.png';layoutfile=f'hud-fit-layout/{key+1:06d}.png'
         require(q.get('key')==key and q.get('rawFile')==rawfile and q.get('layoutFile')==layoutfile
                 and q.get('contextTransform')==DENSE_HUD_CONTEXT and q.get('railRegion')==rail
                 and q.get('rawSha256')==f['nativeCaptureSha256'],'dense fit raw key/affine mismatch')
@@ -1205,7 +1215,11 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
                 rgb=float(np.abs(center[:,:,:3]-expected[:,:,:3])[mask].mean())
                 require(ae<=5 and rgb<=5,'dense layout differs from entire original source resize')
                 ctx_alpha=max(ae,ctx_alpha);ctx_rgb=max(rgb,ctx_rgb);cached=fit.copy()
-            keys.add(key);raws.add(rawpath);layouts.add(fitpath);last=key
+            keys.add(key);layouts.add(fitpath);last=key
+            if canonical_hold:aliases+=1;alias_bytes+=rawpath.stat().st_size
+            else:raws.add(rawpath)
+            base=np.asarray(cached,dtype=np.int16)[170:h-66:4,::4]
+            mask=base[:,:,3]>=250;require(mask.sum()>=100,'dense composite missing opaque context')
             # Retain one raw/fit pair per true source state, and every held key,
             # not the entire intermediate image directory in the proof artifact.
             if hold['rows'][i]['disposition']=='native-capture' and (i==0 or m['frames'][i-1]['step']!=st or
@@ -1214,13 +1228,15 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
         else:
             require(q['layoutSha256']==m['frames'][key]['hudFit']['layoutSha256'],'held dense fit hash differs from actual key')
         with Image.open(render/f['file']) as comp:
-            base=np.asarray(cached,dtype=np.int16)[170:h-66:4,::4]
             actual=np.asarray(comp.convert('RGBA'),dtype=np.int16)[170:h-66:4,::4]
-            mask=base[:,:,3]>=250;require(mask.sum()>=100,'dense composite missing opaque context')
             delta=float(np.abs(base[:,:,:3]-actual[:,:,:3])[mask].mean())
             require(delta<=5,'dense composite loses true fitted native context')
             comp_rgb=max(comp_rgb,delta)
             visible=verify_dimension_popup(f,step,cached,comp)
+            # Same exact independent pixel/card comparison previously repeated
+            # by _verify_held_composites; aggregate it here without reopening PNGs.
+            if hold['rows'][i]['disposition']=='hold':
+                held_covered+=1;held_worst=max(held_worst,delta);held_visible+=int(visible)
             if r['representative']:
                 representative+=1
                 require(visible,'dense representative dimension popup missing')
@@ -1230,11 +1246,14 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             else:
                 repeat_count+=1;require(not visible,'repeated growth must not duplicate dimension lesson')
     require(shown==steps,'representative teaching state lacks visible dimensions')
+    require(held_covered==sum(r['disposition']=='hold' for r in hold['rows']),'dense held independent coverage differs')
     require(set((render/'hud-fit-raw').iterdir())==raws and set((render/'hud-fit-layout').iterdir())==layouts,'unexpected or missing fit evidence files')
     return {'policy':profile['policy'],'rawAlphaCoverage':coverage,'contextScale':cw/w,'representativeStates':len(steps),
             'dimensionVisibleStates':len(shown),'ordinaryRepresentativeFrames':representative,'ordinaryVisibleDimensions':ordinary_visible,
             'detailVisibleDimensions':detail_visible,'repeatGrowthFrames':repeat_count,'verifiedNativeFits':len(keys),
-            'maxContextAlphaMAE':ctx_alpha,'maxContextRGBMAE':ctx_rgb,'maxCompositeRGBMAE':comp_rgb},paths
+            'maxContextAlphaMAE':ctx_alpha,'maxContextRGBMAE':ctx_rgb,'maxCompositeRGBMAE':comp_rgb,
+            'rawAliasesVerified':aliases,'rawAliasBytes':alias_bytes,
+            'heldPixelProof':{'heldCompositesCompared':held_covered,'maxOpaqueContextMeanRGB8Error':held_worst,'visibleDimensionFrames':held_visible}},paths
 
 def _verify_held_composites(hold, manifest, render, data):
     # Check actual full-size composited pixels against the exact key PNG, not
@@ -1260,6 +1279,40 @@ def _verify_held_composites(hold, manifest, render, data):
             worst=max(worst,delta);covered+=1
             dim_visible+=verify_dimension_popup(f,data['steps'][f['step']-1],cache,comp)
     return {'heldCompositesCompared':covered,'maxOpaqueContextMeanRGB8Error':worst,'visibleDimensionFrames':dim_visible}
+
+
+def _verify_render_timing(manifest,n,hold,dense):
+    """Accounting only. Time buckets are measurements, not causal speedup
+    evidence. In particular host wait includes IPC and the host callback."""
+    host=manifest.get('hostTiming')
+    timing=manifest.get('provenance',{}).get('native',{}).get('phaseTiming')
+    if host is not None:
+        require(isinstance(host,dict) and all(type(v) in (int,float) and math.isfinite(v) and v>=0 for v in host.values()),
+                'invalid host timing counter')
+        require(host.get('frameCallbacks')==n and host.get('compositeWrites')==n,'host output timing count differs')
+        require(host.get('headerRasters')==1 and host.get('backgroundHits',-1)+host.get('backgroundRasters',-1)==n,
+                'fixed header/background cache accounting differs')
+        if dense:
+            require(host.get('rawAliases')==dense['rawAliasesVerified'] and host.get('rawAliasBytes')==dense['rawAliasBytes'],
+                    'host raw alias bytes differ from independently verified files')
+            require(host.get('occupancyHits')==hold['heldPlanFrames'],'dense hold occupancy cache count differs')
+    if timing is not None:
+        require(timing.get('policy')=='native-directed-phase-timing-v1','unknown native phase timing policy')
+        buckets=timing.get('buckets',{})
+        for b in buckets.values():
+            require(type(b.get('count')) is int and b['count']>0 and all(type(b.get(k)) in (int,float) and math.isfinite(b[k]) and b[k]>=0 for k in ('sumMs','p50Ms','p95Ms'))
+                and b['p50Ms']<=b['p95Ms']<=b['sumMs']+1e-6,'invalid native phase timing bucket')
+        expected=hold['plannedNativeCaptures'] if hold else n
+        require(buckets.get('wideCaptureSyncMs',{}).get('count')==expected and buckets.get('hostWaitMs',{}).get('count')==n,
+                'native real capture or host wait count differs')
+        require(buckets.get('detailCaptureSyncMs',{}).get('count',0)==buckets.get('restoreCaptureSyncMs',{}).get('count',0)==len(manifest.get('detailCaptures',[])),
+                'native auxiliary capture count differs')
+        measured=timing.get('interactiveMeasuredWaits')
+        require(type(measured) is int and 0<=measured<=n,'invalid interactive observation count')
+        for v in (timing.get('interactiveFramesTotal'),timing.get('interactiveFramesDuringHostWait')):
+            require(v is None or type(v) is int and v>=0,'invalid interactive draw count')
+        if timing.get('interactiveFramesTotal') is not None and timing.get('interactiveFramesDuringHostWait') is not None:
+            require(timing['interactiveFramesDuringHostWait']<=timing['interactiveFramesTotal'],'interactive draws exceed entire measured loop')
 
 def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False,require_safe_callout=False,v8_dir=None,allow_capture_hold=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
@@ -1332,7 +1385,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
     dense_report,dense_paths=_verify_dense_native_hud(plan,m,render,data,source_geometry,hold)
-    held_pixels=_verify_held_composites(hold,m,render,data) if hold else None
+    held_pixels=dense_report.pop('heldPixelProof') if dense_report else _verify_held_composites(hold,m,render,data) if hold else None
+    _verify_render_timing(m,n,hold,dense_report)
     transition_required=(require_transition or span) and (not semantic or bool(_linked_detail_steps(plan)))
     detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,transition_required,source_geometry,require_hud_backdrop,v8_dir)
     if detail_report:
@@ -1388,6 +1442,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
                          detailBoundsBasis='verified original GLB decoded POSITION world vertex extrema')
     report['stepTimingProjection']={'intervalCount':len(timing['steps']),'firstFrame':timing['steps'][0]['startFrame'],'lastEndFrame':timing['steps'][-1]['endFrame'],'complete':False,'source':'camera-plan.json'}
     if dense_report:report['nativeHudFit']=dense_report
+    if m.get('hostTiming') is not None:report['hostTiming']=m['hostTiming']
+    if prov.get('native',{}).get('phaseTiming') is not None:report['nativePhaseTiming']=prov['native']['phaseTiming']
     if detail_report:report['nativeDetail']=detail_report
     if reveal_report:report['visibilityReveal']=reveal_report
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

@@ -107,3 +107,25 @@ source object name; repeated growth does not repeat the same card. Raw key
 images and display fits remain separate, with independent affine, alpha,
 composite and dimension checks. Visibility-close and non-hold release paths
 keep their existing policy until validated separately.
+
+## Exact work reuse and timing
+
+The static header is rasterized once per render only after checking the exact
+current pinned header prefix. Each later logical output verifies that prefix
+and dimension before reusing the mask. Byte-identical background SVGs and
+unchanged fitted native key alpha occupancy reuse their exact buffers. The
+logical frame still gets its current HUD, clock, geometry and independent
+video comparison. The dense raw proof now aliases the canonical native-hold
+PNG when it is already present (a raw key is one real file, not two copies).
+The verifier validates the alias against actual captureRef and digest; it
+accepts the previous proof storage schema too. All actual fitted PNGs and
+per-logical-frame comparisons remain required during verification.
+
+Reports include host timing (raster/cache hits, writes, bytes) and native
+phase timing (camera, prefix/readback, synchronous capture, ray/alpha,
+auxiliary capture, host wait and observed interactive frame counts).
+Auxiliary captures are included in the detail branch; host wait includes
+IPC and the host callback. Do not sum nested buckets or infer causality
+from wall time across unrelated cloud runners.
+
+Local microbenchmark: `node workbench/director-capture-hold/benchmark-hud-cache.mjs <dense-proof-dir> <pinned-lesson-visuals.mjs>`. It alternates uncached/cached/cached/uncached across the same retained fitted key and held rows, checks output PNG, mask and header hashes, and measures exact header/background/occupancy reuse. Its isolated background is grid-free; it does not benchmark native capture or the complete semantic HUD. On the N19 118-row sample at 8050bf9, local runs were 13.63/11.83s uncached versus 6.50/6.16s cached, with identical output hashes in all four passes. The actual proof ZIP contained 59 duplicate native PNGs (25,358,957 uncompressed bytes). These are bounded observations, not a whole-film speed guarantee.

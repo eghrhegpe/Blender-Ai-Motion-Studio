@@ -197,10 +197,30 @@ if(director){
 }
 if(presentationClock){plan.frames={length:presentationClock.totalFrames};plan.chapters=chapterRail;manifest.presentationClock=presentationClock;}
 if(director)manifest.hudPresentation='static-floating-hud-v1';
-let staticHeaderLayout=null,denseHudProfile=null,denseHudKey=null;
+let staticHeaderLayout=null,staticHeaderMeasured=null,staticHeaderProof=null,denseHudProfile=null,denseHudKey=null,lastBackground=null;
+const hostTiming={frameCallbacks:0,frameCallbackMs:0,fitMs:0,fitCount:0,occupancyMs:0,occupancyBuilds:0,occupancyHits:0,
+ headerMs:0,headerRasters:0,headerHits:0,backgroundMs:0,backgroundRasters:0,backgroundHits:0,
+ evidenceWriteMs:0,evidenceWrites:0,evidenceBytes:0,rawAliases:0,rawAliasBytes:0,composeMs:0,compositeWrites:0,compositeWriteMs:0};
+async function timedHost(kind,fn){const t=performance.now();try{return await fn();}finally{hostTiming[kind]+=performance.now()-t;}}
+async function writeEvidence(file,bytes){
+ hostTiming.evidenceWrites++;hostTiming.evidenceBytes+=bytes.length;
+ return timedHost('evidenceWriteMs',()=>fs.writeFile(path.join(out,file),bytes));
+}
+async function measuredHeader(options){
+ const prior=staticHeaderMeasured;
+ staticHeaderMeasured=await timedHost('headerMs',()=>makeMeasuredHudBackdrop({...options,previous:prior}));
+ if(prior)hostTiming.headerHits++;else hostTiming.headerRasters++;
+ return staticHeaderMeasured;
+}
+async function rasterBackground(f,r){
+ const svg=Buffer.from(background(f,r,W,H));
+ if(lastBackground?.svg.equals(svg)){hostTiming.backgroundHits++;return lastBackground.png;}
+ const png=await timedHost('backgroundMs',()=>sharp(svg).resize(width,height).png().toBuffer());
+ hostTiming.backgroundRasters++;lastBackground={svg,png};return png;
+}
 async function fitFullNative(native,t){
  if(t.left===0&&t.top===0&&t.width===width&&t.height===height)return native;
- return sharp(native).resize(t.width,t.height,{fit:'fill'}).extend({left:t.left,top:t.top,right:width-t.left-t.width,bottom:height-t.top-t.height,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
+ hostTiming.fitCount++;return timedHost('fitMs',()=>sharp(native).resize(t.width,t.height,{fit:'fill'}).extend({left:t.left,top:t.top,right:width-t.left-t.width,bottom:height-t.top-t.height,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer());
 }
 if(visibilityClose)manifest.visibilityClose=visibilityClose;
 if(probeShots){
@@ -324,7 +344,10 @@ async function compositeNative(row){
   }
  }
  const r={grid:row.grid.map(a=>a.map((v,k)=>v*(k%2?scaleY:scaleX))),anchors:{active:anchor}};
- const native=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(native).metadata();if(meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
+ const native=row.nativePng??Buffer.from(row.data.split(',')[1],'base64');
+ if(!row.nativeMeta){row.nativeMeta=await sharp(native).metadata();}
+ const meta=row.nativeMeta;if(meta.format!=='png'||meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
+ row.nativePng=native;row.nativeSha256??=sha(native);const nativeHash=row.nativeSha256;
  let detailPopover=null,detailSuppressed=null,detailWideFile=null,detailTransition=null,displayNative=native,visibilityReveal=null,hudFit=null;
  // A single real initial native capture selects the chapter layout, not
  // per-frame popup failures. This avoids jumps between wide/growth/held rows.
@@ -332,10 +355,11 @@ async function compositeNative(row){
  if(captureHold&&row.outputIndex===1&&!visibilityClose){
   const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height);
   if(coverage>=.95){
-   denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:'hud-fit-origin.png',sourceSha256:sha(native),
+   denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:detailSteps.includes(i+1)?'native-wide/000001.png':row.rawHoldFile??'hud-fit-raw/000001.png',sourceSha256:nativeHash,rawStorage:'reuse-held-native-v1',
     alphaCoverage:coverage,threshold:.95,contextTransform:denseHudContext,railRegion:denseHudRail};
    manifest.nativeHudFit=denseHudProfile;
-   await fs.writeFile(path.join(out,denseHudProfile.sourceFile),native);
+   // This is the first actual key; its canonical PNG is written by the
+   // existing detail/ordinary branch below, not duplicated as an origin PNG.
    await fs.mkdir(path.join(out,'hud-fit-raw'));await fs.mkdir(path.join(out,'hud-fit-layout'));
    detailTransitions=buildDetailTransitionMap(director.frames,detailSteps,autoDetailLayout,denseHudContext);
   }
@@ -349,7 +373,7 @@ async function compositeNative(row){
   const x=Math.min(width-1,Math.floor(row.anchor[0])),y=Math.min(height-1,Math.floor(row.anchor[1]));
   const rgba=Array.from(await sharp(native).extract({left:x,top:y,width:1,height:1}).ensureAlpha().raw().toBuffer());
   visibilityReveal=visibilityRevealEvidence(row,shot,s.name,s.node,rawFile,sha(native),{x,y,rgba},width,height);
-  await fs.writeFile(path.join(out,rawFile),native);
+  await writeEvidence(rawFile,native);
  }
  if(detailSteps.includes(i+1)){
   // Keep raw native detail distinct from wide capture. Cache one second-camera
@@ -361,7 +385,7 @@ async function compositeNative(row){
          dm=await sharp(detail).metadata();
    if(dm.width!==width||dm.height!==height||!dm.hasAlpha||sha(restored)!==sha(native)||sha(detail)===sha(native))throw Error('Invalid native detail or wide restoration '+row.step);
    const file='native-detail/detail-'+String(row.step).padStart(6,'0')+'.png',nativeSha256=sha(detail);
-   await fs.writeFile(path.join(out,file),detail);
+   await writeEvidence(file,detail);
    const capture={...facts,file,nativeSha256,restoredWideSha256:sha(restored)};
    manifest.detailCaptures.push(capture);detailCache.set(row.step,{capture,detail});
   }
@@ -372,7 +396,7 @@ async function compositeNative(row){
   // Preserve complete wide evidence before fitting the composition into the
   // left context region. This is whole-frame resampling, not a clipped crop.
   detailWideFile='native-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
-  await fs.writeFile(path.join(out,detailWideFile),native);
+  await writeEvidence(detailWideFile,native);
   const tr=detailTransitions.get(row.outputIndex-1);
   if(!tr)throw Error('Native detail transition missing from selected state '+row.step);
   const t=tr.contextTransform;
@@ -383,7 +407,7 @@ async function compositeNative(row){
   r.grid=denseHudProfile?fitContextGrid(r.grid,t):r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
   r.anchors.active=contextPoint(anchor,t);
   const layoutWideFile='layout-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
-  await fs.writeFile(path.join(out,layoutWideFile),layoutNative);
+  await writeEvidence(layoutWideFile,layoutNative);
   detailTransition={...tr,layoutWideFile,layoutWideSha256:sha(layoutNative)};
   f.active=null;f.op.detail=dim;
   if(!tr.popupOpacity)detailSuppressed='transition-only';
@@ -415,20 +439,21 @@ async function compositeNative(row){
   // reference the exact same raw/fit PNG but still recomposite HUD and clock.
   const t=denseHudContext,key=row.captureRef;
   if(row.captureKind==='hold'){
-   if(!denseHudKey||denseHudKey.key!==key||denseHudKey.rawSha256!==sha(native))throw Error('Missing dense HUD key fit');
+   if(!denseHudKey||denseHudKey.key!==key||denseHudKey.rawSha256!==nativeHash)throw Error('Missing dense HUD key fit');
   }else{
-   const no=String(key+1).padStart(6,'0'),rawFile='hud-fit-raw/'+no+'.png',layoutFile='hud-fit-layout/'+no+'.png';
+   const no=String(key+1).padStart(6,'0'),rawFile=row.rawHoldFile??'hud-fit-raw/'+no+'.png',layoutFile='hud-fit-layout/'+no+'.png';
    const fitted=await fitFullNative(native,t);
-   await fs.writeFile(path.join(out,rawFile),native);await fs.writeFile(path.join(out,layoutFile),fitted);
-   denseHudKey={key,rawFile,layoutFile,rawSha256:sha(native),layoutSha256:sha(fitted),fitted};
+   if(row.rawHoldFile){hostTiming.rawAliases++;hostTiming.rawAliasBytes+=native.length;}else await writeEvidence(rawFile,native);
+   await writeEvidence(layoutFile,fitted);
+   denseHudKey={key,rawFile,layoutFile,rawSha256:nativeHash,layoutSha256:sha(fitted),fitted};
   }
-  const {fitted,...evidence}=denseHudKey;displayNative=fitted;
+  const {fitted,occupancy:cachedOccupancy,...evidence}=denseHudKey;displayNative=fitted;
   hudFit={...evidence,contextTransform:t,railRegion:denseHudRail,displayAnchor:contextPoint(anchor,t),displayTargetRect:contextRect(row.targetRect,t)};
   r.grid=denseHudProfile?fitContextGrid(r.grid,t):r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
   r.anchors.active=hudFit.displayAnchor;
  }
- const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer();
- if((layoutPrefix||semanticPolicy)&&detailTransition){const rel='header-background/'+String(row.outputIndex).padStart(6,'0')+'.png';await fs.mkdir(path.join(out,'header-background'),{recursive:true});await fs.writeFile(path.join(out,rel),bg);Object.assign(detailTransition,{headerBackgroundFile:rel,headerBackgroundSha256:sha(bg),headerBackgroundGrid:r.grid});}
+ const bg=await rasterBackground(f,r);
+ if((layoutPrefix||semanticPolicy)&&detailTransition){const rel='header-background/'+String(row.outputIndex).padStart(6,'0')+'.png';await fs.mkdir(path.join(out,'header-background'),{recursive:true});await writeEvidence(rel,bg);Object.assign(detailTransition,{headerBackgroundFile:rel,headerBackgroundSha256:sha(bg),headerBackgroundGrid:r.grid});}
  // V9 compacts the surface only after existing detail and callout data are
  // prepared. Unexecuted GUI candidates and full previous captions remain in
  // the frame manifest; native geometry, camera, raw RGBA and popover unchanged.
@@ -448,7 +473,14 @@ async function compositeNative(row){
  // empty native pixels; projected target guards remain additional evidence.
  const strictNativeOccupancy=nativePlacement;
  const occupancyNeeded=strictNativeOccupancy||!f.active&&f.active!==0||!!detailTransition||!mappedTarget;
- const occupancy=occupancyNeeded?alphaOccupancy(await sharp(displayNative).ensureAlpha().raw().toBuffer(),width,height,W,H):null;
+ let occupancy=null;
+ if(occupancyNeeded){
+  if(hudFit&&denseHudKey.occupancy){occupancy=denseHudKey.occupancy;hostTiming.occupancyHits++;}
+  else{
+   occupancy=await timedHost('occupancyMs',async()=>alphaOccupancy(await sharp(displayNative).ensureAlpha().raw().toBuffer(),width,height,W,H));
+   hostTiming.occupancyBuilds++;if(hudFit)denseHudKey.occupancy=occupancy;
+  }
+ }
  const floatingArgs={overlay,render:r,plan,hudEvidence:compact.evidence,sourceStep:s,dimension:dim,
   dimensionBasis:dim?'archived native params.size (m), optional bevel/radius':null,targetRect:overlayRect(mappedTarget),
   groupRect:overlayRect(hudFit?contextRect(row.visibilityGroupRect,hudFit.contextTransform):row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal,
@@ -459,7 +491,7 @@ async function compositeNative(row){
  if(strictNativeOccupancy){
   // The preliminary overlay is used solely to isolate the actual pinned header raster.
   // Its cards are never saved or shown. Later frames reuse the independently checked mask.
-  const headerMaxY=manifest.staticHeader?.maxY??(await makeMeasuredHudBackdrop({sharp,overlay,
+  const headerMaxY=manifest.staticHeader?.maxY??(await measuredHeader({sharp,overlay,
    floating:floatingHudOverlay({...floatingArgs,frame:f}),render:r,plan,width,height})).evidence.maxY;
   floatingArgs.region=measuredNativePopupRegion(plan,height,headerMaxY);
   floatingArgs.strictNativeOccupancy=true;
@@ -490,19 +522,21 @@ async function compositeNative(row){
  const hudSource=floating.svg;
  const hud=await sharp(hudSource).resize(width,height).png().toBuffer();
  if(floating.header.operation!==''||floating.header.status!==''||floating.frame.op.title!==''||floating.frame.op.status!=='')throw Error('Directed static header unexpectedly includes operation');
- const measured=await makeMeasuredHudBackdrop({sharp,overlay,floating,render:r,plan,width,height});
- const headerRaster=await sharp(measured.headerSvg).resize(width,height).png().toBuffer();
- const headerMask=await sharp(measured.layer.input,{raw:measured.layer.raw}).png().toBuffer();
- const headerProof={...measured.evidence,layout:staticHeaderLayout,header:floating.header,svgSha256:sha(measured.headerSvg),rasterSha256:sha(headerRaster),maskSha256:sha(headerMask)};
- if(headerProof.maxY>=170)throw Error('Static header scrim enters protected model context');
- if(!manifest.staticHeader){
-  manifest.staticHeader=headerProof;
-  await fs.writeFile(path.join(out,'static-header.svg'),measured.headerSvg);
-  await fs.writeFile(path.join(out,'static-header.png'),headerRaster);
-  await fs.writeFile(path.join(out,'static-header-mask.png'),headerMask);
- }else if(JSON.stringify(manifest.staticHeader)!==JSON.stringify(headerProof))throw Error('Static header changes during chapter span');
+ const measured=await measuredHeader({sharp,overlay,floating,render:r,plan,width,height});
+ if(!staticHeaderProof){
+  const [headerRaster,headerMask]=await timedHost('headerMs',()=>Promise.all([
+   sharp(measured.headerSvg).resize(width,height).png().toBuffer(),
+   sharp(measured.layer.input,{raw:measured.layer.raw}).png().toBuffer()]));
+  staticHeaderProof={...measured.evidence,layout:staticHeaderLayout,header:floating.header,svgSha256:sha(measured.headerSvg),rasterSha256:sha(headerRaster),maskSha256:sha(headerMask)};
+  if(staticHeaderProof.maxY>=170)throw Error('Static header scrim enters protected model context');
+  manifest.staticHeader=staticHeaderProof;
+  await writeEvidence('static-header.svg',measured.headerSvg);
+  await writeEvidence('static-header.png',headerRaster);
+  await writeEvidence('static-header-mask.png',headerMask);
+ }else if(JSON.stringify(staticHeaderProof.header)!==JSON.stringify(floating.header)||JSON.stringify(staticHeaderProof.layout)!==JSON.stringify(staticHeaderLayout))
+  throw Error('Static header changes during chapter span');
  const layers=overlayLayer=>[{input:displayNative},measured.layer,{input:overlayLayer}];
- const png=await sharp(bg).composite(layers(hud)).png().toBuffer(),file='frames/'+String(director?row.outputIndex:i+1).padStart(6,'0')+'.png',hash=sha(png);
+ const png=await timedHost('composeMs',()=>sharp(bg).composite(layers(hud)).png().toBuffer()),file='frames/'+String(director?row.outputIndex:i+1).padStart(6,'0')+'.png',hash=sha(png);
  if(detailPopover?.popupOpacity===.5){
   // The independent verifier compares this pre-encode fade against the two
   // same-frame endpoint composites; no extra native capture or camera move.
@@ -512,12 +546,12 @@ async function compositeNative(row){
    return sharp(bg).composite(layers(h)).png().toBuffer();
   };
   const base=await makeReference(0),opaque=await makeReference(1),baseFile='fade-proof/base-'+frameNo+'.png',opaqueFile='fade-proof/opaque-'+frameNo+'.png';
-  await fs.writeFile(path.join(out,baseFile),base);await fs.writeFile(path.join(out,opaqueFile),opaque);
+  await writeEvidence(baseFile,base);await writeEvidence(opaqueFile,opaque);
   detailTransition.fadeReference={baseFile,baseSha256:sha(base),opaqueFile,opaqueSha256:sha(opaque)};
  }
  if(!director&&manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
- await fs.writeFile(path.join(out,file),png);
- manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false,hud:compact.evidence});
+ hostTiming.compositeWrites++;await timedHost('compositeWriteMs',()=>fs.writeFile(path.join(out,file),png));
+ manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:nativeHash,visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false,hud:compact.evidence});
  if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.startFrame=(row.outputIndex-1)*fps/director.fps;entry.endFrame=row.outputIndex*fps/director.fps;entry.actualCamera=row.captureKind==='hold'?null:row.actualCamera;
  if(captureHold){Object.assign(entry,{captureKind:row.captureKind,captureRef:row.captureRef,effectiveCamera:row.actualCamera,
   ...(row.rawHoldFile?{rawHoldFile:row.rawHoldFile}:{})});}
@@ -551,6 +585,7 @@ try{
  });
  let lastNativeRow=null;
  await page.exposeFunction('writeNativeFrame',async row=>{
+ const callbackStart=performance.now();try{
   if(captureHold){
    const i=manifest.frames.length, expected=captureHold.rows[i];
    if(!expected||row.outputIndex!==i+1||row.step!==expected.sourceStep||row.captureKind!==expected.disposition||row.captureRef!==expected.nativeCapturePlanFrame)throw Error('Capture hold output/reference mismatch');
@@ -564,7 +599,8 @@ try{
      const png=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(png).metadata();
      if(meta.format!=='png'||!meta.hasAlpha||meta.width!==width||meta.height!==height)throw Error('Invalid hold key RGBA');
      row.rawHoldFile='native-hold/'+String(i+1).padStart(6,'0')+'.png';
-     await fs.writeFile(path.join(out,row.rawHoldFile),png);
+     row.nativePng=png;row.nativeMeta=meta;row.nativeSha256=sha(png);
+     await writeEvidence(row.rawHoldFile,png);
     }
     lastNativeRow=row;
     manifest.captureSampling.nativeCaptures++;
@@ -581,6 +617,7 @@ try{
    await compositeNative(row);
    Object.assign(manifest.frames.at(-1),{probeNativeFile:raw,legacyAnchor:row.legacyAnchor??null,anchorMethod:row.legacyAnchor?'legacy-first-hit':row.anchor?'projected-grid-native-first-hit-v1':null});
   }else await compositeNative(row);
+ }finally{hostTiming.frameCallbacks++;hostTiming.frameCallbackMs+=performance.now()-callbackStart;}
  });await page.exposeFunction('deriveDetailCamera',(...args)=>deriveNativeDetailCamera(...args,autoDetailLayout));
  await page.exposeFunction('anchorPixelAlpha',async(data,point)=>{
   const {data:rgba,info}=await sharp(Buffer.from(data.split(',')[1],'base64')).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -701,7 +738,7 @@ try{
    function projectedRect(box,camera){const pts=[];for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).project(camera);if(p.z<-1||p.z>1)return null;pts.push([(p.x+1)*width/2,(1-p.y)*height/2]);}const r=[Math.min(...pts.map(v=>v[0])),Math.min(...pts.map(v=>v[1])),Math.max(...pts.map(v=>v[0])),Math.max(...pts.map(v=>v[1]))];return r.every(Number.isFinite)&&r[0]>=0&&r[1]>=0&&r[2]<=width&&r[3]<=height?r:null;}
    const triangleCount=o=>o.meshes.reduce((sum,m)=>sum+Math.floor((m.geometry?.index?.count??m.geometry?.attributes?.position?.count??0)/3),0);
    const detailDone=new Set();
-   let totalNativeMs=0;
+   let totalNativeMs=0,phaseTiming=null;
    function checkCamera(read,c,index){
     if(read.projection!==c.projection||read.eye.some((x,k)=>Math.abs(x-c.eye[k])>1e-6)||read.target.some((x,k)=>Math.abs(x-c.target[k])>1e-6)||read.up.some((x,k)=>Math.abs(x-c.up[k])>1e-6)||Math.abs(read.fov-c.fov)>1e-6||(c.projection==='orthographic'&&Math.abs(read.orthoHeight-c.orthoHeight)>1e-6))throw Error('Derived camera readback mismatch '+index);
    }
@@ -768,30 +805,51 @@ try{
    }
    }else{
    let previousStep=null;
+   // Non-invasive observation only: no change to viewport scheduling, exact
+   // capture count, camera plan, ray checks or host write order.
+   const phases={};
+   const record=(kind,ms)=>{(phases[kind]??=[]).push(ms);};
+   const interactiveCount=()=>{const n=view.getState?.()?.frames;return Number.isInteger(n)&&n>=0?n:null;};
+   const interactiveStart=interactiveCount();let interactiveDuringHostWait=0,interactiveMeasuredWaits=0;
+   async function writeTimedFrame(row){
+    const before=interactiveCount(),t=performance.now();
+    await window.writeNativeFrame(row);
+    record('hostWaitMs',performance.now()-t);
+    const after=interactiveCount();
+    if(before!==null&&after!==null&&after>=before){interactiveDuringHostWait+=after-before;interactiveMeasuredWaits++;}
+   }
    for(const [sequenceIndex,shot] of schedule.entries()){
     const outputIndex=probeShots?shot.frame:sequenceIndex;
     const n=shot.sourceStep;
     const sample=captureHold?.rows[sequenceIndex];
+    const cameraStart=performance.now();
     if(sample?.disposition==='hold'){
      if(previousStep!==n||detailSteps.includes(n)||shot.mode==='visibility-close')throw Error('Held output crosses protected state');
      checkCamera(view.readCamera(),director.frames[sample.nativeCapturePlanFrame].camera,'held effective camera '+outputIndex);
-     await window.writeNativeFrame({step:n,outputIndex:outputIndex+1,captureKind:'hold',captureRef:sample.nativeCapturePlanFrame});
+     record('heldCameraCheckMs',performance.now()-cameraStart);
+     await writeTimedFrame({step:n,outputIndex:outputIndex+1,captureKind:'hold',captureRef:sample.nativeCapturePlanFrame});
      continue;
     }
     if(director){
      view.animationFrame([{kind:'camera',target:'view',values:packCamera(shot.camera)}],false,clip,1);
      checkCamera(view.readCamera(),shot.camera,outputIndex);
     }
+    record('cameraSetMs',performance.now()-cameraStart);
     const now=performance.now();if(glassState){const needsOpaque=n<=names.length;if(needsOpaque&&!glassOpaque)glassState.opaque();if(!needsOpaque&&glassOpaque)glassState.restore();}
     if(previousStep!==n){view.setExcludedObjects(names.slice(n));previousStep=n;}const ob=observed();if(ob.byName.size!==Math.min(n,names.length)||names.slice(0,n).some(v=>!ob.byName.has(v)))throw Error('native visibility mismatch '+n+'/'+ob.byName.size);
-    const data=view.capture();const drawn=director?observed():ob;
+    record('prefixObserveMs',performance.now()-now);
+    let phaseStart=performance.now();const data=view.capture();
+    record('wideCaptureSyncMs',performance.now()-phaseStart);
+    phaseStart=performance.now();const drawn=director?observed():ob;
     const actual=director?view.readCamera():null;if(director)checkCamera(actual,shot.camera,outputIndex);
+    record('postObserveCameraMs',performance.now()-phaseStart);phaseStart=performance.now();
     const visibilityReveal=shot.mode==='visibility-close';
     const visibilityProbe=visibilityReveal?await verifiedVisibilityReveal(drawn,names[n-1],data):null;
     const legacyAnchor=visibilityReveal?visibilityProbe?.anchor??null:n<=names.length&&(!director||shot.representative)?verifiedAnchor(drawn,names[n-1]):null;
     const fallback=legacyAnchor===null&&!visibilityReveal&&shot.representative&&director?.semanticPolicy==='verified-chapter-semantic-v2';
     let anchor=legacyAnchor??(fallback?verifiedProjectedGridAnchor(THREE,drawn,drawn.byName.get(names[n-1])||[],projectedRect(nativeBounds(drawn,names[n-1]),drawn.camera),width,height):null);
     if(!legacyAnchor&&anchor&&!(await window.anchorPixelAlpha(data,anchor)))anchor=null;
+    record('anchorRayAndAlphaMs',performance.now()-phaseStart);phaseStart=performance.now();
     const triangles=triangleCount(ob),wideGrid=grid(drawn.camera);
     if(visibilityReveal&&(!visibilityProbe||drawn.byName.size!==n||names.slice(0,n).some(v=>!drawn.byName.has(v))||triangleCount(drawn)!==triangles))
       throw Error('Visibility-close native first-hit or full-prefix readback failed '+n);
@@ -803,6 +861,7 @@ try{
      for(const st of director.visibilityClose.groupSteps)if(st<=n)groupBox.union(nativeBounds(drawn,names[st-1]));
      visibilityGroupRect=groupBox.isEmpty()?null:projectedRect(groupBox,drawn.camera);
     }
+    record('boundsGridMs',performance.now()-phaseStart);phaseStart=performance.now();
     if(detailSteps.includes(n)){
      const name=names[n-1],box=nativeBounds(drawn,name);targetRect=projectedRect(box,drawn.camera);
      if(!detailDone.has(n)){
@@ -811,7 +870,8 @@ try{
       try{
        view.animationFrame([{kind:'camera',target:'view',values:packCamera(camera)}],false,clip,1);
        checkCamera(view.readCamera(),camera,'detail pre '+n);
-       const detailData=view.capture(),detailOb=observed(),actualCamera=view.readCamera();
+       const detailStart=performance.now(),detailData=view.capture();record('detailCaptureSyncMs',performance.now()-detailStart);
+       const detailOb=observed(),actualCamera=view.readCamera();
        checkCamera(actualCamera,camera,'detail post '+n);
        const rect=projectedRect(box,detailOb.camera),detailAnchor=verifiedAnchor(detailOb,name);
        if(detailOb.byName.size!==n||names.slice(0,n).some(v=>!detailOb.byName.has(v))||triangleCount(detailOb)!==triangles||!rect||!detailAnchor)throw Error('Native detail prefix/anchor differs '+n);
@@ -820,24 +880,34 @@ try{
        view.animationFrame([{kind:'camera',target:'view',values:packCamera(shot.camera)}],false,clip,1);
        checkCamera(view.readCamera(),shot.camera,'wide restore '+n);
       }
-      const restoredData=view.capture(),restored=observed();
+      const restoreStart=performance.now(),restoredData=view.capture();record('restoreCaptureSyncMs',performance.now()-restoreStart);
+      const restored=observed();
       checkCamera(view.readCamera(),shot.camera,'wide restored capture '+n);
       if(restored.byName.size!==n||triangleCount(restored)!==triangles||names.slice(0,n).some(v=>!restored.byName.has(v)))throw Error('Restored native prefix differs '+n);
       detailCapture={...captured,restoredData};detailDone.add(n);
      }
     }
+    record('detailBranchMs',performance.now()-phaseStart);
     const ms=performance.now()-now;totalNativeMs+=ms;
     const glassMaterial=glassState?.verify(n<=names.length)??null;
-    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe,visibilityGroupRect,legacyAnchor,...(sample?{captureKind:'native-capture',captureRef:sample.nativeCapturePlanFrame}:{})});
+    await writeTimedFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe,visibilityGroupRect,legacyAnchor,...(sample?{captureKind:'native-capture',captureRef:sample.nativeCapturePlanFrame}:{})});
    }
+   // These are per-phase observations; detail/restore capture times are
+   // subsets of detailBranchMs. hostWait includes the host callback and IPC.
+   const interactiveEnd=interactiveCount();
+   phaseTiming={policy:'native-directed-phase-timing-v1',buckets:Object.fromEntries(Object.entries(phases).map(([kind,values])=>{
+    const sorted=values.slice().sort((a,b)=>a-b),q=p=>sorted[Math.min(sorted.length-1,Math.ceil(sorted.length*p)-1)];
+    return [kind,{count:values.length,sumMs:values.reduce((a,b)=>a+b,0),p50Ms:q(.5),p95Ms:q(.95)}];
+   })),interactiveFramesTotal:interactiveStart===null||interactiveEnd===null?null:interactiveEnd-interactiveStart,
+    interactiveFramesDuringHostWait:interactiveMeasuredWaits?interactiveDuringHostWait:null,interactiveMeasuredWaits};
    }
    const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;
-   return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof};
+   return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof,phaseTiming};
   }finally{view.dispose();host.remove();}
  },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director,detailSteps,probeShots,holdAB,captureHold,interiorPolicy:director?.visibilityClose?.policy===VISIBILITY_PAIR_POLICY?{name:INTERIOR_ANCHOR_POLICY,radius:INTERIOR_RADIUS}:null});
  if(manifest.frames.length!==(holdAB?holdAB.expectedA+holdAB.expectedB:probeShots?.length??captures))throw Error('Missing logical frame outputs');
  if(captureHold&&(manifest.captureSampling.nativeCaptures!==captureHold.plannedNativeCaptures||manifest.captureSampling.heldFrames!==captureHold.heldPlanFrames))throw Error('Native capture/held counts differ from plan');
- manifest.provenance.native=result;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/(holdAB?manifest.renderedSteps:probeShots?.length??count);if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/(holdAB?manifest.frames.length:probeShots?.length??captures);
+ manifest.provenance.native=result;manifest.hostTiming=hostTiming;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/(holdAB?manifest.renderedSteps:probeShots?.length??count);if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/(holdAB?manifest.frames.length:probeShots?.length??captures);
  if(captureHold)manifest.nativeSecondsPerActualCapture=result.totalNativeMs/1000/manifest.captureSampling.nativeCaptures;await write();await browser.close();browser=null;
  if(holdAB){
   manifest.status='passed';manifest.wallSeconds=(performance.now()-began)/1000;

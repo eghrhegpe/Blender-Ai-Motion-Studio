@@ -82,6 +82,21 @@ class CaptureSampling(unittest.TestCase):
                 bad=copy.deepcopy(m);mutate(bad)
                 with self.assertRaises((ValueError,AssertionError)):_verify_dense_native_hud(p,bad,root,data,None,h)
             # New profile must not be able to declare a cropped or misplaced fit.
+            # A dense key can alias the already verified true hold raw PNG
+            # without materializing a second copy. Both logical output rows
+            # retain independent image and placement verification.
+            (root/'native-hold').mkdir();canonical=root/'native-hold/000001.png';src.rename(canonical)
+            f['rawHoldFile']='native-hold/000001.png';f['hudFit']['rawFile']=f['rawHoldFile']
+            m['nativeHudFit'].update(sourceFile=f['rawHoldFile'],rawStorage='reuse-held-native-v1')
+            held=copy.deepcopy(f);held['file']='frames/000002.png';fit.save(root/held['file'])
+            m['frames'].append(held);p['frames'].append({'representative':False});h['rows'].append({'nativeCapturePlanFrame':0,'disposition':'hold'})
+            report,_=_verify_dense_native_hud(p,m,root,data,None,h)
+            self.assertEqual(report['verifiedNativeFits'],1);self.assertEqual(report['rawAliasesVerified'],1)
+            self.assertEqual(report['rawAliasBytes'],canonical.stat().st_size)
+            self.assertEqual(report['heldPixelProof']['heldCompositesCompared'],1)
+            self.assertEqual(report['heldPixelProof']['maxOpaqueContextMeanRGB8Error'],0)
+            bad=copy.deepcopy(m);bad['frames'][1]['hudFit']['rawFile']='native-hold/000002.png'
+            with self.assertRaises((ValueError,AssertionError)):_verify_dense_native_hud(p,bad,root,data,None,h)
             fit.putpixel((1053,190),(1,1,1,1));fit.save(dest);f['hudFit']['layoutSha256']=sha(dest)
             with self.assertRaises((ValueError,AssertionError)):_verify_dense_native_hud(p,m,root,data,None,h)
             self.assertEqual(_schedule_transition(0,18,settled_width=752,base=DENSE_HUD_CONTEXT)['contextTransform'],DENSE_HUD_CONTEXT)

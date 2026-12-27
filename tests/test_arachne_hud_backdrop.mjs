@@ -95,3 +95,15 @@ test('measured header rendering validates actual prefix, compact source, and phy
  assert.equal(small.evidence.minGlyphAlpha,237);
  assert(small.evidence.maxY<=Math.ceil(112/2)+2);
 });
+
+test('render-local measured header cache rechecks live SVG and rejects changed fixed header',async()=>{
+ const first=await makeMeasuredHudBackdrop(args);
+ let calls=0;const countedSharp=(...a)=>{calls++;return sharp(...a);};
+ const result=await makeMeasuredHudBackdrop({...args,sharp:countedSharp,previous:first});
+ assert.strictEqual(result,first);assert.equal(calls,0);
+ const changedOverlay=(f,r,p)=>Buffer.from(String(maskOverlay(f,r,p)).replace('width="360"','width="359"'));
+ await assert.rejects(makeMeasuredHudBackdrop({...args,overlay:changedOverlay,
+  floating:{...floating,svg:changedOverlay({...frame,extraSvg:'<rect x="700" y="500" width="100" height="80" fill="#fff"/>'},{},plan)},previous:first}),/changed/);
+ await assert.rejects(makeMeasuredHudBackdrop({...args,width:640,height:360,previous:first}),/changed/);
+ await assert.rejects(makeMeasuredHudBackdrop({...args,floating:{...floating,svg:Buffer.from(String(floating.svg).replace('width="360"','width="350"'))},previous:first}),/differs from actual/);
+});
