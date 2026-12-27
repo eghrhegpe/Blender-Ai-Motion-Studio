@@ -1,0 +1,15 @@
+<article>
+<b>Blender 练习 · 水轮叶片</b>
+<h2>最后一次采样离轮心多远？</h2>
+<p>从半径 @inner 开始，每次增加 @delta，只在半径小于 @stop 时采样。先算出最后一次采样的位置，再用长方体连接首末两个采样点。</p>
+<details><summary>查看推导和建模尺寸</summary>
+<p>每个方向共 @samples 次采样，从第 0 次算起。末端半径为 @inner + @last × @delta = @outer。下一步已达到或超过上限。</p>
+<p>第一片沿 X 轴，中心放在 (@center, 0, 0)，X 长度为 @length，宽和厚可各取 0.1。把 3D 游标放在世界原点，设为旋转中心，绕 Z 轴每次复制并旋转 @angle°，共 @count 片。</p></details>
+<p>选中 @count 个独立叶片网格，在 Blender 脚本工作区打开并运行下载的脚本。它按世界 XY 平面检查方向是否重复、两端是否对中以及径向范围，容差 0.001。只检查简化叶片，不检查厚度、轴、连接或取整后的体素边界。</p>
+<a id="wheel-link" download="check_wheel.py">下载水轮检查脚本</a>
+<details><summary>查看脚本</summary><pre id="wheel-code">@checker</pre></details>
+</article>
+<script>
+document.getElementById('wheel-link').href = URL.createObjectURL(
+  new Blob([document.getElementById('wheel-code').textContent], {type:'text/plain'}));
+</script>

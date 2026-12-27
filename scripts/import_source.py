@@ -66,6 +66,13 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def scan_patterns(work, src, modules):
+    scan = subprocess.run(["node", SOURCES / "scan.mjs", work, src],
+                          input=json.dumps(modules), encoding="utf-8", stdout=subprocess.PIPE,
+                          timeout=30, check=True)
+    return json.loads(scan.stdout)
+
+
 def import_course(cid, offline=False):
     if not re.fullmatch("[a-z0-9][a-z0-9_-]*", cid):
         raise ValueError("Invalid course ID")
@@ -102,19 +109,19 @@ def import_course(cid, offline=False):
                 raise ValueError(f"Source changed during staging: {name}")
         for name in ("package.json", "package-lock.json"):
             shutil.copyfile(SOURCES / name, work / name)
-        subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund",
+        npm = shutil.which("npm")
+        if not npm:
+            raise FileNotFoundError("Course import requires npm on PATH")
+        subprocess.run([npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund",
                         *(["--offline"] if offline else [])], cwd=work, check=True)
         subprocess.run([sys.executable, adapter / "build.py", src, work / "node_modules/three/build",
                         "--verify", "--output", out], check=True, timeout=180)
         shutil.copyfile(ATELIER.parents[1] / "LICENSE.upstream", out / "LICENSE.upstream")
         shutil.copyfile(manifest, out / "source.json")
-        course = json.loads((out / "course.json").read_text())
+        course = json.loads((out / "course.json").read_text(encoding="utf-8"))
         practice.attach(course, source, src)
         modules = sorted(name for name in source["files"] if name.endswith((".js", ".mjs")))
-        scan = subprocess.run(["node", SOURCES / "scan.mjs", work, src],
-                              input=json.dumps(modules), text=True, stdout=subprocess.PIPE,
-                              timeout=30, check=True)
-        course["patterns"] = json.loads(scan.stdout)
+        course["patterns"] = scan_patterns(work, src, modules)
         for match in course["patterns"]:
             match["sha256"] = source["files"][match["file"]]["sha256"]
         examples = practice.examples(course["patterns"], source)

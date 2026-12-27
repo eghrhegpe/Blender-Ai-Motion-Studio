@@ -16,9 +16,16 @@ export function recognize(node) {
   const first = body.type === 'BlockStatement' && body.body[0];
   if (first?.kind !== 'const') return null;
   const {id: target, init: product} = first.declarations[0];
-  if (!target.name || target.name === index || target.name === 'TAU' || !op(product, '*') || !id(product.right, 'TAU')) return null;
-  const ratio = product.left;
-  if (!op(ratio, '/') || ratio.right.value !== count || !id(ratio.left, index)) return null;
+  if (!target.name || target.name === index || target.name === 'TAU') return null;
+  const scaled = n => op(n, '*') && (
+    (id(n.left, 'TAU') && id(n.right, index)) ||
+    (id(n.right, 'TAU') && id(n.left, index)));
+  const ratio = n => op(n, '/') && n.right.value === count && id(n.left, index);
+  const valid = op(product, '*')
+    ? (id(product.right, 'TAU') && ratio(product.left)) ||
+      (id(product.left, 'TAU') && ratio(product.right))
+    : op(product, '/') && product.right.value === count && scaled(product.left);
+  if (!valid) return null;
 
   return {
     title: '整圈等角采样',

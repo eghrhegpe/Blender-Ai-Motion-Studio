@@ -1,0 +1,50 @@
+"""Check simplified radial blades in world XY, independently of object origins."""
+import math
+
+import bpy
+
+COUNT = @count
+INNER = @inner
+OUTER = @outer
+TOL = 0.001
+
+
+def check(context):
+    blades = context.selected_objects
+    if len(blades) != COUNT or any(obj.type != 'MESH' for obj in blades):
+        return f'请只选中 {COUNT} 个叶片网格。'
+    graph = context.evaluated_depsgraph_get()
+    occupied = set()
+    step = math.tau / COUNT
+    for obj in blades:
+        evaluated = obj.evaluated_get(graph)
+        matrix = evaluated.matrix_world
+        points = [(matrix @ v.co).xy for v in evaluated.data.vertices]
+        if not evaluated.data.polygons or not all(math.isfinite(n) for p in points for n in p):
+            return f'{obj.name} 缺少有效网格面或坐标异常。'
+        x, y = (sum(axis) for axis in zip(*points))
+        index = round(math.atan2(y, x) / step) % COUNT
+        angle = index * step
+        c, s = math.cos(angle), math.sin(angle)
+        radial = [x*c + y*s for x, y in points]
+        lateral = [y*c - x*s for x, y in points]
+        lo, hi = min(radial), max(radial)
+        if abs(lo - INNER) > TOL or abs(hi - OUTER) > TOL:
+            return f'{obj.name} 径向范围为 {lo:.4f} 到 {hi:.4f}，目标为 {INNER} 到 {OUTER}。'
+        for end in (lo, hi):
+            edge = [t for r, t in zip(radial, lateral) if abs(r - end) <= TOL]
+            if abs(min(edge) + max(edge)) > 2*TOL:
+                return f'{obj.name} 端部偏离 {math.degrees(angle):g}° 方向。'
+        if index in occupied:
+            return f'{obj.name} 与另一片叶片共用 {math.degrees(angle):g}° 方向。'
+        occupied.add(index)
+    return f'通过！{COUNT} 片叶片的方向与径向范围均正确。'
+
+
+if __name__ == '__main__':
+    result = check(bpy.context)
+    print(result)
+    if not bpy.app.background:
+        def draw(self, context):
+            self.layout.label(text=result)
+        bpy.context.window_manager.popup_menu(draw, title='水轮检查')

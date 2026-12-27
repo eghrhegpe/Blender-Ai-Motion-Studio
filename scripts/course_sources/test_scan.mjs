@@ -26,11 +26,16 @@ try {
   const fixed = 'for(let k=0;k<5;k++){const a=k/5*TAU,x=Math.cos(a)*2,y=Math.sin(a)*2;}';
   code.push(fixed, fixed.replace('sin(a)*2','sin(a)*3'), wheel,
     wheel.replace('cylZ(0','cylZ(1'), wheel.replace('sin(a)*r/S','sin(a)*r/D'));
+  for (const angle of ['TAU*(k/5)', 'TAU*k/5', 'k*TAU/5', 'TAU*k/6', 'TAU/5/k', 'TAU*j/5'])
+    code.push(fixed.replace('k/5*TAU', angle).replace('Math.cos(a)*2', '2*Math.cos(a)'));
   writeFileSync(join(root, 'example.js'), code.join('\n'));
   const rows = JSON.parse(execFileSync(process.execPath,
     [join(here, 'scan.mjs'), process.argv[2] || here, root], {input: '["example.js"]'}));
   assert.deepEqual(rows.slice(0,4).map(r => r.kind), ['angular', 'projection', 'projection', 'spacing']);
-  const layouts = rows.slice(4).map(row => row.parameters.layout);
+  assert.equal(rows.length, 12);
+  assert.deepEqual(rows.slice(9).map(r => r.start.line), [code.length-5, code.length-4, code.length-3]);
+  for (const row of rows.slice(9)) assert.deepEqual(row.parameters, rows[4].parameters);
+  const layouts = rows.slice(4, 9).map(row => row.parameters.layout);
   assert.deepEqual(layouts.map(l => l?.mode), ['fixed', undefined, 'radial', 'radial', undefined]);
   assert.equal(layouts[2].shaftRadius, 0.2);
   assert.equal(layouts[3].shaftRadius, null);

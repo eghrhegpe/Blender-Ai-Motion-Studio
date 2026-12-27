@@ -1,0 +1,73 @@
+<article>
+<b>迁移练习 · 从观星画室到四人筏</b>
+<h2>怎样让每个座位离筏心一样远？</h2>
+画室把一圈分成 12 份，每步 30°。TAU 表示一整圈。
+<pre>@source</pre>
+<p>现在放置 @count 个座位，筏的座位圈直径为 <strong id="diameter"></strong>。从右侧开始逆时针走一圈，每次转过相同角度。绿点代表座位，虚线代表目标圆。</p>
+<style>
+#ring{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:center;gap:24px}
+#ring svg{width:100%;max-width:350px;margin:auto;background:#101b25;border-radius:16px}
+#ring input,#ring button{font:inherit;color:inherit;background:#101b25;border:1px solid #577485;border-radius:8px;padding:6px 12px}
+#ring input{width:8em;display:block;margin:4px 0 14px}
+#ring button{cursor:pointer}#ring button[type=submit]{background:#88e1c6;color:#101b25;font-weight:bold}
+#feedback{display:block;margin-top:14px;color:#f4ce8e}
+</style>
+<form id="ring">
+<svg viewBox="-150 -150 300 300" role="img" aria-label="座位在 XZ 平面上的位置">
+<path d="M-133 0H133 M0 -133V133" stroke="#41556a"/>
+<circle r="90" fill="none" stroke="#aec4d1" stroke-dasharray="4 5"/>
+<g fill="#aec4d1" font-size="12"><text x="133" y="-6">X</text><text x="6" y="-130">Z</text></g>
+<g id="seats"></g></svg>
+<div>
+<label>每步转角（度）<input name="angle" type="number" required min="0" max="360" step="any" value="30"></label>
+<label>座位圈半径<input name="radius" type="number" required min="0" max="10" step="any" value="0.4"></label>
+<button type="submit">检查排列</button> <button type="reset">重试</button>
+<output id="feedback" aria-live="polite"></output>
+</div></form>
+<details><summary>查看当前坐标与计算提示</summary>
+<p>用直径的一半作为半径。每步转角乘以座位数应刚好转完一圈。第 i 个点取 θ = i × 每步转角，从 i = 0 开始。</p>
+<pre id="coords"></pre></details>
+<details><summary>在 Blender 中检查座位</summary>
+<p>将筏心放在世界原点。用 Blender 的 XY 平面对应图中的 XZ 平面，从正 X 轴开始摆放。用物体原点标记座位中心，选中 @count 个座位网格，在脚本工作区打开并运行下方脚本。</p>
+<p>检查当前帧的世界坐标，允许 0.001 单位误差。忽略选择顺序和高度，不检查形状或朝向。脚本只读取场景，结果显示在弹窗和系统控制台。</p>
+<a id="download-check" download="check_seats.py">下载检查脚本</a>
+<pre id="seat-check">@checker</pre></details>
+</article>
+<script>
+(() => {
+  const count = @count, radius = @radius;
+  const get = id => document.getElementById(id);
+  const form = get('ring');
+  get('diameter').textContent = String(radius * 2);
+  get('download-check').href = URL.createObjectURL(new Blob([get('seat-check').textContent], {type:'text/plain'}));
+  function point(i, step, r) {
+    const a = i * step * Math.PI / 180;
+    return [r * Math.cos(a), r * Math.sin(a)];
+  }
+  function draw(check) {
+    const step = form.elements.angle.valueAsNumber, r = form.elements.radius.valueAsNumber;
+    const out = get('feedback');
+    out.textContent = get('coords').textContent = get('seats').textContent = '';
+    if (!form.checkValidity()) return;
+    const scale = 115 / Math.max(radius * 115 / 90, r);
+    form.querySelector('circle').setAttribute('r', radius * scale);
+    const points = Array.from({length:count}, (_, i) => point(i, step, r));
+    get('seats').innerHTML = points.map(([x,z],i) =>
+      `<g transform="translate(${x*scale} ${-z*scale})"><circle r="12" fill="#88e1c6"/><text text-anchor="middle" y="4" font-size="12">${i+1}</text></g>`).join('');
+    get('coords').textContent = points.map(([x,z],i) =>
+      `${i+1}   X ${+x.toFixed(4)}   Z ${+z.toFixed(4)}`).join('\n');
+    if (!check) return;
+    const correct = points.every(([x,z],i) => {
+      const [tx,tz] = point(i,360/count,radius);
+      return Math.hypot(x-tx,z-tz) < 1e-6;
+    });
+    out.textContent = correct ? '通过！所有座位坐标都与乐园源码一致。' :
+      Math.abs(r-radius) >= 1e-6 ? '先看虚线圆。半径是直径的一半。' :
+      `走完 ${count} 步共转了 ${+(step*count).toFixed(4)}°，怎样才能刚好转过 360°？`;
+  }
+  form.oninput = () => draw(false);
+  form.onsubmit = event => { event.preventDefault(); draw(true); };
+  form.onreset = () => queueMicrotask(() => draw(false));
+  draw(false);
+})();
+</script>

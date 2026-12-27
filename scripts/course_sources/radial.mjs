@@ -12,6 +12,7 @@ function math(n, method) {
 
 function radius(n, fn, angle) {
   if (op(n, '*') && id(math(n.left, fn), angle)) return n.right;
+  if (op(n, '*') && id(math(n.right, fn), angle)) return n.left;
 }
 
 function voxelRadius(n, fn, angle, step) {

@@ -66,5 +66,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.22.3'
+      - name: Check source lesson geometry patterns
+        working-directory: scripts/course_sources
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node test_scan.mjs
+      - name: Check UTF-8 source import
+        run: python -m unittest scripts.course_sources.test_scan_bridge
       - name: Shared geometry and HUD fast checks
         run: node --test tests/test_actual_plane_routes.mjs tests/test_actual_pre_routes.mjs tests/test_actual_edit_move_routes.mjs tests/test_recorded_programmatic.mjs tests/test_hex_cup_gui_bridge.mjs tests/test_selected_detail_contract.mjs tests/test_arachne_hud.mjs tests/test_arachne_ui_recording_evidence.mjs tests/test_bams_compiled_evidence.mjs tests/test_arachne_archive_corner.mjs tests/test_arachne_native_intro_runtime.mjs tests/test_bams_open_boundary_extrude.mjs

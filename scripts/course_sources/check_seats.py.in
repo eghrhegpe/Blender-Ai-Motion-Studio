@@ -1,0 +1,39 @@
+"""Check the selected raft seats in Blender without editing the scene."""
+import math
+
+import bpy
+
+COUNT = @count
+RADIUS = @radius
+TOLERANCE = 0.001
+
+
+def check(context):
+    seats = context.selected_objects
+    if len(seats) != COUNT or any(obj.type != 'MESH' for obj in seats):
+        return f'请只选中 {COUNT} 个座位网格。'
+    graph = context.evaluated_depsgraph_get()
+    occupied = set()
+    for obj in seats:
+        x, y, _ = obj.evaluated_get(graph).matrix_world.translation
+        if not math.isfinite(x) or not math.isfinite(y):
+            return f'{obj.name} 的坐标无效。'
+        step = math.tau / COUNT
+        index = round(math.atan2(y, x) / step) % COUNT
+        angle = index * step
+        tx, ty = RADIUS * math.cos(angle), RADIUS * math.sin(angle)
+        if math.hypot(x - tx, y - ty) > TOLERANCE:
+            return f'{obj.name} 最近的目标为 X {tx:.4f}，Y {ty:.4f}。'
+        if index in occupied:
+            return f'{obj.name} 与其他座位重叠在第 {index + 1} 个位置。'
+        occupied.add(index)
+    return f'通过！{COUNT} 个座位的平面位置均正确。'
+
+
+if __name__ == '__main__':
+    result = check(bpy.context)
+    print(result)
+    if not bpy.app.background:
+        def draw(self, context):
+            self.layout.label(text=result)
+        bpy.context.window_manager.popup_menu(draw, title='座位检查')
