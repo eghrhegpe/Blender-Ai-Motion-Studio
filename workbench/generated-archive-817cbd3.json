@@ -1,0 +1,102 @@
+{
+  "source_commit": "817cbd350852d51f1d18ece3193c4574d9ffe24b",
+  "tag": "workbench-generated-817cbd3",
+  "files": [
+    {
+      "path": "workbench/benchmark-to-tutorial/replay/lesson.mp4",
+      "asset": "flange-replay-lesson.mp4",
+      "size": 5929431,
+      "sha256": "fa3fc4fc1652095cb35f765ccdf43da742f84ada49952c852d13daaa18b765ef"
+    },
+    {
+      "path": "workbench/city-bike/kaze.blend",
+      "asset": "city-bike-kaze.blend",
+      "size": 4990636,
+      "sha256": "3f80b9f20449b7c495709403fbfee5f1298bdab4eaf3c01e8438c67a86f38199"
+    },
+    {
+      "path": "workbench/city-bike/kaze.png",
+      "asset": "city-bike-kaze.png",
+      "size": 1769278,
+      "sha256": "445f92da5406c1115e918caab9485558b30f6edf6cf31329db6523ca02c88deb"
+    },
+    {
+      "path": "workbench/city-bike/ride.blend",
+      "asset": "city-bike-ride.blend",
+      "size": 5513576,
+      "sha256": "d286ae38d4e01f6af55a232f5338887b57dcbbd73f6ce57c1d63bce3720097b9"
+    },
+    {
+      "path": "workbench/city-bike/ride.mp4",
+      "asset": "city-bike-ride.mp4",
+      "size": 1025613,
+      "sha256": "e8f5acd4a80f8dd40d8ef1c4b96f4b2afa85a1b70ceabafadb582f0294a64164"
+    },
+    {
+      "path": "workbench/city-bike/rider.blend",
+      "asset": "city-bike-rider.blend",
+      "size": 7661608,
+      "sha256": "d1de2313300f66765863ce25197ff539136a92e71c5560f1930de1da0d32418e"
+    },
+    {
+      "path": "workbench/city-bike/rider.mp4",
+      "asset": "city-bike-rider.mp4",
+      "size": 1748767,
+      "sha256": "dfea8c3dd9ea68cc676832eeb96d4981fb3fabd1c9404338bade9ad0af283dde"
+    },
+    {
+      "path": "workbench/city-bike/roll.mp4",
+      "asset": "city-bike-roll.mp4",
+      "size": 547764,
+      "sha256": "58c842a54faf352ebce813ff64f1b01d74b096f2efdef7e94c32165726dc904b"
+    },
+    {
+      "path": "workbench/city-bike/steer.mp4",
+      "asset": "city-bike-steer.mp4",
+      "size": 630178,
+      "sha256": "b1444a64e52302fe9f6e8c11f7b9a35701e80a9d7601562febc6f1634c0d3aed"
+    },
+    {
+      "path": "workbench/city-bike/street.blend",
+      "asset": "city-bike-street.blend",
+      "size": 10049076,
+      "sha256": "953a5622524c7f17f299b4d27a1af8c84062ef8c22579858f4677834a32eeb85"
+    },
+    {
+      "path": "workbench/city-bike/street.mp4",
+      "asset": "city-bike-street.mp4",
+      "size": 2650383,
+      "sha256": "9ea84c01686b6cda37f2c5ed5f751b03b607e26050e2044ec296e5313cf91277"
+    },
+    {
+      "path": "workbench/city-bike/sunset.png",
+      "asset": "city-bike-sunset.png",
+      "size": 651155,
+      "sha256": "981c7125c66d4f7c6701f94b103fac4ffaa1624ad662bd9cc189c6d5daefbf22"
+    },
+    {
+      "path": "workbench/student-study-corner/renders/after-school-corner.png",
+      "asset": "study-corner-after-school-corner.png",
+      "size": 629513,
+      "sha256": "13cd80fc5347ffeb2d244e78585cce5f872afc2d4d751e5862109e782028e9bb"
+    },
+    {
+      "path": "workbench/student-study-corner/renders/after-school-detail.png",
+      "asset": "study-corner-after-school-detail.png",
+      "size": 675924,
+      "sha256": "8e92836bea1f4ad873001dc529b83d38002605b65fe9ec922955de52fc042ea5"
+    },
+    {
+      "path": "workbench/student-study-corner/renders/after-school-night.png",
+      "asset": "study-corner-after-school-night.png",
+      "size": 721199,
+      "sha256": "6db27cc1aea44748ceca969b30e7a558b8063dec6cd0d7a6c1c5b76d0a394e8e"
+    },
+    {
+      "path": "workbench/student-study-corner/renders/lamp-reach.png",
+      "asset": "study-corner-lamp-reach.png",
+      "size": 1006191,
+      "sha256": "2ae360f611512acf7479832a45a566e69e8c75bcd941c3462182b93bea388278"
+    }
+  ]
+}

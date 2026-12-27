@@ -1,0 +1,52 @@
+name: Archive generated workbench assets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: workbench-generated-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Stage exact historical assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          manifest = pathlib.Path('workbench/generated-archive-817cbd3.json')
+          spec = json.loads(manifest.read_text())
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'workbench-generated'
+          out.mkdir()
+          for row in spec['files']:
+              assert pathlib.Path(row['asset']).name == row['asset']
+              data = subprocess.check_output(['git','show',spec['source_commit']+':'+row['path']])
+              assert len(data) == row['size'] and hashlib.sha256(data).hexdigest() == row['sha256'], row['path']
+              (out / row['asset']).write_bytes(data)
+          (out / 'manifest.json').write_bytes(manifest.read_bytes())
+          PY
+      - name: Upload immutable assets, download and verify before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG=workbench-generated-817cbd3
+          SRC=817cbd350852d51f1d18ece3193c4574d9ffe24b
+          OUT="$RUNNER_TEMP/workbench-generated"
+          VERIFY="$RUNNER_TEMP/workbench-verify"
+          mkdir "$VERIFY"
+          # No overwrite: a pre-existing release may be reused only if its bytes match.
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$SRC" --draft --title "Generated workbench archive (817cbd3)" --notes "Exact historical generated assets; original rebuild scripts remain in master. Not a formal course release. See manifest.json for SHA-256 and original paths." --latest=false "$OUT"/*
+          fi
+          gh release download "$TAG" --dir "$VERIFY"
+          diff -r "$OUT" "$VERIFY"
+          gh release edit "$TAG" --draft=false --latest=false
+          echo "All original assets verified byte-for-byte before publication." >> "$GITHUB_STEP_SUMMARY"
