@@ -140,28 +140,39 @@ def last_still(film: Path) -> Image.Image:
 
 
 RESIZE='Pillow LANCZOS, RGB, 16:9 full-frame'
+CONTAIN='Pillow LANCZOS, RGB, full-frame contain 16:9, pad RGB 14,20,24'
+CONTAIN_RGB=(14,20,24)
 
 
 def digest(path):
     with Path(path).open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 
 
-def decode_frame(film, frame):
+def decode_frame(film, frame, *, resize=RESIZE):
+    if resize not in (RESIZE,CONTAIN): raise ValueError("unsupported film cover resize")
     rows=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','json',str(film)],timeout=30))['streams']
     if len(rows)!=1: raise ValueError('film has no video stream')
     w,h=rows[0]['width'],rows[0]['height']
-    if w*9!=h*16: raise ValueError('course cover requires full 16:9 title frame; no silent crop')
+    if resize==RESIZE and w*9!=h*16: raise ValueError('course cover requires full 16:9 title frame; no silent crop')
     raw=subprocess.check_output(['ffmpeg','-nostdin','-v','error','-threads','1','-i',str(film),'-map','0:v:0',
                                  '-vf',f'select=eq(n\\,{frame})','-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-threads','1','-'],timeout=120)
     if len(raw)!=w*h*3: raise ValueError('requested frame absent or malformed')
-    return Image.frombytes('RGB',(w,h),raw).resize((W,H),Image.Resampling.LANCZOS)
+    image=Image.frombytes('RGB',(w,h),raw)
+    if resize==RESIZE:
+        return image.resize((W,H),Image.Resampling.LANCZOS)
+    # Explicitly preserve the entire decoded frame. Fit with integer floor
+    # on the constrained axis; a one-pixel odd remainder goes right/bottom.
+    nw,nh=(W,max(1,h*W//w)) if w*H>=h*W else (max(1,w*H//h),H)
+    fitted=Image.new('RGB',(W,H),CONTAIN_RGB)
+    fitted.paste(image.resize((nw,nh),Image.Resampling.LANCZOS),((W-nw)//2,(H-nh)//2))
+    return fitted
 
 
-def make_cover(film,out,*,course,release,source_video_sha256,frame=0,check=False):
+def make_cover(film,out,*,course,release,source_video_sha256,frame=0,check=False,resize=RESIZE):
     film,out=Path(film),Path(out)
     if type(frame) is not int or frame<0: raise ValueError('frame must be a zero-based non-negative integer')
     if digest(film)!=source_video_sha256: raise ValueError('source video SHA-256 mismatch')
-    image=decode_frame(film,frame);expected=image.tobytes();sidecar=out.with_suffix(out.suffix+'.json')
+    image=decode_frame(film,frame,resize=resize);expected=image.tobytes();sidecar=out.with_suffix(out.suffix+'.json')
     if not check:
         out.parent.mkdir(parents=True,exist_ok=True)
         image.save(out,'WEBP',lossless=True,method=6)
@@ -169,7 +180,7 @@ def make_cover(film,out,*,course,release,source_video_sha256,frame=0,check=False
         if loaded.size!=(W,H) or loaded.convert('RGB').tobytes()!=expected:
             raise ValueError('cover pixels differ from selected resized film frame')
     data={'schema':'bams-film-frame-cover-v1','course':course,'release':release,'sourceVideoSha256':source_video_sha256,
-          'frame':frame,'width':W,'height':H,'resize':RESIZE,'coverSha256':digest(out),
+          'frame':frame,'width':W,'height':H,'resize':resize,'coverSha256':digest(out),
           'pixelSha256':hashlib.sha256(expected).hexdigest()}
     if check:
         if json.loads(sidecar.read_text())!=data: raise ValueError('cover provenance sidecar mismatch')
@@ -188,6 +199,7 @@ def main() -> None:
     ap.add_argument("--source-video-sha256", help="精确帧模式：原影片摘要")
     ap.add_argument("--frame", type=int, default=0, help="精确帧模式：零基帧号")
     ap.add_argument("--check", action="store_true", help="校验已存精确帧与来源记录")
+    ap.add_argument("--contain", action="store_true", help="精确帧模式：完整画面适配16:9并补深灰边，不裁剪")
     ap.add_argument("--expect-sha256", help="成片的 SHA-256；必须等于 artifacts.index.json 登记的摘要，"
                                             "不能用未经校验的成片副本取帧")
     ap.add_argument("--eyebrow", help="顶部一行小字，例如 ARACHNE / N29 · 原生程序化")
@@ -202,10 +214,11 @@ def main() -> None:
         if args.eyebrow or args.title or args.subtitle or args.note or args.expect_sha256:
             ap.error("精确影片封面不能再次叠字或使用合成模式参数")
         record = make_cover(args.film, args.out, course=args.course, release=args.release,
-                            source_video_sha256=args.source_video_sha256, frame=args.frame, check=args.check)
+                            source_video_sha256=args.source_video_sha256, frame=args.frame, check=args.check,
+                            resize=CONTAIN if args.contain else RESIZE)
         print(json.dumps(record, ensure_ascii=False))
         return
-    if args.check or args.course or args.release or args.source_video_sha256 or args.frame != 0:
+    if args.check or args.contain or args.course or args.release or args.source_video_sha256 or args.frame != 0:
         ap.error("精确帧校验参数不能用于宣传合成")
     if not (args.eyebrow and args.title):
         ap.error("宣传合成需要 --eyebrow 与 --title")

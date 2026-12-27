@@ -179,7 +179,8 @@ def validate_manifest(data, origin=INDEX):
                              or (cover.get("frame_role") == "completion"
                                  and cover["sourceVideoSha256"] == assets[viewer["video"]]["sha256"]))
                         and (cover["width"],cover["height"])==(1200,675)
-                        and cover["resize"]=="Pillow LANCZOS, RGB, 16:9 full-frame"
+                        and cover["resize"] in ("Pillow LANCZOS, RGB, 16:9 full-frame",
+                                                "Pillow LANCZOS, RGB, full-frame contain 16:9, pad RGB 14,20,24")
                         and releases_index.HEX64.fullmatch(cover["pixelSha256"])
                         and cover["coverSha256"]==assets[viewer["poster"]]["sha256"])
             except (KeyError,TypeError):

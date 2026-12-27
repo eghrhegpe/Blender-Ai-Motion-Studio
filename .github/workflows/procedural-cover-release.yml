@@ -12,7 +12,11 @@ on:
         description: New immutable Release version
         type: string
         required: true
-        default: V2
+        default: V3
+      recover_intro:
+        description: Reuse the pinned historical quarry V2 draft intro without changing it
+        type: boolean
+        default: true
       publish:
         description: Publish and register only after exact media and frame checks
         type: boolean
@@ -24,13 +28,19 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
+    permissions:
+      contents: write # GitHub requires push access to read private Release drafts. No writes in prepare.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       OLD_TAG: ${{ inputs.old_tag }}
       VERSION: ${{ inputs.version }}
+      RECOVER_INTRO: ${{ inputs.recover_intro }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -43,7 +53,16 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/master
           mkdir "$RUNNER_TEMP/stage"
-          python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json"
+          if [[ "$RECOVER_INTRO" == true ]]; then
+            # Read the existing draft through the normal authenticated GitHub CLI.
+            # Never edit, delete, or publish it; the script pins all eight asset digests.
+            DRAFT=course-quarry-procedural-V2
+            test "$(gh release view "$DRAFT" --json isDraft --jq .isDraft)" = true
+            gh release download "$DRAFT" --dir "$RUNNER_TEMP/stage/draft"
+            python scripts/prepare_procedural_intro_recovery.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/draft" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json"
+          else
+            python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: procedural-cover-package
@@ -60,6 +79,7 @@ jobs:
     env:
       OLD_TAG: ${{ inputs.old_tag }}
       VERSION: ${{ inputs.version }}
+      RECOVER_INTRO: ${{ inputs.recover_intro }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -78,17 +98,29 @@ jobs:
           set -euo pipefail
           python -m pip install Pillow==13.0.0
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
-          python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
+          if [[ "$RECOVER_INTRO" == true ]]; then
+            python scripts/prepare_procedural_intro_recovery.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/draft" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
+          else
+            python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
+          fi
       - name: Publish immutable completion-frame upgrade
         run: |
           set -euo pipefail
           STAGE="$RUNNER_TEMP/stage"
           TAG="$(jq -r .source.tag "$STAGE/entry.json")"
           if ! gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
-            gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "$TAG — 完成画面预览" --notes "Original video bytes unchanged. Actual completion frame, not a title frame."
+            if [[ "$RECOVER_INTRO" == true ]]; then
+              gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "矿坑 · 地形与零件（$VERSION）" --notes "Recover the intact historical V2 title prefix and original geometry body without replacing the V2 draft. Three original video byte streams retained; all teaching frames independently decoded and checked. The poster is a complete title frame fitted without cropping."
+            else
+              gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "$TAG — 完成画面预览" --notes "Original video bytes unchanged. Actual completion frame, not a title frame."
+            fi
           fi
           gh api "$(gh release view "$TAG" --json apiUrl --jq .apiUrl)" > "$RUNNER_TEMP/release.json"
-          python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
+          if [[ "$RECOVER_INTRO" == true ]]; then
+            python scripts/prepare_procedural_intro_recovery.py "$OLD_TAG" "$VERSION" "$STAGE/draft" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
+          else
+            python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
+          fi
           if [[ "$(jq .draft "$RUNNER_TEMP/release.json")" == true ]]; then gh release edit "$TAG" --draft=false; fi
       - name: Register through the sole Release index on current master
         run: |

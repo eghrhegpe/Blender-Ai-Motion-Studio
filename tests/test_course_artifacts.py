@@ -151,6 +151,29 @@ class SourcePackageTest(unittest.TestCase):
 
 
 class CourseArtifactsTest(unittest.TestCase):
+    def test_cover_provenance_explicit_resize_modes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            write_files(folder)
+            manifest=manifest_for(folder)
+            row=manifest["artifacts"][0]
+            row["viewer"].update(geometry="geometry.mp4",intro="intro.mp4")
+            row["assets"].update({"geometry.mp4":{"sha256":"1"*64,"size":1},
+                                  "intro.mp4":{"sha256":"2"*64,"size":1}})
+            row.update(intro_frames=90,intro_source_sha256="1"*64)
+            proof={"schema":"bams-film-frame-cover-v1","course":row["course"],"release":row["version"],
+                   "frame":0,"width":1200,"height":675,"sourceVideoSha256":"2"*64,
+                   "coverSha256":row["assets"]["cover.jpg"]["sha256"],"pixelSha256":"3"*64}
+            row["cover_provenance"]=proof
+            for resize in ("Pillow LANCZOS, RGB, 16:9 full-frame",
+                           "Pillow LANCZOS, RGB, full-frame contain 16:9, pad RGB 14,20,24"):
+                proof["resize"]=resize
+                course_artifacts.validate_manifest(manifest)
+            for resize in ("Pillow LANCZOS, RGB, centered 16:9 safe area","contain",None):
+                proof["resize"]=resize
+                with self.assertRaisesRegex(ValueError,"cover_provenance"):
+                    course_artifacts.validate_manifest(manifest)
+
     def test_manifest_validation_and_latest_artifact_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "src"

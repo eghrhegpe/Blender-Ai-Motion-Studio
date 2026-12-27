@@ -348,11 +348,41 @@ def register_existing(root, entry):
                 from PIL import Image
                 proof=entry.get("cover_provenance")
                 require(isinstance(proof,dict),"public poster must be a proven film frame")
+                sidecar = entry["viewer"]["poster"] + ".json"
+                if sidecar in entry["assets"]:
+                    side = folder/sidecar
+                    side.write_bytes(download(entry["source"]["tag"], sidecar))
+                    require(meta(side)==entry["assets"][sidecar] and json.loads(side.read_text())==proof,
+                            "public poster sidecar disagrees with registry proof")
                 role="video" if proof.get("frame_role")=="completion" else "intro"
-                expected=decode_frame(folder/entry["viewer"][role],proof["frame"]).tobytes()
+                expected=decode_frame(folder/entry["viewer"][role],proof["frame"],resize=proof["resize"]).tobytes()
                 with Image.open(folder/entry["viewer"]["poster"]) as poster:
                     require(poster.size==(1200,675) and poster.convert("RGB").tobytes()==expected
                             and hashlib.sha256(expected).hexdigest()==proof["pixelSha256"],"poster pixels differ from film")
+            if "recovery.json" in entry["assets"]:
+                # Re independently decode the published recovery, not just the
+                # frozen local build receipt. Bind all body frames to geometry.
+                from scripts.attach_procedural_intro import hashes
+                receipt_path=folder/"recovery.json"
+                receipt_path.write_bytes(download(entry["source"]["tag"], "recovery.json"))
+                require(meta(receipt_path)==entry["assets"]["recovery.json"], "recovery receipt asset mismatch")
+                receipt=json.loads(receipt_path.read_text())
+                lead=entry.get("intro_frames")
+                require(receipt.get("schema")=="bams-procedural-intro-recovery-v1"
+                        and receipt.get("leadFrames")==lead
+                        and receipt.get("courseSha256")==entry.get("course_sha256")
+                        and receipt.get("bodyFrames")==course["film"]["frames"]
+                        and receipt.get("fps")==course["film"]["fps"],
+                        "recovery receipt source or timeline mismatch")
+                intro=hashes(folder/entry["viewer"]["intro"])
+                geometry=hashes(folder/entry["viewer"]["geometry"])
+                require(len(geometry)==course["film"]["frames"] and len(intro)==lead+len(geometry)
+                        and intro[lead:]==geometry
+                        and receipt.get("totalFrames")==len(intro)
+                        and receipt.get("geometryFramesIdentical")==len(geometry)
+                        and receipt.get("decodedBodySha256")==hashlib.sha256(("\n".join(geometry)+"\n").encode("ascii")).hexdigest()
+                        and receipt.get("decodedLeadSha256")==hashlib.sha256(("\n".join(intro[:lead])+"\n").encode("ascii")).hexdigest(),
+                        "published recovery does not preserve every original geometry frame")
     index=ri.load_index(root/ri.INDEX)
     require("artifacts" in index and not (root/ca.INDEX).exists(),"canonical registry cutover required first")
     for old in index["artifacts"]:
