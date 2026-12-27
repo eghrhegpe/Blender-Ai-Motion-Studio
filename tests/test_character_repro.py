@@ -63,7 +63,7 @@ class CharacterReproTest(unittest.TestCase):
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
-            tmp = Path(tmp)
+            tmp = Path(tmp).resolve()
             src = tmp / "src"; (src / "build" / "x").mkdir(parents=True)
             (src / "build" / "x" / "a.blend").write_bytes(b"A" * 2048)
             (src / "build" / "y.blend").write_bytes(b"B" * 4096)
@@ -72,7 +72,9 @@ class CharacterReproTest(unittest.TestCase):
                 "b": {**CCI.fingerprint(src / "build/y.blend"), "rebuild": "r"},
             }}
             for row in manifest["inputs"].values():          # fingerprint() records absolute paths
-                row["path"] = row["path"].split("src/", 1)[1]
+                recorded = Path(row["path"])
+                actual = recorded if recorded.is_absolute() else CCI.ROOT / recorded
+                row["path"] = actual.resolve().relative_to(src).as_posix()
             arc = tmp / "bundle.tar.gz"
             info = CCI.pack(manifest, arc, root=src)
             self.assertEqual(info["members"], 2)

@@ -9,6 +9,7 @@ try:
     from .site_build_support import SiteBuildCase, ROOT, site_build
 except ImportError:
     from site_build_support import SiteBuildCase, ROOT, site_build
+import arachne_scene_presentation
 import site_arachne
 
 
@@ -43,6 +44,11 @@ class ArachneGalleryTests(SiteBuildCase):
             self.assertIn(f"../{base}player.html", gallery)
             self.assertIn(f"../{base}view.html", gallery)
             derived = files[base+"view.html"].decode()
+            gallery_link = f'../../../../arachne/index.html#{wid}'
+            self.assertIn(f'<a href="{gallery_link}">← 返回作品画廊</a>', derived)
+            self.assertIn(f'<a href="{gallery_link}">返回作品画廊 · {item["title"]}</a>', derived)
+            self.assertNotIn('>← 课程</a>', derived)
+            self.assertNotIn('>返回作品专区</a>', derived)
             self.assertIn('href="../../../../arachne/scene-theme.css"', derived)
             self.assertIn('id="sceneChapter"', derived)
             self.assertIn('id="detailPanel" open', derived)
@@ -54,6 +60,9 @@ class ArachneGalleryTests(SiteBuildCase):
             self.assertNotIn(f"practice/{wid}/index.html", files)
         self.assertIn("GUI", gallery)
         self.assertIn("不计入 Blender 课程数", gallery)
+
+    def test_gallery_return_anchor_is_escaped(self):
+        self.assertEqual(arachne_scene_presentation.gallery_anchor({"id": "a#b?c"}), "a%23b%3Fc")
 
     def test_missing_tampered_or_unknown_gallery_asset_blocks_build(self):
         with TemporaryDirectory() as tmp:

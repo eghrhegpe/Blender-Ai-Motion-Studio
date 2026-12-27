@@ -61,7 +61,10 @@ def file_record(path, relative):
             digest.update(block)
             size += len(block)
     require(size > 0, f"empty evidence file: {relative}")
-    return {"file": str(relative), "sha256": digest.hexdigest(), "bytes": size}
+    # Evidence is written on one OS and may be verified on another. Normalize
+    # both native and backslash separators without relying on host Path rules.
+    portable = str(relative).replace("\\", "/")
+    return {"file": portable, "sha256": digest.hexdigest(), "bytes": size}
 
 
 def in_repo(root, relative):

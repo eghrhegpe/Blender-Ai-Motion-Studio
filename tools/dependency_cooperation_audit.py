@@ -141,7 +141,7 @@ def scan_python(root: Path):
     geometry_importers = []
     for path in py_files:
         text = path.read_text(encoding="utf-8", errors="replace")
-        rel = str(path.relative_to(root))
+        rel = path.relative_to(root).as_posix()
         area = _area(root, path)
         areas[area]["files"] += 1
         areas[area]["lines"] += len(text.splitlines())
@@ -182,7 +182,7 @@ def scan_js(root: Path):
     items, third_party, cdn = [], [], []
     for path in files:
         text = path.read_text(encoding="utf-8")
-        rel = str(path.relative_to(root))
+        rel = path.relative_to(root).as_posix()
         items.append({"path": rel, "lines": len(text.splitlines()), "bytes": len(text.encode("utf-8"))})
         for match in JS_THIRD_PARTY.finditer(text):
             third_party.append({"path": rel, "specifier": next(g for g in match.groups() if g)})

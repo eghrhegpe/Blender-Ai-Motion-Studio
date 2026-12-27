@@ -126,11 +126,23 @@ class TypefaceTest(unittest.TestCase):
                     self.assertGreater(f.getlength("从空场景开始"), 0)
 
     def test_auto_index_picks_simplified_chinese_face(self):
-        ttc = next((p for p in typeface.candidates(True) if p.endswith(".ttc") and Path(p).is_file()), None)
-        if not ttc:
-            self.skipTest("no .ttc collection available")
-        family, _style = typeface.ImageFont.truetype(ttc, 12, index=typeface._auto_index(ttc)).getname()
-        self.assertIn("SC", family.split())
+        # Installed collections vary. Only some families use a regional suffix.
+        with mock.patch.object(typeface.ImageFont, "truetype") as load:
+            load.return_value.getname.side_effect = [
+                ("Noto Sans CJK JP", "Bold"), ("Noto Sans Mono CJK SC", "Bold"),
+                ("Noto Sans CJK SC", "Bold"),
+            ]
+            self.assertEqual(typeface._auto_index("example.ttc"), 2)
+            self.assertEqual(load.call_args_list, [
+                mock.call("example.ttc", 12, index=i) for i in range(3)
+            ])
+
+    def test_auto_index_defaults_to_first_face_without_region_suffix(self):
+        with mock.patch.object(typeface.ImageFont, "truetype") as load:
+            load.return_value.getname.side_effect = [
+                ("Microsoft YaHei", "Regular"), ("Microsoft YaHei UI", "Regular"), OSError(),
+            ]
+            self.assertEqual(typeface._auto_index("msyh.ttc"), 0)
 
     def test_missing_font_explains_environment_variables(self):
         with mock.patch.dict(os.environ, {"MOTION_STUDIO_FONT": "", "MOTION_STUDIO_FONT_BOLD": ""}), \

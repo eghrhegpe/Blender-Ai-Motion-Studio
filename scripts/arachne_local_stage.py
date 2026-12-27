@@ -9,6 +9,7 @@ import shutil
 import stat
 import tempfile
 import zipfile
+import zlib
 
 import arachne_full as full
 
@@ -33,12 +34,12 @@ def safe_members(archive):
     return names
 
 
-def lesson_members(path):
+def lesson_members(path, *, archive_bytes=None):
     """Select only data the existing derivation/receipts consume, retaining bytes."""
     def wanted(name):
         return name in CORE | RECEIPTS or PAYLOAD.fullmatch(name)
     full.require(not path.is_symlink(), "lesson cannot be a symbolic link")
-    if path.is_dir():
+    if archive_bytes is None and path.is_dir():
         files = [p for p in path.iterdir() if wanted(p.name)]
         for child in ("expected", "inputs", "micro"):
             sub = path / child
@@ -49,8 +50,14 @@ def lesson_members(path):
         full.require(all(p.is_file() and not p.is_symlink() for p in files), "unsafe lesson payload file")
         data = {name: p.read_bytes() for name, p in names.items()}
     else:
-        with zipfile.ZipFile(path) as archive:
-            data = {name: archive.read(name) for name in safe_members(archive) if wanted(name)}
+        with zipfile.ZipFile(io.BytesIO(archive_bytes) if archive_bytes is not None else path) as archive:
+            data = {}
+            for name in safe_members(archive):
+                if wanted(name):
+                    try:
+                        data[name] = archive.read(name)
+                    except (zipfile.BadZipFile, zlib.error, EOFError) as exc:
+                        raise full.EvidenceError(f"invalid ZIP member: {name} ({exc})") from exc
     full.require(CORE <= data.keys(), "missing required lesson/guide/micro-plan JSON")
     return data
 
@@ -73,8 +80,12 @@ def stage(source, archive, lesson, out, scene, *, plan_chapters=()):
             safe_members(package)
     with zipfile.ZipFile(io.BytesIO(blobs["source.zip"])) as package:
         trajectory = full.read_json(package, full.TRAJECTORY + "trajectory.json")
-    lesson_zip_pin = pin(lesson.read_bytes()) if lesson.is_file() else None
-    members = lesson_members(lesson)
+    # Parse the exact ZIP bytes recorded in the receipt. Rechecking the full
+    # ZIP digest later also covers unselected entries, without reinflating it.
+    lesson_bytes = lesson.read_bytes() if lesson.is_file() else None
+    lesson_zip_pin = pin(lesson_bytes) if lesson_bytes is not None else None
+    members = lesson_members(lesson, archive_bytes=lesson_bytes)
+    del lesson_bytes
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as package:
         for name in sorted(members):
@@ -104,9 +115,12 @@ def stage(source, archive, lesson, out, scene, *, plan_chapters=()):
                 proof = plans[0]["sourceProof"]
             else:
                 proof = full.derive(out, scene, verified)
-        full.require(source.read_bytes() == blobs["source.zip"] and archive.read_bytes() == blobs["scene.arcd"]
-                     and lesson_members(lesson) == members
-                     and (lesson_zip_pin is None or pin(lesson.read_bytes()) == lesson_zip_pin),
+        full.require(not lesson.is_symlink(), "lesson cannot be a symbolic link")
+        if lesson_zip_pin is None:
+            unchanged = lesson.is_dir() and lesson_members(lesson) == members
+        else:
+            unchanged = lesson.is_file() and pin(lesson.read_bytes()) == lesson_zip_pin
+        full.require(unchanged and source.read_bytes() == blobs["source.zip"] and archive.read_bytes() == blobs["scene.arcd"],
                      "source evidence changed during staging")
     except BaseException:
         shutil.rmtree(out)

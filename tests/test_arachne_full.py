@@ -6,6 +6,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,6 +90,27 @@ class ArachneFullTest(unittest.TestCase):
         for name in ("source.zip", "scene.arcd", "tutorial.zip"):
             shutil.copy(ROOT / full.BASE / scene / name, base / scene)
         return base
+
+    def test_checked_archive_uses_the_bytes_it_verified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "draft").mkdir()
+            src = base / "draft/source.zip"
+            with zipfile.ZipFile(src, "w") as archive:
+                archive.writestr("payload", b"verified")
+            original = src.read_bytes()
+            record = {"size": len(original), "sha256": full.sha(original)}
+            work = {"id": "draft", "files": {"source.zip": record}}
+
+            def replace_after_read(data):
+                with zipfile.ZipFile(src, "w") as archive:
+                    archive.writestr("payload", b"replacement")
+                return hashlib.sha256(data).hexdigest()
+
+            with patch.object(full, "sha", side_effect=replace_after_read), \
+                 full.checked_archive(base, work, "source.zip") as checked:
+                self.assertEqual(checked.read("payload"), b"verified")
+            self.assertNotEqual(src.read_bytes(), original)
 
     def test_untrusted_archive_fails_before_output(self):
         with tempfile.TemporaryDirectory() as tmp:

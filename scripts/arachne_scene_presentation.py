@@ -7,6 +7,7 @@ presentation.  It does not reinterpret geometry or invent keyboard evidence.
 from html import escape
 from pathlib import Path
 import re
+from urllib.parse import quote
 
 import presentation
 import theme as theme_engine
@@ -32,6 +33,10 @@ def online_output(wid):
     return f"docs/media/arachne/{wid}/view.html"
 
 
+def gallery_anchor(item):
+    return quote(item["id"], safe="")
+
+
 def short_page(original, item):
     # It remains in the same directory so the archival runtime's relative
     # video switches and data references keep their original resolved URLs.
@@ -42,6 +47,7 @@ def short_page(original, item):
         original = original.replace(old, new, 1)
 
     title = escape(item["title"])
+    gallery = f'../../../../arachne/index.html#{gallery_anchor(item)}'
     once('/player.html">', '/view.html">')
     original, n = re.subn(r'<meta name="description" content="[^"]*">',
                           f'<meta name="description" content="{title} · Studio 统一主题的原生阶段回放、章节与参数。">',
@@ -55,7 +61,7 @@ def short_page(original, item):
          '<link rel="stylesheet" href="../../../../arachne/scene-theme.css">\n'
          '<link rel="stylesheet" href="../../../../arachne/scene-player.css">')
     once(f'<h1 class="player-title">{title} · 阶段跟练</h1>',
-         f'<header class="studio-header"><a href="../../../../arachne/index.html">← 课程</a>'
+         f'<header class="studio-header"><a href="{gallery}">← 返回作品画廊</a>'
          f'<span class="studio-brand">MOTION STUDIO / ARACHNE</span><h1>{title}</h1>'
          '<span class="studio-chip">阶段回放</span></header>'
          '<div class="scene-workspace">')
@@ -70,7 +76,7 @@ def short_page(original, item):
     once('<a href="tutorial.zip" download style="color:#9bf1dd">下载完整离线跟练包</a>',
          '<a href="tutorial.zip" download>下载完整离线跟练包</a>　<a href="player.html">历史窄窗版</a>')
     once('<a href="../../../../arachne/index.html" style="color:#9bf1dd">返回作品专区</a>',
-         '<a href="../../../../arachne/index.html">返回作品专区</a>')
+         f'<a href="{gallery}">返回作品画廊 · {title}</a>')
     once('<script src="player.js"></script>',
          '<script src="player.js"></script>\n<script src="../../../../arachne/scene-player.js"></script>')
     return original

@@ -134,7 +134,7 @@ def scan_usage(root: Path, repo: Path | None = None) -> dict[str, dict[str, list
     link, and dropping that screenshot would break the record.
     """
     root = Path(root).resolve()
-    repo = repo or repo_root(root)
+    repo = Path(repo).resolve() if repo is not None else repo_root(root)
     wanted = {rel.as_posix() for rel in collect(root)}
     usage = {rel: {"live": [], "archived": [], "mention": [], "tests": []}
              for rel in wanted}

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from copy import deepcopy
 import json
 import math
 from pathlib import Path
@@ -73,21 +74,21 @@ def steps_and_index(data):
         members = data["steps"][previous:last]
         require(len(members) == count and all(x["chapter"] == c["index"] for x in members),
                 "native chapter membership mismatch")
-        statuses = Counter(gui_kind(x) for x in members)
+        statuses = [gui_kind(x) for x in members]
         chapters.append({
             "chapter": c["index"], "title": c["title"],
             "kind": "archived-native-batch" if count else "native-empty-project",
             "revision": c["revision"], "firstStep": first, "lastStep": end,
             "states": count, "endPartCount": last,
-            "guiCounts": dict(statuses), "chapterCue": c.get("chapterCue", ""),
+            "guiCounts": dict(Counter(statuses)), "chapterCue": c.get("chapterCue", ""),
             "suggestedRanges": range_suggestions(first, end)
         })
-        for i, s in enumerate(members, previous + 1):
+        for i, (s, status) in enumerate(zip(members, statuses, strict=True), previous + 1):
             records.append({
                 "step": i, "chapter": c["index"], "chapterTitle": s["chapterTitle"],
                 "kind": "derived-native-part-reveal", "name": s["name"], "node": s["node"],
                 "params": s["params"], "provenance": s["provenance"],
-                "guiStatus": gui_kind(s), "guiMenuCandidate": s["gui"].get("menu"),
+                "guiStatus": status, "guiMenuCandidate": s["gui"].get("menu"),
                 "archivedGuiStatus": s["gui"]["status"], "guiVerified": False,
                 "guiTransformCandidates": {k: s["gui"][k] for k in ("positionXYZ_Zup_m", "dimensionsXYZ_Zup_m", "rotationXYZ_Zup_deg") if k in s["gui"]},
                 "archivedStandaloneCLI": s.get("teaching", {}).get("singlePartCLI"),
@@ -145,10 +146,19 @@ def validate_settings(width, height, seconds, startup, per_state):
             "budget seconds must be finite and non-negative")
 
 
-def build_plan(data, proof, *, chapter=None, start=None, end=None, width=960, height=540,
-               seconds=1.0, startup=60.0, per_state=10.0):
-    validate_settings(width, height, seconds, startup, per_state)
+def _scene_index(data):
     records, chapters = steps_and_index(data)
+    return records, chapters, dict(Counter(r["guiStatus"] for r in records))
+
+
+def build_plan(data, proof, **selection):
+    return _select_plan(data, proof, _scene_index(data), **selection)
+
+
+def _select_plan(data, proof, index, *, chapter=None, start=None, end=None, width=960, height=540,
+                 seconds=1.0, startup=60.0, per_state=10.0):
+    validate_settings(width, height, seconds, startup, per_state)
+    records, chapters, gui_counts = index
     total = len(records)
     start, end = resolve_range(total, chapters, chapter, start, end)
     selected = records[start - 1:end]
@@ -161,7 +171,7 @@ def build_plan(data, proof, *, chapter=None, start=None, end=None, width=960, he
         "selection": {
             "firstStep": start, "lastStep": end, "states": count, "chapterFilter": chapter,
             "steps": selected, "guiCounts": dict(Counter(r["guiStatus"] for r in selected)),
-            "allSceneGuiCounts": dict(Counter(r["guiStatus"] for r in records)),
+            "allSceneGuiCounts": gui_counts,
         },
         "renderBudget": {
             "width": width, "height": height, "fps": FPS, "secondsPerState": seconds,
@@ -199,7 +209,10 @@ def derive_plans(root, scene, temp_output, *, chapters, **selection):
     require(full.sha(catalog.read_bytes()) == catalog_sha, "original gallery catalog changed during inspection")
     data = json.loads((Path(temp_output) / "steps.json").read_bytes())
     proof = {**proof, "catalogSha256": catalog_sha}
-    return [build_plan(data, proof, chapter=chapter, **selection) for chapter in chapters]
+    index = _scene_index(data)
+    # Copy only the small selected plans, never the entire scene for each chapter.
+    plans = [_select_plan(data, proof, index, chapter=chapter, **selection) for chapter in chapters]
+    return [deepcopy(plan) for plan in plans] if len(plans) > 1 else plans
 
 
 def derive_plan(root, scene, temp_output, **selection):

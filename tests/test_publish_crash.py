@@ -2,6 +2,7 @@
 """Abrupt death tests for the file-level publish fallback (no rendering)."""
 from pathlib import Path
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
@@ -75,7 +76,7 @@ class CrashTest(unittest.TestCase):
                      "old-extra-saved", "restore-new", "restore-old", "commit")
         for scenario in scenarios:
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp)
+                root = Path(tmp).resolve()
                 shutil.copy2(script, root / "studio.py")
                 (root / "engine").mkdir()
                 shutil.copy2(script.with_name("engine") / "toolchain.py", root / "engine" / "toolchain.py")
@@ -102,6 +103,10 @@ class CrashTest(unittest.TestCase):
                         capture_output=True, timeout=20,
                     )
                     self.assertEqual(result.returncode, rc, result.stderr.decode(errors="replace"))
+                    if rc == 91 and not Path("/proc/self/ns/pid").exists():
+                        # Without PID namespaces the crash leaves a live-looking
+                        # heartbeat. Simulate expiry, keeping the real lock in place.
+                        os.utime(base / ".lock", (1, 1))
 
                 before = snapshot()
                 twice = scenario.startswith("restore-")

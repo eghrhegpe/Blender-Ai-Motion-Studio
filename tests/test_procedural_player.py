@@ -150,6 +150,17 @@ class ProceduralPlayerTest(unittest.TestCase):
         self.assertNotIn("</script", encoded)
         self.assertEqual(json.loads(encoded), value)
 
+    def test_evidence_records_use_portable_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "courses" / "portable" / "portable_build.py"
+            source.parent.mkdir(parents=True)
+            source.write_text("def build(nb):\n    nb.finish()\n", encoding="utf-8")
+            for relative in (Path("courses/portable/portable_build.py"),
+                             Path("courses\\portable\\portable_build.py")):
+                self.assertEqual(file_record(source, relative)["file"],
+                                 "courses/portable/portable_build.py")
+
     def test_bundle_bound_bytes_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

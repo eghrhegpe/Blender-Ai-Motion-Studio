@@ -12,12 +12,17 @@ import os
 import tempfile
 import unittest
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence"
 INV = EV / "character-assets" / "inventory.json"
 R9 = EV / "r9-characters" / "r9-characters.json"
+
+
+def _is_absolute_path(value):
+    """Accept absolute paths from either Windows or POSIX inventory runs."""
+    return PureWindowsPath(value).is_absolute() or PurePosixPath(value).is_absolute()
 
 
 def _mtime_utc(path):
@@ -57,6 +62,11 @@ def _check_unchanged_hashes(case, entries):
 
 class CharacterAssetHashPortableTest(unittest.TestCase):
     """Exercise the actual hash verifier independently of the inventory machine."""
+
+    def test_inventory_paths_may_be_absolute_on_either_platform(self):
+        self.assertTrue(_is_absolute_path("C:/assets/head.vrm"))
+        self.assertTrue(_is_absolute_path("/home/user/assets/head.vrm"))
+        self.assertFalse(_is_absolute_path("build/head.vrm"))
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -104,7 +114,7 @@ class CharacterAssetInventoryTest(unittest.TestCase):
         self.assertIn("generated_at_utc", self.inv)
         self.assertTrue(self.inv["machine"]["roots"])
         for entry in self.files:
-            self.assertTrue(Path(entry["path"]).is_absolute(), entry["path"])
+            self.assertTrue(_is_absolute_path(entry["path"]), entry["path"])
             self.assertIn(entry["scope"], {"repo", "sibling_repo", "home", "external"})
             self.assertGreater(entry["bytes"], 0)
             digest = entry.get("sha256")

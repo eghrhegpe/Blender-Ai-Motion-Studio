@@ -97,7 +97,9 @@ class ArachnePreviewTest(unittest.TestCase):
 
         with patch.object(preview.full, "derive", side_effect=fake_derive) as derive, \
              patch.object(subprocess, "run", side_effect=AssertionError("forbidden renderer/runtime call")) as run:
-            many = main_plan(["--chapter", "1", "--chapter", "2", "--chapter", "3"])
+            with patch.object(preview, "gui_kind", wraps=preview.gui_kind) as classify:
+                many = main_plan(["--chapter", "1", "--chapter", "2", "--chapter", "3"])
+                self.assertEqual(classify.call_count, len(data["steps"]))
             derive.assert_called_once()
             self.assertEqual(
                 [preview.full.json_bytes(x) for x in many],
@@ -108,6 +110,18 @@ class ArachnePreviewTest(unittest.TestCase):
         self.assertTrue(all(p["noRenderingPerformed"] for p in many))
         self.assertTrue(all(not p["limits"]["guiVerified"] for p in many))
         self.assertEqual(many[-1]["selection"]["steps"][0]["guiStatus"], "direct-material-edit-unsupported")
+
+    def test_repeated_chapters_do_not_share_mutable_state(self):
+        data, proof = fixture()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(preview.full, "derive", return_value=proof):
+            (Path(tmp) / "steps.json").write_bytes(preview.full.json_bytes(data))
+            a, b = preview.derive_plans(ROOT, "n19", tmp, chapters=[2, 2])
+        expected = preview.full.json_bytes(a)
+        a["selection"]["steps"][0]["params"]["size"].clear()
+        a["selection"]["allSceneGuiCounts"].clear()
+        a["chapters"][1]["suggestedRanges"].clear()
+        a["sourceProof"]["catalogInputs"].clear()
+        self.assertEqual(preview.full.json_bytes(b), expected)
 
     def test_multi_chapter_rejects_ambiguous_range_and_sample_before_derivation(self):
         with patch.object(preview.full, "derive", side_effect=AssertionError("forbidden derivation")) as derive, \

@@ -10,7 +10,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import arachne_full as full
-from arachne_local_stage import stage, pin
+from arachne_local_stage import stage, pin, lesson_members
 import arachne_preview as preview
 
 
@@ -118,6 +118,45 @@ class LocalStageTest(unittest.TestCase):
         archive(self.lesson, {**self.members, "../escaped.json": b"{}"})
         with self.assertRaisesRegex(full.EvidenceError, "unsafe ZIP"):
             self.run_stage()
+        self.assertFalse(self.out.exists())
+
+    def test_corrupt_lesson_member_crc_is_rejected(self):
+        archive(self.lesson, {**self.members, "inputs/001.json": b"original payload"})
+        raw = bytearray(self.lesson.read_bytes())
+        marker = b"original payload"
+        raw[raw.index(marker)] = ord("X")
+        self.lesson.write_bytes(raw)
+        with zipfile.ZipFile(self.lesson) as package:
+            self.assertEqual(package.testzip(), "inputs/001.json")
+        with patch.object(zipfile.ZipFile, "testzip",
+                          side_effect=AssertionError("ZIP must not be decompressed twice")), \
+             self.assertRaisesRegex(full.EvidenceError,
+                                    r"invalid ZIP member: inputs/001\.json .*CRC"):
+            self.run_stage()
+        self.assertFalse(self.out.exists())
+
+    def test_deflate_error_names_the_member(self):
+        with zipfile.ZipFile(self.lesson, "w", zipfile.ZIP_DEFLATED) as package:
+            package.writestr("lesson.json", b"{}")
+        raw = bytearray(self.lesson.read_bytes())
+        # A fresh local header has no extra fields. Block type 3 is reserved.
+        raw[30 + len("lesson.json")] |= 0b110
+        self.lesson.write_bytes(raw)
+        with self.assertRaisesRegex(full.EvidenceError, r"invalid ZIP member: lesson\.json"):
+            self.run_stage()
+        self.assertFalse(self.out.exists())
+
+    def test_zip_recheck_covers_unselected_members_without_reinflating(self):
+        def mutate_zip(*args):
+            with zipfile.ZipFile(self.lesson, "a") as package:
+                package.writestr("ignored.txt", b"changed")
+            return self.proof
+
+        with patch.object(full, "derive", side_effect=mutate_zip), \
+             patch("arachne_local_stage.lesson_members", wraps=lesson_members) as read, \
+             self.assertRaisesRegex(full.EvidenceError, "changed during staging"):
+            self.run_stage()
+        read.assert_called_once()
         self.assertFalse(self.out.exists())
 
     def test_overwrite(self):

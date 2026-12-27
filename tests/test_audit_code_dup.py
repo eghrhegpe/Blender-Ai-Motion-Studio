@@ -97,7 +97,7 @@ class AuditCodeDupTest(unittest.TestCase):
             if rel.endswith(".mp4") or rel.endswith(".jpg"):
                 path.write_bytes(content.encode("latin-1"))
             else:
-                path.write_text(content, encoding="utf-8")
+                path.write_text(content, encoding="utf-8", newline="\n")
         self.files = files
 
     def tearDown(self):

@@ -17,7 +17,7 @@ class StudioTimingTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = Path(temp.name).resolve()
         self.script = self.root / "studio.py"
         shutil.copy2(Path(__file__).resolve().parents[1] / "studio.py", self.script)
         (self.root / "engine").mkdir()
