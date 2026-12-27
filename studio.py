@@ -73,7 +73,7 @@ if args.action == "compare-sources":
         from scripts.course_sources.verify import run_blender_checks
         try:
             run_blender_checks(page, args.blender or blender_command())
-        except (OSError, subprocess.SubprocessError) as exc:
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
             abort(studio_error("E_STATE", f"Blender verification failed: {exc}",
                                hint="Check --blender and the background test output."))
 

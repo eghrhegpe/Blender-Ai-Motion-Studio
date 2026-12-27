@@ -44,7 +44,9 @@ python studio.py import-source opus-park
 
 运行 `python studio.py compare-sources --offline --check-blender`，先在临时目录生成页面，再用 Blender 后台验证座位和叶片脚本。全部通过后才替换 `build/source-comparison.html`。首次下载去掉 `--offline`。可追加 `--blender "可执行文件路径"` 指定版本。省略 `--check-blender` 时只生成页面。
 
-在仓库根目录运行 `python -m unittest scripts.course_sources.test_scan_bridge`。原有的 `python -m scripts.course_sources.compare --offline` 入口仍可用。
+后台检查限时 120 秒。即使启动程序正常退出，也要收到本次检查完成的标记才会更新页面。超时、脚本报错或缺少标记时，命令返回非零退出码并保留已有页面。
+
+在仓库根目录运行 `python -m unittest scripts.course_sources.test_scan_bridge scripts.course_sources.test_verify`。原有的 `python -m scripts.course_sources.compare --offline` 入口仍可用。
 
 生成页面后，运行以下命令，在独立的 Blender 后台进程中验证页面内嵌的两个脚本。请使用本地刚生成的页面，测试会执行其中的 Python 代码。
 

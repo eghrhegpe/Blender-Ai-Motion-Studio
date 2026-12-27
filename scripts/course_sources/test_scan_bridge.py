@@ -1,4 +1,5 @@
 """Exercise the importer with the real Node scanner after npm ci."""
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,20 @@ from scripts.course_sources.compare import render, wheel_exercise
 
 
 class ScanBridgeTest(unittest.TestCase):
+    def test_noop_launcher_cannot_publish_a_page(self):
+        from scripts.course_sources import compare
+        from scripts.course_sources.verify import run_blender_checks
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(compare, 'ROOT', Path(folder)), \
+                patch.object(compare, 'fetch'), patch.object(compare, 'scan_patterns', return_value=[]):
+            windows = os.name == 'nt'
+            launcher = Path(folder) / ('noop.cmd' if windows else 'noop')
+            launcher.write_text('@exit /b 0\n' if windows else '#!/bin/sh\nexit 0\n', encoding='ascii')
+            launcher.chmod(0o700)
+            with self.assertRaisesRegex(ValueError, 'without confirming'):
+                compare.compare_sources(True, verify=lambda page: run_blender_checks(page, str(launcher)))
+            self.assertEqual(list((Path(folder) / 'build').iterdir()), [])
+
     def test_failed_verification_preserves_previous_page(self):
         from scripts.course_sources import compare
         with tempfile.TemporaryDirectory() as folder, patch.object(compare, 'ROOT', Path(folder)), \

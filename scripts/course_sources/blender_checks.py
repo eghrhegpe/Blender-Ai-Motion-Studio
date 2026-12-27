@@ -2,6 +2,7 @@
 
 import html
 import math
+import os
 from pathlib import Path
 import re
 import sys
@@ -60,7 +61,8 @@ def expect(check, context, objects, text):
     select(objects)
     context.view_layer.update()
     result = check(context)
-    assert text in result, result
+    if text not in result:
+        raise AssertionError(f'Expected {text!r} in {result!r}')
     print(f'PASS  {result}')
 
 
@@ -127,6 +129,9 @@ def main():
     seats(load_check('seat-check', source))
     blades(load_check('wheel-code', source))
     print('All extracted Blender checks passed.')
+    receipt = os.environ.get('MOTION_STUDIO_CHECK_RECEIPT')
+    if receipt:
+        Path(receipt).expanduser().write_text('ok', encoding='utf-8')
 
 
 if __name__ == '__main__':
