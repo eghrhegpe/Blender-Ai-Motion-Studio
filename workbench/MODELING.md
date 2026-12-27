@@ -85,3 +85,10 @@ print(mk.exact_intersections(plate, rod, limit=1))
 单开口卡槽的同源 `solidify direction=out rim=true` 实验中，名义 0.8 mm 产生实际正交厚度 0.529–0.788 mm，名义 1.1 mm 为 0.728–1.084 mm；内表面保持不动、边界封闭，并不等价于等厚。顶点法线偏移在倾斜或转角处会改变实际壁厚。严格尺寸的卡槽优先显式构造内外轮廓及口沿，分别验证厚度、开口、贯穿/包含和实际插拔；薄壳封闭不是堵住使用开口。厚度参数的源代码重算不等于 F9 修改器回改。
 
 经 CLI `project open`、`project save`、全新数据目录复开，带 `asset.extras.arachneHardSurface` 的实际 13 步建模 GLB 在 ARCD 内的 registration/model.glb 字节一致，`mesh --request` 的 history 可读原始完整配方；在副本追加一次 weightedNormals 后，908 个有向三角面的 POSITION、UV、材质一致，真实工程 undo/redo 恢复前后 GLB 字节。导入配方历史与项目撤销历史是两层，不能互称。原归档不因验证而写入。
+
+## 生成物与原始输入
+
+可从仓内源码重建的影片、渲染截图及工程输出默认留在本地生成目录，不再强制 `git add -f`。要提供历史版本下载，使用 GitHub Release，记录来源提交、原目录和 SHA-256；正式课程仍使用唯一的 `releases.index.json`。作为其他脚本实际输入的 .blend / .arcd，以及不可重建的原始素材，不能仅凭扩展名删去。
+
+[首批历史生成物 Release](https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/workbench-generated-817cbd3) · [归档清单](generated-archive-817cbd3.json)。自行车四段从源码重建并重新打开检查，书房原始输入保留。
+Blender 4.3.2 独立目录重建并重开：KAZE / S 弯 / 骑手 / 街景分别产生 421 / 491 / 582 / 2475 个对象。按名称排序，网格顶点、面、材质槽与第 1、25、97、末帧世界变换（6 位小数）指纹与历史工程逐项相同；check.py、check_ride.py、check_rider.py、check_street.py 均通过。这里没有宣称新编码视频像素一致；Release 保留的是历史原字节。

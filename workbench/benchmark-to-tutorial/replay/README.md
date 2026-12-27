@@ -1,6 +1,6 @@
 # 从两端尺寸反求中心
 
-[教学视频](lesson.mp4) · [九步课程](flange.json) · [实际调用](trace.json) · [完整零件](../mechanical/)
+[教学视频](https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/workbench-generated-817cbd3/flange-replay-lesson.mp4) · [九步课程](flange.json) · [实际调用](trace.json) · [完整零件](../mechanical/)
 
 打开空场景，游标归零，用米，变换中心设为中点。Shift+A 添加默认平面，Tab、A。先猜测将它放到哪里，才能使左下角落在 (−12, −10) mm，右上角落在 (144, 96) mm。
 

@@ -8,7 +8,7 @@
 | [剖面](mechanical/section.png) · [工程](mechanical/valve.blend) | [白模](greenhouse/clay.png) · [工程](greenhouse/cloche.blend) | [特写](atelier/globe.png) · [工程](atelier/atelier.blend) |
 | 外形相同，孔道是否连通？ | 保持机位，怎样同时看清罩子与幼苗？ | 从全景换到近景，怎样保留主题？ |
 
-[观看 28 秒教学视频](replay/lesson.mp4)。第一次跟练推荐从[九步法兰回放](replay/)开始。能解释为什么中心在 (66, 43) mm，再进完整阀壳。美术题建议对照上面两组图，指出画面里能支持判断的具体边缘、明暗或遮挡。让同伴或另一位 AI 只看你的解释复做变体，记录第一次出现分歧的步骤。
+[观看 28 秒教学视频](https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/workbench-generated-817cbd3/flange-replay-lesson.mp4)。第一次跟练推荐从[九步法兰回放](replay/)开始。能解释为什么中心在 (66, 43) mm，再进完整阀壳。美术题建议对照上面两组图，指出画面里能支持判断的具体边缘、明暗或遮挡。让同伴或另一位 AI 只看你的解释复做变体，记录第一次出现分歧的步骤。
 
 ## 与原评测的边界
 
