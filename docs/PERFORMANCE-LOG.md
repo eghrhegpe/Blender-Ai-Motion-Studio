@@ -600,3 +600,25 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 ### R30：第九轮 opt-in 预览包发布（无额外编码路径）
 
 在第八轮工具上增加 `--out-dir` 发布已编码的方形预览包；发布仅是 36 个 MP4 的本地复制 + manifest/说明写入，不改变编码路径。Goblet 同轮复测：plain 50.115s vs inset 50.728s（+0.613s/+1.224%）；叠加中位 1.702ms/P95 3.252ms（总 607.1ms），源窗读取中位 0.022ms/总等待 93.7ms；面板外 323/323 一致、31/31 未触发步骤一致、`full.mp4` 7,000,097 bytes/2931 帧；非空发布目录拒绝覆盖。证据：`docs/media/evidence/inset-course-preview-goblet-square-published.json`。
+
+### 2026-12-27 · Arachne 预览计划与 N19 书柜原生实测
+
+Windows，Intel Core i7-13700HX，Python 3.14.5。在同一台机器、同一份作品目录上比较 `f04c45f` 和 `f24d8a9`。将新版的 `perf/bench_arachne_preview.py` 原样复制到旧工作树的 `perf/`，分别在两棵工作树根目录运行 `python perf/bench_arachne_preview.py --repeats 5`。每次用新临时目录，从验证归档到生成所有原生章节的默认预览计划（每章最多 5 个状态），不含玻璃附录、原生抓帧或编码。各场景只建一次索引，解析和摘要复用同一份归档成员字节。
+
+| 场景 | 零件 / 原生章节 | 原中位耗时 | 新中位耗时 | 降幅 | 两版计划 SHA-256 前 12 位 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| N19 | 829 / 13 | 487.52 ms | 402.48 ms | 17.4% | `6806ec3669b2` |
+| N20 | 1195 / 16 | 640.04 ms | 510.86 ms | 20.2% | `ccb536c3d056` |
+| N21 | 1504 / 14 | 836.36 ms | 680.14 ms | 18.7% | `8481c59c50b8` |
+
+比较时先核对完整的 `catalogSha256` 和每个场景的 `plansSha256`，本轮均一致。测量期间机器还在渲染和测试，耗时仅供参考，不作为 CI 阈值，也不推算整片加速比例。
+
+**原生验证** 使用 Arachne 0.4.0、Node 24.22.3、sharp 0.35.6、Python 3.12.13。按 [导演预览工作流](../.github/workflows/arachne-directed-preview.yml) 选 `scene=n19-all-chapters`、`render_all=false`、`chapter_start=255`，其余选项保留默认值，分三次分别启用下表的一项。以下是本地 Windows 实测，未触发云端渲染。
+
+| 单次选项 | 验证结果 |
+| --- | --- |
+| `hold_ab_probe=true` | [小样 A/B](../workbench/director-capture-hold/README.md) 比较 10 次原生抓帧与 4 次抓帧加 6 帧复用。10 对合成画面均通过误差预算，RGB 平均绝对误差最大为 0.275456。 |
+| `capture_hold=true` | 《雨夜书店》第八章第 255–544 步，290 步全部保留。2348 个逻辑帧中有 1943 次真实相机回读，405 个复用帧逐帧通过像素校验。渲染 301.85 秒，编码 4.17 秒。输出 1280×720、24 fps、4696 帧、195.67 秒。 |
+| `anchor_probe=422,425,438,458,466,475,485,493,539,541,543` | 章节中 175 个代表步骤有 164 个成功定位，共验证 1726 个锚点帧。对剩余 11 步单独重跑，尺寸标注均可见，两种定位方法都未获得可靠锚点。 |
+
+本地预览 `lesson.mp4` 的 SHA-256 为 `a65ed9867846d5bb0a6a4a41fc5b3ec196bc167243422afb3a38e566af528b8b`，仅标识本次输出。预览保持 `publicReleaseEligible=false`，不替换已发布课程。下一次画面排查优先看左侧双格书柜的 9 处纸页和 2 处左封皮，逐帧区分遮挡和投影过小，再决定是否调整机位。保留现有可见性判据。

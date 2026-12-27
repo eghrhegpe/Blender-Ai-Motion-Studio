@@ -85,3 +85,12 @@ opaque model pixels, then checks the decoded MP4 against every composed frame.
 This is still an isolated proof, not a Release shard or production publish
 path. Normal full previews and publishing remain unchanged until a complete
 actual chapter demonstrates acceptable visuals. No additional course DSL.
+
+## Local Windows verification, 2026-12-27
+
+The [N19 measurements and reproduction settings](../../docs/PERFORMANCE-LOG.md#2026-12-27--arachne-预览计划与-n19-书柜原生实测)
+cover a fresh render of steps 255–544. The independent verifier checked all 405
+held frames, 1943 camera readbacks and the 4696-frame MP4. A separate native
+10-frame A/B probe passed its pixel budgets. These local results leave 11
+representative steps without reliable target anchors. Inspect their visibility
+before any decision to use this capture schedule for public lessons.
