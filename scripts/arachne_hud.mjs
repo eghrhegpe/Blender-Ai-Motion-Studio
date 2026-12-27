@@ -35,7 +35,13 @@ export const directorReason=why=>({
  'boundary primitive':'前序构件','first cross-section':'截面代表件',
  'layout representative':'布局代表件','dimension extreme':'尺寸极值',
  'first material variant':'首次材质变体','batch completion':'原生批次完成',
- 'chapter span entry':'章节起点','first rotated primitive':'首次旋转部件','first primitive shape':'新几何类型','geometry growth':'连续装配'
+ 'chapter span entry':'章节起点','first rotated primitive':'首次旋转部件','first primitive shape':'新几何类型','geometry growth':'连续装配',
+ 'family construction representative':'同族代表件','verified repeated parameter pattern':'重复参数构造',
+ 'unclassified operation: preserve':'独立构造','verified layout representative':'布局代表件',
+ 'first repeated member':'重复构造首件','repeat group completion':'重复构造完成',
+ 'family dimension extreme':'尺寸极值','first family material variant':'首次材质变体',
+ 'first chapter material variant':'本章首种材质','detail representative':'细节代表件',
+ 'chapter entry':'章节起点','chapter completion':'章节完成','batch entry':'原生批次开始'
 })[why]||'当前原生状态';
 
 

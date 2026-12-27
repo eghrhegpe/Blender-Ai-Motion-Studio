@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil
 from arachne_v8_bundle import source,video_probe,require,sha
-from arachne_director_plan import verify_teaching_plan
+from arachne_director_plan import verify_teaching_plan,SEMANTIC_POLICIES
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -108,7 +108,7 @@ def _group_representatives(plan):
 def _detail_layout(plan,manifest=None):
     # Layout contract derives from the independently verified camera policy,
     # not a claimed manifest width. Historical V6/V7 preserve exact values.
-    auto=plan.get('semanticPolicy')=='verified-chapter-semantic-v1' or (plan.get('visibilityClose') or {}).get('policy')=='first-blocked-pair-v1'
+    auto=plan.get('semanticPolicy') in SEMANTIC_POLICIES or (plan.get('visibilityClose') or {}).get('policy')=='first-blocked-pair-v1'
     policy=(manifest or {}).get('detailLayoutPolicy')
     require(policy in (None,'tight-native-v1','adaptive-native-v2') and (policy is None or auto),'invalid detail layout policy')
     if policy in ('tight-native-v1','adaptive-native-v2'):return (752,370,208,None)
@@ -505,7 +505,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     backed=m.get('hudBackdrop')==HUD_SCRIM;static=m.get('hudBackdrop')==STATIC_SCRIM;header_error=header_samples=header_contrast=0
     assets=_static_header_assets(m,render,w,h) if static else None
     empty_error=empty_samples=empty_glyph_samples=empty_frames=0
-    semantic=plan.get('semanticPolicy')=='verified-chapter-semantic-v1'
+    semantic=plan.get('semanticPolicy') in SEMANTIC_POLICIES
     semantic_opaque_frames=0
     measured_band=m.get('staticHeader',{}).get('maxY',-1)+1 if static else 0
     require(('hudBackdrop' not in m or ((backed or static) and _bound_geometry(plan))) and (not require_hud_backdrop or backed or static),'unexpected HUD scrim policy')
@@ -1124,7 +1124,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     require(m['range']=={'start':start,'end':end} and m['renderedSteps']==m['renderedDistinctStates']==count and m['frameCount']==len(m['frames'])==n,'state coverage mismatch')
     if span:require(m.get('prebuiltContextCount')==start-1,'manifest prebuilt native context count mismatch')
     require(m['encodedFrameCount']==enc and abs(m['durationSeconds']-n/plan['fps'])<1e-8,'timing mismatch')
-    semantic=plan.get('semanticPolicy')=='verified-chapter-semantic-v1'
+    semantic=plan.get('semanticPolicy') in SEMANTIC_POLICIES
     require(m.get('semanticPolicy')==plan.get('semanticPolicy'),'semantic policy manifest differs from verified plan')
     if semantic:
         # The independently re-derived plan is the only allowed scope. A chapter

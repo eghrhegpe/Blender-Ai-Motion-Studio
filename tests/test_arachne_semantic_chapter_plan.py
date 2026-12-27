@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from arachne_director_plan import (SEMANTIC_POLICY,make_span,verify_teaching_plan,
+from arachne_director_plan import (SEMANTIC_POLICY,SEMANTIC_POLICY_V1,make_span,verify_teaching_plan,
                                    write_or_verify_chapters)
 
 
@@ -118,5 +118,107 @@ class SemanticChapterTests(unittest.TestCase):
             self.assertEqual(last['start'],len(spec['steps'])+1);self.assertEqual(last['end'],last['start'])
             self.assertIsNone(last['planFile']);self.assertEqual(index['sourceTotalSteps'],last['end'])
 
+
+def template_fixture(*, forged_member=None, forged_index=None, split_receipts=False):
+    """Repeated rotated/size-varying indexed cubes, not a spatial grid."""
+    import math
+    spec,glb,proof=grid_fixture()
+    from arachne_full import parse_glb
+    doc,b=parse_glb(glb)
+    payload=bytearray(b[8:8+doc['buffers'][0]['byteLength']])
+    steps=spec['steps'][:17];doc['nodes']=doc['nodes'][:17];doc['meshes']=doc['meshes'][:17]
+    doc['scenes'][0]['nodes']=list(range(17));spec['steps']=steps
+    spec['chapters'][-1].update(endPartCount=17,partCount=16)
+    triangles=(0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3)
+    for i in range(1,17):
+        st=steps[i];node=doc['nodes'][i];params=st['params']
+        size=[1+((i*3)%5)*.05,.1,1];angle=(i%5)*12
+        params.update(size=size,rotation=[0,angle,0],position=[i*.29,0,i*.31])
+        node.update(scale=[size[0],1,size[2]],rotation=[0,math.sin(math.radians(angle)/2),0,math.cos(math.radians(angle)/2)],translation=params['position'])
+        node['extras']['arachnePart']['size']=size
+        st['teaching']['geometry']['sourcePart']['size']=size
+        st['provenance'].update(batch=2 if not split_receipts else 2+(i-1)//4,historicalRevision=2 if not split_receipts else 2+(i-1)//4,row=i-1)
+        prim=doc['meshes'][i]['primitives'][0]
+        if i==forged_member:
+            # Preserve all metadata and extrema; one changed real triangle
+            # vertex defeats the geometry method, while name/count do not.
+            a=doc['accessors'][prim['attributes']['POSITION']]
+            off=doc['bufferViews'][a['bufferView']]['byteOffset']
+            struct.pack_into('<f',payload,off,-.2)
+        changed=(triangles[1],triangles[0],*triangles[2:]) if i==forged_index else triangles
+        data=struct.pack('<36H',*changed)
+        off=len(payload);payload.extend(data)
+        doc['bufferViews'].append({'buffer':0,'byteOffset':off,'byteLength':len(data)})
+        doc['accessors'].append({'bufferView':len(doc['bufferViews'])-1,'componentType':5123,'count':36,'type':'SCALAR'})
+        prim['indices']=len(doc['accessors'])-1
+    spec['batches']=[{'chapter':0,'ordinal':0,'argv':['--json','project','create'],'receipt':{'revision':0,'partCount':0}}]
+    spec['chapters'][0]['revision']=0
+    ranges=[(1,0,1),(2,1,17)] if not split_receipts else [(1,0,1)]+[(2,k,k+4) for k in range(1,17,4)]
+    for ordinal,(chapter,start,end) in enumerate(ranges):
+        revision=ordinal+1;chapter_ordinal=0 if chapter==1 else ordinal-1
+        source=f'fixture-{revision}.json'
+        spec['batches'].append({'chapter':chapter,'ordinal':chapter_ordinal,'partCount':end-start,'payload':source,
+            'payloadSha256':'0'*64,'argv':['--json','part','add','--file','room.json','--from',source],
+            'receipt':{'revision':revision,'partCount':end}})
+        spec['chapters'][chapter]['revision']=revision
+        for j,st in enumerate(steps[start:end]):
+            st['provenance'].update(batch=revision,historicalRevision=revision,row=j,source=source)
+            st['teaching']['commandIndices']=[chapter_ordinal]
+    doc['buffers'][0]['byteLength']=len(payload)
+    j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*((-len(j))%4)
+    b=bytes(payload)+b'\x00'*((-len(payload))%4)
+    glb=struct.pack('<4sII',b'glTF',2,12+8+len(j)+8+len(b))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(b),0x004E4942)+b
+    proof['glbSha256']=hashlib.sha256(glb).hexdigest()
+    return spec,glb,proof
+
+class TemplateChapterTests(unittest.TestCase):
+    def test_real_indexed_geometry_family_and_extrema(self):
+        spec,glb,proof=template_fixture()
+        plan=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY)
+        group=plan['sourceGroup'];families=group['primitiveTemplates']
+        self.assertEqual(len(families),1);self.assertEqual(families[0]['steps'],list(range(2,18)))
+        self.assertTrue(group['repeatedSteps']);counts=Counter(f['sourceStep'] for f in plan['frames'])
+        self.assertEqual(set(counts),set(range(2,18)))
+        for i in families[0]['protectedSteps']:self.assertGreaterEqual(counts[i],plan['fps'])
+        for i in group['repeatedSteps']:self.assertEqual(counts[i],2)
+        for field in ('size','rotation'):
+            for axis in range(3):
+                for fn in (min,max):
+                    self.assertIn(fn(range(2,18),key=lambda i:spec['steps'][i-1]['params'][field][axis]),families[0]['protectedSteps'])
+        verify_teaching_plan(spec,plan,glb,proof)
+        mutated=copy.deepcopy(plan)
+        mutated['sourceGroup']['primitiveTemplates'][0]['topologySha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'evidence mismatch'):verify_teaching_plan(spec,mutated,glb,proof)
+        old=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY_V1)
+        self.assertNotIn('primitiveTemplates',old['sourceGroup'])
+        verify_teaching_plan(spec,old,glb,proof)
+        # A historical whole chapter index remains independently verifiable.
+        with tempfile.TemporaryDirectory() as tmp:
+            sha=hashlib.sha256(json.dumps(spec,sort_keys=True).encode()).hexdigest()
+            proof['stepsSha256']=sha
+            d=Path(tmp)/'plans'
+            idx=write_or_verify_chapters(spec,glb,proof,sha,d)
+            for e in idx['entries']:
+                historical=make_span(spec,glb,proof,e['start'],e['end'],semantic_policy=SEMANTIC_POLICY_V1)
+                historical['stepsSha256']=sha
+                f=d/e['planFile'];f.write_text(json.dumps(historical))
+                e.update(planSha256=hashlib.sha256(f.read_bytes()).hexdigest(),
+                         encodedFrameCount=len(historical['frames'])*24//historical['fps'],
+                         policy=SEMANTIC_POLICY_V1)
+            (d/'chapter-index.json').write_text(json.dumps(idx))
+            self.assertEqual(write_or_verify_chapters(spec,glb,proof,sha,d,verify=True),idx)
+
+    def test_changed_actual_vertex_or_receipt_not_fast_even_if_legacy_name_rate(self):
+        for options in ({'forged_member':9},{'forged_index':9},{'split_receipts':True}):
+            spec,glb,proof=template_fixture(**options)
+            with patch('arachne_native_batch_nav.observation_rates',return_value=[4]*17):
+                plan=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY)
+            if options.get('forged_member') or options.get('forged_index'):
+                self.assertNotIn(10,plan['sourceGroup']['repeatedSteps'])
+                self.assertNotIn(10,[i for g in plan['sourceGroup']['primitiveTemplates'] for i in g['steps']])
+            else:self.assertEqual(plan['sourceGroup']['primitiveTemplates'],[])
+        spec,glb,proof=template_fixture();del spec['batches']
+        no_receipts=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY)
+        self.assertEqual(no_receipts['sourceGroup']['primitiveTemplates'],[])
 
 if __name__=='__main__':unittest.main()

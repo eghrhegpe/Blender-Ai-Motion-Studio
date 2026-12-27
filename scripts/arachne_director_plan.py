@@ -104,7 +104,9 @@ def make(spec, group, fps=12):
 
 # Chapter-local span from SHA-bound original native registration geometry.
 SPAN_KIND='verified-native-chapter-span'
-SEMANTIC_POLICY='verified-chapter-semantic-v1'
+SEMANTIC_POLICY_V1='verified-chapter-semantic-v1'
+SEMANTIC_POLICY='verified-chapter-semantic-v2'
+SEMANTIC_POLICIES=(SEMANTIC_POLICY_V1,SEMANTIC_POLICY)
 def _add(a,b):return [x+y for x,y in zip(a,b)]
 def _sub(a,b):return [x-y for x,y in zip(a,b)]
 def _mul(a,k):return [x*k for x in a]
@@ -167,13 +169,13 @@ def _span_schedule(spec,group,shape_first,first_rotated):
                 'representative':i in important,'why':important.get(i,'geometry growth')})
  return rows
 
-def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps):
+def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps,*,doc=None,binary=None):
  # Existing native receipt/parameter policies supply conservative repeated
  # candidates. Spatial teaching claims additionally need original GLB bounds.
  from arachne_native_batch_nav import native_batch_navigation,observation_rates
  from arachne_director_semantics import compact
  steps=spec['steps'];start,end=group['start'],group['end']
- facts=derive(spec);rates=observation_rates(spec,native_batch_navigation(spec))
+ facts=derive(spec);navigation=native_batch_navigation(spec);rates=observation_rates(spec,navigation)
  important={start:'chapter entry',end:'chapter completion'}
  fast=set();unproven=set();chosen=[]
  for i in shape_first.values():important.setdefault(i,'first primitive shape')
@@ -218,7 +220,14 @@ def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps):
   if mat not in seen:seen.add(mat);important.setdefault(i,'first chapter material variant')
   if i==start or steps[i-2]['provenance']['batch']!=b:important.setdefault(i,'batch entry')
   if i==end or steps[i]['provenance']['batch']!=b:important.setdefault(i,'batch completion')
-  if rates[i-1]==4:fast.add(i)
+  if doc is None and rates[i-1]==4:fast.add(i)
+ if doc is not None:
+  from arachne_director_semantics import primitive_templates
+  templates=primitive_templates(spec,doc,binary,start,end,exclude=fast|unproven) if navigation else [] # Spatially verified layout already owns these states.
+  for g in templates:
+   fast.update(g['steps'])
+   for i in g['protectedSteps']:important.setdefault(i,'family construction representative')
+  group['primitiveTemplates']=templates
  # Failed spatial proof vetoes all fallback acceleration, even if a weaker
  # same-batch numeric pattern otherwise qualifies.
  fast.difference_update(unproven)
@@ -242,12 +251,12 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
  """
  from arachne_glb_bounds import verified_document
  if visibility_close and visibility_auto:raise ValueError('visibility policies are mutually exclusive')
- if semantic_policy not in (None,SEMANTIC_POLICY):raise ValueError('unknown chapter semantic policy')
+ if semantic_policy not in (None,*SEMANTIC_POLICIES):raise ValueError('unknown chapter semantic policy')
  if type(fps) is not int or not 0<fps<=24 or 24%fps:raise ValueError('capture fps must divide 24')
  if not isinstance(proof,dict):raise ValueError('span requires verified original GLB proof')
  doc,binary=verified_document(glb,proof)
- group,bounds,first_shapes,first_rotated=_verified_span(spec,doc,binary,start,end,semantic=semantic_policy==SEMANTIC_POLICY)
- scheduled=_semantic_schedule(spec,group,bounds,first_shapes,first_rotated,fps) if semantic_policy==SEMANTIC_POLICY else _span_schedule(spec,group,first_shapes,first_rotated)
+ group,bounds,first_shapes,first_rotated=_verified_span(spec,doc,binary,start,end,semantic=semantic_policy in SEMANTIC_POLICIES)
+ scheduled=_semantic_schedule(spec,group,bounds,first_shapes,first_rotated,fps,doc=doc if semantic_policy==SEMANTIC_POLICY else None,binary=binary) if semantic_policy in SEMANTIC_POLICIES else _span_schedule(spec,group,first_shapes,first_rotated)
  overall=[[min(b[0][k] for b in bounds.values()) for k in range(3)],
           [max(b[1][k] for b in bounds.values()) for k in range(3)]]
  center=_mul(_add(*overall),.5);corners=_corners(overall)
@@ -448,13 +457,13 @@ def write_or_verify_chapters(spec,glb,proof,source_sha,out,*,verify=False):
        plan.get('sourceStepCount')!=end-start+1 or plan.get('fps')!=fps):raise ValueError('chapter index plan binding mismatch')
    if prefix is not None:
     if plan.get('layoutPrefix')!=LAYOUT_PREFIX:raise ValueError('proven first layout prefix bypassed')
-   elif plan.get('semanticPolicy')!=SEMANTIC_POLICY:raise ValueError('chapter semantic policy missing')
+   elif plan.get('semanticPolicy') not in SEMANTIC_POLICIES:raise ValueError('chapter semantic policy missing')
    verify_teaching_plan(spec,plan,glb=glb,proof=proof)
   else:
    plan=prefix if prefix is not None else make_span(spec,glb,proof,start,end,fps,semantic_policy=SEMANTIC_POLICY)
    plan['stepsSha256']=source_sha
    path.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-  entry={'kind':'director','chapter':ordinal,'start':start,'end':end,'planFile':name,'planSha256':hashlib.sha256(path.read_bytes()).hexdigest(),'encodedFrameCount':len(plan['frames'])*24//fps,'policy':LAYOUT_PREFIX if prefix is not None else SEMANTIC_POLICY}
+  entry={'kind':'director','chapter':ordinal,'start':start,'end':end,'planFile':name,'planSha256':hashlib.sha256(path.read_bytes()).hexdigest(),'encodedFrameCount':len(plan['frames'])*24//fps,'policy':LAYOUT_PREFIX if prefix is not None else plan['semanticPolicy']}
   if first_layout_reason is not None:entry['firstLayoutNotApplicable']=first_layout_reason
   entries.append(entry)
   cursor=end

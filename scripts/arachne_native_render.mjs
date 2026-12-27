@@ -106,7 +106,7 @@ if(arg['--chapter-index']){
   throw Error('Selected render not bound to full chapter clock');
  presentationClock={kind:'verified-chapter-index-v1',chapterIndexSha256:sha(bytes),startFrame:selected.offset,endFrame:selected.offset+selected.entry.encodedFrameCount,totalFrames:pos};
 }
-const semanticPolicy=director?.semanticPolicy==='verified-chapter-semantic-v1';
+const semanticPolicy=['verified-chapter-semantic-v1','verified-chapter-semantic-v2'].includes(director?.semanticPolicy);
 // Full-chapter proof defaults to the same detail and placement as a chapter pilot;
 // no manual override is allowed to silently omit planned evidence.
 if((semanticPolicy||layoutPrefix)&&arg['--detail-steps']&&arg['--detail-steps']!=='auto')throw Error('Semantic chapter requires automatically derived detail scope');

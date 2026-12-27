@@ -151,6 +151,112 @@ def derive(spec):
     ans=families(spec['steps'])
     return {'scene':spec['scene'],'sourceSteps':len(spec['steps']),'groups':ans,'exactGrids':exact_grids(spec['steps']),'guiClaim':False,'source':'native params + mesh attributes + positions; layout inference only'}
 
+# An observed primitive template is a pacing hint, not an equivalent edit
+# command/UV claim. Members never cross a historical add receipt.
+def _mesh_template(doc,binary,step):
+    """Read ordered native positions + actual triangle indices; do not trust counts alone."""
+    import struct
+    from arachne_glb_bounds import _binary_payload,_position_rows
+    params=step['params'];size=params.get('size');shape=params.get('shape');bevel=params.get('bevel') or 0
+    if (shape not in ('cube','cylinder','sphere','cone') or params.get('radius') is not None
+            or not isinstance(size,list) or len(size)!=3
+            or not all(type(v) in (int,float) and math.isfinite(v) and v>0 for v in size)
+            or not math.isfinite(bevel) or bevel<0
+            or (bevel and (shape!='cube' or 2*bevel>=min(size)))):
+        return None
+    node=doc['nodes'][step['node']]
+    scale=node.get('scale',[1,1,1])
+    if len(scale)!=3 or any(v<=0 or not math.isfinite(v) for v in scale):return None
+    geo=step.get('teaching',{}).get('geometry',{})
+    primitives=doc['meshes'][node['mesh']]['primitives']
+    if len(primitives)!=1:return None
+    p=primitives[0];attrs=p['attributes']
+    if (p.get('mode',4)!=4 or 'indices' not in p or 'POSITION' not in attrs
+            or sorted(attrs)!=geo.get('attributes')):
+        return None
+    payload=_binary_payload(doc,binary)
+    rows=_position_rows(doc,payload,attrs['POSITION'])
+    a=doc['accessors'][p['indices']];v=doc['bufferViews'][a['bufferView']]
+    # Only the native tightly packed, integer indexed triangles need recognition.
+    width={5121:1,5123:2,5125:4}.get(a.get('componentType'))
+    count=a.get('count');offset=v.get('byteOffset',0)+a.get('byteOffset',0)
+    if (width is None or a.get('type')!='SCALAR' or a.get('sparse') or a.get('normalized')
+            or 'byteStride' in v or v.get('buffer')!=0 or type(count) is not int
+            or count<=0 or count%3 or offset%width or offset<0
+            or a.get('byteOffset',0)+count*width>v['byteLength'] or offset+count*width>len(payload)
+            or count//3!=geo.get('triangles') or len(rows)!=geo.get('vertexCount')):
+        return None
+    indices=tuple(x[0] for x in struct.iter_unpack({1:'<B',2:'<H',4:'<I'}[width],payload[offset:offset+count*width]))
+    if max(indices)>=len(rows):return None
+    # Bind also native logical face/vertex grouping, not just triangle counts.
+    topo=compact([indices,p.get('extras',{}).get('arachneFaceGroups'),
+                 doc['accessors'][attrs['POSITION']].get('extras',{}).get('arachneVertexGroups')])
+    topology=hashlib.sha256(topo.encode()).hexdigest()
+    points=[[x*scale[k] for k,x in enumerate(row)] for row in rows]
+    if any(abs(fn(row[k] for row in points)-sign*size[k]/2)>max(1e-7,size[k]*2e-6)
+           for k in range(3) for fn,sign in ((min,-1),(max,1))):return None
+    if bevel:
+        # A native non-clamped rounded cube's corner offsets depend on its
+        # physical bevel, not its aspect ratio. Preserve actual signed offsets,
+        # and exclude unsupported rounded profiles rather than force a fit.
+        tol=[max(3e-6,2e-7*d/bevel) for d in size]
+        displacements=[[((size[k]/2)-abs(x))/bevel for k,x in enumerate(row)] for row in points]
+        if any(not -tol[k]<=v<=1+tol[k] for row in displacements for k,v in enumerate(row)):return None
+        template=[(tuple(x>0 for x in row),tuple(d)) for row,d in zip(points,displacements)]
+        return 'fixed-bevel-corner-offsets',topology,template,tol
+    template=[(None,tuple(2*x/size[k] for k,x in enumerate(row))) for row in points]
+    return 'dimension-normalized-positions',topology,template,[2e-6]*3
+
+def _same_template(a,b):
+    if a[:2]!=b[:2] or len(a[2])!=len(b[2]):return False
+    tol=[x+y for x,y in zip(a[3],b[3])]
+    return all(sa==sb and all(abs(x-y)<=t for x,y,t in zip(pa,pb,tol))
+               for (sa,pa),(sb,pb) in zip(a[2],b[2]))
+
+def primitive_templates(spec,doc,binary,start,end,*,exclude=()):
+    """Same-receipt parameterized construction families, even when interleaved.
+    Only match actual indexed geometry to one anchor template (not transitive
+    chaining), so one altered member cannot erase a distinct construction.
+    """
+    candidates=collections.defaultdict(list)
+    steps=spec['steps']
+    for i in range(start,end+1):
+        if i in exclude:continue
+        st=steps[i-1];p=st['params'];prov=st.get('provenance',{})
+        if not all(type(prov.get(k)) is int for k in ('batch','historicalRevision','row')):continue
+        if len(p.get('rotation',[]))!=3 or not all(math.isfinite(x) for x in p['rotation']):continue
+        # Geometry scope is verified by native source/GLB binding in the caller.
+        fields={k:v for k,v in p.items() if k not in ('name','material','size','position','rotation')}
+        tpl=_mesh_template(doc,binary,st)
+        if tpl is None:continue
+        key=compact([st['chapter'],prov['batch'],prov['historicalRevision'],fields,tpl[:2]])
+        for cluster in candidates[key]:
+            if _same_template(tpl,cluster[0]):
+                cluster[1].append(i)
+                break
+        else:candidates[key].append((tpl,[i]))
+    result=[]
+    for clusters in candidates.values():
+        for tpl,ids in clusters:
+            # Parameter variation needs >=5 evidence-backed members; exact
+            # size already verified against the source vertices needs >=3.
+            if len(ids)<(3 if len({compact(steps[i-1]['params']['size']) for i in ids})==1 else 5):continue
+            reps={ids[0],ids[-1]};seen=set()
+            for i in ids:
+                p=steps[i-1]['params'];dims=p['size']
+                # Protect the first material and first dimensional-axis ordering
+                # even when the broad construction family shares the template.
+                for value in (('material',compact(p.get('material'))),
+                              ('axisOrder',tuple(sorted(range(3),key=lambda k:(dims[k],k))))):
+                    if value not in seen:seen.add(value);reps.add(i)
+            for name in ('size','rotation'):
+                for axis in range(3):
+                    for fn in (min,max):reps.add(fn(ids,key=lambda i:steps[i-1]['params'][name][axis]))
+            if len(reps)==len(ids):continue
+            result.append({'steps':ids,'protectedSteps':sorted(reps),'geometryMode':tpl[0],
+                           'topologySha256':tpl[1],'batch':steps[ids[0]-1]['provenance']['batch']})
+    return sorted(result,key=lambda g:g['steps'][0])
+
 if __name__=='__main__':
     for f in sys.argv[1:]:
         p=Path(f);spec=json.loads(p.read_text());result=derive(spec)

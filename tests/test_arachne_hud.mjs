@@ -23,6 +23,8 @@ test('candidate is explicitly unverified and never keys',()=>{
  assert.equal(archivedCandidate({...a,params:{shape:'cube',bevel:.001}}),null);
  assert.equal(archivedCandidate({...a,params:{shape:'ring',radius:.02}}),null);
  assert.equal(directorReason('boundary primitive'),'前序构件');
+ assert.equal(directorReason('family construction representative'),'同族代表件');
+ assert.equal(directorReason('verified repeated parameter pattern'),'重复参数构造');
 });
 
 import {hudTrust,compactHud,compactHudText,equivalentNativeRoute} from '../scripts/arachne_hud.mjs';
