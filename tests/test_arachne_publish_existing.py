@@ -134,6 +134,126 @@ class PublishExistingTest(unittest.TestCase):
         wrong=copy.deepcopy(m);wrong['frames'][1]['name']='wrong';write(wrong)
         with self.assertRaisesRegex(ValueError,'native state'):pub.verify_bundle(b,d,self.receipt)
 
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe') and shutil.which('node'),'requires ffmpeg/ffprobe/node')
+    def test_directed_intro_read_only_preflight_never_publication(self):
+        # Synthetic source/capture receipts; real FFmpeg clips and decoded pixels.
+        # This proves the media/retained-contract check, not native geometry.
+        b,d,body,encode,write,v=self.fixture_bundle(2)
+        data=pub.load(d/'steps.json');derived_proof=pub.load(d/'proof.json')
+        data.update(scene=self.scene,renderCamera=dict(projection='perspective'))
+        for step in data['steps']:step['teaching']=dict(geometry=dict(triangles=12))
+        pub.save(d/'steps.json',data);shutil.copyfile(d/'steps.json',b/'steps.json')
+        derived_proof.update(schema='arachne-full-derived-v1',allNonDerivedNumericPBRVerified=True,
+                             individualHistoricalFramesAvailable=False,chapters=1,stepsSha256=pub.sha(d/'steps.json'),
+                             nativeRenderMetadata=dict(editableManifestSha256='e'*64,registrationSha256='f'*64))
+        pub.save(d/'proof.json',derived_proof);shutil.copyfile(d/'proof.json',b/'source-proof.json')
+        body['source']['stepsSha256']=derived_proof['stepsSha256']
+        body.update(schema=pub.DIRECTED_MERGED,range={'start':1,'end':2},introFrameCount=0,introFrames=[],
+                    frameCount=2,renderedDistinctStates=2,publicReleaseEligible=False,decodedFramesCompared=48,
+                    durationSeconds=2,encodingPolicy='proof-cfr-no-b-v1')
+        body.pop('sampledFramesPerState')
+        for i,f in enumerate(body['frames']):f.update(startFrame=i*24,endFrame=(i+1)*24)
+        for sample in body['samples']:
+            f=body['frames'][sample['step']-1];sample.update(startFrame=f['startFrame'],endFrame=f['endFrame'])
+        body['shards'][0].update(decodedFramesCompared=48,directorPreviewSHA256='a'*64,
+                                 directorProofSHA256='b'*64,directorCameraPlanSHA256='c'*64)
+        index=dict(schema='arachne-native-chapter-index-v1',complete=False,sourceStepsSha256=body['source']['stepsSha256'],
+                   glbSha256=body['source']['glbSha256'],sourceTotalSteps=2,
+                   entries=[dict(kind='director',start=1,end=2,encodedFrameCount=48,
+                                 planFile='chapter-000001-000002.json',planSha256='c'*64)])
+        pub.save(b/'chapter-index.json',index)
+        body['presentationClock']=dict(kind='verified-chapter-index-v1',chapterIndexSha256=pub.sha(b/'chapter-index.json'),
+                                       startFrame=0,endFrame=48,totalFrames=48)
+        raw_body=subprocess.check_output(pub.thumbnail_args(v,1280,720,True)[0])
+        body['decodedThumbnailSHA256']=hashlib.sha256(raw_body).hexdigest()
+        pub.save(b/'body-manifest.json',body)
+        old=self.root/'body.mp4';v.rename(old)
+        prefix=self.root/'intro.mp4'
+        subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','color=gold:size=1280x720:rate=24:duration=3',
+                        '-c:v','libx264','-threads','1','-preset','ultrafast','-bf','0','-an',str(prefix)],check=True)
+        concat=self.root/'concat.txt';concat.write_text(f"file '{prefix}'\nfile '{old}'\n")
+        subprocess.run(['ffmpeg','-v','error','-f','concat','-safe','0','-i',str(concat),'-c','copy',str(v)],check=True)
+        ih,bh,jh=pub.decoded_intro_body(v,1280,720,72,48)
+        self.assertEqual(bh,body['decodedThumbnailSHA256'])
+        cover=b/'cover-frame0.png'
+        subprocess.run(['ffmpeg','-v','error','-i',str(v),'-frames:v','1',str(cover)],check=True)
+        source=dict(sourceKind='registered-scene',registeredScene=self.scene,sourceDerivedProofSha256=pub.sha(d/'proof.json'),
+                    sourceStepsSha256=body['source']['stepsSha256'],sourceGLBSha256=body['source']['glbSha256'],
+                    sourceArchiveSha256=body['source']['archiveSha256'])
+        geo=dict(geometryUnchanged=True,before=dict(sha256='9'*64,meshes=2,triangles=24),after=dict(sha256='9'*64,meshes=2,triangles=24))
+        rows=[];proof=[];intro_frames=[]
+        for i in range(72):
+            nh=hashlib.sha256(f'native {i}'.encode()).hexdigest();ch=hashlib.sha256(f'composite {i}'.encode()).hexdigest()
+            a=-7.5+15*i/71;rows.append(dict(index=i,angleDegrees=a,sha256=nh))
+            proof.append(dict(index=i,actualYawDegrees=a,nativeCaptureSha256=nh,compositeSha256=ch))
+            intro_frames.append(dict(file=f'intro-frames/{i+1:06d}.png',startFrame=i,endFrame=i+1,
+                                     nativeCaptureSha256=nh,sha256=ch))
+        capture=dict(schema='bams-arachne-native-intro-capture-v1',status='passed',frames=72,fps=24,seconds=3,
+                     sourceCamera=data['renderCamera'],geometry=geo,rows=rows,registeredParts=2,registeredChapters=1,
+                     sourceEditableManifestSha256='e'*64,sourceRegistrationSha256='f'*64,
+                     nativeRuntime=dict(version='0.4.0',sourceDirty=False,sourceCommit='33470d940a1320e71ec06b82cf1d9b911e504a4d'),
+                     nativeCliSha256='12145fec7310932343bb18101501071d2fd2ee3d21b5321cbd77c932eb7b68cf',**source)
+        pub.save(b/'intro-capture-report.json',capture)
+        hero=dict(schema='bams-arachne-hero-intro-v1',status='passed',frames=72,fps=24,seconds=3,
+                  captureReportSha256=pub.sha(b/'intro-capture-report.json'),v8GitBlob=pub.V8_BLOB,geometryInvariant=geo,
+                  distinctNativeCaptures=72,decodedParity=dict(samples=72,maxRGB8MAE=1,threshold=8),proof=proof,**source)
+        pub.save(b/'intro-report.json',hero)
+        def shift(rows):return [dict(x,startFrame=x['startFrame']+72,endFrame=x['endFrame']+72) for x in rows]
+        m=dict(body,introFrameCount=72,introFrames=intro_frames,encodedFrameCount=120,decodedFramesCompared=120,
+               durationSeconds=5,decodedThumbnailSHA256=jh,frames=shift(body['frames']),samples=shift(body['samples']),
+               video=dict(file=v.name,sha256=pub.sha(v),bytes=v.stat().st_size),
+               introProof=dict(bodyManifestSha256=pub.sha(b/'body-manifest.json'),bodyVideoSha256=body['video']['sha256'],
+                   introReportSha256=pub.sha(b/'intro-report.json'),captureReportSha256=pub.sha(b/'intro-capture-report.json'),
+                   introDecodedSha256=ih,bodyDecodedSha256=bh,joinedDecodedSha256=jh,
+                   coverFrame=0,coverSha256=pub.sha(cover),maxRGB8MAE=1))
+        write(m);before={p.name:pub.sha(p) for p in b.iterdir()}
+        result=json.loads(subprocess.check_output([sys.executable,str(Path(pub.__file__)),
+                     'preflight-directed-intro','--bundle',str(b),'--derived',str(d)]))
+        self.assertEqual(result['encodedFrames'],120);self.assertFalse(result['publicReleaseEligible'])
+        self.assertTrue(result['stillRequired'])
+        self.assertEqual({p.name:pub.sha(p) for p in b.iterdir()},before)
+        with self.assertRaisesRegex(ValueError,'proof-only'):
+            pub.verify_bundle(b,d,self.receipt)
+        write(dict(m,publicReleaseEligible=True))
+        with self.assertRaisesRegex(ValueError,'requires independently verified native intro'):
+            pub.verify_bundle(b,d,self.receipt)
+        with self.assertRaisesRegex(ValueError,'proof-only'):
+            pub.preflight_directed_intro(b,d)
+        # Recompute every transport checksum around the retained runtime receipt.
+        def with_runtime(r):
+            pub.save(b/'intro-capture-report.json',r);capture_sha=pub.sha(b/'intro-capture-report.json')
+            pub.save(b/'intro-report.json',dict(hero,captureReportSha256=capture_sha))
+            write(dict(m,introProof=dict(m['introProof'],captureReportSha256=capture_sha,
+                                        introReportSha256=pub.sha(b/'intro-report.json'))))
+        windows=dict(capture,nativeRuntime=dict(version='0.4.0',sourceDirty=False,platform='win32-x64',
+                     sourceCommit='9b5084f59ce06e45e129710192a976996c4f2f61'),
+                     nativeCliSha256='9005106c7e91d6506f4c9f87a3594907fca5bb7971872ec8ad10e15b60963b4f',
+                     nativePackage=dict(archiveSha256='a9ff0df6effb02dc69975e332644b166ce869364c379c1bd087f1a75eff395a2',
+                                        manifestSha256='dec295dd2e670ed8a66b25d4c3c794be03949f6a932b4ab809494a0d75c03106'))
+        with_runtime(windows)
+        self.assertFalse(pub.preflight_directed_intro(b,d)['publicReleaseEligible'])
+        # Both pinned platforms pass; an archive/manifest swap, a missing
+        # Windows descriptor, or Linux masquerading as Windows cannot.
+        no_package=dict(windows);no_package.pop('nativePackage')
+        for forged in (dict(capture,nativeCliSha256='0'*64),no_package,
+                       dict(capture,nativePackage=windows['nativePackage']),
+                       dict(windows,nativePackage=None),
+                       dict(windows,nativePackage=dict(windows['nativePackage'],archiveSha256='0'*64)),
+                       dict(windows,nativePackage=dict(windows['nativePackage'],manifestSha256='0'*64))):
+            with_runtime(forged)
+            with self.assertRaisesRegex(ValueError,'unapproved registered intro runtime'):
+                pub.preflight_directed_intro(b,d)
+        pub.save(b/'intro-capture-report.json',capture);pub.save(b/'intro-report.json',hero)
+        # A fully rehashed manifest cannot change actual offsets/decoded
+        # sequence/cover pixels unnoticed.
+        wrong=copy.deepcopy(m);wrong['frames'][0]['name']='other';write(wrong)
+        with self.assertRaisesRegex(ValueError,'timing or identity changed'):pub.preflight_directed_intro(b,d)
+        wrong=dict(m,decodedThumbnailSHA256='0'*64,introProof=dict(m['introProof'],joinedDecodedSha256='0'*64));write(wrong)
+        with self.assertRaisesRegex(ValueError,'decoded sequence differs'):pub.preflight_directed_intro(b,d)
+        subprocess.run(['ffmpeg','-v','error','-y','-i',str(old),'-frames:v','1',str(cover)],check=True)
+        wrong=dict(m,introProof=dict(m['introProof'],coverSha256=pub.sha(cover)));write(wrong)
+        with self.assertRaisesRegex(ValueError,'cover differs from actual'):pub.preflight_directed_intro(b,d)
+
     @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'),'requires ffmpeg/ffprobe')
     def test_three_state_full_allowed_but_smoke_or_gui_claim_rejected(self):
         b,d,m,encode,write,v=self.fixture_bundle(3)

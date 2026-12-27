@@ -232,6 +232,8 @@ def build_player(item, entries, attribution=None):
         '<div class="row"><label for="batch">原生批次</label><select id="batch" disabled></select>'
         '<button type="button" id="batchEnd" disabled>批次完成态</button></div>'
     ) if batch else ""
+    observe_control = ('' if preferred["row"].get("timingSchema", FIXED_MERGED) == DIRECTED_MERGED
+                       else '<label><input type="checkbox" id="observe" disabled>智能观摩（重复件快进）</label>')
     pause_label = "自动暂停" if batch else "逐件自动暂停"
     pause_unit = (
         '<label for="pauseUnit">暂停单位</label><select id="pauseUnit" disabled>'
@@ -255,7 +257,7 @@ def build_player(item, entries, attribution=None):
 <div class="row"><button id="prev" disabled aria-label="上一个部件">−1 步</button><button id="next" disabled aria-label="下一个部件">+1 步</button>
 <label for="stepInput">第</label><input id="stepInput" type="number" min="1" max="{data['totalSteps']}" step="1" value="1" disabled><button id="go" disabled>跳转</button></div>
 <div class="row"><button id="play" disabled>播放</button><label><input type="checkbox" id="practice" disabled>{pause_label}</label>{pause_unit}
-<label><input type="checkbox" id="observe" disabled>智能观摩（重复件快进）</label>
+{observe_control}
 <label for="speed">速度</label><select id="speed" disabled><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select>{formats}</div>
 <p class="note" id="observeInfo"></p>
 <p class="note" id="status" role="status">GUI 等效步骤未实证；不是原始键鼠录屏。</p>

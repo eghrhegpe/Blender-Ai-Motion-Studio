@@ -135,6 +135,7 @@ class FullPlayerTests(unittest.TestCase):
                     n=player.navigation(r,pp,ss)
                     self.assertEqual(n["observationRates"],[1,1])
                     self.assertEqual(n["timing"]["introFrameCount"],12)
+                    self.assertEqual(n["timing"]["sourceSchema"],m["schema"])
                     self.assertEqual(n["timing"]["steps"],[
                         dict(step=1,startFrame=12,endFrame=48),
                         dict(step=2,startFrame=48,endFrame=54)])
@@ -168,6 +169,9 @@ class FullPlayerTests(unittest.TestCase):
             self.assertEqual(got["defaultFormat"],"landscape")
             self.assertEqual(set(got["formats"]),{"landscape"})
             self.assertNotIn("observation",got)
+            html=player.build_player({"id":"n19","title":"fixture"},[portrait,landscape])["arachne/full/n19.html"].decode()
+            self.assertNotIn('id="observe"',html)
+            self.assertIn('id="observeInfo"',html)
             # Unavailable/rejected directed navigation does not hide a valid legacy portrait.
             bad=dict(landscape,navigation=None)
             self.assertEqual(data([portrait,bad])["defaultFormat"],"portrait")

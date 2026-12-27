@@ -25,7 +25,7 @@ class Video extends Element{
 }
 const semanticSrc=fs.readFileSync(join(__dirname,'../scripts/arachne_native_route.js'),'utf8');
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
-function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false,placement=false,variableTiming=false,badTiming=false}={}){
+function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false,placement=false,variableTiming=false,badTiming=false,bakedTiming=false}={}){
  const elems={},total=829;const video=new Video(badDuration?38.5:total);
  if(frameCallback){
   video.requestVideoFrameCallback=f=>{video.frameCallback=f};
@@ -37,6 +37,7 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  let cursor=variableTiming?12:0;
  const intervals=Array.from({length:total},(_,i)=>{const startFrame=cursor;cursor+=variableTiming?([36,12,48,6,1][i%5]):24;return {step:i+1,startFrame,endFrame:cursor};});
  data.timing={fps:24,complete:true,sourceStart:1,sourceEnd:total,totalSteps:total,introFrameCount:variableTiming?12:0,encodedFrameCount:cursor,steps:intervals};
+ if(bakedTiming)data.timing.sourceSchema='arachne-native-v8-directed-merged-v1';
  if(variableTiming&&!badDuration)video.duration=cursor/24;
  if(badTiming)data.timing.steps[2].startFrame++;
  if(both)data.formats.portrait={src:'n19-portrait.mp4',width:720,height:1280,download:'portrait.mp4'};
@@ -207,5 +208,54 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
 {
  const {elems:e}=load({variableTiming:true,badTiming:true,observe:true,batches:true});
  assert.equal(e.go.disabled,true);assert.match(e.status.textContent,/不一致/);
+}
+// Director PTS—not 250ms timeupdate—must paint the short state actually
+// displayed. Rounded-down CFR boundary timestamps still identify that state.
+{
+ const {elems:e,video:v,data,buttons}=load({variableTiming:true,bakedTiming:true,observe:true,noRepetitions:true,batches:true,both:true,frameCallback:true});
+ assert.equal(e.observe.disabled,true);assert.equal(e.observe.checked,false);
+ v.currentTime=4.5;e.play.click();
+ v._time=4.77;v.present(4.75-.0000001);
+ assert.equal(e.partName.textContent,'part5');assert.match(e.observeInfo.textContent,/1 帧 \/ 24 fps（0.042 秒）/);
+ // Continuous playhead has moved to part 6, but decoded frame 114 is
+ // still presented: timeupdate cannot steal the frame-indexed HUD.
+ v.advance(4.83);assert.equal(e.partName.textContent,'part5');
+ assert.equal(v.playbackRate,1);assert.equal(e.observe.checked,false);
+ v.present(1);assert.equal(e.partName.textContent,'part5');
+ v.present(115/24-.0000001);assert.equal(e.partName.textContent,'part6');
+ assert.match(e.observeInfo.textContent,/36 帧/);
+ const stale=v.frameCallback;
+ e.stepInput.value='5';e.go.click();assert.equal(e.partName.textContent,'part5');
+ e.play.click();v._time=115/24+.01;stale(0,{mediaTime:115/24});
+ assert.equal(e.partName.textContent,'part5'); // old callback generation
+ v.present(115/24);assert.equal(e.partName.textContent,'part6');
+ // Navigation targets the frame being shown, not an ahead clock.
+ v.advance(7);assert.equal(e.partName.textContent,'part6');e.next.click();
+ const part7=data.timing.steps[6];assert.equal(v.currentTime,(part7.startFrame+part7.endFrame)/48);
+ // Whole chapter / batch navigation and format switching retain the exact
+ // projected midpoint, not a synthetic fixed integer second.
+ e.batch.value='2';e.batch.onchange();e.batchEnd.click();
+ const last=data.timing.steps[249];assert.equal(v.currentTime,(last.startFrame+last.endFrame)/48);
+ buttons[1].click();assert.equal(v.currentTime,(last.startFrame+last.endFrame)/48);assert.equal(v.videoWidth,720);
+ e.chapter.value='3';e.chapter.onchange();const ch=data.timing.steps[500];
+ assert.equal(v.currentTime,(ch.startFrame+ch.endFrame)/48);
+ // Practice pauses at members even if a coarse callback skipped their interval.
+ e.stepInput.value='4';e.go.click();e.practice.checked=true;e.practice.onchange();
+ e.play.click();v.advance(5.1);
+ assert.equal(v.paused,true);const part5=data.timing.steps[4];assert.equal(v.currentTime,(part5.startFrame+part5.endFrame)/48);
+ assert.equal(e.partName.textContent,'part5');
+}
+// Even malformed old rate metadata cannot activate a second fast-forward.
+{
+ const {elems:e,video:v}=load({variableTiming:true,bakedTiming:true,observe:true});
+ assert.equal(e.observe.checked,false);assert.equal(e.observe.disabled,true);
+ assert.match(e.observeInfo.textContent,/片头不计入建模步骤/);
+ e.play.click();v.advance(2.1);assert.equal(v.playbackRate,1);
+}
+// No rVFC? Honest coarse fallback still indexes the same encoded frame map.
+{
+ const {elems:e,video:v}=load({variableTiming:true,bakedTiming:true,observe:true,batches:true});
+ e.play.click();v.advance(4.76);assert.equal(e.partName.textContent,'part5');
+ assert.match(e.observeInfo.textContent,/1 帧/);assert.equal(v.playbackRate,1);
 }
 console.log('Full-player runtime: navigation, exact pause, mismatches, format sync, batch/annex, observation boundary guard, frame and coarse fallbacks passed');

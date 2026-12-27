@@ -16,6 +16,9 @@ const timingValid=timing?.complete===true&&timing?.fps===fps&&fps===24&&
   r.startFrame===(i?rows[i-1].endFrame:timing.introFrameCount)&&r.endFrame>r.startFrame)&&
  rows.at(-1).endFrame===timing.encodedFrameCount;
 const duration=timingValid?timing.encodedFrameCount/fps:0;
+const bakedTiming=timing?.sourceSchema==='arachne-native-v8-directed-merged-v1';
+let shownMediaTime=null,frameGeneration=0,pendingFrame=null;
+const displayTime=()=>!v.paused&&shownMediaTime!==null?shownMediaTime:v.currentTime;
 const stepStart=i=>rows[i-1].startFrame/fps;
 const stepEnd=i=>rows[i-1].endFrame/fps;
 const midpoint=i=>(rows[i-1].startFrame+rows[i-1].endFrame)/(2*fps);
@@ -38,7 +41,7 @@ function add(dl,label,value){if(value===undefined||value===null)return;
  const row=document.createElement('div');row.append(e('dt',label),e('dd',Array.isArray(value)?value.join(' × '):typeof value==='object'?JSON.stringify(value):String(value)));dl.append(row)}
 const observe=$('observe'), hud=$('teachingHUD'), observeInfo=$('observeInfo');
 const rates=data.observationRates;
-const canObserve=Array.isArray(rates)&&rates.length===total&&rates.every(r=>r===1||r===4)&&rates.includes(4);
+const canObserve=!bakedTiming&&Array.isArray(rates)&&rates.length===total&&rates.every(r=>r===1||r===4)&&rates.includes(4);
 // Watch defaults to the proven observation pace. Explicit practice and manual
 // speed changes still opt out; never re-enable it on a seek or format switch.
 if(observe)observe.checked=Boolean(canObserve&&!$('practice').checked);
@@ -63,7 +66,7 @@ function observationCadence(t){
 }
 const shapeLabels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',ring:'圆环',cone:'圆锥体'};
 const nums=value=>Array.isArray(value)?value.map(n=>typeof n==='number'?String(Number(n.toPrecision(6))):String(n)).join(' / '):String(value);
-function renderHUD(s){
+function renderHUD(s,i){
  if(!hud)return;
  const a=s.params,g=s.gui||{};
  if(s.annex){hud.replaceChildren(e('strong','独立材质派生'),e('span','影响 '+a.affectedPanels+' 块面板 · 非新增部件'));return;}
@@ -72,7 +75,7 @@ function renderHUD(s){
  const field=(name,value,unit='')=>{if(value!==undefined&&value!==null)spans.push(e('span',name+' '+nums(value)+unit));};
  const semantic=globalThis.ARACHNE_NATIVE_ROUTE;
  const dimension=semantic?.nativeDimensionText(s);
- const showRoute=v.paused||!smart()||rates?.[at(v.currentTime)-1]!==4;
+ const showRoute=v.paused||!smart()||rates?.[i-1]!==4;
  const scoped=showRoute?semantic?.equivalentNativeRoute(s):null;
  const withArchivedNotes={...s,gui:{...g,notes:(s.guiNoteIds||[]).map(i=>(data.guiNotes||[])[i])}};
  const placement=scoped?semantic?.nativePlacementText(withArchivedNotes):null;
@@ -107,7 +110,15 @@ function cadence(reset=false,frameTime=v.currentTime){
  }
  const desired=pace?pace.rate:(reset?Number($('speed').value||1):v.playbackRate);
  if(v.playbackRate!==desired){try{v.playbackRate=desired;}catch{if(observe)observe.checked=false;status('浏览器不支持该观摩速度，已恢复手动速度。');try{v.playbackRate=Number($('speed').value||1);}catch{}}}
- if(observeInfo){const msg=smart()?'智能观摩：'+desired+'× · '+pace.reason+'；原片及步骤不变':'';if(observeInfo.textContent!==msg)observeInfo.textContent=msg;}
+ if(observeInfo){
+  const i=at(displayTime());
+  // A directed film already encodes the rhythm. Show its verified hold, not
+  // another name-based rate or a fabricated representative classification.
+  const baked=bakedTiming&&timingValid?(i?'导演节奏已编码 · 本件 '+(rows[i-1].endFrame-rows[i-1].startFrame)+' 帧 / '+fps+' fps（'+((rows[i-1].endFrame-rows[i-1].startFrame)/fps).toFixed(3)+' 秒）':
+   '导演节奏已编码 · 片头不计入建模步骤'):'';
+  const msg=baked|| (smart()?'智能观摩：'+desired+'× · '+pace.reason+'；原片及步骤不变':'');
+  if(observeInfo.textContent!==msg)observeInfo.textContent=msg;
+ }
 }
 function renderDetail(s,c,b){
  const p=$('params');p.replaceChildren();p.append(e('p',c.cue));
@@ -137,10 +148,10 @@ function renderDetail(s,c,b){
  for(const id of s.guiNoteIds)notes.append(e('li',data.guiNotes[id]));p.append(notes);}
  p.append(e('p',data.perPartReplayVerified?'已验证逐件 CLI（需先按离线包顺序准备工程与前序步骤）：':'真实逐件 CLI 配方，未逐件执行验证：'),e('code',s.cli));
 }
-function refreshHUD(){if(valid&&!switching&&!v.seeking){const i=at(v.currentTime);if(i>0)renderHUD(data.parts[i-1]);}}
+function refreshHUD(){if(valid&&!switching&&!v.seeking){const i=at(displayTime());if(i>0)renderHUD(data.parts[i-1],i);}}
 function update(){if(!valid||switching||v.seeking)return;
- const i=at(v.currentTime);
- $('counter').textContent=(i?i+'/'+total:'片头')+' · '+fmt(v.currentTime)+' / '+fmt(duration);
+ const shownTime=displayTime(),i=at(shownTime);
+ $('counter').textContent=(i?i+'/'+total:'片头')+' · '+fmt(shownTime)+' / '+fmt(duration);
  $('play').textContent=v.paused?'播放':'暂停';$('prev').disabled=i<=1;$('next').disabled=i>=total;
  if(hasBatches)$('batchEnd').disabled=i===0;
  if(i===0){
@@ -150,7 +161,7 @@ function update(){if(!valid||switching||v.seeking)return;
   cadence();return;
  }
  const s=data.parts[i-1],c=data.chapters.find(x=>x.index===s.chapter);
- if(shown!==i){shown=i;renderHUD(s);$('partName').textContent=s.name;if(document.activeElement!==$('stepInput'))$('stepInput').value=i;
+ if(shown!==i){shown=i;renderHUD(s,i);$('partName').textContent=s.name;if(document.activeElement!==$('stepInput'))$('stepInput').value=i;
  const fact=s.teachingFact;
  // The validated fact is authoritative about *original* history, separate
  // from micro-CLI replay status and the scoped UI-candidate cards.
@@ -164,7 +175,7 @@ function finishSwitch(){const q=pending;if(!q)return;pending=null;switching=fals
  $('fullDownload').href=data.formats[currentFormat].download;update();
  status(q.failed?'另一画幅无法读取，已恢复原画幅。':'');
  if(!q.paused)v.play().catch(()=>status('请手动继续播放。'));}
-function mediaError(message){armed=null;valid=false;
+function mediaError(message){armed=null;valid=false;resetFrameCursor();
  if(pending&&!pending.failed){pending.failed=true;pending.seeking=false;currentFormat=pending.from;
   status('正在恢复原画幅…');v.src=data.formats[currentFormat].src;v.load();return;}
  pending=null;switching=false;disable(true);status(message);}
@@ -199,22 +210,51 @@ if(hasBatches){
   const opt=e('option',label);opt.value=b.index;$('batch').append(opt);
  }
  $('batch').onchange=()=>{const b=units.find(b=>String(b.index)===$('batch').value);if(b)seekStep(b.start+1);};
- $('batchEnd').onclick=()=>{const b=batchAt(at(v.currentTime));if(b)seekStep(b.end);};
+ $('batchEnd').onclick=()=>{const b=batchAt(at(displayTime()));if(b)seekStep(b.end);};
  $('pauseUnit').onchange=()=>{armed=null;arm();};
 }
 $('chapter').onchange=()=>{const c=data.chapters.find(c=>String(c.index)===$('chapter').value);if(c)seekStep(c.start+1);};
-$('prev').onclick=()=>seekStep(at(v.currentTime)-1);$('next').onclick=()=>seekStep(at(v.currentTime)+1);
+$('prev').onclick=()=>seekStep(at(displayTime())-1);$('next').onclick=()=>seekStep(at(displayTime())+1);
 $('go').onclick=()=>{const i=Number($('stepInput').value);if(Number.isInteger(i)&&i>=1&&i<=total)seekStep(i);else status('请输入 1–'+total+' 的整数步。');};
 $('stepInput').onkeydown=ev=>{if(ev.key==='Enter')$('go').click();};$('play').onclick=play;
 $('practice').onchange=()=>{armed=null;if(observe){if($('practice').checked)observe.checked=false;observe.disabled=!canObserve||$('practice').checked;}cadence(true);refreshHUD();arm();};$('speed').onchange=()=>{if(observe)observe.checked=false;cadence(true);refreshHUD();};
 if(observe)observe.onchange=()=>{cadence(true);refreshHUD();};
-v.addEventListener('loadedmetadata',metadata);v.addEventListener('error',()=>mediaError('完整视频无法加载，请使用下载入口。'));
+v.addEventListener('loadedmetadata',()=>{resetFrameCursor();metadata();queueFrame();});v.addEventListener('error',()=>mediaError('完整视频无法加载，请使用下载入口。'));
 v.addEventListener('timeupdate',()=>{maybeStop(v.currentTime);update();});
-v.addEventListener('play',()=>{committed=null;status();arm();update();refreshHUD();});v.addEventListener('pause',()=>{armed=null;update();refreshHUD();});
-v.addEventListener('seeking',()=>{armed=null;if(committed!==null&&Math.abs(v.currentTime-committed)>.03)committed=null;if(valid)status('定位到真实帧…');});v.addEventListener('seeked',()=>{if(pending?.seeking&&valid){finishSwitch();return}arm();update();if(valid)status(committed!==null?committedMessage():'');});
-v.addEventListener('ended',()=>{armed=null;update();});
-if(frameCadence){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);if(smart())cadence(false,meta.mediaTime);v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}
-document.addEventListener?.('visibilitychange',()=>{if(smart())cadence();});
+v.addEventListener('play',()=>{committed=null;resetFrameCursor();status();arm();update();refreshHUD();queueFrame();});v.addEventListener('pause',()=>{armed=null;resetFrameCursor();update();refreshHUD();queueFrame();});
+v.addEventListener('seeking',()=>{armed=null;resetFrameCursor();if(committed!==null&&Math.abs(v.currentTime-committed)>.03)committed=null;if(valid)status('定位到真实帧…');});v.addEventListener('seeked',()=>{queueFrame();if(pending?.seeking&&valid){finishSwitch();return}arm();update();if(valid)status(committed!==null?committedMessage():'');});
+v.addEventListener('ended',()=>{armed=null;resetFrameCursor();update();queueFrame();});
+// A shortest director state may occupy fewer frames than one timeupdate
+// interval. For directed films read presented CFR frame PTS, then keep all
+// HUD/counter/next/prev navigation anchored to that same half-open interval.
+// Invalidate callbacks on seek/format/play events; ignore distant stale PTS.
+function resetFrameCursor(){
+ shownMediaTime=null;
+ if(!bakedTiming||!frameCadence)return;
+ frameGeneration++;
+ if(pendingFrame!==null&&typeof v.cancelVideoFrameCallback==='function')v.cancelVideoFrameCallback(pendingFrame);
+ pendingFrame=null;
+}
+function queueFrame(){
+ if(!bakedTiming||!frameCadence||pendingFrame!==null||v.seeking)return;
+ const generation=frameGeneration;
+ pendingFrame=v.requestVideoFrameCallback((_now,meta)=>{
+  if(generation!==frameGeneration)return;
+  pendingFrame=null;
+  const pts=meta.mediaTime,frame=Math.round(pts*fps);
+  if(valid&&!switching&&!v.seeking&&!v.paused&&Number.isFinite(pts)&&frame>=0&&frame<timing.encodedFrameCount&&
+     Math.abs(pts*fps-frame)<.001&&Math.abs(pts-v.currentTime)<=.25*Math.max(1,Math.abs(v.playbackRate))+1/fps&&
+     (shownMediaTime===null||frame/fps>=shownMediaTime)){
+   // Media timestamps can round down by microseconds at exact frame boundaries.
+   // The nearest integer frame here is justified by verified 24 fps CFR.
+   shownMediaTime=frame/fps;maybeStop(shownMediaTime);update();
+  }
+  if(generation===frameGeneration)queueFrame();
+ });
+}
+if(bakedTiming)queueFrame();
+else if(frameCadence){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);if(smart())cadence(false,meta.mediaTime);v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}
+document.addEventListener?.('visibilitychange',()=>{if(bakedTiming){resetFrameCursor();queueFrame();update();}else if(smart())cadence();});
 for(const b of document.querySelectorAll('[data-format]'))b.onclick=()=>{
  const f=b.dataset.format;if(!valid||switching||f===currentFormat||!data.formats[f])return;
  pending={from:currentFormat,time:v.currentTime,paused:v.paused,rate:v.playbackRate,failed:false,seeking:false};

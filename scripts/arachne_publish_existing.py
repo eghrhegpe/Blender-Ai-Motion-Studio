@@ -8,9 +8,10 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import zipfile
 
-from arachne_v8_bundle import check_sums, video_probe
+from arachne_v8_bundle import check_sums, video_probe, source as derived_source, retained_chapter_index, thumbnail_args
 from arachne_timing_projection import FPS, FIXED_MERGED, DIRECTED_MERGED, from_manifest, MAX_EVIDENCE_BYTES
 
 WORKFLOW_PATH = '.github/workflows/arachne-full-release.yml'
@@ -162,6 +163,159 @@ def verify_bundle(bundle,derived,receipt):
     return {**receipt,'complete':True,'video':video,'totalSteps':total,'renderedSteps':total,'fps':FPS,'width':w,'height':h,'durationSeconds':duration,'timingSchema':manifest['schema'],'encodedFrameCount':encoded,'sourceZipSha256':proof['catalogInputs']['source.zip']['sha256'],'sourceArchiveSha256':source['archiveSha256'],'sourceTutorialZipSha256':tutorial['sha256'],'manifestSHA256':sha(bundle/'frame-manifest.json'),'checksumManifestSHA256':sha(bundle/'SHA256SUMS')}
 
 
+
+def decoded_intro_body(video,w,h,lead,count):
+    """One independent streaming decode: prefix, body and joined digest."""
+    argv,tw,th=thumbnail_args(video,w,h,True)
+    joined=hashlib.sha256(); segments=[];size=tw*th*3
+    with subprocess.Popen(argv,stdout=subprocess.PIPE) as proc:
+        for n in (lead,count):
+            remaining=n*size; local=hashlib.sha256()
+            while remaining:
+                data=proc.stdout.read(min(remaining,size*64))
+                require(data,'truncated decoded intro/body sequence')
+                remaining-=len(data);local.update(data);joined.update(data)
+            segments.append(local.hexdigest())
+        require(not proc.stdout.read(1) and proc.wait()==0,'unexpected decoded intro/body extent')
+    return (*segments,joined.hexdigest())
+
+
+def preflight_directed_intro(bundle,derived):
+    """Independent read-only media/retained-proof check; NEVER publication.
+
+    It deliberately does not replace the native verifier or GitHub workflow
+    identity gate. Retained reports bind captures but do not contain the raw
+    native pixels, individual shard receipts or a real execution attestation.
+    """
+    check_sums(bundle)
+    required=('steps.json','source-proof.json','frame-manifest.json','body-manifest.json',
+              'chapter-index.json','intro-report.json','intro-capture-report.json')
+    require(all((bundle/n).is_file() and 0<(bundle/n).stat().st_size<=MAX_EVIDENCE_BYTES
+                for n in required),'missing/oversized retained full-proof evidence')
+    data,proof,total,digests=derived_source(derived)
+    require(proof.get('schema')=='arachne-full-derived-v1' and data.get('scene')==proof.get('scene') and
+            proof.get('allOriginalNodeMappingsVerified') is True and
+            proof.get('allNonDerivedNumericPBRVerified') is True and
+            proof.get('individualHistoricalFramesAvailable') is False and
+            isinstance(data.get('renderCamera'),dict),'unverified registered derived source')
+    sb=(derived/'steps.json').read_bytes();pb=(derived/'proof.json').read_bytes()
+    require((bundle/'steps.json').read_bytes()==sb and (bundle/'source-proof.json').read_bytes()==pb,
+            'derived source bytes differ from retained proof')
+    m=load(bundle/'frame-manifest.json');body=load(bundle/'body-manifest.json')
+    mt,bt=from_manifest(sb,m),from_manifest(sb,body)
+    lead=mt['introFrameCount'];count=bt['encodedFrameCount']
+    for x,t in ((m,mt),(body,bt)):
+        require(x.get('schema')==DIRECTED_MERGED and x.get('mode')=='full' and t['complete'] and
+                x.get('publicReleaseEligible') is False and x.get('scene')==proof['scene'] and
+                x.get('source')==digests and x.get('layout')=='landscape' and
+                (x.get('width'),x.get('height'),x.get('fps'))==(1280,720,FPS) and
+                t['sourceStart']==1 and t['sourceEnd']==total and
+                x.get('encodingPolicy')=='proof-cfr-no-b-v1' and
+                x.get('mergedDecodedSampleParity') is True and
+                x.get('decodedFramesCompared')==t['encodedFrameCount'],
+                'requires complete proof-only landscape director bundle')
+    require(lead==72 and bt['introFrameCount']==0 and mt['encodedFrameCount']==lead+count,
+            'intro/body exact extent mismatch')
+    require(retained_chapter_index(derived,bundle,body,bt,digests)==bundle/'chapter-index.json',
+            'complete verified chapter index required')
+    require(m.get('presentationClock')==body.get('presentationClock') and m.get('shards')==body.get('shards'),
+            'body chapter clock/shard lineage changed')
+    def shifted(rows):
+        return [dict(x,startFrame=x['startFrame']+lead,endFrame=x['endFrame']+lead) for x in rows]
+    require(m['frames']==shifted(body['frames']) and m['samples']==shifted(body['samples']),
+            'body capture/sample timing or identity changed')
+    first={};seen=set()
+    for f in body['frames']:first.setdefault(f['step'],f)
+    for sample in body['samples']:
+        n=sample['step'];name=f'sample-{n:06d}.png';f=first[n]
+        require(n not in seen and sample['file']==name and sample['sha256']==sha(bundle/name)==f['sha256'] and
+                (sample['startFrame'],sample['endFrame'])==(f['startFrame'],f['endFrame']),'body sample evidence mismatch')
+        seen.add(n)
+    require(1 in seen and total in seen,'missing opening/final body sample')
+    ip=m.get('introProof') or {};hero=load(bundle/'intro-report.json');capture=load(bundle/'intro-capture-report.json')
+    require(ip.get('bodyManifestSha256')==sha(bundle/'body-manifest.json') and
+            ip.get('bodyVideoSha256')==body['video']['sha256'] and
+            ip.get('introReportSha256')==sha(bundle/'intro-report.json') and
+            ip.get('captureReportSha256')==sha(bundle/'intro-capture-report.json')==hero.get('captureReportSha256'),
+            'intro/retained receipt hash mismatch')
+    source_fields=dict(sourceKind='registered-scene',registeredScene=proof['scene'],
+                       sourceDerivedProofSha256=hashlib.sha256(pb).hexdigest(),
+                       sourceStepsSha256=digests['stepsSha256'],sourceGLBSha256=digests['glbSha256'],
+                       sourceArchiveSha256=digests['archiveSha256'])
+    require(hero.get('schema')=='bams-arachne-hero-intro-v1' and
+            capture.get('schema')=='bams-arachne-native-intro-capture-v1' and
+            all(x.get('status')=='passed' and x.get('frames')==lead and x.get('fps')==FPS and x.get('seconds')==3
+                and all(x.get(k)==v for k,v in source_fields.items()) for x in (hero,capture)) and
+            capture.get('sourceCamera')==data['renderCamera'] and hero.get('v8GitBlob')==V8_BLOB and
+            capture.get('registeredParts')==proof['parts'] and capture.get('registeredChapters')==proof['chapters'] and
+            all(digest(capture.get(k)) and capture[k]==proof['nativeRenderMetadata'][p]
+                for k,p in (('sourceEditableManifestSha256','editableManifestSha256'),
+                            ('sourceRegistrationSha256','registrationSha256'))),
+            'registered intro receipt source mismatch')
+    # Reuse the native runtime's sole pin policy; this checks the retained
+    # receipt's tuple, not the original host executable or capture bytes.
+    pin_code="""import fs from 'node:fs'; const {registeredIntroRuntimeAllowed}=await import(process.argv[1]);
+const r=JSON.parse(fs.readFileSync(0,'utf8')), build=r.nativeRuntime;
+const windows=['windows-x64','win32-x64'].includes(build?.platform), pkg=r.nativePackage;
+if(Object.hasOwn(r,'nativePackage')!==windows)process.exit(1);
+if(!windows&&build?.platform!==undefined&&build.platform!=='linux-x64')process.exit(1);
+if(windows&&(!pkg||Array.isArray(pkg)||typeof pkg!=='object'||
+  Object.keys(pkg).sort().join(',')!=='archiveSha256,manifestSha256'))process.exit(1);
+const descriptor=windows?{platform:'windows-x64',version:build.version,sourceCommit:build.sourceCommit,
+  archiveSha256:pkg.archiveSha256,manifestSha256:pkg.manifestSha256}:null;
+if(!registeredIntroRuntimeAllowed(build,r.nativeCliSha256,descriptor,windows?'win32':'linux'))process.exit(1);"""
+    pin_module=Path(__file__).resolve().with_name('arachne_native_intro_runtime.mjs').as_uri()
+    require(subprocess.run(['node','--input-type=module','-e',pin_code,pin_module],
+                input=json.dumps(capture),text=True).returncode==0,'unapproved registered intro runtime receipt')
+    geometry=capture.get('geometry') or {};inventory=geometry.get('before') or {}
+    require(geometry.get('geometryUnchanged') is True and geometry.get('before')==geometry.get('after') and
+            geometry==hero.get('geometryInvariant') and hero.get('distinctNativeCaptures')==lead and
+            digest(inventory.get('sha256')) and type(inventory.get('meshes')) is int and
+            inventory['meshes']>=proof['parts'] and
+            inventory.get('triangles')==sum(s['teaching']['geometry']['triangles'] for s in data['steps']),
+            'intro geometry receipt mismatch')
+    rows=capture.get('rows');claimed=hero.get('proof')
+    require(isinstance(rows,list) and isinstance(claimed,list) and len(rows)==len(claimed)==len(m['introFrames'])==lead,
+            'missing native intro capture lineage')
+    expected_frames=[];native=set()
+    for i,(r,h) in enumerate(zip(rows,claimed)):
+        hd=r.get('sha256');angle=r.get('angleDegrees')
+        require(r.get('index')==h.get('index')==i and digest(hd) and hd==h.get('nativeCaptureSha256') and
+                hd not in native and digest(h.get('compositeSha256')) and
+                type(angle) in (int,float) and abs(angle-(-7.5+15*i/(lead-1)))<1e-6 and
+                h.get('actualYawDegrees')==angle,'intro ordered capture receipt mismatch')
+        native.add(hd)
+        expected_frames.append(dict(file=f'intro-frames/{i+1:06d}.png',startFrame=i,endFrame=i+1,
+                    nativeCaptureSha256=hd,sha256=h['compositeSha256']))
+    require(m['introFrames']==expected_frames,'intro capture rows differ from retained receipt')
+    require(hero.get('decodedParity',{}).get('samples')==lead and
+            hero.get('decodedParity',{}).get('threshold')==8 and
+            type(hero.get('decodedParity',{}).get('maxRGB8MAE')) in (int,float) and
+            0<=hero['decodedParity']['maxRGB8MAE']<=8 and
+            type(ip.get('maxRGB8MAE')) in (int,float) and 0<=ip['maxRGB8MAE']<=8,
+            'intro decoded parity receipt mismatch')
+    expected=f"{scene_id(proof['scene'])}-full-landscape.mp4";video=bundle/expected
+    require(m['video']['file']==body['video']['file']==expected and
+            m['video']['bytes']==video.stat().st_size and m['video']['sha256']==sha(video),'joined video SHA/size mismatch')
+    probe=video_probe(video,lead+count,1280,720)
+    require(probe['streams'][0].get('has_b_frames')==0,'joined proof must use no-B-frame encoding')
+    prefix_hash,body_hash,joined_hash=decoded_intro_body(video,1280,720,lead,count)
+    require(prefix_hash==ip.get('introDecodedSha256') and body_hash==ip.get('bodyDecodedSha256')==body.get('decodedThumbnailSHA256') and
+            joined_hash==ip.get('joinedDecodedSha256')==m.get('decodedThumbnailSHA256'),'joined decoded sequence differs from retained proof')
+    cover=bundle/'cover-frame0.png'
+    require(ip.get('coverFrame')==0 and ip.get('coverSha256')==sha(cover),'cover receipt mismatch')
+    from PIL import Image
+    with Image.open(cover) as im:
+        require(im.format=='PNG' and im.size==(1280,720),'cover format/size mismatch')
+        rgb=im.convert('RGB').tobytes()
+    decoded=subprocess.check_output(['ffmpeg','-v','error','-threads','1','-i',str(video),'-frames:v','1',
+               '-f','rawvideo','-pix_fmt','rgb24','-'])
+    require(decoded==rgb,'cover differs from actual decoded frame zero')
+    return dict(status='passed',scope='retained proof and joined media preflight only',publicReleaseEligible=False,
+                scene=proof['scene'],source=digests,introFrames=lead,bodyFrames=count,encodedFrames=lead+count,
+                decodedThumbnailSHA256=joined_hash,coverSha256=sha(cover),
+                stillRequired=['native raw captures/composites and independent shard verification lineage',
+                               'trusted production workflow, immutable artifact identity and existing publication gate'])
 def require_absent_release(release_pages,tag):
     require(not any(r['tag_name']==tag for page in release_pages for r in page),'tag already has a draft or published release; no overwrite')
 
@@ -171,11 +325,13 @@ def main():
     q=sub.add_parser('resolve');q.add_argument('--repo',required=True);q.add_argument('--run-id',type=int,required=True);q.add_argument('--scene',required=True);q.add_argument('--format',required=True);q.add_argument('--workflow',type=Path,required=True);q.add_argument('--run',type=Path,required=True);q.add_argument('--artifacts',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
     q=sub.add_parser('extract');q.add_argument('--archive',type=Path,required=True);q.add_argument('--receipt',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
     q=sub.add_parser('verify');q.add_argument('--bundle',type=Path,required=True);q.add_argument('--derived',type=Path,required=True);q.add_argument('--receipt',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
+    q=sub.add_parser('preflight-directed-intro');q.add_argument('--bundle',type=Path,required=True);q.add_argument('--derived',type=Path,required=True)
     q=sub.add_parser('absent-release');q.add_argument('--releases',type=Path,required=True);q.add_argument('--receipt',type=Path,required=True)
     a=p.parse_args()
     if a.cmd=='resolve':save(a.out,resolve_run(a.repo,a.run_id,a.scene,a.format,load(a.workflow),load(a.run),load(a.artifacts)))
     elif a.cmd=='extract':safe_extract(a.archive,a.out,load(a.receipt))
     elif a.cmd=='verify':save(a.out,verify_bundle(a.bundle,a.derived,load(a.receipt)))
+    elif a.cmd=='preflight-directed-intro':print(json.dumps(preflight_directed_intro(a.bundle,a.derived),ensure_ascii=False,indent=2))
     else:require_absent_release(load(a.releases),load(a.receipt)['tag'])
 
 
