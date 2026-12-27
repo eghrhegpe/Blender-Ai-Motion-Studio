@@ -12401,6 +12401,57 @@
       "native_archive_in_release": true
     },
     {
+      "kind": "source-viewer-v1",
+      "course": "opus-park",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-opus-park-V1"
+      },
+      "viewer": {
+        "html": "index.html"
+      },
+      "assets": {
+        "LICENSE.upstream": {
+          "sha256": "27efc63b7be9b659fe961186d1c54ecd79ad17bab9d7c21e84d2d1d494189e4b",
+          "size": 1066
+        },
+        "audit.json": {
+          "sha256": "52d2c2e19c59d6cee21dec89d089f32d222a143738274b21fd10b14f69a03206",
+          "size": 16512
+        },
+        "checksums.json": {
+          "sha256": "765f53176c3831057cb012c0fa6802a407af1c85eddd7d674cbf26ae103e8881",
+          "size": 514
+        },
+        "course.json": {
+          "sha256": "df15be2aabe65c9e66ed35807b1d59f9bbb4a28c9e144f2ce620f7f7bc31b1fa",
+          "size": 11572
+        },
+        "index.html": {
+          "sha256": "119fbf01d05f4870b547ee3a4c4a3f1e543ac1aadbb4a98cfe416c82bbf0d855",
+          "size": 5161
+        },
+        "park.html": {
+          "sha256": "69e8dfc5acdc5714b1767c1655d9a55a803a4fed719c2e14e2ac1c764abc7157",
+          "size": 1784586
+        },
+        "source.json": {
+          "sha256": "b5f633363fc4ec6833fd37a2620e4a8f9f07d7af47190adfd7e039745f9b8b42",
+          "size": 981
+        }
+      },
+      "attachments": [
+        "LICENSE.upstream",
+        "audit.json",
+        "checksums.json",
+        "course.json",
+        "park.html",
+        "source.json"
+      ]
+    },
+    {
       "course": "quarry-procedural",
       "version": "V1",
       "source": {
