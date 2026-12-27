@@ -72,3 +72,17 @@ test('dense native dimensions reflow in a 122px rail with unchanged model scale 
  assert.notEqual(open.popups.find(p=>p.kind==='dimensions').layout,'compact-native-dimension-rail');
  assert.equal(open.popups.find(p=>p.kind==='dimensions').sourceValue,d.sourceValue);
 });
+
+test('reserved dense chapter rail reuses pinned glyphs and suppresses only repeated dimensions', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
+ const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
+ const plan={W:1280,H:720,fps:24,frames:{length:2},chapters:[],visual:{title:'Test',credit:'Arachne',theme:'Fixture'}};
+ const sourceStep={...step,params:{...step.params,size:[.86,.105,.046],bevel:.006}};
+ const compact=compactHud({kind:'operation',index:0,phase:1,confirmed:true,active:null,op:{title:'新增 圆角立方体 · 陈列桌',keys:[],detail:''}},{nativeSource:true,sourceStep});
+ const raw=Buffer.alloc(1280*720*4);for(let y=72;y<648;y++)for(let x=12;x<1036;x++)raw[(y*1280+x)*4+3]=255;
+ const occupied=alphaOccupancy(raw,1280,720);
+ const opts={overlay,frame:compact.frame,render:{anchors:{},grid:[]},plan,hudEvidence:compact.evidence,sourceStep,occupied,region:[1052,180,1256,666],nativeReservedRail:true,nativeEntryEnabled:true,strictNativeOccupancy:true};
+ const result=floatingHudOverlay(opts),d=result.popups.find(p=>p.kind==='dimensions');
+ assert.equal(d.layout,'compact-native-dimension-rail');assert.equal(d.rect[2]-d.rect[0],196);assert.equal(d.rect[1],180);assert.equal(d.compact.maxCodepoints,11);assert.equal(occupied(d.rect),false);
+ assert.ok(String(result.svg).includes('width="196"'));
+ assert.equal(floatingHudOverlay({...opts,nativeDimensionEnabled:false,nativeEntryEnabled:false}).popups.some(p=>p.kind==='dimensions'),false);
+});

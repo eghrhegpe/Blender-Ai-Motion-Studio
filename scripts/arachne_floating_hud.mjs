@@ -68,8 +68,8 @@ function cardFragment(overlay,f,r,plan,label,secondary){
 // 350-pixel single-line card. Reflow the *same pinned V8 glyphs* into one
 // 122-pixel card, without resizing the model or decreasing the text size.
 // Numeric tokens are never split, rounded again, or omitted.
-function compactNativeDimensionRail(overlay,f,r,plan,label,value){
- const width=122,chars=7,rowHeight=21,pad=10;
+function compactNativeDimensionRail(overlay,f,r,plan,label,value,wide=false){
+ const width=wide?196:122,chars=wide?11:7,rowHeight=21,pad=10;
  const wrap=(text,numeric)=>{
   const lines=[];let line='';
   for(const word of String(text).trim().split(/\s+/u)){
@@ -110,7 +110,7 @@ function compactNativeDimensionRail(overlay,f,r,plan,label,value){
  if(!bg)return null;
  // Retain the original card material/stroke/corner radius and V8 text
  // fragments. Only reflow the rectangle and row positions.
- const background=bg.replace(/\bheight="[^"]+"/,'height="'+height+'"');
+ const background=bg.replace(/\bheight="[^"]+"/,'height="'+height+'"').replace(/\bwidth="[^"]+"/,'width="'+width+'"');
  const accent=cards[0].card.match(/<path [^<>]+\/>/)?.[0];
  if(!accent)return null;
  let fragment=move(background+accent,-cards[0].x,-cards[0].y);
@@ -151,11 +151,11 @@ function compactKeyRail(overlay,f,r,plan,opTitle,secondary,keys,focus){
  if(!sizes.length||sizes.some(n=>!finite(n)||n<14))return null;
  return {width,height:y,fragment,keyRows:keyRows.rows,titleLines:title,secondaryLines:context,minFontPx:Math.min(...sizes),keycapHeightPx:38};
 }
-function panelPosition(width,height,region,guards,occupied,allowDense=false){
+function panelPosition(width,height,region,guards,occupied,allowDense=false,preferTop=false){
  if(width<=0||height<=0||region[2]-region[0]<width||region[3]-region[1]<height)return null;
  // Fixed lower left/right first; then conservative grid search. No panel over
  // another popup, true target, assembly, or supplied captured-pixel bounds.
- const [l,t,r,b]=region.map(Math.round),ys=[b-height,t,...Array.from({length:8},(_,i)=>Math.round(t+(b-height-t)*i/7))];
+ const [l,t,r,b]=region.map(Math.round),ys=[...(preferTop?[t,b-height]:[b-height,t]),...Array.from({length:8},(_,i)=>Math.round(t+(b-height-t)*i/7))];
  const xs=[l,r-width,...Array.from({length:10},(_,i)=>Math.round(l+(r-width-l)*i/9))];
  const choose=(xx,yy)=>{for(const y of yy)for(const x of xx){
   const p=box(Math.round(x),Math.round(y),width,height);
@@ -190,7 +190,7 @@ export function measuredNativePopupRegion(plan,height,maxY){
  return region;
 }
 /** Compact header surface + existing V8 floating fragments. */
-export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null,preferredHorizontalRail=null,recordedUiScreenshotSha256=null,nativePlacementEnabled=false,nativeEntryEnabled=true,strictNativeOccupancy=false}){
+export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null,preferredHorizontalRail=null,recordedUiScreenshotSha256=null,nativePlacementEnabled=false,nativeEntryEnabled=true,nativeDimensionEnabled=true,nativeReservedRail=false,strictNativeOccupancy=false}){
  const compiled=isTrustedCompiledBamsEvidence(compiledContext);
  if(compiledContext&&!compiled||compiled&&guiProof)throw Error('Invalid or conflicting compiled route evidence');
  const hexGui=!!hexGuiProof&&isTrustedHexCupGuiStep9(hexGuiProof,compiledContext);
@@ -209,7 +209,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  }else if(!guiProof){
   const derived=nativeDimensionText(sourceStep);
   if(dimension&&dimension!==derived)throw Error('Dimension popup does not match source parameters');
-  dimension=derived;dimensionBasis=dimension?'archived native params.size (m), optional bevel/radius':null;
+  dimension=nativeDimensionEnabled?derived:null;dimensionBasis=dimension?'archived native params.size (m), optional bevel/radius':null;
  }
  const actualKeys=guiProof?verifiedContext.keys:[];
  const mapped=!compiled&&!guiProof&&nativeEntryEnabled&&hudEvidence?.level==='procedural'?equivalentNativeRoute(sourceStep):null;
@@ -258,7 +258,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  let pendingRail=null;
  const popups=[],add=(kind,card,keys=null,meta={})=>{
   const kw=keys?.width??0,ph=card.height+(keys?6+keys.height:0),pw=Math.max(card.width,kw);
-  const rect=panelPosition(pw,ph,popupRegion,guards,unplaced,compiled||strictNativeOccupancy);
+  const rect=panelPosition(pw,ph,popupRegion,guards,unplaced,compiled||strictNativeOccupancy,nativeReservedRail);
   if(!rect){popups.push({kind,mode:'suppressed-no-safe-space',rect:null,...meta});return false;}
   const [x,y]=rect;
   let fragment=move(card.card,x-card.x,y-card.y);
@@ -273,13 +273,15 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  // Existing callers retain their original layout; no actual native pixel
  // or verified ray anchor is moved, and the full padded rail must be empty.
  if(strictNativeOccupancy&&nativeEntryEnabled&&dimension&&popups.at(-1)?.kind==='dimensions'&&popups.at(-1)?.mode==='suppressed-no-safe-space'){
-  const prior=popups.at(-1),label=noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle;
-  const rail=compactNativeDimensionRail(overlay,f,render,plan,label,placementRoute?placementText.dimensions:displayDimension);
-  const rect=rail&&panelPosition(rail.width,rail.height,popupRegion,guards,unplaced,true);
+  const prior=popups.at(-1),label=nativeReservedRail&&noKeyOperation?
+   [hudEvidence?.original?.title||opTitle,hudEvidence?.sourcePart,opLabel].filter(Boolean).join(' · '):
+   noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle;
+  const rail=compactNativeDimensionRail(overlay,f,render,plan,label,placementRoute?placementText.dimensions:displayDimension,nativeReservedRail);
+  const rect=rail&&panelPosition(rail.width,rail.height,popupRegion,guards,unplaced,true,nativeReservedRail);
   if(rect){
    base=insert(base,move(rail.fragment,rect[0],rect[1]));guards.push(rect);
    popups[popups.length-1]={...prior,mode:'floating-card',rect,layout:'compact-native-dimension-rail',
-    compact:{titleLines:rail.titleLines,valueLines:rail.valueLines,axisBasis:rail.axisBasis,minFontPx:rail.minFontPx,sourceScale:1,guardPaddingPx:12}};
+    compact:{titleLines:rail.titleLines,valueLines:rail.valueLines,axisBasis:rail.axisBasis,minFontPx:rail.minFontPx,sourceScale:1,guardPaddingPx:12,...(nativeReservedRail?{maxCodepoints:11}:{})}};
   }
  }
  if(scoped){

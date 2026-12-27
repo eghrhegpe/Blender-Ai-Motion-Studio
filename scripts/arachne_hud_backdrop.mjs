@@ -59,7 +59,7 @@ export const MEASURED_HUD_SCRIM=Object.freeze({
   alpha:HUD_SCRIM.topAlpha,
 });
 
-export async function makeMeasuredHudBackdrop({sharp,overlay,floating,render,plan,width,height}){
+export async function makeMeasuredHudBackdrop({sharp,overlay,floating,render,plan,width,height,previous=null}){
   if(typeof sharp!=='function'||typeof overlay!=='function'||!floating?.frame||!floating?.svg||
       !Number.isInteger(width)||width<1||!Number.isInteger(height)||height<1||
       !Number.isFinite(plan?.W)||!Number.isFinite(plan?.H)||plan.W<1||plan.H<1||
@@ -75,6 +75,15 @@ export async function makeMeasuredHudBackdrop({sharp,overlay,floating,render,pla
   const prefix=isolated.slice(0,end);
   if(!String(floating.svg).startsWith(prefix))throw Error('Measured header differs from actual floating overlay');
   const headerSvg=Buffer.from(prefix+'</svg>');
+  // Only reuse an already measured, render-local mask if the exact current
+  // isolated SVG (including definitions and fonts) and extent still match.
+  // The live floating prefix is checked above even on a cache hit.
+  if(previous){
+    if(previous.layer?.raw?.width!==width||previous.layer?.raw?.height!==height||
+       !Buffer.isBuffer(previous.headerSvg)||!previous.headerSvg.equals(headerSvg))
+      throw Error('Static measured header changed; cached raster is invalid');
+    return previous;
+  }
   const {data,info}=await sharp(headerSvg).resize(width,height,{fit:'fill'}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
   if(info.width!==width||info.height!==height||info.channels!==4)throw Error('Measured header raster extent differs');
   const cfg=MEASURED_HUD_SCRIM,scale=height/cfg.baseHeight,margin=Math.max(1,Math.ceil(cfg.coreMargin*scale)),

@@ -27,10 +27,24 @@ def verify_dimension_popup(f,step,im,cm):
     require(region[0]<=l<r<=region[2] and region[1]<=t<b<=region[3],'dimensions outside measured header region')
     alpha=im.getchannel('A').crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12)))
     require(alpha.getbbox() is None,'dimension rail overlaps real native alpha')
+    if f.get('hudFit') and d.get('layout')!='compact-native-dimension-rail':
+        # The ordinary short card must still contain real source dimensions
+        # and actual secondary glyphs, not just a legal empty rectangle.
+        match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?',d['sourceValue'])
+        require(match and all(abs(float(x)-y)<=.00005001 for x,y in zip(match.groups()[:3],step['params']['size'],strict=True)),
+                'dense card dimensions differ from source')
+        for val,key in zip(match.groups()[3:],('bevel','radius'),strict=True):
+            v=step['params'].get(key)
+            require((val is None and not (v and v>0)) or (val is not None and v and abs(float(val)-v)<=.00005001),'dense card modifier changed')
+        require(b-t>=48,'dense dimension card missing parameter line')
+        pixels=cm.convert('RGB').crop((l+9,t+27,r-4,b-3)).getdata()
+        require(sum(R>=70 and G>=110 and B>=100 for R,G,B in pixels)>=10,'dense dimension card lacks actual parameter glyphs')
     if d.get('layout')=='compact-native-dimension-rail':
         q=d['compact'];title=q['titleLines'];values=q['valueLines']
-        require(r-l==122 and b-t==20+21*(len(title)+len(values)) and q['sourceScale']==1 and q['minFontPx']==15
-                and q['guardPaddingPx']==12 and all(0<len(row)<=7 for row in title+values),'invalid compact dimension rail')
+        max_chars=q.get('maxCodepoints',7)
+        require((r-l,max_chars) in ((122,7),(196,11)) and (max_chars==7 or f.get('hudFit'))
+                and b-t==20+21*(len(title)+len(values)) and q['sourceScale']==1 and q['minFontPx']==15
+                and q['guardPaddingPx']==12 and all(0<len(row)<=max_chars for row in title+values),'invalid compact dimension rail')
         match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?',d['sourceValue'])
         require(match and all(abs(float(x)-y)<=.00005001 for x,y in zip(match.groups()[:3],step['params']['size'],strict=True)),
                 'dimensions no longer match archived native parameters')
@@ -41,7 +55,7 @@ def verify_dimension_popup(f,step,im,cm):
             require(values[:4]==['Y-up m',*['XYZ'[i]+x for i,x in enumerate(match.groups()[:3])]],'native axes changed')
             expected=[]
             for label,val in zip(('圆角','轮廓半径'),match.groups()[3:],strict=True):
-                if val is not None: expected.extend([label+val] if len(label+val)<=7 else [label,val])
+                if val is not None: expected.extend([label+val] if len(label+val)<=max_chars else [label,val])
             require(values[4:]==expected,'modifier rows omit source values')
         elif q.get('axisBasis')=='candidate Z-up':
             c=re.fullmatch(r'XYZ ([^ ]+) / ([^ ]+) / ([^ ]+) m',d['value'].removeprefix('候选尺寸 · Z-up '))

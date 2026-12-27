@@ -7,7 +7,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 sys.path.insert(0,str(ROOT/'workbench/director-capture-hold'))
 from test_arachne_capture_hold import plan,b
 from arachne_capture_hold import make_schedule
-from arachne_director_verify import _verify_capture_sampling,_verify_held_composites,_linked_detail_steps
+from arachne_director_verify import _verify_capture_sampling,_verify_held_composites,_linked_detail_steps,_verify_dense_native_hud,DENSE_HUD_CONTEXT,DENSE_HUD_RAIL,_schedule_transition
 from arachne_v8_bundle import sha,canonicalize_preview
 
 class CaptureSampling(unittest.TestCase):
@@ -58,5 +58,48 @@ class CaptureSampling(unittest.TestCase):
             with self.assertRaises((ValueError,AssertionError)):canonicalize_preview(m,{},b'',source)
             Image.new('RGB',(1280,720),(255,0,0)).save(root/frames[h]['file'])
             with self.assertRaises((ValueError,AssertionError)):_verify_held_composites(side,m,root,data)
+
+    def test_dense_fitted_context_is_not_a_crop_or_unverified_hold(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            for d in ('hud-fit-raw','hud-fit-layout','frames'):(root/d).mkdir()
+            raw=Image.new('RGBA',(1280,720),(80,90,100,255))
+            src=root/'hud-fit-raw/000001.png';raw.save(src);raw.save(root/'hud-fit-origin.png')
+            fit=Image.new('RGBA',(1280,720),(0,0,0,0));fit.paste(raw.resize((1024,576)),(12,72))
+            dest=root/'hud-fit-layout/000001.png';fit.save(dest);fit.save(root/'frames/000001.png')
+            f=dict(step=1,nativeCaptureSha256=sha(src),screenAnchor=None,file='frames/000001.png',hud={'popups':[]},
+                hudFit=dict(key=0,rawFile='hud-fit-raw/000001.png',layoutFile='hud-fit-layout/000001.png',rawSha256=sha(src),layoutSha256=sha(dest),
+                    displayAnchor=None,displayTargetRect=None,contextTransform=DENSE_HUD_CONTEXT,railRegion=DENSE_HUD_RAIL))
+            m=dict(width=1280,height=720,publicReleaseEligible=False,frames=[f],
+                   nativeHudFit=dict(policy='dense-native-hud-fit-v1',sourceFrame=0,sourceFile='hud-fit-origin.png',
+                     sourceSha256=sha(src),alphaCoverage=1.,threshold=.95,contextTransform=DENSE_HUD_CONTEXT,railRegion=DENSE_HUD_RAIL))
+            p={'frames':[{'representative':False}]};h={'rows':[{'nativeCapturePlanFrame':0,'disposition':'native-capture'}]};data={'steps':[{}]}
+            report,_=_verify_dense_native_hud(p,m,root,data,None,h)
+            self.assertEqual(report['verifiedNativeFits'],1);self.assertEqual(report['repeatGrowthFrames'],1)
+            for mutate in (lambda v:v['frames'][0]['hudFit'].update(key=99),
+                           lambda v:v['nativeHudFit'].update(alphaCoverage=.96),
+                           lambda v:v['frames'][0]['hudFit'].update(displayAnchor=[100,100])):
+                bad=copy.deepcopy(m);mutate(bad)
+                with self.assertRaises((ValueError,AssertionError)):_verify_dense_native_hud(p,bad,root,data,None,h)
+            # New profile must not be able to declare a cropped or misplaced fit.
+            # A dense key can alias the already verified true hold raw PNG
+            # without materializing a second copy. Both logical output rows
+            # retain independent image and placement verification.
+            (root/'native-hold').mkdir();canonical=root/'native-hold/000001.png';src.rename(canonical)
+            f['rawHoldFile']='native-hold/000001.png';f['hudFit']['rawFile']=f['rawHoldFile']
+            m['nativeHudFit'].update(sourceFile=f['rawHoldFile'],rawStorage='reuse-held-native-v1')
+            held=copy.deepcopy(f);held['file']='frames/000002.png';fit.save(root/held['file'])
+            m['frames'].append(held);p['frames'].append({'representative':False});h['rows'].append({'nativeCapturePlanFrame':0,'disposition':'hold'})
+            report,_=_verify_dense_native_hud(p,m,root,data,None,h)
+            self.assertEqual(report['verifiedNativeFits'],1);self.assertEqual(report['rawAliasesVerified'],1)
+            self.assertEqual(report['rawAliasBytes'],canonical.stat().st_size)
+            self.assertEqual(report['heldPixelProof']['heldCompositesCompared'],1)
+            self.assertEqual(report['heldPixelProof']['maxOpaqueContextMeanRGB8Error'],0)
+            bad=copy.deepcopy(m);bad['frames'][1]['hudFit']['rawFile']='native-hold/000002.png'
+            with self.assertRaises((ValueError,AssertionError)):_verify_dense_native_hud(p,bad,root,data,None,h)
+            fit.putpixel((1053,190),(1,1,1,1));fit.save(dest);f['hudFit']['layoutSha256']=sha(dest)
+            with self.assertRaises((ValueError,AssertionError)):_verify_dense_native_hud(p,m,root,data,None,h)
+            self.assertEqual(_schedule_transition(0,18,settled_width=752,base=DENSE_HUD_CONTEXT)['contextTransform'],DENSE_HUD_CONTEXT)
+            self.assertEqual(_schedule_transition(17,18,settled_width=752,base=DENSE_HUD_CONTEXT)['contextTransform'],DENSE_HUD_CONTEXT)
 
 if __name__=='__main__':unittest.main()

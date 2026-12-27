@@ -76,7 +76,10 @@ def _expected_crop(rect,w,h,margin=1.16,portrait=False):
     return [left,top,cw,ch]
 
 
-def _schedule_transition(j, count, w=1280, h=720, settled_width=832):
+DENSE_HUD_CONTEXT={"left":12,"top":72,"width":1024,"height":576}
+DENSE_HUD_RAIL=[1052,180,1256,666]
+
+def _schedule_transition(j, count, w=1280, h=720, settled_width=832,base=None):
     """Independent editorial timing from real held states; no renderer imports."""
     require(isinstance(j,int) and isinstance(count,int) and 0<=j<count and count>=12,
             'invalid detail transition hold')
@@ -88,8 +91,9 @@ def _schedule_transition(j, count, w=1280, h=720, settled_width=832):
     else:
         ease=1;opacity=min(1,(j-3)/2,(count-4-j)/2);phase='hold'
     roundjs=lambda v:math.floor(v+.5)
-    cw=roundjs((w-(w-settled_width)*ease)/16)*16;ch=cw*9//16
-    ctx={'left':roundjs(12*ease),'top':roundjs(140*ease),'width':cw,'height':ch}
+    origin=base or {'left':0,'top':0,'width':w,'height':h}
+    cw=roundjs((origin['width']-(origin['width']-settled_width)*ease)/16)*16;ch=cw*9//16
+    ctx={'left':roundjs(origin['left']+(12-origin['left'])*ease),'top':roundjs(origin['top']+(140-origin['top'])*ease),'width':cw,'height':ch}
     require(cw*h==ch*w and ctx['left']+cw<=w and ctx['top']+ch<=h,
             'invalid full-context transition extent')
     return {'holdIndex':j,'holdCount':count,'phase':phase,'ease':ease,
@@ -151,7 +155,7 @@ def _transition_records(plan,m,selected,required=False):
         indices=[i for i,r in enumerate(rows) if r['sourceStep']==st]
         require(indices and indices==list(range(indices[0],indices[0]+len(indices))),
                 'transition hold not contiguous')
-        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices),settled_width=settled_width)
+        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices),settled_width=settled_width,base=DENSE_HUD_CONTEXT if m.get('nativeHudFit') else None)
     for i,f in enumerate(frames):
         tr=f.get('detailTransition')
         if i not in wanted:
@@ -537,7 +541,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         actual_final=None
         if tr:
             ctx=tr['contextTransform'];layoutpath=render/tr['layoutWideFile'];layout=_raw_evidence(layoutpath,tr['layoutWideSha256'],w,h)
-            if tr['ease']==0:require(tr['layoutWideSha256']==f['nativeCaptureSha256'],'transition endpoint differs from untouched native PNG')
+            if tr['ease']==0 and not m.get('nativeHudFit'):require(tr['layoutWideSha256']==f['nativeCaptureSha256'],'transition endpoint differs from untouched native PNG')
             alphaerr,rgb=_check_context(original,layout,ctx,w,h)
             context_alpha_errors.append(alphaerr);context_rgb_errors.append(rgb)
             actual_final=_raw_image(render/f['file'],w,h)
@@ -1160,6 +1164,119 @@ def _verify_capture_sampling(plan_bytes, plan, manifest, render, allow):
     require(set((render/'native-hold').iterdir())==set(raw_paths),'unexpected hold native PNG evidence')
     return side,[path,*raw_paths]
 
+
+def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
+    """Independently prove chapter-stable full-frame fit and visible native
+    parameter cards. The raw source coordinates/camera evidence stay untouched.
+    """
+    from PIL import Image
+    import numpy as np
+    from arachne_anchor_probe import verify_dimension_popup
+    profile=m.get('nativeHudFit')
+    if not profile:
+        require(not any(f.get('hudFit') for f in m['frames']),'unrequested native HUD fit')
+        return None,[]
+    require(hold and not plan.get('visibilityClose') and m.get('publicReleaseEligible') is False,
+            'dense HUD fit is limited to opaque capture-hold chapter proof')
+    w,h=m['width'],m['height'];require((w,h)==(1280,720),'dense fit extent')
+    storage=profile.get('rawStorage');require(storage in (None,'reuse-held-native-v1'),'unknown dense raw evidence storage')
+    first=m['frames'][0]
+    origin_path=(first.get('detailWideFile') or (first.get('hudFit') or {}).get('rawFile')) if storage else 'hud-fit-origin.png'
+    expected_profile={'policy':'dense-native-hud-fit-v1','sourceFrame':0,'sourceFile':origin_path,
+        'sourceSha256':first['nativeCaptureSha256'],'alphaCoverage':profile.get('alphaCoverage'),
+        'threshold':.95,'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL}
+    if storage:
+        expected_profile['rawStorage']=storage
+        require(origin_path in ('native-wide/000001.png','hud-fit-raw/000001.png','native-hold/000001.png'),'dense origin is not first actual key')
+    require(profile==expected_profile,'dense fit profile mismatch')
+    origin=render/profile['sourceFile'];_raw_evidence(origin,profile['sourceSha256'],w,h,decode=False)
+    with Image.open(origin) as im:
+        alpha=np.asarray(im.getchannel('A'))
+        coverage=float((alpha[80:666,24:1256]>0).mean())
+    require(coverage>=.95 and abs(coverage-profile['alphaCoverage'])<1e-12,'dense chapter trigger not bound to actual native opacity')
+    x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
+    rail=DENSE_HUD_RAIL; paths=[origin];keys=set();raws=set();layouts=set()
+    last=None;cached=None;ctx_rgb=ctx_alpha=comp_rgb=0.;representative=ordinary_visible=repeat_count=detail_visible=0;steps=set();shown=set()
+    held_worst=0.;held_covered=held_visible=aliases=alias_bytes=0
+    for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
+        st=f['step'];step=data['steps'][st-1]
+        if r['representative']:steps.add(st)
+        tr=f.get('detailTransition')
+        if tr:
+            require(not f.get('hudFit'),'detail must use one shared transform, not double fitting')
+            with Image.open(render/tr['layoutWideFile']) as fit,Image.open(render/f['file']) as comp:
+                visible=verify_dimension_popup(f,step,fit,comp)
+                if visible:detail_visible+=1;shown.add(st)
+            continue
+        q=f.get('hudFit');require(isinstance(q,dict),'dense chapter wide frame missing fit')
+        key=hold['rows'][i]['nativeCapturePlanFrame']
+        canonical_hold=m['frames'][key].get('rawHoldFile') if storage else None
+        if canonical_hold:require(canonical_hold==f'native-hold/{key+1:06d}.png','dense raw alias is not matching true key')
+        rawfile=canonical_hold or f'hud-fit-raw/{key+1:06d}.png';layoutfile=f'hud-fit-layout/{key+1:06d}.png'
+        require(q.get('key')==key and q.get('rawFile')==rawfile and q.get('layoutFile')==layoutfile
+                and q.get('contextTransform')==DENSE_HUD_CONTEXT and q.get('railRegion')==rail
+                and q.get('rawSha256')==f['nativeCaptureSha256'],'dense fit raw key/affine mismatch')
+        a=f['screenAnchor'];display=q.get('displayAnchor')
+        require((a is None and display is None) or (a is not None and display is not None and
+                _same(display,_affine([a[0]*w,a[1]*h],x,y,cw/w,ch/h),1e-6)),'dense display anchor differs from raw ray')
+        rect=q.get('displayTargetRect')
+        if rect is not None:
+            projected=_project_box(step_world_bounds(*source_geometry,step),f['effectiveCamera'],w,h)
+            require(_same(rect,_affine(projected,x,y,cw/w,ch/h),1.0),'dense display target differs from actual camera')
+        if key!=last:
+            rawpath=render/rawfile;fitpath=render/layoutfile
+            _raw_evidence(rawpath,q['rawSha256'],w,h,decode=False);_raw_evidence(fitpath,q['layoutSha256'],w,h,decode=False)
+            with Image.open(rawpath) as raw,Image.open(fitpath) as fit:
+                actual=np.asarray(fit,dtype=np.int16);alpha=actual[:,:,3]
+                require(not any(np.any(a) for a in (alpha[:y,:],alpha[y+ch:,:],alpha[y:y+ch,:x],alpha[y:y+ch,x+cw:])),
+                        'dense layout has geometry outside full-source destination')
+                expected=np.asarray(raw.resize((cw,ch),Image.Resampling.LANCZOS),dtype=np.int16)
+                center=actual[y:y+ch,x:x+cw]
+                ae=float(np.abs(center[:,:,3]-expected[:,:,3]).mean());mask=(center[:,:,3]>=250)&(expected[:,:,3]>=250)
+                require(mask.any(),'dense layout has no opaque source context')
+                rgb=float(np.abs(center[:,:,:3]-expected[:,:,:3])[mask].mean())
+                require(ae<=5 and rgb<=5,'dense layout differs from entire original source resize')
+                ctx_alpha=max(ae,ctx_alpha);ctx_rgb=max(rgb,ctx_rgb);cached=fit.copy()
+            keys.add(key);layouts.add(fitpath);last=key
+            if canonical_hold:aliases+=1;alias_bytes+=rawpath.stat().st_size
+            else:raws.add(rawpath)
+            base=np.asarray(cached,dtype=np.int16)[170:h-66:4,::4]
+            mask=base[:,:,3]>=250;require(mask.sum()>=100,'dense composite missing opaque context')
+            # Retain one raw/fit pair per true source state, and every held key,
+            # not the entire intermediate image directory in the proof artifact.
+            if hold['rows'][i]['disposition']=='native-capture' and (i==0 or m['frames'][i-1]['step']!=st or
+                    any(z['nativeCapturePlanFrame']==key and z['disposition']=='hold' for z in hold['rows'])):
+                paths.extend((rawpath,fitpath))
+        else:
+            require(q['layoutSha256']==m['frames'][key]['hudFit']['layoutSha256'],'held dense fit hash differs from actual key')
+        with Image.open(render/f['file']) as comp:
+            actual=np.asarray(comp.convert('RGBA'),dtype=np.int16)[170:h-66:4,::4]
+            delta=float(np.abs(base[:,:,:3]-actual[:,:,:3])[mask].mean())
+            require(delta<=5,'dense composite loses true fitted native context')
+            comp_rgb=max(comp_rgb,delta)
+            visible=verify_dimension_popup(f,step,cached,comp)
+            # Same exact independent pixel/card comparison previously repeated
+            # by _verify_held_composites; aggregate it here without reopening PNGs.
+            if hold['rows'][i]['disposition']=='hold':
+                held_covered+=1;held_worst=max(held_worst,delta);held_visible+=int(visible)
+            if r['representative']:
+                representative+=1
+                require(visible,'dense representative dimension popup missing')
+                card=next(a for a in f['hud']['popups'] if a['kind']=='dimensions')
+                l,t,rr,b=card['rect'];require(rail[0]<=l<rr<=rail[2] and rail[1]<=t<b<=rail[3],'dimension not in fixed rail')
+                ordinary_visible+=1;shown.add(st)
+            else:
+                repeat_count+=1;require(not visible,'repeated growth must not duplicate dimension lesson')
+    require(shown==steps,'representative teaching state lacks visible dimensions')
+    require(held_covered==sum(r['disposition']=='hold' for r in hold['rows']),'dense held independent coverage differs')
+    require(set((render/'hud-fit-raw').iterdir())==raws and set((render/'hud-fit-layout').iterdir())==layouts,'unexpected or missing fit evidence files')
+    return {'policy':profile['policy'],'rawAlphaCoverage':coverage,'contextScale':cw/w,'representativeStates':len(steps),
+            'dimensionVisibleStates':len(shown),'ordinaryRepresentativeFrames':representative,'ordinaryVisibleDimensions':ordinary_visible,
+            'detailVisibleDimensions':detail_visible,'repeatGrowthFrames':repeat_count,'verifiedNativeFits':len(keys),
+            'maxContextAlphaMAE':ctx_alpha,'maxContextRGBMAE':ctx_rgb,'maxCompositeRGBMAE':comp_rgb,
+            'rawAliasesVerified':aliases,'rawAliasBytes':alias_bytes,
+            'heldPixelProof':{'heldCompositesCompared':held_covered,'maxOpaqueContextMeanRGB8Error':held_worst,'visibleDimensionFrames':held_visible}},paths
+
 def _verify_held_composites(hold, manifest, render, data):
     # Check actual full-size composited pixels against the exact key PNG, not
     # only two matching receipt hashes. The existing native popup verifier also
@@ -1173,7 +1290,7 @@ def _verify_held_composites(hold, manifest, render, data):
         if r['disposition']!='hold':continue
         key=r['nativeCapturePlanFrame']
         if key!=last:
-            with Image.open(render/f['rawHoldFile']) as im:cache=im.copy()
+            with Image.open(render/(f['hudFit']['layoutFile'] if manifest.get('nativeHudFit') else f['rawHoldFile'])) as im:cache=im.copy()
             base=np.asarray(cache,dtype=np.int16)[170:h-66:4,::4]
             mask=base[:,:,3]>=250;require(mask.sum()>=100,'insufficient opaque native context for hold pixel proof')
             last=key
@@ -1184,6 +1301,40 @@ def _verify_held_composites(hold, manifest, render, data):
             worst=max(worst,delta);covered+=1
             dim_visible+=verify_dimension_popup(f,data['steps'][f['step']-1],cache,comp)
     return {'heldCompositesCompared':covered,'maxOpaqueContextMeanRGB8Error':worst,'visibleDimensionFrames':dim_visible}
+
+
+def _verify_render_timing(manifest,n,hold,dense):
+    """Accounting only. Time buckets are measurements, not causal speedup
+    evidence. In particular host wait includes IPC and the host callback."""
+    host=manifest.get('hostTiming')
+    timing=manifest.get('provenance',{}).get('native',{}).get('phaseTiming')
+    if host is not None:
+        require(isinstance(host,dict) and all(type(v) in (int,float) and math.isfinite(v) and v>=0 for v in host.values()),
+                'invalid host timing counter')
+        require(host.get('frameCallbacks')==n and host.get('compositeWrites')==n,'host output timing count differs')
+        require(host.get('headerRasters')==1 and host.get('backgroundHits',-1)+host.get('backgroundRasters',-1)==n,
+                'fixed header/background cache accounting differs')
+        if dense:
+            require(host.get('rawAliases')==dense['rawAliasesVerified'] and host.get('rawAliasBytes')==dense['rawAliasBytes'],
+                    'host raw alias bytes differ from independently verified files')
+            require(host.get('occupancyHits')==hold['heldPlanFrames'],'dense hold occupancy cache count differs')
+    if timing is not None:
+        require(timing.get('policy')=='native-directed-phase-timing-v1','unknown native phase timing policy')
+        buckets=timing.get('buckets',{})
+        for b in buckets.values():
+            require(type(b.get('count')) is int and b['count']>0 and all(type(b.get(k)) in (int,float) and math.isfinite(b[k]) and b[k]>=0 for k in ('sumMs','p50Ms','p95Ms'))
+                and b['p50Ms']<=b['p95Ms']<=b['sumMs']+1e-6,'invalid native phase timing bucket')
+        expected=hold['plannedNativeCaptures'] if hold else n
+        require(buckets.get('wideCaptureSyncMs',{}).get('count')==expected and buckets.get('hostWaitMs',{}).get('count')==n,
+                'native real capture or host wait count differs')
+        require(buckets.get('detailCaptureSyncMs',{}).get('count',0)==buckets.get('restoreCaptureSyncMs',{}).get('count',0)==len(manifest.get('detailCaptures',[])),
+                'native auxiliary capture count differs')
+        measured=timing.get('interactiveMeasuredWaits')
+        require(type(measured) is int and 0<=measured<=n,'invalid interactive observation count')
+        for v in (timing.get('interactiveFramesTotal'),timing.get('interactiveFramesDuringHostWait')):
+            require(v is None or type(v) is int and v>=0,'invalid interactive draw count')
+        if timing.get('interactiveFramesTotal') is not None and timing.get('interactiveFramesDuringHostWait') is not None:
+            require(timing['interactiveFramesDuringHostWait']<=timing['interactiveFramesTotal'],'interactive draws exceed entire measured loop')
 
 def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False,require_safe_callout=False,v8_dir=None,allow_capture_hold=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
@@ -1265,7 +1416,9 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     require(anchors>0,'no representative ray-verified anchors')
     if cut:
         require(cut_steps and anchored_steps==representative_steps,'chapter view representative anchor regression')
-    held_pixels=_verify_held_composites(hold,m,render,data) if hold else None
+    dense_report,dense_paths=_verify_dense_native_hud(plan,m,render,data,source_geometry,hold)
+    held_pixels=dense_report.pop('heldPixelProof') if dense_report else _verify_held_composites(hold,m,render,data) if hold else None
+    _verify_render_timing(m,n,hold,dense_report)
     transition_required=(require_transition or span) and (not semantic or bool(_linked_detail_steps(plan)))
     detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,transition_required,source_geometry,require_hud_backdrop,v8_dir)
     if detail_report:
@@ -1299,7 +1452,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         for path in detail_paths:
             dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     keep+=reveal_indices
-    for path in [*reveal_paths,*hold_paths]:
+    for path in dict.fromkeys([*reveal_paths,*hold_paths,*dense_paths]):
         dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     header_paths=[render/f for f in ('static-header.svg','static-header.png','static-header-mask.png')] if m.get('hudBackdrop')==STATIC_SCRIM else []
     if detail_report and detail_report.get('hudBackdrop',{}).get('emptyNativeHeaderProof'):
@@ -1320,6 +1473,9 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if span:report.update(sourceRange={'start':start,'end':end},prebuiltContextCount=start-1,
                          detailBoundsBasis='verified original GLB decoded POSITION world vertex extrema')
     report['stepTimingProjection']={'intervalCount':len(timing['steps']),'firstFrame':timing['steps'][0]['startFrame'],'lastEndFrame':timing['steps'][-1]['endFrame'],'complete':False,'source':'camera-plan.json'}
+    if dense_report:report['nativeHudFit']=dense_report
+    if m.get('hostTiming') is not None:report['hostTiming']=m['hostTiming']
+    if prov.get('native',{}).get('phaseTiming') is not None:report['nativePhaseTiming']=prov['native']['phaseTiming']
     if detail_report:report['nativeDetail']=detail_report
     if reveal_report:report['visibilityReveal']=reveal_report
     if cut:

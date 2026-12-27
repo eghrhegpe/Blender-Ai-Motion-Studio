@@ -27,6 +27,31 @@ export function deriveNativeDetailCamera(camera,bounds,width,height,tight=false)
 export const contextTransform=Object.freeze({left:12,top:140,width:832,height:468});
 // The automatic reveal policy can keep a larger detail image in its own
 // reserved strip. Whole-context resize remains lossless in spatial coverage.
+// Wide inclusive context for a dense opaque chapter. Leave the measured
+// header untouched, and reserve a right-hand rail for existing V8 glyphs.
+export const denseHudContext=Object.freeze({left:12,top:72,width:1024,height:576});
+export const denseHudRail=Object.freeze([1052,180,1256,666]);
+// Background grid is display decoration: keep its original visible part
+// within the full-source affine rectangle; never trim any native pixels.
+export function fitContextGrid(lines,t){
+ return lines.flatMap(line=>{
+  const [x,y,x2,y2]=line,dx=x2-x,dy=y2-y;
+  if(line.length!==4||!line.every(Number.isFinite))return [];
+  let lo=0,hi=1;
+  for(const [p,q] of [[-dx,x],[dx,1280-x],[-dy,y],[dy,720-y]]){
+   if(p===0){if(q<0)return [];continue;}
+   const v=q/p;if(p<0)lo=Math.max(lo,v);else hi=Math.min(hi,v);
+   if(lo>hi)return [];
+  }
+  return [[...contextPoint([x+lo*dx,y+lo*dy],t),...contextPoint([x+hi*dx,y+hi*dy],t)]];
+ });
+}
+export function denseHudCoverage(raw,w=1280,h=720){
+ if(w!==1280||h!==720||raw.length!==w*h*4)throw Error('Dense HUD selection requires original 720p RGBA');
+ let occupied=0;
+ for(let y=80;y<666;y++)for(let x=24;x<1256;x++)if(raw[(y*w+x)*4+3])occupied++;
+ return occupied/(1232*586);
+}
 export const autoDetailContextTransform=Object.freeze({left:12,top:140,width:752,height:423});
 export const autoDetailPanel=Object.freeze({rw:362,rh:204,width:378,height:246});
 // Use the existing reserved strip, not a smaller context. At most 10.5% of the frame.
@@ -52,19 +77,20 @@ export function detailCrop(rect,w=1280,h=720,auto=false,tight=false,portrait=fal
 // Four existing native frames ease into/out of an editorial whole-frame layout.
 // The second-camera still never moves, and this does not change camera or source schedule.
 const smoothstep=u=>u*u*(3-2*u);
-export function detailTransitionForHold(holdIndex,holdCount,auto=false){
+export function detailTransitionForHold(holdIndex,holdCount,auto=false,base=null){
  if(!Number.isInteger(holdIndex)||!Number.isInteger(holdCount)||holdCount<12||holdIndex<0||holdIndex>=holdCount)throw Error('invalid detail hold (requires at least 12 frames)');
  const j=holdIndex,H=holdCount;
  const phase=j<4?'enter':j>=H-4?'exit':'hold';
  const ease=phase==='enter'?smoothstep(j/3):phase==='exit'?smoothstep((H-1-j)/3):1;
  const popupOpacity=phase==='hold'?Math.min(1,(j-3)/2,(H-4-j)/2):0;
  const destination=auto?autoDetailContextTransform:contextTransform;
- const width=Math.round((1280-(1280-destination.width)*ease)/16)*16;
- const transform={left:Math.round(contextTransform.left*ease),top:Math.round(contextTransform.top*ease),width,height:width*9/16};
+ const origin=base??{left:0,top:0,width:1280,height:720};
+ const width=Math.round((origin.width-(origin.width-destination.width)*ease)/16)*16;
+ const transform={left:Math.round(origin.left+(destination.left-origin.left)*ease),top:Math.round(origin.top+(destination.top-origin.top)*ease),width,height:width*9/16};
  if(transform.left+width>1280||transform.top+transform.height>720)throw Error('detail transition clips context');
  return {holdIndex,holdCount,phase,ease,popupOpacity,contextTransform:transform};
 }
-export function buildDetailTransitionMap(frames,selected,auto=false){
+export function buildDetailTransitionMap(frames,selected,auto=false,base=null){
  const requested=new Set(selected),map=new Map(),seen=new Set();
  if(requested.size!==selected.length)throw Error('duplicate detail hold');
  for(let start=0;start<frames.length;){
@@ -72,7 +98,7 @@ export function buildDetailTransitionMap(frames,selected,auto=false){
   while(end<frames.length&&frames[end].sourceStep===st)end++;
   if(requested.has(st)){
    if(seen.has(st)||frames.slice(start,end).some(f=>!f.representative))throw Error('detail holds must be contiguous representatives');
-   seen.add(st);for(let index=start;index<end;index++)map.set(index,detailTransitionForHold(index-start,end-start,auto));
+   seen.add(st);for(let index=start;index<end;index++)map.set(index,detailTransitionForHold(index-start,end-start,auto,base));
   }
   start=end;
  }
