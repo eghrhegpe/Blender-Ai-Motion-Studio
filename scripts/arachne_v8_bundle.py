@@ -438,11 +438,14 @@ def combine(args):
         p,record=sample_map[i];shutil.copyfile(p,args.out/record['file']);sample_records.append(record)
     manifest={'schema':'arachne-native-v8-merged-v1','scene':args.scene,'mode':args.mode,'layout':args.layout,'complete':args.mode=='full','source':digests,'totalSteps':total,'renderedSteps':target,'fps':24,'width':args.width,'height':args.height,'encodedFrameCount':target*24,'frames':all_frames,'shards':shard_reports,'samples':sample_records,'allPNGsBundled':False,'mergedDecodedSampleParity':True,'sampledFramesPerState':2,'video':{'file':video.name,'bytes':video.stat().st_size,'sha256':sha(video)},'videoProbe':probe}
     if directed:
-        manifest.update(merged_timing,source=digests,decodedFramesCompared=encoded_cursor)
+        manifest.update(merged_timing,source=digests,decodedFramesCompared=encoded_cursor,
+                        decodedThumbnailSHA256=decoded_stream.hexdigest())
         if chapter_index:
             manifest['encodingPolicy']='proof-cfr-no-b-v1'
             manifest['presentationClock']=dict(kind='verified-chapter-index-v1',chapterIndexSha256=sha(args.plan),
                 startFrame=0,endFrame=encoded_cursor,totalFrames=encoded_cursor)
+            # The digest must remain auditable after temporary chapter artifacts expire.
+            shutil.copyfile(args.plan,args.out/'chapter-index.json')
         manifest.pop('sampledFramesPerState')
         manifest['publicReleaseEligible']=False
         from_manifest((args.input/'steps.json').read_bytes(),manifest)
@@ -452,6 +455,53 @@ def combine(args):
             'full film evidence exceeds shared staging limit; compact proof, do not silently remove navigation')
     shutil.copyfile(args.input/'proof.json',args.out/'source-proof.json');shutil.copyfile(args.input/'steps.json',args.out/'steps.json');sums(args.out);check_sums(args.out)
     print(f'{args.scene}: verified merged {target} native states, {encoded_cursor} video frames')
+
+
+def retained_chapter_index(input_dir, bundle_dir, manifest, timing, digests):
+    """Resolve the original full-body chapter index without inventing a new clock.
+
+    New combined proofs include the exact verified index. Historical ones can
+    still use their original derived input's chapter-plans directory.
+    """
+    clock=manifest.get('presentationClock')
+    if clock is None or not timing['complete']:
+        return None
+    local=input_dir/'chapter-plans'/'chapter-index.json'
+    bundled=bundle_dir/'chapter-index.json'
+    index=bundled if bundled.is_file() else local
+    require(index.is_file() and not index.is_symlink(),'complete chapter proof requires its original chapter index')
+    if bundled.is_file() and local.is_file():
+        require(bundled.read_bytes()==local.read_bytes(),'retained chapter index differs from derived input')
+    total=timing['encodedFrameCount']
+    require(clock==dict(kind='verified-chapter-index-v1',chapterIndexSha256=sha(index),
+                       startFrame=0,endFrame=total,totalFrames=total),'retained chapter index clock/digest mismatch')
+    desc=load(index)
+    require(desc.get('schema')=='arachne-native-chapter-index-v1' and desc.get('complete') is False and
+            desc.get('sourceStepsSha256')==digests['stepsSha256'] and desc.get('glbSha256')==digests['glbSha256'] and
+            desc.get('sourceTotalSteps')==timing['totalSteps'],'retained chapter index source mismatch')
+    rows=desc.get('entries');shards=manifest.get('shards')
+    require(isinstance(rows,list) and isinstance(shards,list) and len(rows)==len(shards),
+            'retained chapter index shard coverage mismatch')
+    next_step=1;encoded=0
+    for row,shard in zip(rows,shards):
+        end=row.get('end');count=row.get('encodedFrameCount');kind=row.get('kind')
+        require(row.get('start')==next_step and type(end) is int and next_step<=end<=timing['totalSteps'] and
+                type(count) is int and count>0 and kind in ('director','fixed-native-material-annex') and
+                shard.get('range')=={'start':next_step,'end':end} and shard.get('decodedFramesCompared')==count,
+                'retained chapter index coverage mismatch')
+        require(count==timing['steps'][end-1]['endFrame']-timing['steps'][next_step-1]['startFrame'],
+                'retained chapter index encoded interval mismatch')
+        if kind=='director':
+            require(row.get('planSha256')==shard.get('directorCameraPlanSHA256') and
+                    re.fullmatch('[0-9a-f]{64}',row.get('planSha256') or '') is not None,
+                    'retained chapter index director plan digest mismatch')
+        else:
+            require(shard.get('kind')==kind and next_step==end==timing['totalSteps'] and count==24 and
+                    row.get('planSha256') is None and row.get('planFile') is None,
+                    'retained chapter index material annex mismatch')
+        encoded+=count;next_step=end+1
+    require(next_step==timing['totalSteps']+1 and encoded==total,'retained chapter index coverage mismatch')
+    return index
 
 
 def attach_intro(args):
@@ -493,6 +543,7 @@ def attach_intro(args):
     for sample in m['samples']:
         require(sample['file']==f"sample-{sample['step']:06d}.png" and
                 sha(src/sample['file'])==sample['sha256'],'body sample digest mismatch')
+    chapter_index=retained_chapter_index(args.input,src,m,timing,digests)
     w,h=m['width'],m['height']; count=timing['encodedFrameCount']
     require(m.get('layout')=='landscape' and w*9==h*16, 'registered hero supports landscape only')
     filename=m['video']['file']
@@ -536,6 +587,8 @@ def attach_intro(args):
         stream=hashlib.sha256()
         prefix_digest=decoded_digest(prefix,w,h,lead,stream)
         body_digest=decoded_digest(body,w,h,count,stream)
+        if 'decodedThumbnailSHA256' in m:
+            require(m['decodedThumbnailSHA256']==body_digest,'body decoded digest differs from merged proof')
         require(decoded_digest(combined,w,h,count+lead)==stream.hexdigest(),'intro/body decoded sequence mismatch')
         # Actual decoded first frame, not an independent cover renderer.
         cover=tmp/'cover.png'
@@ -549,6 +602,9 @@ def attach_intro(args):
             shutil.copyfile(args.input/'steps.json',output/'steps.json')
             shutil.copyfile(args.input/'proof.json',output/'source-proof.json')
         shutil.copyfile(combined,output/filename);shutil.copyfile(cover,output/'cover-frame0.png')
+        shutil.copyfile(src/'frame-manifest.json',output/'body-manifest.json')
+        if chapter_index is not None:
+            shutil.copyfile(chapter_index,output/'chapter-index.json')
         shutil.copyfile(intro/'intro-report.json',output/'intro-report.json')
         shutil.copyfile(args.capture/'capture-report.json',output/'intro-capture-report.json')
         def shift(row):
@@ -558,11 +614,12 @@ def attach_intro(args):
             for i,r in enumerate(report['proof'])],frames=[shift(f) for f in m['frames']],
             samples=[shift(f) for f in m['samples']],encodedFrameCount=count+lead,
             durationSeconds=(count+lead)/24,decodedFramesCompared=count+lead,videoProbe=probe,
+            decodedThumbnailSHA256=stream.hexdigest(),
             video=dict(file=filename,bytes=(output/filename).stat().st_size,sha256=sha(output/filename)),
             encodingPolicy='proof-cfr-no-b-v1',publicReleaseEligible=False,
             introProof=dict(captureReportSha256=sha(output/'intro-capture-report.json'),
                 introReportSha256=sha(output/'intro-report.json'),bodyVideoSha256=sha(body),
-                bodyManifestSha256=sha(src/'frame-manifest.json'),bodyDecodedSha256=body_digest,
+                bodyManifestSha256=sha(output/'body-manifest.json'),bodyDecodedSha256=body_digest,
                 introDecodedSha256=prefix_digest,joinedDecodedSha256=stream.hexdigest(),
                 coverFrame=0,coverSha256=sha(output/'cover-frame0.png'),maxRGB8MAE=worst))
         # No intro is reported as modeling action; all states shift by exactly 72.

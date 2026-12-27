@@ -121,6 +121,7 @@ class RealMux(unittest.TestCase):
         done=self.combine('good');self.assertEqual(done.returncode,0,done.stderr)
         m=bundle.load(self.p/'good/frame-manifest.json')
         self.assertEqual(m['encodedFrameCount'],10);self.assertEqual(m['decodedFramesCompared'],10)
+        self.assertEqual(m['decodedThumbnailSHA256'],bundle.decoded_digest(self.p/'good/n20-full-landscape.mp4',128,72,10))
         self.assertEqual(from_manifest((self.input/'steps.json').read_bytes(),m)['steps'],
                          [{'step':1,'startFrame':0,'endFrame':4},{'step':2,'startFrame':4,'endFrame':6},{'step':3,'startFrame':6,'endFrame':10}])
         self.assertEqual(m['samples'][-1]['startFrame'],6)
@@ -154,9 +155,27 @@ class RealMux(unittest.TestCase):
             self.assertEqual(m['frames'][0]['startFrame'],72)
             self.assertEqual(m['samples'][-1]['startFrame'],78)
             self.assertEqual(m['introProof']['coverSha256'],bundle.sha(args.out/'cover-frame0.png'))
+            original_body=bundle.load(args.bundle/'frame-manifest.json')
+            self.assertEqual((args.out/'body-manifest.json').read_bytes(),(args.bundle/'frame-manifest.json').read_bytes())
+            self.assertEqual(m['introProof']['bodyManifestSha256'],bundle.sha(args.out/'body-manifest.json'))
+            self.assertEqual(m['introProof']['bodyDecodedSha256'],original_body['decodedThumbnailSHA256'])
+            self.assertEqual(m['decodedThumbnailSHA256'],m['introProof']['joinedDecodedSha256'])
             bundle.check_sums(args.out)
             with self.assertRaisesRegex(ValueError,'intro-free'):
                 bundle.attach_intro(types.SimpleNamespace(**dict(vars(args),bundle=args.out,out=self.p/'again')))
+            # A recomputed file checksum must not hide a changed decoded-sequence receipt.
+            body_manifest=args.bundle/'frame-manifest.json'
+            bundle.save(body_manifest,dict(original_body,decodedThumbnailSHA256='f'*64));bundle.sums(args.bundle)
+            with self.assertRaisesRegex(ValueError,'body decoded digest differs'):
+                bundle.attach_intro(types.SimpleNamespace(**dict(vars(args),out=self.p/'forged-digest')))
+            # Legacy proofs predate the decoded sequence digest. They still mux; the
+            # new proof re-decodes and binds the original legacy manifest exactly.
+            legacy=dict(original_body);legacy.pop('decodedThumbnailSHA256')
+            bundle.save(body_manifest,legacy);bundle.sums(args.bundle)
+            legacy_args=types.SimpleNamespace(**dict(vars(args),out=self.p/'legacy'))
+            bundle.attach_intro(legacy_args)
+            self.assertEqual(bundle.load(legacy_args.out/'body-manifest.json'),legacy)
+            self.assertFalse(bundle.load(legacy_args.out/'frame-manifest.json')['publicReleaseEligible'])
             body=args.bundle/'steps.json';body.write_text('wrong source');bundle.sums(args.bundle)
             with self.assertRaisesRegex(ValueError,'source bytes mismatch'):
                 bundle.attach_intro(types.SimpleNamespace(**dict(vars(args),out=self.p/'bad')))
@@ -232,6 +251,30 @@ class MaterialAnnex(unittest.TestCase):
             self.assertEqual((m['frames'][-1]['startFrame'],m['frames'][-1]['endFrame']),(2,26))
             self.assertEqual(m['shards'][-1]['decodedFramesCompared'],24)
             self.assertEqual(m['presentationClock']['totalFrames'],26)
+            retained=args.out/'chapter-index.json'
+            self.assertEqual(retained.read_bytes(),idx.read_bytes())
+            self.assertEqual(bundle.sha(retained),m['presentationClock']['chapterIndexSha256'])
+            self.assertEqual(m['decodedThumbnailSHA256'],bundle.decoded_digest(args.out/'n21-full-landscape.mp4',128,72,26))
+            bundle.check_sums(args.out)
+            timing=from_manifest((inp/'steps.json').read_bytes(),m)
+            self.assertEqual(bundle.retained_chapter_index(inp,args.out,m,timing,d),retained)
+            # Source-side index rescues the old proof format without the retained copy.
+            retained.unlink();bundle.sums(args.out)
+            self.assertEqual(bundle.retained_chapter_index(inp,args.out,m,timing,d),idx)
+            # Rehashed but modified bundled bytes cannot override the source index.
+            bad_index=json.loads(idx.read_text());bad_index['entries'][1]['encodedFrameCount']=23
+            bundle.save(retained,bad_index);bundle.sums(args.out)
+            with self.assertRaisesRegex(ValueError,'differs from derived input'):
+                bundle.retained_chapter_index(inp,args.out,m,timing,d)
+            # Without derived plans, the bundled index must still match the original
+            # clock and all encoded ranges; a forged index+clock cannot hide a gap.
+            kept=idx.read_bytes();idx.unlink()
+            with self.assertRaisesRegex(ValueError,'clock/digest mismatch'):
+                bundle.retained_chapter_index(inp,args.out,m,timing,d)
+            forged=dict(m,presentationClock=dict(m['presentationClock'],chapterIndexSha256=bundle.sha(retained)))
+            with self.assertRaisesRegex(ValueError,'coverage mismatch'):
+                bundle.retained_chapter_index(inp,args.out,forged,timing,d)
+            idx.write_bytes(kept)
             # A visually encoded chapter reset must not enter global merge.
             tail=shards/'director-proof-shard-n21-000002-000002-landscape'
             original=bundle.load(tail/'frame-manifest.json');bad_clock=json.loads(json.dumps(original))
