@@ -63,6 +63,32 @@ class DenseDimensionProof(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'dimensions missing'):
             verify_chapter_pixels(self.f,self.step,self.im,self.cm,pixel)
 
+    def test_chapter_rejects_suppressed_or_relabelled_dimensions(self):
+        pixel=(600,520)
+        self.im.putpixel(pixel,(20,30,40,255))
+        for changes,reason in [
+            (dict(value='X0.333'),'display differs'),
+            (dict(layout=None),'layout mismatch'),
+            (dict(mode='suppressed-no-safe-space',rect=None),'dimensions missing'),
+        ]:
+            with self.subTest(reason=reason):
+                f=copy.deepcopy(self.f)
+                f['hud']['popups'][0].update(changes)
+                with self.assertRaisesRegex(ValueError,reason):
+                    verify_chapter_pixels(f,self.step,self.im,self.cm,pixel)
+
+    def test_chapter_short_card_requires_source_values_and_visible_parameters_without_hud_fit(self):
+        p=self.f['hud']['popups'][0]
+        del p['layout'],p['compact']
+        p['rect'][3]=p['rect'][1]+55
+        self.assertTrue(verify_dimension_popup(self.f,self.step,self.im,self.cm,chapter_view=True))
+        blank=Image.new('RGB',self.cm.size)
+        with self.assertRaisesRegex(ValueError,'lacks actual parameter glyphs'):
+            verify_dimension_popup(self.f,self.step,self.im,blank,chapter_view=True)
+        p['sourceValue']=p['value']=p['value'].replace('0.133','0.333')
+        with self.assertRaisesRegex(ValueError,'dimensions differ from source'):
+            verify_dimension_popup(self.f,self.step,self.im,self.cm,chapter_view=True)
+
     def chapter_pair(self,held=False):
         directory=tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -108,4 +134,16 @@ class DenseDimensionProof(unittest.TestCase):
         Image.new('RGB',self.cm.size).save(render/'000002.png')
         with self.assertRaisesRegex(ValueError,'no visible rendered glyph'):
             _verify_chapter_rasters(*args)
+
+    def test_matching_digest_does_not_excuse_wrong_native_format_mode_or_size(self):
+        args=self.chapter_pair()
+        render,manifest,_,_,_=args
+        raw=render/'native-chapter/000001.png'
+        for image,fmt in [(self.im,'TIFF'),(self.im.convert('RGB'),'PNG'),(self.im.crop((0,0,1279,720)),'PNG')]:
+            with self.subTest(fmt=fmt,mode=image.mode,size=image.size):
+                image.save(raw,format=fmt)
+                for f in manifest['frames']:
+                    f['nativeCaptureSha256']=sha(raw)
+                with self.assertRaisesRegex(ValueError,'invalid chapter native raster'):
+                    _verify_chapter_rasters(*args)
 if __name__=='__main__':unittest.main()

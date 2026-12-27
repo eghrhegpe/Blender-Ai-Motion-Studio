@@ -27,6 +27,11 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
     require(region[0]<=l<r<=region[2] and region[1]<=t<b<=region[3],'dimensions outside measured header region')
     alpha=im.getchannel('A').crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12)))
     require(alpha.getbbox() is None,'dimension rail overlaps real native alpha')
+    if chapter_view:
+        require(d.get('value')==d.get('sourceValue') and bool(d.get('sourceValue')),
+                'chapter view display differs from native dimensions')
+        require(('compact' in d)==(d.get('layout')=='compact-native-dimension-rail'),
+                'chapter view dimension layout mismatch')
     if (chapter_view or f.get('hudFit')) and d.get('layout')!='compact-native-dimension-rail':
         # The ordinary short card must still contain real source dimensions
         # and actual secondary glyphs, not just a legal empty rectangle.

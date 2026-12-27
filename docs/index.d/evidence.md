@@ -141,7 +141,7 @@
 | [场景观察与正式课程呈现审计](../../workbench/arachne-course/scene-observation-audit/README.md) | 实验记录 | N19–N21 完整场景的节奏审计、有限观察片段与真实浏览器证据 |
 | [导演捕获保持实验](../../workbench/director-capture-hold/README.md) | 实验记录 | 在可追溯真实捕获前提下测试 N19 书籍场景的保持帧与镜头计划 |
 | [原生可见性离线救援](../../workbench/native-visibility-rescue/README.md) | 实验记录 | N19 真实宽帧无原生锚点后的独立候选机位诊断：24 个原机位中 13 个已恢复、11 个仍缺失，候选保持离线且不构成首击或实际细节证据；不修改课程计划、可见前缀、几何或材质。11 处后来由固定侧柜机位在真实渲染中补上，见下方验收记录 |
-| [N19-BOOKCASE-CAMERA-RESCUE.md](../N19-BOOKCASE-CAMERA-RESCUE.md) | 实验记录（2026-12-27） | 侧柜机位救援实测验收：第 421 步硬切到固定机位后 2348 帧全原生重渲，原来 11 处无锚点代表帧全部命中（missingRepresentativeSteps 为空），75 次独立射线复核，附 11 处落点与三条复现命令 |
+| [N19-BOOKCASE-CAMERA-RESCUE.md](../N19-BOOKCASE-CAMERA-RESCUE.md) | 实验记录（2026-12-27） | 第 421 步切到侧柜机位，补齐 11 处定位。全原生和保持帧两版均命中 175 个代表步骤，逐帧检查侧柜段 906 张画面的原生像素与尺寸栏。附落点表、整段复现和 11 步抽查命令 |
 | [KAZE · 低跨城市自行车](../../workbench/city-bike/README.md) | 实验记录 | 城市自行车资产、可编辑工程、骑行与街景的建模实验 |
 | [MORI · 指针桌钟](../../workbench/desk-clock/README.md) | 实验记录 | 指针桌钟的几何、材质、动画与书房装配实验 |
 | [NAGI · 头戴耳机](../../workbench/headphones/README.md) | 实验记录 | 头戴耳机、原生曲线、可动画伸缩与书房试摆实验 |
