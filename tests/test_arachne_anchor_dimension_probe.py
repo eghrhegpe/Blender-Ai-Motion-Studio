@@ -22,6 +22,22 @@ class DenseDimensionProof(unittest.TestCase):
         self.assertTrue(verify_dimension_popup(self.f,self.step,self.im,self.cm))
         self.f['hud']['popups'][0].update(rect=None,mode='suppressed-no-safe-space')
         self.assertFalse(verify_dimension_popup(self.f,self.step,self.im,self.cm))
+    def test_reported_region_cannot_extend_card_past_frame(self):
+        self.f['hud']['nativePopupRegion']['region'][2]=1500
+        self.r[0],self.r[2]=1190,1312
+        self.cm.paste(self.cm.crop((24,457,146,624)),(1190,457))
+        with self.assertRaisesRegex(ValueError,'outside native frame'):
+            verify_dimension_popup(self.f,self.step,self.im,self.cm)
+
+    def test_each_row_requires_five_interior_pixels(self):
+        draw=ImageDraw.Draw(self.cm)
+        draw.rectangle((24,457,145,481),fill='black')
+        draw.line((40,467,43,467),fill='white')
+        with self.assertRaisesRegex(ValueError,'no visible rendered glyph'):
+            verify_dimension_popup(self.f,self.step,self.im,self.cm)
+        self.cm.putpixel((44,467),(70,115,100))
+        self.assertTrue(verify_dimension_popup(self.f,self.step,self.im,self.cm))
+
     def test_negative_wrong_values_hidden_text_and_model_overlap(self):
         t=copy.deepcopy(self.f);t['hud']['popups'][0]['compact']['valueLines'][1]='X0.333'
         with self.assertRaises(ValueError):verify_dimension_popup(t,self.step,self.im,self.cm)

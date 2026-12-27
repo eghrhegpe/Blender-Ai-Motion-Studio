@@ -27,7 +27,7 @@ class NativeRenderEntry(unittest.TestCase):
 
 class DirectedPlanMatrix(unittest.TestCase):
     def run_matrix(self,source,render=False,annex=False,mutate=None,chapter_start=0,intro=False,anchor_probe="",hold_ab=False,glass=False):
-        text=WORKFLOW.read_text()
+        text=WORKFLOW.read_text(encoding='utf-8')
         code=textwrap.dedent(text.split("          python - <<'PYPLAN'\n",1)[1].split("\n          PYPLAN",1)[0])
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);d=root/"v8-inputs"/source/"chapter-plans";d.mkdir(parents=True)
@@ -45,7 +45,7 @@ class DirectedPlanMatrix(unittest.TestCase):
             out=root/"outputs"
             result=subprocess.run([sys.executable,"-c",code],env={**os.environ,"SCENE":source+"-all-chapters",
                                   "RENDER_ALL":str(render).lower(),"CHAPTER_START":str(chapter_start),"INTRO_ONLY":str(intro).lower(),"ANCHOR_PROBE":anchor_probe,"HOLD_AB_PROBE":str(hold_ab).lower(),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
-            return result,dict(line.split("=",1) for line in out.read_text().splitlines()) if out.exists() else {}
+            return result,dict(line.split("=",1) for line in out.read_text(encoding='utf-8').splitlines()) if out.exists() else {}
     def test_plan_only_has_all_director_ranges_no_release(self):
         ret,values=self.run_matrix("n20")
         self.assertEqual(ret.returncode,0,ret.stderr)
@@ -95,7 +95,7 @@ class DirectedPlanMatrix(unittest.TestCase):
             ret,values=self.run_matrix("n19",**options)
             self.assertNotEqual(ret.returncode,0)
             self.assertEqual(values,{})
-        text=WORKFLOW.read_text()
+        text=WORKFLOW.read_text(encoding='utf-8')
         self.assertIn("matrix.intro != true && !matrix.anchor_probe && !matrix.hold_ab_probe",text)
         self.assertIn("native-hold-ab-",text)
 
@@ -130,9 +130,9 @@ class DirectedPlanMatrix(unittest.TestCase):
             self.assertNotEqual(ret.returncode,0)
             self.assertEqual(values,{})
     def test_plan_jobs_install_fixture_dependencies_before_tests(self):
-        legacy=(ROOT/".github/workflows/arachne-full-release.yml").read_text().split("\n  render:",1)[0]
-        proof=WORKFLOW.read_text().split("\n  render:",1)[0]
-        req=(ROOT/"scripts/arachne-proof-requirements.txt").read_text()
+        legacy=(ROOT/".github/workflows/arachne-full-release.yml").read_text(encoding='utf-8').split("\n  render:",1)[0]
+        proof=WORKFLOW.read_text(encoding='utf-8').split("\n  render:",1)[0]
+        req=(ROOT/"scripts/arachne-proof-requirements.txt").read_text(encoding='utf-8')
         for name in ("Pillow==", "numpy=="):
             self.assertIn(name,req)
         for job in (legacy,proof):
@@ -147,7 +147,7 @@ class DirectedPlanMatrix(unittest.TestCase):
         self.assertIn("python tests/test_arachne_v8_bundle_small.py",legacy)
         self.assertIn("python tests/test_arachne_directed_timing.py",proof)
     def test_proof_workflow_has_no_publisher_and_legacy_full_is_explicit(self):
-        wf=WORKFLOW.read_text()
+        wf=WORKFLOW.read_text(encoding='utf-8')
         self.assertIn("contents: read",wf)
         self.assertNotIn("contents: write",wf)
         self.assertNotIn("gh release",wf)
@@ -156,7 +156,7 @@ class DirectedPlanMatrix(unittest.TestCase):
         self.assertIn("director-proof-shard-",wf)
         self.assertIn("--plan \"$INPUT/chapter-plans/chapter-index.json\"",wf)
         self.assertIn("needs: [plan, render]",wf)
-        legacy=(ROOT/".github/workflows/arachne-full-release.yml").read_text()
+        legacy=(ROOT/".github/workflows/arachne-full-release.yml").read_text(encoding='utf-8')
         self.assertIn("--mode legacy-fixed",legacy)
         self.assertIn("Direct publication retired",legacy)
         self.assertNotIn("contents: write",legacy)

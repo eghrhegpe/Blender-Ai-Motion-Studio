@@ -22,6 +22,7 @@ def verify_dimension_popup(f,step,im,cm):
     require(len(rect)==4 and all(type(v) is int for v in rect),'invalid dimensions rectangle')
     l,t,r,b=rect
     region=f['hud']['nativePopupRegion']['region']
+    require(0<=l<r<=w and 0<=t<b<=h,'dimensions outside native frame')
     require(region[0]<=l<r<=region[2] and region[1]<=t<b<=region[3],'dimensions outside measured header region')
     alpha=im.getchannel('A').crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12)))
     require(alpha.getbbox() is None,'dimension rail overlaps real native alpha')
@@ -50,10 +51,17 @@ def verify_dimension_popup(f,step,im,cm):
             require(''.join(values).replace(' ','')==value.replace(' ',''),'wrapped dimensions omit data')
         # A receipt alone is not enough: each card row contains real bright
         # glyph pixels in the actual composite, away from card border/accent.
-        rgb=cm.convert('RGB')
+        rgb=cm.crop((l,t,r,b)).convert('RGB')
+        pixels=rgb.load()
         for i in range(len(title)+len(values)):
-            crop=rgb.crop((l+9,t+5+i*21,r-4,min(b,t+25+i*21)))
-            bright=sum(R>=70 and G>=115 and B>=100 for R,G,B in crop.getdata())
+            bright=0
+            for y in range(5+i*21,min(rgb.height,25+i*21)):
+                for x in range(9,rgb.width-4):
+                    R,G,B=pixels[x,y]
+                    if R>=70 and G>=115 and B>=100:
+                        bright+=1
+                        if bright>=5:break
+                if bright>=5:break
             require(bright>=5,'dimension rail row has no visible rendered glyph')
     return True
 

@@ -14,6 +14,8 @@ def discover(root):
     for index in sorted(courses.glob('*/DOCS.md')):
         if courses.is_symlink() or index.is_symlink() or index.parent.is_symlink():
             raise ValueError(f'{index}: symlink index')
+        if not index.is_file():
+            raise ValueError(f'{index}: expected a regular file')
         lines = [line.strip() for line in index.read_text(encoding='utf8').splitlines() if line.strip()]
         if len(lines) < 4 or not lines[0].startswith('# ') or tuple(lines[1:3]) != HEADER:
             raise ValueError(f'{index}: expected heading and non-empty three-column index')

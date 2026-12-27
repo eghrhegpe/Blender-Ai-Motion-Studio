@@ -140,6 +140,7 @@
 | [Arachne 动画归档恢复](../../workbench/arachne-course/animation_archive/README.md) | 实验记录 | 官方动画归档的独立恢复、关键帧、相机、原生渲染与解码像素对照 |
 | [场景观察与正式课程呈现审计](../../workbench/arachne-course/scene-observation-audit/README.md) | 实验记录 | N19–N21 完整场景的节奏审计、有限观察片段与真实浏览器证据 |
 | [导演捕获保持实验](../../workbench/director-capture-hold/README.md) | 实验记录 | 在可追溯真实捕获前提下测试 N19 书籍场景的保持帧与镜头计划 |
+| [原生可见性离线救援](../../workbench/native-visibility-rescue/README.md) | 实验记录 | N19 真实宽帧无原生锚点后的独立候选机位诊断：24 个原机位中 13 个已恢复、11 个仍缺失，候选保持离线且不构成首击或实际细节证据；不修改课程计划、可见前缀、几何或材质 |
 | [KAZE · 低跨城市自行车](../../workbench/city-bike/README.md) | 实验记录 | 城市自行车资产、可编辑工程、骑行与街景的建模实验 |
 | [MORI · 指针桌钟](../../workbench/desk-clock/README.md) | 实验记录 | 指针桌钟的几何、材质、动画与书房装配实验 |
 | [NAGI · 头戴耳机](../../workbench/headphones/README.md) | 实验记录 | 头戴耳机、原生曲线、可动画伸缩与书房试摆实验 |
