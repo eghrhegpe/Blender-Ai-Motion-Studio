@@ -16,6 +16,10 @@ on:
         description: Optional exact chapter start state (all-chapters scenes only; 0 keeps existing behavior)
         type: number
         default: 0
+      intro_only:
+        description: Render just the authentic 3-second registered-scene title orbit (all-chapters scenes; proof only)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -48,6 +52,7 @@ jobs:
           SCENE: ${{ inputs.scene }}
           RENDER_ALL: ${{ inputs.render_all || false }}
           CHAPTER_START: ${{ inputs.chapter_start || 0 }}
+          INTRO_ONLY: ${{ inputs.intro_only || false }}
           OPENBLAS_NUM_THREADS: '1'
         shell: bash
         run: |
@@ -96,9 +101,12 @@ jobs:
           selection=os.environ['SCENE'];all_chapters=selection.endswith('-all-chapters')
           single_start=int(os.environ.get('CHAPTER_START','0'))
           render_all=os.environ.get('RENDER_ALL')=='true'
+          intro_only=os.environ.get('INTRO_ONLY')=='true'
+          if intro_only and (not all_chapters or render_all or single_start):
+              raise SystemExit('intro_only requires an all-chapters scene without a body render')
           if single_start<0 or (single_start and (not all_chapters or render_all)):
               raise SystemExit('chapter_start requires an all-chapters scene and render_all=false')
-          render=not all_chapters or render_all or single_start>0
+          render=not all_chapters or render_all or single_start>0 or intro_only
           if all_chapters:
               scene=selection.removesuffix('-all-chapters'); d=root/scene/'chapter-plans'; idx=json.loads((d/'chapter-index.json').read_text())
               assert idx['schema']=='arachne-native-chapter-index-v1' and idx['complete'] is False
@@ -116,8 +124,13 @@ jobs:
                   p=json.loads(raw); assert p['sourceStart']==start and p['sourceStepCount']==end-start+1
                   rows.append({'scene':scene,'start':start,'end':end,'id':f'{scene}-{start:06d}-{end:06d}','reveal':bool(p.get('visibilityClose')),'plan_file':name,'full_chapter':True})
               assert previous==idx['sourceTotalSteps'] and rows and len(rows)<=256
-              if unsupported and render: raise SystemExit('Full directed proof has unsupported states: '+', '.join(unsupported))
-              if single_start:
+              if unsupported and render and not intro_only: raise SystemExit('Full directed proof has unsupported states: '+', '.join(unsupported))
+              if intro_only:
+                  # The actual final GLB and archive are independently checked
+                  # by the existing hero capturer; no body state is rendered.
+                  rows=[{'scene':scene,'start':0,'end':0,'id':scene+'-intro','intro':True}]
+                  print('Registered scene title orbit only; never a full-scene bundle or release.')
+              elif single_start:
                   rows=[row for row in rows if row['start']==single_start]
                   if len(rows)!=1: raise SystemExit('Requested state is not an exact verified chapter start')
                   print('Single chapter proof; never a full-scene bundle or release.')
@@ -171,6 +184,7 @@ jobs:
       PLAN_FILE: ${{ matrix.plan_file }}
       FULL_CHAPTER: ${{ matrix.full_chapter || false }}
       MATERIAL_ANNEX: ${{ matrix.annex || false }}
+      INTRO_ONLY: ${{ matrix.intro || false }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -212,7 +226,7 @@ jobs:
           npm install --no-save --package-lock=false sharp@0.35.6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:SCENE -eq "n20") { $env:N20_STEPS_TEST = Join-Path $env:RUNNER_TEMP "v8-inputs/n20/steps.json" }
-          node --test tests/test_arachne_floating_hud.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_visibility_reveal.mjs tests/test_arachne_native_placement.mjs tests/test_arachne_target_callout.mjs
+          node --test tests/test_arachne_native_intro_runtime.mjs tests/test_arachne_registered_intro_source.mjs tests/test_arachne_floating_hud.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_visibility_reveal.mjs tests/test_arachne_native_placement.mjs tests/test_arachne_target_callout.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
             choco install ffmpeg --version=7.1.1 --no-progress -y
@@ -251,6 +265,8 @@ jobs:
           $cache="$safe/cache"
           [IO.File]::WriteAllText($fontConfig,"<?xml version=`"1.0`"?><fontconfig><dir>$safe</dir><cachedir>$cache</cachedir></fontconfig>",[Text.UTF8Encoding]::new($false))
           "FONTCONFIG_FILE=$fontConfig" >> $env:GITHUB_ENV
+          "MOTION_STUDIO_FONT=$(Join-Path $fontDir 'NotoSansCJKsc-Regular.otf')" >> $env:GITHUB_ENV
+          "MOTION_STUDIO_FONT_BOLD=$(Join-Path $fontDir 'NotoSansCJKsc-Bold.otf')" >> $env:GITHUB_ENV
       - name: Install verified official Arachne runtime
         shell: pwsh
         run: |
@@ -265,7 +281,34 @@ jobs:
           if (-not (Test-Path $desc.resources)) { throw 'Runtime resources missing' }
           "ARACHNE_RESOURCES=$($desc.resources)" >> $env:GITHUB_ENV
           "ARACHNE_RUNTIME_DESCRIPTOR=$descriptor" >> $env:GITHUB_ENV
+      - name: Capture registered native title orbit
+        if: ${{ matrix.intro == true }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $inputDir=Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE"
+          $archive=Join-Path $env:GITHUB_WORKSPACE "docs/media/arachne/$env:SCENE/scene.arcd"
+          $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs'
+          $capture=Join-Path $env:RUNNER_TEMP 'native-intro'
+          $out=Join-Path $env:RUNNER_TEMP 'intro-proof'
+          node scripts/arachne_native_intro_capture.mjs --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --archive "$archive" --glb (Join-Path $inputDir 'model.glb') --registered-scene-input "$inputDir" --out "$capture"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/arachne_native_intro_compose.py --capture "$capture" --v8 "$v8" --registered-scene-input "$inputDir" --out "$out"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ffmpeg -v error -n -i (Join-Path $out 'intro.mp4') -frames:v 1 (Join-Path $out 'cover-frame0.png')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: ${{ matrix.intro == true }}
+        with:
+          name: arachne-native-intro-proof-${{ matrix.scene }}
+          path: |
+            ${{ runner.temp }}/intro-proof/
+            ${{ runner.temp }}/native-intro/raw/
+            ${{ runner.temp }}/native-intro/capture-report.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Render exact native checkpoint range with external V8 visuals
+        if: ${{ matrix.intro != true }}
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -285,6 +328,7 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify native camera readback, states, captures and encoded movie
+        if: ${{ matrix.intro != true }}
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -312,6 +356,7 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
+        if: ${{ matrix.intro != true }}
         with:
           name: ${{ matrix.full_chapter && format('director-proof-shard-{0}-landscape', matrix.id) || format('arachne-native-directed-preview-{0}', matrix.scene) }}
           path: ${{ runner.temp }}/directed-preview/
@@ -323,6 +368,8 @@ jobs:
         with:
           name: arachne-native-directed-preview-diagnostic-${{ matrix.full_chapter && matrix.id || matrix.scene }}
           path: |
+            ${{ runner.temp }}/native-intro/capture-report.json
+            ${{ runner.temp }}/native-intro/service.log
             ${{ runner.temp }}/v8-render/frame-manifest.json
             ${{ runner.temp }}/v8-render/native-service.log
             ${{ runner.temp }}/v8-render/lesson.mp4

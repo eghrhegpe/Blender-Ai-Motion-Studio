@@ -10,7 +10,8 @@ import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {introRuntimeAllowed,publishedIntroCommit} from './arachne_native_intro_runtime.mjs';
+import {pathToFileURL} from 'node:url';
+import {introRuntimeAllowed,registeredIntroRuntimeAllowed,publishedIntroCommit} from './arachne_native_intro_runtime.mjs';
 import {registeredIntroSource} from './arachne_registered_intro_source.mjs';
 
 const run=promisify(execFile);
@@ -19,17 +20,34 @@ for(const k of ['--runtime','--glb','--archive','--out'])if(!arg[k])throw Error(
 const registered=!!arg['--registered-scene-input'];
 if(registered?(arg['--native-report']||arg['--archive-prefix-plan']||arg['--replay-report']):!arg['--native-report'])throw Error('Choose exactly one registered-scene or native transaction source');
 const runtime=path.resolve(arg['--runtime']),glb=path.resolve(arg['--glb']),archive=path.resolve(arg['--archive']),nativeReport=registered?null:path.resolve(arg['--native-report']),out=path.resolve(arg['--out']);
-const c=path.join(runtime,'workspace/workbench/console'),node=path.join(runtime,'runtime/node/bin/node'),browserPath=path.join(runtime,'runtime/browser/chrome-headless-shell');
+const desc=arg['--runtime-descriptor']?JSON.parse(await fs.readFile(arg['--runtime-descriptor'],'utf8')):null;
+const windows=process.platform==='win32';
+if(windows&&(!registered||!desc))throw Error('Windows registered-scene capture requires the verified runtime descriptor');
+const inside=(root,p)=>{const rel=path.relative(root,p);return rel!==''&&!rel.startsWith('..'+path.sep)&&rel!=='..'&&!path.isAbsolute(rel);};
+const expectedPlatforms=windows?['windows-x64','win32-x64']:['linux-x64'];
+if(desc&&(path.resolve(desc.resources)!==runtime||desc.version!=='0.4.0'||!expectedPlatforms.includes(desc.platform)))throw Error('Runtime descriptor must identify the same pinned 0.4.0 resource directory');
+const c=desc?path.resolve(desc.console):path.join(runtime,'workspace/workbench/console'),
+ node=desc?path.resolve(desc.node):path.join(runtime,'runtime/node/bin/node'),
+ nativeCLI=desc?path.resolve(desc.cli):path.join(c,'arachne'),
+ browserPath=desc?path.resolve(desc.browser):path.join(runtime,'runtime/browser/chrome-headless-shell');
+if(![c,nativeCLI,browserPath].every(p=>inside(runtime,p)))throw Error('Runtime descriptor executable paths escape native resources');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,e)=>{if(!v)throw Error(e)};
 const reportBytes=registered?null:await fs.readFile(nativeReport),source=registered?null:JSON.parse(reportBytes),raw=await fs.readFile(glb),ab=await fs.readFile(archive),build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
-const cliSha256=sha(await fs.readFile(path.join(c,'arachne')));
+if(desc&&desc.sourceCommit!==build.sourceCommit)throw Error('Runtime descriptor source commit differs from build-info');
+const cliSha256=sha(await fs.readFile(nativeCLI));
 const archivePrefix=!!arg['--archive-prefix-plan'];let prefixPlan=null,final,registeredSource=null;
-const archiveInfo=await run('unzip',['-Z1',archive],{maxBuffer:1024*1024});
-const members=archiveInfo.stdout.trim().split('\n');
-const readArchive=async entry=>{check(members.filter(x=>x===entry).length===1,'missing or ambiguous archived member '+entry);return (await run('unzip',['-p',archive,entry],{encoding:'buffer',maxBuffer:100*1024*1024})).stdout;};
+// Windows portable runners do not have Info-ZIP on PATH. Use the same
+// Python standard library that derives the registered archive, with no extract.
+const archiveInfo=windows?await run('python',['-c','import json,sys,zipfile;print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))',archive],{maxBuffer:1024*1024}):await run('unzip',['-Z1',archive],{maxBuffer:1024*1024});
+const members=windows?JSON.parse(archiveInfo.stdout):archiveInfo.stdout.trim().split('\n');
+const readArchive=async entry=>{
+ check(members.filter(x=>x===entry).length===1,'missing or ambiguous archived member '+entry);
+ const argv=windows?['-c','import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);i=z.getinfo(sys.argv[2]);assert i.file_size<=100*1024*1024;sys.stdout.buffer.write(z.read(i))',archive,entry]:['-p',archive,entry];
+ return (await run(windows?'python':'unzip',argv,{encoding:'buffer',maxBuffer:100*1024*1024})).stdout;
+};
 if(registered){
-  check(introRuntimeAllowed(build,cliSha256,true),'wrong pinned registered-scene runtime');
+  check(registeredIntroRuntimeAllowed(build,cliSha256,desc,process.platform),'wrong pinned registered-scene runtime');
   const input=path.resolve(arg['--registered-scene-input']);
   final=registeredIntroSource({proofBytes:await fs.readFile(path.join(input,'proof.json')),stepsBytes:await fs.readFile(path.join(input,'steps.json')),archiveBytes:ab,glbBytes:raw,editableBytes:await readArchive('editable/manifest.json'),registrationBytes:await readArchive('registration/registration.json'),archivedGlbBytes:await readArchive('registration/model.glb')});
   registeredSource=final.source;
@@ -51,7 +69,7 @@ if(registered){
 const entry=members.includes('registration/model.glb')?'registration/model.glb':'model.glb';
 check((await readArchive(entry)).equals(raw),'ARCD final model bytes differ');
 check((registered?['perspective','orthographic'].includes(final.camera?.projection):final.camera?.projection==='orthographic')&&final.inputSha256===sha(raw)&&final.geometry.meshCount>0&&final.geometry.triangles>0,'missing final native frame camera or verified geometry');
-check([runtime,glb,archive,nativeReport,...(registered?[path.resolve(arg['--registered-scene-input'])]:[])].filter(Boolean).every(p=>{const r=path.relative(out,p);return r.startsWith('..'+path.sep)||r==='..'}),'output overlaps source');
+check([runtime,glb,archive,nativeReport,...(registered?[path.resolve(arg['--registered-scene-input'])]:[])].filter(Boolean).every(p=>{const r=path.relative(out,p);return path.isAbsolute(r)||r.startsWith('..'+path.sep)||r==='..'}),'output overlaps source');
 const fps=24,frames=72,angleDegrees=15,width=640,height=540;
 const orbitAxis=archivePrefix&&source.profile==='cardcase'?[0,0,-1]:[0,1,0];
 await fs.mkdir(out,{recursive:false});await fs.mkdir(path.join(out,'raw'));await fs.mkdir(path.join(out,'native-data'));
@@ -59,7 +77,7 @@ const log=await fs.open(path.join(out,'service.log'),'w'),port=await new Promise
 const base='http://127.0.0.1:'+port,began=performance.now();
 const env={...process.env,ARACHNE_DATA_DIR:path.join(out,'native-data'),ARACHNE_ALLOW_EXTERNAL_DATA:'1',ARACHNE_BROWSER:browserPath,NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost',ARACHNE_LINUX_BROWSER_FALLBACK:'chromium'};
 const service=spawn(node,[path.join(c,'server.mjs'),'--port',String(port)],{env,stdio:['ignore',log.fd,log.fd]});
-const report={schema:'bams-arachne-native-intro-capture-v1',status:'running',scope:'actual native final GLB viewport capture, camera only; intro separate from source teaching timeline',nativeRuntime:build,nativeCliSha256:cliSha256,sourceArchiveSha256:sha(ab),sourceGLBSha256:sha(raw),...(registered?{sourceKind:'registered-scene',...registeredSource}:{sourceNativeReportSha256:sha(reportBytes)}),fps,frames,seconds:frames/fps,width,height,angleDegrees,rows:[],...(archivePrefix?{archivePrefix:true,sourcePlanSha256:prefixPlan.sha256,sourceReplaySha256:prefixPlan.replaySha256}:{})};
+const report={schema:'bams-arachne-native-intro-capture-v1',status:'running',scope:'actual native final GLB viewport capture, camera only; intro separate from source teaching timeline',nativeRuntime:build,nativeCliSha256:cliSha256,sourceArchiveSha256:sha(ab),sourceGLBSha256:sha(raw),...(windows?{nativePackage:{archiveSha256:desc.archiveSha256,manifestSha256:desc.manifestSha256}}:{}),...(registered?{sourceKind:'registered-scene',...registeredSource}:{sourceNativeReportSha256:sha(reportBytes)}),fps,frames,seconds:frames/fps,width,height,angleDegrees,rows:[],...(archivePrefix?{archivePrefix:true,sourcePlanSha256:prefixPlan.sha256,sourceReplaySha256:prefixPlan.replaySha256}:{})};
 const write=()=>fs.writeFile(path.join(out,'capture-report.json'),JSON.stringify(report,null,2)+'\n');
 let browser;
 try{
@@ -67,7 +85,7 @@ try{
   for(let i=0;i<150;i++){if(service.exitCode!==null)throw Error('Native service exited');try{if((await fetch(base+'/')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}
   check(ready,'Native service startup timeout');
   const require=createRequire(path.join(c,'package.json')),{chromium}=require('playwright-core');
-  const { launchRenderBrowser, hardwareRenderArgs }=await import('file://'+path.join(c,'render-browser.mjs'));
+  const { launchRenderBrowser, hardwareRenderArgs }=await import(pathToFileURL(path.join(c,'render-browser.mjs')));
   if(typeof launchRenderBrowser==='function') browser=await launchRenderBrowser({executablePath:browserPath,args:['--disable-background-networking',...hardwareRenderArgs()]});
   else browser=await chromium.launch({headless:true,executablePath:browserPath,chromiumSandbox:true,args:['--disable-background-networking','--enable-gpu']});
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
