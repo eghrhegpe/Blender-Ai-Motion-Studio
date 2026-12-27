@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {deriveNativeDetailCamera,deriveNativeDetailCandidates,nativeDetailMagnification,nativeDetailProjectedRect,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid} from '../scripts/arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,deriveNativeDetailCandidates,deriveNativeFullframeCandidates,nativeFullframeMagnification,nativeFullframeMagnificationFromRect,fullframeDetailSafe,nativeDetailMagnification,nativeDetailProjectedRect,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid} from '../scripts/arachne_native_detail.mjs';
 const camera={eye:[5,6,7],target:[0,0,0],up:[0,1,0],projection:'perspective',fov:50,orthoHeight:10},bounds=[[1,0,2],[2.5,.04,2.2]];
 const diff=(a,b)=>a.map((x,i)=>x-b[i]),unit=v=>v.map(x=>x/Math.hypot(...v)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function check(camera,aspect){
@@ -146,4 +146,33 @@ test('adaptive camera candidates never accept missing/invalid shown projections'
  assert.throws(()=>deriveNativeDetailCandidates(camera,bounds,1280,720,[]),/every shown wide projection/);
  assert.throws(()=>deriveNativeDetailCandidates(camera,bounds,1280,720,[...wide,{...camera,target:camera.eye.map((x,i)=>2*x-camera.target[i])}]),/every shown wide projection/);
  assert.throws(()=>deriveNativeDetailCandidates({...camera,projection:'orthographic'},bounds,1280,720,wide),/requires perspective/);
+});
+
+test('an adequate original perspective remains first but can lazily seek alternate first-hit views',()=>{
+ const {camera,bounds}=diag141,wide=wideFrom(diag141);
+ const original=deriveNativeDetailCandidates(camera,bounds,1280,720,wide);
+ const rescue=deriveNativeDetailCandidates(camera,bounds,1280,720,wide,{searchAlternates:true});
+ assert.equal(original.length,1);assert.deepEqual(rescue[0],original[0]);
+ assert.ok(rescue.length>1&&rescue.length<=48);
+ assert.ok(rescue.slice(1).every(c=>nativeDetailMagnification(c,bounds,1280,720,wide)>=1.25));
+});
+test('bounded full-frame second camera rescues an inset that cannot reach dual-axis magnification',()=>{
+ const camera={eye:[0,0,3],target:[0,0,0],up:[0,1,0],projection:'perspective',fov:42,orthoHeight:3};
+ const bounds=[[-1,-.4,-.2],[1,.4,.2]];
+ assert.deepEqual(deriveNativeDetailCandidates(camera,bounds,1280,720,[camera],{allowEmpty:true}),[]);
+ const candidates=deriveNativeFullframeCandidates(camera,bounds,1280,720,[camera]);
+ assert.ok(candidates.length>=1&&candidates.length<=48);
+ for(const c of candidates){
+  const rect=nativeDetailProjectedRect(c,bounds),[l,t,r,b]=fullframeDetailSafe;
+  assert.ok(rect[0]>=l&&rect[1]>=t&&rect[2]<=r&&rect[3]<=b);
+  assert.ok(nativeFullframeMagnification(c,bounds,1280,720,[camera])>=1.25);
+  assert.ok(Math.hypot(...diff(c.eye,c.target))<2.4);
+ }
+ assert.deepEqual(deriveNativeFullframeCandidates(camera,bounds,1280,720,[camera]),candidates);
+ const crowded={...camera,eye:[0,0,1.75]};
+ assert.ok(nativeDetailProjectedRect(crowded,bounds));
+ assert.deepEqual(deriveNativeFullframeCandidates(crowded,bounds,1280,720,[crowded]),[]);
+ assert.throws(()=>deriveNativeFullframeCandidates(camera,bounds,1280,720,[]));
+ assert.equal(nativeFullframeMagnificationFromRect([26,81,1254,664],bounds,1280,720,[camera]),null);
+ assert.equal(nativeFullframeMagnificationFromRect([26,82,1255,664],bounds,1280,720,[camera]),null);
 });

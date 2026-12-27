@@ -2,6 +2,8 @@
 """Predict chapter detail geometry before starting costly native captures.
 
 Only verified source GLB bounds and the already verified camera plan are used.
+The ordinary inset is the preferred presentation; an infeasible inset may
+fall back to a temporal, full-frame second camera without shrinking context.
 This reports the projected crop/layout feasibility, not rendered pixels, ray
 visibility, actual camera readback, or release eligibility. Native acceptance
 still runs unchanged. The renderer's candidate fitter and the independent
@@ -23,6 +25,7 @@ from arachne_v8_bundle import load, require, sha, source
 
 W, H = 1280, 720
 THRESHOLD = 1.25
+FULLFRAME_SAFE = (26,82,1254,664)
 
 # Keep camera candidate generation in the production JS module. Input is
 # bounded to selected chapter holds, never the entire source GLB or film.
@@ -36,7 +39,19 @@ const result=requests.map(({camera,bounds,wideCameras,auto,baseline})=>{
   if(baseline||!auto)return {cameras:[initial]};
   if(typeof detail.deriveNativeDetailCandidates!=='function')
    throw Error('new production native detail candidate fitter is unavailable');
-  return {cameras:detail.deriveNativeDetailCandidates(camera,bounds,1280,720,wideCameras)};
+  try {
+   return {cameras:detail.deriveNativeDetailCandidates(camera,bounds,1280,720,wideCameras)};
+  } catch(err) {
+   const fitError=String(err.message??err);
+   if(typeof detail.deriveNativeFullframeCandidates!=='function')
+    throw Error('production native full-frame fitter is unavailable');
+   try {
+    return {cameras:[],fitError,
+            fullframeCameras:detail.deriveNativeFullframeCandidates(camera,bounds,1280,720,wideCameras)};
+   } catch(fullframeErr) {
+    return {cameras:[],fitError,fullframeCameras:[],fullframeFitError:String(fullframeErr.message??fullframeErr)};
+   }
+  }
  } catch(err) { return {cameras:[],fitError:String(err.message??err)}; }
 });
 process.stdout.write(JSON.stringify(result));
@@ -55,7 +70,8 @@ def candidate_cameras(requests, baseline=False):
         text=True, encoding='utf-8', capture_output=True, check=True)
     result=json.loads(call.stdout)
     require(isinstance(result,list) and len(result)==len(requests) and
-            all(isinstance(row,dict) and isinstance(row.get('cameras'),list) for row in result),'invalid fitter result')
+            all(isinstance(row,dict) and isinstance(row.get('cameras'),list) and
+                isinstance(row.get('fullframeCameras',[]),list) for row in result),'invalid fitter result')
     return result
 
 
@@ -118,6 +134,41 @@ def independent_score(plan,request,camera):
                 cameraDistance=distance,wideDistance=original_distance)
 
 
+def fullframe_score(request,camera):
+    """Independently score a real second-camera candidate at full viewport size.
+
+    The wide denominator is the original, unshrunk native projection. Compare
+    both axes against *every* shown wide camera in this hold, not one lucky
+    frame or the already shrunk inset layout.
+    """
+    bounds=request['bounds']
+    rect=_check_rect(_project_box(bounds,camera,W,H),W,H)
+    left,top,right,bottom=FULLFRAME_SAFE
+    require(left<=rect[0]<rect[2]<=right and top<=rect[1]<rect[3]<=bottom,
+            'full-frame target projection intersects safety band')
+    require(camera.get('projection')=='perspective' and
+            camera['projection']==request['camera']['projection'] and
+            abs(camera['fov']-request['camera']['fov'])<=1e-8,
+            'full-frame candidate changes native projection/FOV')
+    detail=[rect[2]-rect[0],rect[3]-rect[1]]
+    distance=math.dist(camera['eye'],camera['target'])
+    original_distance=math.dist(request['camera']['eye'],request['camera']['target'])
+    expected_center=[(a+b)/2 for a,b in zip(*bounds)]
+    require(all(abs(x-y)<=2e-5 for x,y in zip(camera['target'],expected_center)),
+            'full-frame camera not centered on source bounds')
+    outcomes=[]
+    for frame,widecam in zip(request['frames'],request['wideCameras']):
+        wide=_check_rect(_project_box(bounds,widecam,W,H),W,H)
+        context=[wide[2]-wide[0],wide[3]-wide[1]]
+        ratio=min(detail[0]/context[0],detail[1]/context[1])
+        outcomes.append({'planFrame':frame,'ratio':ratio,'contextPixels':context})
+    worst=min(outcomes,key=lambda row:row['ratio'])
+    return dict(worst,detailPixels=detail,sourceDetailPixels=detail,
+                distancePass=distance<.8*original_distance,
+                panelPixels=[W,H],layout='fullframe',safeRect=list(FULLFRAME_SAFE),
+                cameraDistance=distance,wideDistance=original_distance)
+
+
 def score_request(plan,request,fit):
     candidates=fit['cameras'];scored=[];errors=[]
     if fit.get('fitError'):errors.append({'candidate':None,'reason':fit['fitError']})
@@ -138,11 +189,34 @@ def score_request(plan,request,fit):
         panel_possible=any(required[0]<=a and required[1]<=b for a,b in panels)
     except ValueError:
         required=None;panel_possible=False
+    # A geometry-valid inset remains the preferred native path. A failed
+    # production inset fitter may supply full-frame fallback candidates.
+    # Independently re-check every one; never assume its JS score is correct.
+    fullframes=fit.get('fullframeCameras',[]);full_scored=[];full_errors=[]
+    if fit.get('fullframeFitError'):
+        full_errors.append({'candidate':None,'reason':fit['fullframeFitError']})
+    if request['auto'] and not candidates and fit.get('fitError'):
+        for i,camera in enumerate(fullframes):
+            try:
+                result=fullframe_score(request,camera)
+            except (ValueError,KeyError,TypeError,ZeroDivisionError) as exc:
+                full_errors.append({'candidate':i,'reason':str(exc)})
+                continue
+            full_scored.append(dict(result,candidate=i))
+    full_passing=[r for r in full_scored if r['ratio']>=THRESHOLD and r['distancePass']]
+    selected=passing[0] if passing else full_passing[0] if full_passing else (
+        max(full_scored,key=lambda r:r['ratio']) if full_scored else
+        max(scored,key=lambda r:r['ratio']) if scored else None)
+    mode='inset' if passing else 'fullframe' if full_passing else None
     return {'step':request['step'],'popupFrames':len(request['frames']),'candidateCount':len(candidates),
             'geometryPassingCandidates':len(passing),'requiredDetailPixels':required,
-            'panelExtentCanFitRequiredPixels':panel_possible,'status':'predicted-pass' if passing else 'predicted-fail',
-            'selectedPrediction':passing[0] if passing else (max(scored,key=lambda r:r['ratio']) if scored else None),
-            'candidateErrors':errors}
+            'panelExtentCanFitRequiredPixels':panel_possible,
+            'fullframeCandidateCount':len(fullframes),
+            'fullframeGeometryPassingCandidates':len(full_passing),
+            'selectedMode':mode,'status':'predicted-pass' if mode else 'predicted-fail',
+            'selectedPrediction':selected,
+            'candidateErrors':errors,'fullframeCandidateErrors':full_errors}
+
 
 
 def preflight(input_dir,baseline=False):
@@ -190,6 +264,8 @@ def preflight(input_dir,baseline=False):
             'source':digests,'chapterIndexSha256':sha(index_path),'baseline':baseline,
             'threshold':THRESHOLD,'status':'predicted-fail' if failing else 'predicted-pass',
             'detailHolds':len(rows),'popupFrames':sum(r['popupFrames'] for r in rows),
+            'predictedInsetHolds':sum(r['selectedMode']=='inset' for r in rows),
+            'predictedFullframeHolds':sum(r['selectedMode']=='fullframe' for r in rows),
             'failingHolds':failing,'chapters':chapters,
             'scope':'CPU projected geometry only; no rendered pixels, native first-hit, camera readback, composition, or release claim'}
 

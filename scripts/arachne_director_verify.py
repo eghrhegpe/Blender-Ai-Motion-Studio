@@ -152,7 +152,8 @@ def _transition_records(plan,m,selected,required=False):
         return {}
     require(bool(selected),'unrequested detail transitions')
     if required:
-        require(selected==_linked_detail_steps(plan),
+        full_steps={c['step'] for c in m.get('detailCaptures',[]) if c.get('mode')=='full-frame'}
+        require(selected==[st for st in _linked_detail_steps(plan) if st not in full_steps],
                 'auto-transition representatives disagree with proven layout')
     wanted={}
     settled_width,_,_,_=_detail_layout(plan)
@@ -345,7 +346,7 @@ def _verify_empty_static_header(layout,actual,w,h,assets,frame,render,v8_dir,mea
     # rather than an unrelated 170px region; the exact background and glyph
     # pixel checks below still cover every pixel of that measured band.
     require(not np.any(A[:band if measured_band_only else 170,:,3]),'native top band is not entirely transparent')
-    tr=frame['detailTransition']
+    tr=frame.get('detailTransition') or frame.get('detailFullFrame') or {}
     # Narrow layout-prefix proof: in this actual band no grid reaches the
     # compact header. Regenerate the *pinned V8* radial background without
     # grid and require exact equality on every recorded band pixel. Any line
@@ -495,10 +496,108 @@ def _prefix_triangles(doc,steps,end):
         prefix.append(prefix[-1]+triangles)
     return prefix
 
+def _fullframe_records(plan,m,selected,captures):
+    """Temporal second-camera mode is a held observation, not an alternate
+    timeline. Four unmodified wide rows at each end; close only in the middle."""
+    full={c['step']:c for c in captures if c.get('mode')=='full-frame'}
+    require(all(c.get('mode') in (None,'full-frame') for c in captures),'unknown native detail mode')
+    require(set(full)<=set(selected),'unrequested full-frame detail')
+    if full:
+        require(_bound_geometry(plan) and plan.get('semanticPolicy') in SEMANTIC_POLICIES,
+                'full-frame detail requires a verified semantic source chapter')
+    wanted={}
+    for st,c in full.items():
+        indices=[i for i,r in enumerate(plan['frames']) if r['sourceStep']==st]
+        require(len(indices)>=12 and indices==list(range(indices[0],indices[0]+len(indices))),
+                'full-frame detail hold not contiguous')
+        for j,i in enumerate(indices):
+            wanted[i]=(c,j,len(indices),'close' if 4<=j<len(indices)-4 else 'wide')
+    for i,f in enumerate(m['frames']):
+        q=f.get('detailFullFrame')
+        if i not in wanted:
+            require(q is None,'unrequested full-frame detail row')
+            continue
+        c,j,n,phase=wanted[i]
+        require(isinstance(q,dict) and type(q.get('holdIndex')) is int and type(q.get('holdCount')) is int
+                and (q.get('holdIndex'),q.get('holdCount'),q.get('phase'))==(j,n,phase),
+                'full-frame detail timing differs from source hold')
+        require(all(f.get(k) is None for k in ('detailTransition','detailPopover','detailSuppressed','hudFit','visibilityReveal')),
+                'full-frame detail cannot include inset, fit, suppression or reveal')
+        require(q.get('nativeSha256')==(c['nativeSha256'] if phase=='close' else f['nativeCaptureSha256']),
+                'full-frame detail displayed raw SHA mismatch')
+    return wanted
+
+
+def _fullframe_projection(bounds,c,wide_camera,w,h,distance_camera=None):
+    """Do not reward context shrinkage: compare both axes to unchanged wide."""
+    distance_camera=distance_camera or wide_camera
+    require(c['actualCamera']['projection']==wide_camera['projection'] and abs(c['actualCamera']['fov']-wide_camera['fov'])<=1e-6,
+            'full-frame detail field of view differs from wide')
+    wide=_project_box(bounds,wide_camera,w,h);close=_project_box(bounds,c['actualCamera'],w,h)
+    require(_same(close,c['rect'],1),'full-frame detail rectangle differs from independent projection')
+    require(26<=close[0]<close[2]<=w-26 and 82<=close[1]<close[3]<=h-56,
+            'full-frame detail target outside safe canvas')
+    ratio=min((close[2]-close[0])/(wide[2]-wide[0]),(close[3]-close[1])/(wide[3]-wide[1]))
+    require(ratio>=1.25,f'full-frame detail insufficient projected magnification: {ratio:.6f}x')
+    require(math.dist(c['actualCamera']['eye'],c['actualCamera']['target'])<.8*math.dist(distance_camera['eye'],distance_camera['target']),
+            'full-frame detail not a genuine closer camera')
+    return ratio
+
+
+def _fullframe_ray(c,raw,geo,st,w,h):
+    a=_values(c['anchor'],2)
+    require(_pixel_in(a,c['rect'],0) and _reveal_ray_hit(geo,c['actualCamera'],a,st,w,h)==st,
+            'full-frame detail independent prefix first-hit differs')
+    x,y=math.floor(a[0]),math.floor(a[1])
+    require(a==[x+.5,y+.5] and 1<=x<w-1 and 1<=y<h-1,
+            'full-frame detail anchor must be an interior pixel center')
+    alpha=raw[(y*w+x)*4+3]
+    require(alpha>=250 and c.get('anchorAlpha')==alpha,
+            'full-frame detail anchor lacks actual opaque source pixel')
+
+
+def _fullframe_pixels(raw,actual,rect,w,h,anchor=None,backed=False,header_end=170):
+    """Unscaled complete native raster must survive composition. Independently
+    compare exact target pixels as well as the whole central model canvas."""
+    import numpy as np
+    A=np.frombuffer(raw,np.uint8).reshape(h,w,4)
+    B=np.frombuffer(actual,np.uint8).reshape(h,w,4)
+    yy,xx=np.mgrid[80:h-54,0:w]
+    mask=A[80:h-54,:,3]>=250
+    if anchor is not None:
+        # Only the existing tiny locator is allowed to cover the hit, never a
+        # claimed arbitrary rectangle or a whole target.
+        mask &= (xx-anchor[0])**2+(yy-anchor[1])**2>25
+    if backed:
+        alpha=np.asarray([_scrim_alpha(y,h) for y in range(80,h-54)])[:,None,None]
+        expected=np.floor((A[80:h-54,:,:3].astype(float)*(255-alpha)+np.asarray(HUD_SCRIM['rgb'])*alpha)/255+.5)
+    else:
+        expected=A[80:h-54,:,:3].astype(float)
+    delta=np.abs(expected-B[80:h-54,:,:3]).mean(axis=2)
+    # Static header glyphs/scrim are independently validated separately. The
+    # target is guaranteed below y82, so compare target and central model
+    # excluding the preexisting header zone only.
+    mask &= yy>=header_end
+    require(mask.sum()>=100,'full-frame detail missing opaque native context')
+    err=float(delta[mask].mean())
+    require(err<=5,'full-frame detail composite differs from unscaled native context')
+    roi=mask & (xx>=rect[0])&(xx<rect[2])&(yy>=rect[1])&(yy<rect[3])
+    if anchor is not None:
+        require(roi.sum()>=100,'full-frame detail target has insufficient actual native raster')
+        target_error=float(delta[roi].mean())
+        require(target_error<=5,'full-frame detail composite masks or replaces native target')
+    else:
+        target_error=None
+    return err,target_error
+
+
 def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None,require_hud_backdrop=False,v8_dir=None):
     """Verify actual second-camera/native RGBA evidence without trusting self-reported overlap."""
     selected=m.get('detailSteps',[]);captures=m.get('detailCaptures',[])
-    transition=_transition_records(plan,m,selected,require_transition)
+    fullframe=_fullframe_records(plan,m,selected,captures)
+    full_steps={c['step'] for c in captures if c.get('mode')=='full-frame'}
+    inset_steps=[st for st in selected if st not in full_steps]
+    transition=_transition_records(plan,m,inset_steps,require_transition and (bool(inset_steps) or not selected))
     if not selected:
         require(not captures and not any(f.get('detailPopover') or f.get('detailSuppressed') for f in m['frames']),'unrequested detail')
         return None,[],[]
@@ -517,6 +616,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     empty_error=empty_samples=empty_glyph_samples=empty_frames=0
     semantic=plan.get('semanticPolicy') in SEMANTIC_POLICIES
     semantic_opaque_frames=0
+    full_samples=[];full_errors=[];full_target_errors=[];full_ray_count=0;full_raw={};full_dimensions=full_dimensions_suppressed=0
     measured_band=m.get('staticHeader',{}).get('maxY',-1)+1 if static else 0
     require(('hudBackdrop' not in m or ((backed or static) and _bound_geometry(plan))) and (not require_hud_backdrop or backed or static),'unexpected HUD scrim policy')
     for st,c in dmap.items():
@@ -534,6 +634,15 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         drect=_check_rect(c['rect'],w,h)
         require(_same(drect,_project_box(bounds,c['actualCamera'],w,h),1.0),'detail projected rectangle disagrees with actual camera')
         require(_pixel_in(_values(c['anchor'],2),drect),'detail ray anchor outside target projection')
+        if st in full_steps:
+            require(source_geometry is not None,'full-frame detail lacks verified GLB')
+            normal_attempts=c.get('normalAttempts');full_attempts=c.get('fullframeAttempts')
+            require(type(normal_attempts) is int and normal_attempts>=0 and type(full_attempts) is int and full_attempts>=1
+                    and c.get('fallbackReason')==('native-inset-first-hit-unavailable' if normal_attempts else 'inset-projection-infeasible'),
+                    'full-frame detail fallback receipt inconsistent')
+            geo=_reveal_geometry(*source_geometry,data['steps'],st)
+            full_raw[st]=_raw_evidence(path,c['nativeSha256'],w,h)
+            _fullframe_ray(c,full_raw[st],geo,st,w,h);full_ray_count+=1
     # Decode and compare real context and detail pixels, not only manifest claims.
     # Independent FFmpeg Lanczos vs sharp uses a small tolerance for edge filtering.
     for i,f in enumerate(m['frames']):
@@ -543,6 +652,50 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         c=dmap[st];raw_name=f'native-wide/{i+1:06d}.png'
         require(f['detailWideFile']==raw_name,'missing original context evidence')
         original=render/raw_name;_raw_evidence(original,f['nativeCaptureSha256'],w,h,decode=False)
+        if i in fullframe:
+            c,j,count,phase=fullframe[i];q=f['detailFullFrame']
+            close=phase=='close'
+            original_raw=_raw_evidence(original,f['nativeCaptureSha256'],w,h)
+            raw=full_raw[st] if close else original_raw
+            rect=c['rect'] if close else _project_box(c['worldBounds'],f['actualCamera'],w,h)
+            if close:
+                require(q.get('rect')==c['rect'] and q.get('anchor')==c['anchor'] and q.get('grid')==c.get('grid'),
+                        'full-frame detail display geometry differs from actual second camera')
+                magnifications.append(_fullframe_projection(c['worldBounds'],c,f['actualCamera'],w,h,first[st]['actualCamera']))
+                shown.add(st);shown_indices.append(i)
+            else:
+                if q.get('rect') is not None:require(_same(q['rect'],rect,1),'full-frame wide target projection differs')
+                else:require(not (0<=rect[0]<rect[2]<=w and 0<=rect[1]<rect[3]<=h),'full-frame wide omitted valid target rectangle')
+                wide_anchor=f.get('screenAnchor')
+                require((wide_anchor is None and q.get('anchor') is None) or
+                        (wide_anchor is not None and _same(q.get('anchor') or [],[wide_anchor[0]*w,wide_anchor[1]*h],1e-6)),
+                        'full-frame wide anchor differs from original native ray')
+            actual_final=_raw_image(render/f['file'],w,h)
+            fe,te=_fullframe_pixels(raw,actual_final,rect,w,h,q.get('anchor') if close else None,backed,
+                                     header_end=measured_band if static else 170)
+            full_errors.append(fe)
+            if te is not None:full_target_errors.append(te)
+            from PIL import Image
+            from arachne_anchor_probe import verify_dimension_popup
+            with Image.frombytes('RGBA',(w,h),raw) as displayed,Image.frombytes('RGBA',(w,h),actual_final) as composite:
+                visible=verify_dimension_popup(f,data['steps'][st-1],displayed,composite,
+                                                chapter_view=chapter_view_step(plan.get('chapterView'),st))
+                if visible:full_dimensions+=1
+                elif any(p.get('kind')=='dimensions' for p in f.get('hud',{}).get('popups',[])):
+                    full_dimensions_suppressed+=1
+            require(q.get('grid')==q.get('headerBackgroundGrid'),'full-frame background grid differs from displayed native camera')
+            if static:
+                he,hn,hc=_verify_static_header_pixels(raw,actual_final,w,h,assets)
+                header_error+=he;header_samples+=hn;header_contrast+=hc
+                if semantic and not any(raw[3:measured_band*w*4:4]):
+                    ee,en,eg=_verify_empty_static_header(raw,actual_final,w,h,assets,f,render,v8_dir,measured_band_only=True)
+                    empty_error+=ee;empty_samples+=en;empty_glyph_samples+=eg;empty_frames+=1
+                elif semantic:
+                    require(hn>=300 and he/hn<=3,'semantic full-frame header has insufficient actual opaque pixel proof')
+                    semantic_opaque_frames+=1
+            if j in (0,3,4,count-5,count-4,count-1):
+                full_samples.append(i);wide_paths.append(original)
+            continue
         tr=f.get('detailTransition') if transition else None
         actual_final=None
         if tr:
@@ -634,19 +787,19 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         # step in the exported artifact; all frames have already been verified.
         if not tr and sum(1 for j in shown_indices if m['frames'][j]['step']==st)==1:wide_paths.extend((original,layoutpath))
     require(shown==set(selected),'requested detail never visible for some states: '+str(sorted(set(selected)-shown)))
-    report={'requestedSteps':selected,'nativeDetailCaptures':len(captures),'shownSteps':sorted(shown),'shownFrames':len(shown_indices),'suppressedFrames':suppressed,'minProjectedMagnification':min(magnifications),'maxContextAlphaMAE':max(context_alpha_errors),'maxInsetRGBMAE':max(details_rgb_errors),'modelOverlapVerified':0,'pixelComparisonSteps':sorted(shown),'proofScope':'independent native detail capture; full raw context transformed (not cropped); selected representative states only'}
+    report={'requestedSteps':selected,'nativeDetailCaptures':len(captures),'shownSteps':sorted(shown),'shownFrames':len(shown_indices),'suppressedFrames':suppressed,'minProjectedMagnification':min(magnifications),'maxContextAlphaMAE':max(context_alpha_errors,default=None),'maxInsetRGBMAE':max(details_rgb_errors,default=None),'modelOverlapVerified':0 if inset_steps else None,'pixelComparisonSteps':sorted(shown),'proofScope':'independent native detail capture; full raw context transformed (not cropped); selected representative states only'}
     if backed or static:
         opaque_ok=header_samples>=300 and (static or header_contrast>=100) and header_error/header_samples<=3
-        empty_ok=(static and (semantic or plan.get('layoutPrefix')=='verified-first-chapter-layout-v1') and bool(transition)
-                  and empty_frames==len(transition) and empty_samples>=300 and empty_glyph_samples>=300 and empty_error/empty_samples<=3)
+        empty_ok=(static and (semantic or plan.get('layoutPrefix')=='verified-first-chapter-layout-v1') and bool(transition or fullframe)
+                  and empty_frames==len(transition)+len(fullframe) and empty_samples>=300 and empty_glyph_samples>=300 and empty_error/empty_samples<=3)
         if semantic:
-            require(empty_frames+semantic_opaque_frames==len(transition),'semantic static header proof missing a transition frame')
+            require(empty_frames+semantic_opaque_frames==len(transition)+len(fullframe),'semantic static header proof missing a transition frame')
         require(opaque_ok or empty_ok,'HUD scrim missing or inconsistent with native pixels')
         report['hudBackdrop']={'verifiedOpaquePixelRGBSamples':header_samples,'lightBackgroundPixels':header_contrast,'meanRGBMAE':header_error/header_samples if opaque_ok else empty_error/empty_samples,'rawNativeUnchanged':True}
         if empty_ok:report['hudBackdrop'].update(emptyNativeHeaderFrames=empty_frames,verifiedPinnedBackgroundRGBSamples=empty_samples,verifiedGlyphRGBSamples=empty_glyph_samples,emptyNativeHeaderProof=('actual native alpha zero in measured header band' if semantic else 'actual native alpha zero')+'; exact pinned V8 grid-free header band and independently verified glyph/scrim composition')
         if semantic and empty_frames:report['hudBackdrop']['verifiedEmptyHeaderBandPx']=measured_band
     if transition:
-        require(opaque_seen==fade_seen==set(selected),'missing actual opaque/fade pixel evidence')
+        require(opaque_seen==fade_seen==set(inset_steps),'missing actual opaque/fade pixel evidence')
         require(opaque_frames==sum(t['popupOpacity']==1 for t in transition.values())
                 and fade_frames==sum(t['popupOpacity']==.5 for t in transition.values()),
                 'transition visible coverage mismatch')
@@ -659,6 +812,15 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
             'minReferenceCardDelta':min(e[2] for e in fade_errors),
             'pinnedPlacement':[864,272],'sampleFrameIndices':sorted(set(transition_samples)),
             'scope':'editorial full-image affine and opacity; not a new moving native close camera'}
+    if fullframe:
+        report['proofScope']='actual independent native detail evidence; temporal unscaled second-camera where required; selected representative states only'
+        report['fullFrameObservation']={'steps':sorted(full_steps),'verifiedFrames':len(fullframe),
+            'closeFrames':sum(v[3]=='close' for v in fullframe.values()),
+            'independentPrefixRayQueries':full_ray_count,'maxUnscaledCompositeRGBMAE':max(full_errors),
+            'maxNativeTargetRGBMAE':max(full_target_errors),'dimensionVisibleFrames':full_dimensions,
+            'dimensionSuppressedFrames':full_dimensions_suppressed,
+            'sampleFrameIndices':sorted(set(full_samples)),
+            'scope':'actual independent native second-camera raster; original wide precedes/follows; complete unchanged source timeline'}
     return report,list(dict.fromkeys(detail_paths+wide_paths)),shown_indices
 
 
@@ -820,6 +982,9 @@ def _verify_chapter_rasters(render,manifest,data,targets,hold_paths):
                     # these transforms. The ray still addresses the original PNG.
                     fit=f.get('hudFit')
                     tr=f.get('detailTransition')
+                    if f.get('detailFullFrame'):
+                        require(raw.getpixel(pixel)[3]>=250,'chapter wide anchor lacks opaque native raster')
+                        continue
                     if fit or tr:
                         rel=fit['layoutFile'] if fit else tr['layoutWideFile']
                         digest_expected=fit['layoutSha256'] if fit else tr['layoutWideSha256']
@@ -1205,7 +1370,7 @@ def _verify_capture_sampling(plan_bytes, plan, manifest, render, allow):
                     'held row cannot claim an actual capture or chain references')
             require(f.get('effectiveCamera')==k.get('actualCamera') and f.get('rawHoldFile')==k.get('rawHoldFile'),
                     'held effective camera or raw PNG differs from key')
-            require(not any(f.get(v) is not None for v in ('detailPopover','detailTransition','visibilityReveal')),
+            require(not any(f.get(v) is not None for v in ('detailPopover','detailTransition','detailFullFrame','visibilityReveal')),
                     'held row cannot claim a special native observation')
             for name in ('step','visible','node','name','nativeCaptureSha256','mainTriangles','screenAnchor','glassMaterial','glassApplied'):
                 require(f.get(name)==k.get(name),'held native evidence differs from key: '+name)
@@ -1259,6 +1424,17 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
         if table and r['representative']:
             require(f.get('screenAnchor') is not None,'table representative locator missing')
         if r['representative']:steps.add(st)
+        q=f.get('detailFullFrame')
+        if q:
+            require(not f.get('hudFit'),'full-frame detail must not use dense fitting')
+            c=next(c for c in m['detailCaptures'] if c['step']==st)
+            rel=c['file'] if q['phase']=='close' else f['detailWideFile']
+            with Image.open(render/rel) as raw,Image.open(render/f['file']) as comp:
+                visible=verify_dimension_popup(f,step,raw,comp,chapter_view=native_dims)
+                if visible:detail_visible+=1;shown.add(st)
+            # Full-frame detail is reserved for genuine close observation; the
+            # independent popup verifier checks any safe card actually shown.
+            continue
         tr=f.get('detailTransition')
         if tr:
             require(not f.get('hudFit'),'detail must use one shared transform, not double fitting')
@@ -1327,7 +1503,8 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
                 ordinary_visible+=1;shown.add(st)
             else:
                 repeat_count+=1;require(not visible,'repeated growth must not duplicate dimension lesson')
-    require(shown==steps,'representative teaching state lacks visible dimensions')
+    full_steps={f['step'] for f in m['frames'] if f.get('detailFullFrame')}
+    require(shown<=steps and steps-shown<=full_steps,'representative teaching state lacks visible dimensions')
     if hold:require(held_covered==sum(r['disposition']=='hold' for r in hold['rows']),'dense held independent coverage differs')
     require(set((render/'hud-fit-raw').iterdir())==raws and set((render/'hud-fit-layout').iterdir())==layouts,'unexpected or missing fit evidence files')
     return {'policy':profile['policy'],'rawAlphaCoverage':coverage,'contextScale':cw/w,'representativeStates':len(steps),
@@ -1510,6 +1687,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     keep=[0,n-1]+[next(i for i,r in enumerate(rows) if r['sourceStep']==st) for st in _group_representatives(plan)]
     if detail_report:
         keep+=(detail_report.get('editorialTransition') or {}).get('sampleFrameIndices',[])
+        keep+=(detail_report.get('fullFrameObservation') or {}).get('sampleFrameIndices',[])
         # Export representative inset frames and independently checked native capture evidence.
         keep+=list(dict.fromkeys(next(i for i in detail_indices if m['frames'][i]['step']==st) for st in detail_report['shownSteps']))
         for path in detail_paths:
@@ -1520,7 +1698,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     header_paths=[render/f for f in ('static-header.svg','static-header.png','static-header-mask.png')] if m.get('hudBackdrop')==STATIC_SCRIM else []
     if detail_report and detail_report.get('hudBackdrop',{}).get('emptyNativeHeaderProof'):
         for f in m['frames']:
-            rel=(f.get('detailTransition') or {}).get('headerBackgroundFile')
+            rel=(f.get('detailTransition') or f.get('detailFullFrame') or {}).get('headerBackgroundFile')
             if rel:
                 require(rel==f"header-background/{f['outputFrame']+1:06d}.png",'unexpected source header background path')
                 src=render/rel;dest=out/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(src,dest)

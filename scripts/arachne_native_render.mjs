@@ -9,7 +9,7 @@ import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,v
 import {floatingHudOverlay,nativeDimensionText,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
 import {MEASURED_HUD_SCRIM,makeMeasuredHudBackdrop,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
-import {deriveNativeDetailCamera,deriveNativeDetailCandidates,nativeDetailMagnificationFromRect,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid,usesTableHud} from './arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,deriveNativeDetailCandidates,deriveNativeFullframeCandidates,nativeFullframeMagnificationFromRect,nativeDetailMagnificationFromRect,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid,usesTableHud} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -356,7 +356,7 @@ async function compositeNative(row){
  if(!row.nativeMeta){row.nativeMeta=await sharp(native).metadata();}
  const meta=row.nativeMeta;if(meta.format!=='png'||meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
  row.nativePng=native;row.nativeSha256??=sha(native);const nativeHash=row.nativeSha256;
- let detailPopover=null,detailSuppressed=null,detailWideFile=null,detailTransition=null,displayNative=native,visibilityReveal=null,hudFit=null;
+ let detailPopover=null,detailSuppressed=null,detailWideFile=null,detailTransition=null,detailFullFrame=null,displayNative=native,visibilityReveal=null,hudFit=null;
  // A single real initial native capture selects the chapter layout, not
  // per-frame popup failures. This avoids jumps between wide/growth/held rows.
  // Keep this proof-only until a full actual chapter passes independent checks.
@@ -397,6 +397,7 @@ async function compositeNative(row){
    await writeEvidence(file,detail);
    const capture={...facts,file,nativeSha256,restoredWideSha256:sha(restored)};
    manifest.detailCaptures.push(capture);detailCache.set(row.step,{capture,detail});
+   if(capture.mode==='full-frame')manifest.detailPresentation='whole-source inset ease or bounded full-frame native cut; original wide and independently captured current-prefix camera';
   }
   const cached=detailCache.get(row.step);
   if(!cached)throw Error('Native detail missing from selected source state '+row.step);
@@ -408,6 +409,18 @@ async function compositeNative(row){
   await writeEvidence(detailWideFile,native);
   const tr=detailTransitions.get(row.outputIndex-1);
   if(!tr)throw Error('Native detail transition missing from selected state '+row.step);
+  if(cached.capture.mode==='full-frame'){
+   // Retain all source-native wide PNGs regardless of which camera is shown.
+   // The four leading/trailing frames stay entirely wide; the interior
+   // frames display the real second-camera RGBA without resizing or cropping.
+   const close=tr.holdIndex>=4&&tr.holdIndex<tr.holdCount-4;
+   const facts=cached.capture;
+   if(close){displayNative=cached.detail;r.grid=facts.grid;r.anchors.active=facts.anchor.map((v,k)=>v*(k?scaleY:scaleX));f.active=i;f.op.title='局部实拍 · '+f.op.title;}
+   const currentAnchor=close?facts.anchor:row.anchor;
+   detailFullFrame={holdIndex:tr.holdIndex,holdCount:tr.holdCount,phase:close?'close':'wide',
+    nativeSha256:close?facts.nativeSha256:nativeHash,rect:close?facts.rect:row.targetRect,anchor:currentAnchor,grid:r.grid};
+   f.op.detail=currentAnchor?'':dim;
+  }else{
   const t=tr.contextTransform;
   // Endpoints intentionally use the original PNG, preserving the complete wide
   // image byte-for-byte. Every intermediate is full-frame resampling, never a crop.
@@ -443,6 +456,7 @@ async function compositeNative(row){
     detailPopover={...layout,detailRect:cached.capture.rect,nativeSha256:cached.capture.nativeSha256,wideFile:detailWideFile,layoutWideFile,layoutWideSha256:sha(layoutNative),contextTransform:{...t},activeCalloutSuppressed:true,popupOpacity:tr.popupOpacity};
    }else detailSuppressed=row.anchor&&row.targetRect?'no-safe-placement':'missing-wide-anchor';
   }
+  }
  }else if(probeShots&&usesTableHud(director.chapterView,i+1)){
   // A sparse probe may begin at any source step, without the chapter opening.
   const t=denseHudContext;
@@ -469,7 +483,7 @@ async function compositeNative(row){
   r.anchors.active=hudFit.displayAnchor;
  }
  const bg=await rasterBackground(f,r);
- if((layoutPrefix||semanticPolicy)&&detailTransition){const rel='header-background/'+String(row.outputIndex).padStart(6,'0')+'.png';await fs.mkdir(path.join(out,'header-background'),{recursive:true});await writeEvidence(rel,bg);Object.assign(detailTransition,{headerBackgroundFile:rel,headerBackgroundSha256:sha(bg),headerBackgroundGrid:r.grid});}
+ if((layoutPrefix||semanticPolicy)&&(detailTransition||detailFullFrame)){const rel='header-background/'+String(row.outputIndex).padStart(6,'0')+'.png';await fs.mkdir(path.join(out,'header-background'),{recursive:true});await writeEvidence(rel,bg);Object.assign(detailTransition??detailFullFrame,{headerBackgroundFile:rel,headerBackgroundSha256:sha(bg),headerBackgroundGrid:r.grid});}
  // V9 compacts the surface only after existing detail and callout data are
  // prepared. Unexecuted GUI candidates and full previous captions remain in
  // the frame manifest; native geometry, camera, raw RGBA and popover unchanged.
@@ -480,15 +494,16 @@ async function compositeNative(row){
  const compactOpts={nativeSource:true,width:W,part:human||source,
   usePartInTitle:!derived&&f.active==null&&!f.popover,semanticCue:uniqueCue,
   sourceStep:s,step:i+1};
+ if(detailFullFrame?.phase==='close')compactOpts.semanticCue=['局部实拍',uniqueCue].filter(Boolean).join(' · ');
  let compact=compactHud(f,compactOpts);
  f=compact.frame;
  const overlayRect=rect=>rect?.map((v,k)=>v*(k%2?scaleY:scaleX))??null;
- const mappedTarget=detailTransition?contextRect(row.targetRect,detailTransition.contextTransform):hudFit?hudFit.displayTargetRect:row.targetRect;
+ const mappedTarget=detailFullFrame?detailFullFrame.rect:detailTransition?contextRect(row.targetRect,detailTransition.contextTransform):hudFit?hudFit.displayTargetRect:row.targetRect;
  const popupRect=detailPopover?[detailPopover.x,detailPopover.y,detailPopover.x+detailPopover.width,detailPopover.y+detailPopover.height]:null;
  // An anchorless or detail-transition card is permitted only in genuinely
  // empty native pixels; projected target guards remain additional evidence.
  const strictNativeOccupancy=nativePlacement;
- const occupancyNeeded=strictNativeOccupancy||!f.active&&f.active!==0||!!detailTransition||!mappedTarget;
+ const occupancyNeeded=strictNativeOccupancy||!f.active&&f.active!==0||!!detailTransition||!!detailFullFrame||!mappedTarget;
  let occupancy=null;
  if(occupancyNeeded){
   if(hudFit&&denseHudKey?.occupancy){occupancy=denseHudKey.occupancy;hostTiming.occupancyHits++;}
@@ -583,7 +598,7 @@ async function compositeNative(row){
   entry.chapterNativeFile=chapterRasters.get(nativeHash);
  }
  if(hudFit)entry.hudFit=hudFit;
- if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
+ if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;if(detailFullFrame)entry.detailFullFrame=detailFullFrame;}}
  manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
  if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',captures);}
 }
@@ -672,10 +687,11 @@ try{
    Object.assign(manifest.frames.at(-1),{probeNativeFile:raw,legacyAnchor:row.legacyAnchor??null,anchorMethod:row.anchorMethod});
   }else await compositeNative(row);
  }finally{hostTiming.frameCallbacks++;hostTiming.frameCallbackMs+=performance.now()-callbackStart;}
- });await page.exposeFunction('deriveDetailCandidates',(camera,bounds,w,h,wide)=>autoDetailLayout?deriveNativeDetailCandidates(camera,bounds,w,h,wide):[deriveNativeDetailCamera(camera,bounds,w,h)]);
- await page.exposeFunction('checkDetailProjection',(rect,bounds,w,h,wide)=>{
+ });await page.exposeFunction('deriveDetailCandidates',(camera,bounds,w,h,wide,searchAlternates=false)=>autoDetailLayout?deriveNativeDetailCandidates(camera,bounds,w,h,wide,{searchAlternates,allowEmpty:true}):[deriveNativeDetailCamera(camera,bounds,w,h)]);
+ await page.exposeFunction('deriveFullframeDetailCandidates',(camera,bounds,w,h,wide)=>semanticPolicy?deriveNativeFullframeCandidates(camera,bounds,w,h,wide):[]);
+ await page.exposeFunction('checkDetailProjection',(rect,bounds,w,h,wide,mode)=>{
   if(!autoDetailLayout)return true;
-  const ratio=nativeDetailMagnificationFromRect(rect,bounds,w,h,wide);
+  const ratio=mode==='full-frame'?nativeFullframeMagnificationFromRect(rect,bounds,w,h,wide):nativeDetailMagnificationFromRect(rect,bounds,w,h,wide);
   return Number.isFinite(ratio)&&ratio>=1.25;
  });
  await page.exposeFunction('anchorPixelAlpha',async(data,point)=>{
@@ -1006,27 +1022,61 @@ try{
       // frames and before four exit frames. Compare against EVERY shown
       // planned wide camera, whose live readback is independently verified.
       const wideCameras=director.frames.filter(f=>f.sourceStep===n).slice(4,-4).map(f=>f.camera);
-      const candidates=await window.deriveDetailCandidates(shot.camera,worldBounds,width,height,wideCameras);
-      let captured;
-      try{
-       for(const camera of candidates){
+      const candidates=await window.deriveDetailCandidates(shot.camera,worldBounds,width,height,wideCameras,false);
+      let captured,normalAttempts=0,fullframeAttempts=0;
+      const tried=new Set();
+      function prefixOK(o){return o.byName.size===n&&names.slice(0,n).every(v=>o.byName.has(v))&&triangleCount(o)===triangles;}
+      function anchorFor(o,rect,fullframe=false){
+       // Prefer exact pixel-center first hit for the full-frame capture.
+       // Keep proven older detail path unchanged, but when a sparse vertex
+       // sample misses the exposed patch try the actual projected grid.
+       const exact=()=>verifiedProjectedGridAnchor(THREE,o,o.byName.get(name)||[],rect,width,height,true);
+       return fullframe?exact():verifiedAnchor(o,name)||exact();
+      }
+      async function tryCandidates(list,mode){
+       for(const camera of list){
+        const key=mode+JSON.stringify(camera);if(tried.has(key))continue;tried.add(key);
+        const fullframe=mode==='full-frame';
+        if(fullframe)fullframeAttempts++;else normalAttempts++;
         view.animationFrame([{kind:'camera',target:'view',values:packCamera(camera)}],false,clip,1);
         checkCamera(view.readCamera(),camera,'detail pre '+n);
-        // Skip occluded angular candidates using the actual native raycast,
-        // never hide objects or accept an analytic prediction as evidence.
         const previewOb=observed(),previewRect=projectedRect(box,previewOb.camera);
-        if(previewOb.byName.size!==n||names.slice(0,n).some(v=>!previewOb.byName.has(v))||triangleCount(previewOb)!==triangles)throw Error('Native detail prefix differs '+n);
-        if(!previewRect||!verifiedAnchor(previewOb,name))continue;
-        if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,wideCameras))continue;
-        const detailStart=performance.now(),detailData=view.capture();record('detailCaptureSyncMs',performance.now()-detailStart);
+        if(!prefixOK(previewOb))throw Error('Native detail prefix differs '+n);
+        if(!previewRect||!anchorFor(previewOb,previewRect,fullframe))continue;
+        if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,wideCameras,mode))continue;
+        const detailStart=performance.now(),detailData=view.capture(),detailMs=performance.now()-detailStart;
         const detailOb=observed(),actualCamera=view.readCamera();
         checkCamera(actualCamera,camera,'detail post '+n);
-        const rect=projectedRect(box,detailOb.camera),detailAnchor=verifiedAnchor(detailOb,name);
-        if(detailOb.byName.size!==n||names.slice(0,n).some(v=>!detailOb.byName.has(v))||triangleCount(detailOb)!==triangles||!rect||!detailAnchor)throw Error('Native detail prefix/anchor differs '+n);
+        if(!prefixOK(detailOb))throw Error('Native detail prefix differs after capture '+n);
+        const rect=projectedRect(box,detailOb.camera);
+        if(!rect||!await window.checkDetailProjection(rect,worldBounds,width,height,wideCameras,mode)){record('discardedDetailCaptureSyncMs',detailMs);continue;}
+        let detailAnchor=anchorFor(detailOb,rect,fullframe);
+        let anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
+        if(!fullframe&&(!detailAnchor||!anchorAlpha)){
+         detailAnchor=verifiedProjectedGridAnchor(THREE,detailOb,detailOb.byName.get(name)||[],rect,width,height,true);
+         anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
+        }
+        // A post-capture first hit can differ from the pre-capture preview.
+        // Retry other candidates rather than mistaking this for a prefix failure.
+        if(!detailAnchor||anchorAlpha<(fullframe?250:1)){record('discardedDetailCaptureSyncMs',detailMs);continue;}
+        record('detailCaptureSyncMs',detailMs);
         captured={step:n,data:detailData,visible:detailOb.byName.size,triangles,camera,actualCamera,anchor:detailAnchor,rect,worldBounds};
-        break;
+        if(fullframe)Object.assign(captured,{mode,grid:grid(detailOb.camera),anchorAlpha,normalAttempts,fullframeAttempts,fallbackReason:normalAttempts?'native-inset-first-hit-unavailable':'inset-projection-infeasible'});
+        return;
        }
-       if(!captured)throw Error('No native detail camera has a verified target first hit '+n);
+      }
+      try{
+       await tryCandidates(candidates,'inset');
+       // Avoid spending angular fitting time on successful original views.
+       // An initially adequate projection can still fail a real native hit.
+       if(!captured&&candidates.length===1){
+        await tryCandidates(await window.deriveDetailCandidates(shot.camera,worldBounds,width,height,wideCameras,true),'inset');
+       }
+       if(!captured){
+        const fullframe=await window.deriveFullframeDetailCandidates(shot.camera,worldBounds,width,height,wideCameras);
+        await tryCandidates(fullframe,'full-frame');
+       }
+       if(!captured)throw Error('No native detail camera has verified projection and target first hit '+n);
       }finally{
        view.animationFrame([{kind:'camera',target:'view',values:packCamera(shot.camera)}],false,clip,1);
        checkCamera(view.readCamera(),shot.camera,'wide restore '+n);

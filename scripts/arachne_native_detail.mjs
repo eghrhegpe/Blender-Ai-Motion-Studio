@@ -108,7 +108,7 @@ export function nativeDetailMagnificationFromRect(close,bounds,w=1280,h=720,wide
 export function nativeDetailMagnification(candidate,bounds,w=1280,h=720,wideCameras=[]){
  return nativeDetailMagnificationFromRect(nativeDetailProjectedRect(candidate,bounds,w,h),bounds,w,h,wideCameras);
 }
-export function deriveNativeDetailCandidates(camera,bounds,w,h,wideCameras=[]){
+export function deriveNativeDetailCandidates(camera,bounds,w,h,wideCameras=[],{searchAlternates=false,allowEmpty=false}={}){
  if(camera.projection!=='perspective')throw Error('Adaptive native detail requires perspective projection');
  const original=deriveNativeDetailCamera(camera,bounds,w,h,true);
  const wideRects=wideCameras.map(c=>nativeDetailProjectedRect(c,bounds,w,h));
@@ -118,7 +118,8 @@ export function deriveNativeDetailCandidates(camera,bounds,w,h,wideCameras=[]){
  const trulyCloser=c=>Math.hypot(...sub(c.eye,c.target))<wideDistance*.8;
  // Preserve the original camera only if the same closer-distance and
  // projected-size conditions used by the independent verifier both pass.
- if(originalRatio!==null&&originalRatio>=1.25&&trulyCloser(original))return [original];
+ const originalOK=originalRatio!==null&&originalRatio>=1.25&&trulyCloser(original);
+ if(originalOK&&!searchAlternates)return [original];
  if(camera.up.some((v,i)=>Math.abs(v-[0,1,0][i])>1e-8))throw Error('Adaptive detail angular search requires Y-up projection');
  const sourceDirection=norm(sub(camera.eye,camera.target));
  const yaw=Math.atan2(sourceDirection[0],sourceDirection[2]),elev=Math.asin(sourceDirection[1]),rad=Math.PI/180;
@@ -140,12 +141,58 @@ export function deriveNativeDetailCandidates(camera,bounds,w,h,wideCameras=[]){
  // Prefer extra headroom (1.35x) only when a candidate is at most
  // eight degrees farther from the original view than the nearest viable
  // one. The actual verification threshold stays 1.25x.
- if(!viable.length)throw Error('No native detail camera meets closer-distance and projected magnification; original '+(originalRatio===null?'unprojectable':originalRatio.toFixed(4)));
+ if(!viable.length){if(originalOK)return [original];if(allowEmpty)return [];throw Error('No native detail camera meets closer-distance and projected magnification; original '+(originalRatio===null?'unprojectable':originalRatio.toFixed(4)));}
  const near=Math.min(...viable.map(v=>v.angle))+8*rad;
  const priority=v=>v.angle<=near&&v.projected>=1.35?0:1;
  viable.sort((a,b)=>priority(a)-priority(b)||a.angle-b.angle||b.projected-a.projected||a.da-b.da||a.de-b.de);
  // Evaluated against the complete native prefix in the viewport, without
  // changing visibility. Bound attempted camera readbacks on blocked views.
+ return [...(originalOK?[original]:[]),...viable.map(row=>row.camera)].slice(0,48);
+}
+
+// A full-frame cut is a temporal second-camera reveal, not a larger inset.
+// Compare against the unscaled wide image, never the editorial context fit.
+export const fullframeDetailSafe=Object.freeze([26,82,1254,664]);
+export function nativeFullframeMagnificationFromRect(close,bounds,w=1280,h=720,wideCameras=[]){
+ if(w!==1280||h!==720||!close||close.length!==4||!close.every(Number.isFinite))return null;
+ const [l,t,r,b]=close,[sl,st,sr,sb]=fullframeDetailSafe;
+ if(!(sl<=l&&l<r&&r<=sr&&st<=t&&t<b&&b<=sb))return null;
+ const rects=wideCameras.map(c=>nativeDetailProjectedRect(c,bounds,w,h));
+ return rects.length&&rects.every(Boolean)?Math.min(...rects.map(q=>Math.min((r-l)/(q[2]-q[0]),(b-t)/(q[3]-q[1])))):null;
+}
+export function nativeFullframeMagnification(camera,bounds,w=1280,h=720,wideCameras=[]){
+ return nativeFullframeMagnificationFromRect(nativeDetailProjectedRect(camera,bounds,w,h),bounds,w,h,wideCameras);
+}
+function fitFullframeCamera(camera,bounds,w,h){
+ const back=norm(sub(camera.eye,camera.target)),at=d=>({...camera,eye:add(camera.target,mul(back,d))});
+ const safe=c=>{const r=nativeDetailProjectedRect(c,bounds,w,h),[l,t,right,bottom]=fullframeDetailSafe;return r&&r[0]>=l&&r[1]>=t&&r[2]<=right&&r[3]<=bottom;};
+ let lo=0,hi=Math.hypot(...sub(camera.eye,camera.target));
+ for(let k=0;k<20&&!safe(at(hi));k++)hi*=2;
+ if(!safe(at(hi)))throw Error('Unable to fit full-frame native detail bounds');
+ for(let k=0;k<44;k++){const mid=(lo+hi)/2;if(safe(at(mid)))hi=mid;else lo=mid;}
+ return at(hi*1.001);
+}
+export function deriveNativeFullframeCandidates(camera,bounds,w,h,wideCameras=[]){
+ if(camera.projection!=='perspective'||w!==1280||h!==720)throw Error('Full-frame detail requires 720p perspective projection');
+ if(!wideCameras.length||!wideCameras.every(c=>nativeDetailProjectedRect(c,bounds,w,h)))throw Error('Full-frame detail requires every shown wide projection');
+ if(camera.up.some((v,i)=>Math.abs(v-[0,1,0][i])>1e-8))throw Error('Adaptive detail angular search requires Y-up projection');
+ const sourceDirection=norm(sub(camera.eye,camera.target)),wideDistance=Math.hypot(...sub(camera.eye,camera.target));
+ const closestWide=Math.min(wideDistance,...wideCameras.map(c=>Math.hypot(...sub(c.eye,c.target))));
+ const yaw=Math.atan2(sourceDirection[0],sourceDirection[2]),elev=Math.asin(sourceDirection[1]),rad=Math.PI/180,viable=[];
+ for(let da=-90;da<=90;da+=5)for(let de=-40;de<=40;de+=5){
+  const a=yaw+da*rad,e=elev+de*rad;if(Math.abs(e)>75*rad)continue;
+  const back=[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)];
+  const original=deriveNativeDetailCamera({...camera,eye:add(camera.target,mul(back,wideDistance))},bounds,w,h,true);
+  const angle=Math.acos(Math.max(-1,Math.min(1,dot(back,sourceDirection))));
+  // Preserve the existing fit where possible. A tight safe fit is the
+  // fallback, with 0.1% distance margin before native readback.
+  for(const [fit,candidate] of [[0,original],[1,fitFullframeCamera(original,bounds,w,h)]]){
+   const projected=nativeFullframeMagnification(candidate,bounds,w,h,wideCameras);
+   if(projected===null||projected<1.25||Math.hypot(...sub(candidate.eye,candidate.target))>=closestWide*.8)continue;
+   viable.push({camera:candidate,angle,projected,da,de,fit});
+  }
+ }
+ viable.sort((a,b)=>a.angle-b.angle||a.fit-b.fit||b.projected-a.projected||a.da-b.da||a.de-b.de);
  return viable.slice(0,48).map(row=>row.camera);
 }
 

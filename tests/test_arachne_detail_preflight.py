@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from arachne_detail_preflight import candidate_cameras, hold_requests, score_request
+from arachne_detail_preflight import candidate_cameras, hold_requests, score_request, fullframe_score
 
 
 def camera(eye,target):
@@ -61,7 +61,7 @@ class DetailPreflightTests(unittest.TestCase):
         self.assertGreater(h['geometryPassingCandidates'],0)
         self.assertEqual(h['popupFrames'],10)
 
-    def test_impossible_panel_does_not_stop_scanning_other_holds(self):
+    def test_impossible_panel_uses_temporal_fullframe_and_preserves_other_holds(self):
         p,big=plan([584],BIG,BIG_FIRST,BIG_WIDE)
         p2,slender=plan([106],SLENDER,FIRST,WORST)
         output=candidate_cameras(big+slender)
@@ -69,15 +69,55 @@ class DetailPreflightTests(unittest.TestCase):
         feasible=score_request(p2,slender[0],output[1])
         self.assertFalse(impossible['panelExtentCanFitRequiredPixels'])
         self.assertGreater(impossible['requiredDetailPixels'][0],370)
-        self.assertEqual(impossible['status'],'predicted-fail')
+        self.assertEqual(impossible['status'],'predicted-pass')
+        self.assertEqual(impossible['selectedMode'],'fullframe')
         self.assertTrue(impossible['candidateErrors'])
+        self.assertGreater(impossible['fullframeGeometryPassingCandidates'],0)
+        self.assertGreaterEqual(impossible['selectedPrediction']['ratio'],1.25)
+        self.assertTrue(impossible['selectedPrediction']['distancePass'])
+        self.assertEqual(impossible['selectedPrediction']['panelPixels'],[1280,720])
         self.assertEqual(feasible['status'],'predicted-pass')
+        self.assertEqual(feasible['selectedMode'],'inset')
+        self.assertEqual(feasible['fullframeCandidateCount'],0)
+
+    def test_fullframe_negative_controls_are_independent_of_candidate_fitter(self):
+        import copy
+        p,req=plan([584],BIG,BIG_FIRST,BIG_WIDE)
+        r=req[0];good=candidate_cameras(req)[0]['fullframeCameras'][0]
+        self.assertGreaterEqual(fullframe_score(r,good)['ratio'],1.25)
+        controls=[]
+        # Recede beyond the allowed 0.8x distance; image remains unclipped,
+        # but the verifier must not improve the ratio by shrinking context.
+        distant=copy.deepcopy(good)
+        distant['eye']=[b+(a-b)*2 for a,b in zip(good['eye'],good['target'])]
+        controls.append(distant)
+        # Changing FOV could improve apparent size but not move the camera.
+        fov=copy.deepcopy(good); fov['fov']=60
+        controls.append(fov)
+        # Move far too close: cannot cut off hidden target edges.
+        clipped=copy.deepcopy(good)
+        clipped['eye']=[b+(a-b)*.5 for a,b in zip(good['eye'],good['target'])]
+        controls.append(clipped)
+        # Uncentered target violates the actual source bounds contract.
+        offcenter=copy.deepcopy(good); offcenter['target'][0]+=.1
+        controls.append(offcenter)
+        for bad in controls:
+            with self.subTest(camera=bad):
+                result=score_request(p,r,{'cameras':[],'fitError':'inset unavailable',
+                                          'fullframeCameras':[bad]})
+                self.assertEqual(result['status'],'predicted-fail')
+                self.assertEqual(result['fullframeGeometryPassingCandidates'],0)
 
     def test_legacy_layout_still_uses_single_original_camera(self):
         p,req=plan([106],SLENDER,FIRST,WORST)
         req[0]['auto']=False
         self.assertEqual(candidate_cameras(req),candidate_cameras(req,baseline=True))
         self.assertEqual(len(candidate_cameras(req)[0]['cameras']),1)
+        self.assertNotIn('fullframeCameras',candidate_cameras(req)[0])
+        p,big=plan([584],BIG,BIG_FIRST,BIG_WIDE)
+        baseline=candidate_cameras(big,baseline=True)[0]
+        self.assertEqual(score_request(p,big[0],baseline)['status'],'predicted-fail')
+        self.assertNotIn('fullframeCameras',baseline)
 
 
 if __name__=='__main__':

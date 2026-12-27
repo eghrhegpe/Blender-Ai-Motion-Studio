@@ -131,6 +131,7 @@ jobs:
           python tests/test_arachne_visibility_proof.py
           python tests/test_arachne_visibility_reveal_verify.py
           python tests/test_arachne_director_transition_verify.py
+          python tests/test_arachne_director_fullframe_verify.py
           python tests/test_arachne_static_header_verify.py
           python tests/test_arachne_native_render_entry.py
           python tests/test_arachne_capture_sampling.py
