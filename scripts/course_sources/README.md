@@ -34,8 +34,18 @@ python studio.py import-source opus-park
 
 [radial.mjs](radial.mjs) 在 spacing 命中后检查同一角变量的余弦和正弦。若两个坐标共用固定正半径，记录 `parameters.layout.mode = fixed`。若半径随内层循环变化，三个坐标均按同一格距向下取整写入，记录 radial 和采样范围。紧接循环的同对象原点 cylZ 调用可提供轴半径。当前识别限定直接相邻的写法，不推断最终体素是否连通。可对照乐园第 56 行的四人筏与第 68 行的水轮。
 
-安装本目录依赖后，在仓库根目录运行 `python -m scripts.course_sources.compare`，生成 `build/source-comparison.html`。首次运行下载并校验两门课的固定源码，缓存完整后可加 `--offline`。页面按公式分组，保留各课命中位置和原文件链接。
+安装本目录依赖后，在仓库根目录运行 `python studio.py compare-sources`，生成 `build/source-comparison.html`。首次运行下载并校验两门课的固定源码，缓存完整后可加 `--offline`。页面按公式分组，保留各课命中位置和原文件链接。
 
 四人筏练习可展开「在 Blender 中检查座位」，下载由 [模板](check_seats.py.in) 和扫描参数生成的独立脚本。在 Blender 中选中座位网格后运行，按当前帧世界 XY 坐标检查物体原点是否各占一个目标位置，容差 0.001。筏心位于世界原点，首座在正 X 轴。脚本不检查高度、形状或朝向。
 
 水轮练习按源码半开区间计算首末采样半径，用独立长方体连接两点。[检查脚本](check_wheel.py.in) 将当前帧的网格顶点投影到世界 XY 平面，检查每个方向是否恰有一片，径向范围及两端中心是否符合练习。它不复原体素取整结果，也不检查轴和叶片连接。
+
+### 回归验证
+
+在仓库根目录运行 `python -m unittest scripts.course_sources.test_scan_bridge`。原有的 `python -m scripts.course_sources.compare --offline` 入口仍可用。
+
+生成页面后，运行以下命令，在独立的 Blender 后台进程中验证页面内嵌的两个脚本。请使用本地刚生成的页面，测试会执行其中的 Python 代码。
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python scripts/course_sources/blender_checks.py
+```

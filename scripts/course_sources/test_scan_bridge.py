@@ -1,13 +1,31 @@
 """Exercise the importer with the real Node scanner after npm ci."""
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.import_source import SOURCES, scan_patterns
+from scripts.import_source import ROOT, SOURCES, scan_patterns
 from scripts.course_sources.compare import render, wheel_exercise
 
 
 class ScanBridgeTest(unittest.TestCase):
+    def test_studio_source_arguments(self):
+        def studio(*args):
+            return subprocess.run([sys.executable, ROOT / 'studio.py', *args],
+                                  capture_output=True, timeout=15)
+
+        help_result = studio('--help')
+        self.assertEqual(help_result.returncode, 0)
+        self.assertIn(b'compare-sources', help_result.stdout)
+        for args in [('compare-sources', 'opus-park', '--offline'),
+                     ('compare-sources', '--offline', '--encode', 'fast'),
+                     ('import-source', '--offline'), ('build',)]:
+            with self.subTest(args=args):
+                result = studio(*args)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertNotIn(b'Traceback', result.stderr)
+
     def test_wheel_excludes_stop(self):
         from html import unescape
         layout = dict(mode='radial', start=1.2, stop=2, delta=0.06)

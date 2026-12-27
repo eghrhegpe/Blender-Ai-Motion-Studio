@@ -78,20 +78,24 @@ def render(lessons):
     return ''.join(parts) + '</html>'
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--offline', action='store_true')
-    args = parser.parse_args()
+def compare_sources(offline=False):
     lessons = []
     for cid in ('opus-atelier', 'opus-park'):
         source = json.loads((SOURCES / f'{cid}.json').read_text(encoding='utf-8'))
         cache = ROOT / 'build' / cid / 'source' / source['revision']
-        fetch(source, cache, args.offline)
+        fetch(source, cache, offline)
         rows = scan_patterns(SOURCES, cache, sorted(source['files']))
         lessons.append((source, rows))
     output = ROOT / 'build' / 'source-comparison.html'
     output.write_text(render(lessons), encoding='utf-8')
-    print(output)
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--offline', action='store_true')
+    args = parser.parse_args()
+    print(compare_sources(args.offline))
 
 
 if __name__ == '__main__':
