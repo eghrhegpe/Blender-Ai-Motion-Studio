@@ -107,6 +107,10 @@ class CaptureHold(unittest.TestCase):
         s=make_schedule(b(plan()),protect_steps=[21])
         self.assertTrue(all(r["disposition"]=="native-capture" for r in s["rows"] if r["sourceStep"]==21))
 
+    def test_invalid_protection_container_is_refused(self):
+        with self.assertRaisesRegex(ValueError,"protect_steps must be a list or tuple"):
+            make_schedule(b(plan()),protect_steps=21.0)
+
     def test_cli_verifies_and_never_overwrites(self):
         with tempfile.TemporaryDirectory() as tmp:
             planpath=Path(tmp)/"camera-plan.json"; sidecar=Path(tmp)/"hold.json"

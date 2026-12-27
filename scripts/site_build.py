@@ -382,7 +382,11 @@ class Plan:
             if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", raw) or raw.startswith("//"):
                 return raw
             path_part, sep, anchor = raw.partition("#")
+            path_part, query_sep, query = path_part.partition("?")
+            suffix = (("?" + query) if query_sep else "") + (("#" + anchor) if sep else "")
             path_part = unquote(path_part)
+            if not path_part:
+                return raw
             want_dir = path_part.endswith("/")
             repo_path = normalize(posixpath.join(base, path_part)) if base else normalize(path_part)
             if repo_path == "." or repo_path.startswith(".."):
@@ -402,17 +406,17 @@ class Plan:
                     if m and m.group(1) in self.course_out:
                         learner_target = self.course_out[m.group(1)]
                 if learner_target:
-                    return rel_url(out, learner_target) + ("#" + anchor if sep else "")
+                    return rel_url(out, learner_target) + suffix
             target_out = self.out_for(repo_path, want_dir)
             if target_out is None:
                 # Source exercises live in Git and are not copied into the static site.
                 repository = self.manifest.get("repository")
                 if repository and repo_path in {"scripts/course_sources", "scripts/course_sources/README.md"}:
                     kind = "tree" if want_dir else "blob"
-                    return f"https://github.com/{repository}/{kind}/master/{repo_path}" + ("#" + anchor if sep else "")
+                    return f"https://github.com/{repository}/{kind}/master/{repo_path}" + suffix
                 return raw
             url = rel_url(out, target_out)
-            return url + ("#" + anchor if sep else "")
+            return url + suffix
 
         return resolve
 

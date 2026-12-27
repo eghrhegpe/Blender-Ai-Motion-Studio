@@ -34,7 +34,7 @@ def discover(root):
                 path = path / part
                 if path.is_symlink():
                     raise ValueError(f'{index}: symlink target: {target}')
-            if path.name == 'DOCS.md' or path.suffix.lower() not in {'.md', '.txt'} or not path.is_file():
+            if path.name == 'DOCS.md' or path.suffix.lower() not in {'.md', '.txt'} or not path.is_file() or path.samefile(index):
                 raise ValueError(f'{index}: missing or invalid document: {target}')
             path = path.resolve()
             if path in seen:

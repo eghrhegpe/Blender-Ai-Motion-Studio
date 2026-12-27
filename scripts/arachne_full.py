@@ -8,6 +8,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import math
 import re
 import shlex
 from pathlib import Path, PurePosixPath
@@ -89,6 +90,18 @@ def pbr_from_source(m):
         return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
     return {"baseColorFactor": [linear(color[i:i + 2]) for i in (1, 3, 5)] + [1.0],
             "metallicFactor": m["metallic"], "roughnessFactor": m["roughness"]}
+
+
+def matches_source_pbr(actual, expected):
+    # Platform pow implementations can round the sRGB conversion one float apart.
+    rgb = actual.get("baseColorFactor")
+    reference = expected["baseColorFactor"]
+    if not isinstance(rgb, list) or len(rgb) != 4 or rgb[3] != reference[3]:
+        return False
+    return (dict(actual, baseColorFactor=reference) == expected
+            and all(type(a) in (float, int) and
+                    a in (b, math.nextafter(b, 0.0), math.nextafter(b, 1.0))
+                    for a, b in zip(rgb[:3], reference[:3])))
 
 
 def checked_world_matrix(n, expected, name):
@@ -264,7 +277,7 @@ def safe_scene_id(value):
 def derive(root, scene, out):
     scene = safe_scene_id(scene)
     base = Path(root) / BASE
-    catalog = json.loads((base / "catalog.json").read_text())
+    catalog = json.loads((base / "catalog.json").read_text(encoding="utf-8"))
     works = [w for w in catalog["works"] if w["id"] == scene]
     require(len(works) == 1, "unknown/duplicate catalog scene")
     work = works[0]
@@ -383,7 +396,7 @@ def derive(root, scene, out):
                     if annex and mi == annex["materialIndex"]:
                         continue
                     actual_pbr = doc["materials"][mi]["pbrMetallicRoughness"]
-                    require(actual_pbr == expected_pbr, f"source numeric PBR mismatch: {s['name']}")
+                    require(matches_source_pbr(actual_pbr, expected_pbr), f"source numeric PBR mismatch: {s['name']}")
             teaching = archived_teaching(tutorial, source, lesson, guide, steps, chapters, stages, doc, batches)
             settings = archived_scene_settings(archive, glb)
             proof = {"schema": SCHEMA, "scene": scene, "catalogInputs": inputs,

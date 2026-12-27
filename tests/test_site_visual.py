@@ -13,6 +13,32 @@ except ImportError:  # direct execution: python tests/test_site_*.py
 
 class SiteVisualContractTest(SiteBuildCase):
 
+    def test_markdown_document_query_is_preserved_without_raw_markdown_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            readme = root / "README.md"
+            readme.write_text(readme.read_text(encoding="utf-8").replace(
+                "docs/GUIDE.md#安装", "docs/GUIDE.md?download=1#安装"), encoding="utf-8")
+            index = site_build.build(root, use_releases=False)["index.html"].decode("utf-8")
+            self.assertIn('href="docs/GUIDE.html?download=1#安装"', index)
+            self.assertNotIn("docs/GUIDE.md?download=1", index)
+
+    def test_markdown_query_only_and_github_fallback_preserve_url_suffix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            manifest["repository"] = "owner/repo"
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            readme = root / "README.md"
+            readme.write_text(readme.read_text(encoding="utf-8").replace(
+                "[指南](docs/GUIDE.md#安装)",
+                "[指南](docs/GUIDE.md#安装) · [下载](?download=1#安装) · "
+                "[源码](scripts/course_sources?download=1#安装)"), encoding="utf-8")
+            index = site_build.build(root, use_releases=False)["index.html"].decode("utf-8")
+            self.assertIn('href="?download=1#安装"', index)
+            self.assertIn('href="https://github.com/owner/repo/blob/master/scripts/course_sources'
+                          '?download=1#安装"', index)
+
     def test_slug_matches_github_anchor_rules_used_by_docs(self):
         samples = ["V21 分享素材体积", "明确五条禁区：", "一、看课与跟练", "`geometry OK`", "1. 仓库固定位置"]
         for text in samples:

@@ -179,10 +179,10 @@ class ArachnePreviewTest(unittest.TestCase):
                 self.assertEqual(flags["--mode"], "legacy-fixed")
                 self.assertEqual((flags["--start"], flags["--end"]), ("4", "6"))
                 self.assertEqual(flags["--runtime"], str(runtime))
-                self.assertEqual(flags["--v8-dir"], str(v8))
+                self.assertEqual(flags["--v8-dir"], str(v8.resolve()))
                 self.assertEqual((flags["--width"], flags["--height"]), ("540", "960"))
-                self.assertEqual(json.loads(Path(flags["--runtime-descriptor"]).read_text()), desc)
-                self.assertTrue(flags["--archive"].endswith("n19/scene.arcd"))
+                self.assertEqual(json.loads(Path(flags["--runtime-descriptor"]).read_text(encoding="utf-8")), desc)
+                self.assertTrue(Path(flags["--archive"]).as_posix().endswith("n19/scene.arcd"))
                 r = Path(flags["--out"])
                 r.mkdir()
                 m = manifest(plan)
@@ -200,7 +200,7 @@ class ArachnePreviewTest(unittest.TestCase):
                 self.assertEqual(immutable.call_count, 2)
             self.assertEqual(result["renderedStates"], 3)
             self.assertTrue(result["sourceArchivesUnchanged"])
-            self.assertEqual(json.loads((out / "preview-result.json").read_text())["status"], "passed")
+            self.assertEqual(json.loads((out / "preview-result.json").read_text(encoding="utf-8"))["status"], "passed")
             r = out / "render"
             m = json.loads((r / "frame-manifest.json").read_bytes())
             f = m["frames"][0]
@@ -218,7 +218,7 @@ class ArachnePreviewTest(unittest.TestCase):
                 with self.assertRaises(subprocess.CalledProcessError):
                     preview.render_sample(ROOT, "n19", derived, failout, runtime, v8, plan)
                 run.assert_called_once()
-            self.assertEqual(json.loads((failout / "preview-result.json").read_text())["status"], "failed")
+            self.assertEqual(json.loads((failout / "preview-result.json").read_text(encoding="utf-8"))["status"], "failed")
 
     def test_unknown_and_unsafe_scene_fail_before_runtime_or_render(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):

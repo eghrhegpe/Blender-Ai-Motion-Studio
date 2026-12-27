@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import arachne_release_index as full
 import site_build
 
-WORK = json.loads((ROOT / full.BASE / "catalog.json").read_text())["works"][0]
+WORK = json.loads((ROOT / full.BASE / "catalog.json").read_text(encoding="utf-8"))["works"][0]
 
 
 def row_fixture():
@@ -141,9 +141,9 @@ class FullEntryTest(unittest.TestCase):
                     ri.validate_index({"schema":2,"releases":[],"arachne_full":[{**upgraded,**changed}]})
 
     def test_only_existing_publisher_writes_and_registers_the_public_gallery(self):
-        full_source=(ROOT/".github/workflows/arachne-full-release.yml").read_text()
-        proof_source=(ROOT/".github/workflows/arachne-directed-preview.yml").read_text()
-        publish_source=(ROOT/".github/workflows/arachne-publish-existing.yml").read_text()
+        full_source=(ROOT/".github/workflows/arachne-full-release.yml").read_text(encoding="utf-8")
+        proof_source=(ROOT/".github/workflows/arachne-directed-preview.yml").read_text(encoding="utf-8")
+        publish_source=(ROOT/".github/workflows/arachne-publish-existing.yml").read_text(encoding="utf-8")
         self.assertNotIn("contents: write",full_source)
         self.assertNotIn("gh release create",full_source)
         self.assertIn("Direct publication retired",full_source)
@@ -277,7 +277,7 @@ class FullEntryTest(unittest.TestCase):
 
     def test_n21_glass_annex_counts_as_separate_state(self):
         row,_=row_fixture()
-        work=next(w for w in json.loads((ROOT/full.BASE/"catalog.json").read_text())["works"] if w["id"]=="n21")
+        work=next(w for w in json.loads((ROOT/full.BASE/"catalog.json").read_text(encoding="utf-8"))["works"] if w["id"]=="n21")
         cid="n21";tag=f"arachne-full-v8-{cid}-landscape-{row['sourceCommit']}"
         row.update(scene=cid,tag=tag,url=f"{full.GITHUB}/releases/tag/{tag}",
                    sourceZipSha256=work["files"]["source.zip"]["sha256"],sourceArchiveSha256=work["files"]["scene.arcd"]["sha256"],

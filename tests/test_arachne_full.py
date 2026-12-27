@@ -14,6 +14,16 @@ import arachne_full as full
 
 
 class ArachneFullTest(unittest.TestCase):
+    def test_only_rgb_conversion_allows_one_float_of_rounding(self):
+        expected = dict(baseColorFactor=[0.022173884793387385, 0, 0, 1],
+                        metallicFactor=0, roughnessFactor=0.85)
+        actual = dict(expected, baseColorFactor=[0.02217388479338738, 0, 0, 1])
+        self.assertTrue(full.matches_source_pbr(actual, expected))
+        for change in (dict(baseColorFactor=[0.02217388479338737, 0, 0, 1]),
+                       dict(baseColorFactor=[0.02217388479338738, 0, 0, 0.9999999999999999]),
+                       dict(roughnessFactor=0.8500000000000001), dict(extra=True)):
+            self.assertFalse(full.matches_source_pbr({**actual, **change}, expected))
+
     def test_all_original_scenes_and_determinism(self):
         base = ROOT / full.BASE
         with tempfile.TemporaryDirectory() as tmp:
@@ -108,7 +118,7 @@ class ArachneFullTest(unittest.TestCase):
             edited.replace(src)
             # Deliberate rehash so the internal snapshot contract must catch it.
             cpath = base / "catalog.json"
-            catalog = json.loads(cpath.read_text())
+            catalog = json.loads(cpath.read_text(encoding="utf-8"))
             work = next(x for x in catalog["works"] if x["id"] == "n20")
             work["files"]["source.zip"] = {"sha256": full.sha(src.read_bytes()), "size": src.stat().st_size}
             cpath.write_bytes(full.json_bytes(catalog))
@@ -134,7 +144,7 @@ class ArachneFullTest(unittest.TestCase):
                     w.writestr(info.filename, data)
             edited.replace(tut)
             cpath = base / "catalog.json"
-            catalog = json.loads(cpath.read_text())
+            catalog = json.loads(cpath.read_text(encoding="utf-8"))
             work = next(x for x in catalog["works"] if x["id"] == "n20")
             work["files"]["tutorial.zip"] = {"sha256": full.sha(tut.read_bytes()), "size": tut.stat().st_size}
             cpath.write_bytes(full.json_bytes(catalog))
@@ -156,7 +166,7 @@ class ArachneFullTest(unittest.TestCase):
                     w.writestr(info.filename, full.json_bytes(guide) if info.filename == "guide-data.json" else z.read(info.filename))
             edited.replace(tut)
             cpath = base / "catalog.json"
-            catalog = json.loads(cpath.read_text())
+            catalog = json.loads(cpath.read_text(encoding="utf-8"))
             work = next(x for x in catalog["works"] if x["id"] == "n21")
             work["files"]["tutorial.zip"] = {"sha256": full.sha(tut.read_bytes()), "size": tut.stat().st_size}
             cpath.write_bytes(full.json_bytes(catalog))
@@ -182,7 +192,7 @@ class ArachneFullTest(unittest.TestCase):
             new = base / "new-scene"
             old.rename(new)
             cpath = base / "catalog.json"
-            catalog = json.loads(cpath.read_text())
+            catalog = json.loads(cpath.read_text(encoding="utf-8"))
             work = next(w for w in catalog["works"] if w["id"] == "n20")
             work["id"] = "new-scene"
             cpath.write_bytes(full.json_bytes(catalog))

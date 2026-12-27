@@ -83,6 +83,8 @@ def _orbit_delta(a, b):
 
 def make_schedule(plan_bytes: bytes, *, protect_steps=()):
     """Derive deterministic references without modifying any original plan row."""
+    if not isinstance(protect_steps, (list, tuple)):
+        raise ValueError("protect_steps must be a list or tuple")
     p = json.loads(plan_bytes)
     group = p.get("sourceGroup", {})
     fps = p.get("fps")
