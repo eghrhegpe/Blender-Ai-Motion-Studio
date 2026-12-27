@@ -1685,6 +1685,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             for entry in entries:
                 if entry["mirror"] is not None:
                     files[entry["out"]] = entry["mirror"].read_bytes()
+                if entry.get("cover") is not None:
+                    files[entry["coverOut"]] = entry["cover"].read_bytes()
                 observation = entry.get("observation")
                 if observation is not None:
                     files[observation["out"]] = observation["mirror"].read_bytes()

@@ -11,6 +11,7 @@ import json
 import math
 import os
 import re
+import struct
 import tempfile
 import subprocess
 from urllib.error import HTTPError, URLError
@@ -173,11 +174,29 @@ def validate_public(row, release):
             bound = [x for x in release.get("assets", []) if x.get("name") == filename]
             require(len(bound) == 1 and bound[0].get("state") == "uploaded"
                     and bound[0].get("digest") == "sha256:" + row[key], "directed release evidence missing or mismatched")
+    cover = row.get("cover")
+    if cover is not None:
+        # Only accept the exact canonical published frame-zero asset. The
+        # production publisher independently decodes frame zero; Pages stages
+        # those immutable PNG bytes, never a new thumbnail composition.
+        expected = [(cover["file"], cover["sha256"], cover["bytes"]),
+                    ("production-proof.json", row["productionProofSHA256"], None)]
+        for filename, digest_sha, size in expected:
+            bound = [x for x in release.get("assets", []) if x.get("name") == filename]
+            url = f"{GITHUB}/releases/download/{row['tag']}/{filename}"
+            require(len(bound) == 1 and bound[0].get("state") == "uploaded"
+                    and bound[0].get("digest") == "sha256:" + digest_sha
+                    and type(bound[0].get("size")) is int and 0 < bound[0]["size"] <= arachne_full_player.MAX_EVIDENCE_BYTES
+                    and (size is None or bound[0]["size"] == size)
+                    and bound[0].get("browser_download_url") == url,
+                    f"released {filename} digest/size/URL differs")
     require(type(release.get("id")) is int and release["id"] > 0, "invalid public release ID")
     if row.get("releaseId") is not None:
         require(row["releaseId"] == release["id"], "public release ID changed")
     return {"rowSha256": row_hash(row), "releaseId": release["id"], "public": True,
-            "videoSha256": row["video"]["sha256"], "videoBytes": row["video"]["bytes"], "download": download}
+            "videoSha256": row["video"]["sha256"], "videoBytes": row["video"]["bytes"], "download": download,
+            **({"coverSha256": cover["sha256"], "coverBytes": cover["bytes"],
+                "productionProofSHA256": row["productionProofSHA256"]} if cover is not None else {})}
 
 
 def stage_navigation(row, release, folder):
@@ -307,6 +326,40 @@ def inspect_layout_observation(row, folder, record):
             "receiptOut": f"arachne/full/{row['scene']}-{row['format']}-observation.json"}
 
 
+def valid_cover(path, record):
+    """The publisher verifies actual frame zero; Pages verifies its exact bytes and extent."""
+    if not valid_file(path, record):
+        return False
+    with path.open("rb") as stream:
+        header = stream.read(24)
+    return (len(header) == 24 and header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+            and struct.unpack(">II", header[16:24]) == (record["width"], record["height"]))
+
+
+def stage_cover(row, folder):
+    record = row["cover"]
+    target = folder / record["file"]
+    if valid_cover(target, record):
+        return
+    url = f"{GITHUB}/releases/download/{row['tag']}/{record['file']}"
+    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+        temp = Path(tmp.name)
+        try:
+            n = 0
+            with open_public(url) as resp:
+                while chunk := resp.read(1 << 20):
+                    n += len(chunk)
+                    require(n <= record["bytes"], "cover exceeds declared size")
+                    tmp.write(chunk)
+            tmp.flush()
+            require(valid_cover(temp, record), "cover bytes or PNG extent mismatch")
+        except BaseException:
+            tmp.close()
+            temp.unlink(missing_ok=True)
+            raise
+    temp.replace(target)
+
+
 def stage(root, assets_dir, *, layout_observation=False):
     works = load(Path(root) / BASE / "catalog.json")["works"]
     rows = read_index(root, works)
@@ -326,6 +379,14 @@ def stage(root, assets_dir, *, layout_observation=False):
         except (OSError, URLError, ValueError) as exc:
             print(f"Arachne {row['scene']} {row['format']}: release not verified; hidden ({error_kind(exc)})")
             continue
+        # A production cover is not optional. Never advertise a new directed
+        # Release with an unrelated archival image when its frame zero is absent.
+        if "cover" in row:
+            try:
+                stage_cover(row, folder)
+            except (OSError, URLError, ValueError) as exc:
+                print(f"Arachne {row['scene']} {row['format']}: frame-zero cover unavailable; hidden ({error_kind(exc)})")
+                continue
         vid, expected = folder / row["video"]["file"], row["video"]
         mirror_ready = False
         if expected["bytes"] <= remaining:
@@ -404,6 +465,15 @@ def inspect(root, works, assets_dir):
                 or type(receipt.get("releaseId")) is not int or receipt["releaseId"] <= 0
                 or row.get("releaseId", receipt["releaseId"]) != receipt["releaseId"]):
             continue
+        cover = None
+        if "cover" in row:
+            record = row["cover"]
+            target = folder / record["file"]
+            if (receipt.get("coverSha256") != record["sha256"] or receipt.get("coverBytes") != record["bytes"]
+                    or receipt.get("productionProofSHA256") != row["productionProofSHA256"]
+                    or not valid_cover(target, record)):
+                continue
+            cover = target
         vid = folder / row["video"]["file"]
         mirror = vid if valid_file(vid, row["video"]) else None
         timeline = None
@@ -423,7 +493,9 @@ def inspect(root, works, assets_dir):
                 pass
         result[row["scene"]].append({"row": row, "download": download, "mirror": mirror, "navigation": timeline,
                                     "observation": observation,
-                                    "out": f"arachne/full/{row['scene']}-{row['format']}.mp4"})
+                                    "out": f"arachne/full/{row['scene']}-{row['format']}.mp4",
+                                    **({"cover": cover, "coverOut": f"arachne/full/{row['scene']}-{row['format']}-cover-frame0.png"}
+                                       if cover is not None else {})})
     return result
 
 

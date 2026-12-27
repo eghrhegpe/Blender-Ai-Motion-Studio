@@ -42,7 +42,7 @@ jobs:
   verify:
     if: ${{ github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
       SOURCE_RUN: ${{ inputs.run_id }}
@@ -63,6 +63,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
       - name: Install and verify publication media tools
         shell: bash
         run: |
@@ -73,6 +76,8 @@ jobs:
           fi
           ffmpeg -version
           ffprobe -version
+          python -m pip install -r scripts/arachne-proof-requirements.txt
+          node --version
       - name: Verify publication-only contracts (no skipped tests)
         shell: bash
         run: |
@@ -131,6 +136,11 @@ jobs:
           mkdir "$WORK/verified"
           python scripts/arachne_publish_existing.py extract --archive "$WORK/source.zip" --receipt "$WORK/receipt.json" --out "$WORK/verified/bundle"
           python source-at-run/scripts/arachne_full.py --root source-at-run --scene "$SCENE" --out "$WORK/derived"
+          if [[ "$(jq -r '.introFrameCount // 0' "$WORK/verified/bundle/frame-manifest.json")" != 0 ]]; then
+            # Recompute chapter planning from the exact official source commit.
+            python source-at-run/scripts/arachne_director_plan.py "$WORK/derived/steps.json" "$WORK/derived/chapter-plans" --all-chapters
+            python source-at-run/scripts/arachne_director_plan.py "$WORK/derived/steps.json" "$WORK/derived/chapter-plans" --verify-existing
+          fi
           python scripts/arachne_publish_existing.py verify --bundle "$WORK/verified/bundle" --derived "$WORK/derived" --receipt "$WORK/receipt.json" --out "$WORK/verified/publication-proof.json"
           python scripts/arachne_publish_media.py --bundle "$WORK/verified/bundle" --proof "$WORK/verified/publication-proof.json"
           PROOF_SHA=$(sha256sum "$WORK/verified/publication-proof.json" | cut -d' ' -f1)
@@ -225,6 +235,13 @@ jobs:
           FILE=$(jq -r .video.file "$RECEIPT"); URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILE"
           curl --fail-with-body --location --silent --show-error --max-time 600 "$URL" -o "$ROOT/public-video.mp4"
           [[ "$(sha256sum "$ROOT/public-video.mp4" | cut -d' ' -f1)" == "$(jq -r .video.sha256 "$RECEIPT")" ]] || exit 1
+          # A native title cover is a published asset, not a separate card rendering.
+          if jq -e '.cover != null' "$RECEIPT" >/dev/null; then
+            COVER=$(jq -r .cover.file "$RECEIPT")
+            [[ "$COVER" == cover-frame0.png ]] || exit 1
+            curl --fail-with-body --location --silent --show-error --max-time 120 "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$COVER" -o "$ROOT/public-cover.png"
+            [[ "$(sha256sum "$ROOT/public-cover.png" | cut -d' ' -f1)" == "$(jq -r .cover.sha256 "$RECEIPT")" && "$(stat -c %s "$ROOT/public-cover.png")" == "$(jq -r .cover.bytes "$RECEIPT")" ]] || exit 1
+          fi
           mkdir "$ROOT/registration"
           jq --arg url "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" --argjson rid "$RID" --arg registeredAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '. + {url:$url,releaseId:$rid,registeredAt:$registeredAt,publicationVerified:true}' "$RECEIPT" > "$ROOT/registration/release-registration.json"

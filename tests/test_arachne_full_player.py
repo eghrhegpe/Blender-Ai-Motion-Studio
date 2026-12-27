@@ -204,6 +204,49 @@ class FullPlayerTests(unittest.TestCase):
                 entry=index.inspect(ROOT,[{"id":"n19"}],assets)["n19"][0]
                 self.assertEqual(entry["mirror"],videos);self.assertIsNone(entry["navigation"])
 
+    @unittest.skipUnless(shutil.which("ffmpeg"), "media tools required")
+    def test_directed_gallery_one_actual_frame_zero_for_all_page_surfaces(self):
+        r,m,s,_=fixture()
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d);video=folder/"movie.mp4";cover=folder/"cover-frame0.png"
+            subprocess.run(["ffmpeg","-nostdin","-v","error","-f","lavfi","-i",
+                            "color=c=navy:s=1280x720:r=24:d=5","-c:v","libx264","-threads","1",
+                            "-pix_fmt","yuv420p",str(video)],check=True,timeout=45)
+            subprocess.run(["ffmpeg","-nostdin","-v","error","-threads","1","-i",str(video),
+                            "-frames:v","1","-threads","1",str(cover)],check=True,timeout=30)
+            cover_record={"file":"cover-frame0.png","sha256":digest(cover.read_bytes()),"bytes":cover.stat().st_size,
+                          "width":1280,"height":720,"frame":0}
+            r["video"].update(sha256=digest(video.read_bytes()),bytes=video.stat().st_size)
+            m["video"]=copy.deepcopy(r["video"])
+            m.update(schema="arachne-native-v8-directed-merged-v1",publicReleaseEligible=True,
+                range={"start":1,"end":2},introFrameCount=72,introFrames=[{"startFrame":0,"endFrame":72}],
+                encodedFrameCount=120,durationSeconds=5,renderedDistinctStates=2,frameCount=2,
+                frames=[dict(f,startFrame=72+i*24,endFrame=96+i*24) for i,f in enumerate(m["frames"])],
+                introProof={"coverFrame":0,"coverSha256":cover_record["sha256"]})
+            r.update(timingSchema=m["schema"],encodedFrameCount=120,durationSeconds=5,
+                     introFrameCount=72,bodyFrameCount=48,productionProofSHA256="c"*64,cover=cover_record)
+            r["manifestSHA256"]=digest(j(m));pp,ss=self.write(folder,r,m,s)
+            nav=player.navigation(r,pp,ss)
+            for changed in (dict(r,bodyFrameCount=47),dict(r,cover={**cover_record,"sha256":"d"*64})):
+                with self.assertRaisesRegex(ValueError,"intro/cover"):
+                    player.navigation(changed,pp,ss)
+            entry={"row":r,"mirror":video,"navigation":nav,"out":"arachne/full/n19-landscape.mp4",
+                   "download":r["url"],"cover":cover,"coverOut":"arachne/full/n19-landscape-cover-frame0.png"}
+            with patch("arachne_release_index.inspect",return_value={"n19":[entry],"n20":[],"n21":[]}):
+                files=site_build.build(ROOT,use_releases=False)
+            self.assertEqual(files[entry["coverOut"]],cover.read_bytes())
+            self.assertIn(b'poster="n19-landscape-cover-frame0.png"',files["arachne/full/n19.html"])
+            self.assertIn(b'poster="../full/n19-landscape-cover-frame0.png"',files["arachne/n19/index.html"])
+            self.assertIn(b'src="../full/n19-landscape-cover-frame0.png"',files["arachne/n19/index.html"])
+            detail=files["arachne/n19/index.html"].decode()
+            self.assertLess(detail.index("n19-landscape-cover-frame0.png"),detail.index("历史阶段导览与跟练"))
+            self.assertIn('embed.html',detail)
+            self.assertIn(b'src="full/n19-landscape-cover-frame0.png"',files["arachne/index.html"])
+            card=next(piece for piece in files["courses/index.html"].decode().split('<article')
+                      if 'arachne/n19/index.html' in piece).split('</article>',1)[0]
+            self.assertIn('src="../arachne/full/n19-landscape-cover-frame0.png"',card)
+            self.assertNotIn('cover.webp',card)
+
     def test_generated_page_separate_from_archived_short_player(self):
         r,m,s,movie=fixture()
         with tempfile.TemporaryDirectory() as d:

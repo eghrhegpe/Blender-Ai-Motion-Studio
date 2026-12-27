@@ -6,6 +6,7 @@ inclusive, one-based; the final N21 material annex is included only as a step.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -632,6 +633,66 @@ def attach_intro(args):
     print(f"{proof['scene']}: verified native intro {lead} + body {count} frames, proof-only")
 
 
+def promote_directed(args):
+    """Accept a joined proof only inside the official full producer's CI run.
+
+    The chapter verifier and intro compositor have already checked the raw
+    native captures in this same workflow. Re-run the independent retained
+    media / frame-zero preflight on a byte-checked copy before writing the
+    production receipt. Neither this command nor its callers publish Releases.
+    """
+    from arachne_publish_existing import preflight_directed_intro
+
+    commit, run_id = args.source_commit, args.run_id
+    require(isinstance(commit,str) and re.fullmatch(r'[0-9a-f]{40}',commit) and
+            type(run_id) is int and run_id>0, 'invalid production run identity')
+    expected_env = {
+        'GITHUB_ACTIONS': 'true',
+        'GITHUB_EVENT_NAME': 'workflow_dispatch',
+        'GITHUB_REF': 'refs/heads/master',
+        'GITHUB_WORKFLOW_REF': 'eghrhegpe/Blender-Ai-Motion-Studio/.github/workflows/arachne-full-release.yml@refs/heads/master',
+        'GITHUB_REPOSITORY': 'eghrhegpe/Blender-Ai-Motion-Studio',
+        'GITHUB_SHA': commit,
+        'GITHUB_RUN_ID': str(run_id),
+    }
+    require(all(os.environ.get(k)==v for k,v in expected_env.items()),
+            'production acceptance requires the official manual master full-render run')
+    src, out = args.bundle.resolve(), args.out.resolve()
+    require(not out.exists() and not out.is_relative_to(src) and not src.is_relative_to(out),
+            'production output overlaps or already exists')
+    check_sums(src)
+    require(not (src/'production-proof.json').exists(), 'input is already a production candidate')
+    with tempfile.TemporaryDirectory(dir=out.parent) as td:
+        staged = Path(td)/'production'
+        shutil.copytree(src, staged)
+        check_sums(staged)
+        manifest_path = staged/'frame-manifest.json'
+        manifest = load(manifest_path)
+        require(manifest.get('schema')==DIRECTED_MERGED and manifest.get('mode')=='full' and
+                manifest.get('complete') is True and manifest.get('publicReleaseEligible') is False and
+                manifest.get('scene')=='n19' and manifest.get('layout')=='landscape',
+                'production currently requires the complete N19 landscape director proof')
+        preflight = preflight_directed_intro(staged, args.input)
+        require(preflight.get('status')=='passed' and preflight.get('publicReleaseEligible') is False and
+                preflight.get('scene')=='n19' and preflight.get('source')==manifest['source'] and
+                preflight.get('encodedFrames')==manifest['encodedFrameCount'] and
+                preflight.get('introFrames')==72,
+                'independent joined media preflight mismatch')
+        # Do not modify the preserved proof or its original body manifest.
+        # Publisher rechecks all proof and this sole eligibility change against
+        # the immutable official workflow artifact metadata.
+        manifest['publicReleaseEligible']=True
+        save(manifest_path,manifest)
+        receipt=dict(schema='arachne-directed-production-v1',status='passed',
+                     scene='n19',layout='landscape',sourceCommit=commit,runId=run_id,
+                     source=manifest['source'],manifestSHA256=sha(manifest_path),preflight=preflight)
+        save(staged/'production-proof.json',receipt)
+        sums(staged)
+        check_sums(staged)
+        staged.rename(out)
+    print(f'n19: official director production candidate {run_id} ({commit}), not published')
+
+
 def main():
     cli=argparse.ArgumentParser();sub=cli.add_subparsers(dest='cmd',required=True)
     p=sub.add_parser('plan');p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scene',required=True,help='safe catalog scene ID or all');p.add_argument('--mode',choices=['smoke','full'],required=True);p.add_argument('--layout',choices=['landscape','portrait'],required=True);p.add_argument('--shard-size',type=int,default=250)
@@ -644,7 +705,13 @@ def main():
     p=sub.add_parser('attach-intro')
     for name in ('input','bundle','capture','v8-dir','out'):
         p.add_argument('--'+name,type=Path,required=True)
-    a=cli.parse_args(); {'plan':plan,'shard':shard,'combine':combine,'attach-intro':attach_intro}[a.cmd](a)
+    p=sub.add_parser('promote-director')
+    for name in ('input','bundle','out'):
+        p.add_argument('--'+name,type=Path,required=True)
+    p.add_argument('--source-commit',required=True)
+    p.add_argument('--run-id',type=int,required=True)
+    a=cli.parse_args(); {'plan':plan,'shard':shard,'combine':combine,'attach-intro':attach_intro,
+                         'promote-director':promote_directed}[a.cmd](a)
 
 
 if __name__=='__main__':main()

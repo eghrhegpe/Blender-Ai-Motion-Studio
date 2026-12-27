@@ -74,6 +74,13 @@ def navigation(row, manifest_path, steps_path):
     if manifest["schema"] == DIRECTED_MERGED or "encodedFrameCount" in row:
         require(type(row.get("encodedFrameCount")) is int and
                 row["encodedFrameCount"] == timing["encodedFrameCount"], "wrong indexed encoded frame count")
+    if "cover" in row:
+        intro = manifest.get("introProof", {})
+        require(row["introFrameCount"] == timing["introFrameCount"]
+                and row["bodyFrameCount"] == timing["encodedFrameCount"] - timing["introFrameCount"]
+                and intro.get("coverFrame") == row["cover"]["frame"] == 0
+                and intro.get("coverSha256") == row["cover"]["sha256"],
+                "registered production intro/cover differs from film manifest")
     # The directed manifest may contain multiple captures of the same step.
     # The shared timing projection verifies contiguous half-open intervals;
     # native source identity must still match on EVERY captured source row.
@@ -165,6 +172,13 @@ def ready_entries(entries):
     return [entry for entry in entries if entry.get("mirror") is not None and entry.get("navigation") is not None]
 
 
+def preferred_entry(entries):
+    """One ordering for the player, detail page and directory cover."""
+    candidates = ready_entries(entries) or entries
+    return min(candidates, key=lambda e: (e["row"].get("timingSchema", FIXED_MERGED) != DIRECTED_MERGED,
+                                           e["row"]["format"] != "portrait", e["row"]["format"])) if candidates else None
+
+
 def player_output(scene):
     return f"arachne/full/{scene}.html"
 
@@ -178,13 +192,12 @@ def build_player(item, entries, attribution=None):
     # A different full source remains downloadable in its own gallery row.
     # Prefer the verified semantic production film over a legacy portrait.
     # Never promise cross-format sync between different timing contracts.
-    ready.sort(key=lambda e: (e["row"].get("timingSchema", FIXED_MERGED) != DIRECTED_MERGED,
-                              e["row"]["format"] != "portrait", e["row"]["format"]))
-    preferred = ready[0]
+    preferred = preferred_entry(ready)
     data = dict(preferred["navigation"])
     data["formats"] = {
         e["row"]["format"]: {"src": Path(e["out"]).name, "width": e["row"]["width"], "height": e["row"]["height"],
-                             "download": e["download"]}
+                             "download": e["download"],
+                             **({"poster": Path(e["coverOut"]).name} if e.get("cover") is not None else {})}
         for e in ready if e["navigation"] == preferred["navigation"]
         and e["row"].get("timingSchema", FIXED_MERGED) == preferred["row"].get("timingSchema", FIXED_MERGED)
     }
@@ -226,6 +239,8 @@ def build_player(item, entries, attribution=None):
                       + ("竖屏" if fmt == "portrait" else "横屏") + "</button>" for fmt in data["formats"]) if len(data["formats"]) > 1 else ""
     label = "横屏原片 · 完整画幅" if data["defaultFormat"] == "landscape" and not formats else "已验证完整成片"
     url = escape(data["formats"][data["defaultFormat"]]["src"], quote=True)
+    poster = data["formats"][data["defaultFormat"]].get("poster")
+    poster_attr = f' poster="{escape(poster, quote=True)}"' if poster else ""
     download = escape(preferred["download"], quote=True)
     batch = data.get("batchNavigation")
     batch_controls = (
@@ -245,7 +260,7 @@ def build_player(item, entries, attribution=None):
 <main><header><a href="../index.html">← 课程</a><span class="studio-brand">MOTION STUDIO / ARACHNE</span><h1>{title}</h1><span>{label} · {data['totalSteps']} 状态 · {len(data['chapters'])} 章</span></header>
 <div class="source-credit">{escape(attribution_summary_text(attribution))} · 原生 CLI {observation_button}</div>
 {observation_html}
-<div id="fullWorkspace" class="scene-workspace"><section class="scene-card-panel"><div class="scene-panel-head">操作演示</div><div class="stage"><video id="video" controls playsinline preload="metadata" src="{url}" aria-label="{title} 完整影片"></video></div></section>
+<div id="fullWorkspace" class="scene-workspace"><section class="scene-card-panel"><div class="scene-panel-head">操作演示</div><div class="stage"><video id="video" controls playsinline preload="metadata" src="{url}"{poster_attr} aria-label="{title} 完整影片"></video></div></section>
 <section class="operation scene-card-panel" aria-label="当前部件"><div class="scene-panel-head">当前操作与参数</div>
 <div class="step-line"><span id="evidence"></span><span id="counter"></span></div>
 <h2 id="partName">载入逐件记录…</h2>

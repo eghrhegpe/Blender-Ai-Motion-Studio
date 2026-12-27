@@ -18,6 +18,10 @@ WORKFLOW_PATH = '.github/workflows/arachne-full-release.yml'
 V8_BLOB = '590ad52aaef95db5e66cc5150ce9d190803174a6'
 REPO = 'eghrhegpe/Blender-Ai-Motion-Studio'
 MAX_ZIP = 2_000_000_000
+PRODUCTION_PROOF = 'production-proof.json'
+PRODUCTION_SCHEMA = 'arachne-directed-production-v1'
+DIRECTED_INTRO_FILES = {'body-manifest.json','chapter-index.json','intro-report.json',
+                        'intro-capture-report.json','cover-frame0.png',PRODUCTION_PROOF}
 
 
 def require(ok, message):
@@ -108,12 +112,19 @@ def verify_bundle(bundle,derived,receipt):
     require(manifest['mergedDecodedSampleParity'] is True and
             (manifest.get('decodedFramesCompared')==encoded if directed else manifest.get('sampledFramesPerState')==2),
             'missing verified decoded source ordering')
-    # Intro timing is supported by the common projection, but a native intro
-    # still needs independent cross-platform media/geometry proof at publication.
-    # Until that proof is wired, never silently accept an unverified bookend.
+    # A proof-only bundle is never a publication, even when its media preflight
+    # passes. A formal native title prefix additionally needs a run-bound
+    # production receipt and the independently regenerated source chapter clock.
+    production = None
+    intro_frames = timing['introFrameCount']
     if directed:
         require(manifest.get('publicReleaseEligible') is True, 'directed proof-only artifact cannot be published without explicit production proof')
-        require(timing["introFrameCount"] == 0, 'directed intro publication requires independently verified native intro')
+        if intro_frames:
+            production = verify_directed_production(bundle, derived, receipt, manifest)
+        else:
+            # Preserve the original body-only publication contract. An unrelated
+            # or claimed title receipt cannot be accepted as a body-only release.
+            require(not (bundle/PRODUCTION_PROOF).exists(), 'body-only bundle cannot claim native intro production')
     frames=manifest['frames']
     if not directed:require(len({f['sha256'] for f in frames})==total,'duplicate image digests')
     first={}
@@ -148,7 +159,7 @@ def verify_bundle(bundle,derived,receipt):
             require(count==slice_count,'directed shard encoded range mismatch')
             shard_encoded+=count
         next_step=r['end']+1
-    require(next_step==total+1 and (not directed or shard_encoded==encoded),'incomplete shard coverage')
+    require(next_step==total+1 and (not directed or shard_encoded==encoded-intro_frames),'incomplete shard coverage')
     samples=manifest['samples'];seen=set()
     for item in samples:
         n=item['step'];name=f'sample-{n:06d}.png'
@@ -158,9 +169,18 @@ def verify_bundle(bundle,derived,receipt):
     expected=f'{receipt["scene"]}-full-{receipt["format"]}.mp4';video=manifest['video'];path=bundle/expected
     require(video['file']==expected and video['bytes']==path.stat().st_size and video['sha256']==sha(path),'full video mismatch')
     allowed={'steps.json','source-proof.json','frame-manifest.json','SHA256SUMS',expected}|{f'sample-{i:06d}.png' for i in seen}
+    if production is not None:
+        allowed |= DIRECTED_INTRO_FILES
     require({p.name for p in bundle.iterdir()}==allowed,'unexpected publication assets')
     video_probe(path,encoded,w,h);duration=encoded/FPS
-    return {**receipt,'complete':True,'video':video,'totalSteps':total,'renderedSteps':total,'fps':FPS,'width':w,'height':h,'durationSeconds':duration,'timingSchema':manifest['schema'],'encodedFrameCount':encoded,'sourceZipSha256':proof['catalogInputs']['source.zip']['sha256'],'sourceArchiveSha256':source['archiveSha256'],'sourceTutorialZipSha256':tutorial['sha256'],'manifestSHA256':sha(bundle/'frame-manifest.json'),'checksumManifestSHA256':sha(bundle/'SHA256SUMS')}
+    row={**receipt,'complete':True,'video':video,'totalSteps':total,'renderedSteps':total,'fps':FPS,'width':w,'height':h,'durationSeconds':duration,'timingSchema':manifest['schema'],'encodedFrameCount':encoded,'sourceZipSha256':proof['catalogInputs']['source.zip']['sha256'],'sourceArchiveSha256':source['archiveSha256'],'sourceTutorialZipSha256':tutorial['sha256'],'manifestSHA256':sha(bundle/'frame-manifest.json'),'checksumManifestSHA256':sha(bundle/'SHA256SUMS')}
+    if production is not None:
+        cover=bundle/'cover-frame0.png'
+        row.update(introFrameCount=intro_frames,bodyFrameCount=encoded-intro_frames,
+                   productionProofSHA256=sha(bundle/PRODUCTION_PROOF),
+                   cover=dict(file=cover.name,sha256=production['coverSha256'],bytes=cover.stat().st_size,
+                              frame=0,width=w,height=h))
+    return row
 
 
 
@@ -180,12 +200,13 @@ def decoded_intro_body(video,w,h,lead,count):
     return (*segments,joined.hexdigest())
 
 
-def preflight_directed_intro(bundle,derived):
+def preflight_directed_intro(bundle,derived,*,production=False):
     """Independent read-only media/retained-proof check; NEVER publication.
 
-    It deliberately does not replace the native verifier or GitHub workflow
-    identity gate. Retained reports bind captures but do not contain the raw
-    native pixels, individual shard receipts or a real execution attestation.
+    The default and CLI accept only proof-only artifacts. The production gate
+    may independently repeat the same checks on the final joined manifest
+    after the official producer sets its eligibility flag; the retained body
+    remains proof-only. This function's report never grants publish authority.
     """
     check_sums(bundle)
     required=('steps.json','source-proof.json','frame-manifest.json','body-manifest.json',
@@ -204,17 +225,24 @@ def preflight_directed_intro(bundle,derived):
     m=load(bundle/'frame-manifest.json');body=load(bundle/'body-manifest.json')
     mt,bt=from_manifest(sb,m),from_manifest(sb,body)
     lead=mt['introFrameCount'];count=bt['encodedFrameCount']
-    for x,t in ((m,mt),(body,bt)):
+    if production:
+        # Recomputed from the exact official source commit, not merely copied
+        # out of the downloaded archive. retained_chapter_index compares bytes.
+        local=derived/'chapter-plans'/'chapter-index.json'
+        require(local.is_file() and not local.is_symlink(), 'missing independently regenerated source chapter index')
+    for x,t,eligible in ((m,mt,production),(body,bt,False)):
         require(x.get('schema')==DIRECTED_MERGED and x.get('mode')=='full' and t['complete'] and
-                x.get('publicReleaseEligible') is False and x.get('scene')==proof['scene'] and
+                x.get('publicReleaseEligible') is eligible and x.get('scene')==proof['scene'] and
                 x.get('source')==digests and x.get('layout')=='landscape' and
                 (x.get('width'),x.get('height'),x.get('fps'))==(1280,720,FPS) and
                 t['sourceStart']==1 and t['sourceEnd']==total and
                 x.get('encodingPolicy')=='proof-cfr-no-b-v1' and
                 x.get('mergedDecodedSampleParity') is True and
                 x.get('decodedFramesCompared')==t['encodedFrameCount'],
-                'requires complete proof-only landscape director bundle')
-    require(lead==72 and bt['introFrameCount']==0 and mt['encodedFrameCount']==lead+count,
+                'requires complete production landscape director bundle with retained proof-only body' if production
+                else 'requires complete proof-only landscape director bundle')
+    require(lead==72 and bt['introFrameCount']==0 and mt['encodedFrameCount']==lead+count and
+            m.get('outroFrameCount',0)==body.get('outroFrameCount',0)==0,
             'intro/body exact extent mismatch')
     require(retained_chapter_index(derived,bundle,body,bt,digests)==bundle/'chapter-index.json',
             'complete verified chapter index required')
@@ -316,6 +344,36 @@ if(!registeredIntroRuntimeAllowed(build,r.nativeCliSha256,descriptor,windows?'wi
                 decodedThumbnailSHA256=joined_hash,coverSha256=sha(cover),
                 stillRequired=['native raw captures/composites and independent shard verification lineage',
                                'trusted production workflow, immutable artifact identity and existing publication gate'])
+def verify_directed_production(bundle,derived,receipt,manifest):
+    """Require a successful official full-run receipt AND independent media preflight.
+
+    GitHub's source run/artifact identity is resolved before extraction. The
+    retained proof report is then bound to that run and source commit, exact
+    final manifest and regenerated source geometry. A local preview cannot
+    gain authority by editing a flag or adding a self-attested report.
+    """
+    file=bundle/PRODUCTION_PROOF
+    require(file.is_file() and not file.is_symlink() and 0<file.stat().st_size<=MAX_EVIDENCE_BYTES,
+            'directed intro publication requires independently verified native intro production receipt')
+    proof=load(file)
+    require(isinstance(proof,dict) and type(proof.get('runId')) is int and
+            type(receipt.get('runId')) is int and receipt['runId']>0 and
+            type(receipt.get('workflowId')) is int and receipt['workflowId']>0 and
+            receipt.get('repository')==REPO and digest(receipt.get('sourceCommit'),40) and
+            receipt.get('artifactName')==f"arachne-v8-{receipt['scene']}-full-{receipt['format']}" and
+            receipt.get('tag')==f"arachne-full-v8-{receipt['scene']}-{receipt['format']}-{receipt['sourceCommit']}",
+            'invalid official directed production run identity')
+    expected=dict(schema=PRODUCTION_SCHEMA,status='passed',scene=receipt['scene'],layout=receipt['format'],
+                  sourceCommit=receipt['sourceCommit'],runId=receipt['runId'],source=manifest['source'],
+                  manifestSHA256=sha(bundle/'frame-manifest.json'))
+    require(set(proof)==set(expected)|{'preflight'} and all(proof.get(k)==v for k,v in expected.items()),
+            'directed production receipt differs from official run/manifest/source')
+    checked=preflight_directed_intro(bundle,derived,production=True)
+    require(json.dumps(proof['preflight'],sort_keys=True)==json.dumps(checked,sort_keys=True),
+            'directed production preflight differs from independent verification')
+    return checked
+
+
 def require_absent_release(release_pages,tag):
     require(not any(r['tag_name']==tag for page in release_pages for r in page),'tag already has a draft or published release; no overwrite')
 

@@ -219,6 +219,64 @@ class PublishExistingTest(unittest.TestCase):
             pub.verify_bundle(b,d,self.receipt)
         with self.assertRaisesRegex(ValueError,'proof-only'):
             pub.preflight_directed_intro(b,d)
+
+        # Production-only gate: bind the same independently verified media to
+        # the resolved official full-workflow run, with a regenerated chapter
+        # index. The fixture is synthetic source evidence + real FFmpeg pixels,
+        # not an assertion of genuine native execution.
+        formal=dict(m,publicReleaseEligible=True)
+        def production(manifest=formal, **changes):
+            write(manifest)
+            r=dict(schema=pub.PRODUCTION_SCHEMA,status='passed',scene=self.scene,layout=self.layout,
+                   sourceCommit=self.commit,runId=self.run_id,source=manifest['source'],
+                   manifestSHA256=pub.sha(b/'frame-manifest.json'),preflight=result)
+            pub.save(b/pub.PRODUCTION_PROOF,dict(r,**changes));sums(b)
+        production()
+        with self.assertRaisesRegex(ValueError,'independently regenerated source chapter index'):
+            pub.verify_bundle(b,d,self.receipt)
+        (d/'chapter-plans').mkdir()
+        shutil.copyfile(b/'chapter-index.json',d/'chapter-plans/chapter-index.json')
+        row=pub.verify_bundle(b,d,self.receipt)
+        self.assertEqual(row['introFrameCount'],72)
+        self.assertEqual(row['bodyFrameCount'],48)
+        self.assertEqual(row['encodedFrameCount'],120)
+        self.assertEqual(row['productionProofSHA256'],pub.sha(b/pub.PRODUCTION_PROOF))
+        self.assertEqual(row['cover'],dict(file='cover-frame0.png',sha256=pub.sha(cover),bytes=cover.stat().st_size,
+                                         frame=0,width=1280,height=720))
+        self.assertFalse(pub.preflight_directed_intro(b,d,production=True)['publicReleaseEligible'])
+        with self.assertRaisesRegex(ValueError,'proof-only'):
+            pub.preflight_directed_intro(b,d)
+        # Recomputed checksums and a valid video do not authorize a different
+        # source, run or scene, nor can a forged preflight claim accept itself.
+        for change in (dict(runId=self.run_id+1),dict(sourceCommit='2'*40),dict(scene='other'),
+                       dict(layout='portrait'),dict(manifestSHA256='0'*64),dict(status='unchecked'),
+                       dict(source=dict(formal['source'],stepsSha256='0'*64))):
+            production(**change)
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,'receipt differs'):
+                pub.verify_bundle(b,d,self.receipt)
+        production(preflight=dict(result,coverSha256='0'*64))
+        with self.assertRaisesRegex(ValueError,'preflight differs'):
+            pub.verify_bundle(b,d,self.receipt)
+        production()
+        with self.assertRaisesRegex(ValueError,'receipt differs'):
+            pub.verify_bundle(b,d,dict(self.receipt,runId=self.run_id+1))
+        with self.assertRaisesRegex(ValueError,'official directed production run identity'):
+            pub.verify_bundle(b,d,dict(self.receipt,artifactName='arachne-directed-proof-full-landscape'))
+        wrong=copy.deepcopy(index);wrong['entries'][0]['planSha256']='0'*64
+        pub.save(d/'chapter-plans/chapter-index.json',wrong)
+        with self.assertRaisesRegex(ValueError,'retained chapter index differs'):
+            pub.verify_bundle(b,d,self.receipt)
+        shutil.copyfile(b/'chapter-index.json',d/'chapter-plans/chapter-index.json')
+        # Editing a joined capture identity or offset, even with an updated
+        # manifest digest and receipt, must not pass the body-prefix comparison.
+        wrong=copy.deepcopy(formal);wrong['frames'][0]['sha256']='0'*64
+        production(manifest=wrong)
+        with self.assertRaisesRegex(ValueError,'body capture/sample timing or identity changed'):
+            pub.verify_bundle(b,d,self.receipt)
+        production(manifest=m)
+        with self.assertRaisesRegex(ValueError,'proof-only'):
+            pub.verify_bundle(b,d,self.receipt)
+        (b/pub.PRODUCTION_PROOF).unlink();write(m)
         # Recompute every transport checksum around the retained runtime receipt.
         def with_runtime(r):
             pub.save(b/'intro-capture-report.json',r);capture_sha=pub.sha(b/'intro-capture-report.json')

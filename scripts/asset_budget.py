@@ -108,8 +108,9 @@ def measure(root, index_path=None, artifacts_path=None, assets_dir=None, site_di
     # remain on Release and must not consume the Pages estimate.
     gallery_video_bytes = min(64 * 1024 * 1024, sum(
         row["video"]["bytes"] for row in index.get("arachne_full", [])))
+    gallery_cover_bytes = sum(row.get("cover", {}).get("bytes", 0) for row in index.get("arachne_full", []))
     pages_estimate = (actual_site_bytes if actual_site_bytes is not None
-                      else viewer_total + docs_media_bytes + artifact_mirror_total + gallery_video_bytes)
+                      else viewer_total + docs_media_bytes + artifact_mirror_total + gallery_video_bytes + gallery_cover_bytes)
     warn_bytes = int(warn_pages_mb * MB)
     max_bytes = int(max_pages_mb * MB)
     return {
@@ -120,6 +121,7 @@ def measure(root, index_path=None, artifacts_path=None, assets_dir=None, site_di
         "artifacts_total_bytes": artifacts_total,
         "artifact_mirror_bytes": artifact_mirror_total,
         "gallery_video_estimate_bytes": gallery_video_bytes,
+        "gallery_cover_estimate_bytes": gallery_cover_bytes,
         "docs_media_bytes": docs_media_bytes,
         "release_assets_dir_bytes": _dir_bytes(assets_dir) if assets_dir.is_dir() else None,
         "site_dir_bytes": actual_site_bytes,

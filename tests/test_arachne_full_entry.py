@@ -140,6 +140,70 @@ class FullEntryTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ri.validate_index({"schema":2,"releases":[],"arachne_full":[{**upgraded,**changed}]})
 
+    def test_directed_production_cover_public_identity_and_staged_bytes(self):
+        import releases_index as ri
+        from PIL import Image
+        row, payload = row_fixture()
+        buf = io.BytesIO()
+        Image.new("RGB", (1280,720), "navy").save(buf, "PNG")
+        png = buf.getvalue()
+        record = {"file":"cover-frame0.png", "sha256":hashlib.sha256(png).hexdigest(),
+                  "bytes":len(png), "width":1280, "height":720, "frame":0}
+        row.update(timingSchema=ri.DIRECTED_MERGED, encodedFrameCount=1009, durationSeconds=1009/24,
+                   introFrameCount=72, bodyFrameCount=937, productionProofSHA256="e"*64,
+                   manifestSHA256="c"*64, checksumManifestSHA256="d"*64, cover=record)
+        idx={"schema":2,"releases":[],"arachne_full":[row]}
+        ri.validate_index(idx)
+        for missing in ("cover","introFrameCount","bodyFrameCount","productionProofSHA256"):
+            changed=copy.deepcopy(idx);changed["arachne_full"][0].pop(missing)
+            with self.subTest(missing=missing), self.assertRaisesRegex(ValueError,"production"):
+                ri.validate_index(changed)
+        for key,bad in (("frame",1),("width",1200),("sha256","fake"),("bytes",0),("file","poster.png")):
+            changed=copy.deepcopy(idx);changed["arachne_full"][0]["cover"][key]=bad
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError,"production"):
+                ri.validate_index(changed)
+        release=release_fixture(row)
+        for name,digest,size in (("frame-manifest.json","c"*64,10),("SHA256SUMS","d"*64,10),
+                                 ("production-proof.json","e"*64,10),(record["file"],record["sha256"],record["bytes"])):
+            release["assets"].append({"name":name,"digest":"sha256:"+digest,"state":"uploaded","size":size,
+                "browser_download_url":f"{full.GITHUB}/releases/download/{row['tag']}/{name}"})
+        receipt=full.validate_public(row,release)
+        self.assertEqual(receipt["coverSha256"],record["sha256"])
+        for name in (record["file"], "production-proof.json"):
+            for field,bad in (("digest","sha256:"+"a"*64),("browser_download_url","https://example.com/wrong"),("size",0)):
+                broken=copy.deepcopy(release)
+                asset=next(a for a in broken["assets"] if a["name"]==name)
+                asset[field]=bad
+                with self.subTest(name=name,field=field), self.assertRaises(ValueError):
+                    full.validate_public(row,broken)
+        with tempfile.TemporaryDirectory() as tmp:
+            root,legacy,assets,folder=self.fixture(tmp,row)
+            legacy.unlink();ri.write_index(root/ri.INDEX,idx)
+            def fetch(url):
+                if "/releases/tags/" in url: return io.BytesIO(json.dumps(release).encode())
+                if url.endswith(record["file"]): return io.BytesIO(png)
+                return io.BytesIO(payload)
+            # MP4 is budget-excluded, but the same verified cover is still useful
+            # for a download-only Release.
+            with patch.object(full,"open_public",side_effect=fetch), patch.object(full,"MAX_MIRROR_BYTES",1):
+                full.stage(root,assets)
+            entry=full.inspect(root,[WORK],assets)["n19"][0]
+            self.assertIsNone(entry["mirror"])
+            self.assertEqual(entry["cover"].read_bytes(),png)
+            self.assertEqual(entry["coverOut"],"arachne/full/n19-landscape-cover-frame0.png")
+            entry["cover"].write_bytes(b"wrong")
+            self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
+            with patch.object(full,"open_public",side_effect=fetch), patch.object(full,"MAX_MIRROR_BYTES",1):
+                full.stage(root,assets)
+            self.assertEqual(full.inspect(root,[WORK],assets)["n19"][0]["cover"].read_bytes(),png)
+            # A failed fresh cover fetch must not preserve a stale receipt.
+            (folder/record["file"]).unlink()
+            def wrong(url):
+                return io.BytesIO(json.dumps(release).encode()) if "/releases/tags/" in url else io.BytesIO(b"wrong")
+            with patch.object(full,"open_public",side_effect=wrong), patch.object(full,"MAX_MIRROR_BYTES",1):
+                full.stage(root,assets)
+            self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
+
     def test_only_existing_publisher_writes_and_registers_the_public_gallery(self):
         full_source=(ROOT/".github/workflows/arachne-full-release.yml").read_text(encoding="utf-8")
         proof_source=(ROOT/".github/workflows/arachne-directed-preview.yml").read_text(encoding="utf-8")

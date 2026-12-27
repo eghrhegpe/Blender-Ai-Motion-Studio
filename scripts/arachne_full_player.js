@@ -177,7 +177,7 @@ function finishSwitch(){const q=pending;if(!q)return;pending=null;switching=fals
  if(!q.paused)v.play().catch(()=>status('请手动继续播放。'));}
 function mediaError(message){armed=null;valid=false;resetFrameCursor();
  if(pending&&!pending.failed){pending.failed=true;pending.seeking=false;currentFormat=pending.from;
-  status('正在恢复原画幅…');v.src=data.formats[currentFormat].src;v.load();return;}
+  status('正在恢复原画幅…');v.poster=data.formats[currentFormat].poster||"";v.src=data.formats[currentFormat].src;v.load();return;}
  pending=null;switching=false;disable(true);status(message);}
 function metadata(){const f=data.formats[currentFormat];
  valid=timingValid&&Number.isFinite(v.duration)&&Math.abs(v.duration-duration)<=1/fps+.002
@@ -258,6 +258,6 @@ document.addEventListener?.('visibilitychange',()=>{if(bakedTiming){resetFrameCu
 for(const b of document.querySelectorAll('[data-format]'))b.onclick=()=>{
  const f=b.dataset.format;if(!valid||switching||f===currentFormat||!data.formats[f])return;
  pending={from:currentFormat,time:v.currentTime,paused:v.paused,rate:v.playbackRate,failed:false,seeking:false};
- armed=null;committed=null;v.pause();switching=true;disable(true);currentFormat=f;v.src=data.formats[f].src;v.load();
+ armed=null;committed=null;v.pause();switching=true;disable(true);currentFormat=f;v.poster=data.formats[f].poster||"";v.src=data.formats[f].src;v.load();
 };
 if(!timingValid){disable(true);status('完整影片时间轴与发布清单不一致；仅能原生回放。');}else if(v.readyState>=1)metadata();

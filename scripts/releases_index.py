@@ -59,6 +59,8 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 VIEWER_REQUIRED = ("html", "video")
 # Optional roles may be declared; only html and video gate a ready state.
 VIEWER_ROLES = ("html", "video", "poster", "geometry")
+GALLERY_COVER_FILE = "cover-frame0.png"
+MAX_GALLERY_COVER_BYTES = 8 * 1024 * 1024
 
 
 def gallery_frame_count(row):
@@ -81,6 +83,26 @@ def gallery_frame_count(row):
             raise ValueError("directed gallery requires released manifest/checksum binding")
     else:
         raise ValueError("unsupported gallery timing schema")
+    # Historical fixed/body-only records remain readable. Once a production
+    # prologue is declared, every role and count is mandatory: no cover from a
+    # gallery catalogue or a different video may stand in for frame zero.
+    production = {"introFrameCount", "bodyFrameCount", "productionProofSHA256", "cover"}
+    if production & row.keys():
+        cover = row.get("cover")
+        if (not production <= row.keys() or schema != DIRECTED_MERGED
+                or type(row["introFrameCount"]) is not int or row["introFrameCount"] != 3 * FPS
+                or type(row["bodyFrameCount"]) is not int or row["bodyFrameCount"] < total
+                or row["introFrameCount"] + row["bodyFrameCount"] != count
+                or not isinstance(row["productionProofSHA256"], str) or not HEX64.fullmatch(row["productionProofSHA256"])
+                or not isinstance(cover, dict) or set(cover) != {"file", "bytes", "sha256", "frame", "width", "height"}
+                or cover["file"] != GALLERY_COVER_FILE
+                or type(cover["bytes"]) is not int or not 0 < cover["bytes"] <= MAX_GALLERY_COVER_BYTES
+                or not isinstance(cover["sha256"], str) or not HEX64.fullmatch(cover["sha256"])
+                or type(cover["frame"]) is not int or cover["frame"] != 0
+                or (cover["width"], cover["height"]) != (row.get("width"), row.get("height"))
+                or type(cover["width"]) is not int or type(cover["height"]) is not int
+                or (cover["width"], cover["height"]) != ((1280,720) if row.get("format") == "landscape" else (720,1280))):
+            raise ValueError("invalid directed production intro/cover/proof binding")
     check_duration(row.get("durationSeconds"), count)
     return count
 

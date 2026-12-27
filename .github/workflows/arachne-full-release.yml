@@ -11,6 +11,8 @@ on:
       - scripts/arachne_native_render.mjs
       - scripts/arachne_runtime.py
       - scripts/arachne_v8_bundle.py
+      - .github/workflows/arachne-directed-preview.yml
+      - tests/test_arachne_directed_production.py
       - scripts/arachne_timing_projection.py
       - scripts/arachne-proof-requirements.txt
       - tests/test_arachne_native_render_entry.py
@@ -36,6 +38,11 @@ on:
         type: choice
         default: landscape
         options: [landscape, portrait]
+      presentation:
+        description: Fixed archive film, or verified N19 full director film with native title orbit
+        type: choice
+        default: fixed
+        options: [fixed, directed]
       publish:
         description: Deprecated; use Publish existing verified Arachne full lesson after full render
         type: boolean
@@ -50,7 +57,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  director-request:
+    # The existing fixed/smoke path stays the default. An invalid director
+    # request fails visibly instead of creating a successful empty run.
+    if: ${{ inputs.presentation == 'directed' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SCENE: ${{ inputs.scene }}
+      MODE: ${{ inputs.mode }}
+      LAYOUT: ${{ inputs.format }}
+      PUBLISH: ${{ inputs.publish }}
+    steps:
+      - name: Require the exact supported full director dispatch
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/master ]]
+          [[ "$SCENE" == n19 && "$MODE" == full && "$LAYOUT" == landscape && "$PUBLISH" == false ]]
+
+  directed:
+    needs: director-request
+    uses: ./.github/workflows/arachne-directed-preview.yml
+    with:
+      scene: n19-all-chapters
+      render_all: true
+      production: true
+
   plan:
+    if: ${{ inputs.presentation != 'directed' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -92,6 +127,7 @@ jobs:
           python tests/test_arachne_preview.py
           python tests/test_arachne_native_render_entry.py
           python tests/test_arachne_v8_bundle_small.py
+          python tests/test_arachne_directed_production.py
           python tests/test_arachne_directed_timing.py
       - name: Verify original catalog assets and plan exact shard ranges
         id: plan

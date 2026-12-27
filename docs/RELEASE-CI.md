@@ -271,3 +271,12 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 ### 复用已完成的 Arachne 长片
 
 对已成功完成且未过期的 full-render Actions Artifact，优先使用 `arachne-publish-existing.yml`：填写原 run ID、scene 和 format；默认只验证，`publish=true` 才按现有流程公开原始成片。验证及公开后生成 `release-registration.json`，随后独立 register job 校验该回执的 SHA-256，通过既有 `register-arachne-full` 写入唯一清单，使用正常快进推送和并发重试，再触发 Pages。登记失败只重跑失败作业，不重新发布；不得创建第二个索引或重渲染已有合格影片。直接 full-render 发布作业尚未产出相同登记回执，优先使用前述复用入口。
+
+
+### 正式导演版（N19 首条生产验收）
+
+原生长片仍从同一个 `arachne-full-release.yml` 入口生产。老版本及日常 smoke 保留固定节奏；手动 `scene=n19`、`mode=full`、`format=landscape`、`presentation=directed`、`publish=false` 才启动新版。复用导演章节工作流，按真实源章节分片，最多两路 Windows 原生采集并行。实验 workflow 单独手动运行仍然只能生成 proof，不得直接发布。
+
+导演版在采集作业中逐帧验证原生画面、HUD 和编码顺序，合成时再核对章节计划；前置 72 帧原生相机环绕（15°、3 秒）不计为建模操作，正文保留完整原生状态及精确时间范围。封面直接提取最终成片第 0 帧，目录和正式播放器取同一登记资产。发布验收重新推导原 source commit 的章节计划，核对生产回执、影片和首帧，再由已有发布工作流写入同一个 `releases.index.json`；需提供当前的 `expected_previous_tag`。验收失败时保留原线上长片与跟练，不以实验分片、旧式拼图或新封面替代完整成果。
+
+当前首次验收范围仅 N19 横屏。N20 和含独立玻璃材质附录的 N21 不因该开关自动重渲；后续逐件验证后扩展。正式导演影片已烘入首件详解与重复件快进的时间分配，播放器不可再叠加旧版 4 倍变速。

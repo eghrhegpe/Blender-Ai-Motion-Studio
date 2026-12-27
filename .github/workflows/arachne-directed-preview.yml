@@ -1,5 +1,6 @@
 name: Arachne native directed chapter preview
-# Explicit proof-only native chapter. Never register, publish or replace a full release.
+# Manual dispatch is proof-only. The official full workflow may call this
+# same renderer for the complete N19 production candidate; neither writes Releases.
 on:
   workflow_dispatch:
     inputs:
@@ -40,6 +41,19 @@ on:
         description: Render just the authentic 3-second registered-scene title orbit (all-chapters scenes; proof only)
         type: boolean
         default: false
+  workflow_call:
+    # Production is not a manual-preview input. Only the official full
+    # master dispatch above may use it (checked before any native work).
+    inputs:
+      scene:
+        type: string
+        required: true
+      render_all:
+        type: boolean
+        default: false
+      production:
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -70,6 +84,7 @@ jobs:
         id: plan
         env:
           SCENE: ${{ inputs.scene }}
+          PRODUCTION: ${{ inputs.production || false }}
           RENDER_ALL: ${{ inputs.render_all || false }}
           CHAPTER_START: ${{ inputs.chapter_start || 0 }}
           INTRO_ONLY: ${{ inputs.intro_only || false }}
@@ -83,6 +98,12 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$SCENE" == n21-bench-reveal || "$SCENE" == n20-floor || "$SCENE" =~ ^n(19|20|21)-all-chapters$ ]]
+          if [[ "$PRODUCTION" == true ]]; then
+            [[ "$GITHUB_WORKFLOW_REF" == 'eghrhegpe/Blender-Ai-Motion-Studio/.github/workflows/arachne-full-release.yml@refs/heads/master' ]]
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/master ]]
+            [[ "$SCENE" == n19-all-chapters && "$RENDER_ALL" == true && "$CHAPTER_START" == 0 ]]
+            [[ "$INTRO_ONLY" == false && "$HOLD_AB_PROBE" == false && "$CAPTURE_HOLD" == false && "$CAPTURE_COST_PROBE" == false && "$CAPTURE_SCALE_PROBE" == false && -z "$ANCHOR_PROBE" ]]
+          fi
           # Static-header pixel proof uses the independent FFmpeg decoder.
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             sudo apt-get update -qq
@@ -92,6 +113,13 @@ jobs:
           ffprobe -version
           python -m pip install -r scripts/arachne-proof-requirements.txt
           node --version
+          python tests/test_arachne_directed_production.py
+          if [[ "$PRODUCTION" == true ]]; then
+            # Exercise the complete producer/publisher media contract before any
+            # Windows runner starts the multi-hour full render.
+            python tests/test_arachne_publish_existing.py
+            python tests/test_arachne_publish_media.py
+          fi
           python tests/test_arachne_full.py
           python tests/test_arachne_runtime.py
           python tests/test_arachne_director_plan.py
@@ -135,6 +163,7 @@ jobs:
           selection=os.environ['SCENE'];all_chapters=selection.endswith('-all-chapters')
           single_start=int(os.environ.get('CHAPTER_START','0'))
           render_all=os.environ.get('RENDER_ALL')=='true'
+          production=os.environ.get('PRODUCTION')=='true'
           intro_only=os.environ.get('INTRO_ONLY')=='true'
           anchor_probe=os.environ.get('ANCHOR_PROBE','')
           hold_ab=os.environ.get('HOLD_AB_PROBE')=='true'
@@ -213,6 +242,12 @@ jobs:
                       print('Single chapter proof; never a full-scene bundle or release.')
               else:
                   print('Full plan or full proof; never a release. Unsupported states: '+str(unsupported))
+              if production:
+                  assert render_all and not unsupported and scene=='n19'
+                  # Same run, same source identity: the 72-frame title orbit is
+                  # an independent native camera-only job, not a body state.
+                  rows.append({'scene':scene,'start':0,'end':0,'id':scene+'-intro','intro':True})
+                  assert len(rows)<=256
               matrix={'include':rows}
           elif selection=='n21-bench-reveal':
               p=json.loads((root/'n21/camera-plan.json').read_text())
@@ -259,7 +294,7 @@ jobs:
     # Official upstream v0.4.0 ships a checked Windows package. Do not replace
     # open-source runtime release with an unpinned third-party Linux archive.
     runs-on: windows-2022
-    timeout-minutes: ${{ (matrix.full_chapter || matrix.scene == 'n20') && 65 || 35 }}
+    timeout-minutes: ${{ inputs.production && 180 || ((matrix.full_chapter || matrix.scene == 'n20') && 65 || 35) }}
     env:
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
@@ -390,13 +425,20 @@ jobs:
           ffmpeg -v error -n -i (Join-Path $out 'intro.mp4') -frames:v 1 (Join-Path $out 'cover-frame0.png')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
-        if: ${{ matrix.intro == true }}
+        if: ${{ matrix.intro == true && !inputs.production }}
         with:
           name: arachne-native-intro-proof-${{ matrix.scene }}
           path: |
             ${{ runner.temp }}/intro-proof/
             ${{ runner.temp }}/native-intro/raw/
             ${{ runner.temp }}/native-intro/capture-report.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ matrix.intro == true && inputs.production }}
+        with:
+          name: director-intro-capture-${{ matrix.scene }}
+          path: ${{ runner.temp }}/native-intro/
           if-no-files-found: error
           retention-days: 14
       - name: Native A/B capture experiment (bounded original camera subset)
@@ -606,6 +648,46 @@ jobs:
           pattern: director-proof-shard-*
           path: ${{ runner.temp }}/director-shards
           merge-multiple: false
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.production }}
+        with:
+          name: director-intro-capture-${{ needs.plan.outputs.scene }}
+          path: ${{ runner.temp }}/director-intro-capture
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.production }}
+        with:
+          node-version: '24.22.3'
+      - name: Fetch the same pinned title compositor source
+        if: ${{ inputs.production }}
+        uses: actions/checkout@v4
+        with:
+          repository: eghrhegpe/arachne
+          ref: 853a9a6f6cd2e38b01aee0f79e3d8037efdcc359
+          path: .external-v8
+          persist-credentials: false
+          sparse-checkout: workbench/console/scripts/lesson/lesson-visuals.mjs
+          sparse-checkout-cone-mode: false
+      - name: Install pinned title compositor dependencies
+        if: ${{ inputs.production }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          V8=.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs
+          [[ "$(git hash-object --no-filters "$V8")" == 590ad52aaef95db5e66cc5150ce9d190803174a6 ]]
+          npm install --no-save --package-lock=false sharp@0.35.6
+          FONT_DIR="$RUNNER_TEMP/v8-fonts"
+          mkdir -p "$FONT_DIR"
+          for name in Regular Bold; do
+            f="NotoSansCJKsc-$name.otf"
+            curl --fail --location --retry 3 --retry-all-errors "https://raw.githubusercontent.com/notofonts/noto-cjk/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/SimplifiedChinese/$f" -o "$FONT_DIR/$f"
+          done
+          (cd "$FONT_DIR" && sha256sum -c <<'FONT_HASHES'
+          2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b  NotoSansCJKsc-Regular.otf
+          b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a  NotoSansCJKsc-Bold.otf
+          FONT_HASHES
+          )
+          echo "MOTION_STUDIO_FONT=$FONT_DIR/NotoSansCJKsc-Regular.otf" >> "$GITHUB_ENV"
+          echo "MOTION_STUDIO_FONT_BOLD=$FONT_DIR/NotoSansCJKsc-Bold.otf" >> "$GITHUB_ENV"
       - name: Merge all independently verified chapter proof shards
         shell: bash
         run: |
@@ -618,7 +700,25 @@ jobs:
           INPUT="$RUNNER_TEMP/v8-inputs/$SCENE"
           python scripts/arachne_v8_bundle.py combine --input "$INPUT" --plan "$INPUT/chapter-plans/chapter-index.json" --shards "$RUNNER_TEMP/director-shards" --out "$RUNNER_TEMP/director-proof" --scene "$SCENE" --mode full --layout landscape --width 1280 --height 720
           (cd "$RUNNER_TEMP/director-proof" && sha256sum -c SHA256SUMS)
+      - name: Attach independently verified native title and accept formal bundle
+        if: ${{ inputs.production }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          INPUT="$RUNNER_TEMP/v8-inputs/$SCENE"
+          python scripts/arachne_v8_bundle.py attach-intro --input "$INPUT" --bundle "$RUNNER_TEMP/director-proof" --capture "$RUNNER_TEMP/director-intro-capture" --v8-dir "$GITHUB_WORKSPACE/.external-v8/workbench/console/scripts/lesson" --out "$RUNNER_TEMP/director-joined"
+          python scripts/arachne_v8_bundle.py promote-director --input "$INPUT" --bundle "$RUNNER_TEMP/director-joined" --out "$RUNNER_TEMP/director-production" --source-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+          (cd "$RUNNER_TEMP/director-production" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
+        if: ${{ inputs.production }}
+        with:
+          name: arachne-v8-${{ needs.plan.outputs.scene }}-full-landscape
+          path: ${{ runner.temp }}/director-production/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.production }}
         with:
           name: arachne-directed-proof-full-${{ needs.plan.outputs.scene }}-landscape
           path: ${{ runner.temp }}/director-proof/

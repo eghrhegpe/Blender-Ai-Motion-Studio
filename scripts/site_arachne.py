@@ -29,6 +29,19 @@ def scene_cover(item):
     return "cover.webp" if "cover.webp" in (item.get("files") or {}) else "poster.png"
 
 
+def scene_cover_url(plan, out, item):
+    """The preferred actual full player's frame zero is the single visible cover.
+
+    Legacy archives without a registered frame retain their historical card.
+    A staged production cover already belongs to the generated file map,
+    never register it as an independent repository asset.
+    """
+    preferred = arachne_full_player.preferred_entry(getattr(plan, "gallery_full", {}).get(item["id"], []))
+    if preferred is not None and preferred.get("cover") is not None:
+        return rel_url(out, preferred["coverOut"])
+    return register_asset(plan, out, f"{ASSET_ROOT}/{item['id']}/{scene_cover(item)}")
+
+
 def read_gallery(root, conf):
     """Fail closed on missing, escaping, or altered media. The filenames are fixed roles."""
     if not conf:
@@ -109,7 +122,9 @@ def _full_films(plan, out, item):
         duration = f"{minutes}:{seconds:02d}"
         download = e(entry["download"], quote=True)
         release = e(r["url"], quote=True)
-        player = (f'<video class="arachne-full-video" controls preload="none" playsinline aria-label="{e(item["title"])}完整逐件{orientation}" src="{e(rel_url(out, entry["out"]), quote=True)}"></video>'
+        poster = (f' poster="{e(rel_url(out, entry["coverOut"]), quote=True)}"'
+                  if entry.get("cover") is not None else "")
+        player = (f'<video class="arachne-full-video" controls preload="none" playsinline aria-label="{e(item["title"])}完整逐件{orientation}" src="{e(rel_url(out, entry["out"]), quote=True)}"{poster}></video>'
                   if entry["mirror"] else '<p class="note">尚未准备网站视频镜像，请直接下载 MP4 使用本地播放器。</p>')
         parts.append(f'<details class="arachne-downloads"><summary>完整逐件 · {orientation} · {duration} · {r["totalSteps"]} 步</summary>{player}<p class="note">真实原生几何按部件顺序派生的完整影像；不是真实历史 GUI 录屏。不使用旧短片章轴。</p><div class="cta-row"><a class="btn small" href="{download}">下载完整 MP4</a><a class="btn small" href="{release}">查看发布与证据</a></div></details>')
     rendered = "".join(parts) if parts else '<p class="note">完整逐件成片：尚无已核验的当前版本公开发布。</p>'
@@ -153,23 +168,33 @@ def render_detail(plan, out, item):
              f'<a href="{e(rel_url(out, plan.gallery_out), quote=True)}">作品索引</a></p>'
              ) if plan.course_index_out else ""
     film_cta = ""
+    archived_player = (f'<div class="scene-frame"><iframe src="{embed}" title="{e(item["title"])} · 在线跟练播放器" loading="lazy" allow="fullscreen"></iframe></div>'
+                       f'<p class="small">在线跟练复用这件作品既有的阶段回放页（<a href="{online}">单独打开</a>）；本页只提供站点外壳、实证范围与工程资料。</p>')
+    stage = archived_player
+    archive_fold = ""
     if ready:
         primary = e(rel_url(out, arachne_full_player.player_output(wid)), quote=True)
-        preferred = sorted(ready, key=lambda e: (e["row"]["format"] != "portrait", e["row"]["format"]))[0]
+        preferred = arachne_full_player.preferred_entry(ready)
         observation = preferred.get("observation")
         observe_link = (f'<a class="btn small" href="{primary}#layout-observation">布局观摩摘要 · {observation["plan"]["durationSeconds"]:g} 秒</a>'
                         if observation is not None else "")
         film_cta = (f'<div class="cta-row"><a class="btn primary" href="{primary}">完整逐件回放 →</a>'
                     f'<a class="btn small" href="{online}">阶段导览</a>{observe_link}</div>')
+        if preferred.get("cover") is not None:
+            # The new complete player's opening frame leads the detail page.
+            # The earlier stage player remains available, not rewritten.
+            cover_url = e(rel_url(out, preferred["coverOut"]), quote=True)
+            stage = (f'<div class="scene-frame"><a class="card-cover scene-cover" href="{primary}">'
+                     f'<img src="{cover_url}" alt="{e(item["title"])} · 完整成片首帧" loading="eager"></a></div>')
+            archive_fold = f'<details class="arachne-downloads"><summary>历史阶段导览与跟练</summary>{archived_player}</details>'
     body = f'''<section class="arachne-intro scene-detail">{crumb}
 <p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
 <h1>{e(item["title"])}</h1><p class="lede">{e(item["description"])}</p>
 <p class="arachne-meta">{item["parts"]} 件 · 阶段导览 {item["chapters"]} 章 / {item["duration"]:g} 秒 · 横竖屏</p>
 {render_attribution_summary(attribution)}
-<div class="scene-frame"><iframe src="{embed}" title="{e(item["title"])} · 在线跟练播放器" loading="lazy" allow="fullscreen"></iframe></div>
-<p class="small">在线跟练复用这件作品既有的阶段回放页（<a href="{online}">单独打开</a>）；本页只提供站点外壳、实证范围与工程资料。</p>
+{stage}
 {film_cta}
-<p class="arachne-evidence">几何与实证范围：{e(item["geometry"])}</p>{full_entry}
+<p class="arachne-evidence">几何与实证范围：{e(item["geometry"])}</p>{full_entry}{archive_fold}
 <details class="arachne-downloads" open><summary>工程、成片与离线资料</summary>{_downloads(plan, out, item)}</details>
 {render_attribution_details(attribution)}
 <p class="note">作品和媒体为此项目的创作实验交付，不自动适用源码 MIT 许可。Arachne 原生工具与上游项目见 <a href="https://github.com/AvroraCL/arachne">AvroraCL/arachne</a>。公开归档仅脱敏本地绝对路径，不修改模型、输入参数与原视频数据。</p>
@@ -189,7 +214,7 @@ def render_gallery(plan):
     cards = []
     for item in ordered_works(plan.gallery_works):
         wid = item["id"]
-        cover = e(register_asset(plan, out, f"{ASSET_ROOT}/{wid}/{scene_cover(item)}"), quote=True)
+        cover = e(scene_cover_url(plan, out, item), quote=True)
         detail = e(rel_url(out, detail_output(wid)), quote=True)
         cards.append(f'''<article class="arachne-card" id="{wid}">
   <img src="{cover}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="1200" height="675">
@@ -232,14 +257,14 @@ def scene_group(plan, out):
     cards = []
     for item in works:
         wid = item["id"]
-        poster = e(register_asset(plan, out, f"{ASSET_ROOT}/{wid}/{scene_cover(item)}"), quote=True)
+        poster = e(scene_cover_url(plan, out, item), quote=True)
         detail = e(rel_url(out, detail_output(wid)), quote=True)
         full_rows = getattr(plan, "gallery_full", {}).get(wid, [])
         ready = arachne_full_player.ready_entries(full_rows)
         # The archived chapter clip is not the full film. Only advertise the
         # full capability actually staged and verified for this build.
         if ready:
-            preferred = sorted(ready, key=lambda e: (e["row"]["format"] != "portrait", e["row"]["format"]))[0]
+            preferred = arachne_full_player.preferred_entry(ready)
             chapters = f'{len(preferred["navigation"]["chapters"])} 章'
             capability = "完整逐件回放"
         else:
