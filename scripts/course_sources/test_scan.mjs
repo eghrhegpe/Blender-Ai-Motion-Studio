@@ -21,10 +21,19 @@ try {
     'for (let j=0;j<=7;++j) {const angle=j/7*TAU;}',
     'for (let j=0;j<7;++j) {const angle=j/7*TAU+q();}',
   ];
+  const wheel = 'for(let i=0;i<6;i++){const a=i/6*TAU;for(let r=1;r<3;r+=0.1) ' +
+    'for(let z=0;z<1;z+=S) m.set(Math.floor(Math.cos(a)*r/S),Math.floor(Math.sin(a)*r/S),Math.floor(z/S),c);} m.cylZ(0,0,0.2,-1,1,c);';
+  const fixed = 'for(let k=0;k<5;k++){const a=k/5*TAU,x=Math.cos(a)*2,y=Math.sin(a)*2;}';
+  code.push(fixed, fixed.replace('sin(a)*2','sin(a)*3'), wheel,
+    wheel.replace('cylZ(0','cylZ(1'), wheel.replace('sin(a)*r/S','sin(a)*r/D'));
   writeFileSync(join(root, 'example.js'), code.join('\n'));
   const rows = JSON.parse(execFileSync(process.execPath,
     [join(here, 'scan.mjs'), process.argv[2] || here, root], {input: '["example.js"]'}));
-  assert.deepEqual(rows.map(r => r.kind), ['angular', 'projection', 'projection', 'spacing']);
+  assert.deepEqual(rows.slice(0,4).map(r => r.kind), ['angular', 'projection', 'projection', 'spacing']);
+  const layouts = rows.slice(4).map(row => row.parameters.layout);
+  assert.deepEqual(layouts.map(l => l?.mode), ['fixed', undefined, 'radial', 'radial', undefined]);
+  assert.equal(layouts[2].shaftRadius, 0.2);
+  assert.equal(layouts[3].shaftRadius, null);
   assert.equal(rows[0].parameters.halfTurns, -3);
   assert.equal(rows[3].parameters.stepDegrees, 360 / 7);
   assert.notEqual(rows[1].start.column, rows[2].start.column);

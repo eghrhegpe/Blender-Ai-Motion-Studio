@@ -31,3 +31,5 @@ python studio.py import-source opus-park
 - projection 匹配除以夹角余弦的表达式。需结合上下文判断长度、角度及单位。
 
 这些候选不会自动成为练习答案。当前两份固定提交的作品共命中 10 处等角、1 处轴角、3 处余弦投影，只有等角写法在两份作品中都出现。可在本目录运行 `npm ci --ignore-scripts` 后执行 `node test_scan.mjs`，检查变量改名、同一行多处命中和反例。
+
+[radial.mjs](radial.mjs) 在 spacing 命中后检查同一角变量的余弦和正弦。若两个坐标共用固定正半径，记录 `parameters.layout.mode = fixed`。若半径随内层循环变化，三个坐标均按同一格距向下取整写入，记录 radial 和采样范围。紧接循环的同对象原点 cylZ 调用可提供轴半径。当前识别限定直接相邻的写法，不推断最终体素是否连通。可对照乐园第 56 行的四人筏与第 68 行的水轮。
