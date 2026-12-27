@@ -92,24 +92,23 @@ def render_group(infos, out):
     for cid, info in sorted(infos.items()):
         ready = info["state"] == "ready"
         title = escape(info["title"])
+        release = escape(info["release_url"], quote=True)
         if ready:
             href = escape(rel_url(out, info["out"]), quote=True)
             heading = f'<h3><a href="{href}">{title}</a></h3>'
             action = f'<a href="{href}">开始源码研习 →</a>'
             count = f'{info["pages"]} 个研习页面 · '
         else:
-            heading = f'<h3>{title}</h3>'
+            heading = f'<h3><a href="{release}">{title}</a></h3>'
             action = '<span class="small">完整包未核验，暂不能打开</span>'
             count = ""
-        release = escape(info["release_url"], quote=True)
         cards.append(
             '<article class="course-card" data-level="source"><div class="card-body">'
             f'{heading}<p class="card-lede">固定源码、构造图册与参数练习；不是原始 GUI 操作记录。</p>'
-            '<ul class="chips"><li>源码研习</li>'
-            f'<li>{escape(info["version"])}</li></ul>'
+            '<ul class="chips"><li>Three.js</li><li>构造图册</li><li>参数练习</li></ul>'
             f'<p class="small">来源：{escape(info["repository"])} · {escape(info["revision"][:12])}'
             f' · {escape(info["license"])}</p>'
-            f'<div class="card-foot"><p class="card-meta">{count}'
+            f'<div class="card-foot"><p class="card-meta">{escape(info["version"])} · {count}'
             f'<a href="{release}">版本资产</a></p><p class="card-actions">{action}</p></div>'
             '</div></article>')
     return (f'<section class="group" id="{GROUP_ID}"><h2>{GROUP_TITLE} <small>{len(cards)} 门</small></h2>'

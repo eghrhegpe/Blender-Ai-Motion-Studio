@@ -11,7 +11,7 @@
 | `CYL` | 物体 | `CYL`；半径 1、深 2、32 边，中心在原点 | 步骤 vertices 改边数：非默认时按键补 F9 面板把「顶点数」改成该值；vertices=6 顶点朝 ±Y，X 宽 2R·cos(π/n) | — | lamp, tap |
 | `TOR` | 物体 | `TOR`；主半径 1、次半径 0.25，中心在原点 | 紧后可接 RAD [半径] 调整次半径（RAD 不能插别的命令） | — | cup, umbrella |
 | `CIRC` | 物体 | `CIRC`；半径 1、32 顶点线框圆环；`vertices` 改点数 | 紧后可接 CRAD；用于线框起形（百褶裙） | — | tap, boot-sole |
-| `PLANE` | 物体 | `PLANE`；2×2 m 平面，中心在原点 | 不能作首步；首步必须是 ADD、CYL、TOR 或 CIRC | — | bow, cable-tray |
+| `PLANE` | 物体 | `PLANE`；2×2 m 平面，中心在原点 | 不能作首步；首步必须是 ADD、CYL、TOR 或 CIRC | — | bench-flange, bow |
 | `RAD` | 物体 | `RAD [半径米]`；不带参数 = 次半径 0.2 m | 必须紧跟 TOR（F9 上一步面板）；可带正数半径，如 RAD 0.015 做细管圆环 | — | cup |
 | `CRAD` | 物体 | `CRAD <半径米>`；无（必填，> 0） | 紧跟 CIRC（F9 面板）；`vertices` 缺省继承 CIRC | — | tap, boot-sole |
 | `CUT` | 编辑 | `CUT [n]  或 步骤字段 cuts: 1..5`；默认 1 刀居中；CUT n 可 1..6 | 需 axis + near（种子边，归一化）；一次切多圈；半径/高度按世界坐标 | edges, radius, height | bow, goblet_cavity |
