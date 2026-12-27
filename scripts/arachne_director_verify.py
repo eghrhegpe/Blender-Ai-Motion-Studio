@@ -1566,7 +1566,12 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             # the actual displayed fit instead of the original unscaled PNG.
             with Image.open(render/rel) as raw,Image.open(render/f['file']) as comp:
                 visible=verify_dimension_popup({**f,'hudFit':True} if q['phase']=='teaching' else f,step,raw,comp,chapter_view=native_dims or q['phase']=='teaching',lamp=lamp)
-                if registered and r['representative']:
+                # Only explicitly registered full-frame steps may leave the
+                # unscaled endpoints and close shot clear. The independent
+                # detail proof checks every frame of the six-frame teaching fit.
+                unscaled=(cut.get('policy')=='n19-dense-teaching-v1'
+                          and st in cut.get('fullframeTeachingSteps',()) and q.get('phase') in ('wide','close'))
+                if registered and r['representative'] and not unscaled:
                     require(visible,'dense representative dimension popup missing')
                 if visible:detail_visible+=1;shown.add(st)
             # Full-frame detail is reserved for genuine close observation; the
@@ -1641,7 +1646,8 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             else:
                 repeat_count+=1;require(not visible,'repeated growth must not duplicate dimension lesson')
     full_steps={f['step'] for f in m['frames'] if f.get('detailFullFrame')}
-    require(shown<=steps and steps-shown<=full_steps,'representative teaching state lacks visible dimensions')
+    require(shown<=steps and (shown==steps if registered else steps-shown<=full_steps),
+            'representative teaching state lacks visible dimensions')
     if hold:require(held_covered==sum(r['disposition']=='hold' for r in hold['rows']),'dense held independent coverage differs')
     require(set((render/'hud-fit-raw').iterdir())==raws and set((render/'hud-fit-layout').iterdir())==layouts,'unexpected or missing fit evidence files')
     return {'policy':profile['policy'],'rawAlphaCoverage':coverage,'contextScale':cw/w,'representativeStates':len(steps),

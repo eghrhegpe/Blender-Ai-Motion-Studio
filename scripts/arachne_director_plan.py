@@ -250,9 +250,18 @@ def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps,*,doc=Non
 N19_BOOKSHOP_GLB='4a7c0ff16f8fa8d631dc58e821b1298fcf30fad02f03ee39eea55c5d5a26edcc'
 N20_CLOCKSHOP_GLB='9193f0670a84a8672f22afafcba1edc27dd8d3e5b62095b15d115fd6b3576414'
 
+# The short opening chapters already frame their subjects. Retain the wide
+# camera even on ordinary steps that need a pixel-centred hit (notably 254).
+# The other steps have their own verified second-camera detail sequence.
+N19_TEACHING_RANGES={(179,181):(180,181),(253,254):(254,254),(584,586):(585,585)}
+
 def _registered_chapter_view(proof,start,end,center):
  """Return a cut only for its original mesh and complete semantic chapter."""
  key=(proof.get('scene'),proof['glbSha256'],start,end)
+ if key[:2]==('n19',N19_BOOKSHOP_GLB) and (start,end) in N19_TEACHING_RANGES:
+  cut={'policy':'n19-dense-teaching-v1','start':start,'end':end,'ranges':[list(N19_TEACHING_RANGES[start,end])]}
+  if start==584:cut['fullframeTeachingSteps']=[584]
+  return (cut,[],'registered bookshop teaching rail with original cameras and schedule')
  if key==('n19',N19_BOOKSHOP_GLB,255,544):
   return ({'policy':'n19-side-bookcase-v1','start':421,'end':end},
           [(end,[1.55,2.5,1.75],[-2.5,1.36,.2])],'registered side-bookcase cut with full native prefix')
@@ -271,7 +280,7 @@ def _registered_chapter_view(proof,start,end,center):
           'registered clock dial and counterweight cuts with full native prefix')
 
 def dense_chapter_view(cut):
- return bool(cut and cut.get('policy') in ('n19-trial-table-v1','n20-lamp-underside-v1'))
+ return bool(cut and cut.get('policy') in ('n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and
@@ -345,7 +354,7 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
   cut,shots,description=view
   poses={}
   for i in range(cut['start'],cut['end']+1):
-   if not chapter_view_step(cut,i):continue
+   if not shots or not chapter_view_step(cut,i):continue
    eye,target=next((e,t) for last,e,t in shots if i<=last)
    delta=_sub(eye,target);back=_unit(delta)
    yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))

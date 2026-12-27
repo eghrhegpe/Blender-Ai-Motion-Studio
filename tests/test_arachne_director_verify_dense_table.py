@@ -141,6 +141,79 @@ def make_fixture(root, *, detail=False, hold=False):
     return plan, manifest, data, source_geometry, hold_rows
 
 
+def make_teaching_fixture(root, *, policy='n19-dense-teaching-v1',
+                          fullframe_steps=(584,), frames=None):
+    """Build a compact teaching rail using substitute chapter steps."""
+    root = Path(root)
+    (root / 'hud-fit-raw').mkdir(parents=True, exist_ok=True)
+    (root / 'hud-fit-layout').mkdir(parents=True, exist_ok=True)
+    (root / 'frames').mkdir(parents=True, exist_ok=True)
+    (root / 'teaching-fit').mkdir(parents=True, exist_ok=True)
+    chapter = {'policy': policy, 'start': 584, 'end': 586,
+               'ranges': [[585, 585]]}
+    if fullframe_steps:
+        chapter['fullframeTeachingSteps'] = list(fullframe_steps)
+    if frames is None:
+        frames = [(584, 'wide', False), (584, 'close', False),
+                  (584, 'teaching', True), (585, 'teaching', True),
+                  (586, 'teaching', True)]
+    plan = {
+        'chapterView': chapter,
+        'frames': [{'sourceStep': st, 'representative': True}
+                   for st, _, _ in frames],
+    }
+    data = {'steps': [
+        {'params': {'size': [1.04, 0.075, 0.5], 'bevel': 0.015}}
+        for _ in range(chapter['end'])
+    ]}
+    raw = Image.new('RGBA', (WIDTH, HEIGHT), (80, 100, 120, 255))
+    origin = root / 'hud-fit-origin.png'
+    raw_hash = save_png(origin, raw)
+    manifest = {
+        'width': WIDTH, 'height': HEIGHT, 'publicReleaseEligible': False,
+        'nativeHudFit': {
+            'policy': 'dense-native-hud-fit-v1', 'sourceFrame': 0,
+            'sourceFile': 'hud-fit-origin.png', 'sourceSha256': raw_hash,
+            'alphaCoverage': 1.0, 'threshold': .95,
+            'contextTransform': DENSE_HUD_CONTEXT, 'railRegion': DENSE_HUD_RAIL,
+        },
+        'detailCaptures': [{'step': st, 'file': 'hud-fit-origin.png'}
+                           for st in sorted({st for st, _, _ in frames})],
+        'frames': [],
+    }
+    for index, (st, phase, visible) in enumerate(frames):
+        if visible:
+            layout, comp = popup_image_fixture(
+                RAIL_RECT, compact=True, rows=len(TITLE) + len(VALUES))
+            layout_path = root / 'teaching-fit' / f'{index+1:06d}.png'
+            save_png(layout_path, layout)
+            popups = [dimension_receipt(RAIL_RECT.copy())]
+        else:
+            comp = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
+            popups = []
+            if phase == 'teaching':
+                layout_path = root / 'teaching-fit' / f'{index+1:06d}.png'
+                save_png(layout_path, comp)
+        frame_path = f'frames/{index+1:06d}.png'
+        save_png(root / frame_path, comp)
+        frame = {
+            'step': st, 'file': frame_path,
+            'nativeCaptureSha256': raw_hash,
+            'screenAnchor': [.5, .5],
+            'hud': {'popups': popups,
+                    'nativePopupRegion': {'region': POPUP_REGION}},
+            'detailFullFrame': {'phase': phase},
+        }
+        if phase == 'wide':
+            frame['detailWideFile'] = 'hud-fit-origin.png'
+        elif phase == 'teaching':
+            frame['detailFullFrame']['teachingFit'] = {
+                'layoutWideFile': f'teaching-fit/{index+1:06d}.png',
+            }
+        manifest['frames'].append(frame)
+    return plan, manifest, data, None, None
+
+
 def popup_image_fixture(rect, *, compact=False, rows=6):
     """Return a transparent layout and a composite with visible card glyphs."""
     layout = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
@@ -293,6 +366,52 @@ class DenseTableVerification(unittest.TestCase):
             self.assertEqual(result['detailVisibleDimensions'], 3)
             frame['hud']['popups'].clear()
             with self.assertRaisesRegex(ValueError, 'dimension popup missing'):
+                self.verify(fixture, Path(tmp))
+
+    def test_dense_teaching_fullframe_allows_only_listed_wide_and_close(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = make_teaching_fixture(tmp)
+            result, _ = self.verify(fixture, Path(tmp))
+        self.assertEqual(result['representativeStates'], 3)
+        self.assertEqual(result['dimensionVisibleStates'], 3)
+        self.assertEqual(result['detailVisibleDimensions'], 3)
+
+    def test_dense_teaching_fullframe_teaching_phase_requires_dimensions(self):
+        frames = [(584, 'wide', False), (584, 'close', False),
+                  (584, 'teaching', False), (585, 'teaching', True),
+                  (586, 'teaching', True)]
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = make_teaching_fixture(tmp, frames=frames)
+            with self.assertRaisesRegex(ValueError, 'popup missing'):
+                self.verify(fixture, Path(tmp))
+
+    def test_dense_teaching_fullframe_unlisted_step_requires_dimensions(self):
+        for phase in ('wide', 'close'):
+            frames = [(584, 'wide', False), (584, 'close', False),
+                      (584, 'teaching', True), (585, phase, False),
+                      (586, 'teaching', True)]
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as tmp:
+                fixture = make_teaching_fixture(tmp, frames=frames)
+                with self.assertRaisesRegex(ValueError, 'popup missing'):
+                    self.verify(fixture, Path(tmp))
+
+    def test_dense_teaching_fullframe_requires_a_visible_frame_per_step(self):
+        frames = [(584, 'wide', False), (584, 'close', False),
+                  (585, 'wide', False), (586, 'teaching', True)]
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = make_teaching_fixture(tmp, frames=frames)
+            with self.assertRaisesRegex(ValueError, 'popup missing|teaching state lacks'):
+                self.verify(fixture, Path(tmp))
+
+    def test_dense_teaching_fullframe_exemption_does_not_apply_to_other_policy(self):
+        frames = [(584, 'wide', False), (584, 'close', False),
+                  (584, 'teaching', True), (585, 'teaching', True),
+                  (586, 'teaching', True)]
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = make_teaching_fixture(
+                tmp, policy='n19-trial-table-v1', fullframe_steps=(584,),
+                frames=frames)
+            with self.assertRaisesRegex(ValueError, 'popup missing'):
                 self.verify(fixture, Path(tmp))
 
     def test_remove_profile_is_rejected_for_table(self):

@@ -71,6 +71,56 @@ test('lamp-underside dense HUD covers its complete chapter and leaves fixed pixe
   assert.deepEqual(lamp.ranges, [[416, 417]]);
 });
 
+const denseTeaching = [
+  { policy: 'n19-dense-teaching-v1', start: 179, end: 181, ranges: [[180, 181]] },
+  { policy: 'n19-dense-teaching-v1', start: 253, end: 254, ranges: [[254, 254]] },
+  { policy: 'n19-dense-teaching-v1', start: 584, end: 586, ranges: [[585, 585]],
+    fullframeTeachingSteps: [584] },
+];
+
+test('dense-teaching dense HUD covers all three complete chapters', () => {
+  for (const cut of denseTeaching) {
+    for (let step = cut.start; step <= cut.end; step++) assert.equal(usesDenseChapterHud(cut, step), true);
+    for (const step of [cut.start - 1, cut.end + 1, 0, NaN]) assert.equal(usesDenseChapterHud(cut, step), false);
+    assert.equal(usesDenseChapterHud({ ...cut, policy: 'n19-dense-teaching-v2' }, cut.start), false);
+  }
+  assert.equal(usesDenseChapterHud(null, 180), false);
+});
+
+test('dense-teaching uses pixel centers only inside its ranges', async () => {
+  for (const cut of denseTeaching) {
+    const [[from, to]] = cut.ranges;
+    for (let step = from; step <= to; step++) {
+      const f = load({ cut });
+      const selected = await f.run(step);
+      assert.deepEqual(selected, {
+        anchor: gridAnchor, legacyAnchor: null, anchorMethod: 'chapter-view-pixel-first-hit-v1',
+      });
+      assert.deepEqual(f.calls.grid, [[720, true]]);
+      assert.deepEqual(f.calls.alpha, [['native-png', gridAnchor]]);
+    }
+    for (const step of [cut.start, cut.end, cut.start - 1, cut.end + 1]) {
+      if (step >= from && step <= to) continue;
+      const f = load({ cut });
+      assert.deepEqual(await f.run(step, true), {
+        anchor: legacyAnchor, legacyAnchor, anchorMethod: 'legacy-first-hit',
+      });
+      assert.deepEqual(f.calls.grid, []);
+      assert.deepEqual(f.calls.alpha, [['native-png', legacyAnchor]]);
+    }
+  }
+  const repeated = load({ cut: denseTeaching[0], representative: false });
+  assert.deepEqual(await repeated.run(180), { anchor: null, legacyAnchor: null, anchorMethod: null });
+  assert.deepEqual(repeated.calls.grid, []);
+  const probe = load({ cut: denseTeaching[2], probeShots: true });
+  assert.deepEqual(await probe.run(585), {
+    anchor: gridAnchor, legacyAnchor, anchorMethod: 'chapter-view-pixel-first-hit-v1',
+  });
+  assert.deepEqual(probe.calls.grid, [[720, true]]);
+  assert.deepEqual(probe.calls.alpha, [['native-png', gridAnchor]]);
+  assert.deepEqual(denseTeaching[2].fullframeTeachingSteps, [584]);
+});
+
 test('full-chapter gate retains detail transitions and transforms for 562–582', () => {
   const frames = [];
   for (let step = 545; step <= 583; step++) {
