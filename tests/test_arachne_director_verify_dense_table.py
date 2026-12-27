@@ -67,7 +67,7 @@ def card_pixels(image, rect, compact=True, remove_glyphs=False, rows=len(TITLE) 
             draw.point((x, y), fill=(140, 150, 160, 255))
 
 
-def make_fixture(root, *, detail=False, hold=False):
+def make_fixture(root, *, detail=False, hold=False, opening=None):
     root = Path(root)
     # Keep one camera gap between two pixel-selected states. The planner
     # tests cover the registered 39-step span and its exact range boundaries.
@@ -83,6 +83,8 @@ def make_fixture(root, *, detail=False, hold=False):
         for _ in range(chapter['end'])
     ]}
     raw = Image.new('RGBA', (WIDTH, HEIGHT), (80, 100, 120, 255))
+    if opening:
+        raw.paste((0, 0, 0, 0), opening)
     raw_path = root / 'hud-fit-origin.png'
     raw_hash = save_png(raw_path, raw)
     fit = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
@@ -322,6 +324,31 @@ class DenseTableVerification(unittest.TestCase):
         self.assertTrue(_dense_step(
             {'chapterView': {'policy': 'n19-trial-table-v1', 'start': 545, 'end': 583}},
             {'nativeHudFit': {'policy': 'dense-native-hud-fit-v1'}}, 562))
+
+    def test_window_measures_only_registered_rail_from_original_alpha(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = make_fixture(tmp, opening=(200, 80, 580, 666))
+            plan, manifest = fixture[:2]
+            profile = manifest['nativeHudFit']
+            with self.assertRaisesRegex(ValueError, 'native opacity'):
+                self.verify(fixture, Path(tmp))
+            profile['coverageRegion'] = DENSE_HUD_RAIL
+            with self.assertRaisesRegex(ValueError, 'profile mismatch'):
+                self.verify(fixture, Path(tmp))
+            plan['chapterView']['policy'] = 'n19-window-rail-v1'
+            result, _ = self.verify(fixture, Path(tmp))
+            self.assertEqual(result['dimensionVisibleFrames'], 3)
+            profile['coverageRegion'] = [24, 80, 1256, 666]
+            with self.assertRaisesRegex(ValueError, 'profile mismatch'):
+                self.verify(fixture, Path(tmp))
+
+    def test_window_rejects_transparent_rail_even_with_dense_center(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = make_fixture(tmp, opening=(1052, 180, 1256, 240))
+            fixture[0]['chapterView']['policy'] = 'n19-window-rail-v1'
+            fixture[1]['nativeHudFit'].update(coverageRegion=DENSE_HUD_RAIL, alphaCoverage=426/486)
+            with self.assertRaisesRegex(ValueError, 'native opacity'):
+                self.verify(fixture, Path(tmp))
 
     def test_hold_path_counts_held_frames(self):
         with tempfile.TemporaryDirectory() as tmp:

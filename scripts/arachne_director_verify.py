@@ -1537,6 +1537,8 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     expected_profile={'policy':'dense-native-hud-fit-v1','sourceFrame':0,'sourceFile':origin_path,
         'sourceSha256':first['nativeCaptureSha256'],'alphaCoverage':profile.get('alphaCoverage'),
         'threshold':.95,'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL}
+    if registered and cut['policy']=='n19-window-rail-v1':
+        expected_profile['coverageRegion']=DENSE_HUD_RAIL
     if storage:
         expected_profile['rawStorage']=storage
         require(origin_path in ('native-wide/000001.png','hud-fit-raw/000001.png','native-hold/000001.png'),'dense origin is not first actual key')
@@ -1544,7 +1546,8 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     origin=render/profile['sourceFile'];_raw_evidence(origin,profile['sourceSha256'],w,h,decode=False)
     with Image.open(origin) as im:
         alpha=np.asarray(im.getchannel('A'))
-        coverage=float((alpha[80:666,24:1256]>0).mean())
+        left,top,right,bottom=expected_profile.get('coverageRegion',(24,80,1256,666))
+        coverage=float((alpha[top:bottom,left:right]>0).mean())
     require(coverage>=.95 and abs(coverage-profile['alphaCoverage'])<1e-12,'dense chapter trigger not bound to actual native opacity')
     x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
     rail=DENSE_HUD_RAIL; paths=[origin];keys=set();raws=set();layouts=set()

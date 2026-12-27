@@ -33,7 +33,7 @@ export const denseHudContext=Object.freeze({left:12,top:72,width:1024,height:576
 export const denseHudRail=Object.freeze([1052,180,1256,666]);
 // Camera ranges select a raycast strategy. The dense card rail belongs to these complete chapters.
 export function usesDenseChapterHud(cut,step){
- return ['n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=step&&step<=cut.end;
+ return ['n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=step&&step<=cut.end;
 }
 // Background grid is display decoration: keep its original visible part
 // within the full-source affine rectangle; never trim any native pixels.
@@ -50,11 +50,13 @@ export function fitContextGrid(lines,t){
   return [[...contextPoint([x+lo*dx,y+lo*dy],t),...contextPoint([x+hi*dx,y+hi*dy],t)]];
  });
 }
-export function denseHudCoverage(raw,w=1280,h=720){
+export function denseHudCoverage(raw,w=1280,h=720,region=[24,80,1256,666]){
  if(w!==1280||h!==720||raw.length!==w*h*4)throw Error('Dense HUD selection requires original 720p RGBA');
+ const [left,top,right,bottom]=region;
+ if(region.length!==4||!region.every(Number.isInteger)||left<0||top<0||right>w||bottom>h||left>=right||top>=bottom)throw Error('Invalid dense HUD coverage region');
  let occupied=0;
- for(let y=80;y<666;y++)for(let x=24;x<1256;x++)if(raw[(y*w+x)*4+3])occupied++;
- return occupied/(1232*586);
+ for(let y=top;y<bottom;y++)for(let x=left;x<right;x++)if(raw[(y*w+x)*4+3])occupied++;
+ return occupied/((right-left)*(bottom-top));
 }
 export const autoDetailContextTransform=Object.freeze({left:12,top:140,width:752,height:423});
 export const autoDetailPanel=Object.freeze({rw:362,rh:204,width:378,height:246});

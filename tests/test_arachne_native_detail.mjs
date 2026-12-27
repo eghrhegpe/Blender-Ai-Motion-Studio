@@ -101,6 +101,15 @@ test('tall native target fills portrait popover without shrinking overview',()=>
  assert.ok(crop[0]<=close[0]&&crop[1]<=close[1]&&crop[0]+crop[2]>=close[2]&&crop[1]+crop[3]>=close[3]);
 });
 
+test('window coverage measures the right rail independently of the opening',()=>{
+ const raw=Buffer.alloc(1280*720*4),[left,top,right,bottom]=denseHudRail;
+ for(let y=top;y<bottom;y++)raw.fill(255,(1280*y+left)*4,(1280*y+right)*4);
+ assert.equal(denseHudCoverage(raw,1280,720,denseHudRail),1);
+ assert.equal(denseHudCoverage(raw),(right-left)*(bottom-top)/(1232*586));
+ for(const region of [[0,0,0,720],[-1,0,1280,720],[0,0,1280,720.1]])
+  assert.throws(()=>denseHudCoverage(raw,1280,720,region),/region/);
+});
+
 test('dense chapter fit is stable from genuine opacity; detail eases from and back to the same base',()=>{
  const raw=Buffer.alloc(1280*720*4,255);assert.equal(denseHudCoverage(raw),1);
  raw.fill(0);assert.equal(denseHudCoverage(raw),0);assert.throws(()=>denseHudCoverage(raw,640,360));

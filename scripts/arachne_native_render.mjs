@@ -361,10 +361,11 @@ async function compositeNative(row){
  // per-frame popup failures. This avoids jumps between wide/growth/held rows.
  // Keep this proof-only until a full actual chapter passes independent checks.
  if((captureHold||usesDenseChapterHud(chapterView,i+1))&&row.outputIndex===1&&!visibilityClose){
-  const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height);
+  const coverageRegion=chapterView?.policy==='n19-window-rail-v1'?denseHudRail:undefined;
+  const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height,coverageRegion);
   if(coverage>=.95){
    denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:detailSteps.includes(i+1)?'native-wide/000001.png':row.rawHoldFile??'hud-fit-raw/000001.png',sourceSha256:nativeHash,rawStorage:'reuse-held-native-v1',
-    alphaCoverage:coverage,threshold:.95,contextTransform:denseHudContext,railRegion:denseHudRail};
+    ...(coverageRegion?{coverageRegion}:{}),alphaCoverage:coverage,threshold:.95,contextTransform:denseHudContext,railRegion:denseHudRail};
    manifest.nativeHudFit=denseHudProfile;
    // This is the first actual key; its canonical PNG is written by the
    // existing detail/ordinary branch below, not duplicated as an origin PNG.
@@ -831,7 +832,7 @@ try{
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
     if(!shot.representative||!name)return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=['n19-side-bookcase-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
+    const pixelView=['n19-side-bookcase-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
      (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.

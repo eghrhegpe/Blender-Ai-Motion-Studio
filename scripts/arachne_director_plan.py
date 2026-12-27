@@ -258,6 +258,10 @@ N19_TEACHING_RANGES={(179,181):(180,181),(253,254):(254,254),(584,586):(585,585)
 def _registered_chapter_view(proof,start,end,center):
  """Return a cut only for its original mesh and complete semantic chapter."""
  key=(proof.get('scene'),proof['glbSha256'],start,end)
+ if key==('n19',N19_BOOKSHOP_GLB,106,178):
+  # The opening is transparent but the frame fills the entire card rail.
+  return ({'policy':'n19-window-rail-v1','start':start,'end':end},[],
+          'registered window rail with original cameras and schedule')
  if key[:2]==('n19',N19_BOOKSHOP_GLB) and (start,end) in N19_TEACHING_RANGES:
   cut={'policy':'n19-dense-teaching-v1','start':start,'end':end,'ranges':[list(N19_TEACHING_RANGES[start,end])]}
   if start==584:cut['fullframeTeachingSteps']=[584]
@@ -280,7 +284,7 @@ def _registered_chapter_view(proof,start,end,center):
           'registered clock dial and counterweight cuts with full native prefix')
 
 def dense_chapter_view(cut):
- return bool(cut and cut.get('policy') in ('n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
+ return bool(cut and cut.get('policy') in ('n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and

@@ -62,6 +62,24 @@ def cells_fixture(cells, *, bad=False, context=1):
 
 
 class SemanticChapterTests(unittest.TestCase):
+    def test_window_rail_keeps_full_orbit_and_requires_registered_mesh(self):
+        cells=[([.02,.02,.02],[.03*(i%10),.3+.02*(i//10%10),.08],1 if i<105 else 2,'wood')
+               for i in range(178)]
+        spec,glb,proof=cells_fixture(cells,context=105)
+        spec['scene']=proof['scene']='n19'
+        def build():
+            return make_span(spec,glb,proof,106,178,fps=2,semantic_policy=SEMANTIC_POLICY)
+        original=build()
+        self.assertNotIn('chapterView',original)
+        with patch('arachne_director_plan.N19_BOOKSHOP_GLB',proof['glbSha256']):
+            plan=build()
+            self.assertEqual(plan['chapterView'],{'policy':'n19-window-rail-v1','start':106,'end':178})
+            self.assertEqual(original['frames'],plan['frames'])
+            verify_teaching_plan(spec,plan,glb,proof)
+            plan['chapterView']['end']=177
+            with self.assertRaises(ValueError):
+                verify_teaching_plan(spec,plan,glb,proof)
+
     def test_table_keeps_middle_camera_and_schedule(self):
         cells=[([.02,.02,.02],[.03*(i%10),.3+.02*(i//10%10),.08],1 if i<544 else 2,'wood')
                for i in range(583)]
