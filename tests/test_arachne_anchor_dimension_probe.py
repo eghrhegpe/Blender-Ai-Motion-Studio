@@ -4,9 +4,31 @@ import copy,sys,tempfile,unittest
 from pathlib import Path
 from PIL import Image,ImageDraw
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from arachne_anchor_probe import verify_chapter_pixels,verify_dimension_popup
+from arachne_anchor_probe import verify_chapter_pixels,verify_dimension_popup,verify_grid_pixel
 from arachne_director_verify import _verify_chapter_rasters
 from arachne_v8_bundle import sha
+
+class GridPixelProof(unittest.TestCase):
+    def test_opaque_foreground_is_not_a_recovered_target(self):
+        import numpy as np
+        frame={'step':2,'anchorMethod':'projected-grid-native-first-hit-v1',
+               'screenAnchor':[64.5/128,36.5/72],
+               'actualCamera':{'projection':'perspective','eye':[0,0,2],
+                               'target':[0,0,0],'up':[0,1,0],'fov':42}}
+        im=Image.new('RGBA',(128,72))
+        im.putpixel((64,36),(255,255,255,255))
+        triangles=np.array([[[-1,-1,z],[1,-1,z],[0,1,z]] for z in (1,0)],float)
+        def geometry(front):
+            return triangles,np.array([front,2]),np.ones(2,bool),np.zeros(2,bool)
+        with self.assertRaisesRegex(ValueError,'blocked'):
+            verify_grid_pixel(frame,im,geometry(1),set())
+        # A future blocker is outside the current prefix. Raster evidence is
+        # still required on every call, even when the ray result is cached.
+        checked=set()
+        verify_grid_pixel(frame,im,geometry(3),checked)
+        im.putpixel((64,36),(255,255,255,0))
+        with self.assertRaisesRegex(ValueError,'native raster'):
+            verify_grid_pixel(frame,im,geometry(3),checked)
 
 class DenseDimensionProof(unittest.TestCase):
     def setUp(self):

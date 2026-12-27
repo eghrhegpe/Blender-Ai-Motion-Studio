@@ -103,6 +103,12 @@ def verify_chapter_pixels(f,step,im,cm,pixel):
     require(visible,'chapter view dimensions missing')
     return visible
 
+def verify_grid_pixel(f,im,geo,checked):
+    """An opaque pixel alone may belong to a foreground blocker."""
+    require(f['anchorMethod']=='projected-grid-native-first-hit-v1','fallback method missing')
+    pixel=_chapter_pixel_hit(geo,f['actualCamera'],f['screenAnchor'],f['step'],*im.size,checked)
+    require(im.getpixel(pixel)[3]>0,'fallback anchor not present in native raster')
+
 def verify(input_dir,render,selector):
     data,proof,total,digests=source(input_dir)
     planfile=input_dir/'camera-plan.json'
@@ -125,9 +131,8 @@ def verify(input_dir,render,selector):
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     counts=_prefix_triangles(doc,data['steps'],end)
     cut=plan.get('chapterView')
-    if cut:
-        geo=_reveal_geometry(doc,binary,data['steps'],cut['end'])
-        checked=set()
+    geo=None
+    checked=set()
     require(len(m['frames'])==m['frameCount']==m['renderedSteps']==m['renderedDistinctStates']==len(requested),'probe coverage mismatch')
     results=[]
     for step,f in zip(requested,m['frames'],strict=True):
@@ -144,6 +149,8 @@ def verify(input_dir,render,selector):
             require(im.size==cm.size==(w,h) and im.mode=='RGBA','probe native dimensions')
             a=f['screenAnchor'];old=f['legacyAnchor'];method=f['anchorMethod']
             pixel_view=cut and cut['start']<=step<=cut['end']
+            if geo is None and (pixel_view or (old is None and a is not None)):
+                geo=_reveal_geometry(doc,binary,data['steps'],end)
             if pixel_view:
                 require(method=='chapter-view-pixel-first-hit-v1','chapter view pixel method missing')
                 require(old is None or (isinstance(old,list) and len(old)==2 and
@@ -152,11 +159,7 @@ def verify(input_dir,render,selector):
             elif old is not None:
                 require(method=='legacy-first-hit' and isinstance(a,list) and len(a)==2 and isinstance(old,list) and len(old)==2 and all(abs(x-y)<1e-5 for x,y in zip(old,[a[0]*w,a[1]*h])),'existing anchor was changed')
             elif a is not None:
-                require(method=='projected-grid-native-first-hit-v1' and isinstance(a,list) and len(a)==2 and all(math.isfinite(v) for v in a),'fallback method missing')
-                x,y=a[0]*w,a[1]*h
-                require(0<=x<w and h*80/720<=y<=h*666/720 and
-                        abs(x-math.floor(x)-.5)<1e-5 and abs(y-math.floor(y)-.5)<1e-5,'invalid fallback pixel center')
-                require(im.getpixel((math.floor(x),math.floor(y)))[3]>0,'fallback anchor not present in native raster')
+                verify_grid_pixel(f,im,geo,checked)
             else:require(method is None,'false anchor method')
             dimension=verify_chapter_pixels(f,s,im,cm,pixel) if pixel_view else verify_dimension_popup(f,s,im,cm)
         results.append(dict(step=step,frame=i,legacy=old is not None,new=a is not None,method=method,dimensionVisible=dimension))
