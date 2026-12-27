@@ -26,12 +26,13 @@ class NativeRenderEntry(unittest.TestCase):
         self.check_rejected(["--mode","legacy-fixed","--mod","unknown"],"Unknown, duplicate or empty argument")
 
 class DirectedPlanMatrix(unittest.TestCase):
-    def run_matrix(self,source,render=False,annex=False,mutate=None,chapter_start=0,intro=False,anchor_probe=""):
+    def run_matrix(self,source,render=False,annex=False,mutate=None,chapter_start=0,intro=False,anchor_probe="",hold_ab=False,glass=False):
         text=WORKFLOW.read_text()
         code=textwrap.dedent(text.split("          python - <<'PYPLAN'\n",1)[1].split("\n          PYPLAN",1)[0])
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);d=root/"v8-inputs"/source/"chapter-plans";d.mkdir(parents=True)
             rows=[]
+            (d.parent/"steps.json").write_text(json.dumps({"glassAnnex":{} if not glass else {"material":1}}))
             for start,end,chapter in [(1,2,1),(3,4,2)]:
                 name=f"chapter-{start:06d}-{end:06d}.json"
                 raw=json.dumps({"sourceStart":start,"sourceStepCount":end-start+1,"frames":[{"sourceStep":n,"representative":n==start,"mode":"focus" if n==start else "growth"} for n in range(start,end+1)]}).encode()
@@ -43,7 +44,7 @@ class DirectedPlanMatrix(unittest.TestCase):
             (d/"chapter-index.json").write_text(json.dumps(idx))
             out=root/"outputs"
             result=subprocess.run([sys.executable,"-c",code],env={**os.environ,"SCENE":source+"-all-chapters",
-                                  "RENDER_ALL":str(render).lower(),"CHAPTER_START":str(chapter_start),"INTRO_ONLY":str(intro).lower(),"ANCHOR_PROBE":anchor_probe,"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
+                                  "RENDER_ALL":str(render).lower(),"CHAPTER_START":str(chapter_start),"INTRO_ONLY":str(intro).lower(),"ANCHOR_PROBE":anchor_probe,"HOLD_AB_PROBE":str(hold_ab).lower(),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
             return result,dict(line.split("=",1) for line in out.read_text().splitlines()) if out.exists() else {}
     def test_plan_only_has_all_director_ranges_no_release(self):
         ret,values=self.run_matrix("n20")
@@ -79,6 +80,25 @@ class DirectedPlanMatrix(unittest.TestCase):
             ret,values=self.run_matrix("n19",**options)
             self.assertNotEqual(ret.returncode,0)
             self.assertEqual(values,{})
+    def test_hold_ab_selects_one_opaque_chapter_and_never_combines(self):
+        ret,values=self.run_matrix("n19",chapter_start=3,hold_ab=True)
+        self.assertEqual(ret.returncode,0,ret.stderr)
+        self.assertEqual((values["render"],values["combine"]),("true","false"))
+        row=json.loads(values["matrix"])["include"][0]
+        self.assertEqual((row["start"],row["end"],row["hold_ab_probe"]),(3,4,True))
+        for options in ({"hold_ab":True},{"chapter_start":3,"hold_ab":True,"render":True},
+                        {"chapter_start":3,"hold_ab":True,"intro":True},
+                        {"chapter_start":3,"hold_ab":True,"anchor_probe":"3"},
+                        {"chapter_start":3,"hold_ab":True,"glass":True},
+                        {"chapter_start":5,"hold_ab":True,"annex":True},
+                        {"chapter_start":2,"hold_ab":True}):
+            ret,values=self.run_matrix("n19",**options)
+            self.assertNotEqual(ret.returncode,0)
+            self.assertEqual(values,{})
+        text=WORKFLOW.read_text()
+        self.assertIn("matrix.intro != true && !matrix.anchor_probe && !matrix.hold_ab_probe",text)
+        self.assertIn("native-hold-ab-",text)
+
     def test_intro_only_selects_single_title_job_and_never_combines(self):
         ret,values=self.run_matrix("n21",intro=True,annex=True)
         self.assertEqual(ret.returncode,0,ret.stderr)

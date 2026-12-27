@@ -29,3 +29,40 @@ python workbench/director-capture-hold/test_arachne_capture_hold.py
 Before production: run a small actual native A/B render and independently
 verify per-capture versus held frame lineage. Do not weaken the existing
 per-camera readback verifier or publish this sidecar as actual replay proof.
+
+## Bounded actual native A/B (proof-only)
+
+The existing native renderer has an explicit `--hold-ab-probe <schedule>`
+mode. It refuses normal production/detail/anchor/intro flags. The complete
+original V2 chapter and independently regenerated hold sidecar are required.
+The experiment chooses one significant eligible focus key group, one repeated
+growth group when available, and two protected boundary control frames. It
+opens the same original archive and really captures A's original cameras,
+then independently captures B's camera keys. B held rows are references to
+B's own earlier PNGs, not extra native captures. One warm-up per pass is
+explicitly recorded separately. The short-subset timing is not full-film
+speedup; execution order can benefit B from warm renderer caches.
+
+Use the existing proof-only GitHub workflow:
+`scene=n19-all-chapters`, `chapter_start=255`,
+`hold_ab_probe=true`, `render_all=false`. This schedules exactly one
+bounded A/B job, no movie, combine or publication. It retains the original
+plan, hold sidecar, actual raw RGBA PNGs, native report and independent report.
+No new native capture is claimed for a hold.
+
+Local independent recheck of that bundle requires the same verified input
+directory and unchanged source archive:
+
+```sh
+python workbench/director-capture-hold/arachne_capture_hold_ab.py verify \
+  camera-plan.json hold-ab-schedule.json INPUT scene.arcd BUNDLE
+python workbench/director-capture-hold/test_arachne_capture_hold_ab.py
+```
+
+The verifier recomputes plan/schedule/selection, checks exact official runtime
+tuple, complete original prefix names and GLB triangle counts, real camera
+readbacks, native PNG bytes, and pixel-based quality budgets for same-camera
+repeatability versus held-camera approximation. The fixture tests exercise
+forged camera, state, hash, reference, runtime, and rehashed-wrong-image
+controls; they do not certify a native render. Genuine cloud A/B results
+remain to be measured.
