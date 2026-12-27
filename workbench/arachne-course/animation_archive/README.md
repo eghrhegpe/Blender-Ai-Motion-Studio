@@ -23,7 +23,9 @@
 
 ## 复现
 官方CI DEB 提取到独立目录，不分发其二进制。显式提供 ARACHNE_RESOURCES、输入归档及全新空输出目录；脚本拒绝非空输出，不覆盖老数据。所有源码无临时路径依赖。
+在下方归档目录运行。以下 `input/` 表示放入该目录的本轮输入，`new-recovered/` 为新输出目录；若输入在别处，请传入实际路径。也可以在同一目录用 `recover-and-verify.sh INPUT_ARCD REFERENCE_MP4 BAMS_ROOT NEW_OUTPUT_DIRECTORY` 执行完整序列。
 ```sh
+cd workbench/arachne-course/animation_archive
 export ARACHNE_RESOURCES=/path/to/official/resources
 NODE="$ARACHNE_RESOURCES/runtime/node/bin/node"
 "$NODE" recover.mjs input/original-animation.arcd ./new-recovered

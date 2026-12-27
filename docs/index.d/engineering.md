@@ -27,3 +27,5 @@
 | [OVERLAP-EXPERIMENT.md](../OVERLAP-EXPERIMENT.md) | 历史快照（2026-12-22） | Encoder Overlap 三门完整课程逐帧等价与平衡交叉计时实验及默认启用依据 |
 | [R8-PLAYER-RELIABILITY.md](../R8-PLAYER-RELIABILITY.md) | 实验记录（2026-12-23） | 在线拆包播放器原子帧提交、网络故障恢复、分块身份校验、发布复验 |
 | [COURSE-VERSIONS.md](../COURSE-VERSIONS.md) | 当前规则（2026-12-25） | 一件东西做了好几版怎么进目录：发布版本 / 设计迭代 / 对照版三种机制；对照版（baseline + superseded_by）自动下架但保留页面与互链，不做什么「原地替换」，目录卡不承载内部迭代措辞 |
+| [course_sources/README.md](../../scripts/course_sources/README.md) | 当前手册 | 从固定 GitHub 提交生成源码跟练包：适配器、离线构建、跨文件模式识别、变体练习与 Blender 后台验证 |
+| [workbench/MODELING.md](../../workbench/MODELING.md) | 当前手册 | 工作台建模速查：单位约定、可复用建模模块与作品中的局部做法 |

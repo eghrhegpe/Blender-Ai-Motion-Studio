@@ -108,15 +108,29 @@ def index_rows():
     return tuple(rows)
 
 
-def status_of(doc):
+@functools.lru_cache(maxsize=1)
+def index_statuses():
+    statuses = {}
     for target, status in index_rows():
-        if target == doc.resolve():
-            return status
-    return ""
+        statuses.setdefault(target, status)
+    return statuses
+
+
+def status_of(doc):
+    return index_statuses().get(doc.resolve(), "")
 
 
 def is_history(doc):
     return any(word in status_of(doc) for word in HISTORY_WORDS)
+
+
+def script_exists(root, doc, name):
+    # Workbench reproductions also run from the directory containing the guide.
+    if (root / name).is_file():
+        return True
+    return (doc.is_relative_to(root / "workbench")
+            and ".." not in Path(name).parts
+            and (doc.parent / name).is_file())
 
 
 @functools.lru_cache(maxsize=None)
@@ -131,7 +145,7 @@ def missing_scripts():
             if ("<" in name or name.endswith("replay.py") or name == "replay.py"
                     or name.startswith(("build/", "releases/", "tmp/", "/", "path/"))):
                 continue  # placeholders, temp paths and generated replay scripts are not repository files
-            if not (ROOT / name).exists():
+            if not script_exists(ROOT, doc, name):
                 bucket.append(f"{where(doc)} -> {name}")
     return tuple(current), tuple(historical)
 
@@ -204,6 +218,23 @@ class DocsAreaTest(unittest.TestCase):
         self.assertIn("按角色找文档", readme)
         for rel in [*(f"docs/{name}" for name in DOCS), *ENTRIES]:
             self.assertIn(f"]({rel})", readme, f"README.md does not link to {rel}")
+
+    def test_workbench_script_paths(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            guide = root / "workbench/demo/README.md"
+            local = guide.parent / "motion/run.py"
+            local.parent.mkdir(parents=True)
+            local.touch()
+            (root / "main.py").touch()
+            self.assertTrue(script_exists(root, guide, "main.py"))
+            self.assertTrue(script_exists(root, guide, "motion/run.py"))
+            self.assertFalse(script_exists(root, guide, "missing.py"))
+            self.assertFalse(script_exists(root, guide, "motion"))
+            self.assertFalse(script_exists(root, guide, "../demo/motion/run.py"))
+            (root / "docs").mkdir()
+            (root / "docs/run.py").touch()
+            self.assertFalse(script_exists(root, root / "docs/guide.md", "run.py"))
 
     def test_documented_scripts_exist(self):
         missing, _historical = missing_scripts()

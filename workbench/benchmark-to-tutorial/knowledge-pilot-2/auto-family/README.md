@@ -22,7 +22,10 @@
 将新增源文件放在隔离复现目录，再从固定 BAMS 基线复制 `workbench/benchmark-to-tutorial/atelier/opus/auto-trace` 的 `trace.mjs`、`observer.mjs`、`render_trace.mjs`、`package*.json`，和 `workbench/benchmark-to-tutorial/knowledge-pilot/repeat` 的 `extend_trace.py`、`capture_repeat.py`、`repeat_visual.mjs`、`make_repeat_lesson.py`、`repeat_lesson.html.in`。原作品 `submission/` 各文件按本扩展的 `source-manifest.json` 固定承诺取用；依赖 Three.js r180 的生成构件和原作源码未随本包重复分发。按基线文档安装锁定依赖并准备可见 WebGL 的 Chromium，默认 cap/failure 保持严格。
 ```sh
 npm ci --ignore-scripts
-python extend_trace.py
+# 在隔离目录使用上一步从基线复制的脚本。
+trace_script=extend_trace.py
+test -f "$trace_script" || exit 1
+python "$trace_script"
 python extend_auto_trace.py
 python extend_auto_lesson.py
 export CHROME=/path/to/chromium
@@ -38,7 +41,10 @@ node strip_comments.mjs source-manifest.json submission stripped
 bash run_ablation.sh
 python test_auto_plan.py
 bash render_auto.sh
-python make_auto_lesson.py --out opus-auto-family.html globe-auto.json:globe-auto-captures studio-auto.json:studio-auto-captures maple-auto.json:maple-auto-captures
+# 由 extend_auto_lesson.py 生成。
+lesson_script=make_auto_lesson.py
+test -f "$lesson_script" || exit 1
+python "$lesson_script" --out opus-auto-family.html globe-auto.json:globe-auto-captures studio-auto.json:studio-auto-captures maple-auto.json:maple-auto-captures
 python test_auto_ui.py --browser "$CHROME"
 ```
 浏览器渲染文件夹必须不存在。CLI 追加输出不会覆盖原始证据；在新目录复现。原始文件仅以摘要和定位链接保存；原著及 MIT 许可信息见基线原件。模型以简化材质展示，仅小段代码节选，而非重新托管原作或贴图。

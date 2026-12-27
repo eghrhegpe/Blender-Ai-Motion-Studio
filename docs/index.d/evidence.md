@@ -107,3 +107,42 @@
 | [R12-GENKIROUND.md](../R12-GENKIROUND.md) | 实验记录（2026-12-23） | R12 第三个角色：库新增 `catmull()`+`tube_mesh()`（透镜截面沿任意中心线扫掠），短发底（幕布壳 drop 18→70 mm + 15 锁 + 4 内层）+ 侧马尾（5 根样条发束从 a=86°/φ=104° 垂到 1169 mm）+ torus 发圈 + 呆毛，13336 v；栗棕 albedo + 暖绿虹膜 + 奶油/橄榄/酒红配色；57 键、VRM ok、127.6 s 含 13 帧待机；附三角色 lineup，轮廓一眼可分；记录发圈需真 torus、`luma_tint` 的 sRGB→线性换算、`image=None` 继承贴图、细侧鬓读成乱线四个坑 |
 | [STUDY-SCENE-PILOT.md](../STUDY-SCENE-PILOT.md) | 实验记录（2026-12-23） | 场景课样片：把 desk + study-chair 两门课合并成 courses/study-scene（22 章 / 183 步 / 21 物体 / 11 889 帧 ≈ 6 分 36 秒），每个原始体 ADD 后用相对 G 落位、章标题写明参照物；三个真问题：章节契约的 rays/symmetric 按世界坐标判定（资产一平移就废，剔除 5 条）、ADD 只在世界原点创建（新部件在房间中央闪一下再飞过去）、相机仍是「对准活动物体」的单课逻辑（场景里频繁切极近特写） |
 | [workbench/student-study-corner/README.md](../../workbench/student-study-corner/README.md) | 实验记录（2026-12-23） | 课后学生书桌角（无角色）：书包挂墙钩、眼镜盒与笔记本摆在桌面小几上，含房间角/窗/桌/椅/灯/书/笔/马克杯与追加的眼鏡、书包集合，用作比例与陈设研究 |
+| [GUI 按键保真实验](../../experiments/gui-keys/README.md) | 实验记录 | 一次性真实 Blender 界面按键验证：缩放、F9 字段与面选择的 X 输入和模拟事件对照；不进入 CI 门禁 |
+| [从评测到教程](../../workbench/benchmark-to-tutorial/README.md) | 实验记录 | 评测作品转为教程的总览：机械件、温室与画室的题面、资产、判断练习和边界 |
+| [秋庭画室原作运行与源码导览](../../workbench/benchmark-to-tutorial/atelier/README.md) | 实验记录 | 原作工程、画室构图、执行阶段与源码导览的实验入口 |
+| [观星球 · 从一条母线到四重环](../../workbench/benchmark-to-tutorial/atelier/opus/README.md) | 实验记录 | 以原作母线、转环与室内源码为线索的离线教学页面和变体练习 |
+| [秋庭画室执行记录与章节候选](../../workbench/benchmark-to-tutorial/atelier/opus/stages.md) | 实验记录 | 星球的 11 个执行段与室内的 40 个执行段，作为源码教学候选记录 |
+| [秋庭画室自动源码导览](../../workbench/benchmark-to-tutorial/atelier/opus/auto-trace/README.md) | 实验记录 | 固定原作源码的自动执行观察、章节生成、几何与渲染边界及复现步骤 |
+| [原作实跑与忠实复现](../../workbench/benchmark-to-tutorial/faithful-originals/README.md) | 实验记录 | 按固定上游提交复现原作的总览：保留作者归属、归档授权和逐文件校验 |
+| [秋庭画室 6.2 Astra 原作实跑](../../workbench/benchmark-to-tutorial/faithful-originals/astra/复现说明.md) | 实验记录 | Astra 原作固定提交的实际运行、浏览器取回、渲染与复跑记录 |
+| [秋庭画室原机位记录](../../workbench/benchmark-to-tutorial/faithful-originals/director/README.md) | 实验记录 | 读取原作者相机路径与机位、不改作品的独立观察实验 |
+| [秋庭观星画室原作浏览器复现](../../workbench/benchmark-to-tutorial/faithful-originals/opus/README-repro.md) | 实验记录 | 原作工程的浏览器实跑、低画质开关边界、渲染统计含义和复跑入口 |
+| [晴空水上乐园 · Astra 6.2 原作实跑](../../workbench/benchmark-to-tutorial/faithful-originals/waterpark/README.md) | 实验记录 | 水上乐园原作固定提交、第三方授权、上游文件校验和复现说明 |
+| [原作构造到教学实验](../../workbench/benchmark-to-tutorial/faithful-teaching/README.md) | 实验记录 | 从固定原作源码构造课程教学片段与运动练习的实验总览 |
+| [秋庭画室旋转基座教学实验](../../workbench/benchmark-to-tutorial/faithful-teaching/base/README-lesson.md) | 实验记录 | 按原作语句边界生成可解释的基座教学前缀，并保留渲染环境边界 |
+| [秋庭画室基座复跑说明](../../workbench/benchmark-to-tutorial/faithful-teaching/base/README-repro.md) | 实验记录 | 固定原作基座教学构建、浏览器证据和本地复跑入口 |
+| [秋庭画室原作构造与运动实练](../../workbench/benchmark-to-tutorial/faithful-teaching/motion/README-motion.md) | 实验记录 | 原作基座构造与动画回调的独立教学实验，含 CPU 与浏览器运动证据 |
+| [温室 · 让玻璃边缘显形](../../workbench/benchmark-to-tutorial/greenhouse/README.md) | 实验记录 | 保留指定白模与镜头时的温室材质和照明判断练习 |
+| [从评测到教程 · 源码教学试点](../../workbench/benchmark-to-tutorial/knowledge-pilot/README.md) | 实验记录 | 从原作源码自动选择可教步骤的试点入口 |
+| [源码教学试点 · Arachne 环转移](../../workbench/benchmark-to-tutorial/knowledge-pilot/arachne-ring-transfer/README.md) | 实验记录 | 环转移源码的设计、几何生成、检查与渲染实验 |
+| [源码教学试点 · 跨作者复现](../../workbench/benchmark-to-tutorial/knowledge-pilot/cross-author/README.md) | 实验记录 | 原作源码的教学拆分、页面生成与浏览器检查 |
+| [源码教学试点 · 变异测试](../../workbench/benchmark-to-tutorial/knowledge-pilot/mutations/README.md) | 实验记录 | 用受控源码变异检验自动教学步骤选择与浏览器表现 |
+| [源码教学试点 · 重复步骤](../../workbench/benchmark-to-tutorial/knowledge-pilot/repeat/README.md) | 实验记录 | 循环与重复执行步骤的教学计划、追踪、页面和验证 |
+| [从评测到教程 · 第二轮源码试点](../../workbench/benchmark-to-tutorial/knowledge-pilot-2/README.md) | 实验记录 | 在第一轮源码教学试点基础上扩展的自动选择、跨作者与转移实验入口 |
+| [第二轮试点 · 自动步骤选择](../../workbench/benchmark-to-tutorial/knowledge-pilot-2/auto-family/README.md) | 实验记录 | 比较原作执行段并自动生成教学章节的源码选择实验 |
+| [第二轮试点 · 跨作者迁移](../../workbench/benchmark-to-tutorial/knowledge-pilot-2/cross-author/README.md) | 实验记录 | 从另一作者原作重建独立教学页面并检查源码与页面 |
+| [第二轮试点 · 源码教学转移](../../workbench/benchmark-to-tutorial/knowledge-pilot-2/transfer/README.md) | 实验记录 | 将已学规则转移到不同原作源码构造的实验入口 |
+| [第二轮试点 · 旋钮参数控制](../../workbench/benchmark-to-tutorial/knowledge-pilot-2/transfer/dial-control/README.md) | 实验记录 | 旋钮构造、参数扫描与视觉验证的源码教学转移对照 |
+| [第二轮试点 · 受引导旋钮构造](../../workbench/benchmark-to-tutorial/knowledge-pilot-2/transfer/dial-guided/README.md) | 实验记录 | 按源码引导构造旋钮，并用独立几何与渲染证据核对 |
+| [机械 03 · 从尺寸链到空腔](../../workbench/benchmark-to-tutorial/mechanical/README.md) | 实验记录 | 阀壳尺寸链、空腔连通判断与可编辑工程实验 |
+| [晴空水上乐园体素模型](../../workbench/benchmark-to-tutorial/park/README.md) | 实验记录 | 公园原作中家具、泳圈与皮筏、机械件的体素重建实验 |
+| [九步法兰原生回放](../../workbench/benchmark-to-tutorial/replay/README.md) | 实验记录 | 法兰原题尺寸链转成原生按键回放的教学实验 |
+| [Arachne 动画归档恢复](../../workbench/arachne-course/animation_archive/README.md) | 实验记录 | 官方动画归档的独立恢复、关键帧、相机、原生渲染与解码像素对照 |
+| [场景观察与正式课程呈现审计](../../workbench/arachne-course/scene-observation-audit/README.md) | 实验记录 | N19–N21 完整场景的节奏审计、有限观察片段与真实浏览器证据 |
+| [导演捕获保持实验](../../workbench/director-capture-hold/README.md) | 实验记录 | 在可追溯真实捕获前提下测试 N19 书籍场景的保持帧与镜头计划 |
+| [KAZE · 低跨城市自行车](../../workbench/city-bike/README.md) | 实验记录 | 城市自行车资产、可编辑工程、骑行与街景的建模实验 |
+| [MORI · 指针桌钟](../../workbench/desk-clock/README.md) | 实验记录 | 指针桌钟的几何、材质、动画与书房装配实验 |
+| [NAGI · 头戴耳机](../../workbench/headphones/README.md) | 实验记录 | 头戴耳机、原生曲线、可动画伸缩与书房试摆实验 |
+| [从实际调用生成按键提示和源码停留页](../../workbench/op-recorder/README.md) | 实验记录 | 录制真实脚本调用并生成按键提示和源码停留页的独立原型 |
+| [NAGI · 夕凪文具盒](../../workbench/pencil-case/README.md) | 实验记录 | 分体壳、铰链与逐帧几何检查的文具盒资产实验 |
+| [矿坑单件 cmd 课](../../workbench/quarry-detail-cmd/README.md) | 实验记录 | 将矿坑纪录片的三个单件重做成程序化命令行课程的实验 |
