@@ -76,7 +76,10 @@ def _expected_crop(rect,w,h,margin=1.16,portrait=False):
     return [left,top,cw,ch]
 
 
-def _schedule_transition(j, count, w=1280, h=720, settled_width=832):
+DENSE_HUD_CONTEXT={"left":12,"top":72,"width":1024,"height":576}
+DENSE_HUD_RAIL=[1052,180,1256,666]
+
+def _schedule_transition(j, count, w=1280, h=720, settled_width=832,base=None):
     """Independent editorial timing from real held states; no renderer imports."""
     require(isinstance(j,int) and isinstance(count,int) and 0<=j<count and count>=12,
             'invalid detail transition hold')
@@ -88,8 +91,9 @@ def _schedule_transition(j, count, w=1280, h=720, settled_width=832):
     else:
         ease=1;opacity=min(1,(j-3)/2,(count-4-j)/2);phase='hold'
     roundjs=lambda v:math.floor(v+.5)
-    cw=roundjs((w-(w-settled_width)*ease)/16)*16;ch=cw*9//16
-    ctx={'left':roundjs(12*ease),'top':roundjs(140*ease),'width':cw,'height':ch}
+    origin=base or {'left':0,'top':0,'width':w,'height':h}
+    cw=roundjs((origin['width']-(origin['width']-settled_width)*ease)/16)*16;ch=cw*9//16
+    ctx={'left':roundjs(origin['left']+(12-origin['left'])*ease),'top':roundjs(origin['top']+(140-origin['top'])*ease),'width':cw,'height':ch}
     require(cw*h==ch*w and ctx['left']+cw<=w and ctx['top']+ch<=h,
             'invalid full-context transition extent')
     return {'holdIndex':j,'holdCount':count,'phase':phase,'ease':ease,
@@ -151,7 +155,7 @@ def _transition_records(plan,m,selected,required=False):
         indices=[i for i,r in enumerate(rows) if r['sourceStep']==st]
         require(indices and indices==list(range(indices[0],indices[0]+len(indices))),
                 'transition hold not contiguous')
-        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices),settled_width=settled_width)
+        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices),settled_width=settled_width,base=DENSE_HUD_CONTEXT if m.get('nativeHudFit') else None)
     for i,f in enumerate(frames):
         tr=f.get('detailTransition')
         if i not in wanted:
@@ -537,7 +541,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         actual_final=None
         if tr:
             ctx=tr['contextTransform'];layoutpath=render/tr['layoutWideFile'];layout=_raw_evidence(layoutpath,tr['layoutWideSha256'],w,h)
-            if tr['ease']==0:require(tr['layoutWideSha256']==f['nativeCaptureSha256'],'transition endpoint differs from untouched native PNG')
+            if tr['ease']==0 and not m.get('nativeHudFit'):require(tr['layoutWideSha256']==f['nativeCaptureSha256'],'transition endpoint differs from untouched native PNG')
             alphaerr,rgb=_check_context(original,layout,ctx,w,h)
             context_alpha_errors.append(alphaerr);context_rgb_errors.append(rgb)
             actual_final=_raw_image(render/f['file'],w,h)
@@ -1138,6 +1142,100 @@ def _verify_capture_sampling(plan_bytes, plan, manifest, render, allow):
     require(set((render/'native-hold').iterdir())==set(raw_paths),'unexpected hold native PNG evidence')
     return side,[path,*raw_paths]
 
+
+def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
+    """Independently prove chapter-stable full-frame fit and visible native
+    parameter cards. The raw source coordinates/camera evidence stay untouched.
+    """
+    from PIL import Image
+    import numpy as np
+    from arachne_anchor_probe import verify_dimension_popup
+    profile=m.get('nativeHudFit')
+    if not profile:
+        require(not any(f.get('hudFit') for f in m['frames']),'unrequested native HUD fit')
+        return None,[]
+    require(hold and not plan.get('visibilityClose') and m.get('publicReleaseEligible') is False,
+            'dense HUD fit is limited to opaque capture-hold chapter proof')
+    w,h=m['width'],m['height'];require((w,h)==(1280,720),'dense fit extent')
+    require(profile=={'policy':'dense-native-hud-fit-v1','sourceFrame':0,'sourceFile':'hud-fit-origin.png',
+        'sourceSha256':m['frames'][0]['nativeCaptureSha256'],'alphaCoverage':profile.get('alphaCoverage'),
+        'threshold':.95,'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL},'dense fit profile mismatch')
+    origin=render/profile['sourceFile'];_raw_evidence(origin,profile['sourceSha256'],w,h,decode=False)
+    with Image.open(origin) as im:
+        alpha=np.asarray(im.getchannel('A'))
+        coverage=float((alpha[80:666,24:1256]>0).mean())
+    require(coverage>=.95 and abs(coverage-profile['alphaCoverage'])<1e-12,'dense chapter trigger not bound to actual native opacity')
+    x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
+    rail=DENSE_HUD_RAIL; paths=[origin];keys=set();raws=set();layouts=set()
+    last=None;cached=None;ctx_rgb=ctx_alpha=comp_rgb=0.;representative=ordinary_visible=repeat_count=detail_visible=0;steps=set();shown=set()
+    for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
+        st=f['step'];step=data['steps'][st-1]
+        if r['representative']:steps.add(st)
+        tr=f.get('detailTransition')
+        if tr:
+            require(not f.get('hudFit'),'detail must use one shared transform, not double fitting')
+            with Image.open(render/tr['layoutWideFile']) as fit,Image.open(render/f['file']) as comp:
+                visible=verify_dimension_popup(f,step,fit,comp)
+                if visible:detail_visible+=1;shown.add(st)
+            continue
+        q=f.get('hudFit');require(isinstance(q,dict),'dense chapter wide frame missing fit')
+        key=hold['rows'][i]['nativeCapturePlanFrame']
+        rawfile=f'hud-fit-raw/{key+1:06d}.png';layoutfile=f'hud-fit-layout/{key+1:06d}.png'
+        require(q.get('key')==key and q.get('rawFile')==rawfile and q.get('layoutFile')==layoutfile
+                and q.get('contextTransform')==DENSE_HUD_CONTEXT and q.get('railRegion')==rail
+                and q.get('rawSha256')==f['nativeCaptureSha256'],'dense fit raw key/affine mismatch')
+        a=f['screenAnchor'];display=q.get('displayAnchor')
+        require((a is None and display is None) or (a is not None and display is not None and
+                _same(display,_affine([a[0]*w,a[1]*h],x,y,cw/w,ch/h),1e-6)),'dense display anchor differs from raw ray')
+        rect=q.get('displayTargetRect')
+        if rect is not None:
+            projected=_project_box(step_world_bounds(*source_geometry,step),f['effectiveCamera'],w,h)
+            require(_same(rect,_affine(projected,x,y,cw/w,ch/h),1.0),'dense display target differs from actual camera')
+        if key!=last:
+            rawpath=render/rawfile;fitpath=render/layoutfile
+            _raw_evidence(rawpath,q['rawSha256'],w,h,decode=False);_raw_evidence(fitpath,q['layoutSha256'],w,h,decode=False)
+            with Image.open(rawpath) as raw,Image.open(fitpath) as fit:
+                actual=np.asarray(fit,dtype=np.int16);alpha=actual[:,:,3]
+                require(not any(np.any(a) for a in (alpha[:y,:],alpha[y+ch:,:],alpha[y:y+ch,:x],alpha[y:y+ch,x+cw:])),
+                        'dense layout has geometry outside full-source destination')
+                expected=np.asarray(raw.resize((cw,ch),Image.Resampling.LANCZOS),dtype=np.int16)
+                center=actual[y:y+ch,x:x+cw]
+                ae=float(np.abs(center[:,:,3]-expected[:,:,3]).mean());mask=(center[:,:,3]>=250)&(expected[:,:,3]>=250)
+                require(mask.any(),'dense layout has no opaque source context')
+                rgb=float(np.abs(center[:,:,:3]-expected[:,:,:3])[mask].mean())
+                require(ae<=5 and rgb<=5,'dense layout differs from entire original source resize')
+                ctx_alpha=max(ae,ctx_alpha);ctx_rgb=max(rgb,ctx_rgb);cached=fit.copy()
+            keys.add(key);raws.add(rawpath);layouts.add(fitpath);last=key
+            # Retain one raw/fit pair per true source state, and every held key,
+            # not the entire intermediate image directory in the proof artifact.
+            if hold['rows'][i]['disposition']=='native-capture' and (i==0 or m['frames'][i-1]['step']!=st or
+                    any(z['nativeCapturePlanFrame']==key and z['disposition']=='hold' for z in hold['rows'])):
+                paths.extend((rawpath,fitpath))
+        else:
+            require(q['layoutSha256']==m['frames'][key]['hudFit']['layoutSha256'],'held dense fit hash differs from actual key')
+        with Image.open(render/f['file']) as comp:
+            base=np.asarray(cached,dtype=np.int16)[170:h-66:4,::4]
+            actual=np.asarray(comp.convert('RGBA'),dtype=np.int16)[170:h-66:4,::4]
+            mask=base[:,:,3]>=250;require(mask.sum()>=100,'dense composite missing opaque context')
+            delta=float(np.abs(base[:,:,:3]-actual[:,:,:3])[mask].mean())
+            require(delta<=5,'dense composite loses true fitted native context')
+            comp_rgb=max(comp_rgb,delta)
+            visible=verify_dimension_popup(f,step,cached,comp)
+            if r['representative']:
+                representative+=1
+                require(visible,'dense representative dimension popup missing')
+                card=next(a for a in f['hud']['popups'] if a['kind']=='dimensions')
+                l,t,rr,b=card['rect'];require(rail[0]<=l<rr<=rail[2] and rail[1]<=t<b<=rail[3],'dimension not in fixed rail')
+                ordinary_visible+=1;shown.add(st)
+            else:
+                repeat_count+=1;require(not visible,'repeated growth must not duplicate dimension lesson')
+    require(shown==steps,'representative teaching state lacks visible dimensions')
+    require(set((render/'hud-fit-raw').iterdir())==raws and set((render/'hud-fit-layout').iterdir())==layouts,'unexpected or missing fit evidence files')
+    return {'policy':profile['policy'],'rawAlphaCoverage':coverage,'contextScale':cw/w,'representativeStates':len(steps),
+            'dimensionVisibleStates':len(shown),'ordinaryRepresentativeFrames':representative,'ordinaryVisibleDimensions':ordinary_visible,
+            'detailVisibleDimensions':detail_visible,'repeatGrowthFrames':repeat_count,'verifiedNativeFits':len(keys),
+            'maxContextAlphaMAE':ctx_alpha,'maxContextRGBMAE':ctx_rgb,'maxCompositeRGBMAE':comp_rgb},paths
+
 def _verify_held_composites(hold, manifest, render, data):
     # Check actual full-size composited pixels against the exact key PNG, not
     # only two matching receipt hashes. The existing native popup verifier also
@@ -1151,7 +1249,7 @@ def _verify_held_composites(hold, manifest, render, data):
         if r['disposition']!='hold':continue
         key=r['nativeCapturePlanFrame']
         if key!=last:
-            with Image.open(render/f['rawHoldFile']) as im:cache=im.copy()
+            with Image.open(render/(f['hudFit']['layoutFile'] if manifest.get('nativeHudFit') else f['rawHoldFile'])) as im:cache=im.copy()
             base=np.asarray(cache,dtype=np.int16)[170:h-66:4,::4]
             mask=base[:,:,3]>=250;require(mask.sum()>=100,'insufficient opaque native context for hold pixel proof')
             last=key
@@ -1233,6 +1331,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         states.add(st)
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
+    dense_report,dense_paths=_verify_dense_native_hud(plan,m,render,data,source_geometry,hold)
     held_pixels=_verify_held_composites(hold,m,render,data) if hold else None
     transition_required=(require_transition or span) and (not semantic or bool(_linked_detail_steps(plan)))
     detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,transition_required,source_geometry,require_hud_backdrop,v8_dir)
@@ -1267,7 +1366,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         for path in detail_paths:
             dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     keep+=reveal_indices
-    for path in [*reveal_paths,*hold_paths]:
+    for path in dict.fromkeys([*reveal_paths,*hold_paths,*dense_paths]):
         dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     header_paths=[render/f for f in ('static-header.svg','static-header.png','static-header-mask.png')] if m.get('hudBackdrop')==STATIC_SCRIM else []
     if detail_report and detail_report.get('hudBackdrop',{}).get('emptyNativeHeaderProof'):
@@ -1288,6 +1387,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if span:report.update(sourceRange={'start':start,'end':end},prebuiltContextCount=start-1,
                          detailBoundsBasis='verified original GLB decoded POSITION world vertex extrema')
     report['stepTimingProjection']={'intervalCount':len(timing['steps']),'firstFrame':timing['steps'][0]['startFrame'],'lastEndFrame':timing['steps'][-1]['endFrame'],'complete':False,'source':'camera-plan.json'}
+    if dense_report:report['nativeHudFit']=dense_report
     if detail_report:report['nativeDetail']=detail_report
     if reveal_report:report['visibilityReveal']=reveal_report
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

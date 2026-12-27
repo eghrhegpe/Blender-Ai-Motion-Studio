@@ -511,6 +511,9 @@ jobs:
             ${{ runner.temp }}/v8-render/native-detail/
             ${{ runner.temp }}/v8-render/native-wide/
             ${{ runner.temp }}/v8-render/native-hold/
+            ${{ runner.temp }}/v8-render/hud-fit-origin.png
+            ${{ runner.temp }}/v8-render/hud-fit-raw/
+            ${{ runner.temp }}/v8-render/hud-fit-layout/
             ${{ runner.temp }}/v8-render/hold-schedule.json
             ${{ runner.temp }}/v8-render/native-reveal/
             ${{ runner.temp }}/v8-render/layout-wide/

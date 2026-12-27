@@ -94,3 +94,16 @@ held frames, 1943 camera readbacks and the 4696-frame MP4. A separate native
 10-frame A/B probe passed its pixel budgets. These local results leave 11
 representative steps without reliable target anchors. Inspect their visibility
 before any decision to use this capture schedule for public lessons.
+
+## Dense chapter HUD fit (proof-only)
+
+When the first actual 720p native proof capture has ≥95% nonzero alpha in the
+measured popup canvas, a single chapter-wide 1024×576 complete-image fit
+reserves a separate right teaching rail (196px wrapped V8 card, 15px glyphs).
+The original camera/geometry/hold lineage and 24fps timeline are unchanged.
+Existing detail transitions ease from and back to that same base, rather than
+a full-screen jump. Representative steps show the original dimensions and
+source object name; repeated growth does not repeat the same card. Raw key
+images and display fits remain separate, with independent affine, alpha,
+composite and dimension checks. Visibility-close and non-hold release paths
+keep their existing policy until validated separately.

@@ -9,7 +9,7 @@ import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,v
 import {floatingHudOverlay,nativeDimensionText,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
 import {MEASURED_HUD_SCRIM,makeMeasuredHudBackdrop,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
-import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from './arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -138,7 +138,7 @@ if(detailSteps.length&&(!director||width!==1280||height!==720||typeof prepareNat
 const visibilityClose=(probeShots||holdAB)?null:validateVisibilityClose(director,detailSteps);
 const teachingLayoutCue=step=>director?layoutCue((semanticPolicy?director.sourceGroup.layoutGroups?.find(g=>step>=g.start&&step<=g.end):null)??director.sourceGroup,step):'';
 const autoDetailLayout=semanticPolicy||director?.visibilityClose?.policy==='first-blocked-pair-v1';
-const detailCache=new Map(),detailTransitions=detailSteps.length?buildDetailTransitionMap(director.frames,detailSteps,autoDetailLayout):new Map();
+const detailCache=new Map();let detailTransitions=detailSteps.length?buildDetailTransitionMap(director.frames,detailSteps,autoDetailLayout):new Map();
 const descriptorFile=arg['--runtime-descriptor']||arg['--runtime-json'];
 const desc=descriptorFile?JSON.parse(await fs.readFile(descriptorFile,'utf8')):null;
 const expectedPlatforms=process.platform==='win32'?['windows-x64','win32-x64']:['linux-x64'];
@@ -197,7 +197,11 @@ if(director){
 }
 if(presentationClock){plan.frames={length:presentationClock.totalFrames};plan.chapters=chapterRail;manifest.presentationClock=presentationClock;}
 if(director)manifest.hudPresentation='static-floating-hud-v1';
-let staticHeaderLayout=null;
+let staticHeaderLayout=null,denseHudProfile=null,denseHudKey=null;
+async function fitFullNative(native,t){
+ if(t.left===0&&t.top===0&&t.width===width&&t.height===height)return native;
+ return sharp(native).resize(t.width,t.height,{fit:'fill'}).extend({left:t.left,top:t.top,right:width-t.left-t.width,bottom:height-t.top-t.height,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
+}
 if(visibilityClose)manifest.visibilityClose=visibilityClose;
 if(probeShots){
  manifest.schema='arachne-native-anchor-probe-v1';manifest.complete=false;manifest.publicReleaseEligible=false;
@@ -321,7 +325,21 @@ async function compositeNative(row){
  }
  const r={grid:row.grid.map(a=>a.map((v,k)=>v*(k%2?scaleY:scaleX))),anchors:{active:anchor}};
  const native=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(native).metadata();if(meta.width!==width||meta.height!==height||!meta.hasAlpha)throw Error('Native capture did not return expected RGBA extent');
- let detailPopover=null,detailSuppressed=null,detailWideFile=null,detailTransition=null,displayNative=native,visibilityReveal=null;
+ let detailPopover=null,detailSuppressed=null,detailWideFile=null,detailTransition=null,displayNative=native,visibilityReveal=null,hudFit=null;
+ // A single real initial native capture selects the chapter layout, not
+ // per-frame popup failures. This avoids jumps between wide/growth/held rows.
+ // Keep this proof-only until a full actual chapter passes independent checks.
+ if(captureHold&&row.outputIndex===1&&!visibilityClose){
+  const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height);
+  if(coverage>=.95){
+   denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:'hud-fit-origin.png',sourceSha256:sha(native),
+    alphaCoverage:coverage,threshold:.95,contextTransform:denseHudContext,railRegion:denseHudRail};
+   manifest.nativeHudFit=denseHudProfile;
+   await fs.writeFile(path.join(out,denseHudProfile.sourceFile),native);
+   await fs.mkdir(path.join(out,'hud-fit-raw'));await fs.mkdir(path.join(out,'hud-fit-layout'));
+   detailTransitions=buildDetailTransitionMap(director.frames,detailSteps,autoDetailLayout,denseHudContext);
+  }
+ }
  const shot=director?.frames[row.outputIndex-1];
  if(shot?.mode===VISIBILITY_CLOSE_MODE){
   // A genuine alternate camera uses the full native prefix and the same
@@ -360,9 +378,9 @@ async function compositeNative(row){
   const t=tr.contextTransform;
   // Endpoints intentionally use the original PNG, preserving the complete wide
   // image byte-for-byte. Every intermediate is full-frame resampling, never a crop.
-  const layoutNative=tr.ease===0?native:await sharp(native).resize(t.width,t.height,{fit:'fill'}).extend({left:t.left,top:t.top,right:width-t.left-t.width,bottom:height-t.top-t.height,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
+  const layoutNative=await fitFullNative(native,t);
   displayNative=layoutNative;
-  r.grid=r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
+  r.grid=denseHudProfile?fitContextGrid(r.grid,t):r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
   r.anchors.active=contextPoint(anchor,t);
   const layoutWideFile='layout-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
   await fs.writeFile(path.join(out,layoutWideFile),layoutNative);
@@ -392,6 +410,22 @@ async function compositeNative(row){
     detailPopover={...layout,detailRect:cached.capture.rect,nativeSha256:cached.capture.nativeSha256,wideFile:detailWideFile,layoutWideFile,layoutWideSha256:sha(layoutNative),contextTransform:{...t},activeCalloutSuppressed:true,popupOpacity:tr.popupOpacity};
    }else detailSuppressed=row.anchor&&row.targetRect?'no-safe-placement':'missing-wide-anchor';
   }
+ }else if(denseHudProfile){
+  // Native key image and presentation-only fit are kept separate. Held rows
+  // reference the exact same raw/fit PNG but still recomposite HUD and clock.
+  const t=denseHudContext,key=row.captureRef;
+  if(row.captureKind==='hold'){
+   if(!denseHudKey||denseHudKey.key!==key||denseHudKey.rawSha256!==sha(native))throw Error('Missing dense HUD key fit');
+  }else{
+   const no=String(key+1).padStart(6,'0'),rawFile='hud-fit-raw/'+no+'.png',layoutFile='hud-fit-layout/'+no+'.png';
+   const fitted=await fitFullNative(native,t);
+   await fs.writeFile(path.join(out,rawFile),native);await fs.writeFile(path.join(out,layoutFile),fitted);
+   denseHudKey={key,rawFile,layoutFile,rawSha256:sha(native),layoutSha256:sha(fitted),fitted};
+  }
+  const {fitted,...evidence}=denseHudKey;displayNative=fitted;
+  hudFit={...evidence,contextTransform:t,railRegion:denseHudRail,displayAnchor:contextPoint(anchor,t),displayTargetRect:contextRect(row.targetRect,t)};
+  r.grid=denseHudProfile?fitContextGrid(r.grid,t):r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
+  r.anchors.active=hudFit.displayAnchor;
  }
  const bg=await sharp(background(f,r,W,H)).resize(width,height).png().toBuffer();
  if((layoutPrefix||semanticPolicy)&&detailTransition){const rel='header-background/'+String(row.outputIndex).padStart(6,'0')+'.png';await fs.mkdir(path.join(out,'header-background'),{recursive:true});await fs.writeFile(path.join(out,rel),bg);Object.assign(detailTransition,{headerBackgroundFile:rel,headerBackgroundSha256:sha(bg),headerBackgroundGrid:r.grid});}
@@ -408,7 +442,7 @@ async function compositeNative(row){
  let compact=compactHud(f,compactOpts);
  f=compact.frame;
  const overlayRect=rect=>rect?.map((v,k)=>v*(k%2?scaleY:scaleX))??null;
- const mappedTarget=detailTransition?contextRect(row.targetRect,detailTransition.contextTransform):row.targetRect;
+ const mappedTarget=detailTransition?contextRect(row.targetRect,detailTransition.contextTransform):hudFit?hudFit.displayTargetRect:row.targetRect;
  const popupRect=detailPopover?[detailPopover.x,detailPopover.y,detailPopover.x+detailPopover.width,detailPopover.y+detailPopover.height]:null;
  // An anchorless or detail-transition card is permitted only in genuinely
  // empty native pixels; projected target guards remain additional evidence.
@@ -417,10 +451,11 @@ async function compositeNative(row){
  const occupancy=occupancyNeeded?alphaOccupancy(await sharp(displayNative).ensureAlpha().raw().toBuffer(),width,height,W,H):null;
  const floatingArgs={overlay,render:r,plan,hudEvidence:compact.evidence,sourceStep:s,dimension:dim,
   dimensionBasis:dim?'archived native params.size (m), optional bevel/radius':null,targetRect:overlayRect(mappedTarget),
-  groupRect:overlayRect(row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal,
+  groupRect:overlayRect(hudFit?contextRect(row.visibilityGroupRect,hudFit.contextTransform):row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal,
   // Semantic full chapter defaults to native placement, older proofs retain their chosen route.
   nativePlacementEnabled:nativePlacement&&!!director?.frames[row.outputIndex-1]?.representative,
-  nativeEntryEnabled:!nativePlacement||!!director.frames[row.outputIndex-1]?.representative};
+  nativeEntryEnabled:!nativePlacement||!!director.frames[row.outputIndex-1]?.representative,
+  nativeDimensionEnabled:!hudFit||!!shot.representative,nativeReservedRail:!!hudFit};
  if(strictNativeOccupancy){
   // The preliminary overlay is used solely to isolate the actual pinned header raster.
   // Its cards are never saved or shown. Later frames reuse the independently checked mask.
@@ -432,6 +467,7 @@ async function compositeNative(row){
    headerMaskMaxY:headerMaxY,sourceHeight:height,padding:12,rawAlphaGuard:true};
   if(manifest.nativePlacementRegion&&JSON.stringify(manifest.nativePlacementRegion)!==JSON.stringify(proof))throw Error('Native popup region changes across frames');
   manifest.nativePlacementRegion=proof;
+  if(hudFit)floatingArgs.region=denseHudRail;
  }
  let floating=floatingHudOverlay({...floatingArgs,frame:f});
  if(floating.placement?.mode==='anchor-only'){
@@ -439,6 +475,7 @@ async function compositeNative(row){
   f=compact.frame;
   floating=floatingHudOverlay({...floatingArgs,hudEvidence:compact.evidence,frame:f});
  }
+ if(hudFit&&shot.representative&&dim&&!floating.popups.some(p=>p.kind==='dimensions'&&p.rect))throw Error('Dense representative dimensions unavailable in reserved rail '+row.step);
  if(visibilityReveal)visibilityReveal.calloutPlacement=floating.placement;
  if(strictNativeOccupancy){
   const q=manifest.nativePlacementRegion.region;
@@ -484,6 +521,7 @@ async function compositeNative(row){
  if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.startFrame=(row.outputIndex-1)*fps/director.fps;entry.endFrame=row.outputIndex*fps/director.fps;entry.actualCamera=row.captureKind==='hold'?null:row.actualCamera;
  if(captureHold){Object.assign(entry,{captureKind:row.captureKind,captureRef:row.captureRef,effectiveCamera:row.actualCamera,
   ...(row.rawHoldFile?{rawHoldFile:row.rawHoldFile}:{})});}
+ if(hudFit)entry.hudFit=hudFit;
  if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
  manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
  if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',captures);}

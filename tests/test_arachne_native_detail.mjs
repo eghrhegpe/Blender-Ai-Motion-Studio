@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {deriveNativeDetailCamera,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha} from '../scripts/arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid} from '../scripts/arachne_native_detail.mjs';
 const camera={eye:[5,6,7],target:[0,0,0],up:[0,1,0],projection:'perspective',fov:50,orthoHeight:10},bounds=[[1,0,2],[2.5,.04,2.2]];
 const diff=(a,b)=>a.map((x,i)=>x-b[i]),unit=v=>v.map(x=>x/Math.hypot(...v)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function check(camera,aspect){
@@ -99,4 +99,15 @@ test('tall native target fills portrait popover without shrinking overview',()=>
  assert.equal(transform.width,752);
  assert.equal(verifyReservedPanel({...detailPanelPosition,width:256,height:362},transform),true);
  assert.ok(crop[0]<=close[0]&&crop[1]<=close[1]&&crop[0]+crop[2]>=close[2]&&crop[1]+crop[3]>=close[3]);
+});
+
+test('dense chapter fit is stable from genuine opacity; detail eases from and back to the same base',()=>{
+ const raw=Buffer.alloc(1280*720*4,255);assert.equal(denseHudCoverage(raw),1);
+ raw.fill(0);assert.equal(denseHudCoverage(raw),0);assert.throws(()=>denseHudCoverage(raw,640,360));
+ assert.deepEqual(contextPoint([1280,720],denseHudContext),[1036,648]);
+ assert.ok(denseHudRail[0]-1036>=12);
+ assert.deepEqual(fitContextGrid([[-1280,-720,2560,1440],[-10,-50,-10,100]],denseHudContext),[[12,72,1036,648]]);
+ const t=Array.from({length:18},(_,i)=>detailTransitionForHold(i,18,true,denseHudContext));
+ assert.deepEqual(t[0].contextTransform,denseHudContext);assert.deepEqual(t[17].contextTransform,denseHudContext);
+ assert.equal(t[5].contextTransform.width,752);assert.deepEqual(t.slice(-4).map(v=>v.contextTransform),t.slice(0,4).reverse().map(v=>v.contextTransform));
 });
