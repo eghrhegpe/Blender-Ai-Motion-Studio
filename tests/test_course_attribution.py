@@ -15,7 +15,7 @@ from attribution_display import attribution_summary_text,render_attribution_deta
 class CourseAttributionTest(unittest.TestCase):
     def test_current_registry_has_all_courses_and_gallery_records(self):
         ids=a.ids_for_root(ROOT)
-        raw=json.loads((ROOT/a.INDEX).read_text())
+        raw=json.loads((ROOT/a.INDEX).read_text(encoding='utf-8'))
         # Existing registered rows persist even when a learner-facing course is hidden.
         self.assertLessEqual(set(raw['records']),ids)
         for cid in ('cup','skirt','n26-native-boots','n19','l0-pickup-procedural'):
@@ -34,6 +34,13 @@ class CourseAttributionTest(unittest.TestCase):
         self.assertEqual(rows['new'],a.default_record())
         self.assertNotIn('doubao-agent',attribution_summary_text(rows['x']))
         self.assertIn('首次入库（Git 署名）',render_attribution_details(rows['x']))
+
+    def test_gallery_ids_are_read_as_utf8(self):
+        with tempfile.TemporaryDirectory() as d:
+            gallery=Path(d)/'docs/media/arachne/catalog.json'
+            gallery.parent.mkdir(parents=True)
+            gallery.write_text(json.dumps({'works':[{'id':'n-中文'}]},ensure_ascii=False),encoding='utf-8')
+            self.assertEqual(a.ids_for_root(d),{'n-中文'})
 
     def test_known_creator_is_not_replaced_by_revision(self):
         first={'name':'Creator','model':'declared model version','source':'author attestation'}

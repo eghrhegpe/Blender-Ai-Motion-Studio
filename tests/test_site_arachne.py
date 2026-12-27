@@ -15,7 +15,7 @@ import site_arachne
 class ArachneGalleryTests(SiteBuildCase):
     def test_published_player_dependencies_and_course_separation(self):
         files = site_build.build(ROOT, use_releases=False)
-        data = json.loads((ROOT / site_arachne.CATALOG).read_text())
+        data = json.loads((ROOT / site_arachne.CATALOG).read_text(encoding="utf-8"))
         gallery = files["arachne/index.html"].decode()
         home = files["index.html"].decode()
         receipt = json.loads(files["site-manifest.json"])
@@ -49,7 +49,7 @@ class ArachneGalleryTests(SiteBuildCase):
             self.assertEqual(re.findall(r'<script src="([^"]+)">', derived),
                              ["lesson-steps.js","player.js","../../../../arachne/scene-player.js"])
             self.assertIn("var(--primary)", files["arachne/scene-player.css"].decode())
-            theme = json.loads((ROOT/"engine/themes/studio.json").read_text())
+            theme = json.loads((ROOT/"engine/themes/studio.json").read_text(encoding="utf-8"))
             self.assertIn("--primary:"+theme["colors"]["primary"], files["arachne/scene-theme.css"].decode())
             self.assertNotIn(f"practice/{wid}/index.html", files)
         self.assertIn("GUI", gallery)

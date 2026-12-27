@@ -405,6 +405,11 @@ class Plan:
                     return rel_url(out, learner_target) + ("#" + anchor if sep else "")
             target_out = self.out_for(repo_path, want_dir)
             if target_out is None:
+                # Source exercises live in Git and are not copied into the static site.
+                repository = self.manifest.get("repository")
+                if repository and repo_path in {"scripts/course_sources", "scripts/course_sources/README.md"}:
+                    kind = "tree" if want_dir else "blob"
+                    return f"https://github.com/{repository}/{kind}/master/{repo_path}" + ("#" + anchor if sep else "")
                 return raw
             url = rel_url(out, target_out)
             return url + ("#" + anchor if sep else "")

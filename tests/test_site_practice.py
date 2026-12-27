@@ -206,7 +206,7 @@ class SitePracticeContractTest(SiteBuildCase):
     def test_shared_release_preserves_verified_player_and_poster_without_resplitting(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
-            cfg = json.loads((root / "site.json").read_text())
+            cfg = json.loads((root / "site.json").read_text(encoding="utf-8"))
             cfg["practice"]["split_viewer"] = True
             (root / "site.json").write_text(json.dumps(cfg), encoding="utf-8")
             self.online_entry(root, "chair", "V1")
@@ -215,13 +215,13 @@ class SitePracticeContractTest(SiteBuildCase):
             style = '<style id="shared-film-fit">video#v{object-fit:contain}</style>'
             shared_html = legacy_html.replace("<header>", style+"<header>", 1).replace(
                 'poster="cover.jpg"', 'poster="cover-source.png"', 1)
-            (folder / "index.html").write_text(shared_html, encoding="utf-8")
+            (folder / "index.html").write_bytes(shared_html.encode("utf-8"))
             for name, value in (("cover-source.png", b"exact frame"),
                                 ("cover.jpg", b"jpeg derivative"),
                                 ("silent.mp4", b"silent")):
                 (folder / name).write_bytes(value)
             h = lambda name: sha256((folder / name).read_bytes()).hexdigest()
-            receipt = json.loads((folder / "build-inputs.json").read_text())
+            receipt = json.loads((folder / "build-inputs.json").read_text(encoding="utf-8"))
             receipt["course_sha256"] = sha256(
                 (root / "courses/chair/chair.json").read_bytes()).hexdigest()
             receipt["presentation"] = {"renderer":"shared", "dependencies":{"tools/f.py":"a"*64},
@@ -273,7 +273,7 @@ class SitePracticeContractTest(SiteBuildCase):
             # style marker; never guess publication mode from HTML or poster name.
             receipt.pop("presentation")
             (folder / "build-inputs.json").write_text(json.dumps(receipt))
-            (folder / "index.html").write_text(legacy_html.replace("<header>", style+"<header>", 1))
+            (folder / "index.html").write_text(legacy_html.replace("<header>", style+"<header>", 1), encoding="utf-8")
             (tag_dir / "index.html").write_bytes((folder / "index.html").read_bytes())
             legacy = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
             releases_index.write_index(index_path, releases_index.upsert(releases_index.empty_index(), legacy))
@@ -286,7 +286,7 @@ class SitePracticeContractTest(SiteBuildCase):
     def test_pages_original_media_policy_derives_only_verified_ordinary_players(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
-            cfg = json.loads((root / "site.json").read_text())
+            cfg = json.loads((root / "site.json").read_text(encoding="utf-8"))
             cfg["practice"]["split_viewer"] = True
             (root / "site.json").write_text(json.dumps(cfg), encoding="utf-8")
             self.online_entry(root, "chair", "V1")
@@ -326,7 +326,7 @@ class SitePracticeContractTest(SiteBuildCase):
                           files["learn/chair/index.html"].decode())
             # Match the source to enable normal split output, but keep the
             # separate policy hash path; do not change the split bundle fingerprint.
-            receipt = json.loads((folder / "build-inputs.json").read_text())
+            receipt = json.loads((folder / "build-inputs.json").read_text(encoding="utf-8"))
             receipt["course_sha256"] = sha256((root / "courses/chair/chair.json").read_bytes()).hexdigest()
             (folder / "build-inputs.json").write_text(json.dumps(receipt))
             entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
@@ -351,7 +351,7 @@ class SitePracticeContractTest(SiteBuildCase):
     def test_published_counts_do_not_follow_newer_course_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
-            cfg = json.loads((root / "site.json").read_text())
+            cfg = json.loads((root / "site.json").read_text(encoding="utf-8"))
             cfg["practice"]["split_viewer"] = True
             (root / "site.json").write_text(json.dumps(cfg), encoding="utf-8")
             entry = self.online_entry(root, "chair", "V1")
@@ -359,7 +359,7 @@ class SitePracticeContractTest(SiteBuildCase):
             legacy = self._split_legacy_html(root, "chair")
             (folder / "index.html").write_text(legacy, encoding="utf-8")
             source = root / "courses/chair/chair.json"
-            receipt = json.loads((folder / "build-inputs.json").read_text())
+            receipt = json.loads((folder / "build-inputs.json").read_text(encoding="utf-8"))
             receipt["course_sha256"] = sha256(source.read_bytes()).hexdigest()
             (folder / "build-inputs.json").write_text(json.dumps(receipt))
             entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
@@ -375,7 +375,7 @@ class SitePracticeContractTest(SiteBuildCase):
                 subprocess.run(["git", "-C", str(root), "config", key, value], check=True)
             subprocess.run(["git", "-C", str(root), "add", "courses/chair/chair.json"], check=True)
             subprocess.run(["git", "-C", str(root), "commit", "-qm", "old course"], check=True)
-            data = json.loads(source.read_text())
+            data = json.loads(source.read_text(encoding="utf-8"))
             data["chapters"].append({"title": "新版", "steps": [{"cmd": "S Z 0.5", "title": "新步骤"}]})
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             files = site_build.build(root, use_releases=False, release_assets=assets.parent)
@@ -403,7 +403,7 @@ class SitePracticeContractTest(SiteBuildCase):
     def test_pages_artifact_source_identity_is_not_a_version_alias(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
-            cfg = json.loads((root / "site.json").read_text())
+            cfg = json.loads((root / "site.json").read_text(encoding="utf-8"))
             cfg["practice"]["split_viewer"] = True
             (root / "site.json").write_text(json.dumps(cfg))
             source = root / "courses/chair/chair.json"
@@ -412,7 +412,7 @@ class SitePracticeContractTest(SiteBuildCase):
             folder = root / "staging/chair-V1"
             legacy = self._split_legacy_html(root, "chair").encode()
             (folder / "index.html").write_bytes(legacy)
-            receipt = json.loads((folder / "build-inputs.json").read_text())
+            receipt = json.loads((folder / "build-inputs.json").read_text(encoding="utf-8"))
             receipt["course_sha256"] = expected
             (folder / "build-inputs.json").write_text(json.dumps(receipt))
             entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")

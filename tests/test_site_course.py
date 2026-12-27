@@ -20,7 +20,7 @@ class SiteCourseContractTest(SiteBuildCase):
         cid = "quarry-procedural"
         root=ROOT
         source=root/"courses"/cid/f"{cid}.json"
-        registry=json.loads((root/"releases.index.json").read_text())
+        registry=json.loads((root/"releases.index.json").read_text(encoding="utf-8"))
         row=next(x for x in registry["artifacts"] if x["course"]==cid)
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),row["course_sha256"])
         _,_,displays,metas=course_library.load_catalog(root/"courses")

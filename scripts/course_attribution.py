@@ -96,7 +96,7 @@ def ids_for_root(root):
     ids={p.stem for p in course_catalog.source_paths(courses)}
     ids.update(p.stem for p in courses.glob('*/*.json') if p.stem==p.parent.name)
     gallery=root/'docs/media/arachne/catalog.json'
-    if gallery.is_file(): ids.update(x['id'] for x in json.loads(gallery.read_text())['works'])
+    if gallery.is_file(): ids.update(x['id'] for x in json.loads(gallery.read_text(encoding='utf-8'))['works'])
     return ids
 
 

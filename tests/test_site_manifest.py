@@ -41,7 +41,7 @@ class SiteManifestContractTest(SiteBuildCase):
                 target = (posixpath.normpath(posixpath.join(posixpath.dirname(rel), unquote(parts.path)))
                           if parts.path else rel)
                 checked += 1
-                self.assertIn(target, first, f"{rel} -> {href}: target missing")
+                self.assertTrue(target in first, f"{rel} -> {href}: target missing ({target})")
                 if parts.fragment and target.endswith(".html"):
                     self.assertIn(unquote(parts.fragment), pages[target][0], f"{rel} -> {href}: anchor missing")
         self.assertGreater(checked, 200)

@@ -155,7 +155,7 @@ def validate_manifest(data, origin=INDEX):
             if not good:
                 _fail(origin, f"{where}.cover_provenance must bind the title frame and exact registered media")
         for name, meta in assets.items():
-            if not isinstance(name, str) or "/" in name or name in (".", ".."):
+            if not isinstance(name, str) or "/" in name or "\\" in name or name in (".", ".."):
                 _fail(origin, f"{where}.assets has an unsafe file name: {name!r}")
             if not isinstance(meta, dict) or set(meta) != {"sha256", "size"}:
                 _fail(origin, f"{where}.assets[{name!r}] must be {{sha256, size}}")

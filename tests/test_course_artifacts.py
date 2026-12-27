@@ -68,6 +68,14 @@ class CourseArtifactsTest(unittest.TestCase):
             self.assertEqual(entries["goblet"]["release_url"], f"{base}/tag/course-goblet-V2")
             self.assertEqual(set(entries["goblet"]["assets"]), set(FILES))
 
+            for unsafe in ("..\\escape.mp4", "folder\\video.mp4"):
+                bad = copy.deepcopy(manifest)
+                artifact = bad["artifacts"][0]
+                artifact["assets"][unsafe] = artifact["assets"].pop("lesson.mp4")
+                artifact["viewer"]["video"] = unsafe
+                with self.assertRaisesRegex(ValueError, "unsafe file name"):
+                    course_artifacts.validate_manifest(bad)
+
             older = copy.deepcopy(manifest["artifacts"][0])
             older["version"] = "V1"
             manifest["artifacts"].append(older)
