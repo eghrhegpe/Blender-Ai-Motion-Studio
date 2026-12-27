@@ -12402,6 +12402,67 @@
     },
     {
       "kind": "source-viewer-v1",
+      "course": "opus-atelier",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-opus-atelier-V1"
+      },
+      "viewer": {
+        "html": "index.html"
+      },
+      "assets": {
+        "LICENSE.upstream": {
+          "sha256": "27efc63b7be9b659fe961186d1c54ecd79ad17bab9d7c21e84d2d1d494189e4b",
+          "size": 1066
+        },
+        "checksums.json": {
+          "sha256": "0a082647c5270cb987b35766dc53f12ddaa629faeaf90ed271afc3200d14ed47",
+          "size": 689
+        },
+        "course.json": {
+          "sha256": "3734f569b8c6febb4ba9244e17ab170fe8ae6592097b86474fe730fbb81b3bcf",
+          "size": 25549
+        },
+        "geometry.json": {
+          "sha256": "7acff889b63a50d3bb82f21cc08dc06d48e32c79adb6bb828b5b3d3fee6f266d",
+          "size": 99663
+        },
+        "index.html": {
+          "sha256": "bacd9e2aa524a694f92a4affb0388c85181030b0a18df8e2aac1ad1247ab0794",
+          "size": 14775
+        },
+        "interior.html": {
+          "sha256": "d410b3c6bd86bb50901be41f75b7dec242ef8453f593eba08ba24c9dd2b6cbe1",
+          "size": 1401456
+        },
+        "lesson.html": {
+          "sha256": "f7c74f22f59aed1cc550986c96fe277b6a091aa9259bdf76e4ae0f2d8d110bff",
+          "size": 1121783
+        },
+        "source.json": {
+          "sha256": "e11737e90edbb5e43bfe7feaa44b12eb5205da3423831206c56618fbd7a976e0",
+          "size": 2767
+        },
+        "stages.md": {
+          "sha256": "7360902bd8e00439b1b9560a1d13c3817d9efc160b776fb4f3c9a886104361c4",
+          "size": 13171
+        }
+      },
+      "attachments": [
+        "LICENSE.upstream",
+        "checksums.json",
+        "course.json",
+        "geometry.json",
+        "interior.html",
+        "lesson.html",
+        "source.json",
+        "stages.md"
+      ]
+    },
+    {
+      "kind": "source-viewer-v1",
       "course": "opus-park",
       "version": "V1",
       "source": {
