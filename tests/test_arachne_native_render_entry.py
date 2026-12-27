@@ -30,7 +30,7 @@ class NativeRenderEntry(unittest.TestCase):
         self.check_rejected(["--mode","directed-proof","--camera-plan","missing","--capture-hold","1","--anchor-probe","1"],"Capture hold requires explicit isolated directed proof")
 
 class DirectedPlanMatrix(unittest.TestCase):
-    def run_matrix(self,source,render=False,annex=False,mutate=None,chapter_start=0,intro=False,anchor_probe="",hold_ab=False,glass=False,capture_hold=False,capture_cost=False,capture_scale=False):
+    def run_matrix(self,source,render=False,annex=False,mutate=None,chapter_start=0,intro=False,anchor_probe="",hold_ab=False,glass=False,capture_hold=False,capture_cost=False,capture_scale=False,production=False):
         text=WORKFLOW.read_text(encoding='utf-8')
         code=textwrap.dedent(text.split("          python - <<'PYPLAN'\n",1)[1].split("\n          PYPLAN",1)[0])
         with tempfile.TemporaryDirectory() as td:
@@ -48,7 +48,7 @@ class DirectedPlanMatrix(unittest.TestCase):
             (d/"chapter-index.json").write_text(json.dumps(idx))
             out=root/"outputs"
             result=subprocess.run([sys.executable,"-c",code],env={**os.environ,"SCENE":source+"-all-chapters",
-                                  "RENDER_ALL":str(render).lower(),"CHAPTER_START":str(chapter_start),"INTRO_ONLY":str(intro).lower(),"ANCHOR_PROBE":anchor_probe,"HOLD_AB_PROBE":str(hold_ab).lower(),"CAPTURE_HOLD":str(capture_hold).lower(),"CAPTURE_COST_PROBE":str(capture_cost).lower(),"CAPTURE_SCALE_PROBE":str(capture_scale).lower(),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
+                                  "PRODUCTION":str(production).lower(),"RENDER_ALL":str(render).lower(),"CHAPTER_START":str(chapter_start),"INTRO_ONLY":str(intro).lower(),"ANCHOR_PROBE":anchor_probe,"HOLD_AB_PROBE":str(hold_ab).lower(),"CAPTURE_HOLD":str(capture_hold).lower(),"CAPTURE_COST_PROBE":str(capture_cost).lower(),"CAPTURE_SCALE_PROBE":str(capture_scale).lower(),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
             return result,dict(line.split("=",1) for line in out.read_text(encoding='utf-8').splitlines()) if out.exists() else {}
     def test_plan_only_has_all_director_ranges_no_release(self):
         ret,values=self.run_matrix("n20")
@@ -62,6 +62,28 @@ class DirectedPlanMatrix(unittest.TestCase):
         self.assertEqual(values["render"],"true")
         self.assertEqual(values["combine"],"true")
         self.assertEqual(values["scene"],"n20")
+    def test_production_explicitly_selects_all_native_chapters_and_one_title(self):
+        from unittest.mock import patch
+        # The official job's inherited environment must not affect fixtures.
+        with patch.dict(os.environ, {"PRODUCTION":"true","SCENE":"n19-all-chapters","RENDER_ALL":"true"}):
+            ret,values=self.run_matrix("n20")
+            self.assertEqual(ret.returncode,0,ret.stderr)
+            self.assertEqual((values["render"],values["combine"]),("false","false"))
+            self.assertFalse(any(row.get("intro") for row in json.loads(values["matrix"])["include"]))
+            ret,values=self.run_matrix("n19",render=True,production=True)
+            self.assertEqual(ret.returncode,0,ret.stderr)
+            self.assertEqual((values["render"],values["combine"]),("true","true"))
+            rows=json.loads(values["matrix"])["include"]
+            self.assertEqual([(row["start"],row["end"]) for row in rows],[(1,2),(3,4),(0,0)])
+            self.assertEqual(rows[-1],{"scene":"n19","start":0,"end":0,"id":"n19-intro","intro":True})
+            for source,kwargs in (("n20",{"render":True}),("n21",{"render":True}),
+                                  ("n19",{}),("n19",{"chapter_start":3}),
+                                  ("n19",{"intro":True}),("n19",{"hold_ab":True,"chapter_start":3}),
+                                  ("n19",{"capture_hold":True,"chapter_start":3})):
+                ret,values=self.run_matrix(source,production=True,**kwargs)
+                self.assertNotEqual(ret.returncode,0)
+                self.assertEqual(values,{})
+
     def test_one_chapter_renders_without_combining_or_registering_full_scene(self):
         ret,values=self.run_matrix("n20",chapter_start=3)
         self.assertEqual(ret.returncode,0,ret.stderr)
