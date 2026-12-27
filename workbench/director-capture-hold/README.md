@@ -129,3 +129,27 @@ IPC and the host callback. Do not sum nested buckets or infer causality
 from wall time across unrelated cloud runners.
 
 Local microbenchmark: `node workbench/director-capture-hold/benchmark-hud-cache.mjs <dense-proof-dir> <pinned-lesson-visuals.mjs>`. It alternates uncached/cached/cached/uncached across the same retained fitted key and held rows, checks output PNG, mask and header hashes, and measures exact header/background/occupancy reuse. Its isolated background is grid-free; it does not benchmark native capture or the complete semantic HUD. On the N19 118-row sample at 8050bf9, local runs were 13.63/11.83s uncached versus 6.50/6.16s cached, with identical output hashes in all four passes. The actual proof ZIP contained 59 duplicate native PNGs (25,358,957 uncompressed bytes). These are bounded observations, not a whole-film speed guarantee.
+
+## Native capture cost diagnostic (opt-in, proof only)
+
+Use the directed preview workflow for a single opaque chapter with
+`hold_ab_probe=true` and `capture_cost_probe=true`; no full film or release.
+The additional probe selects 6 representative and 4 growth original wide
+cameras evenly across the verified plan (N19 545–583: 545, 550, 552, 557,
+561, 568, 569, 574, 577, 583). It does not replace or sample the independent
+close-view camera. Existing hold A/B is still independently verified.
+
+Each selected camera executes A (original PNG), B (fence then original PNG),
+C (fence, twice read native RGBA, original PNG, separately encode fixed CPU
+RGBA in a 2D canvas), and A2 (original PNG) in the same native viewport and
+runner. The exact instance serialization method is temporarily wrapped and
+restored; pinned upstream runtime files and normal production path are not
+modified. CDP SystemInfo and actual viewport WebGL renderer identification
+are recorded. Independent verification rechecks native camera, prefix,
+triangles, all PNG and RGBA bytes, repeated GPU reads and raw/color/alpha
+comparability. It explicitly reports when raw and PNG decode are unequal.
+Pre-serialization time includes preparation, draw submission and camera
+notification; a diagnostic fence may shift completion time, and PNG data URL
+includes conversion/readback/base64. Separate 2D encoding is a control, not
+a claim of identical WebGL encoder internals. Never subtract timings as a
+causal GPU/PNG split when pixel or execution paths differ.

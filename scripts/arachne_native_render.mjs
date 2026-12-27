@@ -18,7 +18,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 const run=promisify(execFile),require=createRequire(import.meta.url);
-const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement','--material-annex-proof','--chapter-index','--anchor-probe','--hold-ab-probe','--capture-hold']);
+const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement','--material-annex-proof','--chapter-index','--anchor-probe','--hold-ab-probe','--capture-hold','--capture-cost-probe']);
 const argv=process.argv.slice(2),arg={};
 if(argv.length%2)throw Error('Expected flag/value pairs');
 for(let i=0;i<argv.length;i+=2){
@@ -31,6 +31,8 @@ if(arg['--mode']==='directed-proof'&&(!arg['--camera-plan']||arg['--seconds-per-
 if(arg['--mode']==='legacy-fixed'&&['--camera-plan','--detail-steps','--native-placement'].some(k=>Object.hasOwn(arg,k)))throw Error('Legacy fixed rendering does not accept directed arguments');
 if(arg['--anchor-probe']&&arg['--mode']!=='directed-proof')throw Error('Anchor probe is directed proof only');
 if(arg['--hold-ab-probe']&&(arg['--mode']!=='directed-proof'||arg['--anchor-probe']||arg['--chapter-index']||arg['--detail-steps']||arg['--native-placement']))throw Error('Hold A/B is isolated directed probe only');
+const captureCostEnabled=arg['--capture-cost-probe']==='1';
+if(Object.hasOwn(arg,'--capture-cost-probe')&&(!captureCostEnabled||!arg['--hold-ab-probe']))throw Error('Capture cost probe requires explicit isolated hold A/B mode');
 const captureHoldEnabled=arg['--capture-hold']==='1';
 if(Object.hasOwn(arg,'--capture-hold')&&(!captureHoldEnabled||arg['--mode']!=='directed-proof'||arg['--anchor-probe']||arg['--hold-ab-probe']))
  throw Error('Capture hold requires explicit isolated directed proof');
@@ -571,9 +573,33 @@ try{
  if(typeof launchRenderBrowser==='function')browser=await launchRenderBrowser({executablePath:chrome,args:browserArgs});
  else{const rr=createRequire(path.join(c,'package.json'));const {chromium}=rr('playwright-core');browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:chrome,args:browserArgs});}
  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
+ let captureCostSource=null,cdpGPU=null;
+ if(captureCostEnabled){
+  captureCostSource=await fs.readFile(new URL('../workbench/director-capture-hold/capture-cost.mjs',import.meta.url),'utf8');
+  const session=await browser.newBrowserCDPSession();
+  try{const info=await session.send('SystemInfo.getInfo');cdpGPU={gpu:info.gpu,modelName:info.modelName,modelVersion:info.modelVersion};}
+  finally{await session.detach();}
+  manifest.captureCostRows=[];await fs.mkdir(path.join(out,'capture-cost'));
+  await page.exposeFunction('saveCaptureCost',async row=>{
+   const prefix='capture-cost/'+String(row.planFrame).padStart(6,'0')+'-'+row.variant;
+   const png=Buffer.from(row.data.split(',')[1],'base64');
+   const meta=await sharp(png).metadata();
+   if(meta.format!=='png'||!meta.hasAlpha||meta.width!==width||meta.height!==height)throw Error('Capture cost PNG extent mismatch');
+   const pngFile=prefix+'.png';await fs.writeFile(path.join(out,pngFile),png);
+   const evidence={pngFile,pngSha256:sha(png)};
+   if(row.variant==='C'){
+    const raw=Buffer.from(row.raw,'base64'),fixed=Buffer.from(row.fixedPng.split(',')[1],'base64');
+    if(raw.length!==width*height*4)throw Error('Capture cost raw extent mismatch');
+    const rawFile=prefix+'.rgba',fixedFile=prefix+'-fixed.png';
+    await fs.writeFile(path.join(out,rawFile),raw);await fs.writeFile(path.join(out,fixedFile),fixed);
+    Object.assign(evidence,{rawFile,rawSha256:sha(raw),fixedFile,fixedSha256:sha(fixed)});
+   }
+   delete row.data;delete row.raw;delete row.fixedPng;manifest.captureCostRows.push({...row,...evidence});
+  });
+ }
  const html=await fs.readFile(path.join(c,'public/paint.html'),'utf8'),map=html.match(/<script type="importmap">.*?<\/script>/s)?.[0];if(!map)throw Error('Missing native importmap');
  const anchorGridSource=await fs.readFile(new URL('./arachne_anchor_grid.mjs',import.meta.url),'utf8');
- await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname==='/anchor-grid.mjs')return route.fulfill({contentType:'text/javascript',body:anchorGridSource});if(u.pathname==='/native-capture')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#24343c}</style><body></body>'});return route.continue();});
+ await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(captureCostSource&&u.pathname==='/capture-cost.mjs')return route.fulfill({contentType:'text/javascript',body:captureCostSource});if(u.pathname==='/anchor-grid.mjs')return route.fulfill({contentType:'text/javascript',body:anchorGridSource});if(u.pathname==='/native-capture')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#24343c}</style><body></body>'});return route.continue();});
  if(holdAB)await page.exposeFunction('saveHoldABCapture',async row=>{
   const expected=[...holdAB.selectedRows.map(r=>['A',r]),...holdAB.selectedRows.filter(r=>r.disposition==='native-capture').map(r=>['B',r])][manifest.frames.length];
   if(!expected||row.pass!==expected[0]||row.planFrame!==expected[1].planFrame||row.step!==expected[1].sourceStep)throw Error('Hold A/B actual capture order mismatch');
@@ -635,7 +661,7 @@ try{
  });
  await page.goto(base+'/native-capture');
  const t=performance.now();
- const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy,probeShots,holdAB,captureHold})=>{
+ const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy,probeShots,holdAB,captureHold,captureCostEnabled,cdpGPU})=>{
   const {verifiedProjectedGridAnchor}=await import('/anchor-grid.mjs');
   const [{createViewport},{packCamera},paint,THREE]=await Promise.all([import('/viewport3d.mjs'),import('/animation-view.mjs'),import('/sequence-paint.mjs'),import('three')]);
   const doc=await(await fetch('/api/projects/'+encodeURIComponent(project))).json();
@@ -808,7 +834,25 @@ try{
      }
      passes.push({pass,warmupCaptures:1,warmupMs,wallMs:performance.now()-passStart});
     }
-    return {loadMs,projectRevision:doc.revision,holdABOutputs:outputs,holdABPasses:passes,
+    let captureCost=null;
+    if(captureCostEnabled){
+     const {selectCostFrames,viewportContext,measureNativeCapture}=await import('/capture-cost.mjs');
+     const selectedFrames=selectCostFrames(director.frames),{canvas,gl,backend}=viewportContext(host,width,height);
+     // Warm one actual sample; then interleave unmodified serialization and
+     // fenced / readback controls at each exact original camera.
+     const warm=prepare(selectedFrames[0]);view.capture();checkAfter(selectedFrames[0],warm);
+     for(const i of selectedFrames){
+      for(const variant of ['A','B','C','A2']){
+       const before=prepare(i),r=measureNativeCapture(view,canvas,gl,variant==='A2'?'A':variant,width,height);
+       const {after,actualCamera}=checkAfter(i,before),n=director.frames[i].sourceStep;
+       let rawBase64=null;if(r.raw){let binary='';for(let p=0;p<r.raw.length;p+=32768)binary+=String.fromCharCode(...r.raw.subarray(p,p+32768));rawBase64=btoa(binary);}
+       await window.saveCaptureCost({planFrame:i,variant,step:n,actualCamera,visibleNames:names.slice(0,n).filter(v=>after.byName.has(v)),triangles:triangleCount(after),
+        data:r.data,raw:rawBase64,fixedPng:r.fixedPng,metrics:r.metrics,repeatEqual:r.repeatEqual,pack:r.pack,hookCount:r.hookCount});
+      }
+     }
+     captureCost={selectedFrames,backend,cdpGPU,scope:'actual original wide cameras only; no detail camera or publication claim'};
+    }
+    return {loadMs,projectRevision:doc.revision,holdABOutputs:outputs,holdABPasses:passes,...(captureCostEnabled?{captureCost}:{}),
             scope:'actual A and B independent native captures; held B outputs refer to earlier true captures only; no video'};
    }
    const schedule=probeShots??(director?director.frames:Array.from({length:end-start+1},(_,i)=>({sourceStep:start+i})));
@@ -920,7 +964,7 @@ await writeTimedFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideG
    const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;
    return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof,phaseTiming};
   }finally{view.dispose();host.remove();}
- },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director,detailSteps,probeShots,holdAB,captureHold,interiorPolicy:director?.visibilityClose?.policy===VISIBILITY_PAIR_POLICY?{name:INTERIOR_ANCHOR_POLICY,radius:INTERIOR_RADIUS}:null});
+ },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director,detailSteps,probeShots,holdAB,captureHold,captureCostEnabled,cdpGPU,interiorPolicy:director?.visibilityClose?.policy===VISIBILITY_PAIR_POLICY?{name:INTERIOR_ANCHOR_POLICY,radius:INTERIOR_RADIUS}:null});
  if(manifest.frames.length!==(holdAB?holdAB.expectedA+holdAB.expectedB:probeShots?.length??captures))throw Error('Missing logical frame outputs');
  if(captureHold&&(manifest.captureSampling.nativeCaptures!==captureHold.plannedNativeCaptures||manifest.captureSampling.heldFrames!==captureHold.heldPlanFrames))throw Error('Native capture/held counts differ from plan');
  manifest.provenance.native=result;manifest.hostTiming=hostTiming;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/(holdAB?manifest.renderedSteps:probeShots?.length??count);if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/(holdAB?manifest.frames.length:probeShots?.length??captures);

@@ -14,6 +14,8 @@ class NativeRenderEntry(unittest.TestCase):
                               stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=20)
         self.assertNotEqual(result.returncode,0)
         self.assertIn(reason,result.stderr)
+    def test_cost_probe_rejects_normal_render(self):
+        self.check_rejected(["--mode","directed-proof","--camera-plan","missing","--capture-cost-probe","1"],"Capture cost probe requires explicit isolated hold A/B")
     def test_without_mode_or_plan_never_selects_fixed(self):
         self.check_rejected(["--input","missing"],"Explicit --mode legacy-fixed or directed-proof required")
         self.check_rejected(["--mode","directed-proof","--input","missing"],"Directed proof requires --camera-plan")
@@ -28,7 +30,7 @@ class NativeRenderEntry(unittest.TestCase):
         self.check_rejected(["--mode","directed-proof","--camera-plan","missing","--capture-hold","1","--anchor-probe","1"],"Capture hold requires explicit isolated directed proof")
 
 class DirectedPlanMatrix(unittest.TestCase):
-    def run_matrix(self,source,render=False,annex=False,mutate=None,chapter_start=0,intro=False,anchor_probe="",hold_ab=False,glass=False,capture_hold=False):
+    def run_matrix(self,source,render=False,annex=False,mutate=None,chapter_start=0,intro=False,anchor_probe="",hold_ab=False,glass=False,capture_hold=False,capture_cost=False):
         text=WORKFLOW.read_text(encoding='utf-8')
         code=textwrap.dedent(text.split("          python - <<'PYPLAN'\n",1)[1].split("\n          PYPLAN",1)[0])
         with tempfile.TemporaryDirectory() as td:
@@ -46,7 +48,7 @@ class DirectedPlanMatrix(unittest.TestCase):
             (d/"chapter-index.json").write_text(json.dumps(idx))
             out=root/"outputs"
             result=subprocess.run([sys.executable,"-c",code],env={**os.environ,"SCENE":source+"-all-chapters",
-                                  "RENDER_ALL":str(render).lower(),"CHAPTER_START":str(chapter_start),"INTRO_ONLY":str(intro).lower(),"ANCHOR_PROBE":anchor_probe,"HOLD_AB_PROBE":str(hold_ab).lower(),"CAPTURE_HOLD":str(capture_hold).lower(),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
+                                  "RENDER_ALL":str(render).lower(),"CHAPTER_START":str(chapter_start),"INTRO_ONLY":str(intro).lower(),"ANCHOR_PROBE":anchor_probe,"HOLD_AB_PROBE":str(hold_ab).lower(),"CAPTURE_HOLD":str(capture_hold).lower(),"CAPTURE_COST_PROBE":str(capture_cost).lower(),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
             return result,dict(line.split("=",1) for line in out.read_text(encoding='utf-8').splitlines()) if out.exists() else {}
     def test_plan_only_has_all_director_ranges_no_release(self):
         ret,values=self.run_matrix("n20")
@@ -101,6 +103,13 @@ class DirectedPlanMatrix(unittest.TestCase):
         self.assertIn("matrix.intro != true && !matrix.anchor_probe && !matrix.hold_ab_probe",text)
         self.assertIn("native-hold-ab-",text)
 
+    def test_capture_cost_requires_hold_ab_only(self):
+        ret,values=self.run_matrix("n19",chapter_start=3,hold_ab=True,capture_cost=True)
+        self.assertEqual(ret.returncode,0,ret.stderr)
+        self.assertEqual(values["combine"],"false")
+        self.assertTrue(json.loads(values["matrix"])["include"][0]["capture_cost_probe"])
+        ret,values=self.run_matrix("n19",chapter_start=3,capture_cost=True)
+        self.assertNotEqual(ret.returncode,0); self.assertEqual(values,{})
     def test_capture_hold_is_never_a_release_matrix(self):
         ret,values=self.run_matrix("n19",chapter_start=3,capture_hold=True)
         self.assertEqual(ret.returncode,0,ret.stderr)
