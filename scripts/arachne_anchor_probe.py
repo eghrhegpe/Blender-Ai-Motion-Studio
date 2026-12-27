@@ -9,6 +9,54 @@ from arachne_director_plan import verify_teaching_plan
 from arachne_glb_bounds import verified_document
 from arachne_director_verify import _camera_check,_prefix_triangles,_planned_range
 
+def verify_dimension_popup(f,step,im,cm):
+    """Separate visible teaching information from a successful locator ray."""
+    dims=[p for p in f.get('hud',{}).get('popups',[]) if p.get('kind')=='dimensions']
+    if not dims:return False
+    require(len(dims)==1,'duplicate dimensions receipt')
+    d=dims[0];rect=d['rect']
+    if rect is None:
+        require(d['mode']=='suppressed-no-safe-space','invalid missing dimensions mode')
+        return False
+    w,h=im.size
+    require(len(rect)==4 and all(type(v) is int for v in rect),'invalid dimensions rectangle')
+    l,t,r,b=rect
+    region=f['hud']['nativePopupRegion']['region']
+    require(region[0]<=l<r<=region[2] and region[1]<=t<b<=region[3],'dimensions outside measured header region')
+    alpha=im.getchannel('A').crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12)))
+    require(alpha.getbbox() is None,'dimension rail overlaps real native alpha')
+    if d.get('layout')=='compact-native-dimension-rail':
+        q=d['compact'];title=q['titleLines'];values=q['valueLines']
+        require(r-l==122 and b-t==20+21*(len(title)+len(values)) and q['sourceScale']==1 and q['minFontPx']==15
+                and q['guardPaddingPx']==12 and all(0<len(row)<=7 for row in title+values),'invalid compact dimension rail')
+        match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?',d['sourceValue'])
+        require(match and all(abs(float(x)-y)<=.00005001 for x,y in zip(match.groups()[:3],step['params']['size'],strict=True)),
+                'dimensions no longer match archived native parameters')
+        for val,key in zip(match.groups()[3:],('bevel','radius'),strict=True):
+            v=step['params'].get(key)
+            require((val is None and not (v and v>0)) or (val is not None and v and abs(float(val)-v)<=.00005001),'dimension modifier changed')
+        if q.get('axisBasis')=='native Y-up':
+            require(values[:4]==['Y-up m',*['XYZ'[i]+x for i,x in enumerate(match.groups()[:3])]],'native axes changed')
+            expected=[]
+            for label,val in zip(('圆角','轮廓半径'),match.groups()[3:],strict=True):
+                if val is not None: expected.extend([label+val] if len(label+val)<=7 else [label,val])
+            require(values[4:]==expected,'modifier rows omit source values')
+        elif q.get('axisBasis')=='candidate Z-up':
+            c=re.fullmatch(r'XYZ ([^ ]+) / ([^ ]+) / ([^ ]+) m',d['value'].removeprefix('候选尺寸 · Z-up '))
+            require(c and values==['Z-up m',*['XYZ'[i]+x for i,x in enumerate(c.groups())]] and
+                    all(abs(float(x)-y)<=.00000051 for x,y in zip(c.groups(),step['gui']['dimensionsXYZ_Zup_m'],strict=True)),'candidate axes changed')
+        else:
+            value=d['value'].removeprefix('候选尺寸 · Z-up ') if d.get('placementScope') else d['value']
+            require(''.join(values).replace(' ','')==value.replace(' ',''),'wrapped dimensions omit data')
+        # A receipt alone is not enough: each card row contains real bright
+        # glyph pixels in the actual composite, away from card border/accent.
+        rgb=cm.convert('RGB')
+        for i in range(len(title)+len(values)):
+            crop=rgb.crop((l+9,t+5+i*21,r-4,min(b,t+25+i*21)))
+            bright=sum(R>=70 and G>=115 and B>=100 for R,G,B in crop.getdata())
+            require(bright>=5,'dimension rail row has no visible rendered glyph')
+    return True
+
 def verify(input_dir,render,selector):
     data,proof,total,digests=source(input_dir)
     planfile=input_dir/'camera-plan.json'
@@ -54,12 +102,13 @@ def verify(input_dir,render,selector):
                         abs(x-math.floor(x)-.5)<1e-5 and abs(y-math.floor(y)-.5)<1e-5,'invalid fallback pixel center')
                 require(im.getpixel((math.floor(x),math.floor(y)))[3]>0,'fallback anchor not present in native raster')
             else:require(method is None,'false anchor method')
-        results.append(dict(step=step,frame=i,legacy=old is not None,new=a is not None,method=method))
+            dimension=verify_dimension_popup(f,s,im,cm)
+        results.append(dict(step=step,frame=i,legacy=old is not None,new=a is not None,method=method,dimensionVisible=dimension))
     require(m['probeFrames']==[r['frame'] for r in results],'probe plan frame identity changed')
     return dict(schema='arachne-native-anchor-probe-report-v1',publicReleaseEligible=False,steps=requested,
                 recovered=sum(not r['legacy'] and r['new'] for r in results),
                 unchanged=sum(r['legacy'] and r['new'] for r in results),
-                stillMissing=sum(not r['new'] for r in results),results=results)
+                stillMissing=sum(not r['new'] for r in results),dimensionVisible=sum(r['dimensionVisible'] for r in results),results=results)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--input',type=Path,required=True);p.add_argument('--render',type=Path,required=True);p.add_argument('--steps',required=True)
     a=p.parse_args();r=verify(a.input,a.render,a.steps);(a.render/'anchor-probe-report.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))

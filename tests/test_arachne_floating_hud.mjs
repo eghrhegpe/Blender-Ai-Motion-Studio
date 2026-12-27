@@ -43,3 +43,32 @@ test('floating native popup routes are explicit, never confirmed; true no-anchor
  const noDim=floatingHudOverlay({...options,sourceStep:null,dimension:''});
  assert(!noDim.popups.some(p=>p.kind==='dimensions'));
 });
+
+test('dense native dimensions reflow in a 122px rail with unchanged model scale and truthful axis values', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
+ const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
+ const plan={W:1280,H:720,fps:24,frames:{length:2},chapters:[],visual:{title:'Test',credit:'Arachne',theme:'Fixture'}};
+ const sourceStep={...step,params:{...step.params,size:[.133,.278,.2119],bevel:.001}};
+ const frame={kind:'operation',index:0,phase:1,confirmed:true,active:null,op:{title:'新增 圆角立方体',keys:[],detail:''}};
+ const compact=compactHud(frame,{nativeSource:true,sourceStep});
+ const raw=Buffer.alloc(1280*720*4);
+ // Real alpha guard: dense model begins x=160, leaving only a narrow 122px
+ // left rail after 12px halo and x=24 outer margin.
+ for(let y=80;y<720;y++)for(let x=160;x<1280;x++)raw[(y*1280+x)*4+3]=255;
+ const occupied=alphaOccupancy(raw,1280,720);
+ const opts={overlay,frame:compact.frame,render:{anchors:{},grid:[]},plan,hudEvidence:compact.evidence,sourceStep,occupied,
+  region:[24,80,1256,666],nativePlacementEnabled:true,nativeEntryEnabled:true,strictNativeOccupancy:true};
+ const result=floatingHudOverlay(opts),d=result.popups.find(p=>p.kind==='dimensions');
+ assert.equal(d.mode,'floating-card');assert.equal(d.layout,'compact-native-dimension-rail');
+ assert.equal(d.sourceValue,'尺寸 0.133 × 0.278 × 0.2119 m · 圆角 0.001 m');
+ assert.deepEqual(d.compact.valueLines,['Y-up m','X0.133','Y0.278','Z0.2119','圆角0.001']);
+ assert.equal(d.compact.sourceScale,1);assert.equal(d.compact.minFontPx,15);assert.equal(d.compact.axisBasis,'native Y-up');
+ assert.equal(d.rect[2]-d.rect[0],122);assert.equal(occupied(d.rect),false);
+ assert.equal(d.anchor,null);assert(!String(result.svg).includes('<circle'));
+ assert.equal(result.header.operation,'');assert.equal(result.header.status,'');
+ assert(!String(result.svg).includes('>G</text>'));
+ const noRoom=floatingHudOverlay({...opts,occupied:()=>true});
+ assert.equal(noRoom.popups.find(p=>p.kind==='dimensions').mode,'suppressed-no-safe-space');
+ const open=floatingHudOverlay({...opts,occupied:()=>false});
+ assert.notEqual(open.popups.find(p=>p.kind==='dimensions').layout,'compact-native-dimension-rail');
+ assert.equal(open.popups.find(p=>p.kind==='dimensions').sourceValue,d.sourceValue);
+});

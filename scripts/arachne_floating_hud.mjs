@@ -64,6 +64,63 @@ function cardFragment(overlay,f,r,plan,label,secondary){
  const a=String(overlay({...base,active:0,activeLabel:label},rr,plan)),b=String(overlay(base,rr,plan));
  return nativeCalloutFragment(a,b,point);
 }
+// A dense native scene may have a narrow empty rail but no room for a
+// 350-pixel single-line card. Reflow the *same pinned V8 glyphs* into one
+// 122-pixel card, without resizing the model or decreasing the text size.
+// Numeric tokens are never split, rounded again, or omitted.
+function compactNativeDimensionRail(overlay,f,r,plan,label,value){
+ const width=122,chars=7,rowHeight=21,pad=10;
+ const wrap=(text,numeric)=>{
+  const lines=[];let line='';
+  for(const word of String(text).trim().split(/\s+/u)){
+   if(!word)continue;
+   const codepoints=Array.from(word);
+   if(codepoints.length>chars){
+    if(numeric&&/[0-9]/u.test(word))return null;
+    if(line){lines.push(line);line='';}
+    while(codepoints.length>chars)lines.push(codepoints.splice(0,chars).join(''));
+    line=codepoints.join('');continue;
+   }
+   const next=line?line+' '+word:word;
+   if(Array.from(next).length>chars){lines.push(line);line=word;}else line=next;
+  }
+  if(line)lines.push(line);
+  return lines;
+ };
+ const title=String(label).split(' · ').flatMap(part=>wrap(part,false)||[]);
+ const numeric=String(value).match(/^尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?$/u);
+ const candidate=String(value).match(/^XYZ ([^ ]+) \/ ([^ ]+) \/ ([^ ]+) m$/u);
+ let axisBasis=null,values=null;
+ if(numeric||candidate){
+  const match=numeric||candidate;
+  axisBasis=numeric?'native Y-up':'candidate Z-up';
+  values=[numeric?'Y-up m':'Z-up m',...'XYZ'.split('').map((axis,i)=>axis+match[i+1])];
+  for(const [name,v] of [['圆角',match[4]],['轮廓半径',match[5]]]){
+   if(v!==undefined){const combined=name+v;values.push(...(Array.from(combined).length<=chars?[combined]:[name,v]));}
+  }
+  // A large or very precise numeric token is not silently clipped.
+  if(values.some(v=>Array.from(v).length>chars))values=null;
+ }
+ if(!values){axisBasis=null;values=wrap(value,true);}
+ if(!title?.length||!values?.length)return null;
+ const lines=[...title,...values],cards=lines.map(line=>cardFragment(overlay,f,r,plan,line,null));
+ if(cards.some(c=>c.width>width||c.height!==30))return null;
+ const height=pad*2+rowHeight*lines.length;
+ const bg=cards[0].card.match(/^<rect [^<>]+\/>/)?.[0];
+ if(!bg)return null;
+ // Retain the original card material/stroke/corner radius and V8 text
+ // fragments. Only reflow the rectangle and row positions.
+ const background=bg.replace(/\bheight="[^"]+"/,'height="'+height+'"');
+ const accent=cards[0].card.match(/<path [^<>]+\/>/)?.[0];
+ if(!accent)return null;
+ let fragment=move(background+accent,-cards[0].x,-cards[0].y);
+ for(const [i,card] of cards.entries()){
+  const glyph=card.card.match(/<text [^<>]+>[\s\S]*?<\/text>/g);
+  if(!glyph||glyph.length!==1||!glyph[0].includes('font-size="15"'))return null;
+  fragment+=move(glyph[0],-card.x,pad+i*rowHeight-9-card.y);
+ }
+ return {width,height,fragment,titleLines:title,valueLines:values,axisBasis,minFontPx:15};
+}
 // Last-resort layout for a dense compiled frame whose normal panel did not fit.
 // Only rearrange authentic V8 fragments: never resize keycaps, scale glyphs,
 // cover projected geometry, crop the source or allocate a larger header.
@@ -212,6 +269,19 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle,placementRoute?placementText.dimensions:displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...objectMeta,...(placementRoute?{placementScope:placementRoute.scope,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.dimensionsXYZ_Zup_m}:{}),...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  else if(dimension&&dimensionBasis&&placement?.mode==='target-safe-card')
   popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:placement.anchor,...(placementRoute?{placementScope:placementRoute.scope,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.dimensionsXYZ_Zup_m}:{}),...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
+ // Compact fallback only after the normal native dimensions card fails.
+ // Existing callers retain their original layout; no actual native pixel
+ // or verified ray anchor is moved, and the full padded rail must be empty.
+ if(strictNativeOccupancy&&nativeEntryEnabled&&dimension&&popups.at(-1)?.kind==='dimensions'&&popups.at(-1)?.mode==='suppressed-no-safe-space'){
+  const prior=popups.at(-1),label=noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle;
+  const rail=compactNativeDimensionRail(overlay,f,render,plan,label,placementRoute?placementText.dimensions:displayDimension);
+  const rect=rail&&panelPosition(rail.width,rail.height,popupRegion,guards,unplaced,true);
+  if(rect){
+   base=insert(base,move(rail.fragment,rect[0],rect[1]));guards.push(rect);
+   popups[popups.length-1]={...prior,mode:'floating-card',rect,layout:'compact-native-dimension-rail',
+    compact:{titleLines:rail.titleLines,valueLines:rail.valueLines,axisBasis:rail.axisBasis,minFontPx:rail.minFontPx,sourceScale:1,guardPaddingPx:12}};
+  }
+ }
  if(scoped){
   const {keys,scope,basis,menu,confirmed}=scoped;
   // At real 960px width the original 38px keycaps need their full size.
