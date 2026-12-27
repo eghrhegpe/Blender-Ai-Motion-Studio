@@ -31,6 +31,14 @@ class DenseDimensionProof(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'outside native frame'):
             verify_dimension_popup(self.f,self.step,self.im,self.cm)
 
+    def test_hidden_rgb_cannot_prove_visible_glyphs(self):
+        self.cm.putalpha(255)
+        self.assertTrue(verify_dimension_popup(self.f,self.step,self.im,self.cm))
+        # Preserve the original RGB values while hiding just the first row.
+        self.cm.paste((143,225,207,0),(40,467,49,475))
+        with self.assertRaisesRegex(ValueError,'no visible rendered glyph'):
+            verify_dimension_popup(self.f,self.step,self.im,self.cm)
+
     def test_each_row_requires_five_interior_pixels(self):
         draw=ImageDraw.Draw(self.cm)
         draw.rectangle((24,457,145,481),fill='black')
@@ -83,8 +91,11 @@ class DenseDimensionProof(unittest.TestCase):
         p['rect'][3]=p['rect'][1]+55
         self.assertTrue(verify_dimension_popup(self.f,self.step,self.im,self.cm,chapter_view=True))
         blank=Image.new('RGB',self.cm.size)
-        with self.assertRaisesRegex(ValueError,'lacks actual parameter glyphs'):
-            verify_dimension_popup(self.f,self.step,self.im,blank,chapter_view=True)
+        hidden=self.cm.copy()
+        hidden.putalpha(0)
+        for image in (blank,hidden):
+            with self.assertRaisesRegex(ValueError,'lacks actual parameter glyphs'):
+                verify_dimension_popup(self.f,self.step,self.im,image,chapter_view=True)
         p['sourceValue']=p['value']=p['value'].replace('0.133','0.333')
         with self.assertRaisesRegex(ValueError,'dimensions differ from source'):
             verify_dimension_popup(self.f,self.step,self.im,self.cm,chapter_view=True)

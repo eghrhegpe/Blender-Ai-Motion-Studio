@@ -61,9 +61,9 @@ class CaptureCost(unittest.TestCase):
                             r.update(rawFile=rawf,rawSha256=sha(raw),fixedFile=fixed,fixedSha256=sha((d/fixed).read_bytes()),repeatEqual=True)
                         rows.append(r)
             cost=dict(selectedFrames=selected,backend={'version':'WebGL 2.0'},cdpGPU={},cells=cells,scaleSizes=[list(x) for x in SCALE_SIZES],scaleOrders=[list(x) for x in SCALE_ORDERS],devicePixelRatio=1,materialPreparationExtent=[1280,720])
-            report=dict(schema='arachne-native-capture-scale-probe-v1',frames=[],frameCount=48,renderedDistinctStates=4,publicReleaseEligible=False,nativeProof=False,complete=False,encodedFrameCount=0,provenance={'holdABRuntime':runtime,'native':{'captureCost':cost}},captureCostRows=rows)
+            report=dict(schema='arachne-native-capture-scale-probe-v1',status='passed',frames=[],frameCount=48,renderedSteps=4,renderedDistinctStates=4,width=1280,height=720,publicReleaseEligible=False,nativeProof=False,complete=False,encodedFrameCount=0,provenance={'holdABRuntime':runtime,'native':{'captureCost':cost}},captureCostRows=rows)
             result=verify_scale({'frames':frames},report,spec,tri,d);self.assertTrue(result['nativePngParity']);self.assertEqual(result['summaries']['360']['pixelRatio'],0.25)
-            for change in (lambda r:r['captureCostRows'][0].update(drawingBuffer=[1,1]),lambda r:r['captureCostRows'][1].update(projection=[0]*16),lambda r:r['provenance']['native']['captureCost']['cells'][0].update(interactiveFrames=1)):
+            for change in (lambda r:r['captureCostRows'][0].update(drawingBuffer=[1,1]),lambda r:r['captureCostRows'][1].update(projection=[0]*16),lambda r:r['provenance']['native']['captureCost']['cells'][0].update(interactiveFrames=1),lambda r:r.update(width=1920),lambda r:r.update(height=1080),lambda r:r.update(status='rendering'),lambda r:r.update(renderedSteps=47),lambda r:r['provenance']['native']['captureCost'].update(devicePixelRatio=True),lambda r:r.pop('renderedSteps')):
                 bad=copy.deepcopy(report);change(bad)
                 with self.assertRaises(ValueError):verify_scale({'frames':frames},bad,spec,tri,d)
 if __name__=='__main__':unittest.main()

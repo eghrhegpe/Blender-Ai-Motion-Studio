@@ -10,6 +10,13 @@ from arachne_glb_bounds import verified_document
 from arachne_director_verify import (_camera_check,_prefix_triangles,_planned_range,
                                       _chapter_pixel_hit,_reveal_geometry)
 
+def _visible_rgb(image,box):
+    """Count only the light contributed by the displayed glyphs."""
+    patch=image.crop(box).convert('RGBA')
+    rgb=Image.new('RGB',patch.size)
+    rgb.paste(patch,mask=patch.getchannel('A'))
+    return rgb
+
 def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
     """Separate visible teaching information from a successful locator ray."""
     dims=[p for p in f.get('hud',{}).get('popups',[]) if p.get('kind')=='dimensions']
@@ -25,7 +32,7 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
     region=f['hud']['nativePopupRegion']['region']
     require(0<=l<r<=w and 0<=t<b<=h,'dimensions outside native frame')
     require(region[0]<=l<r<=region[2] and region[1]<=t<b<=region[3],'dimensions outside measured header region')
-    alpha=im.getchannel('A').crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12)))
+    alpha=im.crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12))).getchannel('A')
     require(alpha.getbbox() is None,'dimension rail overlaps real native alpha')
     if chapter_view:
         require(d.get('value')==d.get('sourceValue') and bool(d.get('sourceValue')),
@@ -42,7 +49,9 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
             v=step['params'].get(key)
             require((val is None and not (v and v>0)) or (val is not None and v and abs(float(val)-v)<=.00005001),'dense card modifier changed')
         require(b-t>=48,'dense dimension card missing parameter line')
-        pixels=cm.convert('RGB').crop((l+9,t+27,r-4,b-3)).getdata()
+        glyphs=_visible_rgb(cm,(l+9,t+27,r-4,b-3))
+        # Proof hosts use Pillow 11, while the fast gate uses Pillow 13.
+        pixels=glyphs.get_flattened_data() if hasattr(glyphs,'get_flattened_data') else glyphs.getdata()
         require(sum(R>=70 and G>=110 and B>=100 for R,G,B in pixels)>=10,'dense dimension card lacks actual parameter glyphs')
     if d.get('layout')=='compact-native-dimension-rail':
         q=d['compact'];title=q['titleLines'];values=q['valueLines']
@@ -73,7 +82,7 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
             require(''.join(values).replace(' ','')==value.replace(' ',''),'wrapped dimensions omit data')
         # A receipt alone is not enough: each card row contains real bright
         # glyph pixels in the actual composite, away from card border/accent.
-        rgb=cm.crop((l,t,r,b)).convert('RGB')
+        rgb=_visible_rgb(cm,(l,t,r,b))
         pixels=rgb.load()
         for i in range(len(title)+len(values)):
             bright=0

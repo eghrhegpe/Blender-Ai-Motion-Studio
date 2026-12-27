@@ -103,9 +103,12 @@ def verify_cost(plan, report, spec, triangles, directory, *, extent=(1280,720), 
 def verify_scale(plan,report,spec,triangles,directory):
     directory=Path(directory);cost=report['provenance']['native']['captureCost']
     wanted=select_scale_frames(plan['frames'])
-    if (report['schema']!='arachne-native-capture-scale-probe-v1' or report['frames']!=[]
-            or report['frameCount']!=48 or report['renderedDistinctStates']!=4 or cost['selectedFrames']!=wanted
-            or cost['devicePixelRatio']!=1 or cost['materialPreparationExtent']!=[1280,720]
+    if (report['schema']!='arachne-native-capture-scale-probe-v1' or report['status']!='passed' or report['frames']!=[]
+            or any(type(report.get(k)) is not int or report[k]!=v for k,v in
+                   (('frameCount',48),('renderedSteps',4),('renderedDistinctStates',4),('width',1280),('height',720)))
+            or cost['selectedFrames']!=wanted
+            or type(cost['devicePixelRatio']) not in (int,float) or cost['devicePixelRatio']!=1
+            or cost['materialPreparationExtent']!=[report['width'],report['height']]
             or cost['scaleSizes']!=[list(x) for x in SCALE_SIZES] or cost['scaleOrders']!=[list(x) for x in SCALE_ORDERS]):
         raise ValueError('Invalid scale diagnostic contract')
     cells=[(i,SCALE_SIZES[k]) for i,order in zip(wanted,SCALE_ORDERS) for k in order]
