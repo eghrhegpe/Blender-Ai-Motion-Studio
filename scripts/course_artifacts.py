@@ -35,6 +35,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 import play_mirror  # noqa: E402
 import releases_index  # noqa: E402
+from course_sources import source_preview  # noqa: E402
 
 INDEX = "artifacts.index.json"
 SCHEMA = 1
@@ -51,6 +52,16 @@ SOURCE_ADAPTER_FILES = {
     "opus-atelier": {"lesson.html", "interior.html", "geometry.json", "stages.md"},
 }
 
+
+def source_viewer_roles(version):
+    roles = {"html": "index.html"}
+    if version != "V1":
+        roles["preview"] = source_preview.NAME
+    return roles
+
+
+def source_package_names(course, version):
+    return SOURCE_BASE_FILES | SOURCE_ADAPTER_FILES[course] | set(source_viewer_roles(version).values())
 
 
 def _fail(origin, message):
@@ -118,12 +129,14 @@ def validate_manifest(data, origin=INDEX):
         if kind not in (None, SOURCE_VIEWER_KIND):
             _fail(origin, f"{where}.kind is unsupported: {kind!r}")
         if kind == SOURCE_VIEWER_KIND:
-            if viewer != {"html": "index.html"}:
-                _fail(origin, f"{where}: source viewer has only index.html, not video/geometry/intro/poster")
+            if viewer != source_viewer_roles(version):
+                _fail(origin, f"{where}: source viewer requires its versioned HTML and preview roles, never film roles")
             if course not in SOURCE_ADAPTER_FILES:
                 _fail(origin, f"{where}: no reviewed source adapter for {course!r}")
             if any(key in entry for key in ("course_sha256", "cover_provenance", "publication_kind")):
                 _fail(origin, f"{where}: source viewers cannot declare film/course receipt metadata")
+        elif "preview" in viewer:
+            _fail(origin, f"{where}: source preview role is not a film role")
         elif not isinstance(viewer.get("video"), str) or not viewer["video"]:
             _fail(origin, f"{where}.viewer.video is required")
         if "poster" in viewer and (not isinstance(viewer["poster"], str) or not viewer["poster"]):
@@ -147,7 +160,7 @@ def validate_manifest(data, origin=INDEX):
             _fail(origin, f"{where}.attachments must name distinct non-viewer release files")
         if set(assets) != names | set(attachments):
             _fail(origin, f"{where}.assets keys must match viewer and attachments")
-        if kind == SOURCE_VIEWER_KIND and set(assets) != SOURCE_BASE_FILES | SOURCE_ADAPTER_FILES[course]:
+        if kind == SOURCE_VIEWER_KIND and set(assets) != source_package_names(course, version):
             _fail(origin, f"{where}: source viewer asset inventory does not match reviewed adapter")
         if "intro" in viewer:
             source = assets.get(viewer["geometry"])
@@ -277,7 +290,8 @@ def verify_source_package(root, entry, folder):
     if entry.get("kind") != SOURCE_VIEWER_KIND:
         raise ValueError("not a source-viewer-v1 artifact")
     cid, assets = entry["course"], entry["assets"]
-    if cid not in SOURCE_ADAPTER_FILES or set(assets) != SOURCE_BASE_FILES | SOURCE_ADAPTER_FILES[cid]:
+    if (cid not in SOURCE_ADAPTER_FILES or entry["viewer"] != source_viewer_roles(entry["version"])
+            or set(assets) != source_package_names(cid, entry["version"])):
         raise ValueError("unreviewed source package inventory")
     for name, meta in assets.items():
         path = folder / name
@@ -312,6 +326,10 @@ def verify_source_package(root, entry, folder):
         actual_pages.append(page["file"])
     if len(set(actual_pages)) != len(actual_pages) or set(actual_pages) != expected_pages:
         raise ValueError("source viewer page inventory differs from registered HTML")
+    if "preview" in entry["viewer"]:
+        source_preview.verify(cid, folder, course)
+    elif "preview" in course:
+        raise ValueError("historical source viewer cannot declare an unregistered preview")
     return course
 
 
@@ -327,7 +345,7 @@ def inspect_entries(entries, assets_dir, root=SCRIPT_DIR.parent):
         for name, meta in row["assets"].items():
             path = folder / name if folder is not None else None
             status = play_mirror.verify_file(path, meta) if path is not None else "missing"
-            role = "html" if name == "index.html" else name
+            role = next((role for role, file in row["viewer"].items() if file == name), name)
             roles[role] = {"name": name, "status": status, **meta,
                            "path": str(path) if status == "ok" else "", "url": row["files"].get(name, "")}
         state, reason = "unavailable", "source lesson assets unavailable"

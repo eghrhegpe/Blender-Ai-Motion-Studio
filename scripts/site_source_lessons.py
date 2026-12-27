@@ -79,6 +79,8 @@ def stage(root, entries, assets_dir, *, strict=False):
             files.update(package)
             record["out"] = f"{GROUP_ID}/{cid}/index.html"
             record["pages"] = len(course["pages"])
+            if "preview" in entry["viewer"]:
+                record["preview"] = {**course["preview"], "out": f"{GROUP_ID}/{cid}/{entry['viewer']['preview']}"}
         elif strict:
             raise ValueError(f"{cid}: 源码研习完整包未通过核验：{record['reason']}")
         infos[cid] = record
@@ -93,18 +95,27 @@ def render_group(infos, out):
         ready = info["state"] == "ready"
         title = escape(info["title"])
         release = escape(info["release_url"], quote=True)
+        cover, preview_label = "", ""
         if ready:
             href = escape(rel_url(out, info["out"]), quote=True)
             heading = f'<h3><a href="{href}">{title}</a></h3>'
             action = f'<a href="{href}">开始源码研习 →</a>'
             count = f'{info["pages"]} 个研习页面 · '
+            if "preview" in info:
+                proof = info["preview"]
+                src = escape(rel_url(out, proof["out"]), quote=True)
+                alt = escape(proof["alt"], quote=True)
+                cover = (f'<a class="card-cover source-render-preview" href="{href}" tabindex="-1">'
+                         f'<img src="{src}" alt="{alt}" loading="lazy"></a>')
+                preview_label = f'<p class="small">预览：{escape(proof["label"])}（简化教学渲染）</p>'
         else:
             heading = f'<h3><a href="{release}">{title}</a></h3>'
             action = '<span class="small">完整包未核验，暂不能打开</span>'
             count = ""
         cards.append(
-            '<article class="course-card" data-level="source"><div class="card-body">'
+            f'<article class="course-card" data-level="source">{cover}<div class="card-body">'
             f'{heading}<p class="card-lede">固定源码、构造图册与参数练习；不是原始 GUI 操作记录。</p>'
+            f'{preview_label}'
             '<ul class="chips"><li>Three.js</li><li>构造图册</li><li>参数练习</li></ul>'
             f'<p class="small">来源：{escape(info["repository"])} · {escape(info["revision"][:12])}'
             f' · {escape(info["license"])}</p>'
@@ -122,5 +133,5 @@ def reviewed_inputs(infos):
 
 
 def receipt(infos):
-    return {cid: {k: info[k] for k in ("version", "state", "reason", "out", "pages") if k in info}
+    return {cid: {k: info[k] for k in ("version", "state", "reason", "out", "pages", "preview") if k in info}
             for cid, info in sorted(infos.items())}

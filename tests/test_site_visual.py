@@ -385,10 +385,16 @@ class SiteDedupContractTest(unittest.TestCase):
         report = audit_site_dedup.analyze(files)
         self.assertTrue(report["summary"]["ok"], report["summary"])
         self.assertEqual(report["summary"]["duplicate_descriptions"], 0)
-        self.assertEqual(report["summary"]["redirect_pages"], 2)
+        expected_redirects = {
+            "docs/INDEX.html": "dev/index.html",
+            "paths/index.html": "courses/index.html",
+            "learn/tshirt-b/index.html": "courses/tshirt-b/index.html",
+            "practice/tshirt-b/index.html": "courses/tshirt-b/index.html",
+        }
+        self.assertEqual(report["summary"]["redirect_pages"], len(expected_redirects))
         redirect_rows = {row["from"]: row for row in report["redirects"]}
-        for source, target in (("docs/INDEX.html", "dev/index.html"),
-                               ("paths/index.html", "courses/index.html")):
+        self.assertEqual(set(redirect_rows), set(expected_redirects))
+        for source, target in expected_redirects.items():
             row = redirect_rows[source]
             self.assertTrue(row["ok"], row)
             self.assertTrue(row["canonical_target"])
@@ -399,7 +405,7 @@ class SiteDedupContractTest(unittest.TestCase):
         wrong = dict(files)
         wrong["docs/INDEX.html"] = redirect.replace("/dev/index.html\"", "/courses/chair/index.html\"", 1).encode("utf-8")
         bad_report = audit_site_dedup.analyze(wrong)
-        row = bad_report["redirects"][0]
+        row = next(row for row in bad_report["redirects"] if row["from"] == "docs/INDEX.html")
         self.assertTrue(row["target_exists"])
         self.assertFalse(row["canonical_target"])
         self.assertFalse(row["ok"])

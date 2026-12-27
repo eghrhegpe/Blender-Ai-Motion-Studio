@@ -76,7 +76,7 @@ def scan_patterns(work, src, modules):
 def import_course(cid, offline=False):
     if not re.fullmatch("[a-z0-9][a-z0-9_-]*", cid):
         raise ValueError("Invalid course ID")
-    from .course_sources import practice
+    from .course_sources import practice, source_preview
     manifest = SOURCES / f"{cid}.json"
     if not manifest.is_file():
         raise ValueError(f"No reviewed manifest: {cid}")
@@ -125,6 +125,7 @@ def import_course(cid, offline=False):
         for match in course["patterns"]:
             match["sha256"] = source["files"][match["file"]]["sha256"]
         examples = practice.examples(course["patterns"], source)
+        source_preview.build(cid, out, course)
         write_json(out / "course.json", course)
         title = escape(source["title"])
         links = []

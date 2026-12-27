@@ -136,9 +136,14 @@ class SingleRegistryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "immutable"):
                     migration.register_existing(root, changed)
                 (source/"source.json").write_text("{}")
+                # Match the V2 inventory so the failure exercises the reviewed
+                # source pin, rather than the independent preview role gate.
+                (source/"preview.jpg").write_bytes(b"preview")
                 changed = source_manifest(source)["artifacts"][0]
                 changed.update(version="V2")
                 changed["source"]["tag"] = "course-opus-park-V2"
+                changed["viewer"]["preview"] = "preview.jpg"
+                changed["attachments"].remove("preview.jpg")
                 with self.assertRaisesRegex(ValueError, "reviewed pin"):
                     migration.register_existing(root, changed)
                 self.assertEqual(ri.load_index(root / ri.INDEX)["artifacts"], [r])

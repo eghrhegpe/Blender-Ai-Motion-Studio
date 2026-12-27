@@ -47,7 +47,7 @@ class SiteHomeContractTest(SiteBuildCase):
             self.assertIn(row["title"], index)
         # proof numbers are derived but deliberately limited to courses
         courses = files["courses/index.html"].decode("utf-8")
-        card_count = courses.count('<article class="course-card"')
+        card_count = len(re.findall(r'<article class="course-card"(?! data-level="source")', courses))
         self.assertIn(f'<b>{card_count}</b> 门课程', index)
         self.assertNotIn("条学习路线", index)
         self.assertNotIn("个作品任务", index)

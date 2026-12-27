@@ -13,6 +13,93 @@ except ImportError:  # direct execution: python tests/test_site_*.py
 
 class SitePracticeContractTest(SiteBuildCase):
 
+    def test_archived_and_hidden_releases_cannot_create_online_practice_or_poster_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            self.write_course(root, "tshirt-b", "归档 T 恤 B", 10)
+            self.write_course(root, "hidden-variant", "隐藏实验", 3)
+            self.write_course(root, "never-published", "未发布对照", 4)
+            site_path = root / "site.json"
+            config = json.loads(site_path.read_text(encoding="utf-8"))
+            config["base_url"] = "https://example.test"
+            site_path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+            catalog_path = root / "courses/catalog.json"
+            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+            catalog["courses"].update({
+                "tshirt-b": {"category": "furniture", "status": "baseline", "superseded_by": "chair"},
+                "hidden-variant": {"category": "furniture", "status": "experiment", "hidden": True},
+                "never-published": {"category": "furniture", "status": "baseline", "superseded_by": "chair"},
+            })
+            catalog_path.write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+            releases = releases_index.empty_index()
+            assets = root / "release-assets"
+            for cid in ("chair", "desk", "tshirt-b", "hidden-variant"):
+                self.online_entry(root, cid, "V1")
+                source = root / "staging" / f"{cid}-V1"
+                (source / "cover.jpg").write_bytes(b"test cover")
+                entry = releases_index.entry_from_folder(source, cid, "V1", "owner/repo")
+                entry["receipt"] = True
+                releases = releases_index.upsert(releases, entry)
+                tag_dir = assets / entry["tag"]
+                tag_dir.mkdir(parents=True)
+                for name in ("index.html", "lesson.mp4", "cover.jpg"):
+                    (tag_dir / name).write_bytes((source / name).read_bytes())
+            releases_index.write_index(root / "releases.index.json", releases)
+
+            # Fully verified archive and experiment bytes are NOT eligible Pages players.
+            # Missing/corrupt archived bytes must not generate a degraded route either.
+            for invalidate in (False, True):
+                if invalidate:
+                    (assets / "course-tshirt-b-V1/lesson.mp4").write_bytes(b"corrupt")
+                with self.subTest(invalidate=invalidate):
+                    files = site_build.build(root, use_releases=False, release_assets=assets)
+                    manifest = json.loads(files["site-manifest.json"])
+                    self.assertEqual(set(manifest["mirror"]), {"chair", "desk"})
+                    self.assertEqual(set(manifest["published"]), {"chair", "desk"})
+                    self.assertEqual(site_build.site_course_actions.discover_ready_courses(manifest), ["chair", "desk"])
+                    self.assertIn("<b>2</b> 门有跟练页", files["courses/index.html"].decode("utf-8"))
+                    practice = files["practice/index.html"].decode("utf-8")
+                    self.assertIn("已就绪的跟练页 <small>2 门</small>", practice)
+                    # Historical bookmarks resolve through script-free noindex redirects,
+                    # never through a player or copied lesson media. They are not sitemap entries.
+                    archived_routes = {f"{prefix}/tshirt-b/index.html" for prefix in ("learn", "practice")}
+                    self.assertEqual({path for path in files if path.startswith(("practice/tshirt-b/", "learn/tshirt-b/"))},
+                                     archived_routes)
+                    for path in archived_routes:
+                        redirect = files[path].decode("utf-8")
+                        self.assertIn('<meta name="robots" content="noindex,follow">', redirect)
+                        self.assertIn('<meta http-equiv="refresh" content="0; url=../../courses/tshirt-b/index.html">', redirect)
+                        self.assertIn('href="../../courses/tshirt-b/index.html"', redirect)
+                        self.assertNotIn("<iframe", redirect)
+                        self.assertNotIn("<video", redirect)
+                        self.assertNotIn(path, files["sitemap.xml"].decode("utf-8"))
+                    for cid in ("hidden-variant", "never-published"):
+                        self.assertFalse(any(path.startswith(f"practice/{cid}/") or path.startswith(f"learn/{cid}/")
+                                             for path in files), cid)
+                    for cid in ("tshirt-b", "hidden-variant", "never-published"):
+                        self.assertNotIn(f"/learn/{cid}/", practice)
+                    for cid in ("chair", "desk"):
+                        self.assertIn(f"practice/{cid}/index.html", files)
+                        self.assertIn(f"practice/{cid}/cover.jpg", files)
+                        self.assertIn(f"learn/{cid}/index.html", files)
+                        shell = files[f"learn/{cid}/index.html"].decode("utf-8")
+                        self.assertIn("2 门在线可用", shell)
+                        self.assertNotIn("归档 T 恤 B", shell)
+                        self.assertNotIn("隐藏实验", shell)
+                        self.assertNotIn("/learn/tshirt-b/", shell)
+                    archived = files["courses/tshirt-b/index.html"].decode("utf-8")
+                    self.assertIn("打开正式版", archived)
+                    self.assertIn('href="../chair/index.html"', archived)
+                    self.assertIn("历史发布：保留对照版真实下载，未提供独立在线跟练页", archived)
+                    self.assertIn("https://github.com/owner/repo/releases/download/course-tshirt-b-V1/tshirt-b-V1-offline.zip", archived)
+                    self.assertIn("https://github.com/owner/repo/releases/download/course-tshirt-b-V1/lesson.mp4", archived)
+                    self.assertIn('id="course-chapters"', archived)
+                    self.assertNotIn("跟练页仍为", archived)
+                    self.assertNotIn("/practice/tshirt-b/", archived)
+                    self.assertNotIn("/learn/tshirt-b/", archived)
+                    self.assertNotIn("courses/hidden-variant/index.html", files)
+
+
     def test_practice_mirror_ready_video_missing_and_unavailable(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)

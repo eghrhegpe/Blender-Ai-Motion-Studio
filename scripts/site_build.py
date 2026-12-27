@@ -1387,6 +1387,27 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             if require_declared_assets:
                 raise ValueError(f"{cid}: 声明的片头教学版或同源几何成片校验失败")
             print(f"[site] {cid}: 片头版未取到，本次退回原教学时间轴", file=sys.stderr)
+    # The Release registry preserves history even for unlisted comparison courses.
+    # Only listed courses get Pages practice routes; prune the verified mirror
+    # projection before *any* presentation consumes it (counts, posters, notices,
+    # player navigation and the site receipt). Historical downloads stay in plan.online.
+    plan.mirror = {
+        cid: mirror for cid, mirror in plan.mirror.items()
+        if cid in plan.course_out and cid in infos and infos[cid]["listed"]
+    }
+    # Keep bookmarked practice URLs of published comparison courses reachable,
+    # but redirect to the history page, never synthesize a retired viewer.
+    # The existing registry + catalog are the only inputs (no duplicate list).
+    for cid, info in infos.items():
+        if (not info["archived"] or info["hidden"] or info.get("kind") == "procedural"
+                or not plan.online.get(cid)):
+            continue
+        target = plan.course_out[cid]
+        plan.titles[target] = info["title"]
+        for prefix in ("learn", "practice"):
+            retired = f"{prefix}/{cid}/index.html"
+            if plan.redirects.setdefault(retired, target) != target:
+                raise ValueError(f"conflicting archived course redirect: {retired}")
     apply_mirror_budget(plan, infos)
     for cid, mirror in plan.mirror.items():
         if mirror["state"] == "ready":
@@ -1521,9 +1542,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     split_reports = {}
     if plan.practice_out:
         for cid, mirror in sorted(plan.mirror.items()):
-            info = infos.get(cid)
-            if info is None or not info["listed"] or cid not in plan.course_out:
-                continue
+            info = infos[cid]
             if mirror["state"] == "ready":
                 split_done = False
                 # Shared presentations bind the renderer-specific layout and exact
@@ -1683,6 +1702,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)
     for from_out, to_out in sorted(plan.redirects.items()):
+        if from_out in pages or from_out in files:
+            raise ValueError(f"redirect collides with a published output: {from_out}")
         pages[from_out] = render_redirect(plan, from_out, to_out)
     pages["404.html"] = render_404(plan)
 

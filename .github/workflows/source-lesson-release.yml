@@ -13,7 +13,7 @@ on:
       version:
         description: "New immutable release version"
         required: true
-        default: V1
+        default: V2
       publish:
         description: "Publish only after source, package and browser checks"
         type: boolean
@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           test "${GITHUB_REF}" = refs/heads/master
           [[ "$COURSE" == opus-park || "$COURSE" == opus-atelier ]]
-          [[ "$VERSION" =~ ^V[0-9]+(\.[0-9]+)*$ ]]
+          [[ "$VERSION" =~ ^V[0-9]+(\.[0-9]+)*$ && "$VERSION" != V1 ]]
       - name: Install source viewing runtime
         run: |
           python -m pip install playwright==1.62.0

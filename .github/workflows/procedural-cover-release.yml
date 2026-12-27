@@ -1,0 +1,110 @@
+name: Procedural completion cover release
+# Reuse original verified procedural media; never re-encode or overwrite a Release.
+on:
+  workflow_dispatch:
+    inputs:
+      old_tag:
+        description: Existing registered procedural Release without a poster
+        type: string
+        required: true
+        default: course-quarry-procedural-V1
+      version:
+        description: New immutable Release version
+        type: string
+        required: true
+        default: V2
+      publish:
+        description: Publish and register only after exact media and frame checks
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: procedural-cover-${{ inputs.old_tag }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OLD_TAG: ${{ inputs.old_tag }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact frame extraction dependencies
+        run: |
+          python -m pip install Pillow==13.0.0
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+      - name: Verify old Release and extract its actual completion frame
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/master
+          mkdir "$RUNNER_TEMP/stage"
+          python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: procedural-cover-package
+          path: ${{ runner.temp }}/stage
+          if-no-files-found: error
+  publish:
+    if: inputs.publish == true
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    env:
+      OLD_TAG: ${{ inputs.old_tag }}
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: procedural-cover-package
+          path: ${{ runner.temp }}/stage
+      - name: Reverify frozen package before publication
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
+      - name: Publish immutable completion-frame upgrade
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/stage"
+          TAG="$(jq -r .source.tag "$STAGE/entry.json")"
+          if ! gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
+            gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "$TAG — 完成画面预览" --notes "Original video bytes unchanged. Actual completion frame, not a title frame."
+          fi
+          gh api "$(gh release view "$TAG" --json apiUrl --jq .apiUrl)" > "$RUNNER_TEMP/release.json"
+          python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
+          if [[ "$(jq .draft "$RUNNER_TEMP/release.json")" == true ]]; then gh release edit "$TAG" --draft=false; fi
+      - name: Register through the sole Release index on current master
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin master
+            git reset --hard origin/master
+            python scripts/migrate_artifact_releases.py register-release --entry "$RUNNER_TEMP/stage/entry.json"
+            git add releases.index.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Register verified procedural cover $OLD_TAG -> $VERSION"
+            if git push origin HEAD:master; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1
+      - name: Dispatch Pages
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master

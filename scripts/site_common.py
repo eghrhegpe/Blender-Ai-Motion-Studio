@@ -368,10 +368,9 @@ def load_paths_data(plan, infos):
 
 
 def ready_course_ids(plan, infos):
-    """Published, verified online players visible to learners (never degraded or hidden)."""
+    """Ready players from the Pages-only, listed-course mirror projection."""
     return [cid for cid in plan.course_ids
-            if cid in plan.course_out and cid in infos and not infos[cid]["hidden"]
-            and cid in plan.mirror and plan.mirror[cid].get("state") == "ready"]
+            if cid in plan.mirror and plan.mirror[cid].get("state") == "ready"]
 
 
 def ordered_ready_courses(plan, infos):

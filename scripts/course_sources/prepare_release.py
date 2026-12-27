@@ -14,13 +14,14 @@ from migrate_artifact_releases import REPO, meta, release_assets, match
 
 def prepare(cid, version, folder, root=ROOT):
     folder = Path(folder)
-    names = ca.SOURCE_BASE_FILES | ca.SOURCE_ADAPTER_FILES[cid]
+    names = ca.source_package_names(cid, version)
+    viewer = ca.source_viewer_roles(version)
     if set(p.name for p in folder.iterdir()) != names:
         raise ValueError("source package must contain exactly the reviewed files")
     entry = dict(kind=ca.SOURCE_VIEWER_KIND, course=cid, version=version,
                  source=dict(kind="github-release", repo=REPO, tag=ri.tag_name(cid, version)),
-                 viewer=dict(html="index.html"), assets={n: meta(folder / n) for n in sorted(names)},
-                 attachments=sorted(names - {"index.html"}))
+                 viewer=viewer, assets={n: meta(folder / n) for n in sorted(names)},
+                 attachments=sorted(names - set(viewer.values())))
     ca.validate_manifest({"schema": 1, "artifacts": [entry]})
     course = ca.verify_source_package(root, entry, folder)
     if folder.name != entry["assets"]["checksums.json"]["sha256"]:
@@ -67,6 +68,14 @@ def smoke(folder, course):
                         raise ValueError(f"lesson horizontal overflow at {width}px")
                     evidence.append({"width": width, "page": lesson["file"], "steps": len(lesson["steps"])})
                     page.go_back()
+                if "preview" in course:
+                    proof = course["preview"]
+                    page.goto((folder / proof["file"]).as_uri())
+                    size = page.locator("img").evaluate(
+                        "async img => { await img.decode(); return [img.naturalWidth,img.naturalHeight]; }")
+                    if size != [proof["width"], proof["height"]]:
+                        raise ValueError("source preview browser dimensions disagree with receipt")
+                    evidence.append({"width": width, "page": proof["file"], "imageSize": size})
                 page.close()
                 if errors or remote:
                     raise ValueError(f"source lesson offline browser errors: {errors}; remote requests: {remote}")

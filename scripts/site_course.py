@@ -395,8 +395,12 @@ def render_course_page(plan, info, categories, assignments, infos=None):
 
     release_html = []
     if online:
-        release_html.append('<p class="small release-note">线上发布：最新版本可直接下载离线 ZIP 与常用文件，'
-                            '其余文件和历史版本按需展开；离线 ZIP 解压后打开 index.html 即可跟练。</p>')
+        if info.get("archived"):
+            release_html.append('<p class="small release-note">历史发布：保留对照版真实下载，未提供独立在线跟练页；'
+                                '离线 ZIP 解压后打开 index.html 即可查看原版。</p>')
+        else:
+            release_html.append('<p class="small release-note">线上发布：最新版本可直接下载离线 ZIP 与常用文件，'
+                                '其余文件和历史版本按需展开；离线 ZIP 解压后打开 index.html 即可跟练。</p>')
         for index, row in enumerate(online):
             release_html.append(_release_version_html(row["version"], row["status"], row["links"], primary=index == 0))
     if releases:
