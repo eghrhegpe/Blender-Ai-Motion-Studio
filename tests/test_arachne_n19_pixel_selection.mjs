@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { buildDetailTransitionMap, contextPoint, contextRect, denseHudContext,
-  fitContextGrid, usesTableHud } from '../scripts/arachne_native_detail.mjs';
+  fitContextGrid, retreatClippedDetailCamera, usesDenseChapterHud } from '../scripts/arachne_native_detail.mjs';
 
 // Execute the shipped selector logic with small raycast/image doubles. This is
 // a logic contract, not a browser rendering test.
@@ -40,12 +40,35 @@ const trial = { policy: 'n19-trial-table-v1', start: 545, end: 583,
                 ranges: [[545, 561], [583, 583]] };
 
 test('trial-table dense HUD covers the complete chapter including 562–582', () => {
-  for (let step = 545; step <= 583; step++) assert.equal(usesTableHud(trial, step), true);
-  for (const step of [544, 584, 0, NaN]) assert.equal(usesTableHud(trial, step), false);
-  for (const policy of ['n19-side-bookcase-v1', 'n20-clock-dial-weights-v1', undefined]) {
-    assert.equal(usesTableHud({ ...trial, policy }, 562), false);
+  for (let step = 545; step <= 583; step++) assert.equal(usesDenseChapterHud(trial, step), true);
+  for (const step of [544, 584, 0, NaN]) assert.equal(usesDenseChapterHud(trial, step), false);
+  for (const policy of ['n19-side-bookcase-v1', 'n20-clock-dial-weights-v1',
+    'n20-clock-weights-v1', 'unknown-policy', undefined]) {
+    assert.equal(usesDenseChapterHud({ ...trial, policy }, 562), false);
   }
-  assert.equal(usesTableHud(null, 562), false);
+  assert.equal(usesDenseChapterHud(null, 562), false);
+});
+
+test('lamp-underside dense HUD covers its complete chapter and leaves fixed pixels unchanged', async () => {
+  const lamp = { policy: 'n20-lamp-underside-v1', start: 397, end: 417, ranges: [[416, 417]] };
+  for (let step = 397; step <= 417; step++) assert.equal(usesDenseChapterHud(lamp, step), true);
+  for (const step of [396, 418, 0, NaN]) assert.equal(usesDenseChapterHud(lamp, step), false);
+  assert.equal(usesDenseChapterHud({ ...lamp, policy: 'n20-lamp-underside-v2' }, 400), false);
+  assert.equal(usesDenseChapterHud({ ...lamp, ranges: [[397, 417]] }, 400), true);
+  assert.equal(usesDenseChapterHud({ ...lamp, ranges: [[397, 417]] }, 416), true);
+  for (const step of [416, 417]) {
+    const f = load({ cut: lamp });
+    assert.deepEqual(await f.run(step), {
+      anchor: gridAnchor, legacyAnchor: null, anchorMethod: 'chapter-view-pixel-first-hit-v1',
+    });
+    assert.deepEqual(f.calls.grid, [[720, true]]);
+  }
+  for (const step of [396, 397, 398, 400, 415, 418]) {
+    const f = load({ cut: lamp });
+    assert.equal((await f.run(step)).anchorMethod, 'legacy-first-hit');
+    assert.deepEqual(f.calls.grid, []);
+  }
+  assert.deepEqual(lamp.ranges, [[416, 417]]);
 });
 
 test('full-chapter gate retains detail transitions and transforms for 562–582', () => {
@@ -53,7 +76,7 @@ test('full-chapter gate retains detail transitions and transforms for 562–582'
   for (let step = 545; step <= 583; step++) {
     for (let i = 0; i < 16; i++) frames.push({ sourceStep: step, representative: true });
   }
-  const selected = [545, 562, 572, 582, 583].filter(step => usesTableHud(trial, step));
+  const selected = [545, 562, 572, 582, 583].filter(step => usesDenseChapterHud(trial, step));
   const transitions = buildDetailTransitionMap(frames, selected, true, denseHudContext);
   const grid = [[64, 64, 256, 192]];
   for (const step of [545, 562, 572, 582, 583]) {
@@ -158,4 +181,74 @@ test('side-bookcase range and non-representative frames keep existing behavior',
     anchor: null, legacyAnchor: null, anchorMethod: null,
   });
   assert.deepEqual(repeated.calls.grid, []);
+});
+
+// N20 step 401, measured world bounds and near plane from the native viewport.
+const lampCamera = { eye: [0.6845926860641859, 1.554431982109661, 0.9143141959234085],
+  fov: 37, orthoHeight: 1, projection: 'perspective', target: [0.61, 1.385, 1.175], up: [0, 1, 0] };
+const lampBounds = [[0.5694507244405889, 1.3135025387930381, 1.1485578668514134],
+  [0.6505492755594111, 1.4564974612069619, 1.2014421331485867]];
+const lampNear = 0.3390742519278475;
+const sub3 = (a, b) => a.map((v, i) => v - b[i]);
+const dot3 = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+const length3 = v => Math.hypot(...v);
+const cornerDepths = (camera, bounds) => {
+  const direction = sub3(camera.target, camera.eye);
+  const forward = direction.map(v => v / length3(direction));
+  return [bounds[0][0], bounds[1][0]]
+    .flatMap(x => [bounds[0][1], bounds[1][1]].map(y => [x, y]))
+    .flatMap(([x, y]) => [bounds[0][2], bounds[1][2]].map(z => dot3(sub3([x, y, z], camera.eye), forward)));
+};
+
+test('lamp detail retreat fixes the real near clip along the camera view ray', () => {
+  const depths = cornerDepths(lampCamera, lampBounds);
+  const minDepth = Math.min(...depths);
+  const retreat = lampNear - minDepth + Math.max(.001, lampNear * .10);
+  const oldDistance = length3(sub3(lampCamera.eye, lampCamera.target));
+  assert(minDepth < lampNear);
+  assert(depths.filter(depth => depth < lampNear).length >= 2);
+  const wideCamera = { ...lampCamera, eye: lampCamera.target.map((v, i) => v + (lampCamera.eye[i] - v) * 10) };
+  const fixed = retreatClippedDetailCamera(lampCamera, lampBounds, lampNear, wideCamera);
+  assert(fixed);
+  assert.notEqual(fixed, lampCamera);
+  assert.deepEqual(fixed.target, lampCamera.target);
+  assert.deepEqual(fixed.up, lampCamera.up);
+  assert.equal(fixed.fov, lampCamera.fov);
+  assert.equal(fixed.projection, lampCamera.projection);
+  assert(Math.abs(length3(sub3(fixed.eye, fixed.target)) - oldDistance - retreat) < 1e-12);
+  assert(Math.abs(Math.min(...cornerDepths(fixed, lampBounds)) - lampNear - Math.max(.001, lampNear * .10)) < 1e-12);
+  assert(cornerDepths(fixed, lampBounds).every(depth => depth > lampNear));
+  const moved = sub3(fixed.eye, lampCamera.eye);
+  assert(Math.abs(dot3(moved, sub3(lampCamera.target, lampCamera.eye)) + length3(moved) * oldDistance) <
+    1e-12 * length3(moved) * oldDistance);
+  assert(length3(sub3(fixed.eye, fixed.target)) < .8 * length3(sub3(wideCamera.eye, wideCamera.target)));
+  assert.deepEqual(lampCamera.eye, [0.6845926860641859, 1.554431982109661, 0.9143141959234085]);
+});
+
+test('retreat rejects clear views and invalid inputs independently of distance', () => {
+  const wide = { ...lampCamera, eye: [1, 3, 4] };
+  const snapshot = structuredClone([lampCamera, lampBounds, wide]);
+  const retry = (c = lampCamera, bounds = lampBounds, near = lampNear, w = wide) =>
+    retreatClippedDetailCamera(c, bounds, near, w);
+  assert(retry());
+  assert.equal(retry(lampCamera, lampBounds, 0.1), null);
+  for (const invalid of [{ projection: 'orthographic' }, { fov: NaN }, { fov: 180 },
+                         { up: [0, Infinity, 0] }, { up: [0, 0, 0] }, { eye: lampCamera.target }]) {
+    assert.equal(retry({ ...lampCamera, ...invalid }), null);
+  }
+  assert.equal(retry(lampCamera, lampBounds, lampNear, { ...wide, projection: 'orthographic' }), null);
+  assert.equal(retry(lampCamera, [...lampBounds].reverse()), null);
+  for (const near of [NaN, 0, Infinity]) assert.equal(retry(lampCamera, lampBounds, near), null);
+  assert.deepEqual([lampCamera, lampBounds, wide], snapshot);
+});
+
+test('retreated distance must be strictly less than 80% of the wide camera distance', () => {
+  const camera = { ...lampCamera, eye: [0, 0, 1], target: [0, 0, 0] };
+  // Closest corner is at depth 0.1. With near 1 and a 0.1 margin, the
+  // camera needs to retreat by exactly 1, bringing its distance to 2.
+  const bounds = [[-0.1, -0.1, -0.9], [0.1, 0.1, 0.9]];
+  const retry = z => retreatClippedDetailCamera(camera, bounds, 1, { ...camera, eye: [0, 0, z] });
+  assert.equal(retry(2.49), null);
+  assert.equal(retry(2.5), null);
+  assert.deepEqual(retry(2.51).eye, [0, 0, 2]);
 });

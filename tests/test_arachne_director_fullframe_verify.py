@@ -20,7 +20,8 @@ def camera(z):
 
 def fixture():
     rows=[];frames=[]
-    cap={'step':1,'mode':'full-frame','nativeSha256':'b'*64}
+    cap={'step':1,'mode':'full-frame','nativeSha256':'b'*64,
+         'normalAttempts':0,'fullframeAttempts':1,'fallbackReason':'inset-projection-infeasible'}
     for j in range(12):
         phase='close' if 4<=j<8 else 'wide'
         rows.append({'sourceStep':1})
@@ -33,6 +34,15 @@ def fixture():
     return plan,manifest,[cap]
 
 class FullFrameVerification(unittest.TestCase):
+    def test_attempt_limits_are_independent_and_include_inset_retries(self):
+        p,m,c=fixture()
+        c[0].update(normalAttempts=48,fullframeAttempts=48,fallbackReason='native-inset-first-hit-unavailable')
+        self.assertEqual(len(_fullframe_records(p,m,[1],c)),12)
+        for normal,full in [(49,1),(1,49),(1,0),(0,1),(-1,1),(True,1),(1,True)]:
+            c[0].update(normalAttempts=normal,fullframeAttempts=full)
+            with self.subTest(normal=normal,full=full),self.assertRaisesRegex(ValueError,'fallback receipt'):
+                _fullframe_records(p,m,[1],c)
+
     def test_fullframe_timing_and_binding_negative_controls(self):
         p,m,c=fixture()
         self.assertEqual([v[3] for v in _fullframe_records(p,m,[1],c).values()],

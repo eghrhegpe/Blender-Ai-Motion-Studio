@@ -5,7 +5,7 @@ import argparse,json,math,re
 from pathlib import Path
 from PIL import Image
 from arachne_v8_bundle import source,sha,require
-from arachne_director_plan import chapter_view_step,verify_teaching_plan
+from arachne_director_plan import chapter_view_step,dense_chapter_view,verify_teaching_plan
 from arachne_glb_bounds import verified_document
 from arachne_director_verify import (_camera_check,_prefix_triangles,_planned_range,
                                       _chapter_pixel_hit,_reveal_geometry,DENSE_HUD_CONTEXT,DENSE_HUD_RAIL)
@@ -17,7 +17,32 @@ def _visible_rgb(image,box):
     rgb.paste(patch,mask=patch.getchannel('A'))
     return rgb
 
-def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
+def _lamp_dimension(f,step,d):
+    """Only the unchanged lamp shots may use an explicitly labelled GUI candidate."""
+    source=d.get('sourceValue')
+    require(isinstance(source,str) and source and isinstance(d.get('value'),str),'missing lamp dimensions')
+    compact=d.get('compact')
+    require(('compact' in d)==(d.get('layout')=='compact-native-dimension-rail') and
+            ('compact' not in d or isinstance(compact,dict)),'lamp dimension layout mismatch')
+    if d['value']==source:
+        require(not any(k in d for k in ('placementScope','coordinateFrame','values')) and
+                (compact is None or compact.get('axisBasis')=='native Y-up'),'lamp native dimensions mislabeled')
+        return
+    gui=step.get('gui') or {}
+    size=step['params']['size']
+    expected=[size[0],size[2],size[1]]
+    axes=gui.get('dimensionsXYZ_Zup_m')
+    match=re.fullmatch(r'候选尺寸 · Z-up XYZ ([^ ]+) / ([^ ]+) / ([^ ]+) m',d['value'])
+    require(f.get('guiCandidate') is True and gui.get('status')=='candidate-not-executed' and
+            d.get('placementScope')=='尺寸/位置等效推导 · GUI 未实测' and d.get('coordinateFrame')=='Z-up XYZ' and
+            (compact is None or (compact.get('axisBasis')=='candidate Z-up' and compact.get('titleLines')==['候选尺寸','Z-up'])),
+            'lamp candidate dimensions mislabeled')
+    require(match and isinstance(axes,list) and len(axes)==3 and d.get('values')==axes and
+            all(type(v) in (int,float) for v in d['values']) and
+            all(type(v) in (int,float) and abs(v-y)<=.00000051 and abs(float(x)-v)<=.00000051
+                for x,v,y in zip(match.groups(),axes,expected,strict=True)),'lamp candidate axes changed')
+
+def verify_dimension_popup(f,step,im,cm,*,chapter_view=False,lamp=False):
     """Separate visible teaching information from a successful locator ray."""
     dims=[p for p in f.get('hud',{}).get('popups',[]) if p.get('kind')=='dimensions']
     if not dims:return False
@@ -34,12 +59,13 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
     require(region[0]<=l<r<=region[2] and region[1]<=t<b<=region[3],'dimensions outside measured header region')
     alpha=im.crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12))).getchannel('A')
     require(alpha.getbbox() is None,'dimension rail overlaps real native alpha')
+    if lamp:_lamp_dimension(f,step,d)
     if chapter_view:
         require(d.get('value')==d.get('sourceValue') and bool(d.get('sourceValue')),
                 'chapter view display differs from native dimensions')
         require(('compact' in d)==(d.get('layout')=='compact-native-dimension-rail'),
                 'chapter view dimension layout mismatch')
-    if (chapter_view or f.get('hudFit')) and d.get('layout')!='compact-native-dimension-rail':
+    if (lamp or chapter_view or f.get('hudFit')) and d.get('layout')!='compact-native-dimension-rail':
         # The ordinary short card must still contain real source dimensions
         # and actual secondary glyphs, not just a legal empty rectangle.
         match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?',d['sourceValue'])
@@ -96,10 +122,10 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
             require(bright>=5,'dimension rail row has no visible rendered glyph')
     return True
 
-def verify_chapter_pixels(f,step,im,cm,pixel,*,layout=None):
+def verify_chapter_pixels(f,step,im,cm,pixel,*,layout=None,lamp=False):
     """Check opacity before framing, clearance after framing, and text after composition."""
     require(im.getpixel(pixel)[3]>=250,'chapter view anchor lacks opaque native raster')
-    visible=verify_dimension_popup(f,step,im if layout is None else layout,cm,chapter_view=True)
+    visible=verify_dimension_popup(f,step,im if layout is None else layout,cm,chapter_view=True,lamp=lamp)
     require(visible,'chapter view dimensions missing')
     return visible
 
@@ -161,18 +187,19 @@ def verify(input_dir,render,selector):
             elif a is not None:
                 verify_grid_pixel(f,im,geo,checked)
             else:require(method is None,'false anchor method')
-            if cut and cut['policy']=='n19-trial-table-v1':
+            if dense_chapter_view(cut):
+                lamp=cut['policy']=='n20-lamp-underside-v1'
                 fit=f.get('hudFit') or {}
                 require(a is not None and fit.get('contextTransform')==DENSE_HUD_CONTEXT and fit.get('railRegion')==DENSE_HUD_RAIL,
-                        'table probe framing mismatch')
+                        'dense probe framing mismatch')
                 x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
                 require(all(abs(u-v)<1e-6 for u,v in zip(fit['displayAnchor'],(x+a[0]*cw,y+a[1]*ch),strict=True)),
-                        'table probe display anchor mismatch')
+                        'dense probe display anchor mismatch')
                 layout=Image.new('RGBA',im.size)
                 layout.paste(im.resize((cw,ch),Image.Resampling.LANCZOS),(x,y))
-                dimension=(verify_chapter_pixels(f,s,im,cm,pixel,layout=layout) if pixel_view
-                           else verify_dimension_popup(f,s,layout,cm,chapter_view=True))
-                require(dimension,'table probe dimensions missing')
+                dimension=(verify_chapter_pixels(f,s,im,cm,pixel,layout=layout,lamp=lamp) if pixel_view
+                           else verify_dimension_popup(f,s,layout,cm,chapter_view=not lamp,lamp=lamp))
+                require(dimension,'dense probe dimensions missing')
             else:
                 require(not f.get('hudFit'),'unexpected probe framing')
                 dimension=verify_chapter_pixels(f,s,im,cm,pixel) if pixel_view else verify_dimension_popup(f,s,im,cm)

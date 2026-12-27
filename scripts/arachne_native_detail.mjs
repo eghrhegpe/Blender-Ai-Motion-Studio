@@ -31,9 +31,9 @@ export const contextTransform=Object.freeze({left:12,top:140,width:832,height:46
 // header untouched, and reserve a right-hand rail for existing V8 glyphs.
 export const denseHudContext=Object.freeze({left:12,top:72,width:1024,height:576});
 export const denseHudRail=Object.freeze([1052,180,1256,666]);
-// Camera ranges select a raycast strategy. The card rail belongs to the whole table chapter.
-export function usesTableHud(cut,step){
- return cut?.policy==='n19-trial-table-v1'&&cut.start<=step&&step<=cut.end;
+// Camera ranges select a raycast strategy. The dense card rail belongs to these complete chapters.
+export function usesDenseChapterHud(cut,step){
+ return ['n19-trial-table-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=step&&step<=cut.end;
 }
 // Background grid is display decoration: keep its original visible part
 // within the full-source affine rectangle; never trim any native pixels.
@@ -92,6 +92,33 @@ export function nativeDetailProjectedRect(camera,bounds,w=1280,h=720){
  }
  const rect=[Math.min(...r.map(p=>p[0])),Math.min(...r.map(p=>p[1])),Math.max(...r.map(p=>p[0])),Math.max(...r.map(p=>p[1]))];
  return rect.every(Number.isFinite)&&rect[0]>=0&&rect[1]>=0&&rect[2]<=w&&rect[3]<=h&&rect[2]>rect[0]&&rect[3]>rect[1]?rect:null;
+}
+// Retreat only along the existing coaxial view ray when a perspective detail
+// camera puts any measured corner in front of the near plane. Refuse invalid
+// inputs and cases that cannot fit within the wide camera's 80% distance.
+export function retreatClippedDetailCamera(camera,bounds,near,wideCamera){
+ const valid=c=>c?.projection==='perspective'&&Number.isFinite(c.fov)&&c.fov>0&&c.fov<180&&
+  vec(c.eye)&&vec(c.target)&&vec(c.up)&&Math.hypot(...cross(c.up,sub(c.eye,c.target)))>1e-8;
+ if(!valid(camera)||!valid(wideCamera)||
+    !Array.isArray(bounds)||bounds.length!==2||!bounds.every(vec)||
+    bounds[0].some((v,i)=>v>bounds[1][i])||!Number.isFinite(near)||!(near>0))return null;
+ const originalDistance=Math.hypot(...sub(camera.eye,camera.target));
+ const wideDistance=Math.hypot(...sub(wideCamera.eye,wideCamera.target));
+ const distanceLimit=wideDistance*.8;
+ if(!(originalDistance>1e-8)||!(wideDistance>0)||!Number.isFinite(distanceLimit)||
+    !(originalDistance<distanceLimit))return null;
+ const toTarget=sub(camera.target,camera.eye),forward=mul(toTarget,1/originalDistance);
+ const [lo,hi]=bounds,depths=[];
+ for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]]){
+  const depth=dot(sub([x,y,z],camera.eye),forward);
+  if(!Number.isFinite(depth))return null;
+  depths.push(depth);
+ }
+ const minDepth=Math.min(...depths);
+ if(!(minDepth<near))return null;
+ const retreat=near-minDepth+Math.max(.001,near*.10);
+ if(!Number.isFinite(retreat)||!(retreat>0)||!(originalDistance+retreat<distanceLimit))return null;
+ return {...camera,eye:add(camera.eye,mul(forward,-retreat)),target:camera.target.slice(),up:camera.up.slice()};
 }
 function projectedCardMagnification(close,wideRects,w,h){
  if(!close||!wideRects.length)return null;

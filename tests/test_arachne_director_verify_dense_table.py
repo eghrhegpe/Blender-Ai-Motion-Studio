@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from arachne_director_verify import (
     DENSE_HUD_CONTEXT, DENSE_HUD_RAIL, _dense_step, _verify_dense_native_hud,
 )
+from arachne_anchor_probe import verify_chapter_pixels, verify_dimension_popup
 
 
 WIDTH, HEIGHT = 1280, 720
@@ -51,7 +52,7 @@ def save_png(path, image):
     return digest(path)
 
 
-def card_pixels(image, rect, compact=True, remove_glyphs=False):
+def card_pixels(image, rect, compact=True, remove_glyphs=False, rows=len(TITLE) + len(VALUES)):
     draw = ImageDraw.Draw(image)
     left, top, right, bottom = rect
     if remove_glyphs:
@@ -60,7 +61,7 @@ def card_pixels(image, rect, compact=True, remove_glyphs=False):
     if not compact:
         draw.rectangle((left + 9, top + 27, right - 5, bottom - 4), fill=(70, 110, 100, 255))
         return
-    for row in range(len(TITLE) + len(VALUES)):
+    for row in range(rows):
         for col in range(5):
             x, y = left + 9 + col * 3, top + 5 + row * 21
             draw.point((x, y), fill=(140, 150, 160, 255))
@@ -140,6 +141,101 @@ def make_fixture(root, *, detail=False, hold=False):
     return plan, manifest, data, source_geometry, hold_rows
 
 
+def popup_image_fixture(rect, *, compact=False, rows=6):
+    """Return a transparent layout and a composite with visible card glyphs."""
+    layout = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
+    composite = layout.copy()
+    card_pixels(composite, rect, compact=compact, rows=rows)
+    return layout, composite
+
+
+def lamp_candidate_popup():
+    """Match the candidate card emitted for the N20 lamp base."""
+    step = {
+        'params': {'size': [0.275, 0.04, 0.275]},
+        'gui': {
+            'status': 'candidate-not-executed',
+            'dimensionsXYZ_Zup_m': [0.275, 0.275, 0.04],
+        },
+    }
+    rect = [1134, 520, 1256, 666]
+    receipt = {
+        'kind': 'dimensions',
+        'mode': 'floating-card',
+        'rect': rect,
+        'value': '候选尺寸 · Z-up XYZ 0.275 / 0.275 / 0.04 m',
+        'sourceValue': '尺寸 0.275 × 0.04 × 0.275 m',
+        'placementScope': '尺寸/位置等效推导 · GUI 未实测',
+        'coordinateFrame': 'Z-up XYZ',
+        'values': [0.275, 0.275, 0.04],
+        'layout': 'compact-native-dimension-rail',
+        'compact': {
+            'titleLines': ['候选尺寸', 'Z-up'],
+            'valueLines': ['Z-up m', 'X0.275', 'Y0.275', 'Z0.04'],
+            'axisBasis': 'candidate Z-up',
+            'minFontPx': 15,
+            'sourceScale': 1,
+            'guardPaddingPx': 12,
+        },
+    }
+    frame = {
+        'guiCandidate': True,
+        'hud': {
+            'popups': [receipt],
+            'nativePopupRegion': {'region': POPUP_REGION},
+        },
+    }
+    return frame, step, receipt, rect
+
+
+def lamp_native_compact_popup():
+    """Match the native Y-up short card used by the locked lamp shots."""
+    step = {'params': {'size': [0.246, 0.012, 0.246]}}
+    rect = [1052, 180, 1248, 326]
+    receipt = {
+        'kind': 'dimensions',
+        'mode': 'floating-card',
+        'rect': rect,
+        'value': '尺寸 0.246 × 0.012 × 0.246 m',
+        'sourceValue': '尺寸 0.246 × 0.012 × 0.246 m',
+        'layout': 'compact-native-dimension-rail',
+        'compact': {
+            'titleLines': ['尺寸', '工程参数'],
+            'valueLines': ['Y-up m', 'X0.246', 'Y0.012', 'Z0.246'],
+            'axisBasis': 'native Y-up',
+            'minFontPx': 15,
+            'sourceScale': 1,
+            'guardPaddingPx': 12,
+            'maxCodepoints': 11,
+        },
+    }
+    frame = {
+        'hud': {
+            'popups': [receipt],
+            'nativePopupRegion': {'region': POPUP_REGION},
+        },
+        'hudFit': {
+            'contextTransform': DENSE_HUD_CONTEXT.copy(),
+            'railRegion': DENSE_HUD_RAIL.copy(),
+        },
+    }
+    return frame, step, receipt, rect
+
+
+def lamp_native_short_popup():
+    """An ordinary non-compact native dimensions card."""
+    step = {'params': {'size': [1.04, 0.075, 0.5], 'bevel': 0.015}}
+    rect = [1052, 180, 1174, 240]
+    receipt = dimension_receipt(rect, compact=False)
+    frame = {
+        'hud': {
+            'popups': [receipt],
+            'nativePopupRegion': {'region': POPUP_REGION},
+        },
+    }
+    return frame, step, receipt, rect
+
+
 class DenseTableVerification(unittest.TestCase):
     def verify(self, fixture, render):
         plan, manifest, data, geometry, hold = fixture
@@ -184,6 +280,20 @@ class DenseTableVerification(unittest.TestCase):
         self.assertEqual(result['ordinaryVisibleDimensions'], 0)
         self.assertEqual(result['dimensionVisibleFrames'], 3)
         self.assertEqual(result['ordinaryRepresentativeFrames'], 0)
+
+    def test_registered_full_frame_still_requires_dimensions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = make_fixture(tmp, detail=True)
+            _, manifest, *_ = fixture
+            frame = manifest['frames'][0]
+            raw = frame.pop('detailTransition')['layoutWideFile']
+            frame['detailFullFrame'] = {'phase': 'close'}
+            manifest['detailCaptures'] = [{'step': frame['step'], 'file': raw}]
+            result, _ = self.verify(fixture, Path(tmp))
+            self.assertEqual(result['detailVisibleDimensions'], 3)
+            frame['hud']['popups'].clear()
+            with self.assertRaisesRegex(ValueError, 'dimension popup missing'):
+                self.verify(fixture, Path(tmp))
 
     def test_remove_profile_is_rejected_for_table(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -246,6 +356,105 @@ class DenseTableVerification(unittest.TestCase):
                 frame.pop('hudFit')
             result, paths = self.verify((plan, manifest, data, geometry, hold), Path(tmp))
         self.assertEqual((result, paths), (None, []))
+
+    def test_lamp_native_compact_card_is_accepted(self):
+        frame, step, _, rect = lamp_native_compact_popup()
+        layout, composite = popup_image_fixture(rect, compact=True, rows=6)
+        self.assertTrue(verify_dimension_popup(
+            frame, step, layout, composite, chapter_view=False, lamp=True))
+
+    def test_lamp_native_compact_card_rejects_changed_axis(self):
+        frame, step, receipt, rect = lamp_native_compact_popup()
+        receipt['compact']['axisBasis'] = 'candidate Z-up'
+        layout, composite = popup_image_fixture(rect, compact=True, rows=6)
+        with self.assertRaisesRegex(ValueError, 'native dimensions mislabeled'):
+            verify_dimension_popup(frame, step, layout, composite,
+                                   chapter_view=False, lamp=True)
+
+    def test_lamp_native_short_card_validates_values(self):
+        frame, step, receipt, rect = lamp_native_short_popup()
+        layout, composite = popup_image_fixture(rect)
+        self.assertTrue(verify_dimension_popup(
+            frame, step, layout, composite, chapter_view=False, lamp=True))
+        receipt['sourceValue'] = '尺寸 1.04 × 0.075 × 0.6 m · 圆角 0.015 m'
+        receipt['value'] = receipt['sourceValue']
+        with self.assertRaisesRegex(ValueError, 'dense card dimensions differ from source'):
+            verify_dimension_popup(frame, step, layout, composite,
+                                   chapter_view=False, lamp=True)
+
+    def test_lamp_candidate_z_up_card_is_accepted(self):
+        frame, step, _, rect = lamp_candidate_popup()
+        layout, composite = popup_image_fixture(rect, compact=True, rows=6)
+        self.assertTrue(verify_dimension_popup(
+            frame, step, layout, composite, chapter_view=False, lamp=True))
+
+    def test_lamp_cut_requires_native_values_and_receipt_in_probe(self):
+        for factory in (lamp_candidate_popup, lamp_native_compact_popup):
+            frame, step, receipt, rect = factory()
+            layout, composite = popup_image_fixture(rect, compact=True)
+            raw = layout.copy()
+            raw.putpixel((10, 10), (100, 100, 100, 255))
+            receipt['coordinateFrame'] = 'Z-up XYZ'
+            with self.subTest(card=factory.__name__), self.assertRaisesRegex(ValueError, 'native dimensions'):
+                verify_chapter_pixels(frame, step, raw, composite, (10, 10), layout=layout, lamp=True)
+
+    def test_candidate_and_gui_cannot_agree_on_the_wrong_native_axis_order(self):
+        frame, step, receipt, rect = lamp_candidate_popup()
+        layout, composite = popup_image_fixture(rect, compact=True)
+        receipt['values'] = step['gui']['dimensionsXYZ_Zup_m'] = step['params']['size']
+        receipt['value'] = '候选尺寸 · Z-up XYZ 0.275 / 0.04 / 0.275 m'
+        receipt['compact']['valueLines'] = ['Z-up m', 'X0.275', 'Y0.04', 'Z0.275']
+        with self.assertRaisesRegex(ValueError, 'lamp candidate axes changed'):
+            verify_dimension_popup(frame, step, layout, composite, lamp=True)
+
+    def test_lamp_candidate_z_up_rejects_forged_receipt_fields(self):
+        mutations = {
+            'values': lambda frame, step, receipt: receipt.update(
+                values=[0.275, 0.275, 0.05]),
+            'value': lambda frame, step, receipt: receipt.update(
+                value='候选尺寸 · Z-up XYZ 0.275 / 0.275 / 0.05 m'),
+            'placementScope': lambda frame, step, receipt: receipt.update(
+                placementScope='实测尺寸'),
+            'coordinateFrame': lambda frame, step, receipt: receipt.update(
+                coordinateFrame='Y-up XYZ'),
+            'guiCandidate': lambda frame, step, receipt: frame.update(
+                guiCandidate=False),
+            'guiStatus': lambda frame, step, receipt: step['gui'].update(
+                status='verified'),
+            'guiAxes': lambda frame, step, receipt: step['gui'].update(
+                dimensionsXYZ_Zup_m=[0.275, 0.04, 0.275]),
+            'sourceValue': lambda frame, step, receipt: receipt.update(
+                sourceValue='尺寸 0.275 × 0.05 × 0.275 m'),
+            'compactAxis': lambda frame, step, receipt: receipt['compact'].update(
+                axisBasis='native Y-up'),
+            'compactTitle': lambda frame, step, receipt: receipt['compact'].update(
+                titleLines=['尺寸', 'Y-up']),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(name=name):
+                frame, step, receipt, rect = lamp_candidate_popup()
+                mutate(frame, step, receipt)
+                layout, composite = popup_image_fixture(
+                    rect, compact=True, rows=6)
+                with self.assertRaisesRegex(ValueError, 'candidate|dimensions'):
+                    verify_dimension_popup(frame, step, layout, composite,
+                                           chapter_view=False, lamp=True)
+
+    def test_lamp_candidate_z_up_rejects_missing_glyphs(self):
+        frame, step, _, rect = lamp_candidate_popup()
+        layout = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
+        composite = layout.copy()
+        with self.assertRaisesRegex(ValueError, 'glyph'):
+            verify_dimension_popup(frame, step, layout, composite,
+                                   chapter_view=False, lamp=True)
+
+    def test_lamp_native_short_card_rejects_missing_parameter_glyphs(self):
+        frame, step, _, rect = lamp_native_short_popup()
+        layout = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
+        composite = layout.copy()
+        with self.assertRaisesRegex(ValueError, 'glyph'):
+            verify_dimension_popup(frame, step, layout, composite,
+                                   chapter_view=False, lamp=True)
 
 
 if __name__ == '__main__':

@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil
 from arachne_v8_bundle import source,video_probe,require,sha
-from arachne_director_plan import chapter_view_step,verify_teaching_plan,SEMANTIC_POLICIES
+from arachne_director_plan import chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -142,7 +142,7 @@ def _planned_range(plan,data,digests):
 def _dense_step(plan,m,step):
     cut=plan.get('chapterView') or {}
     return bool(m.get('nativeHudFit') and (m.get('captureSampling') or
-                (cut.get('policy')=='n19-trial-table-v1' and cut['start']<=step<=cut['end'])))
+                (dense_chapter_view(cut) and cut['start']<=step<=cut['end'])))
 
 def _transition_records(plan,m,selected,required=False):
     """Reject missing/tampered schedule or false fade claims before pixel decoding."""
@@ -511,6 +511,11 @@ def _fullframe_records(plan,m,selected,captures):
     require(teaching is None or bool(full),'unrequested full-frame teaching policy')
     wanted={}
     for st,c in full.items():
+        normal_attempts=c.get('normalAttempts');full_attempts=c.get('fullframeAttempts')
+        require(type(normal_attempts) is int and 0<=normal_attempts<=48 and
+                type(full_attempts) is int and 1<=full_attempts<=48 and
+                c.get('fallbackReason')==('native-inset-first-hit-unavailable' if normal_attempts else 'inset-projection-infeasible'),
+                'full-frame detail fallback receipt inconsistent')
         indices=[i for i,r in enumerate(plan['frames']) if r['sourceStep']==st]
         require(len(indices)>=12 and indices==list(range(indices[0],indices[0]+len(indices))),
                 'full-frame detail hold not contiguous')
@@ -739,10 +744,6 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         require(_pixel_in(_values(c['anchor'],2),drect),'detail ray anchor outside target projection')
         if st in full_steps:
             require(source_geometry is not None,'full-frame detail lacks verified GLB')
-            normal_attempts=c.get('normalAttempts');full_attempts=c.get('fullframeAttempts')
-            require(type(normal_attempts) is int and normal_attempts>=0 and type(full_attempts) is int and full_attempts>=1
-                    and c.get('fallbackReason')==('native-inset-first-hit-unavailable' if normal_attempts else 'inset-projection-infeasible'),
-                    'full-frame detail fallback receipt inconsistent')
             geo=_reveal_geometry(*source_geometry,data['steps'],st)
             full_raw[st]=_raw_evidence(path,c['nativeSha256'],w,h)
             _fullframe_ray(c,full_raw[st],geo,st,w,h);full_ray_count+=1
@@ -1517,17 +1518,18 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     from arachne_anchor_probe import verify_dimension_popup
     profile=m.get('nativeHudFit')
     cut=plan.get('chapterView') or {}
-    table=cut.get('policy')=='n19-trial-table-v1'
+    lamp=cut.get('policy')=='n20-lamp-underside-v1'
+    registered=dense_chapter_view(cut)
     if not profile:
-        require(not table,'registered trial-table dense HUD profile missing')
+        require(not registered,'registered dense HUD profile missing')
         require(not any(f.get('hudFit') for f in m['frames']),'unrequested native HUD fit')
         return None,[]
-    require((hold or table) and not plan.get('visibilityClose') and m.get('publicReleaseEligible') is False,
-            'dense HUD fit is limited to capture-hold or registered table proofs')
-    if table:
+    require((hold or registered) and not plan.get('visibilityClose') and m.get('publicReleaseEligible') is False,
+            'dense HUD fit is limited to capture-hold or registered chapter proofs')
+    if registered:
         planned_steps={r['sourceStep'] for r in plan['frames']}
         require(planned_steps==set(range(cut['start'],cut['end']+1)),
-                'trial-table dense HUD must cover complete chapter')
+                'registered dense HUD must cover complete chapter')
     w,h=m['width'],m['height'];require((w,h)==(1280,720),'dense fit extent')
     storage=profile.get('rawStorage');require(storage in (None,'reuse-held-native-v1'),'unknown dense raw evidence storage')
     first=m['frames'][0]
@@ -1550,9 +1552,9 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     held_worst=0.;held_covered=held_visible=aliases=alias_bytes=0
     for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
         st=f['step'];step=data['steps'][st-1]
-        native_dims=table or chapter_view_step(cut,st)
-        if table and r['representative']:
-            require(f.get('screenAnchor') is not None,'table representative locator missing')
+        native_dims=(registered and not lamp) or chapter_view_step(cut,st)
+        if registered and r['representative']:
+            require(f.get('screenAnchor') is not None,'dense representative locator missing')
         if r['representative']:steps.add(st)
         q=f.get('detailFullFrame')
         if q:
@@ -1563,7 +1565,9 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             # teaching fit and its strict card evidence. Dense summary uses
             # the actual displayed fit instead of the original unscaled PNG.
             with Image.open(render/rel) as raw,Image.open(render/f['file']) as comp:
-                visible=verify_dimension_popup({**f,'hudFit':True} if q['phase']=='teaching' else f,step,raw,comp,chapter_view=native_dims or q['phase']=='teaching')
+                visible=verify_dimension_popup({**f,'hudFit':True} if q['phase']=='teaching' else f,step,raw,comp,chapter_view=native_dims or q['phase']=='teaching',lamp=lamp)
+                if registered and r['representative']:
+                    require(visible,'dense representative dimension popup missing')
                 if visible:detail_visible+=1;shown.add(st)
             # Full-frame detail is reserved for genuine close observation; the
             # independent popup verifier checks any safe card actually shown.
@@ -1572,9 +1576,9 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
         if tr:
             require(not f.get('hudFit'),'detail must use one shared transform, not double fitting')
             with Image.open(render/tr['layoutWideFile']) as fit,Image.open(render/f['file']) as comp:
-                visible=verify_dimension_popup(f,step,fit,comp,chapter_view=native_dims)
+                visible=verify_dimension_popup(f,step,fit,comp,chapter_view=native_dims,lamp=lamp)
                 if visible:detail_visible+=1;shown.add(st)
-                if table and r['representative']:
+                if registered and r['representative']:
                     require(visible,'dense representative dimension popup missing')
             continue
         q=f.get('hudFit');require(isinstance(q,dict),'dense chapter wide frame missing fit')
@@ -1623,7 +1627,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             delta=float(np.abs(base[:,:,:3]-actual[:,:,:3])[mask].mean())
             require(delta<=5,'dense composite loses true fitted native context')
             comp_rgb=max(comp_rgb,delta)
-            visible=verify_dimension_popup(f,step,cached,comp,chapter_view=native_dims)
+            visible=verify_dimension_popup(f,step,cached,comp,chapter_view=native_dims,lamp=lamp)
             # Same exact independent pixel/card comparison previously repeated
             # by _verify_held_composites; aggregate it here without reopening PNGs.
             if hold and hold['rows'][i]['disposition']=='hold':

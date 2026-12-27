@@ -92,5 +92,95 @@ class ClockWeightsTests(unittest.TestCase):
                     make_span(spec, glb, proof, 972, 1051, fps=2, semantic_policy=SEMANTIC_POLICY)
 
 
+class LampUndersideTests(unittest.TestCase):
+    @staticmethod
+    def fixture(unsafe_step=None):
+        cells = [
+            ([.02, .02, .02],
+             [2.3 if i == unsafe_step else .08 + .02 * (i % 10),
+              1.22 + .02 * ((i // 10) % 10), 1.0 + .025 * (i % 10)],
+             1 if i < 397 else 2, 'brass')
+            for i in range(1, 418)
+        ]
+        spec, glb, proof = cells_fixture(cells, context=396)
+        spec['scene'] = proof['scene'] = 'n20'
+        return spec, glb, proof
+
+    def setUp(self):
+        self.spec, self.glb, self.proof = self.fixture()
+
+    def plan(self, start=397, end=417, **kwargs):
+        kwargs.setdefault('semantic_policy', SEMANTIC_POLICY)
+        return make_span(self.spec, self.glb, self.proof, start, end, fps=2,
+                         **kwargs)
+
+    def test_only_terminal_pair_gets_underside_camera(self):
+        original = self.plan()
+        self.assertNotIn('chapterView', original)
+        with patch('arachne_director_plan.N20_CLOCKSHOP_GLB', self.proof['glbSha256']):
+            cut = self.plan()
+            self.assertEqual(cut['chapterView'], {
+                'policy': 'n20-lamp-underside-v1', 'start': 397, 'end': 417,
+                'ranges': [[416, 417]],
+            })
+            self.assertEqual(cut['sourceGroup'], original['sourceGroup'])
+            self.assertEqual(cut['durationSeconds'], original['durationSeconds'])
+            changed = set()
+            for a, b in zip(original['frames'], cut['frames'], strict=True):
+                for key in ('frame', 'sourceStep', 'mode', 'representative', 'why'):
+                    self.assertEqual(a[key], b[key])
+                if a['sourceStep'] < 416:
+                    self.assertEqual(a, b)
+                    continue
+                changed.add(a['sourceStep'])
+                self.assertEqual(b['camera']['eye'], [.4, 1.01, -.23])
+                self.assertEqual(b['camera']['target'], [.13, 1.26, 1.06])
+                self.assertNotEqual(a['camera'], b['camera'])
+            self.assertEqual(changed, {416, 417})
+            for plan in (original, cut):
+                verify_teaching_plan(self.spec, plan, self.glb, self.proof)
+            for mutate in (
+                lambda p: p['chapterView'].update(start=398),
+                lambda p: p['chapterView'].update(end=418),
+                lambda p: p['chapterView'].update(ranges=[[415, 417]]),
+                lambda p: p['chapterView'].update(policy='n20-clock-dial-weights-v1'),
+                lambda p: p.pop('chapterView'),
+                lambda p: next(f for f in p['frames'] if f['sourceStep'] == 416)['camera'].update(eye=[0, 0, 1]),
+                lambda p: p['frames'][-1]['screenCenterCandidate'].__setitem__(0, 1),
+            ):
+                bad = copy.deepcopy(cut)
+                mutate(bad)
+                with self.assertRaises(ValueError):
+                    verify_teaching_plan(self.spec, bad, self.glb, self.proof)
+        with self.assertRaises(ValueError):
+            verify_teaching_plan(self.spec, cut, self.glb, self.proof)
+
+    def test_disabled_legacy_missing_wrong_digest_or_incomplete_span(self):
+        with patch('arachne_director_plan.N20_CLOCKSHOP_GLB', self.proof['glbSha256']):
+            self.assertNotIn('chapterView', self.plan(chapter_view=False))
+            self.assertNotIn('chapterView', self.plan(semantic_policy=SEMANTIC_POLICY_V1))
+            self.proof['scene'] = 'n19'
+            self.assertNotIn('chapterView', self.plan())
+            self.proof['scene'] = 'n20'
+            for proof in ({'scene': 'n20'},
+                          {**self.proof, 'glbSha256': '0' * 64}):
+                with self.assertRaises(ValueError):
+                    make_span(self.spec, self.glb, proof, 397, 417, fps=2,
+                              semantic_policy=SEMANTIC_POLICY)
+            spec = copy.deepcopy(self.spec)
+            spec['chapters'].pop()
+            with self.assertRaisesRegex(ValueError, 'complete archived chapter boundary'):
+                make_span(spec, self.glb, self.proof, 397, 417, fps=2,
+                          semantic_policy=SEMANTIC_POLICY)
+
+    def test_rejects_lamp_outside_safe_frame(self):
+        for step in (416, 417):
+            spec, glb, proof = self.fixture(unsafe_step=step)
+            with self.subTest(step=step), patch('arachne_director_plan.N20_CLOCKSHOP_GLB', proof['glbSha256']):
+                with self.assertRaisesRegex(ValueError, 'outside fitted safe frame'):
+                    make_span(spec, glb, proof, 397, 417, fps=2,
+                              semantic_policy=SEMANTIC_POLICY)
+
+
 if __name__ == '__main__':
     unittest.main()

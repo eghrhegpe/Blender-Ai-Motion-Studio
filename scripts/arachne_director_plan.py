@@ -259,12 +259,19 @@ def _registered_chapter_view(proof,start,end,center):
  if key==('n19',N19_BOOKSHOP_GLB,545,583):
   return ({'policy':'n19-trial-table-v1','start':545,'end':583,'ranges':[[545,561],[583,583]]},
           [(end,[-2.57,.226,-3.57],center)],'registered trial-table cut for local states 545–561 and 583; original intervening states')
+ if key==('n20',N20_CLOCKSHOP_GLB,397,417):
+  return ({'policy':'n20-lamp-underside-v1','start':397,'end':417,'ranges':[[416,417]]},
+          [(417,[.4,1.01,-.23],[.13,1.26,1.06])],
+          'registered lamp underside cut for local states 416–417; original preceding states and schedule')
  if key==('n20',N20_CLOCKSHOP_GLB,972,1051):
   # Keep the establishing shot through the repeated marks. Move in for the
   # final numeral and hands, then pull back for the pendulum and chains.
   return ({'policy':'n20-clock-dial-weights-v1','start':1011,'end':end},
           [(1018,[2.5,2.6,-1.5],[2.55,2.407,1.38]),(end,[2.5,2.05,-2.55],[2.35,1.41,1.7])],
           'registered clock dial and counterweight cuts with full native prefix')
+
+def dense_chapter_view(cut):
+ return bool(cut and cut.get('policy') in ('n19-trial-table-v1','n20-lamp-underside-v1'))
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and

@@ -9,7 +9,7 @@ import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,v
 import {floatingHudOverlay,nativeDimensionText,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
 import {MEASURED_HUD_SCRIM,makeMeasuredHudBackdrop,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
-import {deriveNativeDetailCamera,deriveNativeDetailCandidates,deriveNativeFullframeCandidates,fullframeTeachingPolicy,fullframeDetailPhaseForHold,fullframeDetailWideCameras,nativeFullframeMagnificationFromRect,nativeDetailMagnificationFromRect,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid,usesTableHud} from './arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,deriveNativeDetailCandidates,retreatClippedDetailCamera,deriveNativeFullframeCandidates,fullframeTeachingPolicy,fullframeDetailPhaseForHold,fullframeDetailWideCameras,nativeFullframeMagnificationFromRect,nativeDetailMagnificationFromRect,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid,usesDenseChapterHud} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -360,7 +360,7 @@ async function compositeNative(row){
  // A single real initial native capture selects the chapter layout, not
  // per-frame popup failures. This avoids jumps between wide/growth/held rows.
  // Keep this proof-only until a full actual chapter passes independent checks.
- if((captureHold||usesTableHud(chapterView,i+1))&&row.outputIndex===1&&!visibilityClose){
+ if((captureHold||usesDenseChapterHud(chapterView,i+1))&&row.outputIndex===1&&!visibilityClose){
   const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height);
   if(coverage>=.95){
    denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:detailSteps.includes(i+1)?'native-wide/000001.png':row.rawHoldFile??'hud-fit-raw/000001.png',sourceSha256:nativeHash,rawStorage:'reuse-held-native-v1',
@@ -469,7 +469,7 @@ async function compositeNative(row){
    }else detailSuppressed=row.anchor&&row.targetRect?'no-safe-placement':'missing-wide-anchor';
   }
   }
- }else if(probeShots&&usesTableHud(director.chapterView,i+1)){
+ }else if(probeShots&&usesDenseChapterHud(director.chapterView,i+1)){
   // A sparse probe may begin at any source step, without the chapter opening.
   const t=denseHudContext;
   displayNative=await fitFullNative(native,t);
@@ -704,6 +704,8 @@ try{
  }finally{hostTiming.frameCallbacks++;hostTiming.frameCallbackMs+=performance.now()-callbackStart;}
  });await page.exposeFunction('deriveDetailCandidates',(camera,bounds,w,h,wide,searchAlternates=false)=>autoDetailLayout?deriveNativeDetailCandidates(camera,bounds,w,h,wide,{searchAlternates,allowEmpty:true}):[deriveNativeDetailCamera(camera,bounds,w,h)]);
  await page.exposeFunction('fullframeDetailWideCameras',fullframeDetailWideCameras);
+ await page.exposeFunction('retreatDetailCandidate',(camera,bounds,near,wide)=>
+  autoDetailLayout?retreatClippedDetailCamera(camera,bounds,near,wide):null);
  await page.exposeFunction('deriveFullframeDetailCandidates',(camera,bounds,w,h,wide)=>semanticPolicy?deriveNativeFullframeCandidates(camera,bounds,w,h,wide):[]);
  await page.exposeFunction('checkDetailProjection',(rect,bounds,w,h,wide,mode)=>{
   if(!autoDetailLayout)return true;
@@ -829,7 +831,7 @@ try{
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
     if(!shot.representative||!name)return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=['n19-side-bookcase-v1','n19-trial-table-v1','n20-clock-dial-weights-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
+    const pixelView=['n19-side-bookcase-v1','n19-trial-table-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
      (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.
@@ -1039,8 +1041,11 @@ try{
       // planned wide camera, whose live readback is independently verified.
       const heldFrames=director.frames.filter(f=>f.sourceStep===n),wideCameras=heldFrames.slice(4,-4).map(f=>f.camera);
       const candidates=await window.deriveDetailCandidates(shot.camera,worldBounds,width,height,wideCameras,false);
+      // Charge every move, including retries, against the corresponding
+      // generator's limit. Even an exhausted inset search can try full frame.
+      const maxViewsPerMode=48;
       let captured,normalAttempts=0,fullframeAttempts=0;
-      const tried=new Set();
+      const tried=new Set(),rejected={projection:0,firstHit:0,magnification:0,postCapture:0};
       function prefixOK(o){return o.byName.size===n&&names.slice(0,n).every(v=>o.byName.has(v))&&triangleCount(o)===triangles;}
       function anchorFor(o,rect,fullframe=false){
        // Prefer exact pixel-center first hit for the full-frame capture.
@@ -1050,22 +1055,34 @@ try{
        return fullframe?exact():verifiedAnchor(o,name)||exact();
       }
       async function tryCandidates(list,mode,comparisonWide=wideCameras){
-       for(const camera of list){
+       const fullframe=mode==='full-frame';
+       const attempts=list.map(camera=>({camera,retreats:0}));
+       for(const {camera,retreats} of attempts){
+        if((fullframe?fullframeAttempts:normalAttempts)>=maxViewsPerMode)break;
         const key=mode+JSON.stringify(camera);if(tried.has(key))continue;tried.add(key);
-        const fullframe=mode==='full-frame';
         if(fullframe)fullframeAttempts++;else normalAttempts++;
         view.animationFrame([{kind:'camera',target:'view',values:packCamera(camera)}],false,clip,1);
         checkCamera(view.readCamera(),camera,'detail pre '+n);
         const previewOb=observed(),previewRect=projectedRect(box,previewOb.camera);
         if(!prefixOK(previewOb))throw Error('Native detail prefix differs '+n);
-        if(!previewRect||!anchorFor(previewOb,previewRect,fullframe))continue;
-        if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,comparisonWide,mode))continue;
+        if(!previewRect){
+         rejected.projection++;
+         // Read the live near plane after each move. Queue retreats behind
+         // this batch, preserving the separate full-frame fallback budget.
+         if(!fullframe&&retreats<2&&attempts.length<maxViewsPerMode){
+          const retry=await window.retreatDetailCandidate(camera,worldBounds,previewOb.camera.near,shot.camera);
+          if(retry)attempts.push({camera:retry,retreats:retreats+1});
+         }
+         continue;
+        }
+        if(!anchorFor(previewOb,previewRect,fullframe)){rejected.firstHit++;continue;}
+        if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,comparisonWide,mode)){rejected.magnification++;continue;}
         const detailStart=performance.now(),detailData=view.capture(),detailMs=performance.now()-detailStart;
         const detailOb=observed(),actualCamera=view.readCamera();
         checkCamera(actualCamera,camera,'detail post '+n);
         if(!prefixOK(detailOb))throw Error('Native detail prefix differs after capture '+n);
         const rect=projectedRect(box,detailOb.camera);
-        if(!rect||!await window.checkDetailProjection(rect,worldBounds,width,height,comparisonWide,mode)){record('discardedDetailCaptureSyncMs',detailMs);continue;}
+        if(!rect||!await window.checkDetailProjection(rect,worldBounds,width,height,comparisonWide,mode)){rejected.postCapture++;record('discardedDetailCaptureSyncMs',detailMs);continue;}
         let detailAnchor=anchorFor(detailOb,rect,fullframe);
         let anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
         if(!fullframe&&(!detailAnchor||!anchorAlpha)){
@@ -1074,7 +1091,7 @@ try{
         }
         // A post-capture first hit can differ from the pre-capture preview.
         // Retry other candidates rather than mistaking this for a prefix failure.
-        if(!detailAnchor||anchorAlpha<(fullframe?250:1)){record('discardedDetailCaptureSyncMs',detailMs);continue;}
+        if(!detailAnchor||anchorAlpha<(fullframe?250:1)){rejected.postCapture++;record('discardedDetailCaptureSyncMs',detailMs);continue;}
         record('detailCaptureSyncMs',detailMs);
         captured={step:n,data:detailData,visible:detailOb.byName.size,triangles,camera,actualCamera,anchor:detailAnchor,rect,worldBounds};
         if(fullframe)Object.assign(captured,{mode,grid:grid(detailOb.camera),anchorAlpha,normalAttempts,fullframeAttempts,fallbackReason:normalAttempts?'native-inset-first-hit-unavailable':'inset-projection-infeasible'});
@@ -1093,7 +1110,7 @@ try{
         const fullframe=await window.deriveFullframeDetailCandidates(shot.camera,worldBounds,width,height,fullframeWide);
         await tryCandidates(fullframe,'full-frame',fullframeWide);
        }
-       if(!captured)throw Error('No native detail camera has verified projection and target first hit '+n);
+       if(!captured)throw Error('No native detail camera has verified projection and target first hit '+n+'; rejected views '+JSON.stringify(rejected));
       }finally{
        view.animationFrame([{kind:'camera',target:'view',values:packCamera(shot.camera)}],false,clip,1);
        checkCamera(view.readCamera(),shot.camera,'wide restore '+n);
