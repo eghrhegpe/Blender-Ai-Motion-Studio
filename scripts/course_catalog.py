@@ -56,8 +56,10 @@ def manifest_ids(courses):
     """Return the explicit course-id order, or ``None`` when no manifest exists."""
     courses = Path(courses)
     path = courses / MANIFEST
-    if not path.is_file() or path.is_symlink():
+    if not path.exists() and not path.is_symlink():
         return None
+    if not path.is_file() or path.is_symlink():
+        raise ValueError(f"{path}: invalid course manifest")
     data = _strict_json(path)
     if (not isinstance(data, dict) or type(data.get("schema")) is not int
             or set(data) != {"schema", "courses"} or data["schema"] != 1

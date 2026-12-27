@@ -14,7 +14,7 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import course_catalog
 from course_gates import is_manifest_path, discover_course_gates, retired_course_gates
@@ -109,7 +109,7 @@ def is_site_input(path):
 
 def classify(root, changed):
     root = Path(root)
-    changed = sorted({p.replace("\\", "/").lstrip("./") for p in changed if p})
+    changed = sorted({str(PurePosixPath(p.replace("\\", "/"))) for p in changed if p})
     courses = course_sources(root)
     hidden = hidden_courses(root)
     shared_changed = any(is_shared_production(path) for path in changed)
@@ -141,12 +141,12 @@ def classify(root, changed):
 
 def changed_between(root, base, head):
     proc = subprocess.run(
-        ["git", "-C", str(root), "diff", "--name-only", "--no-renames", base, head],
-        capture_output=True, text=True, timeout=60,
+        ["git", "-C", str(root), "diff", "--name-only", "-z", "--no-renames", base, head],
+        capture_output=True, encoding="utf-8", errors="surrogateescape", timeout=60,
     )
     if proc.returncode != 0:
         raise SystemExit(f"git diff failed: {proc.stderr.strip() or proc.returncode}")
-    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    return [path for path in proc.stdout.split("\0") if path]
 
 
 def render_summary(report):

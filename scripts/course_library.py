@@ -639,14 +639,15 @@ def main():
         cli.error("Refusing to replace an index.html not written by course_library.py")
     html = render(options.courses, options.dest)
     options.dest.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile("w", encoding="utf-8", dir=options.dest, delete=False) as file:
-        stage = Path(file.name)
-        try:
+    file = NamedTemporaryFile("w", encoding="utf-8", errors="backslashreplace",
+                              dir=options.dest, delete=False)
+    stage = Path(file.name)
+    try:
+        with file:
             file.write(html)
-            file.close()
-            stage.replace(target)
-        finally:
-            stage.unlink(missing_ok=True)
+        stage.replace(target)
+    finally:
+        stage.unlink(missing_ok=True)
     print(target)
 
 

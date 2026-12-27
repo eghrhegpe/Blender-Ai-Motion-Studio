@@ -56,6 +56,16 @@ class CourseLibraryTest(unittest.TestCase):
                 self.generate(base)
             self.assertEqual(index.read_bytes(), b"my original index")
 
+    def test_unpaired_surrogate_in_title_is_rendered_as_escape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            course = base / "courses" / "bad"
+            course.mkdir(parents=True)
+            (course / "bad.json").write_text(json.dumps({"title": "\ud800"}), encoding="utf-8")
+            html = self.generate(base)
+            self.assertIn(r"\ud800", html)
+            self.assertEqual(list((base / "成品 space").glob("tmp*")), [])
+
 
     def test_catalog_groups_courses_and_sorts_each_group_by_load(self):
         with tempfile.TemporaryDirectory() as tmp:

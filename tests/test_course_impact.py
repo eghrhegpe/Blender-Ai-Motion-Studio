@@ -16,6 +16,30 @@ SCRIPT = ROOT / "scripts" / "course_impact.py"
 
 
 class ImpactTest(unittest.TestCase):
+    def test_hidden_directory_keeps_its_leading_dot(self):
+        report = course_impact.classify(ROOT, [r".\.github\README.md", ".github/README.md"])
+        self.assertEqual(report["site_files"], [".github/README.md"])
+        self.assertFalse(report["fast_only"])
+
+    def test_git_diff_keeps_unicode_site_and_engine_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def git(*args):
+                return subprocess.check_output(["git", "-C", tmp, *args]).strip().decode()
+
+            git("init", "-q")
+            base = git("write-tree")
+            paths = ["docs/课程 说明.md", "engine/模型.py"]
+            for name in paths:
+                path = Path(tmp) / name
+                path.parent.mkdir()
+                path.write_bytes(b"sample")
+            git("add", ".")
+            changed = course_impact.changed_between(tmp, base, git("write-tree"))
+            self.assertEqual(changed, paths)
+            report = course_impact.classify(ROOT, changed)
+            self.assertTrue(report["shared_production_changed"])
+            self.assertEqual(report["site_files"], paths[:1])
+
     def setUp(self):
         self.courses = course_impact.course_sources(ROOT)
         self.hidden = course_impact.hidden_courses(ROOT)

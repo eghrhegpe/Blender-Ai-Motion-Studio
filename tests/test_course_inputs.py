@@ -68,6 +68,15 @@ class CourseInputContractTest(unittest.TestCase):
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
                     course_catalog.source_paths(courses)
 
+    def test_existing_non_file_manifest_does_not_fall_back_to_scanning_every_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            courses = Path(tmp) / "courses"
+            write_course(courses, "formal")
+            write_course(courses, "stray")
+            (courses / "manifest.json").mkdir()
+            with self.assertRaisesRegex(ValueError, "invalid course manifest"):
+                course_catalog.source_paths(courses)
+
     def test_repo_manifest_covers_every_tracked_canonical_course(self):
         manifest = course_catalog.manifest_ids(ROOT / "courses")
         self.assertIsNotNone(manifest)
