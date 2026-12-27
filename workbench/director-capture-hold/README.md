@@ -178,3 +178,19 @@ boundary on that software renderer, not pure GPU, readback or PNG compute
 causality. No formal render changed and no full rerender needed. Compare
 hardware/software backends with the exact same camera/scene/output before
 considering a capture rewrite; preserve native alpha-aware PNG semantics.
+
+### Same-runner resolution scaling control
+
+Select the single opaque chapter with `hold_ab_probe=true`,
+`capture_cost_probe=true`, `capture_scale_probe=true`. This mode does not
+execute or override the separate held-motion gate. Four original wide
+cameras (two representative, two growth) are sampled at actual 1280×720,
+960×540 and 640×360 in alternating order. Native material preparation stays
+at 720p; only the live viewport host width/height changes. Each size has a
+native warmup, then A/B/C/A2 four measurements, with no asynchronous host
+writes until the original 720p viewport is restored. Independent checks
+validate both actual camera/projection/clipping, visible prefix and PNG/readback
+extents. Same-size native PNG parity is required; cross-size pixels are not
+assumed equivalent. The report gives per-size times and paired first-read and
+capture ratios relative to 720p. This is a diagnosis, not authorization to
+reduce production resolution or replace the native renderer.

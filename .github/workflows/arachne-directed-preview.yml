@@ -28,6 +28,10 @@ on:
         description: Supplement bounded hold A/B with native capture-stage timing (diagnostic only)
         type: boolean
         default: false
+      capture_scale_probe:
+        description: Compare actual 720p/540p/360p on the same native camera (cost probe only)
+        type: boolean
+        default: false
       capture_hold:
         description: Encode a complete verified opaque chapter with native hold reuse (proof only, no release)
         type: boolean
@@ -73,6 +77,7 @@ jobs:
           HOLD_AB_PROBE: ${{ inputs.hold_ab_probe || false }}
           CAPTURE_HOLD: ${{ inputs.capture_hold || false }}
           CAPTURE_COST_PROBE: ${{ inputs.capture_cost_probe || false }}
+          CAPTURE_SCALE_PROBE: ${{ inputs.capture_scale_probe || false }}
           OPENBLAS_NUM_THREADS: '1'
         shell: bash
         run: |
@@ -135,6 +140,8 @@ jobs:
           hold_ab=os.environ.get('HOLD_AB_PROBE')=='true'
           capture_hold=os.environ.get('CAPTURE_HOLD')=='true'
           capture_cost=os.environ.get('CAPTURE_COST_PROBE')=='true'
+          capture_scale=os.environ.get('CAPTURE_SCALE_PROBE')=='true'
+          if capture_scale and not capture_cost: raise SystemExit('capture_scale_probe requires capture_cost_probe')
           if capture_cost and not hold_ab: raise SystemExit('capture_cost_probe requires isolated hold_ab_probe')
           if capture_hold and (not all_chapters or render_all or intro_only or anchor_probe or hold_ab or single_start<=0):
               raise SystemExit('capture_hold requires exactly one director chapter, no other probe or full render')
@@ -200,6 +207,7 @@ jobs:
                           raise SystemExit('hold_ab_probe does not support material annex or glazing override')
                       row['hold_ab_probe']=True
                       if capture_cost: row['capture_cost_probe']=True
+                      if capture_scale: row['capture_scale_probe']=True
                       print('Bounded native hold A/B only; no film or release.')
                   else:
                       print('Single chapter proof; never a full-scene bundle or release.')
@@ -268,6 +276,7 @@ jobs:
       HOLD_AB_PROBE: ${{ matrix.hold_ab_probe || false }}
       CAPTURE_HOLD: ${{ matrix.capture_hold || false }}
       CAPTURE_COST_PROBE: ${{ matrix.capture_cost_probe || false }}
+      CAPTURE_SCALE_PROBE: ${{ matrix.capture_scale_probe || false }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -402,11 +411,16 @@ jobs:
           $plan=Join-Path $inputDir "chapter-plans/$env:PLAN_FILE"
           $side=Join-Path $inputDir 'hold-ab-schedule.json'
           $costArgs = @()
-          if ($env:CAPTURE_COST_PROBE -eq 'true') { $costArgs += '--capture-cost-probe'; $costArgs += '1' }
+          if ($env:CAPTURE_SCALE_PROBE -eq 'true') { $costArgs += '--capture-cost-probe'; $costArgs += 'scale' }
+          elseif ($env:CAPTURE_COST_PROBE -eq 'true') { $costArgs += '--capture-cost-probe'; $costArgs += '1' }
           node scripts/arachne_native_render.mjs --mode directed-proof --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --camera-plan "$plan" --hold-ab-probe "$side" @costArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item "$plan" (Join-Path $out 'camera-plan.json')
           Copy-Item "$side" (Join-Path $out 'hold-ab-schedule.json')
+          if ($env:CAPTURE_SCALE_PROBE -eq 'true') {
+            python workbench/director-capture-hold/capture_cost.py "$plan" "$inputDir" "$out" --scale --archive "$archive" > (Join-Path $out 'capture-scale-independent.json')
+            exit $LASTEXITCODE
+          }
           python workbench/director-capture-hold/arachne_capture_hold_ab.py verify "$plan" "$side" "$inputDir" "$archive" "$out" > (Join-Path $out 'hold-ab-independent.json')
           $holdExit = $LASTEXITCODE
           if ($env:CAPTURE_COST_PROBE -eq 'true') {
@@ -426,6 +440,8 @@ jobs:
             ${{ runner.temp }}/v8-render/camera-plan.json
             ${{ runner.temp }}/v8-render/hold-ab-schedule.json
             ${{ runner.temp }}/v8-render/capture-cost-independent.json
+            ${{ runner.temp }}/v8-render/capture-scale-report.json
+            ${{ runner.temp }}/v8-render/capture-scale-independent.json
             ${{ runner.temp }}/v8-render/capture-cost/
             ${{ runner.temp }}/v8-render/frames/
           if-no-files-found: error
@@ -438,6 +454,8 @@ jobs:
             ${{ runner.temp }}/v8-render/hold-ab-report.json
             ${{ runner.temp }}/v8-render/hold-ab-independent.json
             ${{ runner.temp }}/v8-render/capture-cost-independent.json
+            ${{ runner.temp }}/v8-render/capture-scale-report.json
+            ${{ runner.temp }}/v8-render/capture-scale-independent.json
             ${{ runner.temp }}/v8-render/camera-plan.json
             ${{ runner.temp }}/v8-render/hold-ab-schedule.json
             ${{ runner.temp }}/v8-render/capture-cost/

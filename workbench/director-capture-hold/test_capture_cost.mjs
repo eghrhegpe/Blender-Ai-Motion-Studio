@@ -1,8 +1,9 @@
 // test-suite: unit
 import assert from 'node:assert/strict';
-import {selectCostFrames,measureNativeCapture} from './capture-cost.mjs';
+import {selectCostFrames,selectScaleFrames,measureNativeCapture} from './capture-cost.mjs';
 const frames=Array.from({length:30},(_,i)=>({frame:i,sourceStep:i,representative:i%2===0,mode:i%2===0?'focus':'growth'}));
 assert.deepEqual(selectCostFrames(frames),[0,1,4,9,10,16,19,22,28,29].sort((a,b)=>a-b)); 
+assert.deepEqual(selectScaleFrames(frames),[0,1,28,29]);
 assert.throws(()=>selectCostFrames(frames.slice(0,4)),/8–10/);
 const canvas={toDataURL(){return 'data:image/png;base64,original'}};
 const original=canvas.toDataURL,view={capture:()=>canvas.toDataURL('image/png')};

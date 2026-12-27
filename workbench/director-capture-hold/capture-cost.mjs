@@ -14,6 +14,15 @@ export function selectCostFrames(frames){
  if(picked.length<8||picked.length>10)throw Error('Capture cost probe needs 8–10 original camera rows');
  return picked;
 }
+export const SCALE_SIZES=[[1280,720],[960,540],[640,360]];
+export const SCALE_ORDERS=[[0,1,2],[1,2,0],[2,0,1],[0,2,1]];
+export function selectScaleFrames(frames){
+ const sample=selectCostFrames(frames),reps=sample.filter(i=>frames[i].representative),growth=sample.filter(i=>frames[i].mode==='growth'&&!frames[i].representative);
+ if(reps.length<2||growth.length<2)throw Error('Scale probe needs two representative and two growth cameras');
+ const result=[reps[0],reps.at(-1),growth[0],growth.at(-1)].sort((a,b)=>a-b);
+ if(new Set(result).size!==4)throw Error('Scale sample uniqueness');
+ return result;
+}
 export function viewportContext(host,width,height){
  // Do not request a context on unrelated material/helper canvases.
  const candidates=[...host.querySelectorAll('canvas')].filter(c=>c.getAttribute('aria-label')?.startsWith('三维模型视口'));

@@ -31,7 +31,8 @@ if(arg['--mode']==='directed-proof'&&(!arg['--camera-plan']||arg['--seconds-per-
 if(arg['--mode']==='legacy-fixed'&&['--camera-plan','--detail-steps','--native-placement'].some(k=>Object.hasOwn(arg,k)))throw Error('Legacy fixed rendering does not accept directed arguments');
 if(arg['--anchor-probe']&&arg['--mode']!=='directed-proof')throw Error('Anchor probe is directed proof only');
 if(arg['--hold-ab-probe']&&(arg['--mode']!=='directed-proof'||arg['--anchor-probe']||arg['--chapter-index']||arg['--detail-steps']||arg['--native-placement']))throw Error('Hold A/B is isolated directed probe only');
-const captureCostEnabled=arg['--capture-cost-probe']==='1';
+const captureScaleEnabled=arg['--capture-cost-probe']==='scale';
+const captureCostEnabled=arg['--capture-cost-probe']==='1'||captureScaleEnabled;
 if(Object.hasOwn(arg,'--capture-cost-probe')&&(!captureCostEnabled||!arg['--hold-ab-probe']))throw Error('Capture cost probe requires explicit isolated hold A/B mode');
 const captureHoldEnabled=arg['--capture-hold']==='1';
 if(Object.hasOwn(arg,'--capture-hold')&&(!captureHoldEnabled||arg['--mode']!=='directed-proof'||arg['--anchor-probe']||arg['--hold-ab-probe']))
@@ -245,9 +246,10 @@ if(holdAB){
  manifest.schema='arachne-native-hold-ab-probe-v1';manifest.complete=false;manifest.publicReleaseEligible=false;manifest.nativeProof=false;
  manifest.holdABSelection=holdAB;manifest.renderedSteps=new Set(holdAB.selectedRows.map(r=>r.sourceStep)).size;manifest.renderedDistinctStates=manifest.renderedSteps;manifest.encodedFrameCount=0;manifest.durationSeconds=null;
  manifest.probeScope='actual native source camera A/B subset, no film and no claimed observation for held rows';
+ if(captureScaleEnabled){manifest.schema='arachne-native-capture-scale-probe-v1'; delete manifest.holdABSelection; manifest.probeScope='same native camera and live view, actual framebuffer resolution only; no holds or film';}
  manifest.provenance.holdABRuntime=holdABRuntime;manifest.provenance.visual='raw native RGBA only; no V8 compositing';
 }
-const write=()=>fs.writeFile(path.join(out,holdAB?'hold-ab-report.json':'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+const write=()=>fs.writeFile(path.join(out,captureScaleEnabled?'capture-scale-report.json':holdAB?'hold-ab-report.json':'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'};
 const fmt=a=>a.map(x=>Number(Number(x).toFixed(4))).join(' × ');
 // Deterministic vocabulary for common authored architectural labels. Only
@@ -593,15 +595,18 @@ try{
   finally{await session.detach();}
   manifest.captureCostRows=[];await fs.mkdir(path.join(out,'capture-cost'));
   await page.exposeFunction('saveCaptureCost',async row=>{
-   const prefix='capture-cost/'+String(row.planFrame).padStart(6,'0')+'-'+row.variant;
+   const [rw,rh]=captureScaleEnabled?row.extent:[width,height];
+   if(captureScaleEnabled&&![[1280,720],[960,540],[640,360]].some(([w,h])=>rw===w&&rh===h))throw Error('Unexpected native scale');
+   const prefix='capture-cost/'+(captureScaleEnabled?rw+'x'+rh+'/':'')+String(row.planFrame).padStart(6,'0')+'-'+row.variant;
+   if(captureScaleEnabled)await fs.mkdir(path.join(out,'capture-cost',rw+'x'+rh),{recursive:true});
    const png=Buffer.from(row.data.split(',')[1],'base64');
    const meta=await sharp(png).metadata();
-   if(meta.format!=='png'||!meta.hasAlpha||meta.width!==width||meta.height!==height)throw Error('Capture cost PNG extent mismatch');
+   if(meta.format!=='png'||!meta.hasAlpha||meta.width!==rw||meta.height!==rh)throw Error('Capture cost PNG extent mismatch');
    const pngFile=prefix+'.png';await fs.writeFile(path.join(out,pngFile),png);
    const evidence={pngFile,pngSha256:sha(png)};
    if(row.variant==='C'){
     const raw=Buffer.from(row.raw,'base64'),fixed=Buffer.from(row.fixedPng.split(',')[1],'base64');
-    if(raw.length!==width*height*4)throw Error('Capture cost raw extent mismatch');
+    if(raw.length!==rw*rh*4)throw Error('Capture cost raw extent mismatch');
     const rawFile=prefix+'.rgba',fixedFile=prefix+'-fixed.png';
     await fs.writeFile(path.join(out,rawFile),raw);await fs.writeFile(path.join(out,fixedFile),fixed);
     Object.assign(evidence,{rawFile,rawSha256:sha(raw),fixedFile,fixedSha256:sha(fixed)});
@@ -673,7 +678,7 @@ try{
  });
  await page.goto(base+'/native-capture');
  const t=performance.now();
- const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy,probeShots,holdAB,captureHold,captureCostEnabled,cdpGPU})=>{
+ const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy,probeShots,holdAB,captureHold,captureCostEnabled,captureScaleEnabled,cdpGPU})=>{
   const {verifiedProjectedGridAnchor}=await import('/anchor-grid.mjs');
   const [{createViewport},{packCamera},paint,THREE]=await Promise.all([import('/viewport3d.mjs'),import('/animation-view.mjs'),import('/sequence-paint.mjs'),import('three')]);
   const doc=await(await fetch('/api/projects/'+encodeURIComponent(project))).json();
@@ -819,6 +824,48 @@ try{
      checkCamera(actualCamera,shot.camera,'hold-ab post '+i);
      if(after.byName.size!==shot.sourceStep||names.slice(0,shot.sourceStep).some(v=>!after.byName.has(v))||triangleCount(before)!==triangleCount(after))throw Error('Hold A/B native prefix changed during capture '+i);
      return {after,actualCamera};
+    }
+    if(captureScaleEnabled){
+     if(window.devicePixelRatio!==1)throw Error('Scale probe requires fixed DPR 1');
+     const {selectScaleFrames,SCALE_SIZES,SCALE_ORDERS,viewportContext,measureNativeCapture}=await import('/capture-cost.mjs');
+     const selectedFrames=selectScaleFrames(director.frames),cells=[],hostCss=host.style.cssText;
+     let backend=null,originalCanvas=null,originalGL=null;
+     const snapshot=({after,actualCamera})=>({actualCamera,projection:after.camera.projectionMatrix.toArray(),clip:[after.camera.near,after.camera.far],triangles:triangleCount(after)});
+     const same=(a,b)=>a.length===b.length&&a.every((x,k)=>Math.abs(x-b[k])<=1e-8);
+     for(const [index,i] of selectedFrames.entries()){
+      const pending=[],nativeStart=view.getState().frames;
+      let expectedProjection=null,expectedClip=null;
+      for(const sizeIndex of SCALE_ORDERS[index]){
+       const [w,h]=SCALE_SIZES[sizeIndex];
+       host.style.cssText='position:fixed;left:0;top:0;width:'+w+'px;height:'+h+'px';
+       if(host.clientWidth!==w||host.clientHeight!==h)throw Error('Actual host CSS extent differs');
+       const before=prepare(i),warmStart=performance.now();view.capture();
+       const warmMs=performance.now()-warmStart,warmed=checkAfter(i,before),projection=snapshot(warmed);
+       const {canvas,gl,backend:actualBackend}=viewportContext(host,w,h);
+       if(!backend){backend=actualBackend;originalCanvas=canvas;originalGL=gl;}
+       if(canvas!==originalCanvas||gl!==originalGL||JSON.stringify(backend)!==JSON.stringify(actualBackend))throw Error('Render backend/context changed');
+       expectedProjection??=projection.projection;expectedClip??=projection.clip;
+       if(!same(expectedProjection,projection.projection)||!same(expectedClip,projection.clip))throw Error('Projection/clip changed between same-aspect resolution samples');
+       const cellStart=view.getState().frames;
+       for(const variant of ['A','B','C','A2']){
+        const r=measureNativeCapture(view,canvas,gl,variant==='A2'?'A':variant,w,h),checked=checkAfter(i,before),state=snapshot(checked),n=director.frames[i].sourceStep;
+        if(!same(expectedProjection,state.projection)||!same(expectedClip,state.clip))throw Error('Projection/clip changed during resolution cell');
+        let rawBase64=null;if(r.raw){let binary='';for(let p=0;p<r.raw.length;p+=32768)binary+=String.fromCharCode(...r.raw.subarray(p,p+32768));rawBase64=btoa(binary);}
+        pending.push({planFrame:i,variant,step:n,extent:[w,h],drawingBuffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],...state,
+         visibleNames:names.slice(0,n).filter(v=>checked.after.byName.has(v)),data:r.data,raw:rawBase64,fixedPng:r.fixedPng,metrics:r.metrics,repeatEqual:r.repeatEqual,pack:r.pack,hookCount:r.hookCount});
+       }
+       const cellEnd=view.getState().frames;if(cellEnd!==cellStart)throw Error('Unexpected interactive render inside synchronous scale cell');
+       cells.push({planFrame:i,extent:[w,h],warmMs,interactiveFrames:cellEnd-cellStart,projection:expectedProjection,clip:expectedClip});
+      }
+      // Restore the original host geometry before yielding to resize observers
+      // or the host evidence writer; material preparation remains fixed at 720p.
+      host.style.cssText=hostCss;const restore=prepare(i);view.capture();checkAfter(i,restore);viewportContext(host,width,height);
+      if(view.getState().frames!==nativeStart)throw Error('Unexpected interactive draw during scale sample');
+      for(const row of pending)await window.saveCaptureCost(row);
+     }
+     return {loadMs,projectRevision:doc.revision,captureCost:{selectedFrames,backend,cdpGPU,cells,
+      scaleSizes:SCALE_SIZES,scaleOrders:SCALE_ORDERS,materialPreparationExtent:[width,height],devicePixelRatio:window.devicePixelRatio,
+      scope:'same context; synchronous native capture; fixed material preparation; 4 original wide cameras x 3 sizes x 4 variants, no holds or movie'}};
     }
     for(const pass of ['A','B']){
      // One explicit unreported-output warmup per pass; do not use it as B's
@@ -976,14 +1023,17 @@ await writeTimedFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideG
    const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;
    return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof,phaseTiming};
   }finally{view.dispose();host.remove();}
- },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director,detailSteps,probeShots,holdAB,captureHold,captureCostEnabled,cdpGPU,interiorPolicy:director?.visibilityClose?.policy===VISIBILITY_PAIR_POLICY?{name:INTERIOR_ANCHOR_POLICY,radius:INTERIOR_RADIUS}:null});
- if(manifest.frames.length!==(holdAB?holdAB.expectedA+holdAB.expectedB:probeShots?.length??captures))throw Error('Missing logical frame outputs');
+ },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director,detailSteps,probeShots,holdAB,captureHold,captureCostEnabled,captureScaleEnabled,cdpGPU,interiorPolicy:director?.visibilityClose?.policy===VISIBILITY_PAIR_POLICY?{name:INTERIOR_ANCHOR_POLICY,radius:INTERIOR_RADIUS}:null});
+ if(captureScaleEnabled){
+  if(manifest.captureCostRows.length!==48||manifest.frames.length!==0)throw Error('Scale diagnostic measured capture count mismatch');
+  manifest.frameCount=48;manifest.renderedSteps=4;manifest.renderedDistinctStates=4;
+ }else if(manifest.frames.length!==(holdAB?holdAB.expectedA+holdAB.expectedB:probeShots?.length??captures))throw Error('Missing logical frame outputs');
  if(captureHold&&(manifest.captureSampling.nativeCaptures!==captureHold.plannedNativeCaptures||manifest.captureSampling.heldFrames!==captureHold.heldPlanFrames))throw Error('Native capture/held counts differ from plan');
- manifest.provenance.native=result;manifest.hostTiming=hostTiming;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/(holdAB?manifest.renderedSteps:probeShots?.length??count);if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/(holdAB?manifest.frames.length:probeShots?.length??captures);
+ manifest.provenance.native=result;manifest.hostTiming=hostTiming;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/(holdAB?manifest.renderedSteps:probeShots?.length??count);if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/(captureScaleEnabled?manifest.captureCostRows.length:holdAB?manifest.frames.length:probeShots?.length??captures);
  if(captureHold)manifest.nativeSecondsPerActualCapture=result.totalNativeMs/1000/manifest.captureSampling.nativeCaptures;await write();await browser.close();browser=null;
  if(holdAB){
   manifest.status='passed';manifest.wallSeconds=(performance.now()-began)/1000;
-  await write();console.log(JSON.stringify({schema:manifest.schema,status:manifest.status,actualCaptures:manifest.frameCount,expectedHeld:holdAB.expectedHeld,passes:result.holdABPasses}));
+  await write();console.log(JSON.stringify({schema:manifest.schema,status:manifest.status,actualCaptures:manifest.frameCount,expectedHeld:captureScaleEnabled?0:holdAB.expectedHeld,passes:result.holdABPasses}));
  }else if(probeShots){
   manifest.status='passed';manifest.probeResults={requested:probeShots.length,anchored:manifest.frames.filter(f=>f.screenAnchor!==null).length};
   await write();
