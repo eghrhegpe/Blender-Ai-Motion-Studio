@@ -62,6 +62,38 @@ def cells_fixture(cells, *, bad=False, context=1):
 
 
 class SemanticChapterTests(unittest.TestCase):
+    def test_table_keeps_middle_camera_and_schedule(self):
+        cells=[([.02,.02,.02],[.03*(i%10),.3+.02*(i//10%10),.08],1 if i<544 else 2,'wood')
+               for i in range(583)]
+        spec,glb,proof=cells_fixture(cells,context=544)
+        spec['scene']=proof['scene']='n19'
+        def build():
+            return make_span(spec,glb,proof,545,583,fps=2,semantic_policy=SEMANTIC_POLICY)
+        original=build()
+        self.assertNotIn('chapterView',original)
+        with patch('arachne_director_plan.N19_BOOKSHOP_GLB',proof['glbSha256']):
+            cut=build()
+            self.assertEqual(cut['chapterView'],{'policy':'n19-trial-table-v1','start':545,'end':583,
+                                                 'ranges':[[545,561],[583,583]]})
+            self.assertEqual(original['sourceGroup'],cut['sourceGroup'])
+            changed=set()
+            for old,new in zip(original['frames'],cut['frames'],strict=True):
+                step=old['sourceStep']
+                if 562<=step<=582:
+                    self.assertEqual(old,new)
+                    continue
+                self.assertEqual(new['camera']['eye'],[-2.57,.226,-3.57])
+                self.assertNotEqual(new['camera'],old['camera'])
+                changed.add(step)
+                for key in ('sourceStep','frame','mode','representative','why'):
+                    self.assertEqual(new[key],old[key])
+            self.assertEqual(changed,{*range(545,562),583})
+            for plan in (original,cut):
+                verify_teaching_plan(spec,plan,glb,proof)
+            cut['chapterView']['ranges'][0][1]=562
+            with self.assertRaises(ValueError):
+                verify_teaching_plan(spec,cut,glb,proof)
+
     def test_side_bookcase_is_geometry_bound_and_preserves_schedule(self):
         cells=[([.02,.02,.02],[-2.5+(i%20)*.03,1+(i//20)*.03,.2],1 if i<254 else 2,'wood')
                for i in range(544)]

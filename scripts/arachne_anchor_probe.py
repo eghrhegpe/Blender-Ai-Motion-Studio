@@ -161,17 +161,20 @@ def verify(input_dir,render,selector):
             elif a is not None:
                 verify_grid_pixel(f,im,geo,checked)
             else:require(method is None,'false anchor method')
-            if pixel_view and cut['policy']=='n19-trial-table-v1':
+            if cut and cut['policy']=='n19-trial-table-v1':
                 fit=f.get('hudFit') or {}
-                require(fit.get('contextTransform')==DENSE_HUD_CONTEXT and fit.get('railRegion')==DENSE_HUD_RAIL,
+                require(a is not None and fit.get('contextTransform')==DENSE_HUD_CONTEXT and fit.get('railRegion')==DENSE_HUD_RAIL,
                         'table probe framing mismatch')
                 x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
                 require(all(abs(u-v)<1e-6 for u,v in zip(fit['displayAnchor'],(x+a[0]*cw,y+a[1]*ch),strict=True)),
                         'table probe display anchor mismatch')
                 layout=Image.new('RGBA',im.size)
                 layout.paste(im.resize((cw,ch),Image.Resampling.LANCZOS),(x,y))
-                dimension=verify_chapter_pixels(f,s,im,cm,pixel,layout=layout)
+                dimension=(verify_chapter_pixels(f,s,im,cm,pixel,layout=layout) if pixel_view
+                           else verify_dimension_popup(f,s,layout,cm,chapter_view=True))
+                require(dimension,'table probe dimensions missing')
             else:
+                require(not f.get('hudFit'),'unexpected probe framing')
                 dimension=verify_chapter_pixels(f,s,im,cm,pixel) if pixel_view else verify_dimension_popup(f,s,im,cm)
         results.append(dict(step=step,frame=i,legacy=old is not None,new=a is not None,method=method,dimensionVisible=dimension))
     require(m['probeFrames']==[r['frame'] for r in results],'probe plan frame identity changed')

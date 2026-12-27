@@ -248,6 +248,23 @@ def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps,*,doc=Non
 # looks through the side uprights after the construction turns 90 degrees.
 # Bind this pose to the actual geometry, never to a step number alone.
 N19_BOOKSHOP_GLB='4a7c0ff16f8fa8d631dc58e821b1298fcf30fad02f03ee39eea55c5d5a26edcc'
+N20_CLOCKSHOP_GLB='9193f0670a84a8672f22afafcba1edc27dd8d3e5b62095b15d115fd6b3576414'
+
+def _registered_chapter_view(proof,start,end,center):
+ """Return a cut only for its original mesh and complete semantic chapter."""
+ key=(proof.get('scene'),proof['glbSha256'],start,end)
+ if key==('n19',N19_BOOKSHOP_GLB,255,544):
+  return ({'policy':'n19-side-bookcase-v1','start':421,'end':end},
+          [(end,[1.55,2.5,1.75],[-2.5,1.36,.2])],'registered side-bookcase cut with full native prefix')
+ if key==('n19',N19_BOOKSHOP_GLB,545,583):
+  return ({'policy':'n19-trial-table-v1','start':545,'end':583,'ranges':[[545,561],[583,583]]},
+          [(end,[-2.57,.226,-3.57],center)],'registered trial-table cut for local states 545–561 and 583; original intervening states')
+ if key==('n20',N20_CLOCKSHOP_GLB,972,1051):
+  # Keep the establishing shot through the repeated marks. Move in for the
+  # final numeral and hands, then pull back for the pendulum and chains.
+  return ({'policy':'n20-clock-dial-weights-v1','start':1011,'end':end},
+          [(1018,[2.5,2.6,-1.5],[2.55,2.407,1.38]),(end,[2.5,2.05,-2.55],[2.35,1.41,1.7])],
+          'registered clock dial and counterweight cuts with full native prefix')
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and
@@ -314,40 +331,29 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
        'sourceStart':start,'sourceStepCount':end-start+1,'prebuiltContextCount':start-1,'glbSha256':proof['glbSha256'],
        'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
  if semantic_policy is not None:plan['semanticPolicy']=semantic_policy
- if (chapter_view and semantic_policy==SEMANTIC_POLICY and not (visibility_close or visibility_auto)
-     and (proof.get('scene'),proof['glbSha256'],start,end)==('n19',N19_BOOKSHOP_GLB,255,544)):
-  # One stationary view for the entire side cabinet, including growth frames.
-  # Project the verified world bounds again and preserve all source timings.
-  first=421
-  eye=[1.55,2.5,1.75];target=[-2.5,1.36,.2]
-  delta=_sub(eye,target);back=_unit(delta)
-  yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))
-  for i in range(first,end+1):
+ view=(_registered_chapter_view(proof,start,end,center)
+       if chapter_view and semantic_policy==SEMANTIC_POLICY and not (visibility_close or visibility_auto) else None)
+ if view:
+  # Reproject every selected state, including growth frames, without rescheduling.
+  cut,shots,description=view
+  poses={}
+  for i in range(cut['start'],cut['end']+1):
+   if not chapter_view_step(cut,i):continue
+   eye,target=next((e,t) for last,e,t in shots if i<=last)
+   delta=_sub(eye,target);back=_unit(delta)
+   yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))
    if max(abs(x) for q in project(_corners(bounds[i]),eye,back) for x in q)>.81:
     raise ValueError('chapter view outside fitted safe frame')
+   poses[i]=(eye,target,back,yaw,math.hypot(*delta))
   for r in rows:
    i=r['sourceStep']
-   if i<first:continue
+   if i not in poses:continue
+   eye,target,back,yaw,distance=poses[i]
    focal=_mul(_add(*bounds[i]),.5)
    r.update(camera={**original,'eye':eye.copy(),'target':target.copy()},
-            screenCenterCandidate=project([focal],eye,back)[0],yawDegrees=yaw,distance=math.hypot(*delta))
-  plan['chapterView']={'policy':'n19-side-bookcase-v1','start':first,'end':end}
-  plan['scope']+='; registered side-bookcase cut with full native prefix'
- if (chapter_view and semantic_policy==SEMANTIC_POLICY and not (visibility_close or visibility_auto)
-     and (proof.get('scene'),proof['glbSha256'],start,end)==('n19',N19_BOOKSHOP_GLB,545,583)):
-  # Registered trial-table view for the final local states. Keep the original
-  # schedule and framing for the intervening 562–582 states.
-  eye=[-2.57,.226,-3.57];target=center.copy()
-  delta=_sub(eye,target);back=_unit(delta)
-  yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))
-  for r in rows:
-   i=r['sourceStep']
-   if 561<i<583:continue
-   focal=_mul(_add(*bounds[i]),.5)
-   r.update(camera={**original,'eye':eye.copy(),'target':target.copy()},
-            screenCenterCandidate=project([focal],eye,back)[0],yawDegrees=yaw,distance=math.hypot(*delta))
-  plan['chapterView']={'policy':'n19-trial-table-v1','start':545,'end':583,'ranges':[[545,561],[583,583]]}
-  plan['scope']+='; registered trial-table cut for local states 545–561 and 583; original intervening states'
+            screenCenterCandidate=project([focal],eye,back)[0],yawDegrees=yaw,distance=distance)
+  plan['chapterView']=cut
+  plan['scope']+='; '+description
  if visibility_close or visibility_auto:
   from arachne_visibility_proof import source_meshes,choose_terminal_close,choose_first_blocked_pair
   selector=choose_first_blocked_pair if visibility_auto else choose_terminal_close

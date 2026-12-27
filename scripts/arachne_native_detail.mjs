@@ -31,6 +31,10 @@ export const contextTransform=Object.freeze({left:12,top:140,width:832,height:46
 // header untouched, and reserve a right-hand rail for existing V8 glyphs.
 export const denseHudContext=Object.freeze({left:12,top:72,width:1024,height:576});
 export const denseHudRail=Object.freeze([1052,180,1256,666]);
+// Camera ranges select a raycast strategy. The card rail belongs to the whole table chapter.
+export function usesTableHud(cut,step){
+ return cut?.policy==='n19-trial-table-v1'&&cut.start<=step&&step<=cut.end;
+}
 // Background grid is display decoration: keep its original visible part
 // within the full-source affine rectangle; never trim any native pixels.
 export function fitContextGrid(lines,t){

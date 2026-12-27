@@ -139,7 +139,9 @@ def _planned_range(plan,data,digests):
     return start,end,count
 
 def _dense_step(plan,m,step):
-    return bool(m.get('nativeHudFit') and (m.get('captureSampling') or chapter_view_step(plan.get('chapterView'),step)))
+    cut=plan.get('chapterView') or {}
+    return bool(m.get('nativeHudFit') and (m.get('captureSampling') or
+                (cut.get('policy')=='n19-trial-table-v1' and cut['start']<=step<=cut['end'])))
 
 def _transition_records(plan,m,selected,required=False):
     """Reject missing/tampered schedule or false fade claims before pixel decoding."""
@@ -1219,12 +1221,18 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     import numpy as np
     from arachne_anchor_probe import verify_dimension_popup
     profile=m.get('nativeHudFit')
+    cut=plan.get('chapterView') or {}
+    table=cut.get('policy')=='n19-trial-table-v1'
     if not profile:
+        require(not table,'registered trial-table dense HUD profile missing')
         require(not any(f.get('hudFit') for f in m['frames']),'unrequested native HUD fit')
         return None,[]
-    table=(plan.get('chapterView') or {}).get('policy')=='n19-trial-table-v1'
     require((hold or table) and not plan.get('visibilityClose') and m.get('publicReleaseEligible') is False,
             'dense HUD fit is limited to capture-hold or registered table proofs')
+    if table:
+        planned_steps={r['sourceStep'] for r in plan['frames']}
+        require(planned_steps==set(range(cut['start'],cut['end']+1)),
+                'trial-table dense HUD must cover complete chapter')
     w,h=m['width'],m['height'];require((w,h)==(1280,720),'dense fit extent')
     storage=profile.get('rawStorage');require(storage in (None,'reuse-held-native-v1'),'unknown dense raw evidence storage')
     first=m['frames'][0]
@@ -1247,16 +1255,18 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     held_worst=0.;held_covered=held_visible=aliases=alias_bytes=0
     for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
         st=f['step'];step=data['steps'][st-1]
-        if not hold and not chapter_view_step(plan['chapterView'],st):
-            require(not f.get('hudFit'),'unexpected fit outside table cut')
-            continue
+        native_dims=table or chapter_view_step(cut,st)
+        if table and r['representative']:
+            require(f.get('screenAnchor') is not None,'table representative locator missing')
         if r['representative']:steps.add(st)
         tr=f.get('detailTransition')
         if tr:
             require(not f.get('hudFit'),'detail must use one shared transform, not double fitting')
             with Image.open(render/tr['layoutWideFile']) as fit,Image.open(render/f['file']) as comp:
-                visible=verify_dimension_popup(f,step,fit,comp)
+                visible=verify_dimension_popup(f,step,fit,comp,chapter_view=native_dims)
                 if visible:detail_visible+=1;shown.add(st)
+                if table and r['representative']:
+                    require(visible,'dense representative dimension popup missing')
             continue
         q=f.get('hudFit');require(isinstance(q,dict),'dense chapter wide frame missing fit')
         key=hold['rows'][i]['nativeCapturePlanFrame'] if hold else i
@@ -1304,7 +1314,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             delta=float(np.abs(base[:,:,:3]-actual[:,:,:3])[mask].mean())
             require(delta<=5,'dense composite loses true fitted native context')
             comp_rgb=max(comp_rgb,delta)
-            visible=verify_dimension_popup(f,step,cached,comp)
+            visible=verify_dimension_popup(f,step,cached,comp,chapter_view=native_dims)
             # Same exact independent pixel/card comparison previously repeated
             # by _verify_held_composites; aggregate it here without reopening PNGs.
             if hold and hold['rows'][i]['disposition']=='hold':
@@ -1322,7 +1332,8 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     require(set((render/'hud-fit-raw').iterdir())==raws and set((render/'hud-fit-layout').iterdir())==layouts,'unexpected or missing fit evidence files')
     return {'policy':profile['policy'],'rawAlphaCoverage':coverage,'contextScale':cw/w,'representativeStates':len(steps),
             'dimensionVisibleStates':len(shown),'ordinaryRepresentativeFrames':representative,'ordinaryVisibleDimensions':ordinary_visible,
-            'detailVisibleDimensions':detail_visible,'repeatGrowthFrames':repeat_count,'verifiedNativeFits':len(keys),
+            'detailVisibleDimensions':detail_visible,'dimensionVisibleFrames':ordinary_visible+detail_visible,
+            'repeatGrowthFrames':repeat_count,'verifiedNativeFits':len(keys),
             'maxContextAlphaMAE':ctx_alpha,'maxContextRGBMAE':ctx_rgb,'maxCompositeRGBMAE':comp_rgb,
             'rawAliasesVerified':aliases,'rawAliasBytes':alias_bytes,
             'heldPixelProof':{'heldCompositesCompared':held_covered,'maxOpaqueContextMeanRGB8Error':held_worst,'visibleDimensionFrames':held_visible}},paths
