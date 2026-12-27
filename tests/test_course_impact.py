@@ -16,6 +16,22 @@ SCRIPT = ROOT / "scripts" / "course_impact.py"
 
 
 class ImpactTest(unittest.TestCase):
+    def test_parent_segment_cannot_hide_shared_engine_change(self):
+        report = course_impact.classify(
+            ROOT, ["courses/../engine/mesh_ops.py"]
+        )
+        self.assertEqual(report["changed"], ["engine/mesh_ops.py"])
+        self.assertTrue(report["shared_production_changed"])
+        self.assertEqual(report["production_courses"], sorted(self.courses))
+
+    def test_windows_separators_are_normalized_for_production_and_site(self):
+        report = course_impact.classify(
+            ROOT, [".\\courses\\goblet\\goblet.json", ".\\docs\\SITE.md"]
+        )
+        self.assertEqual(report["changed"], ["courses/goblet/goblet.json", "docs/SITE.md"])
+        self.assertEqual(report["production_courses"], ["goblet"])
+        self.assertEqual(report["site_files"], ["courses/goblet/goblet.json", "docs/SITE.md"])
+
     def test_hidden_directory_keeps_its_leading_dot(self):
         report = course_impact.classify(ROOT, [r".\.github\README.md", ".github/README.md"])
         self.assertEqual(report["site_files"], [".github/README.md"])

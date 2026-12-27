@@ -260,6 +260,21 @@ class ArachnePreviewTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "resolution/FPS"):
                 preview.verify_sample_manifest(r, plan)
 
+    def test_manifest_rejects_empty_encoded_video(self):
+        data, proof = fixture()
+        plan = preview.build_plan(data, proof, start=3, end=5)
+        bad = manifest(plan)
+        bad["video"].update(bytes=0, sha256=preview.full.sha(b""))
+        with tempfile.TemporaryDirectory() as tmp:
+            r = Path(tmp)
+            (r / "frames").mkdir()
+            for frame in bad["frames"]:
+                (r / frame["file"]).write_bytes(fixture_png_header(frame["step"], plan))
+            (r / "lesson.mp4").write_bytes(b"")
+            (r / "frame-manifest.json").write_text(json.dumps(bad))
+            with self.assertRaisesRegex(ValueError, "video is empty"):
+                preview.verify_sample_manifest(r, plan)
+
     def test_manifest_rejects_extra_step(self):
         data, proof = fixture()
         plan = preview.build_plan(data, proof, start=3, end=5)

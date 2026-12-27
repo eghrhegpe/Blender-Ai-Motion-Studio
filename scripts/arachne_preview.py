@@ -281,6 +281,7 @@ def verify_sample_manifest(render_out, plan):
     video_file = (output / "lesson.mp4").resolve()
     require(video_file.is_relative_to(output), "native sample video escapes output")
     video_bytes = video_file.read_bytes()
+    require(bool(video_bytes), "native sample video is empty")
     require(len(video_bytes) == video.get("bytes") and full.sha(video_bytes) == video.get("sha256"),
             "native sample MP4 hash/size mismatch")
     return manifest

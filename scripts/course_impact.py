@@ -12,9 +12,10 @@ Usage:
 import argparse
 import json
 import os
+import posixpath
 import subprocess
 import sys
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import course_catalog
 from course_gates import is_manifest_path, discover_course_gates, retired_course_gates
@@ -109,7 +110,8 @@ def is_site_input(path):
 
 def classify(root, changed):
     root = Path(root)
-    changed = sorted({str(PurePosixPath(p.replace("\\", "/"))) for p in changed if p})
+    changed = sorted({posixpath.normpath(p.replace("\\", "/"))
+                      for p in changed if p})
     courses = course_sources(root)
     hidden = hidden_courses(root)
     shared_changed = any(is_shared_production(path) for path in changed)

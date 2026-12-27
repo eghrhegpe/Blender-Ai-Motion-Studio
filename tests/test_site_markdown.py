@@ -22,5 +22,13 @@ class MarkdownLinkTest(unittest.TestCase):
         self.assertEqual(html, f'<p><a href="{url}">教程</a></p>')
 
 
+class MarkdownHeadingTest(unittest.TestCase):
+    def test_trailing_hash_is_text_without_preceding_space(self):
+        for source in ("# C#", "# C#   ", "# C# ###  "):
+            with self.subTest(source=source):
+                html = Markdown(lambda target, is_image: target).render(source)
+                self.assertEqual(html, '<h1 id="c">C#</h1>')
+
+
 if __name__ == "__main__":
     unittest.main()

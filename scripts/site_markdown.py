@@ -6,7 +6,7 @@ import re
 # Markdown -> HTML (stdlib only; covers the constructs used in this repo)
 # ---------------------------------------------------------------------------
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})\s*([\w+-]*)\s*$")
-HEADING = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
+HEADING = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$")
 LIST_ITEM = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$")
 HR = re.compile(r"^\s{0,3}([-*_])(?:\s*\1){2,}\s*$")
 QUOTE = re.compile(r"^\s{0,3}>\s?(.*)$")

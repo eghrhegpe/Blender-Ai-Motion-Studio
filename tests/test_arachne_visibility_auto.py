@@ -14,7 +14,10 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_visibility_proof import PrefixRaycast,choose_first_blocked_pair,safe_anchor_samples
 from arachne_director_plan import make_span,verify_teaching_plan
-from test_arachne_visibility_proof import fixture,box
+if __package__:
+    from .test_arachne_visibility_proof import fixture, box
+else:
+    from test_arachne_visibility_proof import fixture, box
 
 
 def interior_fixture():
@@ -82,7 +85,7 @@ class VisibilityAutoTests(unittest.TestCase):
 def verified_input(root):
     raw=(root/'model.glb').read_bytes()
     spec_bytes=(root/'steps.json').read_bytes()
-    proof=json.loads((root/'proof.json').read_text())
+    proof=json.loads((root/'proof.json').read_text(encoding='utf-8'))
     assert hashlib.sha256(raw).hexdigest()==proof['glbSha256']
     assert hashlib.sha256(spec_bytes).hexdigest()==proof['stepsSha256']
     return json.loads(spec_bytes),raw,proof

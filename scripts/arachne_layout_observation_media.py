@@ -171,16 +171,17 @@ def compare_web(movie, raw, size, sequence, width, height):
     expected = []
     import math
     with tempfile.TemporaryDirectory(prefix="arachne-web-metrics-") as temp:
+        # Keep drive letters and filter delimiters out of FFmpeg filter syntax.
         stats = Path(temp)/"psnr.log"
         # Fixed timebase and frame sequence for both source and decoded output.
         # Disable repeating a reference frame on EOF; check all stats rows.
         cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-threads", "1",
-               "-i", str(movie), "-f", "rawvideo", "-pixel_format", "yuv420p",
+               "-i", str(Path(movie).resolve()), "-f", "rawvideo", "-pixel_format", "yuv420p",
                "-video_size", f"{width}x{height}", "-framerate", "24", "-i", "pipe:0",
                "-filter_complex", "[0:v]settb=1/24,setpts=N[a];[1:v]settb=1/24,setpts=N[b];"
-               "[a][b]psnr=stats_file="+str(stats)+":shortest=1:repeatlast=0",
+               "[a][b]psnr=stats_file=psnr.log:shortest=1:repeatlast=0",
                "-an", "-f", "null", "-"]
-        with Path(raw).open("rb") as source, subprocess.Popen(cmd, stdin=subprocess.PIPE) as process:
+        with Path(raw).open("rb") as source, subprocess.Popen(cmd, cwd=temp, stdin=subprocess.PIPE) as process:
             try:
                 for shot in sequence:
                     frame = source.read(size)
@@ -303,7 +304,7 @@ def main():
     report = args.out / "observation.json"
     common = (args.steps.read_bytes(), args.manifest.read_bytes(), args.movie, args.manifest_sha, output)
     if args.verify_only:
-        receipt = verify_media(*common, json.loads(report.read_text()), chapter=args.chapter, max_stride=args.max_stride, profile=args.profile)
+        receipt = verify_media(*common, json.loads(report.read_text(encoding="utf-8")), chapter=args.chapter, max_stride=args.max_stride, profile=args.profile)
     else:
         args.out.mkdir(parents=True, exist_ok=False)
         receipt = build_media(*common, chapter=args.chapter, max_stride=args.max_stride, profile=args.profile)

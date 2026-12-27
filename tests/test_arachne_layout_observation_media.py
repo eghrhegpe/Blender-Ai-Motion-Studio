@@ -79,7 +79,10 @@ class MediaTests(unittest.TestCase):
             media.verify_media(*self.args(),receipt)
 
     def test_web_mode_revalidates_standard_profile_and_rejects_forged_pixels(self):
-        receipt = media.build_media(*self.args(), profile="web")
+        scratch = self.folder / "metrics [test],dir"
+        scratch.mkdir()
+        with patch.object(tempfile, "tempdir", str(scratch)):
+            receipt = media.build_media(*self.args(), profile="web")
         self.assertEqual(receipt["codecProfile"],"h264-high-yuv420p")
         self.assertNotIn("exactDecodedFrames",receipt)
         self.assertEqual(receipt["pixelVerification"]["framesCompared"],30)
