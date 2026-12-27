@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import shutil
 from unittest.mock import patch
 import sys
 
@@ -108,6 +109,40 @@ class SingleRegistryTests(unittest.TestCase):
             self.assertEqual(ca.load_public_manifest(root)["artifacts"],[r])
             self.assertEqual(ri.load_index(root/ri.INDEX)["releases"],[])
             self.assertEqual(json.loads((root/"site.json").read_text())["artifacts_index"],ri.INDEX)
+
+    def test_source_registration_checks_downloads_pin_and_immutable_version(self):
+        from tests.test_course_artifacts import source_package, source_manifest
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "package"
+            manifest = source_package(source)
+            r = manifest["artifacts"][0]
+            for name in ("scripts/course_sources/opus-park.json",
+                         "workbench/benchmark-to-tutorial/LICENSE.upstream"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            ri.write_index(root / ri.INDEX, {"schema":2,"releases":[],"artifacts":[]})
+            with patch.object(migration, "verify_public", return_value=123), \
+                    patch.object(migration, "download", side_effect=lambda tag, name:(source/name).read_bytes()), \
+                    patch.object(migration, "load_bound") as load_bound:
+                migration.register_existing(root, r)
+                self.assertEqual(ri.load_index(root / ri.INDEX)["artifacts"], [r])
+                migration.register_existing(root, r)
+                (source/"park.html").write_bytes(b"<html>replacement</html>")
+                with self.assertRaisesRegex(ValueError, "asset hash mismatch"):
+                    migration.register_existing(root, r)
+                changed = source_manifest(source)["artifacts"][0]
+                with self.assertRaisesRegex(ValueError, "immutable"):
+                    migration.register_existing(root, changed)
+                (source/"source.json").write_text("{}")
+                changed = source_manifest(source)["artifacts"][0]
+                changed.update(version="V2")
+                changed["source"]["tag"] = "course-opus-park-V2"
+                with self.assertRaisesRegex(ValueError, "reviewed pin"):
+                    migration.register_existing(root, changed)
+                self.assertEqual(ri.load_index(root / ri.INDEX)["artifacts"], [r])
+                load_bound.assert_not_called()
 
     def test_blender_registration_preserves_typed_slice_and_rejects_version_collision(self):
         typed=row()

@@ -314,35 +314,45 @@ def cutover(root, receipt_file):
 
 
 def register_existing(root, entry):
-    """Register a new verified procedural Release into the sole index, never overwrite."""
+    """Register a verified procedural or source-only Release into the sole index, never overwrite."""
     root = Path(root)
     ca.validate_manifest({"schema":1,"artifacts":[entry]})
     require(entry["source"]["kind"]=="github-release" and entry["source"]["repo"]==REPO,
             "only published GitHub Release assets can be registered")
     verify_public(entry)
     cid,version=entry["course"],entry["version"]
-    source=root/"courses"/cid/f"{cid}.json"
-    course=json.loads(source.read_text(encoding="utf-8"))
-    require(course.get("kind")=="procedural" and entry.get("course_sha256")==meta(source)["sha256"],
-            "registry entry must bind the actual procedural course source")
-    import tempfile
-    with tempfile.TemporaryDirectory() as tmp:
-        folder=Path(tmp)
-        for name in set(entry["viewer"].values()):
-            path=folder/name
-            path.write_bytes(download(entry["source"]["tag"],name))
-            require(meta(path)==entry["assets"][name],f"{name}: downloaded asset hash mismatch")
-        load_bound(source,media_path=folder/entry["viewer"]["video"],require_media=True)
-        if "poster" in entry["viewer"]:
-            from tools.make_course_cover import decode_frame
-            from PIL import Image
-            proof=entry.get("cover_provenance")
-            require(isinstance(proof,dict),"public poster must be a proven film frame")
-            role="video" if proof.get("frame_role")=="completion" else "intro"
-            expected=decode_frame(folder/entry["viewer"][role],proof["frame"]).tobytes()
-            with Image.open(folder/entry["viewer"]["poster"]) as poster:
-                require(poster.size==(1200,675) and poster.convert("RGB").tobytes()==expected
-                        and hashlib.sha256(expected).hexdigest()==proof["pixelSha256"],"poster pixels differ from film")
+    if entry.get("kind") == ca.SOURCE_VIEWER_KIND:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ca.mirrored_names(entry):
+                path = folder / name
+                path.write_bytes(download(entry["source"]["tag"], name))
+                require(meta(path) == entry["assets"][name], f"{name}: downloaded asset hash mismatch")
+            ca.verify_source_package(root, entry, folder)
+    else:
+        source=root/"courses"/cid/f"{cid}.json"
+        course=json.loads(source.read_text(encoding="utf-8"))
+        require(course.get("kind")=="procedural" and entry.get("course_sha256")==meta(source)["sha256"],
+                "registry entry must bind the actual procedural course source")
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            for name in set(entry["viewer"].values()):
+                path=folder/name
+                path.write_bytes(download(entry["source"]["tag"],name))
+                require(meta(path)==entry["assets"][name],f"{name}: downloaded asset hash mismatch")
+            load_bound(source,media_path=folder/entry["viewer"]["video"],require_media=True)
+            if "poster" in entry["viewer"]:
+                from tools.make_course_cover import decode_frame
+                from PIL import Image
+                proof=entry.get("cover_provenance")
+                require(isinstance(proof,dict),"public poster must be a proven film frame")
+                role="video" if proof.get("frame_role")=="completion" else "intro"
+                expected=decode_frame(folder/entry["viewer"][role],proof["frame"]).tobytes()
+                with Image.open(folder/entry["viewer"]["poster"]) as poster:
+                    require(poster.size==(1200,675) and poster.convert("RGB").tobytes()==expected
+                            and hashlib.sha256(expected).hexdigest()==proof["pixelSha256"],"poster pixels differ from film")
     index=ri.load_index(root/ri.INDEX)
     require("artifacts" in index and not (root/ca.INDEX).exists(),"canonical registry cutover required first")
     for old in index["artifacts"]:

@@ -44,6 +44,13 @@ SCHEMA = 1
 SOURCE_KINDS = ("github-release",)
 DEFAULT_REPO = "eghrhegpe/Blender-Ai-Motion-Studio"
 RETIRED_KIND = "git-branch"
+SOURCE_VIEWER_KIND = "source-viewer-v1"
+SOURCE_BASE_FILES = {"index.html", "source.json", "course.json", "checksums.json", "LICENSE.upstream"}
+SOURCE_ADAPTER_FILES = {
+    "opus-park": {"park.html", "audit.json"},
+    "opus-atelier": {"lesson.html", "interior.html", "geometry.json", "stages.md"},
+}
+
 
 
 def _fail(origin, message):
@@ -107,7 +114,17 @@ def validate_manifest(data, origin=INDEX):
             _fail(origin, f"{where}.viewer must be an object")
         if not isinstance(viewer.get("html"), str) or not viewer["html"]:
             _fail(origin, f"{where}.viewer.html is required")
-        if not isinstance(viewer.get("video"), str) or not viewer["video"]:
+        kind = entry.get("kind")
+        if kind not in (None, SOURCE_VIEWER_KIND):
+            _fail(origin, f"{where}.kind is unsupported: {kind!r}")
+        if kind == SOURCE_VIEWER_KIND:
+            if viewer != {"html": "index.html"}:
+                _fail(origin, f"{where}: source viewer has only index.html, not video/geometry/intro/poster")
+            if course not in SOURCE_ADAPTER_FILES:
+                _fail(origin, f"{where}: no reviewed source adapter for {course!r}")
+            if any(key in entry for key in ("course_sha256", "cover_provenance", "publication_kind")):
+                _fail(origin, f"{where}: source viewers cannot declare film/course receipt metadata")
+        elif not isinstance(viewer.get("video"), str) or not viewer["video"]:
             _fail(origin, f"{where}.viewer.video is required")
         if "poster" in viewer and (not isinstance(viewer["poster"], str) or not viewer["poster"]):
             _fail(origin, f"{where}.viewer.poster must be a file name when present")
@@ -130,6 +147,8 @@ def validate_manifest(data, origin=INDEX):
             _fail(origin, f"{where}.attachments must name distinct non-viewer release files")
         if set(assets) != names | set(attachments):
             _fail(origin, f"{where}.assets keys must match viewer and attachments")
+        if kind == SOURCE_VIEWER_KIND and set(assets) != SOURCE_BASE_FILES | SOURCE_ADAPTER_FILES[course]:
+            _fail(origin, f"{where}: source viewer asset inventory does not match reviewed adapter")
         if "intro" in viewer:
             source = assets.get(viewer["geometry"])
             if (viewer["intro"] == viewer["geometry"] or not isinstance(source, dict)
@@ -224,6 +243,7 @@ def artifact_entries(manifest):
             "viewer": entry["viewer"],
             "source": entry["source"],
             "entry": entry,
+            **({"kind": SOURCE_VIEWER_KIND} if entry.get("kind") == SOURCE_VIEWER_KIND else {}),
             **({"cover_provenance": entry["cover_provenance"]} if "cover_provenance" in entry else {}),
             **({"intro_frames": entry["intro_frames"], "intro_source_sha256": entry["intro_source_sha256"]}
                if "intro" in entry["viewer"] else {}),
@@ -231,6 +251,97 @@ def artifact_entries(manifest):
                if "course_sha256" in entry else {}),
         }
     return result
+
+
+def mirrored_names(entry):
+    """A source package is indivisible; legacy mirror still copies viewer roles only."""
+    if entry.get("kind") == SOURCE_VIEWER_KIND:
+        return set(entry["assets"])
+    return set(entry["viewer"].values())
+
+
+def _read_unique_json(path):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError(f"{path.name}: duplicate JSON key {key!r}")
+            result[key] = value
+        return result
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs)
+
+
+def verify_source_package(root, entry, folder):
+    """Validate all registered files, the original source pin, license and page inventory."""
+    root, folder = Path(root), Path(folder)
+    if entry.get("kind") != SOURCE_VIEWER_KIND:
+        raise ValueError("not a source-viewer-v1 artifact")
+    cid, assets = entry["course"], entry["assets"]
+    if cid not in SOURCE_ADAPTER_FILES or set(assets) != SOURCE_BASE_FILES | SOURCE_ADAPTER_FILES[cid]:
+        raise ValueError("unreviewed source package inventory")
+    for name, meta in assets.items():
+        path = folder / name
+        if path.is_symlink() or play_mirror.verify_file(path, meta) != "ok" or meta["size"] <= 0:
+            raise ValueError(f"{name}: source package asset missing or mismatched")
+    reviewed = root / "scripts/course_sources" / (cid + ".json")
+    if (folder / "source.json").read_bytes() != reviewed.read_bytes():
+        raise ValueError("source manifest differs from reviewed pin")
+    source = _read_unique_json(reviewed)
+    if (source.get("adapter"), source.get("license")) != (cid, "MIT") or not source.get("files"):
+        raise ValueError("invalid reviewed source adapter/license")
+    license_path = root / "workbench/benchmark-to-tutorial/LICENSE.upstream"
+    if (folder / "LICENSE.upstream").read_bytes() != license_path.read_bytes():
+        raise ValueError("upstream license differs from reviewed copy")
+    checksums = _read_unique_json(folder / "checksums.json")
+    expected = {name: meta["sha256"] for name, meta in assets.items() if name != "checksums.json"}
+    if checksums != expected:
+        raise ValueError("source package checksum inventory differs from registry")
+    course = _read_unique_json(folder / "course.json")
+    if not isinstance(course, dict) or course.get("format") != SOURCE_VIEWER_KIND:
+        raise ValueError("invalid source viewer course format")
+    pages = course.get("pages")
+    if not isinstance(pages, list) or not pages:
+        raise ValueError("source viewer pages required")
+    expected_pages = {name for name in assets if name.endswith(".html") and name != "index.html"}
+    actual_pages = []
+    for page in pages:
+        if (not isinstance(page, dict) or not isinstance(page.get("title"), str)
+                or not page["title"].strip() or not isinstance(page.get("file"), str)
+                or not isinstance(page.get("steps"), list) or not page["steps"]):
+            raise ValueError("invalid source viewer page")
+        actual_pages.append(page["file"])
+    if len(set(actual_pages)) != len(actual_pages) or set(actual_pages) != expected_pages:
+        raise ValueError("source viewer page inventory differs from registered HTML")
+    return course
+
+
+def inspect_entries(entries, assets_dir, root=SCRIPT_DIR.parent):
+    """Inspect source bundles without applying film readiness to a no-video lesson."""
+    report = play_mirror.inspect_entries({cid: row for cid, row in entries.items()
+                                         if row.get("kind") != SOURCE_VIEWER_KIND}, assets_dir)
+    for cid, row in entries.items():
+        if row.get("kind") != SOURCE_VIEWER_KIND:
+            continue
+        folder = Path(assets_dir) / row["tag"] if assets_dir is not None else None
+        roles = {}
+        for name, meta in row["assets"].items():
+            path = folder / name if folder is not None else None
+            status = play_mirror.verify_file(path, meta) if path is not None else "missing"
+            role = "html" if name == "index.html" else name
+            roles[role] = {"name": name, "status": status, **meta,
+                           "path": str(path) if status == "ok" else "", "url": row["files"].get(name, "")}
+        state, reason = "unavailable", "source lesson assets unavailable"
+        if folder is not None:
+            try:
+                verify_source_package(root, row, folder)
+            except (OSError, UnicodeError, ValueError) as error:
+                reason = str(error)
+            else:
+                state, reason = "ready", ""
+        report[cid] = {"course": cid, "version": row["version"], "tag": row["tag"],
+                       "release_url": row.get("release_url", ""), "entry": row, "state": state,
+                       "reason": reason, "roles": roles}
+    return report
 
 
 def _download_release(repo, tag, name, timeout=120):
@@ -296,7 +407,7 @@ def stage(root, manifest, assets_dir, course=None, log=None):
         folder = assets_dir / entry["tag"]
         actions[cid] = {}
         pending[cid] = []
-        for name in sorted(set(entry["viewer"].values())):
+        for name in sorted(mirrored_names(entry)):
             status = play_mirror.verify_file(folder / name, entry["assets"][name])
             if status == "ok":
                 actions[cid][name] = "cached"
@@ -328,7 +439,7 @@ def stage(root, manifest, assets_dir, course=None, log=None):
                 actions[cid][name] = status
                 say(f"{entry['tag']}/{name}: source bytes {status}; discarded")
 
-    inspected = play_mirror.inspect_entries(entries, assets_dir)
+    inspected = inspect_entries(entries, assets_dir, root)
     report = {}
     for cid in sorted(inspected):
         info = inspected[cid]
@@ -453,7 +564,7 @@ def main(argv=None):
         entries = artifact_entries(manifest)
         if args.course:
             entries = {cid: entry for cid, entry in entries.items() if cid == args.course}
-        inspected = play_mirror.inspect_entries(entries, args.assets_dir)
+        inspected = inspect_entries(entries, args.assets_dir, args.root)
         report = {cid: {"version": info["version"], "tag": info["tag"], "state": info["state"],
                         "reason": info["reason"],
                         "roles": {role: {"name": item["name"], "status": item["status"],

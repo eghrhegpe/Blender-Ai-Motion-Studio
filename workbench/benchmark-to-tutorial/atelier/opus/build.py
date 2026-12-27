@@ -1,6 +1,7 @@
 """Run against a trusted local copy of the pinned Opus submission. No network access needed."""
 import hashlib
 import json
+import os
 import re
 import sys
 import subprocess
@@ -47,7 +48,7 @@ def serve(route):
     route.fulfill(content_type='text/javascript', body=body)
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--enable-unsafe-swiftshader'])
+    browser = pw.chromium.launch(executable_path=os.environ.get("BAMS_SOURCE_CHROMIUM", "/usr/bin/chromium") or None, args=['--enable-unsafe-swiftshader'])
     page = browser.new_page(service_workers='block', offline=True)
     page.route('**/*',serve)
     page.on('pageerror', lambda e: print(e.stack))

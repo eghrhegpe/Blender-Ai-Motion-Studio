@@ -136,6 +136,7 @@ import course_artifacts  # noqa: E402  (Pages-consumed course artifacts, indepen
 import split_viewer  # noqa: E402  (historical course source lookup for split viewer data)
 import site_course_actions  # noqa: E402
 import site_arachne  # noqa: E402
+import site_source_lessons  # noqa: E402
 import arachne_release_index  # noqa: E402
 import arachne_full_player  # noqa: E402
 import arachne_scene_presentation  # noqa: E402
@@ -304,11 +305,16 @@ class Plan:
         self.online_index = load_online_index(self.root, manifest.get("releases_index"))
         self.online = group_online_releases(self.online_index, self.root)
         self.artifacts_index = load_artifacts_index(self.root, manifest.get("artifacts_index"))
+        self.source_entries, self.film_artifact_entries = site_source_lessons.classify(
+            self.root, self.artifacts_index, set(self.course_out) | {w["id"] for w in self.gallery_works})
+        if self.source_entries and normalize(manifest.get("artifacts_index", "").strip()) != releases_index.INDEX:
+            raise ValueError("源码研习只能通过统一 releases.index.json 登记")
         if self.artifacts_index:
             for item in self.artifacts_index["artifacts"]:
-                if item["course"] not in self.course_out:
+                if item.get("kind") != course_artifacts.SOURCE_VIEWER_KIND and item["course"] not in self.course_out:
                     raise ValueError(
                         f"releases.index.json artifacts: artifact {item['course']} {item['version']} names unknown course {item['course']!r}")
+        self.source_lessons = {}  # verified source packages, independent of DSL practice
         self.mirror = {}          # course id -> play_mirror.inspect_entries() info
         self.hidden = set()       # catalog entries hidden from the learner-facing index
         self.assets = {}          # repo path -> True (copied to the same relative path)
@@ -642,7 +648,7 @@ def render_courses_index(plan, infos, categories, assignments):
 
     legend = ("学习难度按练习量分档（入门：认识建模工具 · 进阶：能够控制模型形状 · 挑战：能够处理复杂结构）；"
               "操作量 = 步数 + 数值输入字符数，作为工程指标列在卡片次要信息里。"
-              "代码建模和原生场景按构建事件或部件数展示，不参与人工练习难度分档。")
+              "代码建模、原生场景和源码研习不参与人工练习难度分档。")
     nav = []
     sections = []
     shown_categories = 0
@@ -665,6 +671,11 @@ def render_courses_index(plan, infos, categories, assignments):
         nav.append(f'<li><a href="#{site_arachne.SCENE_GROUP_ID}">'
                    f'{site_arachne.SCENE_GROUP_TITLE} · {len(plan.gallery_works)}</a></li>')
         sections.append(scene_section)
+    source_section = site_source_lessons.render_group(plan.source_lessons, out)
+    if source_section:
+        nav.append(f'<li><a href="#{site_source_lessons.GROUP_ID}">'
+                   f'{site_source_lessons.GROUP_TITLE} · {len(plan.source_lessons)}</a></li>')
+        sections.append(source_section)
     actions = []
     if plan.practice_out and ready_count:
         actions.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">立即跟练 {ready_count} 门 →</a>')
@@ -682,6 +693,8 @@ def render_courses_index(plan, infos, categories, assignments):
     summary = [f'<b>{total}</b> 门课程', f'<b>{shown_categories}</b> 个题材']
     if scene_section:
         summary.append(f'<b>{len(plan.gallery_works)}</b> 件原生场景')
+    if source_section:
+        summary.append(f'<b>{len(plan.source_lessons)}</b> 门源码研习')
     if ready_count:
         summary.append(f'<b>{ready_count}</b> 门有跟练页')
     body = (
@@ -1313,9 +1326,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         plan.titles[out] = plan.doc_title(source, out, entry)
     mirror_entries = merge_mirror_entries(
         play_mirror.mirror_entries(plan.online_index) if plan.online_index else {},
-        course_artifacts.artifact_entries(plan.artifacts_index),
+        plan.film_artifact_entries,
     )
     plan.mirror = play_mirror.inspect_entries(mirror_entries, release_assets) if mirror_entries else {}
+    plan.source_lessons, source_package_files = site_source_lessons.stage(
+        root, plan.source_entries, release_assets, strict=require_declared_assets)
     # Procedural recordings never enter the DSL practice/learn mirror. A release
     # video may serve as the exact bound media instead; explicit local extra
     # courses may use their local build, but CI (--no-releases) cannot.
@@ -1381,7 +1396,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             mirror["source_state"] = ("unknown" if not expected or not current
                                       else "current" if expected == current else "stale")
 
-    files, pages = {}, {}
+    files, pages = dict(source_package_files), {}
 
     # 1) Docs pages (also registers referenced assets)
     for index, (source, out, entry) in enumerate(plan.docs):
@@ -1747,6 +1762,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     if artifacts_path and (root / normalize(artifacts_path.strip())).is_file():
         key = normalize(artifacts_path.strip())
         inputs[key] = sha256((root / key).read_bytes()).hexdigest()
+    for path in site_source_lessons.reviewed_inputs(plan.source_lessons):
+        inputs[path] = sha256((root / path).read_bytes()).hexdigest()
     for rows in plan.releases.values():
         for _, _, folder in rows:
             receipt = folder / "build-inputs.json"
@@ -1764,6 +1781,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                       for cid, mirror in sorted(plan.mirror.items()) if mirror["state"] == "ready"},
         **({"split": dict(sorted(split_reports.items()))} if plan.split_viewer else {}),
         **({"procedural": procedural_reports} if procedural_reports else {}),
+        **({"source_lessons": site_source_lessons.receipt(plan.source_lessons)} if plan.source_lessons else {}),
         "outputs": {path: sha256(data).hexdigest() for path, data in sorted(files.items())},
     }
     files[MANIFEST] = (json.dumps(manifest_doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")

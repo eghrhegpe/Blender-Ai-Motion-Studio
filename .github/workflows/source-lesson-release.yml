@@ -1,0 +1,144 @@
+name: Source lesson release
+
+# Source-only releases use the existing artifacts slice of releases.index.json.
+# No Blender video placeholder, no secondary index, no generated files in master.
+on:
+  workflow_dispatch:
+    inputs:
+      course:
+        description: "Reviewed source lesson"
+        type: choice
+        required: true
+        options: [opus-park, opus-atelier]
+      version:
+        description: "New immutable release version"
+        required: true
+        default: V1
+      publish:
+        description: "Publish only after source, package and browser checks"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+concurrency:
+  group: source-lesson-${{ inputs.course }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COURSE: ${{ inputs.course }}
+      VERSION: ${{ inputs.version }}
+      BAMS_SOURCE_CHROMIUM: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate immutable version and branch
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = refs/heads/master
+          [[ "$COURSE" == opus-park || "$COURSE" == opus-atelier ]]
+          [[ "$VERSION" =~ ^V[0-9]+(\.[0-9]+)*$ ]]
+      - name: Install source viewing runtime
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Rebuild audited geometry and verify rendered source lessons
+        run: |
+          set -euo pipefail
+          python studio.py import-source "$COURSE" | tee "$RUNNER_TEMP/source-build.log"
+          INDEX="$(tail -n 1 "$RUNNER_TEMP/source-build.log")"
+          test -f "$INDEX"
+          PACKAGE="$(dirname "$INDEX")"
+          python scripts/course_sources/prepare_release.py "$COURSE" "$VERSION" "$PACKAGE" --entry "$RUNNER_TEMP/source-entry.json" --browser
+          STAGE="$RUNNER_TEMP/source-lesson-release"
+          mkdir -p "$STAGE/package"
+          cp -a "$PACKAGE" "$STAGE/package/"
+          cp "$RUNNER_TEMP/source-entry.json" "$STAGE/source-entry.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-lesson-${{ inputs.course }}-${{ inputs.version }}
+          path: ${{ runner.temp }}/source-lesson-release
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: inputs.publish == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    env:
+      COURSE: ${{ inputs.course }}
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-lesson-${{ inputs.course }}-${{ inputs.version }}
+          path: ${{ runner.temp }}/source-lesson-release
+      - name: Recheck frozen build artifact
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/source-lesson-release"
+          cp "$STAGE/source-entry.json" "$RUNNER_TEMP/source-entry.json"
+          DIGEST="$(jq -r '.assets["checksums.json"].sha256' "$RUNNER_TEMP/source-entry.json")"
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          PACKAGE="$STAGE/package/$DIGEST"
+          python scripts/course_sources/prepare_release.py "$COURSE" "$VERSION" "$PACKAGE" --entry "$RUNNER_TEMP/rechecked.json"
+          cmp "$RUNNER_TEMP/source-entry.json" "$RUNNER_TEMP/rechecked.json"
+          echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
+          echo "TAG=course-$COURSE-$VERSION" >> "$GITHUB_ENV"
+      - name: Publish verified immutable source package
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
+            echo "Existing Release: exact bytes only; no overwrite"
+          else
+            gh release create "$TAG" "$PACKAGE"/* --draft --target "$GITHUB_SHA" \
+              --title "$COURSE $VERSION — BAMS 源码研习" \
+              --notes "固定评测源码的独立教学改编；真实执行与简化渲染证据，非 Blender GUI 操作记录或完整原作影片。许可及来源见包内 LICENSE.upstream 和 source.json。"
+          fi
+          # Drafts are returned through the authenticated Release API.
+          RELEASE_API="$(gh release view "$TAG" --json apiUrl --jq .apiUrl)"
+          test -n "$RELEASE_API"
+          gh api "$RELEASE_API" > "$RUNNER_TEMP/release-response.json"
+          python scripts/course_sources/prepare_release.py "$COURSE" "$VERSION" "$PACKAGE" --entry "$RUNNER_TEMP/source-entry.json" --check-release "$RUNNER_TEMP/release-response.json"
+          if [[ "$(jq .draft "$RUNNER_TEMP/release-response.json")" == true ]]; then
+            gh release edit "$TAG" --draft=false
+          fi
+      - name: Register in the sole Release index and preserve concurrent registrations
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin master
+            git reset --hard origin/master
+            python scripts/migrate_artifact_releases.py register-release --entry "$RUNNER_TEMP/source-entry.json"
+            git add releases.index.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Register source lesson $COURSE $VERSION"
+            if git push origin HEAD:master; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1
+      - name: Dispatch Pages from current master
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master

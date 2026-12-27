@@ -18,6 +18,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import releases_index  # noqa: E402
+import course_artifacts  # noqa: E402
 
 MB = 1024 * 1024
 DEFAULT_WARN_PAGES_MB = 600.0
@@ -96,7 +97,7 @@ def measure(root, index_path=None, artifacts_path=None, assets_dir=None, site_di
         for entry in artifacts["artifacts"]:
             files = entry.get("assets") if isinstance(entry, dict) and isinstance(entry.get("assets"), dict) else {}
             viewer = entry.get("viewer") if isinstance(entry, dict) else None
-            mirrored = set(viewer.values()) if isinstance(viewer, dict) else set(files)
+            mirrored = course_artifacts.mirrored_names(entry) if isinstance(viewer, dict) else set(files)
             for name, meta in files.items():
                 if isinstance(meta, dict):
                     size = int(meta.get("size", 0) or 0)

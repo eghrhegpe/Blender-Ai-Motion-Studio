@@ -82,6 +82,16 @@ class AssetBudgetTest(unittest.TestCase):
         self.assertEqual(after["artifact_mirror_bytes"],30)
         self.assertEqual(after["pages_estimate_bytes"],before["pages_estimate_bytes"]+30)
 
+    def test_source_viewer_pages_are_all_counted(self):
+        before = asset_budget.measure(self.root)
+        write(self.root / "artifacts.index.json", json.dumps({"schema":1,"artifacts":[{
+            "kind":"source-viewer-v1", "viewer":{"html":"index.html"},
+            "assets":{"index.html":{"size":25},"park.html":{"size":500},"checksums.json":{"size":10}}
+        }]}))
+        after = asset_budget.measure(self.root)
+        self.assertEqual(after["artifact_mirror_bytes"],535)
+        self.assertEqual(after["pages_estimate_bytes"],before["pages_estimate_bytes"]+535)
+
     def test_actual_site_dir_overrides_estimation(self):
         write(self.root / "_site/index.html", "x" * 42)
         report = asset_budget.measure(self.root)

@@ -53,6 +53,103 @@ def release_from(source):
     return fake
 
 
+def source_package(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, data in {
+        "index.html": b"<html>source viewer</html>",
+        "park.html": b"<html>steps</html>",
+        "source.json": (ROOT / "scripts/course_sources/opus-park.json").read_bytes(),
+        "LICENSE.upstream": (ROOT / "workbench/benchmark-to-tutorial/LICENSE.upstream").read_bytes(),
+        "course.json": json.dumps({"format": "source-viewer-v1", "pages": [
+            {"title": "Voxel atlas", "file": "park.html", "steps": [{"title": "step"}]}
+        ]}).encode(),
+        "audit.json": b"{}",
+    }.items():
+        (folder / name).write_bytes(data)
+    return source_manifest(folder)
+
+
+def source_manifest(folder, regenerate=True):
+    if regenerate:
+        hashes = {p.name: course_artifacts._file_meta(p)["sha256"]
+                  for p in folder.iterdir() if p.name != "checksums.json"}
+        (folder / "checksums.json").write_text(json.dumps(hashes), encoding="utf-8")
+    assets = {p.name: course_artifacts._file_meta(p) for p in folder.iterdir()}
+    return {"schema": 1, "artifacts": [{
+        "course": "opus-park", "version": "V1", "kind": "source-viewer-v1",
+        "source": {"kind": "github-release", "repo": course_artifacts.DEFAULT_REPO,
+                   "tag": "course-opus-park-V1"},
+        "viewer": {"html": "index.html"}, "assets": assets,
+        "attachments": sorted(set(assets) - {"index.html"}),
+    }]}
+
+
+class SourcePackageTest(unittest.TestCase):
+    def test_prepare_source_release_requires_content_addressed_complete_package(self):
+        from course_sources.prepare_release import prepare
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "generated"
+            original = source_package(folder)["artifacts"][0]
+            with self.assertRaisesRegex(ValueError, "checksums.json digest"):
+                prepare("opus-park", "V1", folder, ROOT)
+            addressed = folder.with_name(original["assets"]["checksums.json"]["sha256"])
+            folder.rename(addressed)
+            entry, course = prepare("opus-park", "V1", addressed, ROOT)
+            self.assertEqual(entry, original)
+            self.assertEqual(course["format"], "source-viewer-v1")
+            (addressed / "unreviewed.html").write_text("not approved")
+            with self.assertRaisesRegex(ValueError, "exactly"):
+                prepare("opus-park", "V1", addressed, ROOT)
+
+    def test_stage_complete_bundle_and_reject_missing_child(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "src"
+            manifest = source_package(source)
+            course_artifacts.validate_manifest(manifest)
+            assets = Path(tmp) / "cache"
+            with unittest.mock.patch.object(course_artifacts, "_download_release", release_from(source)):
+                report = course_artifacts.stage(ROOT, manifest, assets)
+                self.assertEqual(report["opus-park"]["state"], "ready")
+                self.assertEqual(set(report["opus-park"]["actions"]), set(manifest["artifacts"][0]["assets"]))
+                self.assertNotIn("video", report["opus-park"]["roles"])
+                cached = assets / "course-opus-park-V1" / "park.html"
+                cached.unlink()
+                (source / "park.html").unlink()
+                report = course_artifacts.stage(ROOT, manifest, assets)
+                self.assertEqual(report["opus-park"]["state"], "unavailable")
+
+    def test_contract_rejects_film_unknown_source_and_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = source_package(Path(tmp))
+            for mutate in (
+                lambda row: row["viewer"].update(video="park.html"),
+                lambda row: row.update(course="unknown"),
+                lambda row: row["assets"].pop("audit.json"),
+                lambda row: row.update(cover_provenance={}),
+                lambda row: row.update(kind="unknown"),
+            ):
+                broken = copy.deepcopy(manifest)
+                mutate(broken["artifacts"][0])
+                with self.assertRaises(ValueError):
+                    course_artifacts.validate_manifest(broken)
+
+    def test_package_checks_content_even_when_registry_hash_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "src"
+            for name, payload, rehash, error in (
+                ("source.json", b"{}", True, "reviewed pin"),
+                ("LICENSE.upstream", b"wrong", True, "reviewed copy"),
+                ("checksums.json", b"{}", False, "checksum inventory"),
+                ("course.json", b'{"format":"source-viewer-v1","pages":[{"title":"Bad","file":"missing.html","steps":[1]}]}',
+                 True, "page inventory"),
+            ):
+                source_package(folder)
+                (folder / name).write_bytes(payload)
+                row = source_manifest(folder, regenerate=rehash)["artifacts"][0]
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, error):
+                    course_artifacts.verify_source_package(ROOT, row, folder)
+
+
 class CourseArtifactsTest(unittest.TestCase):
     def test_manifest_validation_and_latest_artifact_selection(self):
         with tempfile.TemporaryDirectory() as tmp:

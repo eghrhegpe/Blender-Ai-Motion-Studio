@@ -1,6 +1,6 @@
 # 从固定 GitHub 提交生成源码跟练包
 
-仓库根目录执行。当前适配器需要 Python 3.10+、Playwright Python 包、Chromium（/usr/bin/chromium）、Node.js 与 npm。测试环境为 Linux 和 Node.js 24。
+仓库根目录执行。当前适配器需要 Python 3.10+、Playwright Python 包、Chromium（默认 /usr/bin/chromium；可通过 BAMS_SOURCE_CHROMIUM 指定路径，设为空则使用 Playwright 管理的浏览器）、Node.js 与 npm。测试环境为 Linux 和 Node.js 24。
 
 ```sh
 python studio.py import-source opus-atelier
@@ -14,7 +14,7 @@ python studio.py import-source opus-park
 
 已接入[已审阅的秋庭画室提交](opus-atelier.json)和[对应适配器](../../workbench/benchmark-to-tutorial/atelier/opus/)。第二个样本是[晴空水上乐园](opus-park.json)的[体素小模型](../../workbench/benchmark-to-tutorial/park/)，运行家具、泳圈与皮筏、机械件三节。命令不接受任意 URL 或执行仓库安装脚本。新增作品前要审核源码、第三方素材授权、依赖以及适配器的观察点和署名链接。验证摘要只证明输入匹配。
 
-源码页使用 source-viewer-v1 导航格式，不能作为 Blender 按键课程回放。当前生成本地实验包，不写正式 releases.index.json、不上传到 Pages 或 GitHub Release。
+源码页使用 source-viewer-v1 导航格式，不能作为 Blender 按键课程回放。本地导入默认只生成实验包，不写正式 releases.index.json。经核验的完整源码研习包通过 source-lesson-release.yml 进行云端重建与浏览器检查，以 GitHub Release 为唯一资产源，在 releases.index.json 的 artifacts 中登记 kind=source-viewer-v1，再由 Pages 逐文件核验和镜像。此类不需要也不允许伪造视频，由课程总目录的「源码研习」进入。
 
 ### 变体练习
 

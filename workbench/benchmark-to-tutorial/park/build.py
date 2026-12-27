@@ -1,5 +1,6 @@
 """Generate the reviewed voxel subset in a network-disabled browser."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -34,7 +35,7 @@ def serve(route):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader'])
+    browser = pw.chromium.launch(executable_path=os.environ.get("BAMS_SOURCE_CHROMIUM", "/usr/bin/chromium") or None,args=['--enable-unsafe-swiftshader'])
     page = browser.new_page(service_workers='block', offline=True)
     page.route('**/*',serve)
     page.on('pageerror',lambda e:print(e.stack,flush=True))
