@@ -16,6 +16,10 @@ on:
         description: Optional exact chapter start state (all-chapters scenes only; 0 keeps existing behavior)
         type: number
         default: 0
+      anchor_probe:
+        description: Sorted representative source steps (comma-separated, at most 32; one chapter only; no video)
+        type: string
+        default: ''
       intro_only:
         description: Render just the authentic 3-second registered-scene title orbit (all-chapters scenes; proof only)
         type: boolean
@@ -53,6 +57,7 @@ jobs:
           RENDER_ALL: ${{ inputs.render_all || false }}
           CHAPTER_START: ${{ inputs.chapter_start || 0 }}
           INTRO_ONLY: ${{ inputs.intro_only || false }}
+          ANCHOR_PROBE: ${{ inputs.anchor_probe || '' }}
           OPENBLAS_NUM_THREADS: '1'
         shell: bash
         run: |
@@ -96,12 +101,21 @@ jobs:
             python tests/test_arachne_layout_prefix.py "$RUNNER_TEMP/v8-inputs/n20"
           fi
           python - <<'PYPLAN'
-          import hashlib,json,os,pathlib
+          import hashlib,json,os,pathlib,re
           root=pathlib.Path(os.environ['RUNNER_TEMP'])/'v8-inputs'
           selection=os.environ['SCENE'];all_chapters=selection.endswith('-all-chapters')
           single_start=int(os.environ.get('CHAPTER_START','0'))
           render_all=os.environ.get('RENDER_ALL')=='true'
           intro_only=os.environ.get('INTRO_ONLY')=='true'
+          anchor_probe=os.environ.get('ANCHOR_PROBE','')
+          if anchor_probe:
+              if not all_chapters or render_all or intro_only or single_start<=0:
+                  raise SystemExit('anchor_probe requires one chapter selection, no full render or intro')
+              if not re.fullmatch(r'[1-9][0-9]*(,[1-9][0-9]*)*',anchor_probe):
+                  raise SystemExit('anchor_probe must be increasing representative source steps')
+              probes=[int(x) for x in anchor_probe.split(',')]
+              if len(probes)>32 or probes!=sorted(set(probes)):
+                  raise SystemExit('anchor_probe must be 1–32 unique increasing source steps')
           if intro_only and (not all_chapters or render_all or single_start):
               raise SystemExit('intro_only requires an all-chapters scene without a body render')
           if single_start<0 or (single_start and (not all_chapters or render_all)):
@@ -133,7 +147,17 @@ jobs:
               elif single_start:
                   rows=[row for row in rows if row['start']==single_start]
                   if len(rows)!=1: raise SystemExit('Requested state is not an exact verified chapter start')
-                  print('Single chapter proof; never a full-scene bundle or release.')
+                  if anchor_probe:
+                      row=rows[0]
+                      if row.get('annex') or not all(row['start']<=i<=row['end'] for i in probes):
+                          raise SystemExit('anchor_probe outside director chapter')
+                      plan=json.loads((d/row['plan_file']).read_text())
+                      candidates={f['sourceStep'] for f in plan['frames'] if f['representative'] and f['mode']!='visibility-close'}
+                      if not set(probes)<=candidates: raise SystemExit('anchor_probe requires representative wide frames')
+                      row['anchor_probe']=anchor_probe
+                      print('Anchor-only diagnostic; no film or release.')
+                  else:
+                      print('Single chapter proof; never a full-scene bundle or release.')
               else:
                   print('Full plan or full proof; never a release. Unsupported states: '+str(unsupported))
               matrix={'include':rows}
@@ -185,6 +209,7 @@ jobs:
       FULL_CHAPTER: ${{ matrix.full_chapter || false }}
       MATERIAL_ANNEX: ${{ matrix.annex || false }}
       INTRO_ONLY: ${{ matrix.intro || false }}
+      ANCHOR_PROBE: ${{ matrix.anchor_probe || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -226,7 +251,7 @@ jobs:
           npm install --no-save --package-lock=false sharp@0.35.6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:SCENE -eq "n20") { $env:N20_STEPS_TEST = Join-Path $env:RUNNER_TEMP "v8-inputs/n20/steps.json" }
-          node --test tests/test_arachne_native_intro_runtime.mjs tests/test_arachne_registered_intro_source.mjs tests/test_arachne_floating_hud.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_visibility_reveal.mjs tests/test_arachne_native_placement.mjs tests/test_arachne_target_callout.mjs
+          node --test tests/test_arachne_anchor_probe.mjs tests/test_arachne_anchor_grid.mjs tests/test_arachne_native_intro_runtime.mjs tests/test_arachne_registered_intro_source.mjs tests/test_arachne_floating_hud.mjs tests/test_arachne_hud_backdrop.mjs tests/test_arachne_native_detail.mjs tests/test_arachne_visibility_reveal.mjs tests/test_arachne_native_placement.mjs tests/test_arachne_target_callout.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
             choco install ffmpeg --version=7.1.1 --no-progress -y
@@ -324,11 +349,12 @@ jobs:
               Copy-Item (Join-Path $inputDir "chapter-plans/$env:PLAN_FILE") (Join-Path $inputDir "camera-plan.json")
               $semanticArgs += "--chapter-index"; $semanticArgs += (Join-Path $inputDir "chapter-plans/chapter-index.json")
             } elseif ($env:SCENE -eq 'n20') { $semanticArgs += "--native-placement"; $semanticArgs += "1" }
+            if ($env:ANCHOR_PROBE) { $semanticArgs += '--anchor-probe'; $semanticArgs += $env:ANCHOR_PROBE }
             node scripts/arachne_native_render.mjs --mode directed-proof --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto @semanticArgs
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify native camera readback, states, captures and encoded movie
-        if: ${{ matrix.intro != true }}
+        if: ${{ matrix.intro != true && !matrix.anchor_probe }}
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -355,8 +381,27 @@ jobs:
             python scripts/arachne_director_verify.py --input "$inputDir" --render "$render" --out "$out" --require-transition @headerArgs
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify and retain bounded native anchor comparison
+        if: ${{ matrix.anchor_probe }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $inputDir=Join-Path $env:RUNNER_TEMP "v8-inputs/$env:SCENE"
+          $render=Join-Path $env:RUNNER_TEMP 'v8-render'
+          python scripts/arachne_anchor_probe.py --input "$inputDir" --render "$render" --steps "$env:ANCHOR_PROBE"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
-        if: ${{ matrix.intro != true }}
+        if: ${{ matrix.anchor_probe }}
+        with:
+          name: anchor-probe-${{ matrix.id }}
+          path: |
+            ${{ runner.temp }}/v8-render/frame-manifest.json
+            ${{ runner.temp }}/v8-render/anchor-probe-report.json
+            ${{ runner.temp }}/v8-render/frames/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ matrix.intro != true && !matrix.anchor_probe }}
         with:
           name: ${{ matrix.full_chapter && format('director-proof-shard-{0}-landscape', matrix.id) || format('arachne-native-directed-preview-{0}', matrix.scene) }}
           path: ${{ runner.temp }}/directed-preview/
