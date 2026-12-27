@@ -4,29 +4,30 @@ import html
 import math
 from pathlib import Path
 import re
+import sys
 
 import bpy
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'build' / 'source-comparison.html'
+DEFAULT_SOURCE = ROOT / 'build' / 'source-comparison.html'
 TOL = 0.001
 
 
-def extract(source_id):
-    page = SOURCE.read_text(encoding='utf-8')
+def extract(source_id, source):
+    page = source.read_text(encoding='utf-8')
     match = re.search(
         rf'<pre id="{re.escape(source_id)}">(.*?)</pre>', page, re.DOTALL
     )
     if not match:
-        raise AssertionError(f'Missing #{source_id} in {SOURCE}')
+        raise AssertionError(f'Missing #{source_id} in {source}')
     return html.unescape(match.group(1))
 
 
-def load_check(source_id):
+def load_check(source_id, source):
     name = f'extracted_{source_id}'
     namespace = {'__name__': name, '__file__': f'<{source_id}>', '__builtins__': __builtins__}
-    code = compile(extract(source_id), f'<{source_id}>', 'exec')
+    code = compile(extract(source_id, source), f'<{source_id}>', 'exec')
     exec(code, namespace)
     check = namespace.get('check')
     if check is None:
@@ -109,13 +110,22 @@ def blades(check):
     expect(check, bpy.context, objects, '共用')
 
 
+def source_argument(argv=None):
+    argv = sys.argv if argv is None else argv
+    extra = argv[argv.index('--') + 1:] if '--' in argv else []
+    if len(extra) > 1:
+        raise RuntimeError('Expected at most one HTML path after Blender "--".')
+    return Path(extra[0]).expanduser().resolve() if extra else DEFAULT_SOURCE
+
+
 def main():
     if not bpy.app.background:
         raise RuntimeError('Run with Blender --background only. GUI scene was not changed.')
+    source = source_argument()
     print(f'Blender {bpy.app.version_string}')
-    print(f'Source {SOURCE}')
-    seats(load_check('seat-check'))
-    blades(load_check('wheel-code'))
+    print(f'Source {source}')
+    seats(load_check('seat-check', source))
+    blades(load_check('wheel-code', source))
     print('All extracted Blender checks passed.')
 
 

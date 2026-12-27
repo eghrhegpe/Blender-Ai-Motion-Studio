@@ -24,6 +24,8 @@ cli.add_argument("--presentation", choices=["legacy","shared"], help="build only
 cli.add_argument("--v8-visuals", type=Path, help="shared build only: exact pinned V8 lesson visuals source")
 cli.add_argument("--offline", action="store_true",
                  help="import-source or compare-sources only: require cached source and npm packages")
+cli.add_argument("--check-blender", action="store_true",
+                 help="compare-sources only: test both embedded scripts before replacing the page")
 args = cli.parse_args()
 if args.course is None and args.action != "compare-sources":
     cli.error("the following arguments are required: COURSE")
@@ -46,18 +48,37 @@ def abort(error):
     raise SystemExit(error.exit_code)
 
 
-def require_offline_only(action):
-    if any(v is not None for k, v in vars(args).items() if k not in {"action", "course", "offline"}):
-        usage_error(f"{action} accepts only --offline")
+if args.check_blender and args.action != "compare-sources":
+    usage_error("--check-blender only applies to compare-sources")
+
+
+def require_source_options(action):
+    allowed = {"action", "course", "offline", "check_blender"}
+    if args.check_blender:
+        allowed.add("blender")
+    for key, value in vars(args).items():
+        if value is not None and key not in allowed:
+            usage_error(f"{action} does not accept --{key.replace('_', '-')}")
 
 
 if args.action == "compare-sources":
     if args.course is not None:
         cli.error(f"argument course: compare-sources does not accept a course (got {args.course!r})")
-    require_offline_only("compare-sources")
+    if args.blender is not None and not args.check_blender:
+        usage_error("--blender requires --check-blender for compare-sources")
+    require_source_options("compare-sources")
     from scripts.course_sources.compare import compare_sources
+
+    def verify_page(page):
+        from scripts.course_sources.verify import run_blender_checks
+        try:
+            run_blender_checks(page, args.blender or blender_command())
+        except (OSError, subprocess.SubprocessError) as exc:
+            abort(studio_error("E_STATE", f"Blender verification failed: {exc}",
+                               hint="Check --blender and the background test output."))
+
     try:
-        print(compare_sources(args.offline))
+        print(compare_sources(args.offline, verify=verify_page if args.check_blender else None))
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         abort(studio_error("E_STATE", str(exc), hint="Check the course source manifests and cached files."))
     raise SystemExit(0)
@@ -72,7 +93,7 @@ if args.action == "import-source":
     from scripts.import_source import import_course
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.course):
         usage_error("Invalid source course ID")
-    require_offline_only("import-source")
+    require_source_options("import-source")
     try:
         with course_lock(root/"build"/args.course/".lock", args.course, args.action):
             import_course(args.course, args.offline)

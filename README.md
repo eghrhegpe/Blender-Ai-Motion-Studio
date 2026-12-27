@@ -54,7 +54,7 @@ Motion Studio 让 AI 的建模作品与制作过程可以被观察、复现和�
 
 - `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 和本课 `catalog-entry.json` 只供课程库、网站及可见性选择，不参与 Blender 成片 BuildID。
 - [外部源码课](scripts/course_sources/) 可用 `python studio.py import-source opus-atelier` 生成本地跟练包，入口位于命令末行输出的 `index.html`。
-- [跨课程几何练习](scripts/course_sources/README.md#跨文件识别) 在仓库根目录运行 `npm ci --prefix scripts/course_sources --ignore-scripts`，再运行 `python studio.py compare-sources`。打开 `build/source-comparison.html`，可下载四人筏和水轮的 Blender 检查脚本。
+- [跨课程几何练习](scripts/course_sources/README.md#跨文件识别) 在仓库根目录运行 `npm ci --prefix scripts/course_sources --ignore-scripts`，再运行 `python studio.py compare-sources`。加上 `--check-blender` 可在更新页面前用 Blender 验证练习。打开 `build/source-comparison.html`，可下载四人筏和水轮的 Blender 检查脚本。
 - `build/` 是工作区，日常跟练和分发不要依赖它。
 - `releases/<课程>-<版本>/` 是正式成品，单独备份；跨机器分享用对应的离线 ZIP。查看器本身不联网、不搬文件，索引不代替回执或内容校验。
 

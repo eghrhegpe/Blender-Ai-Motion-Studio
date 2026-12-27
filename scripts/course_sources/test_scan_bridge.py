@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from scripts.import_source import ROOT, SOURCES, scan_patterns
@@ -10,6 +11,23 @@ from scripts.course_sources.compare import render, wheel_exercise
 
 
 class ScanBridgeTest(unittest.TestCase):
+    def test_failed_verification_preserves_previous_page(self):
+        from scripts.course_sources import compare
+        with tempfile.TemporaryDirectory() as folder, patch.object(compare, 'ROOT', Path(folder)), \
+                patch.object(compare, 'fetch'), patch.object(compare, 'scan_patterns', return_value=[]):
+            output = Path(folder) / 'build' / 'source-comparison.html'
+            output.parent.mkdir()
+            output.write_bytes(b'previous')
+
+            def reject(candidate):
+                self.assertIn('<html', candidate.read_text(encoding='utf-8'))
+                raise ValueError('failed check')
+
+            with self.assertRaisesRegex(ValueError, 'failed check'):
+                compare.compare_sources(True, verify=reject)
+            self.assertEqual(output.read_bytes(), b'previous')
+            self.assertEqual(list(output.parent.iterdir()), [output])
+
     def test_studio_source_arguments(self):
         def studio(*args):
             return subprocess.run([sys.executable, ROOT / 'studio.py', *args],
@@ -19,6 +37,8 @@ class ScanBridgeTest(unittest.TestCase):
         self.assertEqual(help_result.returncode, 0)
         self.assertIn(b'compare-sources', help_result.stdout)
         for args in [('compare-sources', 'opus-park', '--offline'),
+                     ('compare-sources', '--blender', 'unused'),
+                     ('import-source', 'opus-park', '--check-blender'),
                      ('compare-sources', '--offline', '--encode', 'fast'),
                      ('import-source', '--offline'), ('build',)]:
             with self.subTest(args=args):

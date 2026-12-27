@@ -3,6 +3,8 @@ import argparse
 import json
 from decimal import Decimal
 from html import escape
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from scripts.import_source import ROOT, SOURCES, fetch, scan_patterns
 from . import practice
@@ -78,7 +80,7 @@ def render(lessons):
     return ''.join(parts) + '</html>'
 
 
-def compare_sources(offline=False):
+def compare_sources(offline=False, *, verify=None):
     lessons = []
     for cid in ('opus-atelier', 'opus-park'):
         source = json.loads((SOURCES / f'{cid}.json').read_text(encoding='utf-8'))
@@ -87,7 +89,13 @@ def compare_sources(offline=False):
         rows = scan_patterns(SOURCES, cache, sorted(source['files']))
         lessons.append((source, rows))
     output = ROOT / 'build' / 'source-comparison.html'
-    output.write_text(render(lessons), encoding='utf-8')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as folder:
+        candidate = Path(folder) / output.name
+        candidate.write_text(render(lessons), encoding='utf-8')
+        if verify is not None:
+            verify(candidate)
+        candidate.replace(output)
     return output
 
 
