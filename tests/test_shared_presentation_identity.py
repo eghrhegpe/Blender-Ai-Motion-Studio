@@ -89,7 +89,7 @@ class SharedIdentityTest(unittest.TestCase):
         put(self.r/'scripts/hud.mjs',b'changed')
         with self.assertRaisesRegex(ValueError,'presentation'):b.stamp_receipt(self.r,'x',self.identity('shared'),receipt=output)
     def test_manual_proof_has_no_publication_path(self):
-        text=(ROOT/".github/workflows/course-release.yml").read_text()
+        text=(ROOT/".github/workflows/course-release.yml").read_text(encoding="utf-8")
         blocks=re.split(r"(?m)^      - name: ",text)
         proof=[b for b in blocks if b.startswith("PROOF")]
         self.assertEqual(len(proof),1)

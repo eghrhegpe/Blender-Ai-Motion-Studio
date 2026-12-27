@@ -744,14 +744,17 @@ def pack():
             raise ValueError("course or engine changed")
         mode=receipt.get("presentation")
         if mode is not None:
-            if (mode.get("renderer")!="shared" or mode.get("dependencies")!=shared_hashes(root)
+            if (not isinstance(mode, dict) or mode.get("renderer")!="shared"
+                    or mode.get("dependencies")!=shared_hashes(root)
                     or mode.get("v8_git_blob")!=SHARED_PIN
                     or receipt.get("shared_proof_sha256")!=digest(published/SHARED_PROOF)):
                 raise ValueError("shared presentation input changed")
             proof=json.loads((published/SHARED_PROOF).read_text(encoding="utf8"))
-            if (proof.get("schema")!="bams.formal.shared.v1" or proof.get("verifiedGui") is not False
-                    or proof.get("timeline",{}).get("fps")!=30
-                    or proof.get("timeline",{}).get("introEnd")!=90
+            if (not isinstance(proof, dict) or proof.get("schema")!="bams.formal.shared.v1"
+                    or proof.get("verifiedGui") is not False
+                    or not isinstance(proof.get("timeline"), dict)
+                    or proof["timeline"].get("fps")!=30
+                    or proof["timeline"].get("introEnd")!=90
                     or proof.get("v8Sha256")!=mode.get("v8_sha256")
                     or proof.get("lessonSha256")!=digest(published/"lesson.mp4")
                     or proof.get("silentSha256")!=digest(base/"silent.mp4")
@@ -826,7 +829,7 @@ def pack():
         (stage/"SHA256SUMS.txt").write_text("\n".join(sums)+"\n",encoding="utf8")
         try:
             stage.rename(target)
-        except OSError as exc:
+        except FileExistsError as exc:
             raise studio_error("E_STATE", "Release already exists, choose a new version",
                                stage="pack",
                                hint="Another pack created that release; choose a new --version.") from exc
@@ -845,7 +848,11 @@ def main():
         for pending in (base/"runs").glob("*/.publishing"):
             recover(pending)
         if args.action=="pack":
-            pack()
+            try:
+                pack()
+            except OSError as exc:
+                raise studio_error("E_STATE", f"Cannot create release: {exc}", stage="pack",
+                                   hint="Check the release directory, permissions and free space.") from exc
         elif args.action=="frames":
             draft_frames()
         else:

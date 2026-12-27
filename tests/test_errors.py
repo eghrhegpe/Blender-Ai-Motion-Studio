@@ -565,6 +565,27 @@ class CliErrorContractTest(unittest.TestCase):
         self.assertFalse((self.root / "build/demo/.lock").exists())
         self.assertEqual(before, (self.root / "courses/demo/demo.json").read_bytes())
 
+    def test_pack_destination_file_is_preserved(self):
+        self.seed_packable_build()
+        dest = self.root / "occupied"
+        dest.write_bytes(b"keep")
+        code = self.cli(["pack", "demo", "--version", "V1", "--dest", str(dest)], self.fail)
+        self.assertNotEqual(code, 0)
+        self.assertIn("[E_STATE]", self.stderr.getvalue())
+        self.assertIn("occupied", self.stderr.getvalue())
+        self.assertEqual(dest.read_bytes(), b"keep")
+
+    def test_pack_malformed_presentation_is_state_error_before_decode(self):
+        published = self.seed_packable_build()
+        path = published / "build-inputs.json"
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        receipt["presentation"] = "shared"
+        path.write_text(json.dumps(receipt), encoding="utf-8")
+        code = self.cli(["pack", "demo", "--version", "V1"], self.fail)
+        self.assertNotEqual(code, 0)
+        self.assertIn("[E_STATE]", self.stderr.getvalue())
+        self.assertFalse((self.root / "releases").exists())
+
     def test_pack_decode_failure_keeps_release_untouched_and_writes_full_log(self):
         published = self.seed_packable_build()
         before = {p.relative_to(published).as_posix(): p.read_bytes()

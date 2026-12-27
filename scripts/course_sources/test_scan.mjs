@@ -42,6 +42,7 @@ try {
   assert.equal(rows[0].parameters.halfTurns, -3);
   assert.equal(rows[3].parameters.stepDegrees, 360 / 7);
   assert.notEqual(rows[1].start.column, rows[2].start.column);
+  assert.match(rows[4].excerpt, /Math\.sin\(a\)\*2$/);
   for (const {start, end, excerpt} of rows)
     assert.equal(excerpt, code[start.line - 1].slice(start.column, end.column));
 } finally {

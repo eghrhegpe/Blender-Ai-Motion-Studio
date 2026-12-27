@@ -1,6 +1,7 @@
 # test-suite: unit
 """Pinned inputs must survive cache reuse without trusting filenames."""
 import io
+import json
 import tempfile
 import sys
 import unittest
@@ -42,6 +43,23 @@ class SourceCacheTest(unittest.TestCase):
         for changes in ({"revision": "main"}, {"files": {"../file.js": self.spec}}):
             with self.assertRaises(ValueError):
                 import_source.fetch(self.source | changes, self.cache, True)
+
+    def test_invalid_manifest_is_rejected_before_source_download(self):
+        source = self.source | dict(adapter="opus-park", license="Apache-2.0",
+                                    repository="Wendystar0628/AI-All-Round-Bench",
+                                    revision="c083134787cb132a1cf887357833838cd430ae6f",
+                                    path="archives/aesthetics/Claude/Opus5.6/晴空水上乐园/submission")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            sources = root / "sources"
+            sources.mkdir()
+            (sources / "opus-park.json").write_text(json.dumps(source), encoding="utf-8")
+            with patch.multiple(import_source, ROOT=root, SOURCES=sources,
+                                fetch=unittest.mock.DEFAULT):
+                with self.assertRaisesRegex(ValueError, "Unsupported adapter or license"):
+                    import_source.import_course("opus-park", offline=True)
+                import_source.fetch.assert_not_called()
+            self.assertFalse((root / "build").exists())
 
     def test_practice_binds_source_lines_and_escapes_code(self):
         from scripts.course_sources import practice
