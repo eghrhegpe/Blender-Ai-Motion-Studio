@@ -21,8 +21,8 @@ camera-plan SHA256 `ab2c75d9eaf2cd9cf10c2758fc32950194ba78d93cd59400b9f420740529
   actual renderer, native captures or changed visibility.
 
 ```sh
-python workbench/director-capture-hold/arachne_capture_hold.py director-camera-plan.json hold.json
-python workbench/director-capture-hold/arachne_capture_hold.py director-camera-plan.json hold.json --verify-existing
+python scripts/arachne_capture_hold.py director-camera-plan.json hold.json
+python scripts/arachne_capture_hold.py director-camera-plan.json hold.json --verify-existing
 python workbench/director-capture-hold/test_arachne_capture_hold.py
 ```
 
@@ -66,3 +66,22 @@ repeatability versus held-camera approximation. The fixture tests exercise
 forged camera, state, hash, reference, runtime, and rehashed-wrong-image
 controls; they do not certify a native render. Genuine cloud A/B results
 remain to be measured.
+
+## Encoded chapter proof (same native renderer)
+
+The schedule now lives in `scripts/arachne_capture_hold.py`; the old command
+is a compatibility entry point. Dispatch `arachne-directed-preview.yml` with
+one exact opaque V2 chapter and `capture_hold=true`. It uses the same
+`compositeNative` path on **every** logical frame (including progress, native
+dimensions, labels, and detail), but only the key frames perform native
+capture. Raw held RGBA and its spatial measurements are copied from a prior
+actual capture of the same state; original planned camera is unchanged,
+`effectiveCamera` identifies the real key camera and held `actualCamera` is
+null. The original duration, teaching sequence and protected special views
+are unchanged. Independent verification recomputes the schedule, checks raw
+key hashes, effective camera, true capture counts, dimensions and composited
+opaque model pixels, then checks the decoded MP4 against every composed frame.
+
+This is still an isolated proof, not a Release shard or production publish
+path. Normal full previews and publishing remain unchanged until a complete
+actual chapter demonstrates acceptable visuals. No additional course DSL.

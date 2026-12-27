@@ -24,6 +24,10 @@ on:
         description: Run a bounded native A/B capture and held-frame comparison (one verified opaque chapter, no film)
         type: boolean
         default: false
+      capture_hold:
+        description: Encode a complete verified opaque chapter with native hold reuse (proof only, no release)
+        type: boolean
+        default: false
       intro_only:
         description: Render just the authentic 3-second registered-scene title orbit (all-chapters scenes; proof only)
         type: boolean
@@ -63,6 +67,7 @@ jobs:
           INTRO_ONLY: ${{ inputs.intro_only || false }}
           ANCHOR_PROBE: ${{ inputs.anchor_probe || '' }}
           HOLD_AB_PROBE: ${{ inputs.hold_ab_probe || false }}
+          CAPTURE_HOLD: ${{ inputs.capture_hold || false }}
           OPENBLAS_NUM_THREADS: '1'
         shell: bash
         run: |
@@ -88,6 +93,7 @@ jobs:
           python tests/test_arachne_director_transition_verify.py
           python tests/test_arachne_static_header_verify.py
           python tests/test_arachne_native_render_entry.py
+          python tests/test_arachne_capture_sampling.py
           if [[ "$HOLD_AB_PROBE" == true ]]; then
             python workbench/director-capture-hold/test_arachne_capture_hold.py
             python workbench/director-capture-hold/test_arachne_capture_hold_ab.py
@@ -118,6 +124,9 @@ jobs:
           intro_only=os.environ.get('INTRO_ONLY')=='true'
           anchor_probe=os.environ.get('ANCHOR_PROBE','')
           hold_ab=os.environ.get('HOLD_AB_PROBE')=='true'
+          capture_hold=os.environ.get('CAPTURE_HOLD')=='true'
+          if capture_hold and (not all_chapters or render_all or intro_only or anchor_probe or hold_ab or single_start<=0):
+              raise SystemExit('capture_hold requires exactly one director chapter, no other probe or full render')
           if hold_ab and (not all_chapters or render_all or intro_only or anchor_probe or single_start<=0):
               raise SystemExit('hold_ab_probe requires exactly one director chapter; no full render, intro or anchor probe')
           if anchor_probe:
@@ -168,6 +177,12 @@ jobs:
                       if not set(probes)<=candidates: raise SystemExit('anchor_probe requires representative wide frames')
                       row['anchor_probe']=anchor_probe
                       print('Anchor-only diagnostic; no film or release.')
+                  elif capture_hold:
+                      row=rows[0]
+                      if row.get('annex') or json.loads((root/scene/'steps.json').read_text()).get('glassAnnex'):
+                          raise SystemExit('capture_hold requires opaque director chapter')
+                      row['capture_hold']=True
+                      print('Encoded native hold proof only; never a release shard.')
                   elif hold_ab:
                       row=rows[0]
                       if row.get('annex') or json.loads((root/scene/'steps.json').read_text()).get('glassAnnex'):
@@ -203,7 +218,7 @@ jobs:
             printf -v START_PAD '%06d' "$CHAPTER_START"
             plans=("$INPUT"/chapter-plans/"chapter-$START_PAD"-*.json)
             [[ ${#plans[@]} == 1 && -f "${plans[0]}" ]]
-            python workbench/director-capture-hold/arachne_capture_hold.py "${plans[0]}" "$INPUT/hold-ab-schedule.json"
+            python scripts/arachne_capture_hold.py "${plans[0]}" "$INPUT/hold-ab-schedule.json"
             python workbench/director-capture-hold/arachne_capture_hold_ab.py select "${plans[0]}" "$INPUT/hold-ab-schedule.json"
           fi
       - uses: actions/upload-artifact@v4
@@ -239,6 +254,7 @@ jobs:
       INTRO_ONLY: ${{ matrix.intro || false }}
       ANCHOR_PROBE: ${{ matrix.anchor_probe || '' }}
       HOLD_AB_PROBE: ${{ matrix.hold_ab_probe || false }}
+      CAPTURE_HOLD: ${{ matrix.capture_hold || false }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -408,6 +424,7 @@ jobs:
               $semanticArgs += "--chapter-index"; $semanticArgs += (Join-Path $inputDir "chapter-plans/chapter-index.json")
             } elseif ($env:SCENE -eq 'n20') { $semanticArgs += "--native-placement"; $semanticArgs += "1" }
             if ($env:ANCHOR_PROBE) { $semanticArgs += '--anchor-probe'; $semanticArgs += $env:ANCHOR_PROBE }
+            if ($env:CAPTURE_HOLD -eq 'true') { $semanticArgs += '--capture-hold'; $semanticArgs += '1' }
             node scripts/arachne_native_render.mjs --mode directed-proof --input "$inputDir" --archive "$archive" --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-dir "$v8" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT" --camera-plan (Join-Path $inputDir "camera-plan.json") --detail-steps auto @semanticArgs
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -424,6 +441,8 @@ jobs:
             # Exact final material state: original native fixed capture; combine
             # independently checks all 24 frames, not only the sparse receipt.
             python scripts/arachne_v8_bundle.py shard --input "$inputDir" --render "$render" --out "$out" --start "$env:START" --end "$env:END" --width "$env:WIDTH" --height "$env:HEIGHT"
+          } elseif ($env:CAPTURE_HOLD -eq 'true') {
+            python scripts/arachne_director_verify.py --input "$inputDir" --render "$render" --out "$out" --require-transition --require-hud-backdrop --v8-dir "$pinnedV8" --allow-capture-hold
           } elseif ($env:FULL_CHAPTER -eq 'true') {
             # Reuse the release bundle's independent directed verifier/staging.
             # Its variable-timing artifact is proof-only; this workflow cannot publish.
@@ -461,7 +480,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ matrix.intro != true && !matrix.anchor_probe && !matrix.hold_ab_probe }}
         with:
-          name: ${{ matrix.full_chapter && format('director-proof-shard-{0}-landscape', matrix.id) || format('arachne-native-directed-preview-{0}', matrix.scene) }}
+          name: ${{ matrix.capture_hold && format('director-hold-proof-{0}', matrix.id) || (matrix.full_chapter && format('director-proof-shard-{0}-landscape', matrix.id) || format('arachne-native-directed-preview-{0}', matrix.scene)) }}
           path: ${{ runner.temp }}/directed-preview/
           if-no-files-found: error
           retention-days: 14
@@ -491,6 +510,8 @@ jobs:
             ${{ runner.temp }}/v8-render/lesson.mp4
             ${{ runner.temp }}/v8-render/native-detail/
             ${{ runner.temp }}/v8-render/native-wide/
+            ${{ runner.temp }}/v8-render/native-hold/
+            ${{ runner.temp }}/v8-render/hold-schedule.json
             ${{ runner.temp }}/v8-render/native-reveal/
             ${{ runner.temp }}/v8-render/layout-wide/
             ${{ runner.temp }}/v8-render/fade-proof/

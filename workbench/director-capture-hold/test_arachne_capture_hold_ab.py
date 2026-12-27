@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 from PIL import Image
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"))
 from arachne_capture_hold import make_schedule
 from arachne_capture_hold_ab import select, verify_report, sha
 from test_arachne_capture_hold import plan, b

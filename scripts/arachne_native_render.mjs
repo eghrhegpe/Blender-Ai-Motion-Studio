@@ -18,7 +18,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 const run=promisify(execFile),require=createRequire(import.meta.url);
-const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement','--material-annex-proof','--chapter-index','--anchor-probe','--hold-ab-probe']);
+const allowed=new Set(['--mode','--input','--archive','--runtime','--runtime-descriptor','--runtime-json','--v8-dir','--out','--start','--end','--width','--height','--seconds-per-part','--camera-plan','--detail-steps','--native-placement','--material-annex-proof','--chapter-index','--anchor-probe','--hold-ab-probe','--capture-hold']);
 const argv=process.argv.slice(2),arg={};
 if(argv.length%2)throw Error('Expected flag/value pairs');
 for(let i=0;i<argv.length;i+=2){
@@ -31,6 +31,9 @@ if(arg['--mode']==='directed-proof'&&(!arg['--camera-plan']||arg['--seconds-per-
 if(arg['--mode']==='legacy-fixed'&&['--camera-plan','--detail-steps','--native-placement'].some(k=>Object.hasOwn(arg,k)))throw Error('Legacy fixed rendering does not accept directed arguments');
 if(arg['--anchor-probe']&&arg['--mode']!=='directed-proof')throw Error('Anchor probe is directed proof only');
 if(arg['--hold-ab-probe']&&(arg['--mode']!=='directed-proof'||arg['--anchor-probe']||arg['--chapter-index']||arg['--detail-steps']||arg['--native-placement']))throw Error('Hold A/B is isolated directed probe only');
+const captureHoldEnabled=arg['--capture-hold']==='1';
+if(Object.hasOwn(arg,'--capture-hold')&&(!captureHoldEnabled||arg['--mode']!=='directed-proof'||arg['--anchor-probe']||arg['--hold-ab-probe']))
+ throw Error('Capture hold requires explicit isolated directed proof');
 const annexProof=arg['--material-annex-proof']==='1';
 if(Object.hasOwn(arg,'--material-annex-proof')&&(!annexProof||arg['--mode']!=='legacy-fixed'||arg['--seconds-per-part']!=='1'||!arg['--start']||arg['--end']!==arg['--start']))throw Error('Material annex proof requires explicit singleton legacy-fixed range and one-second duration');
 if(arg['--runtime-descriptor']&&arg['--runtime-json'])throw Error('Specify only one runtime descriptor');
@@ -146,13 +149,27 @@ if(!inside(runtime,c)||!inside(runtime,nativeCLI)||!inside(runtime,chrome))throw
 const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
 if(build.version!=='0.4.0'||(desc&&desc.sourceCommit!==build.sourceCommit))throw Error('Pinned native Arachne 0.4.0 runtime required; descriptor source commit must match build-info');
 let holdABRuntime=null;
-if(holdAB){
+if(captureHoldEnabled&&(director?.semanticPolicy!=='verified-chapter-semantic-v2'||!chapterSpan||spec.glassAnnex||width!==1280||height!==720))
+ throw Error('Capture hold requires 720p verified V2 opaque chapter');
+if(holdAB||captureHoldEnabled){
  const cliSha256=sha(await fs.readFile(nativeCLI));
- if(!registeredIntroRuntimeAllowed(build,cliSha256,desc,process.platform))throw Error('Hold A/B requires actual pinned clean native runtime');
+ if(!registeredIntroRuntimeAllowed(build,cliSha256,desc,process.platform))throw Error('Capture sampling requires actual pinned clean native runtime');
  holdABRuntime={platform:process.platform,version:build.version,sourceCommit:build.sourceCommit,sourceDirty:build.sourceDirty,cliSha256,
   ...(process.platform==='win32'?{archiveSha256:desc.archiveSha256,manifestSha256:desc.manifestSha256}:{})};
 }
-await fs.mkdir(out,{recursive:!holdAB});await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-data'));
+await fs.mkdir(out,{recursive:!holdAB&&!captureHoldEnabled});
+let captureHold=null, holdKeyFrames=null;
+if(captureHoldEnabled){
+ const helper=path.join(path.dirname(fileURLToPath(import.meta.url)),'arachne_capture_hold.py');
+ const side=path.join(out,'hold-schedule.json');
+ await run(process.platform==='win32'?'python':'python3',[helper,path.resolve(arg['--camera-plan']),side,...detailSteps.flatMap(n=>['--protect-step',String(n)])]);
+ const bytes=await fs.readFile(side);
+ captureHold=JSON.parse(bytes);
+ if(captureHold.sourcePlanSha256!==sha(directorBytes)||captureHold.planFrames!==captures||captureHold.heldPlanFrames<1)throw Error('No eligible capture holds in verified chapter');
+ holdKeyFrames=new Set(captureHold.rows.filter(row=>row.disposition==='hold').map(row=>row.nativeCapturePlanFrame));
+ await fs.mkdir(path.join(out,'native-hold'));
+}
+await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-data'));
 if(detailSteps.length){await fs.mkdir(path.join(out,'native-detail'));await fs.mkdir(path.join(out,'native-wide'));await fs.mkdir(path.join(out,'layout-wide'));await fs.mkdir(path.join(out,'fade-proof'));}
 if(visibilityClose)await fs.mkdir(path.join(out,'native-reveal'));
 const log=await fs.open(path.join(out,'native-service.log'),'w');
@@ -188,11 +205,17 @@ if(probeShots){
  manifest.probeFrames=probeShots.map(r=>r.frame);manifest.probeScope='independently verified original camera plan, selected representative wide frames only; no film';
 }
 if(detailSteps.length){manifest.detailSteps=detailSteps;manifest.detailCaptures=[];manifest.detailPresentation='whole-source context ease + fixed independent native closeview fade; unchanged native camera';if(autoDetailLayout)manifest.detailLayoutPolicy='adaptive-native-v2';}
+if(captureHold){
+ manifest.captureSampling={policy:captureHold.policy,scheduleSha256:sha(await fs.readFile(path.join(out,'hold-schedule.json'))),
+  logicalFrames:captures,nativeCaptures:0,heldFrames:0,publicReleaseEligible:false};
+ manifest.provenance.captureSamplingRuntime=holdABRuntime;
+ manifest.publicReleaseEligible=false;
+}
 if(holdAB){
  manifest.schema='arachne-native-hold-ab-probe-v1';manifest.complete=false;manifest.publicReleaseEligible=false;manifest.nativeProof=false;
  manifest.holdABSelection=holdAB;manifest.renderedSteps=new Set(holdAB.selectedRows.map(r=>r.sourceStep)).size;manifest.renderedDistinctStates=manifest.renderedSteps;manifest.encodedFrameCount=0;manifest.durationSeconds=null;
  manifest.probeScope='actual native source camera A/B subset, no film and no claimed observation for held rows';
- manifest.provenance.holdABRuntime=holdABRuntime;
+ manifest.provenance.holdABRuntime=holdABRuntime;manifest.provenance.visual='raw native RGBA only; no V8 compositing';
 }
 const write=()=>fs.writeFile(path.join(out,holdAB?'hold-ab-report.json':'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'};
@@ -458,7 +481,10 @@ async function compositeNative(row){
  if(!director&&manifest.frames.some(x=>x.sha256===hash))throw Error('Duplicate final image '+(i+1));
  await fs.writeFile(path.join(out,file),png);
  manifest.frames.push({step:i+1,file,sha256:hash,nativeCaptureSha256:sha(native),visible:row.visible,node:s?.node??null,name:s?.name??'玻璃透射材质导入',totalParts:names.length,glassObjects:glassNodes.length,glassApplied:derived,mainTriangles:row.triangles,insetTriangles:0,screenAnchor:row.anchor?.map((v,k)=>v/(k?height:width))??null,nativeMs:row.ms,glassMaterial:row.glassMaterial??null,guiCandidate:candidate,hasHistoricalKeys:false,hud:compact.evidence});
- if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.startFrame=(row.outputIndex-1)*fps/director.fps;entry.endFrame=row.outputIndex*fps/director.fps;entry.actualCamera=row.actualCamera;if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
+ if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.startFrame=(row.outputIndex-1)*fps/director.fps;entry.endFrame=row.outputIndex*fps/director.fps;entry.actualCamera=row.captureKind==='hold'?null:row.actualCamera;
+ if(captureHold){Object.assign(entry,{captureKind:row.captureKind,captureRef:row.captureRef,effectiveCamera:row.actualCamera,
+  ...(row.rawHoldFile?{rawHoldFile:row.rawHoldFile}:{})});}
+ if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
  manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
  if(manifest.frameCount%25===0){await write();console.log('capture',manifest.frameCount,'/',captures);}
 }
@@ -485,7 +511,28 @@ try{
   await fs.writeFile(path.join(out,file),png);
   delete row.data;manifest.frames.push({...row,file,sha256:sha(png),disposition:'native-capture'});manifest.frameCount=manifest.frames.length;
  });
+ let lastNativeRow=null;
  await page.exposeFunction('writeNativeFrame',async row=>{
+  if(captureHold){
+   const i=manifest.frames.length, expected=captureHold.rows[i];
+   if(!expected||row.outputIndex!==i+1||row.step!==expected.sourceStep||row.captureKind!==expected.disposition||row.captureRef!==expected.nativeCapturePlanFrame)throw Error('Capture hold output/reference mismatch');
+   if(expected.disposition==='hold'){
+    if(!lastNativeRow||lastNativeRow.outputIndex!==expected.nativeCapturePlanFrame+1||lastNativeRow.step!==row.step||lastNativeRow.detailCapture||lastNativeRow.visibilityProbe||!lastNativeRow.rawHoldFile)throw Error('Held output has no eligible actual native key');
+    row={...lastNativeRow,...row,ms:0};
+    manifest.captureSampling.heldFrames++;
+   }else{
+    if(!row.data||!row.actualCamera||row.captureRef!==i)throw Error('Missing real keyframe capture');
+    if(holdKeyFrames.has(i)){
+     const png=Buffer.from(row.data.split(',')[1],'base64'),meta=await sharp(png).metadata();
+     if(meta.format!=='png'||!meta.hasAlpha||meta.width!==width||meta.height!==height)throw Error('Invalid hold key RGBA');
+     row.rawHoldFile='native-hold/'+String(i+1).padStart(6,'0')+'.png';
+     await fs.writeFile(path.join(out,row.rawHoldFile),png);
+    }
+    lastNativeRow=row;
+    manifest.captureSampling.nativeCaptures++;
+   }
+  }
+
   if(probeShots){
    const expected=probeShots[manifest.frames.length];
    if(!expected||row.outputIndex!==expected.frame+1||row.step!==expected.sourceStep)throw Error('Anchor probe frame identity mismatch');
@@ -513,7 +560,7 @@ try{
  });
  await page.goto(base+'/native-capture');
  const t=performance.now();
- const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy,probeShots,holdAB})=>{
+ const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy,probeShots,holdAB,captureHold})=>{
   const {verifiedProjectedGridAnchor}=await import('/anchor-grid.mjs');
   const [{createViewport},{packCamera},paint,THREE]=await Promise.all([import('/viewport3d.mjs'),import('/animation-view.mjs'),import('/sequence-paint.mjs'),import('three')]);
   const doc=await(await fetch('/api/projects/'+encodeURIComponent(project))).json();
@@ -686,6 +733,13 @@ try{
    for(const [sequenceIndex,shot] of schedule.entries()){
     const outputIndex=probeShots?shot.frame:sequenceIndex;
     const n=shot.sourceStep;
+    const sample=captureHold?.rows[sequenceIndex];
+    if(sample?.disposition==='hold'){
+     if(previousStep!==n||detailSteps.includes(n)||shot.mode==='visibility-close')throw Error('Held output crosses protected state');
+     checkCamera(view.readCamera(),director.frames[sample.nativeCapturePlanFrame].camera,'held effective camera '+outputIndex);
+     await window.writeNativeFrame({step:n,outputIndex:outputIndex+1,captureKind:'hold',captureRef:sample.nativeCapturePlanFrame});
+     continue;
+    }
     if(director){
      view.animationFrame([{kind:'camera',target:'view',values:packCamera(shot.camera)}],false,clip,1);
      checkCamera(view.readCamera(),shot.camera,outputIndex);
@@ -736,14 +790,17 @@ try{
     }
     const ms=performance.now()-now;totalNativeMs+=ms;
     const glassMaterial=glassState?.verify(n<=names.length)??null;
-    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe,visibilityGroupRect,legacyAnchor});
+    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe,visibilityGroupRect,legacyAnchor,...(sample?{captureKind:'native-capture',captureRef:sample.nativeCapturePlanFrame}:{})});
    }
    }
    const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;
    return{loadMs,totalNativeMs,camera:view.readCamera(),portraitFit,projectRevision:doc.revision,glassProof};
   }finally{view.dispose();host.remove();}
- },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director,detailSteps,probeShots,holdAB,interiorPolicy:director?.visibilityClose?.policy===VISIBILITY_PAIR_POLICY?{name:INTERIOR_ANCHOR_POLICY,radius:INTERIOR_RADIUS}:null});
- if(manifest.frames.length!==(holdAB?holdAB.expectedA+holdAB.expectedB:probeShots?.length??captures))throw Error('Missing native captures');manifest.provenance.native=result;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/(holdAB?manifest.renderedSteps:probeShots?.length??count);if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/(holdAB?manifest.frames.length:probeShots?.length??captures);await write();await browser.close();browser=null;
+ },{project:receipt.project,names,glassNames,glassAnnex:spec.glassAnnex,width,height,start,end,director,detailSteps,probeShots,holdAB,captureHold,interiorPolicy:director?.visibilityClose?.policy===VISIBILITY_PAIR_POLICY?{name:INTERIOR_ANCHOR_POLICY,radius:INTERIOR_RADIUS}:null});
+ if(manifest.frames.length!==(holdAB?holdAB.expectedA+holdAB.expectedB:probeShots?.length??captures))throw Error('Missing logical frame outputs');
+ if(captureHold&&(manifest.captureSampling.nativeCaptures!==captureHold.plannedNativeCaptures||manifest.captureSampling.heldFrames!==captureHold.heldPlanFrames))throw Error('Native capture/held counts differ from plan');
+ manifest.provenance.native=result;manifest.renderSeconds=(performance.now()-t)/1000;manifest.captureSecondsPerState=manifest.renderSeconds/(holdAB?manifest.renderedSteps:probeShots?.length??count);if(director)manifest.captureSecondsPerFrame=manifest.renderSeconds/(holdAB?manifest.frames.length:probeShots?.length??captures);
+ if(captureHold)manifest.nativeSecondsPerActualCapture=result.totalNativeMs/1000/manifest.captureSampling.nativeCaptures;await write();await browser.close();browser=null;
  if(holdAB){
   manifest.status='passed';manifest.wallSeconds=(performance.now()-began)/1000;
   await write();console.log(JSON.stringify({schema:manifest.schema,status:manifest.status,actualCaptures:manifest.frameCount,expectedHeld:holdAB.expectedHeld,passes:result.holdABPasses}));

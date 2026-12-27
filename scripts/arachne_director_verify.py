@@ -1092,7 +1092,78 @@ def compare_v6_baseline(old,new,reveal_steps):
             'unchangedDetailCaptures':len(old['detailCaptures']),'changedOnlySteps':sorted(changed)}
 
 
-def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False,require_safe_callout=False,v8_dir=None):
+
+def _verify_capture_sampling(plan_bytes, plan, manifest, render, allow):
+    """Validate held outputs as explicit references, never fresh observations."""
+    sampling=manifest.get('captureSampling')
+    require((sampling is not None)==allow,'capture sampling requires explicit proof-only opt-in')
+    fields={'captureKind','captureRef','effectiveCamera','rawHoldFile'}
+    if not allow:
+        require(not any(fields.intersection(f) for f in manifest['frames']),'unexpected capture sampling fields')
+        return None,[]
+    from arachne_capture_hold import verify_schedule,verify_runtime_receipt
+    path=render/'hold-schedule.json'; side=json.loads(path.read_bytes())
+    verify_schedule(plan_bytes,side,protect_steps=_linked_detail_steps(plan))
+    require(side['heldPlanFrames']>0 and manifest.get('publicReleaseEligible') is False,'capture hold proof must contain genuine holds and remain unpublished')
+    verify_runtime_receipt(manifest['provenance'].get('captureSamplingRuntime',{}))
+    require(manifest['provenance']['captureSamplingRuntime']['sourceCommit']==manifest['provenance']['runtimeSourceCommit'],'capture hold runtime provenance mismatch')
+    require(sampling=={'policy':side['policy'],'scheduleSha256':sha(path),'logicalFrames':side['planFrames'],
+                      'nativeCaptures':side['plannedNativeCaptures'],'heldFrames':side['heldPlanFrames'],'publicReleaseEligible':False},
+            'capture sampling counters or source digest mismatch')
+    keys={r['nativeCapturePlanFrame'] for r in side['rows'] if r['disposition']=='hold'}
+    frames=manifest['frames']; raw_paths=[]; w,h=manifest['width'],manifest['height']
+    require((w,h)==(1280,720),'capture hold requires standard native 720p')
+    for i,(r,f) in enumerate(zip(side['rows'],frames,strict=True)):
+        key=r['nativeCapturePlanFrame']
+        require(f.get('captureKind')==r['disposition'] and f.get('captureRef')==key and f['step']==r['sourceStep'],
+                'capture sampling frame/ref differs from verified plan')
+        if r['disposition']=='native-capture':
+            require(key==i and f.get('actualCamera') is not None and f.get('effectiveCamera')==f['actualCamera'],
+                    'native key requires actual camera readback')
+            if i in keys:
+                rel=f'native-hold/{i+1:06d}.png'
+                require(f.get('rawHoldFile')==rel,'native hold key PNG path mismatch')
+                file=render/rel;_raw_evidence(file,f['nativeCaptureSha256'],w,h,decode=False);raw_paths.append(file)
+            else:require('rawHoldFile' not in f,'unexpected hold key PNG')
+        else:
+            k=frames[key]
+            require(key<i and f.get('actualCamera') is None and f.get('nativeMs')==0 and k.get('captureKind')=='native-capture',
+                    'held row cannot claim an actual capture or chain references')
+            require(f.get('effectiveCamera')==k.get('actualCamera') and f.get('rawHoldFile')==k.get('rawHoldFile'),
+                    'held effective camera or raw PNG differs from key')
+            require(not any(f.get(v) is not None for v in ('detailPopover','detailTransition','visibilityReveal')),
+                    'held row cannot claim a special native observation')
+            for name in ('step','visible','node','name','nativeCaptureSha256','mainTriangles','screenAnchor','glassMaterial','glassApplied'):
+                require(f.get(name)==k.get(name),'held native evidence differs from key: '+name)
+    require(set((render/'native-hold').iterdir())==set(raw_paths),'unexpected hold native PNG evidence')
+    return side,[path,*raw_paths]
+
+def _verify_held_composites(hold, manifest, render, data):
+    # Check actual full-size composited pixels against the exact key PNG, not
+    # only two matching receipt hashes. The existing native popup verifier also
+    # checks the real safe area and rendered dimension glyphs when displayed.
+    from PIL import Image
+    import numpy as np
+    from arachne_anchor_probe import verify_dimension_popup
+    w,h=manifest['width'],manifest['height'];cache=None;last=None
+    worst=0.;covered=0;dim_visible=0
+    for r,f in zip(hold['rows'],manifest['frames'],strict=True):
+        if r['disposition']!='hold':continue
+        key=r['nativeCapturePlanFrame']
+        if key!=last:
+            with Image.open(render/f['rawHoldFile']) as im:cache=im.copy()
+            base=np.asarray(cache,dtype=np.int16)[170:h-66:4,::4]
+            mask=base[:,:,3]>=250;require(mask.sum()>=100,'insufficient opaque native context for hold pixel proof')
+            last=key
+        with Image.open(render/f['file']) as comp:
+            actual=np.asarray(comp.convert('RGBA'),dtype=np.int16)[170:h-66:4,::4]
+            delta=float(np.abs(base[:,:,:3]-actual[:,:,:3])[mask].mean())
+            require(delta<=5,'held composite does not retain key native model pixels')
+            worst=max(worst,delta);covered+=1
+            dim_visible+=verify_dimension_popup(f,data['steps'][f['step']-1],cache,comp)
+    return {'heldCompositesCompared':covered,'maxOpaqueContextMeanRGB8Error':worst,'visibleDimensionFrames':dim_visible}
+
+def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False,require_safe_callout=False,v8_dir=None,allow_capture_hold=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
     span=_is_span(plan);source_geometry=None;prefix_triangles=None
     start,end,count=_planned_range(plan,data,digests)
@@ -1135,6 +1206,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if interval_fields:
         require(m.get('captureFps')==plan['fps'],'capture FPS differs from verified plan')
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
+    hold,hold_paths=_verify_capture_sampling((input_dir/'camera-plan.json').read_bytes(),plan,m,render,allow_capture_hold)
     anchors=0;anchored_steps=set();representative_steps={r["sourceStep"] for r in rows if r["representative"]};states=set();actual_cameras=[]
     for i,(r,f) in enumerate(zip(rows,m['frames'],strict=True)):
         st=r['sourceStep'];require(start<=st<=end,'source frame outside claimed rendered span');s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
@@ -1147,17 +1219,21 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         if _bound_geometry(plan):require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
         require(file.is_file() and sha(file)==f['sha256'],'capture digest mismatch')
         raw=file.read_bytes()[:24];require(raw[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',raw[16:24])==(w,h),'PNG dimensions')
-        a=f['actualCamera'];c=r['camera'];actual_cameras.append(a)
+        key=hold['rows'][i]['nativeCapturePlanFrame'] if hold else i
+        a=f['effectiveCamera'] if hold else f['actualCamera'];c=rows[key]['camera']
+        if not hold or f['captureKind']=='native-capture':actual_cameras.append(a)
         for k in ('eye','target','up'):
             require(len(a[k])==len(c[k])==3 and all(math.isfinite(x) and abs(x-y)<1e-6 for x,y in zip(a[k],c[k])),'actual native camera readback differs')
         require(a['projection']==c['projection'] and abs(a['fov']-c['fov'])<1e-6,'projection differs')
         if a['projection']=='orthographic':require(abs(a['orthoHeight']-c['orthoHeight'])<1e-6,'ortho height differs')
         if f['screenAnchor'] is not None:
             require(r['representative'] and all(math.isfinite(v) and 0<=v<=1 for v in f['screenAnchor']),'unverified or invalid anchor')
-            anchors+=1;anchored_steps.add(st)
+            if not hold or f['captureKind']=='native-capture':anchors+=1
+            anchored_steps.add(st)
         states.add(st)
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
+    held_pixels=_verify_held_composites(hold,m,render,data) if hold else None
     transition_required=(require_transition or span) and (not semantic or bool(_linked_detail_steps(plan)))
     detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,transition_required,source_geometry,require_hud_backdrop,v8_dir)
     if detail_report:
@@ -1167,6 +1243,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             require(anchored_steps==representative_steps,'representative anchor regression')
     reveal_report,reveal_paths,reveal_indices=_verify_visibility_reveal(data,plan,m,render,source_geometry,prefix_triangles,require_safe_callout)
     if baseline_manifest is not None:
+        require(not hold,'original-camera baseline comparison cannot accept hold approximation')
         require(reveal_report is not None,'baseline comparison requires visibility reveal')
         baseline=json.loads(baseline_manifest.read_text(encoding='utf-8'))
         reveal_report['baselineComparison']=compare_v6_baseline(baseline,m,reveal_report['steps'])
@@ -1190,7 +1267,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         for path in detail_paths:
             dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     keep+=reveal_indices
-    for path in reveal_paths:
+    for path in [*reveal_paths,*hold_paths]:
         dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     header_paths=[render/f for f in ('static-header.svg','static-header.png','static-header-mask.png')] if m.get('hudBackdrop')==STATIC_SCRIM else []
     if detail_report and detail_report.get('hudBackdrop',{}).get('emptyNativeHeaderProof'):
@@ -1204,6 +1281,10 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     (out/'samples').mkdir()
     for i in sorted(set(keep)):shutil.copyfile(render/'frames'/f'{i+1:06d}.png',out/'samples'/f'{i+1:06d}.png')
     report={'schema':'arachne-directed-preview-proof-v1','status':'passed','publicReleaseEligible':False,'source':digests,'sourceSteps':count,'nativeCaptures':n,'encodedFrames':enc,'captureFPS':plan['fps'],'fps':24,'durationSeconds':n/plan['fps'],'actualCameraReadbacks':n,'verifiedAnchorFrames':anchors,'uniqueAnchoredSteps':len(anchored_steps),'representativeSteps':sorted(representative_steps),'missingRepresentativeSteps':sorted(representative_steps-anchored_steps),'maxThumbnailMeanRGB8Error':worst,'threshold':6,'runtimeSourceCommit':prov['runtimeSourceCommit'],'renderSeconds':m['renderSeconds'],'encodeSeconds':m['encodeSeconds'],'video':m['video']}
+    if hold:
+        report.update(schema='arachne-directed-hold-preview-proof-v1',nativeCaptures=hold['plannedNativeCaptures'],
+                      actualCameraReadbacks=hold['plannedNativeCaptures'],logicalFrames=n,heldFrames=hold['heldPlanFrames'],
+                      captureSampling=m['captureSampling'],heldPixelProof=held_pixels)
     if span:report.update(sourceRange={'start':start,'end':end},prebuiltContextCount=start-1,
                          detailBoundsBasis='verified original GLB decoded POSITION world vertex extrema')
     report['stepTimingProjection']={'intervalCount':len(timing['steps']),'firstFrame':timing['steps'][0]['startFrame'],'lastEndFrame':timing['steps'][-1]['endFrame'],'complete':False,'source':'camera-plan.json'}
@@ -1221,5 +1302,6 @@ if __name__=='__main__':
     p.add_argument('--require-visibility-close',action='store_true')
     p.add_argument('--require-safe-callout',action='store_true')
     p.add_argument('--v8-dir',type=Path,help='pinned external V8 source for independent transparent-header pixel proof')
-    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop,a.baseline_manifest,a.require_visibility_close,a.require_safe_callout,a.v8_dir)
+    p.add_argument('--allow-capture-hold',action='store_true',help='verify an explicit capture-hold proof; never accepts it as a release shard')
+    a=p.parse_args();verify(a.input,a.render,a.out,a.require_transition,a.require_hud_backdrop,a.baseline_manifest,a.require_visibility_close,a.require_safe_callout,a.v8_dir,a.allow_capture_hold)
 

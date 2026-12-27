@@ -14,7 +14,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from arachne_capture_hold import verify_schedule, _orbit_delta
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"))
+from arachne_capture_hold import verify_schedule, _orbit_delta, verify_runtime_receipt
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = "bounded-native-hold-ab-v1"
@@ -161,25 +162,9 @@ def verify_report(plan_bytes, sidecar_bytes, spec, triangles, source_hashes, dir
             or (directory/"lesson.mp4").exists() or (directory/"frame-manifest.json").exists()):
         raise ValueError("experiment source/report binding or isolation mismatch")
     provenance=report.get("provenance",{})
-    # Current official Windows package or official Linux CI runtime only.
-    pins={
-        ("win32","9b5084f59ce06e45e129710192a976996c4f2f61",
-         "9005106c7e91d6506f4c9f87a3594907fca5bb7971872ec8ad10e15b60963b4f"),
-        ("linux","33470d940a1320e71ec06b82cf1d9b911e504a4d",
-         "12145fec7310932343bb18101501071d2fd2ee3d21b5321cbd77c932eb7b68cf"),
-        ("linux","fefa56c33d593cef0d112ed7af4baac38e156b97",
-         "4efec3282f57abc967b613489c4b1a29265c3161030920e7fa0f262362e71d61"),
-    }
-    runtime=provenance.get("holdABRuntime",{})
     if provenance.get("projectOpen",{}).get("opened") is not True:
         raise ValueError("missing native archive-open receipt")
-    if (runtime.get("version")!="0.4.0" or runtime.get("sourceDirty") is not False
-            or (runtime.get("platform"),runtime.get("sourceCommit"),runtime.get("cliSha256")) not in pins
-            or (runtime["platform"]=="win32" and
-                (runtime.get("archiveSha256"),runtime.get("manifestSha256"))!=(
-                "a9ff0df6effb02dc69975e332644b166ce869364c379c1bd087f1a75eff395a2",
-                "dec295dd2e670ed8a66b25d4c3c794be03949f6a932b4ab809494a0d75c03106"))):
-        raise ValueError("experiment actual-runtime receipt does not match official pinned tuple")
+    verify_runtime_receipt(provenance.get("holdABRuntime",{}))
     w,h=report.get("width"),report.get("height")
     if (w,h)!=(1280,720):
         raise ValueError("bounded experiment requires actual standard 720p viewport")

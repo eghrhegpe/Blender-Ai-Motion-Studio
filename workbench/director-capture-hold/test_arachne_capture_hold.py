@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"))
 from arachne_capture_hold import make_schedule,verify_schedule
 
 
@@ -115,7 +116,7 @@ class CaptureHold(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             planpath=Path(tmp)/"camera-plan.json"; sidecar=Path(tmp)/"hold.json"
             planpath.write_bytes(b(plan()))
-            cmd=[sys.executable,str(ROOT/"arachne_capture_hold.py"),str(planpath),str(sidecar)]
+            cmd=[sys.executable,str(ROOT.parents[1]/"scripts"/"arachne_capture_hold.py"),str(planpath),str(sidecar)]
             subprocess.run(cmd,check=True,capture_output=True)
             subprocess.run(cmd+["--verify-existing"],check=True,capture_output=True)
             self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)

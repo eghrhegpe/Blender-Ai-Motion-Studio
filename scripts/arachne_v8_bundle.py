@@ -129,6 +129,7 @@ def decoded_digest(video,width,height,count,acc=None):
 
 def canonicalize_preview(raw, receipt, source_bytes, plan_bytes):
     """Only call on output of the independent native verifier; this does not run it."""
+    require('captureSampling' not in raw,'capture-hold proof cannot be a release shard')
     require(raw.get('schema')=='arachne-directed-preview-v1' and raw.get('complete') is False,
             'not independently checkable directed preview')
     require(receipt.get('schema')=='arachne-directed-preview-proof-v1' and receipt.get('status')=='passed' and
