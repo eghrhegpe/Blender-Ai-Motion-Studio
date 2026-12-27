@@ -9,7 +9,7 @@ import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,v
 import {floatingHudOverlay,nativeDimensionText,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
 import {MEASURED_HUD_SCRIM,makeMeasuredHudBackdrop,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
-import {deriveNativeDetailCamera,deriveNativeDetailCandidates,deriveNativeFullframeCandidates,nativeFullframeMagnificationFromRect,nativeDetailMagnificationFromRect,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid,usesTableHud} from './arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,deriveNativeDetailCandidates,deriveNativeFullframeCandidates,fullframeTeachingPolicy,fullframeDetailPhaseForHold,fullframeDetailWideCameras,nativeFullframeMagnificationFromRect,nativeDetailMagnificationFromRect,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid,usesTableHud} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
@@ -397,7 +397,10 @@ async function compositeNative(row){
    await writeEvidence(file,detail);
    const capture={...facts,file,nativeSha256,restoredWideSha256:sha(restored)};
    manifest.detailCaptures.push(capture);detailCache.set(row.step,{capture,detail});
-   if(capture.mode==='full-frame')manifest.detailPresentation='whole-source inset ease or bounded full-frame native cut; original wide and independently captured current-prefix camera';
+   if(capture.mode==='full-frame'){
+    manifest.detailPresentation='whole-source inset ease or wide teaching rail followed by bounded full-frame native cut; original wide and independently captured current-prefix camera';
+    manifest.detailFullFrameTeachingPolicy=fullframeTeachingPolicy;
+   }
   }
   const cached=detailCache.get(row.step);
   if(!cached)throw Error('Native detail missing from selected source state '+row.step);
@@ -410,15 +413,24 @@ async function compositeNative(row){
   const tr=detailTransitions.get(row.outputIndex-1);
   if(!tr)throw Error('Native detail transition missing from selected state '+row.step);
   if(cached.capture.mode==='full-frame'){
-   // Retain all source-native wide PNGs regardless of which camera is shown.
-   // The four leading/trailing frames stay entirely wide; the interior
-   // frames display the real second-camera RGBA without resizing or cropping.
-   const close=tr.holdIndex>=4&&tr.holdIndex<tr.holdCount-4;
+   // All wide PNGs are retained, including those not shown during close.
+   // Keep both original wide endpoints and the previous number of unscaled
+   // close samples. The intervening six WIDE frames form a teaching beat,
+   // using the existing dense rail and the entire wide source, never a crop.
+   const phase=fullframeDetailPhaseForHold(tr.holdIndex,tr.holdCount),close=phase==='close';
    const facts=cached.capture;
    if(close){displayNative=cached.detail;r.grid=facts.grid;r.anchors.active=facts.anchor.map((v,k)=>v*(k?scaleY:scaleX));f.active=i;f.op.title='局部实拍 · '+f.op.title;}
    const currentAnchor=close?facts.anchor:row.anchor;
-   detailFullFrame={holdIndex:tr.holdIndex,holdCount:tr.holdCount,phase:close?'close':'wide',
+   detailFullFrame={holdIndex:tr.holdIndex,holdCount:tr.holdCount,phase,
     nativeSha256:close?facts.nativeSha256:nativeHash,rect:close?facts.rect:row.targetRect,anchor:currentAnchor,grid:r.grid};
+   if(phase==='teaching'){
+    const t=denseHudContext,layoutWideFile='layout-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
+    displayNative=await fitFullNative(native,t);await writeEvidence(layoutWideFile,displayNative);
+    r.grid=fitContextGrid(r.grid,t);r.anchors.active=contextPoint(anchor,t);
+    detailFullFrame.grid=r.grid;
+    detailFullFrame.teachingFit={contextTransform:t,railRegion:denseHudRail,layoutWideFile,layoutWideSha256:sha(displayNative),
+     displayAnchor:r.anchors.active,displayTargetRect:contextRect(row.targetRect,t)};
+   }
    f.op.detail=currentAnchor?'':dim;
   }else{
   const t=tr.contextTransform;
@@ -498,7 +510,8 @@ async function compositeNative(row){
  let compact=compactHud(f,compactOpts);
  f=compact.frame;
  const overlayRect=rect=>rect?.map((v,k)=>v*(k%2?scaleY:scaleX))??null;
- const mappedTarget=detailFullFrame?detailFullFrame.rect:detailTransition?contextRect(row.targetRect,detailTransition.contextTransform):hudFit?hudFit.displayTargetRect:row.targetRect;
+ const teachingFit=detailFullFrame?.teachingFit,reservedRail=!!hudFit||!!teachingFit;
+ const mappedTarget=teachingFit?teachingFit.displayTargetRect:detailFullFrame?detailFullFrame.rect:detailTransition?contextRect(row.targetRect,detailTransition.contextTransform):hudFit?hudFit.displayTargetRect:row.targetRect;
  const popupRect=detailPopover?[detailPopover.x,detailPopover.y,detailPopover.x+detailPopover.width,detailPopover.y+detailPopover.height]:null;
  // An anchorless or detail-transition card is permitted only in genuinely
  // empty native pixels; projected target guards remain additional evidence.
@@ -518,9 +531,9 @@ async function compositeNative(row){
   // Semantic full chapter defaults to native placement, older proofs retain their chosen route.
   // Pixel-verified chapter shots display the archived axes, even for parts
   // that also have a candidate Z-up placement recipe.
-  nativePlacementEnabled:nativePlacement&&!!shot?.representative&&row.anchorMethod!=='chapter-view-pixel-first-hit-v1',
-  nativeEntryEnabled:!nativePlacement||!!director.frames[row.outputIndex-1]?.representative,
-  nativeDimensionEnabled:!hudFit||!!shot.representative,nativeReservedRail:!!hudFit};
+  nativePlacementEnabled:!teachingFit&&nativePlacement&&!!shot?.representative&&row.anchorMethod!=='chapter-view-pixel-first-hit-v1',
+  nativeEntryEnabled:!teachingFit&&(!nativePlacement||!!director.frames[row.outputIndex-1]?.representative),
+  nativeDimensionEnabled:!reservedRail||!!shot.representative,nativeReservedRail:reservedRail};
  if(strictNativeOccupancy){
   // The preliminary overlay is used solely to isolate the actual pinned header raster.
   // Its cards are never saved or shown. Later frames reuse the independently checked mask.
@@ -532,7 +545,7 @@ async function compositeNative(row){
    headerMaskMaxY:headerMaxY,sourceHeight:height,padding:12,rawAlphaGuard:true};
   if(manifest.nativePlacementRegion&&JSON.stringify(manifest.nativePlacementRegion)!==JSON.stringify(proof))throw Error('Native popup region changes across frames');
   manifest.nativePlacementRegion=proof;
-  if(hudFit)floatingArgs.region=denseHudRail;
+  if(reservedRail)floatingArgs.region=denseHudRail;
  }
  let floating=floatingHudOverlay({...floatingArgs,frame:f});
  if(floating.placement?.mode==='anchor-only'){
@@ -540,7 +553,8 @@ async function compositeNative(row){
   f=compact.frame;
   floating=floatingHudOverlay({...floatingArgs,hudEvidence:compact.evidence,frame:f});
  }
- if(hudFit&&shot.representative&&dim&&!floating.popups.some(p=>p.kind==='dimensions'&&p.rect))throw Error('Dense representative dimensions unavailable in reserved rail '+row.step);
+ if(reservedRail&&shot.representative&&dim&&!floating.popups.some(p=>p.kind==='dimensions'&&p.rect))throw Error('Representative dimensions unavailable in reserved rail '+row.step);
+ if(teachingFit&&(!dim||!floating.popups.some(p=>p.kind==='dimensions'&&p.rect&&p.operation?.title&&p.operation.label==='程序化操作')))throw Error('Full-frame teaching rail lacks source operation and dimensions '+row.step);
  if(visibilityReveal)visibilityReveal.calloutPlacement=floating.placement;
  if(strictNativeOccupancy){
   const q=manifest.nativePlacementRegion.region;
@@ -548,6 +562,7 @@ async function compositeNative(row){
   if(floating.popups.some(p=>p.rect&&!safe(p.rect)))throw Error('Native popup crosses measured header or real model alpha');
   compact.evidence.nativePopupRegion=manifest.nativePlacementRegion;
  }
+ if(teachingFit&&compact.evidence.scopedRoute)compact.evidence.nativeCandidateDisplay='not-shown-in-teaching-rail';
  compact.evidence.header=floating.header;
  compact.evidence.operation=floating.operation;
  compact.evidence.popups=floating.popups;
@@ -688,6 +703,7 @@ try{
   }else await compositeNative(row);
  }finally{hostTiming.frameCallbacks++;hostTiming.frameCallbackMs+=performance.now()-callbackStart;}
  });await page.exposeFunction('deriveDetailCandidates',(camera,bounds,w,h,wide,searchAlternates=false)=>autoDetailLayout?deriveNativeDetailCandidates(camera,bounds,w,h,wide,{searchAlternates,allowEmpty:true}):[deriveNativeDetailCamera(camera,bounds,w,h)]);
+ await page.exposeFunction('fullframeDetailWideCameras',fullframeDetailWideCameras);
  await page.exposeFunction('deriveFullframeDetailCandidates',(camera,bounds,w,h,wide)=>semanticPolicy?deriveNativeFullframeCandidates(camera,bounds,w,h,wide):[]);
  await page.exposeFunction('checkDetailProjection',(rect,bounds,w,h,wide,mode)=>{
   if(!autoDetailLayout)return true;
@@ -1021,7 +1037,7 @@ try{
       // The fixed portrait/landscape card is shown only after four enter
       // frames and before four exit frames. Compare against EVERY shown
       // planned wide camera, whose live readback is independently verified.
-      const wideCameras=director.frames.filter(f=>f.sourceStep===n).slice(4,-4).map(f=>f.camera);
+      const heldFrames=director.frames.filter(f=>f.sourceStep===n),wideCameras=heldFrames.slice(4,-4).map(f=>f.camera);
       const candidates=await window.deriveDetailCandidates(shot.camera,worldBounds,width,height,wideCameras,false);
       let captured,normalAttempts=0,fullframeAttempts=0;
       const tried=new Set();
@@ -1033,7 +1049,7 @@ try{
        const exact=()=>verifiedProjectedGridAnchor(THREE,o,o.byName.get(name)||[],rect,width,height,true);
        return fullframe?exact():verifiedAnchor(o,name)||exact();
       }
-      async function tryCandidates(list,mode){
+      async function tryCandidates(list,mode,comparisonWide=wideCameras){
        for(const camera of list){
         const key=mode+JSON.stringify(camera);if(tried.has(key))continue;tried.add(key);
         const fullframe=mode==='full-frame';
@@ -1043,13 +1059,13 @@ try{
         const previewOb=observed(),previewRect=projectedRect(box,previewOb.camera);
         if(!prefixOK(previewOb))throw Error('Native detail prefix differs '+n);
         if(!previewRect||!anchorFor(previewOb,previewRect,fullframe))continue;
-        if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,wideCameras,mode))continue;
+        if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,comparisonWide,mode))continue;
         const detailStart=performance.now(),detailData=view.capture(),detailMs=performance.now()-detailStart;
         const detailOb=observed(),actualCamera=view.readCamera();
         checkCamera(actualCamera,camera,'detail post '+n);
         if(!prefixOK(detailOb))throw Error('Native detail prefix differs after capture '+n);
         const rect=projectedRect(box,detailOb.camera);
-        if(!rect||!await window.checkDetailProjection(rect,worldBounds,width,height,wideCameras,mode)){record('discardedDetailCaptureSyncMs',detailMs);continue;}
+        if(!rect||!await window.checkDetailProjection(rect,worldBounds,width,height,comparisonWide,mode)){record('discardedDetailCaptureSyncMs',detailMs);continue;}
         let detailAnchor=anchorFor(detailOb,rect,fullframe);
         let anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
         if(!fullframe&&(!detailAnchor||!anchorAlpha)){
@@ -1073,8 +1089,9 @@ try{
         await tryCandidates(await window.deriveDetailCandidates(shot.camera,worldBounds,width,height,wideCameras,true),'inset');
        }
        if(!captured){
-        const fullframe=await window.deriveFullframeDetailCandidates(shot.camera,worldBounds,width,height,wideCameras);
-        await tryCandidates(fullframe,'full-frame');
+        const fullframeWide=await window.fullframeDetailWideCameras(heldFrames);
+        const fullframe=await window.deriveFullframeDetailCandidates(shot.camera,worldBounds,width,height,fullframeWide);
+        await tryCandidates(fullframe,'full-frame',fullframeWide);
        }
        if(!captured)throw Error('No native detail camera has verified projection and target first hit '+n);
       }finally{

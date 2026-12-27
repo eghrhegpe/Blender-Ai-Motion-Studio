@@ -78,6 +78,7 @@ def _expected_crop(rect,w,h,margin=1.16,portrait=False):
 
 DENSE_HUD_CONTEXT={"left":12,"top":72,"width":1024,"height":576}
 DENSE_HUD_RAIL=[1052,180,1256,666]
+FULLFRAME_TEACHING_POLICY='native-wide-teaching-rail-v1'
 
 def _schedule_transition(j, count, w=1280, h=720, settled_width=832,base=None):
     """Independent editorial timing from real held states; no renderer imports."""
@@ -505,13 +506,22 @@ def _fullframe_records(plan,m,selected,captures):
     if full:
         require(_bound_geometry(plan) and plan.get('semanticPolicy') in SEMANTIC_POLICIES,
                 'full-frame detail requires a verified semantic source chapter')
+    teaching=m.get('detailFullFrameTeachingPolicy')
+    require(teaching in (None,FULLFRAME_TEACHING_POLICY),'unknown full-frame teaching policy')
+    require(teaching is None or bool(full),'unrequested full-frame teaching policy')
     wanted={}
     for st,c in full.items():
         indices=[i for i,r in enumerate(plan['frames']) if r['sourceStep']==st]
         require(len(indices)>=12 and indices==list(range(indices[0],indices[0]+len(indices))),
                 'full-frame detail hold not contiguous')
         for j,i in enumerate(indices):
-            wanted[i]=(c,j,len(indices),'close' if 4<=j<len(indices)-4 else 'wide')
+            if teaching:
+                # Six contiguous original-wide teaching frames, exact endpoints,
+                # and the same close-frame budget; no source frame is inserted.
+                phase='wide' if j in (0,len(indices)-1) else 'teaching' if j<=6 else 'close'
+            else:
+                phase='close' if 4<=j<len(indices)-4 else 'wide'
+            wanted[i]=(c,j,len(indices),phase)
     for i,f in enumerate(m['frames']):
         q=f.get('detailFullFrame')
         if i not in wanted:
@@ -525,6 +535,9 @@ def _fullframe_records(plan,m,selected,captures):
                 'full-frame detail cannot include inset, fit, suppression or reveal')
         require(q.get('nativeSha256')==(c['nativeSha256'] if phase=='close' else f['nativeCaptureSha256']),
                 'full-frame detail displayed raw SHA mismatch')
+        require(('teachingFit' in q)==(phase=='teaching') and
+                (phase!='teaching' or isinstance(q['teachingFit'],dict)),
+                'full-frame teaching fit outside the verified teaching phase')
     return wanted
 
 
@@ -591,6 +604,95 @@ def _fullframe_pixels(raw,actual,rect,w,h,anchor=None,backed=False,header_end=17
     return err,target_error
 
 
+def _fullframe_teaching_layout(frame,i,render,original,raw,w,h):
+    """Bind the fitted native PNG to the entire original wide capture: no
+    crop, hidden geometry, fabricated anchor, or altered source camera."""
+    q=frame['detailFullFrame'];fit=q['teachingFit']
+    require(set(fit)=={'contextTransform','railRegion','layoutWideFile','layoutWideSha256',
+                        'displayAnchor','displayTargetRect'} and
+            fit['contextTransform']==DENSE_HUD_CONTEXT and fit['railRegion']==DENSE_HUD_RAIL and
+            fit['layoutWideFile']==f'layout-wide/{i+1:06d}.png',
+            'full-frame teaching layout identity or fixed rail differs')
+    x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
+    for src,dest in (('anchor','displayAnchor'),('rect','displayTargetRect')):
+        value=q.get(src);mapped=fit[dest]
+        require((value is None and mapped is None) or
+                (value is not None and isinstance(mapped,list) and
+                 _same(mapped,_affine(value,x,y,cw/w,ch/h),1e-6)),
+                'full-frame teaching affine display differs: '+src)
+    path=render/fit['layoutWideFile']
+    layout=_raw_evidence(path,fit['layoutWideSha256'],w,h)
+    ae,re=_check_context(original,layout,fit['contextTransform'],w,h)
+    return layout,path,ae,re
+
+
+def _verify_fullframe_teaching_hud(frame,step,im,cm):
+    """Check source-derived factual cards and their actual raster, not only
+    a nonempty text receipt. Reuse the registered native dimension verifier
+    with the validated full-source teaching fit as its rail context."""
+    from arachne_anchor_probe import verify_dimension_popup,_visible_rgb
+    hud=frame.get('hud',{});popups=hud.get('popups',[])
+    require(hud.get('level')=='procedural' and hud.get('label')=='程序化操作' and
+            hud.get('verificationSha256') is None and frame.get('hasHistoricalKeys') is False,
+            'full-frame teaching must retain original native procedural evidence level')
+    # Validate every visible card in the fixed rail including the complete
+    # 12px alpha safety margin; dimensions are verified again for source values.
+    rects=[];w,h=im.size
+    for pop in popups:
+        rect=pop.get('rect')
+        if rect is None:
+            require(pop.get('mode')=='suppressed-no-safe-space','suppressed teaching popup has false mode')
+            continue
+        require(isinstance(rect,list) and len(rect)==4 and all(type(v) is int for v in rect),
+                'invalid full-frame teaching popup rectangle')
+        l,t,r,b=rect;L,T,R,B=DENSE_HUD_RAIL
+        require(L<=l<r<=R and T<=t<b<=B,'teaching popup outside fixed rail')
+        require(im.crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12))).getchannel('A').getbbox() is None,
+                'teaching popup overlaps actual native alpha including 12px guard')
+        require(all(_clear_rect(rect,prior,12) for prior in rects),'overlapping teaching popups')
+        rects.append(rect)
+    native_basis='archived native params.size (m), optional bevel/radius'
+    # Rail is for human-readable original dimensions. It must not invent or
+    # silently relabel a candidate value in another coordinate frame.
+    dims=[p for p in popups if p.get('kind')=='dimensions']
+    require(len(dims)==1 and dims[0].get('rect') is not None and dims[0].get('basis')==native_basis and
+            not dims[0].get('placementScope'),'full-frame teaching rail lacks native dimension card')
+    scoped={**frame,'hudFit':True}
+    require(verify_dimension_popup(scoped,step,im,cm,chapter_view=True),'full-frame teaching dimensions not visible')
+    p=step['params'];labels={'cube':'立方体','cylinder':'圆柱体','sphere':'球体','cone':'圆锥体',
+        'ring':'圆环件','torus':'圆环体','plane':'平面','knob':'旋钮轮廓','cyclorama':'弧面背景'}
+    expected='新增 '+('圆角' if p.get('bevel') else '')+labels.get(p['shape'],p['shape'])
+    op=hud.get('operation',{})
+    require(hud.get('original',{}).get('title')==expected and op.get('title','').startswith(expected) and
+            op.get('label')=='程序化操作','full-frame teaching operation does not describe archived construct')
+    # This factual beat uses the merged operation/dimension card. Candidate
+    # shape-entry routes remain available as metadata but are not presented as
+    # verified keystrokes or squeezed into the narrow rail.
+    require(not any(p.get('kind') in ('keys','native-position','native-transform-panel') for p in popups),
+            'full-frame teaching rail claims fabricated or unavailable shortcut card')
+    require((hud.get('scopedRoute') is None and hud.get('nativeCandidateDisplay') is None) or
+            (hud.get('scopedRoute') is not None and hud.get('nativeCandidateDisplay')=='not-shown-in-teaching-rail'),
+            'full-frame teaching route display scope differs')
+    visible_ops=[p for p in popups if p.get('rect') is not None and isinstance(p.get('operation'),dict)]
+    require(dims[0] in visible_ops and any(p['operation'].get('title')==op['title'] and
+                p['operation'].get('label')==op['label'] for p in visible_ops),
+            'full-frame teaching operation not represented by a visible dimension card')
+    for pop in visible_ops:
+        require(pop['operation'].get('title')==op['title'] and pop['operation'].get('label')==op['label'],
+                'full-frame teaching operation popup identity differs')
+        compact=pop.get('compact')
+        if pop is dims[0] and compact:
+            title=''.join(compact['titleLines']).replace(' ','')
+            require(expected.replace(' ','') in title and op['label'] in title,
+                    'full-frame teaching dimension title omits actual operation or credibility')
+        else:
+            l,t,r,b=pop['rect'];patch=_visible_rgb(cm,(l+9,t+4,r-4,min(t+26,b-3)))
+            pixels=patch.get_flattened_data() if hasattr(patch,'get_flattened_data') else patch.getdata()
+            require(sum(R>=70 and G>=110 and B>=100 for R,G,B in pixels)>=10,
+                    'full-frame teaching operation card lacks visible title glyphs')
+    return True
+
+
 def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None,require_hud_backdrop=False,v8_dir=None):
     """Verify actual second-camera/native RGBA evidence without trusting self-reported overlap."""
     selected=m.get('detailSteps',[]);captures=m.get('detailCaptures',[])
@@ -617,6 +719,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
     semantic=plan.get('semanticPolicy') in SEMANTIC_POLICIES
     semantic_opaque_frames=0
     full_samples=[];full_errors=[];full_target_errors=[];full_ray_count=0;full_raw={};full_dimensions=full_dimensions_suppressed=0
+    rail_alpha_errors=[];rail_rgb_errors=[];rail_composite_errors=[];rail_target_errors=[];rail_operations=0;rail_steps=set()
     measured_band=m.get('staticHeader',{}).get('maxY',-1)+1 if static else 0
     require(('hudBackdrop' not in m or ((backed or static) and _bound_geometry(plan))) and (not require_hud_backdrop or backed or static),'unexpected HUD scrim policy')
     for st,c in dmap.items():
@@ -654,7 +757,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         original=render/raw_name;_raw_evidence(original,f['nativeCaptureSha256'],w,h,decode=False)
         if i in fullframe:
             c,j,count,phase=fullframe[i];q=f['detailFullFrame']
-            close=phase=='close'
+            close=phase=='close';teaching=phase=='teaching'
             original_raw=_raw_evidence(original,f['nativeCaptureSha256'],w,h)
             raw=full_raw[st] if close else original_raw
             rect=c['rect'] if close else _project_box(c['worldBounds'],f['actualCamera'],w,h)
@@ -671,15 +774,30 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
                         (wide_anchor is not None and _same(q.get('anchor') or [],[wide_anchor[0]*w,wide_anchor[1]*h],1e-6)),
                         'full-frame wide anchor differs from original native ray')
             actual_final=_raw_image(render/f['file'],w,h)
-            fe,te=_fullframe_pixels(raw,actual_final,rect,w,h,q.get('anchor') if close else None,backed,
-                                     header_end=measured_band if static else 170)
-            full_errors.append(fe)
-            if te is not None:full_target_errors.append(te)
+            if teaching:
+                raw,layout_path,ae,re=_fullframe_teaching_layout(f,i,render,original,original_raw,w,h)
+                rail_alpha_errors.append(ae);rail_rgb_errors.append(re)
+                x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
+                fitted_rect=_affine(rect,x,y,cw/w,ch/h)
+                fe,te=_fullframe_pixels(raw,actual_final,fitted_rect,w,h,q['teachingFit']['displayAnchor'],backed,
+                                         header_end=measured_band if static else 170)
+                rail_composite_errors.append(fe)
+                if te is not None:rail_target_errors.append(te)
+                if j in (1,6):full_samples.append(i);wide_paths.extend((original,layout_path))
+            else:
+                fe,te=_fullframe_pixels(raw,actual_final,rect,w,h,q.get('anchor') if close else None,backed,
+                                         header_end=measured_band if static else 170)
+                full_errors.append(fe)
+                if te is not None:full_target_errors.append(te)
             from PIL import Image
             from arachne_anchor_probe import verify_dimension_popup
             with Image.frombytes('RGBA',(w,h),raw) as displayed,Image.frombytes('RGBA',(w,h),actual_final) as composite:
-                visible=verify_dimension_popup(f,data['steps'][st-1],displayed,composite,
-                                                chapter_view=chapter_view_step(plan.get('chapterView'),st))
+                if teaching:
+                    visible=_verify_fullframe_teaching_hud(f,data['steps'][st-1],displayed,composite)
+                    rail_operations+=1;rail_steps.add(st)
+                else:
+                    visible=verify_dimension_popup(f,data['steps'][st-1],displayed,composite,
+                                                    chapter_view=chapter_view_step(plan.get('chapterView'),st))
                 if visible:full_dimensions+=1
                 elif any(p.get('kind')=='dimensions' for p in f.get('hud',{}).get('popups',[])):
                     full_dimensions_suppressed+=1
@@ -693,7 +811,8 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
                 elif semantic:
                     require(hn>=300 and he/hn<=3,'semantic full-frame header has insufficient actual opaque pixel proof')
                     semantic_opaque_frames+=1
-            if j in (0,3,4,count-5,count-4,count-1):
+            sample_rows=(0,7,count-2,count-1) if m.get('detailFullFrameTeachingPolicy') else (0,3,4,count-5,count-4,count-1)
+            if j in sample_rows:
                 full_samples.append(i);wide_paths.append(original)
             continue
         tr=f.get('detailTransition') if transition else None
@@ -821,6 +940,17 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
             'dimensionSuppressedFrames':full_dimensions_suppressed,
             'sampleFrameIndices':sorted(set(full_samples)),
             'scope':'actual independent native second-camera raster; original wide precedes/follows; complete unchanged source timeline'}
+        if m.get('detailFullFrameTeachingPolicy'):
+            require(rail_steps==full_steps and rail_operations==6*len(full_steps),
+                    'full-frame teaching rail missing contiguous original-wide operation/parameter beats')
+            report['fullFrameObservation']['teachingRail']={'policy':FULLFRAME_TEACHING_POLICY,
+                'steps':sorted(rail_steps),'verifiedTeachingFrames':rail_operations,
+                'contiguousFramesPerStep':6,'secondsPerStep':6/plan['fps'],
+                'dimensionVisibleFrames':rail_operations,'operationVisibleFrames':rail_operations,
+                'maxFullSourceFitAlphaMAE':max(rail_alpha_errors),'maxFullSourceFitRGBMAE':max(rail_rgb_errors),
+                'maxFullSourceCompositeRGBMAE':max(rail_composite_errors),
+                'maxFittedTargetRGBMAE':max(rail_target_errors,default=None),
+                'scope':'actual full native wide resize plus verified original parameter and operation cards; close and endpoints unscaled'}
     return report,list(dict.fromkeys(detail_paths+wide_paths)),shown_indices
 
 
@@ -1428,9 +1558,12 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
         if q:
             require(not f.get('hudFit'),'full-frame detail must not use dense fitting')
             c=next(c for c in m['detailCaptures'] if c['step']==st)
-            rel=c['file'] if q['phase']=='close' else f['detailWideFile']
+            rel=c['file'] if q['phase']=='close' else q['teachingFit']['layoutWideFile'] if q['phase']=='teaching' else f['detailWideFile']
+            # Independent full-frame detail verification validates the whole
+            # teaching fit and its strict card evidence. Dense summary uses
+            # the actual displayed fit instead of the original unscaled PNG.
             with Image.open(render/rel) as raw,Image.open(render/f['file']) as comp:
-                visible=verify_dimension_popup(f,step,raw,comp,chapter_view=native_dims)
+                visible=verify_dimension_popup({**f,'hudFit':True} if q['phase']=='teaching' else f,step,raw,comp,chapter_view=native_dims or q['phase']=='teaching')
                 if visible:detail_visible+=1;shown.add(st)
             # Full-frame detail is reserved for genuine close observation; the
             # independent popup verifier checks any safe card actually shown.
@@ -1574,6 +1707,26 @@ def _verify_render_timing(manifest,n,hold,dense):
         if timing.get('interactiveFramesTotal') is not None and timing.get('interactiveFramesDuringHostWait') is not None:
             require(timing['interactiveFramesDuringHostWait']<=timing['interactiveFramesTotal'],'interactive draws exceed entire measured loop')
 
+def _representative_hud_receipts(rows,frames):
+    """Coverage of rendered HUD receipts, deliberately not a claim that
+    every ordinary frame was independently OCR/pixel verified."""
+    states={r['sourceStep'] for r in rows if r['representative']};visible_steps=set()
+    representative_frames=visible_frames=suppressed_frames=missing_frames=0
+    for r,f in zip(rows,frames,strict=True):
+        if not r['representative']:continue
+        representative_frames+=1
+        dims=[p for p in f.get('hud',{}).get('popups',[]) if p.get('kind')=='dimensions']
+        if any(p.get('rect') is not None for p in dims):
+            visible_frames+=1;visible_steps.add(r['sourceStep'])
+        elif dims:suppressed_frames+=1
+        else:missing_frames+=1
+    return {'representativeSteps':len(states),'dimensionVisibleSteps':len(visible_steps),
+            'dimensionCompletelyAbsentSteps':sorted(states-visible_steps),
+            'representativeFrames':representative_frames,'dimensionVisibleFrames':visible_frames,
+            'dimensionSuppressedFrames':suppressed_frames,'dimensionMissingReceiptFrames':missing_frames,
+            'scope':'rendered HUD receipt coverage only; independent pixel verification is separately reported for each verified path'}
+
+
 def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=False,baseline_manifest=None,require_visibility_close=False,require_safe_callout=False,v8_dir=None,allow_capture_hold=False):
     data,proof,total,digests=source(input_dir);plan=json.loads((input_dir/'camera-plan.json').read_text(encoding='utf-8'))
     span=_is_span(plan);source_geometry=None;prefix_triangles=None
@@ -1707,6 +1860,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     (out/'samples').mkdir()
     for i in sorted(set(keep)):shutil.copyfile(render/'frames'/f'{i+1:06d}.png',out/'samples'/f'{i+1:06d}.png')
     report={'schema':'arachne-directed-preview-proof-v1','status':'passed','publicReleaseEligible':False,'source':digests,'sourceSteps':count,'nativeCaptures':n,'encodedFrames':enc,'captureFPS':plan['fps'],'fps':24,'durationSeconds':n/plan['fps'],'actualCameraReadbacks':n,'verifiedAnchorFrames':anchors,'uniqueAnchoredSteps':len(anchored_steps),'representativeSteps':sorted(representative_steps),'missingRepresentativeSteps':sorted(representative_steps-anchored_steps),'maxThumbnailMeanRGB8Error':worst,'threshold':6,'runtimeSourceCommit':prov['runtimeSourceCommit'],'renderSeconds':m['renderSeconds'],'encodeSeconds':m['encodeSeconds'],'video':m['video']}
+    report['representativeHudReceipts']=_representative_hud_receipts(rows,m['frames'])
     if hold:
         report.update(schema='arachne-directed-hold-preview-proof-v1',nativeCaptures=hold['plannedNativeCaptures'],
                       actualCameraReadbacks=hold['plannedNativeCaptures'],logicalFrames=n,heldFrames=hold['heldPlanFrames'],

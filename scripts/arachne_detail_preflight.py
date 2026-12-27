@@ -33,7 +33,7 @@ NODE_FIT = """
 import * as detail from './arachne_native_detail.mjs';
 const chunks=[];for await(const chunk of process.stdin)chunks.push(chunk);
 const requests=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-const result=requests.map(({camera,bounds,wideCameras,auto,baseline})=>{
+const result=requests.map(({camera,bounds,wideCameras,fullframeWideCameras,auto,baseline})=>{
  try {
   const initial=detail.deriveNativeDetailCamera(camera,bounds,1280,720,auto);
   if(baseline||!auto)return {cameras:[initial]};
@@ -47,7 +47,7 @@ const result=requests.map(({camera,bounds,wideCameras,auto,baseline})=>{
     throw Error('production native full-frame fitter is unavailable');
    try {
     return {cameras:[],fitError,
-            fullframeCameras:detail.deriveNativeFullframeCandidates(camera,bounds,1280,720,wideCameras)};
+            fullframeCameras:detail.deriveNativeFullframeCandidates(camera,bounds,1280,720,fullframeWideCameras)};
    } catch(fullframeErr) {
     return {cameras:[],fitError,fullframeCameras:[],fullframeFitError:String(fullframeErr.message??fullframeErr)};
    }
@@ -97,9 +97,18 @@ def hold_requests(plan,bounds_for):
             if transition['popupOpacity']>0:
                 active.append(i)
         require(active,'no active popup frames')
+        # Full-frame fallback now allocates six contiguous teaching-rail
+        # frames after the original opening wide image. Only hold indices
+        # 7..H-2 show the unscaled second camera, with exact wide endpoints.
+        # Do not reuse the inset (4..H-5) denominator, which would silently
+        # ignore later wide camera motion.
+        fullframe=indices[7:-1]
+        require(fullframe,'no active full-frame detail frames')
         requests.append({'step':st,'auto':auto,'camera':plan['frames'][indices[0]]['camera'],
                          'bounds':bounds_for(st),'frames':active,
-                         'wideCameras':[plan['frames'][i]['camera'] for i in active]})
+                         'wideCameras':[plan['frames'][i]['camera'] for i in active],
+                         'fullframeFrames':fullframe,
+                         'fullframeWideCameras':[plan['frames'][i]['camera'] for i in fullframe]})
     return requests
 
 
@@ -153,20 +162,28 @@ def fullframe_score(request,camera):
     detail=[rect[2]-rect[0],rect[3]-rect[1]]
     distance=math.dist(camera['eye'],camera['target'])
     original_distance=math.dist(request['camera']['eye'],request['camera']['target'])
+    frames=request['fullframeFrames']
+    wide_cameras=request['fullframeWideCameras']
+    require(frames and len(frames)==len(wide_cameras),'missing exact full-frame denominator')
+    # Match production fitter: the closer-than-.8 constraint applies to the
+    # first original wide camera and every wide camera replaced by close.
+    closest_distance=min(original_distance,
+                         *(math.dist(wide['eye'],wide['target']) for wide in wide_cameras))
     expected_center=[(a+b)/2 for a,b in zip(*bounds)]
     require(all(abs(x-y)<=2e-5 for x,y in zip(camera['target'],expected_center)),
             'full-frame camera not centered on source bounds')
     outcomes=[]
-    for frame,widecam in zip(request['frames'],request['wideCameras']):
+    for frame,widecam in zip(frames,wide_cameras):
         wide=_check_rect(_project_box(bounds,widecam,W,H),W,H)
         context=[wide[2]-wide[0],wide[3]-wide[1]]
         ratio=min(detail[0]/context[0],detail[1]/context[1])
         outcomes.append({'planFrame':frame,'ratio':ratio,'contextPixels':context})
     worst=min(outcomes,key=lambda row:row['ratio'])
     return dict(worst,detailPixels=detail,sourceDetailPixels=detail,
-                distancePass=distance<.8*original_distance,
+                distancePass=distance<.8*closest_distance,
                 panelPixels=[W,H],layout='fullframe',safeRect=list(FULLFRAME_SAFE),
-                cameraDistance=distance,wideDistance=original_distance)
+                cameraDistance=distance,wideDistance=original_distance,
+                closestWideDistance=closest_distance)
 
 
 def score_request(plan,request,fit):
@@ -212,6 +229,7 @@ def score_request(plan,request,fit):
             'geometryPassingCandidates':len(passing),'requiredDetailPixels':required,
             'panelExtentCanFitRequiredPixels':panel_possible,
             'fullframeCandidateCount':len(fullframes),
+            'fullframeCloseFrames':len(request['fullframeFrames']),
             'fullframeGeometryPassingCandidates':len(full_passing),
             'selectedMode':mode,'status':'predicted-pass' if mode else 'predicted-fail',
             'selectedPrediction':selected,

@@ -39,6 +39,10 @@ class DetailPreflightTests(unittest.TestCase):
         p,req=plan([1,2,3,4],SLENDER,FIRST,WORST)
         self.assertEqual([r['step'] for r in req],[1,2,3])
         self.assertEqual(req[0]['frames'],list(range(4,14)))
+        self.assertEqual(req[0]['fullframeFrames'],list(range(7,17)))
+        self.assertEqual(req[1]['fullframeFrames'],list(range(25,35)))
+        self.assertEqual(len(req[0]['fullframeWideCameras']),10)
+        self.assertEqual(req[0]['camera'],FIRST)
         p['frames'][5]['representative']=False
         with self.assertRaisesRegex(ValueError,'representative hold'):
             hold_requests(p,lambda _: SLENDER)
@@ -107,6 +111,28 @@ class DetailPreflightTests(unittest.TestCase):
                                           'fullframeCameras':[bad]})
                 self.assertEqual(result['status'],'predicted-fail')
                 self.assertEqual(result['fullframeGeometryPassingCandidates'],0)
+
+    def test_fullframe_denominator_includes_later_wide_camera(self):
+        import copy
+        p,req=plan([584],BIG,BIG_FIRST,BIG_WIDE)
+        r=req[0];good=candidate_cameras(req)[0]['fullframeCameras'][0]
+        self.assertTrue(fullframe_score(r,good)['distancePass'])
+        # A later camera enters the revised fullframe phase (j=15), but
+        # never enters the inset phase. Its closer view independently
+        # invalidates the otherwise-valid original fullframe candidate.
+        later=copy.deepcopy(good)
+        later['eye']=[b+(a-b)*1.04 for a,b in zip(good['eye'],good['target'])]
+        p['frames'][15]['camera']=later
+        changed=hold_requests(p,lambda _: BIG)[0]
+        self.assertEqual(changed['wideCameras'],r['wideCameras'])
+        self.assertNotEqual(changed['fullframeWideCameras'],r['fullframeWideCameras'])
+        score=fullframe_score(changed,good)
+        self.assertLess(score['ratio'],1.25)
+        self.assertFalse(score['distancePass'])
+        self.assertEqual(score['planFrame'],15)
+        failed=score_request(p,changed,{'cameras':[],'fitError':'inset unavailable',
+                                         'fullframeCameras':[good]})
+        self.assertEqual(failed['status'],'predicted-fail')
 
     def test_legacy_layout_still_uses_single_original_camera(self):
         p,req=plan([106],SLENDER,FIRST,WORST)

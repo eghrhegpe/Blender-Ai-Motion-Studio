@@ -270,9 +270,11 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  else if(dimension&&dimensionBasis&&placement?.mode==='target-safe-card')
   popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:placement.anchor,...(placementRoute?{placementScope:placementRoute.scope,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.dimensionsXYZ_Zup_m}:{}),...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  // Compact fallback only after the normal native dimensions card fails.
- // Existing callers retain their original layout; no actual native pixel
+ // A reserved teaching rail may deliberately omit candidate entry hints while
+ // retaining its true native dimensions and operation. Existing callers
+ // retain their original layout; no actual native pixel
  // or verified ray anchor is moved, and the full padded rail must be empty.
- if(strictNativeOccupancy&&nativeEntryEnabled&&dimension&&popups.at(-1)?.kind==='dimensions'&&popups.at(-1)?.mode==='suppressed-no-safe-space'){
+ if(strictNativeOccupancy&&(nativeEntryEnabled||nativeReservedRail)&&dimension&&popups.at(-1)?.kind==='dimensions'&&popups.at(-1)?.mode==='suppressed-no-safe-space'){
   const prior=popups.at(-1),label=nativeReservedRail&&noKeyOperation?
    [hudEvidence?.original?.title||opTitle,hudEvidence?.sourcePart,opLabel].filter(Boolean).join(' · '):
    noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle;

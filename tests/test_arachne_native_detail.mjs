@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {deriveNativeDetailCamera,deriveNativeDetailCandidates,deriveNativeFullframeCandidates,nativeFullframeMagnification,nativeFullframeMagnificationFromRect,fullframeDetailSafe,nativeDetailMagnification,nativeDetailProjectedRect,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid} from '../scripts/arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,deriveNativeDetailCandidates,deriveNativeFullframeCandidates,fullframeTeachingPolicy,fullframeDetailPhaseForHold,fullframeDetailWideCameras,nativeFullframeMagnification,nativeFullframeMagnificationFromRect,fullframeDetailSafe,nativeDetailMagnification,nativeDetailProjectedRect,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid} from '../scripts/arachne_native_detail.mjs';
 const camera={eye:[5,6,7],target:[0,0,0],up:[0,1,0],projection:'perspective',fov:50,orthoHeight:10},bounds=[[1,0,2],[2.5,.04,2.2]];
 const diff=(a,b)=>a.map((x,i)=>x-b[i]),unit=v=>v.map(x=>x/Math.hypot(...v)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function check(camera,aspect){
@@ -175,4 +175,18 @@ test('bounded full-frame second camera rescues an inset that cannot reach dual-a
  assert.throws(()=>deriveNativeFullframeCandidates(camera,bounds,1280,720,[]));
  assert.equal(nativeFullframeMagnificationFromRect([26,81,1254,664],bounds,1280,720,[camera]),null);
  assert.equal(nativeFullframeMagnificationFromRect([26,82,1255,664],bounds,1280,720,[camera]),null);
+});
+
+// Unchanged H-8 close proof budget, but a contiguous six-frame teaching beat.
+test('full-frame teaching rail retains both raw wide endpoints and exact close camera budget',()=>{
+ assert.equal(fullframeTeachingPolicy,'native-wide-teaching-rail-v1');
+ for(const h of [12,18,20,60]){
+  const phases=Array.from({length:h},(_,j)=>fullframeDetailPhaseForHold(j,h));
+  assert.deepEqual(phases,['wide',...Array(6).fill('teaching'),...Array(h-8).fill('close'),'wide']);
+  const frames=Array.from({length:h},(_,j)=>({camera:{id:j}}));
+  assert.deepEqual(fullframeDetailWideCameras(frames),frames.slice(7,-1).map(f=>f.camera));
+ }
+ assert.throws(()=>fullframeDetailPhaseForHold(0,11));
+ assert.throws(()=>fullframeDetailPhaseForHold(12,12));
+ assert.throws(()=>fullframeDetailWideCameras(Array(12).fill({})));
 });

@@ -196,6 +196,20 @@ export function deriveNativeFullframeCandidates(camera,bounds,w,h,wideCameras=[]
  return viable.slice(0,48).map(row=>row.camera);
 }
 
+// Full-frame fallback keeps a true close and the original wide endpoints.
+// Allocate the same H-8 close samples, and expose a readable contiguous
+// teaching beat by fitting the complete original WIDE pixels into the
+// existing rail layout. No source state, camera schedule or length changes.
+export const fullframeTeachingPolicy='native-wide-teaching-rail-v1';
+export function fullframeDetailPhaseForHold(holdIndex,holdCount){
+ if(!Number.isInteger(holdIndex)||!Number.isInteger(holdCount)||holdCount<12||holdIndex<0||holdIndex>=holdCount)throw Error('invalid full-frame detail hold (requires at least 12 frames)');
+ return holdIndex===0||holdIndex===holdCount-1?'wide':holdIndex<=6?'teaching':'close';
+}
+export function fullframeDetailWideCameras(heldFrames){
+ if(!Array.isArray(heldFrames)||heldFrames.length<12||heldFrames.some(f=>!f?.camera))throw Error('invalid full-frame detail camera hold');
+ return heldFrames.filter((_,j)=>fullframeDetailPhaseForHold(j,heldFrames.length)==='close').map(f=>f.camera);
+}
+
 // Four existing native frames ease into/out of an editorial whole-frame layout.
 // The second-camera still never moves, and this does not change camera or source schedule.
 const smoothstep=u=>u*u*(3-2*u);

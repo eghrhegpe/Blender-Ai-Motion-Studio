@@ -86,3 +86,22 @@ test('reserved dense chapter rail reuses pinned glyphs and suppresses only repea
  assert.ok(String(result.svg).includes('width="196"'));
  assert.equal(floatingHudOverlay({...opts,nativeDimensionEnabled:false,nativeEntryEnabled:false}).popups.some(p=>p.kind==='dimensions'),false);
 });
+
+// Full-frame teaching uses a WIDE fit beat before the unscaled close. A
+// 204px rail may not accommodate an archived *candidate* key entry; retain
+// actual native operation/dimensions rather than claim a nonexistent replay.
+test('reserved teaching rail retains native source operation even when candidate entry hints are not shown', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
+ const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
+ const plan={W:1280,H:720,fps:24,frames:{length:18},chapters:[],visual:{title:'Test',credit:'Arachne',theme:'Fixture'}};
+ const frame={kind:'operation',index:1,phase:1,confirmed:true,active:null,op:{title:'新增 立方体',keys:[],detail:''}};
+ const compact=compactHud(frame,{nativeSource:true,sourceStep:step,part:'真实构件'});
+ const raw=Buffer.alloc(1280*720*4);for(let y=72;y<648;y++)for(let x=12;x<1036;x++)raw[(y*1280+x)*4+3]=255;
+ const occupied=alphaOccupancy(raw,1280,720);
+ const result=floatingHudOverlay({overlay,frame:compact.frame,render:{anchors:{},grid:[]},plan,hudEvidence:compact.evidence,sourceStep:step,occupied,
+  region:[1052,180,1256,666],nativeReservedRail:true,nativeEntryEnabled:false,strictNativeOccupancy:true});
+ const d=result.popups.find(p=>p.kind==='dimensions');assert.ok(d.rect);
+ assert.equal(d.sourceValue,'尺寸 1 × 2 × 3 m');assert.equal(d.value,d.sourceValue);assert.equal(d.operation.label,'程序化操作');
+ assert.ok(d.operation.title.includes('新增'));assert.equal(occupied(d.rect),false);
+ assert.equal(result.popups.some(p=>p.kind==='keys'),false);assert.ok(compact.evidence.scopedRoute.route.includes('Shift+A'));
+ assert.equal(floatingHudOverlay({overlay,frame:compact.frame,render:{anchors:{},grid:[]},plan,hudEvidence:compact.evidence,sourceStep:step,occupied:()=>false}).popups.some(p=>p.kind==='keys'),true);
+});

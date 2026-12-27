@@ -1,13 +1,18 @@
 import copy
 import sys
 import unittest
+import tempfile
 from pathlib import Path
 
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_director_plan import SEMANTIC_POLICY
 from arachne_director_verify import (_fullframe_records,_fullframe_projection,
-    _fullframe_ray,_fullframe_pixels,_project_box,_transition_records)
+    _fullframe_ray,_fullframe_pixels,_project_box,_transition_records,
+    _fullframe_teaching_layout,_verify_fullframe_teaching_hud,_representative_hud_receipts,
+    DENSE_HUD_CONTEXT,DENSE_HUD_RAIL,FULLFRAME_TEACHING_POLICY)
+from arachne_v8_bundle import sha
+from PIL import Image,ImageDraw
 
 def camera(z):
     return {'eye':[0,0,z],'target':[0,0,0],'up':[0,1,0],
@@ -85,5 +90,79 @@ class FullFrameVerification(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'masks or replaces'):_fullframe_pixels(raw.tobytes(),bad.tobytes(),rect,w,h,a)
         bad=raw.copy();bad[:,:,0]=0
         with self.assertRaisesRegex(ValueError,'unscaled native'):_fullframe_pixels(raw.tobytes(),bad.tobytes(),rect,w,h,a)
+
+    def test_teaching_phase_keeps_six_contiguous_beats_and_original_endpoints(self):
+        p,m,c=fixture();m['detailFullFrameTeachingPolicy']=FULLFRAME_TEACHING_POLICY
+        for j,f in enumerate(m['frames']):
+            q=f['detailFullFrame'];phase='wide' if j in (0,11) else 'teaching' if j<=6 else 'close'
+            q['phase']=phase;q['nativeSha256']='b'*64 if phase=='close' else 'a'*64
+            if phase=='teaching':q['teachingFit']={}
+        expected=['wide']+['teaching']*6+['close']*4+['wide']
+        self.assertEqual([v[3] for v in _fullframe_records(p,m,[1],c).values()],expected)
+        for i,change in [(0,lambda q:q.update(teachingFit={})),(1,lambda q:q.pop('teachingFit')),
+                         (2,lambda q:q.update(nativeSha256='b'*64)),(6,lambda q:q.update(phase='close')),
+                         (7,lambda q:q.update(teachingFit={})),(11,lambda q:q.update(phase='teaching'))]:
+            d=copy.deepcopy(m);change(d['frames'][i]['detailFullFrame'])
+            with self.subTest(i=i),self.assertRaises(ValueError):_fullframe_records(p,d,[1],c)
+        d=copy.deepcopy(m);d.pop('detailFullFrameTeachingPolicy')
+        with self.assertRaises(ValueError):_fullframe_records(p,d,[1],c)
+
+    def test_teaching_fit_binds_whole_source_rgba_and_exact_affine(self):
+        w,h=1280,720;raw=Image.new('RGBA',(w,h),(100,120,140,255));rect=[200,300,700,500];anchor=[400,350]
+        with tempfile.TemporaryDirectory() as root:
+            p=Path(root);original=p/'raw.png';raw.save(original)
+            layout=Image.new('RGBA',(w,h));layout.paste(raw.resize((1024,576)),(12,72));lp=p/'layout-wide/000002.png';lp.parent.mkdir();layout.save(lp)
+            fit={'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL,'layoutWideFile':'layout-wide/000002.png',
+                 'layoutWideSha256':sha(lp),'displayAnchor':[332,352],'displayTargetRect':[172,312,572,472]}
+            f={'detailFullFrame':{'teachingFit':fit,'anchor':anchor,'rect':rect}}
+            _,path,ae,re=_fullframe_teaching_layout(f,1,p,original,raw.tobytes(),w,h)
+            self.assertEqual(path,lp);self.assertLessEqual(ae,5);self.assertLessEqual(re,5)
+            for key,value in [('displayAnchor',[0,0]),('displayTargetRect',[12,72,100,100]),
+                              ('railRegion',[1000,180,1256,666]),('layoutWideSha256','f'*64)]:
+                d=copy.deepcopy(f);d['detailFullFrame']['teachingFit'][key]=value
+                with self.subTest(key=key),self.assertRaises(ValueError):_fullframe_teaching_layout(d,1,p,original,raw.tobytes(),w,h)
+            # Recompute SHA after a masked or cropped source; independent whole-source comparison still rejects.
+            layout.paste((0,0,0,0),(12,72,500,648));layout.save(lp);fit['layoutWideSha256']=sha(lp)
+            with self.assertRaisesRegex(ValueError,'resize alpha mismatch'):_fullframe_teaching_layout(f,1,p,original,raw.tobytes(),w,h)
+
+    def test_teaching_card_checks_original_dimensions_operation_scope_and_pixels(self):
+        w,h=1280,720;rail=Image.new('RGBA',(w,h));rail.paste((100,120,140,255),(12,72,1036,648))
+        comp=rail.copy();draw=ImageDraw.Draw(comp)
+        title=['新增 圆角立方体','程序化操作'];values=['Y-up m','X1','Y0.2','Z0.5','圆角0.02']
+        rect=[1052,180,1248,180+20+21*(len(title)+len(values))]
+        for j in range(len(title)+len(values)):
+            draw.rectangle((1061,185+j*21,1072,195+j*21),fill=(120,200,190,255))
+        operation={'title':'新增 圆角立方体','label':'程序化操作'}
+        dims={'kind':'dimensions','rect':rect,'mode':'floating-card',
+              'basis':'archived native params.size (m), optional bevel/radius',
+              'value':'尺寸 1 × 0.2 × 0.5 m · 圆角 0.02 m','sourceValue':'尺寸 1 × 0.2 × 0.5 m · 圆角 0.02 m',
+              'operation':operation,'layout':'compact-native-dimension-rail',
+              'compact':{'titleLines':title,'valueLines':values,'axisBasis':'native Y-up','maxCodepoints':11,
+                         'minFontPx':15,'sourceScale':1,'guardPaddingPx':12}}
+        f={'hasHistoricalKeys':False,'hud':{'level':'procedural','label':'程序化操作','verificationSha256':None,
+            'original':{'title':operation['title']},'operation':operation,'nativePopupRegion':{'region':[24,80,1256,666]},
+            'popups':[dims]}}
+        step={'params':{'size':[1,.2,.5],'bevel':.02,'shape':'cube'}}
+        self.assertTrue(_verify_fullframe_teaching_hud(f,step,rail,comp))
+        for change in [lambda d:d['hud']['popups'][0].update(rect=None,mode='suppressed-no-safe-space'),
+                       lambda d:d['hud']['popups'][0].update(value='尺寸 2 × 0.2 × 0.5 m'),
+                       lambda d:d['hud']['popups'][0]['compact'].update(titleLines=['伪造操作','程序化操作']),
+                       lambda d:d['hud'].update(level='gui-tested'),lambda d:d.update(hasHistoricalKeys=True),
+                       lambda d:d['hud']['popups'].append({'kind':'keys','rect':None,'mode':'suppressed-no-safe-space'}),
+                       lambda d:d['hud'].update(scopedRoute={'route':'menu'})]:
+            d=copy.deepcopy(f);change(d)
+            with self.assertRaises(ValueError):_verify_fullframe_teaching_hud(d,step,rail,comp)
+        self.assertRaises(ValueError,_verify_fullframe_teaching_hud,f,step,rail,rail)
+        blocked=rail.copy();blocked.putpixel((1051,190),(0,0,0,1))
+        with self.assertRaisesRegex(ValueError,'12px guard'):_verify_fullframe_teaching_hud(f,step,blocked,comp)
+
+    def test_general_representative_hud_coverage_is_receipt_only(self):
+        rows=[{'sourceStep':i,'representative':rep} for i,rep in [(1,True),(1,True),(2,True),(3,True),(4,False)]]
+        frames=[{'hud':{'popups':[{'kind':'dimensions','rect':[1,2,3,4]}]}},
+                {'hud':{'popups':[{'kind':'dimensions','rect':None}]}},
+                {'hud':{'popups':[{'kind':'dimensions','rect':None}]}},{},{}]
+        out=_representative_hud_receipts(rows,frames)
+        self.assertEqual((out['dimensionVisibleSteps'],out['dimensionVisibleFrames'],out['dimensionSuppressedFrames'],out['dimensionMissingReceiptFrames']),(1,1,2,1))
+        self.assertEqual(out['dimensionCompletelyAbsentSteps'],[2,3]);self.assertIn('receipt coverage only',out['scope'])
 
 if __name__=='__main__':unittest.main()
