@@ -600,6 +600,17 @@ def _learn_lab_css():
 /* 原生场景 uses the course-card grammar; the poster is 4:3, so letterbox it on the 16:9 cover. */
 .scene-cover img{object-fit:contain;background:var(--panel)}
 .scene-cover{background:var(--panel)}
+
+/* Scene detail page: the site owns the title, the embedded player owns the workbench. */
+.scene-detail{max-width:min(100%,78rem)}
+.scene-detail .scene-frame{border:1px solid var(--line);border-radius:.8rem;overflow:hidden;background:var(--panel);margin:1.1rem 0 .5rem}
+.scene-detail .scene-frame iframe{display:block;width:100%;height:980px;border:0;background:var(--panel)}
+.scene-detail .arachne-meta{margin:.4rem 0 1rem}
+.scene-detail .arachne-downloads .cta-row{margin-top:.4rem}
+/* The player's own height depends on its viewport units, so the frame gets one fixed
+   height per layout band instead of a viewport guess that would clip the chapter bar. */
+@media(max-width:899px){.scene-detail .scene-frame iframe{height:1040px}}
+@media(max-width:760px){.scene-detail .scene-frame iframe{height:1160px}}
 """
 
 

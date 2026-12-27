@@ -24,10 +24,6 @@
       {
         "label": "打开跟练页",
         "target": "practice"
-      },
-      {
-        "label": "Arachne 场景作品",
-        "target": "gallery"
       }
     ],
     "featured": [

@@ -293,6 +293,7 @@ class Plan:
         credit_ids=course_attribution.ids_for_root(self.root) | set(self.course_ids) | {w["id"] for w in self.gallery_works}
         self.attributions=course_attribution.load(self.root,credit_ids)
         known_outputs = (set(self.doc_pages.values()) | set(self.course_out.values()) | {self.course_index_out}
+                         | {site_arachne.detail_output(w["id"]) for w in self.gallery_works}
                          | {out for out in (self.home_out, self.paths_out, self.projects_out, self.practice_out,
                                             self.presentation_out, self.dev_out, self.gallery_out) if out})
         for from_out, to_out in self.redirects.items():
@@ -1658,7 +1659,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         files.update(arachne_scene_presentation.shared_assets(root))
         for item in plan.gallery_works:
             original = root / site_arachne.ASSET_ROOT / item["id"] / "player.html"
-            files[arachne_scene_presentation.online_output(item["id"])] = arachne_scene_presentation.short_page(original.read_text(encoding="utf-8"), item).encode()
+            derived = arachne_scene_presentation.short_page(original.read_text(encoding="utf-8"), item)
+            files[arachne_scene_presentation.online_output(item["id"])] = derived.encode()
+            files[arachne_scene_presentation.embed_output(item["id"])] = arachne_scene_presentation.embed_page(derived, item["title"]).encode()
         for entries in plan.gallery_full.values():
             for entry in entries:
                 if entry["mirror"] is not None:
@@ -1674,6 +1677,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     raise ValueError(f"full player output collision: {path}")
                 files[path] = content
         pages[plan.gallery_out] = site_arachne.render_gallery(plan)
+        for item in plan.gallery_works:
+            detail = site_arachne.detail_output(item["id"])
+            pages[detail] = site_arachne.render_detail(plan, detail, item)
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)
     for from_out, to_out in sorted(plan.redirects.items()):
@@ -1701,6 +1707,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         archived_outs = {plan.course_out[cid] for cid, info in infos.items()
                          if info.get("archived") and cid in plan.course_out}
         html_pages = [rel for rel in html_pages if rel not in archived_outs]
+        # The embedded player viewport is an iframe target, not a page of its own.
+        viewports = {arachne_scene_presentation.online_output(w["id"]) for w in plan.gallery_works}
+        viewports |= {arachne_scene_presentation.embed_output(w["id"]) for w in plan.gallery_works}
+        html_pages = [rel for rel in html_pages if rel not in viewports]
         files["sitemap.xml"] = render_sitemap(plan.base_url, html_pages).encode("utf-8")
         files["robots.txt"] = render_robots(plan.base_url).encode("utf-8")
 

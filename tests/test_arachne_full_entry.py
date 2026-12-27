@@ -154,13 +154,14 @@ class FullEntryTest(unittest.TestCase):
 
     def test_empty_index_no_full_promotion_original_player_unchanged(self):
         files=site_build.build(ROOT,use_releases=False)
-        gallery=files["arachne/index.html"].decode()
-        self.assertIn("完整逐件成片：尚无已核验的当前版本公开发布",gallery)
-        self.assertNotIn("下载完整 MP4",gallery)
+        detail=files["arachne/n19/index.html"].decode()
+        self.assertIn("完整逐件成片：尚无已核验的当前版本公开发布",detail)
+        self.assertNotIn("下载完整 MP4",detail)
+        self.assertNotIn("完整逐件成片",files["arachne/index.html"].decode())
         self.assertNotIn("arachne/full/n19-landscape.mp4",files)
         catalog = files["courses/index.html"].decode()
         for scene in ("n19","n20","n21"):
-            card = next(piece for piece in catalog.split('<article') if f'arachne/index.html#{scene}' in piece).split('</article>',1)[0]
+            card = next(piece for piece in catalog.split('<article') if f'arachne/{scene}/index.html' in piece).split('</article>',1)[0]
             self.assertIn("章节演示",card)
             self.assertNotIn("完整逐件回放",card)
             self.assertNotIn("秒</li>",card)
@@ -187,19 +188,19 @@ class FullEntryTest(unittest.TestCase):
             # Site-level integration with test-only mirror bytes, no actual index modified.
             with patch("arachne_release_index.inspect",return_value={"n19":[ready],"n20":[],"n21":[]}):
                 files=site_build.build(ROOT,use_releases=False)
-            gallery=files["arachne/index.html"].decode()
-            self.assertIn('src="full/n19-landscape.mp4"',gallery)
-            self.assertIn("完整逐件 · 横屏 · 13:49 · 829 步",gallery)
-            self.assertIn("下载完整 MP4",gallery)
-            self.assertIn("player.html",gallery)
+            detail=files["arachne/n19/index.html"].decode()
+            self.assertIn('src="../full/n19-landscape.mp4"',detail)
+            self.assertIn("完整逐件 · 横屏 · 13:49 · 829 步",detail)
+            self.assertIn("下载完整 MP4",detail)
+            self.assertIn("player.html",detail)
             self.assertEqual(files["arachne/full/n19-landscape.mp4"],payload)
             catalog = files["courses/index.html"].decode()
-            card = next(piece for piece in catalog.split('<article') if 'arachne/index.html#n19' in piece).split('</article>',1)[0]
+            card = next(piece for piece in catalog.split('<article') if 'arachne/n19/index.html' in piece).split('</article>',1)[0]
             self.assertIn("完整逐件视频",card)
             self.assertNotIn("完整逐件回放",card)  # no verified navigation in fixture
             self.assertNotIn("38.5 秒",card)
             for scene in ("n20","n21"):
-                other = next(piece for piece in catalog.split('<article') if f'arachne/index.html#{scene}' in piece).split('</article>',1)[0]
+                other = next(piece for piece in catalog.split('<article') if f'arachne/{scene}/index.html' in piece).split('</article>',1)[0]
                 self.assertIn("章节演示",other)
                 self.assertNotIn("完整逐件视频",other)
             self.assertEqual(files[f"{full.BASE}/n19/lesson-steps.js"],(ROOT/full.BASE/"n19/lesson-steps.js").read_bytes())

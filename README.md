@@ -12,7 +12,7 @@ Motion Studio 让 AI 的建模作品与制作过程可以被观察、复现和�
 
 - **开始跟练：**[Blender 跟练中心](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/index.html)。课程记录可核查的操作顺序、选区与几何变化，支持浏览器回看及原生 Blender 独立回放。
 - **查看制作过程：**[程序化课程示例（水手衫）](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/n28-native-sailor/index.html)。视频与原始源码、构建事件和采样时间轴绑定；并非快捷键跟练，需保留对应的可编辑项目与复现说明。
-- **观看作品成片：**[Arachne 作品画廊](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/arachne/index.html)。雨夜书店、午夜钟表工坊、玻璃穹顶植物温室等作品的横竖屏影片、真实部件阶段和已登记的原生工程包；成片或派生部件顺序不自动等于原始完整操作历史。
+- **观看作品成片：**[全部课程 · 原生场景](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/index.html#cat-scenes)，每件作品有自己的详情页（如 [雨夜书店](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/arachne/n19/index.html)）。雨夜书店、午夜钟表工坊、玻璃穹顶植物温室等作品的横竖屏影片、真实部件阶段和已登记的原生工程包；成片或派生部件顺序不自动等于原始完整操作历史。
 
 制作规范与发布路径见[发布与 CI](docs/RELEASE-CI.md)，页面入口与显示边界见[静态站](docs/SITE.md)。以下跟练操作说明特指 Blender 课程。
 

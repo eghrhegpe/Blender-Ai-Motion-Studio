@@ -7,7 +7,6 @@ presentation.  It does not reinterpret geometry or invent keyboard evidence.
 from html import escape
 from pathlib import Path
 import re
-from urllib.parse import quote
 
 import presentation
 import theme as theme_engine
@@ -33,8 +32,36 @@ def online_output(wid):
     return f"docs/media/arachne/{wid}/view.html"
 
 
-def gallery_anchor(item):
-    return quote(item["id"], safe="")
+def embed_output(wid):
+    """Header-less copy of the same derived player, for the detail page's iframe."""
+    return f"docs/media/arachne/{wid}/embed.html"
+
+
+def detail_return(wid):
+    """The player links back to its own work page, not to the shared gallery index."""
+    return f"../../../../arachne/{wid}/index.html"
+
+
+def embed_page(derived, title):
+    """Drop the player's own page header; the detail page already owns the title.
+
+    Same markup, same scripts, same relative media URLs: only the header block goes, so the
+    embedded player does not repeat the work title or offer a back link that would navigate
+    inside the frame. Title and description change as well: the viewport is a separate public
+    URL, and two public pages must not present themselves with the same metadata.
+    """
+    reduced, n = re.subn(r'<header class="studio-header">.*?</header>', "", derived, count=1, flags=re.S)
+    if n != 1:
+        raise ValueError("scene online presentation: missing studio header for embed")
+    reduced, n = re.subn(r'<meta name="description" content="[^"]*">',
+                         f'<meta name="description" content="{title} · 作品详情页内嵌的阶段回放视口。">',
+                         reduced, count=1)
+    if n != 1:
+        raise ValueError("scene online presentation: missing description for embed")
+    reduced, n = re.subn(r'<title>[^<]*</title>', f'<title>{title} · 内嵌播放器</title>', reduced, count=1)
+    if n != 1:
+        raise ValueError("scene online presentation: missing title for embed")
+    return reduced
 
 
 def short_page(original, item):
@@ -47,9 +74,12 @@ def short_page(original, item):
         original = original.replace(old, new, 1)
 
     title = escape(item["title"])
-    gallery = f'../../../../arachne/index.html#{gallery_anchor(item)}'
+    back = detail_return(item["id"])
     once('/player.html">', '/view.html">')
+    # The player viewport is reachable on its own URL, but the learning entry is the detail
+    # page; keeping the viewport out of the index avoids two pages competing for one work.
     original, n = re.subn(r'<meta name="description" content="[^"]*">',
+                          '<meta name="robots" content="noindex">\n'
                           f'<meta name="description" content="{title} · Studio 统一主题的原生阶段回放、章节与参数。">',
                           original, count=1)
     if n != 1:
@@ -61,7 +91,7 @@ def short_page(original, item):
          '<link rel="stylesheet" href="../../../../arachne/scene-theme.css">\n'
          '<link rel="stylesheet" href="../../../../arachne/scene-player.css">')
     once(f'<h1 class="player-title">{title} · 阶段跟练</h1>',
-         f'<header class="studio-header"><a href="{gallery}">← 返回作品画廊</a>'
+         f'<header class="studio-header"><a href="{back}">← 返回作品详情</a>'
          f'<span class="studio-brand">MOTION STUDIO / ARACHNE</span><h1>{title}</h1>'
          '<span class="studio-chip">阶段回放</span></header>'
          '<div class="scene-workspace">')
@@ -76,7 +106,7 @@ def short_page(original, item):
     once('<a href="tutorial.zip" download style="color:#9bf1dd">下载完整离线跟练包</a>',
          '<a href="tutorial.zip" download>下载完整离线跟练包</a>　<a href="player.html">历史窄窗版</a>')
     once('<a href="../../../../arachne/index.html" style="color:#9bf1dd">返回作品专区</a>',
-         f'<a href="{gallery}">返回作品画廊 · {title}</a>')
+         f'<a href="{back}">返回作品详情 · {title}</a>')
     once('<script src="player.js"></script>',
          '<script src="player.js"></script>\n<script src="../../../../arachne/scene-player.js"></script>')
     return original

@@ -222,9 +222,9 @@ class FullPlayerTests(unittest.TestCase):
             with patch("arachne_release_index.inspect",return_value={"n19":[entry],"n20":[],"n21":[]}):
                 result=site_build.build(ROOT,use_releases=False)
             self.assertEqual(result["arachne/full/n19.html"],outputs["arachne/full/n19.html"])
-            self.assertIn(b'full/n19.html',result["arachne/index.html"])
+            self.assertIn(b'../full/n19.html',result["arachne/n19/index.html"])
             catalog = result["courses/index.html"].decode()
-            card = next(piece for piece in catalog.split('<article') if 'arachne/index.html#n19' in piece).split('</article>',1)[0]
+            card = next(piece for piece in catalog.split('<article') if 'arachne/n19/index.html' in piece).split('</article>',1)[0]
             self.assertIn("完整逐件回放",card)
             self.assertIn("<li>2 章</li>",card)  # verified navigation, not archived 13 chapters
             self.assertNotIn("38.5 秒",card)

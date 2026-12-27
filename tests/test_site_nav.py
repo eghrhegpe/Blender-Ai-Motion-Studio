@@ -43,18 +43,22 @@ class SiteNavContract(unittest.TestCase):
         self.assertFalse([label for label in labels if "rachne" in label or "场景" in label], labels)
         courses = self.files["courses/index.html"].decode("utf-8")
         self.assertIn('id="cat-scenes"', courses)
-        self.assertIn('href="../arachne/index.html#n19"', courses)
+        self.assertIn('href="../arachne/n19/index.html"', courses)
         # 场景卡必须有封面图：只有文字的条目看起来像"没图的作品"。封面用合成的
         # 1200×675 cover.webp（和 Blender 课程同一套版式），4:3 的视口 poster 只作兜底。
         self.assertEqual(courses.count('class="card-cover scene-cover"'), 3)
         for wid in ("n19", "n20", "n21"):
             self.assertIn(f'docs/media/arachne/{wid}/cover.webp" alt=""', courses)
         # 每张卡有三个入口指向同一个锚点，去重后才是卡片顺序。
-        links = re.findall(r'href="\.\./arachne/index\.html#(n[0-9]{2,3})"', courses)
+        links = re.findall(r'href="\.\./arachne/(n[0-9]{2,3})/index\.html"', courses)
         self.assertEqual(list(dict.fromkeys(links)), ["n19", "n20", "n21"])
         gallery = self.files["arachne/index.html"].decode("utf-8")
         self.assertIn('href="../courses/index.html"', gallery)
         self.assertEqual(re.findall(r'<article class="arachne-card" id="(n[0-9]+)"', gallery), ["n19", "n20", "n21"])
+        # Each card打开自己的详情页，旧画廊地址只做索引，不再承载第二份内容。
+        for wid in ("n19", "n20", "n21"):
+            detail = self.files[f"arachne/{wid}/index.html"].decode("utf-8")
+            self.assertIn(f'href="../../courses/index.html#cat-scenes"', detail)
 
     def test_course_catalog_label_names_its_referent(self):
         # 旧名"课程库"与"知识中心"并排时分不清指向课程目录还是概念文档。

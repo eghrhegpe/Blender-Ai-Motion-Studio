@@ -55,7 +55,8 @@ class SiteManifestContractTest(SiteBuildCase):
                     self.assertIn('<script src="lab.js"></script>', html)
                     self.assertNotIn('src="http', html)
                     continue
-                if rel in {f"docs/media/arachne/n{n}/view.html" for n in (19, 20, 21)}:
+                if rel in {f"docs/media/arachne/n{n}/{name}.html" for n in (19, 20, 21)
+                           for name in ("view", "embed")}:
                     self.assertEqual(re.findall(r'<script src="([^"]+)">', html),
                                      ["lesson-steps.js", "player.js", "../../../../arachne/scene-player.js"])
                     self.assertEqual(html.count("<script"), 3)

@@ -23,7 +23,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | --- | --- | --- | --- |
 | 开始跟练 | `practice/index.html` → `learn/<id>/index.html` → `practice/<id>/index.html`（DSL 课程、镜像 ready） | Blender 实际执行的快照与按键/选区教学演示；可在 Blender 跟做 | 网页不会读取或校验学员本地 Blender 的实际操作 |
 | 查看制作过程 | `courses/<id>/index.html`（`kind=procedural`） | 原始脚本、事件和采样时间轴与成片绑定；可定位源码、跳转成片 | 不等于原生键鼠录制或已证明的 GUI 快捷键等价操作；仅有摘要记录不能称完整过程 |
-| 观看作品成片 | `arachne/index.html`（作品画廊） | 按已登记的原生工程与素材展示短片、部件阶段或已核验全片 | 派生部件顺序不等于原始全局操作栈；没有全片证据不显示全量影片 |
+| 观看作品成片 | `courses/index.html#cat-scenes` → `arachne/<id>/index.html`（单件作品详情） | 按已登记的原生工程与素材展示短片、部件阶段或已核验全片 | 派生部件顺序不等于原始全局操作栈；没有全片证据不显示全量影片 |
 
 程序化课程在课程库可见性仍由 `courses/manifest.json`、`catalog-entry.json` 控制，使用 `tools/build_procedural_player.py` 与 `engine/procedural_contract.py` 校验。无匹配媒体则显示 unavailable；校验失败显示 invalid_evidence，并明确不提供播放；不生成虚构的跟练入口。Arachne 画廊由 `scripts/site_arachne.py` 从 `docs/media/arachne/catalog.json` 及唯一发布清单 `releases.index.json` 的 `arachne_full` 切片派生；已有短片与对应完整影片独立登记，无完整媒体的项目不冒称已上线全片。
 
@@ -31,7 +31,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 ## 收敛后的学习入口与界面预览
 
-主导航保留首页、课程库、知识中心、作品实践与 Arachne 画廊（由 `site.json.nav` 声明）：首页负责发现作品与开始学习，课程库负责课程总目录，作品实践承接独立变体任务。学习路线不再是独立整页，而是内嵌在课程库顶部的轻量顺序推荐（旧地址 `/paths/index.html` 保留为跳转壳）；课程详情是每门课的唯一说明与学习决策页；跟练中心只列已发布的 ready 课程，学习者从首页、课程详情或跟练中心进入 `learn/<id>/index.html` 播放器壳；`界面预览` 固定放在页脚（`presentation/index.html`）；`docs/LEARN.md` 输出为 `learn/index.html`，即知识中心。
+主导航只保留首页、全部课程、知识中心、作品实践四个学习入口（由 `site.json.nav` 声明）：首页负责发现作品与开始学习，课程库负责课程总目录，作品实践承接独立变体任务。学习路线不再是独立整页，而是内嵌在课程库顶部的轻量顺序推荐（旧地址 `/paths/index.html` 保留为跳转壳）；课程详情是每门课的唯一说明与学习决策页；跟练中心只列已发布的 ready 课程，学习者从首页、课程详情或跟练中心进入 `learn/<id>/index.html` 播放器壳；`界面预览` 固定放在页脚（`presentation/index.html`）；`docs/LEARN.md` 输出为 `learn/index.html`，即知识中心。
 
 | 入口 | 输出 | 唯一事实源 |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 `品牌` | `首页 · 全部课程 · 知识中心 · 作品实践` | `开发者 ▾ · 参考 ▾`
 
-- 原生场景不做顶栏入口。N19–N21 三件 Arachne 场景也是教程（有章节、参数、播放器），所以和器皿/家具/服饰织物/日用品并列，作为「全部课程」里第五个题材 `#cat-scenes` 出现；它们的详情页 `arachne/index.html` 从该题材进入，并在页首放「← 全部课程」回链。顶栏只留四个学习入口，避免以后每加一类原生作品就多一个一级入口。
+- 原生场景不做顶栏入口，也不做绕过课程库的首页 CTA。N19–N21 三件 Arachne 场景也是教程（有章节、参数、播放器），所以和器皿/家具/服饰织物/日用品并列，作为「全部课程」里第五个题材 `#cat-scenes` 出现；每张卡直接进入该件自己的详情页 `arachne/n19/index.html`（n20、n21 同理），和 Blender 课程卡进入 `courses/<id>/index.html` 一致。详情页页首回链指向 `courses/index.html#cat-scenes`。顶栏只留四个学习入口，避免以后每加一类原生作品就多一个一级入口。
 - `全部课程` 就是课程总目录 `courses/index.html`。旧名「课程库」与「知识中心」并排时看不出哪个是课程清单、哪个是概念文档，所以导航文案、课程目录页 H1、页脚链接、404 与课程页的返回链接统一叫「全部课程」。
 - 断点只有一个（`max-width:720px`）。宽度不够时整条导航（主链接 + 文档菜单）一起换行：`header.top nav` 用 `min-width:max-content` 把两者当成一个整体，换行发生在品牌之外，而不是导航内部先断一行、把品牌夹在两组文字中间。
 - 主链接不做横向滚动兜底（旧规则的 `overflow-x:auto` 会静默裁掉最后一项），`.nav-docs` 也不再绝对定位压在主链接那一行上。
@@ -210,11 +210,15 @@ Arachne 官方 CLI）或 `Blender`，取不到依据时写 `程序化`。标签�
 - **本地目录分工**：`build/` 是构建/测试中间产物，完整保留；`releases/` 是本地历史归档（不可由源码自动重建的资产不能按临时目录清理），人工保留、不自动删除；`scripts/course_library.py` 是本地归档浏览工具，其输出 `releases/index.html` 不属于公开门户。
 - 生成 HTML 与 `releases/` 不入 Git；内容继承仓库的[许可范围](LICENSE-SCOPE.md)。
 
-## Arachne 作品专区
+## Arachne 场景详情页
 
-独立的 [Arachne 作品专区](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/arachne/index.html) 由 site.json 的 gallery 声明和 docs/media/arachne/catalog.json 派生。目录仅有完整原生场景，不新增 Blender 课程、不写入课程产物或 release 清单。媒体与归档按固定角色、大小和 SHA-256 校验，缺失或改变会停止建站；原有 Pages 资产预算继续适用。
+每件原生场景有独立详情页 `arachne/n19/index.html`、`arachne/n20/index.html`、`arachne/n21/index.html`，由 `scripts/site_arachne.py`（`render_detail`）从 site.json 的 gallery 声明与 `docs/media/arachne/catalog.json` 派生：站点外壳、作品介绍、该件的实证范围、下载区都在这页。目录只有完整原生场景，不新增 Blender 课程、不写入课程产物或 release 清单。媒体与归档按固定角色、大小和 SHA-256 校验，缺失或改变会停止建站；原有 Pages 资产预算继续适用。
 
-播放器沿用现有作品交付中的窄窗章节页，支持横竖屏、视频进度、真实阶段参数和下载离线课件。视频不是 GUI 录屏，原生 CLI 批次和 GUI 实证的范围在每个作品卡明确说明。脚本只在这三份独立播放器中运行，图库页面本身仍为无脚本静态页。发布物和源码许可请见 LICENSE-SCOPE.md；Arachne 上游链接保留在作品区。
+旧的 `arachne/index.html` 保留为历史地址的索引：只列出三件作品并指到各自详情页，不再承载第二份播放器、下载与证据说明，避免同一个作品出现两套内容。历史链接 `arachne/index.html#n19` 仍能落到对应作品条目。
+
+播放器不重做：详情页用 iframe 载入 `docs/media/arachne/<id>/embed.html`，它是既有 `docs/media/arachne/<id>/view.html`（Studio 主题、章节导航、参数面板）去掉页头后的同一份派生结果，脚本、相对媒体路径与 `view.html` 完全一致。`view.html` 保留可单独打开，其页首与页内回链都指向该件详情页。视频不是 GUI 录屏，原生 CLI 批次和 GUI 实证的范围逐件写在各自详情页，模板不会把三件的结论合并成一句。
+
+发布物和源码许可请见 LICENSE-SCOPE.md；Arachne 上游链接保留在详情页。
 
 完整逐件播放器另由已验证长片的 `frame-manifest.json` 与 `steps.json` 生成，不替换短片章轴。原生批次导航使用真实回执的修订和累计部件数，并逐件检查来源索引；可在逐件与原批次完成态间选暂停粒度，独立材质派生仍单列。相同参数、同轴等距的相邻部件仅给出观察规律及误差，不伪造阵列或 GUI 行为。建模时可将同一设计章节的新增部件合批，保留章末检查点；不要求作者为每件保存或渲染。历史原逐件影片、来源文件和修订记录不得因合批而改写。
 

@@ -14,14 +14,16 @@ import site_arachne
 
 
 class ArachneGalleryTests(SiteBuildCase):
-    def test_published_player_dependencies_and_course_separation(self):
+    def test_each_scene_has_its_own_detail_page_and_the_archive_is_untouched(self):
         files = site_build.build(ROOT, use_releases=False)
         data = json.loads((ROOT / site_arachne.CATALOG).read_text(encoding="utf-8"))
-        gallery = files["arachne/index.html"].decode()
         home = files["index.html"].decode()
+        courses = files["courses/index.html"].decode()
+        gallery = files["arachne/index.html"].decode()
         receipt = json.loads(files["site-manifest.json"])
-        self.assertIn('href="arachne/index.html"', home)
-        self.assertEqual(gallery.count('class="arachne-card"'), len(data["works"]))
+        # The course catalog is the only way in: no second entry that bypasses it.
+        self.assertNotIn('href="arachne/index.html"', home)
+        self.assertIn('href="../courses/index.html"', gallery)
         self.assertNotIn("<script", gallery)
         self.assertIn(site_arachne.CATALOG, receipt["inputs"])
         plan = site_build.Plan(ROOT, site_build.load_manifest(ROOT), None)
@@ -41,28 +43,53 @@ class ArachneGalleryTests(SiteBuildCase):
                     self.assertIn("switchFormat('landscape')", files[base + "player.js"].decode())
                 else:
                     self.assertIn(path, html + files[base + "player.js"].decode())
-            self.assertIn(f"../{base}player.html", gallery)
-            self.assertIn(f"../{base}view.html", gallery)
-            derived = files[base+"view.html"].decode()
-            gallery_link = f'../../../../arachne/index.html#{wid}'
-            self.assertIn(f'<a href="{gallery_link}">← 返回作品画廊</a>', derived)
-            self.assertIn(f'<a href="{gallery_link}">返回作品画廊 · {item["title"]}</a>', derived)
-            self.assertNotIn('>← 课程</a>', derived)
-            self.assertNotIn('>返回作品专区</a>', derived)
+            # Course card, detail page and player form one chain: card -> detail -> player.
+            detail_out = site_arachne.detail_output(wid)
+            self.assertIn(f'href="../{detail_out}"', courses)
+            detail = files[detail_out].decode()
+            self.assertIn(f'<iframe src="../../{base}embed.html"', detail)
+            self.assertIn(f'href="../../{base}view.html"', detail)
+            for name in ("landscape.mp4", "portrait.mp4", "scene.arcd", "tutorial.zip", "source.zip", "player.html"):
+                self.assertIn(f'href="../../{base}{name}"', detail)
+            self.assertIn(item["geometry"], detail)
+            # One page per work keeps its own claim; the shared template must not merge them.
+            for other in data["works"]:
+                if other["id"] != wid:
+                    self.assertNotIn(other["geometry"], detail)
+            derived = files[base + "view.html"].decode()
+            back = f'../../../../arachne/{wid}/index.html'
+            self.assertIn(f'<a href="{back}">← 返回作品详情</a>', derived)
+            self.assertIn(f'<a href="{back}">返回作品详情 · {item["title"]}</a>', derived)
+            self.assertNotIn("返回作品画廊", derived)
+            self.assertNotIn("返回作品专区", derived)
             self.assertIn('href="../../../../arachne/scene-theme.css"', derived)
             self.assertIn('id="sceneChapter"', derived)
             self.assertIn('id="detailPanel" open', derived)
             self.assertEqual(re.findall(r'<script src="([^"]+)">', derived),
                              ["lesson-steps.js","player.js","../../../../arachne/scene-player.js"])
-            self.assertIn("var(--primary)", files["arachne/scene-player.css"].decode())
-            theme = json.loads((ROOT/"engine/themes/studio.json").read_text(encoding="utf-8"))
-            self.assertIn("--primary:"+theme["colors"]["primary"], files["arachne/scene-theme.css"].decode())
+            # The iframe variant is the same player without its own page header.
+            embed = files[base + "embed.html"].decode()
+            self.assertNotIn('class="studio-header"', embed)
+            self.assertNotIn("<h1>", embed)
+            self.assertEqual(re.findall(r'<script src="([^"]+)">', embed),
+                             ["lesson-steps.js","player.js","../../../../arachne/scene-player.js"])
+            self.assertIn('src="portrait.mp4"', embed)
             self.assertNotIn(f"practice/{wid}/index.html", files)
-        self.assertIn("GUI", gallery)
+        # The old gallery address survives as an index of the same three works.
+        self.assertEqual(re.findall(r'<article class="arachne-card" id="(n[0-9]+)"', gallery), ["n19", "n20", "n21"])
+        for wid in ("n19", "n20", "n21"):
+            self.assertIn(f'href="{wid}/index.html"', gallery)
+            self.assertIn(f'id="{wid}"', gallery)
         self.assertIn("不计入 Blender 课程数", gallery)
+        self.assertIn("GUI", files["arachne/n19/index.html"].decode())
+        self.assertIn("GUI", files["arachne/n20/index.html"].decode())
+        # The single GUI lesson belongs to N21 only.
+        self.assertIn("gui-practice.zip", files["arachne/n21/index.html"].decode())
+        self.assertNotIn("gui-practice.zip", files["arachne/n19/index.html"].decode())
 
-    def test_gallery_return_anchor_is_escaped(self):
-        self.assertEqual(arachne_scene_presentation.gallery_anchor({"id": "a#b?c"}), "a%23b%3Fc")
+    def test_embed_page_refuses_to_guess_the_header(self):
+        with self.assertRaisesRegex(ValueError, "missing studio header"):
+            arachne_scene_presentation.embed_page("<main>no header</main>", "t")
 
     def test_missing_tampered_or_unknown_gallery_asset_blocks_build(self):
         with TemporaryDirectory() as tmp:
