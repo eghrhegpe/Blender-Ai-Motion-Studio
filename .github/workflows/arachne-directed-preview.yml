@@ -12,6 +12,10 @@ on:
         description: Render all verified chapter candidates (proof only; default plan-only)
         type: boolean
         default: false
+      chapter_start:
+        description: Optional exact chapter start state (all-chapters scenes only; 0 keeps existing behavior)
+        type: number
+        default: 0
 permissions:
   contents: read
 concurrency:
@@ -43,6 +47,7 @@ jobs:
         env:
           SCENE: ${{ inputs.scene }}
           RENDER_ALL: ${{ inputs.render_all || false }}
+          CHAPTER_START: ${{ inputs.chapter_start || 0 }}
           OPENBLAS_NUM_THREADS: '1'
         shell: bash
         run: |
@@ -89,7 +94,11 @@ jobs:
           import hashlib,json,os,pathlib
           root=pathlib.Path(os.environ['RUNNER_TEMP'])/'v8-inputs'
           selection=os.environ['SCENE'];all_chapters=selection.endswith('-all-chapters')
-          render=not all_chapters or os.environ.get('RENDER_ALL')=='true'
+          single_start=int(os.environ.get('CHAPTER_START','0'))
+          render_all=os.environ.get('RENDER_ALL')=='true'
+          if single_start<0 or (single_start and (not all_chapters or render_all)):
+              raise SystemExit('chapter_start requires an all-chapters scene and render_all=false')
+          render=not all_chapters or render_all or single_start>0
           if all_chapters:
               scene=selection.removesuffix('-all-chapters'); d=root/scene/'chapter-plans'; idx=json.loads((d/'chapter-index.json').read_text())
               assert idx['schema']=='arachne-native-chapter-index-v1' and idx['complete'] is False
@@ -108,7 +117,12 @@ jobs:
                   rows.append({'scene':scene,'start':start,'end':end,'id':f'{scene}-{start:06d}-{end:06d}','reveal':bool(p.get('visibilityClose')),'plan_file':name,'full_chapter':True})
               assert previous==idx['sourceTotalSteps'] and rows and len(rows)<=256
               if unsupported and render: raise SystemExit('Full directed proof has unsupported states: '+', '.join(unsupported))
-              print('Full plan only; never a release. Unsupported states: '+str(unsupported))
+              if single_start:
+                  rows=[row for row in rows if row['start']==single_start]
+                  if len(rows)!=1: raise SystemExit('Requested state is not an exact verified chapter start')
+                  print('Single chapter proof; never a full-scene bundle or release.')
+              else:
+                  print('Full plan or full proof; never a release. Unsupported states: '+str(unsupported))
               matrix={'include':rows}
           elif selection=='n21-bench-reveal':
               p=json.loads((root/'n21/camera-plan.json').read_text())
@@ -124,7 +138,7 @@ jobs:
               print('matrix='+json.dumps(matrix,separators=(',',':')),file=f)
               print('width=1280',file=f);print('height=720',file=f)
               print('render='+str(render).lower(),file=f)
-              print('combine='+str(all_chapters and render).lower(),file=f)
+              print('combine='+str(all_chapters and render_all).lower(),file=f)
               print('scene='+(scene if all_chapters else matrix['include'][0]['scene']),file=f)
           PYPLAN
       - uses: actions/upload-artifact@v4

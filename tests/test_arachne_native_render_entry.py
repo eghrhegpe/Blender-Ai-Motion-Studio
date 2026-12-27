@@ -26,7 +26,7 @@ class NativeRenderEntry(unittest.TestCase):
         self.check_rejected(["--mode","legacy-fixed","--mod","unknown"],"Unknown, duplicate or empty argument")
 
 class DirectedPlanMatrix(unittest.TestCase):
-    def run_matrix(self,source,render=False,annex=False,mutate=None):
+    def run_matrix(self,source,render=False,annex=False,mutate=None,chapter_start=0):
         text=WORKFLOW.read_text()
         code=textwrap.dedent(text.split("          python - <<'PYPLAN'\n",1)[1].split("\n          PYPLAN",1)[0])
         with tempfile.TemporaryDirectory() as td:
@@ -43,7 +43,7 @@ class DirectedPlanMatrix(unittest.TestCase):
             (d/"chapter-index.json").write_text(json.dumps(idx))
             out=root/"outputs"
             result=subprocess.run([sys.executable,"-c",code],env={**os.environ,"SCENE":source+"-all-chapters",
-                                  "RENDER_ALL":str(render).lower(),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
+                                  "RENDER_ALL":str(render).lower(),"CHAPTER_START":str(chapter_start),"RUNNER_TEMP":td,"GITHUB_OUTPUT":str(out)},capture_output=True,text=True)
             return result,dict(line.split("=",1) for line in out.read_text().splitlines()) if out.exists() else {}
     def test_plan_only_has_all_director_ranges_no_release(self):
         ret,values=self.run_matrix("n20")
@@ -57,6 +57,16 @@ class DirectedPlanMatrix(unittest.TestCase):
         self.assertEqual(values["render"],"true")
         self.assertEqual(values["combine"],"true")
         self.assertEqual(values["scene"],"n20")
+    def test_one_chapter_renders_without_combining_or_registering_full_scene(self):
+        ret,values=self.run_matrix("n20",chapter_start=3)
+        self.assertEqual(ret.returncode,0,ret.stderr)
+        self.assertEqual((values["render"],values["combine"]),("true","false"))
+        self.assertEqual([(r["start"],r["end"]) for r in json.loads(values["matrix"])["include"]],[(3,4)])
+        for start,all_chapters in ((2,False),(99,False),(-1,False),(3,True)):
+            ret,values=self.run_matrix("n20",render=all_chapters,chapter_start=start)
+            self.assertNotEqual(ret.returncode,0)
+            self.assertEqual(values,{})
+
     def test_annex_is_never_silently_dropped_from_requested_full_render(self):
         ret,values=self.run_matrix("n21",annex=True)
         self.assertEqual(ret.returncode,0,ret.stderr)
