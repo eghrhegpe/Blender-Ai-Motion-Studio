@@ -3,6 +3,7 @@ import sys
 import unittest
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
@@ -117,7 +118,18 @@ class FullFrameVerification(unittest.TestCase):
         d=copy.deepcopy(m);d.pop('detailFullFrameTeachingPolicy')
         with self.assertRaises(ValueError):_fullframe_records(p,d,[1],c)
 
-    def test_teaching_fit_binds_whole_source_rgba_and_exact_affine(self):
+    @patch('arachne_director_verify._raw_image')
+    def test_teaching_fit_binds_whole_source_rgba_and_exact_affine(self,decode):
+        # The pure-Python gate has no ffmpeg. Decode the actual fixture for
+        # every call so a re-hashed crop still reaches the pixel comparison.
+        def read_rgba(path,width,height,filters=None):
+            with Image.open(path) as image:
+                if filters:
+                    self.assertEqual(filters,f'format=rgba,scale={width}:{height}:flags=lanczos')
+                    return image.resize((width,height),Image.Resampling.LANCZOS).tobytes()
+                self.assertEqual(image.size,(width,height))
+                return image.tobytes()
+        decode.side_effect=read_rgba
         w,h=1280,720;raw=Image.new('RGBA',(w,h),(100,120,140,255));rect=[200,300,700,500];anchor=[400,350]
         with tempfile.TemporaryDirectory() as root:
             p=Path(root);original=p/'raw.png';raw.save(original)
