@@ -201,13 +201,13 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="print one JSON document")
     parser.add_argument("--strict", action="store_true", help="exit 1 when any course has nothing reusable")
     args = parser.parse_args(argv)
-    known = course_ids(args.root)
-    chosen = args.courses or known
-    unknown = [course for course in chosen if course not in known]
-    if unknown:
-        print(f"release_check: unknown course(s): {', '.join(unknown)}", file=sys.stderr)
-        return 2
     try:
+        known = course_ids(args.root)
+        chosen = args.courses or known
+        unknown = [course for course in chosen if course not in known]
+        if unknown:
+            print(f"release_check: unknown course(s): {', '.join(unknown)}", file=sys.stderr)
+            return 2
         reports = [collect(args.root, course, args.releases, args.index) for course in chosen]
     except ValueError as error:
         print(f"release_check: {error}", file=sys.stderr)

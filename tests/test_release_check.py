@@ -157,6 +157,19 @@ class ReleaseCheckTest(unittest.TestCase):
             self.assertEqual(unknown.returncode, 2)
             self.assertIn("unknown course", unknown.stderr)
 
+    def test_cli_reports_invalid_course_manifest_without_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "courses").mkdir()
+            (root / "courses/manifest.json").write_text(
+                '{"schema": 1, "courses": ["missing"]}', encoding="utf-8")
+            result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(root)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("release_check: ", result.stderr)
+            self.assertIn("missing course source", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

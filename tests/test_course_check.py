@@ -47,7 +47,7 @@ def write_course(root, course):
 
 
 def run_check(root, *extra):
-    return subprocess.run([sys.executable, "-S", "studio.py", "check", "demo", *extra], cwd=root,
+    return subprocess.run([sys.executable, "-X", "utf8", "-S", "studio.py", "check", "demo", *extra], cwd=root,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           encoding="utf-8", errors="replace", timeout=120)
 
@@ -81,6 +81,18 @@ class CourseCheckTest(unittest.TestCase):
             self.assertIn("合法写法：`CUT [n]", result.stdout)
             self.assertIn("要点：", result.stdout)
             self.assertIn("docs/COMMAND-QUICKREF.md", result.stdout)
+            self.assertNotIn("Traceback", result.stdout)
+
+    def test_invalid_utf8_is_a_readable_course_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(tmp)
+            path = root / "courses" / "demo" / "demo.json"
+            path.write_bytes(b'{"title": "\xff"}')
+            result = run_check(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("ERROR [E_COURSE]", result.stdout)
+            self.assertIn("cannot read course demo.json", result.stdout)
+            self.assertIn("UTF-8", result.stdout.upper())
             self.assertNotIn("Traceback", result.stdout)
 
     def test_mode_errors_explain_tab_and_exit(self):

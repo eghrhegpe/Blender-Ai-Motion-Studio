@@ -85,7 +85,7 @@ def main(argv=None):
         }
         evidence = {"version": VERSION}
         for role, (source, target) in source_files.items():
-            evidence[role] = file_record(source, target.relative_to(ROOT))
+            evidence[role] = file_record(source, target.relative_to(ROOT).as_posix())
         lesson = {
             "kind": "procedural",
             "title": args.title,
@@ -93,7 +93,7 @@ def main(argv=None):
             "summary": args.summary,
             "closing": args.title,
             "source": {
-                "script": str(script_target.relative_to(ROOT)),
+                "script": script_target.relative_to(ROOT).as_posix(),
                 "entry": args.entry,
                 "parts": payload["parts"],
                 "triangles": payload["triangles"],

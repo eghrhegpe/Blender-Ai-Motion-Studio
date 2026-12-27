@@ -412,16 +412,26 @@ def draft_frames():
         # Only these presentation fields can change without a new checked snapshot.
         for name in ("title", "subtitle", "closing", "summary"):
             lesson.pop(name, None)
+        has_steps = False
         for chapter in lesson["chapters"]:
             chapter.pop("title", None)
+            if not isinstance(chapter["steps"], list):
+                raise TypeError('chapter "steps" must be a list')
+            has_steps |= bool(chapter["steps"])
             for step in chapter["steps"]:
                 step.pop("title", None)
-            step.pop("narration", None)
+                step.pop("narration", None)
+        if not has_steps:
+            raise TypeError("course contains no steps")
     except json.JSONDecodeError as exc:
         raise studio_error("E_COURSE",
                            f"Invalid JSON in {source.name} at line {exc.lineno}, column {exc.colno}: {exc.msg}",
                            stage="draft-blender-export",
                            hint="Fix the JSON syntax in the course file, then rerun frames (see docs/COMMANDS.md).") from exc
+    except UnicodeDecodeError as exc:
+        raise studio_error("E_COURSE", f"Cannot decode {source.name}: {exc}",
+                           stage="draft-blender-export",
+                           hint="Save the course JSON as UTF-8, then rerun frames.") from exc
     except (KeyError, TypeError, AttributeError) as exc:
         raise studio_error("E_COURSE", f"Invalid course structure in {source.name}: {exc}",
                            stage="draft-blender-export",

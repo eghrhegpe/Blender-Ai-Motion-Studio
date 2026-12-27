@@ -277,9 +277,10 @@ def load_bound(course_file, media_path=None, require_media=False):
     require(isinstance(evidence, dict) and type(evidence.get("version")) is int
             and evidence["version"] == VERSION, "missing or unsupported procedural evidence")
     slug = course_file.parent.name
-    expected = {"script": str(course_file.parent.relative_to(root) / f"{slug}_build.py"),
-                "events": str(course_file.parent.relative_to(root) / "events.json"),
-                "timeline": str(course_file.parent.relative_to(root) / "timeline.json"),
+    folder = course_file.parent.relative_to(root)
+    expected = {"script": (folder / f"{slug}_build.py").as_posix(),
+                "events": (folder / "events.json").as_posix(),
+                "timeline": (folder / "timeline.json").as_posix(),
                 "film": f"build/{slug}/output/{slug}/lesson.mp4"}
     records = {}
     for role, filename in expected.items():

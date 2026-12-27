@@ -41,7 +41,7 @@ def _read_course(source):
     """Return (data, error_message) for the course JSON file."""
     try:
         raw = Path(source).read_text(encoding="utf-8-sig")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         return None, f"cannot read course {Path(source).name}: {exc}"
     try:
         data = json.loads(raw)
@@ -57,8 +57,8 @@ def compile_error(source):
         copy = Path(tmp) / Path(source).name
         copy.write_text(raw, encoding="utf-8")
         try:
-            proc = subprocess.run([sys.executable, str(COMPILER), str(copy)],
-                                  capture_output=True, text=True, timeout=120)
+            proc = subprocess.run([sys.executable, "-X", "utf8", str(COMPILER), str(copy)],
+                                  capture_output=True, encoding="utf-8", timeout=120)
         except subprocess.TimeoutExpired:
             return "compiler did not finish within 120 s"
     if proc.returncode == 0:

@@ -44,6 +44,7 @@ class FramePreviewTest(unittest.TestCase):
             self.assertTrue((frozen / "cut.py").is_file())
             lesson["title"] = "新的方块标题"
             lesson["chapters"][0]["steps"][0]["title"] = "新操作标题"
+            lesson["chapters"][0]["steps"][0]["narration"] = "先添加一个方块。"
             save()
             impossible = str(root / "blender-must-not-start")
             second = run("frames", "cube", "--frame", "30", "120", "--blender", impossible)

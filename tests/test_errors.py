@@ -791,6 +791,20 @@ class CliErrorContractTest(unittest.TestCase):
         self.assertIn("Traceback (most recent call last)",
                       (self.root / "build/demo/preview/studio-error.log").read_text(encoding="utf-8"))
 
+    def test_frames_rejects_invalid_encoding_before_export(self):
+        (self.root / "courses/demo/demo.json").write_bytes(b'{"title":"\xff"}')
+        code = self.cli(["frames", "demo", "--frame", "0"], self.fail)
+        self.assertEqual(code, 1)
+        self.assertIn("[E_COURSE]", self.stderr.getvalue())
+        self.assertIn("UTF-8", self.stderr.getvalue())
+
+    def test_frames_rejects_empty_steps_before_export(self):
+        (self.root / "courses/demo/demo.json").write_text('{"chapters":[{"steps":[]}]}', encoding="utf-8")
+        code = self.cli(["frames", "demo", "--frame", "0"], self.fail)
+        self.assertEqual(code, 1)
+        self.assertIn("[E_COURSE]", self.stderr.getvalue())
+        self.assertIn("steps", self.stderr.getvalue())
+
     def test_frames_reports_invalid_course_json_before_staging(self):
         (self.root / "courses/demo/demo.json").write_text('{"title": "坏", "chapters": [}', encoding="utf-8")
 
