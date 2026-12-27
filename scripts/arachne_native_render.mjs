@@ -1065,24 +1065,26 @@ try{
         checkCamera(view.readCamera(),camera,'detail pre '+n);
         const previewOb=observed(),previewRect=projectedRect(box,previewOb.camera);
         if(!prefixOK(previewOb))throw Error('Native detail prefix differs '+n);
-        if(!previewRect){
-         rejected.projection++;
-         // Read the live near plane after each move. Queue retreats behind
-         // this batch, preserving the separate full-frame fallback budget.
-         if(!fullframe&&retreats<2&&attempts.length<maxViewsPerMode){
-          const retry=await window.retreatDetailCandidate(camera,worldBounds,previewOb.camera.near,shot.camera);
-          if(retry)attempts.push({camera:retry,retreats:retreats+1});
-         }
-         continue;
+        // A camera move can leave the previous view's near plane in the
+        // preview. Use the actual capture to confirm clipping before retreating.
+        if(previewRect){
+         if(!anchorFor(previewOb,previewRect,fullframe)){rejected.firstHit++;continue;}
+         if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,comparisonWide,mode)){rejected.magnification++;continue;}
         }
-        if(!anchorFor(previewOb,previewRect,fullframe)){rejected.firstHit++;continue;}
-        if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,comparisonWide,mode)){rejected.magnification++;continue;}
         const detailStart=performance.now(),detailData=view.capture(),detailMs=performance.now()-detailStart;
         const detailOb=observed(),actualCamera=view.readCamera();
         checkCamera(actualCamera,camera,'detail post '+n);
         if(!prefixOK(detailOb))throw Error('Native detail prefix differs after capture '+n);
         const rect=projectedRect(box,detailOb.camera);
-        if(!rect||!await window.checkDetailProjection(rect,worldBounds,width,height,comparisonWide,mode)){rejected.postCapture++;record('discardedDetailCaptureSyncMs',detailMs);continue;}
+        if(!rect){
+         rejected.projection++;record('discardedDetailCaptureSyncMs',detailMs);
+         if(!fullframe&&retreats<2&&attempts.length<maxViewsPerMode){
+          const retry=await window.retreatDetailCandidate(camera,worldBounds,detailOb.camera.near,shot.camera);
+          if(retry)attempts.push({camera:retry,retreats:retreats+1});
+         }
+         continue;
+        }
+        if(!await window.checkDetailProjection(rect,worldBounds,width,height,comparisonWide,mode)){rejected.postCapture++;record('discardedDetailCaptureSyncMs',detailMs);continue;}
         let detailAnchor=anchorFor(detailOb,rect,fullframe);
         let anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
         if(!fullframe&&(!detailAnchor||!anchorAlpha)){

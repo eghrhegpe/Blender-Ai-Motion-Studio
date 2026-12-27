@@ -14,21 +14,21 @@ const loop = new vm.Script('(async()=>{' + source.slice(start, end) + 'return ca
 function render(candidates, retry, { alternates = [], fullframe = [] } = {}) {
   const wide = { id: 'wide' }, worldBounds = [[0, 0, 0], [1, 1, 1]];
   const wideCameras = [wide], heldFrames = [{ camera: wide }], fullframeWide = [wide, { id: 'exit' }];
-  const moves = [], captures = [], nearPlanes = [];
-  let current = wide;
+  const moves = [], captures = [], nearPlanes = [], records = [];
+  let current = wide, captured = false, now = 0;
   const result = loop.runInNewContext({
     shot: { camera: wide }, wideCameras, heldFrames, worldBounds, width: 1280, height: 720,
     n: 1, name: 'lamp', names: ['lamp'], box: {}, clip: {}, triangles: 2, triangleCount: () => 2,
-    performance, record: () => {}, packCamera: c => c, checkCamera: assert.strictEqual,
-    observed: () => ({ camera: current, byName: new Map([['lamp', []]]) }),
+    performance: { now: () => now }, record: (...args) => records.push(args), packCamera: c => c, checkCamera: assert.strictEqual,
+    observed: () => ({ camera: captured ? { ...current, ...current.measured } : current, byName: new Map([['lamp', []]]) }),
     projectedRect: (_, camera) => camera.clipped ? null : [1, 2, 3, 4],
     verifiedAnchor: () => current.occluded ? null : [2, 3],
     THREE: {}, grid: () => [],
     verifiedProjectedGridAnchor: () => current.occluded ? null : [2.5, 3.5],
     view: {
-      animationFrame: ([{ values }]) => { current = values; moves.push(current.id); },
+      animationFrame: ([{ values }]) => { current = values; captured = false; moves.push(current.id); },
       readCamera: () => current,
-      capture: () => { captures.push(current.id); return 'image'; },
+      capture: () => { captures.push(current.id); captured = true; now += 7; return 'image'; },
     },
     window: {
       deriveDetailCandidates: (...args) => args.at(-1) ? alternates : candidates,
@@ -54,7 +54,7 @@ function render(candidates, retry, { alternates = [], fullframe = [] } = {}) {
       },
     },
   });
-  return { result, moves, captures, nearPlanes };
+  return { result, moves, captures, nearPlanes, records };
 }
 
 const clipped = { id: 'close', clipped: true, near: 0.33 };
@@ -64,7 +64,7 @@ test('rechecks a moving near plane and restores the wide camera after capture', 
   assert.equal((await r.result).camera.id, 'clear');
   assert.deepEqual(r.nearPlanes, [0.33, 0.37]);
   assert.deepEqual(r.moves, ['close', 'retry', 'clear', 'wide']);
-  assert.deepEqual(r.captures, ['clear']);
+  assert.deepEqual(r.captures, ['close', 'retry', 'clear']);
 });
 
 test('tries all original views before a retreat', async () => {
@@ -76,7 +76,7 @@ test('tries all original views before a retreat', async () => {
 test('a successful projection still requires a first hit and magnification', async () => {
   const r = render([clipped, { id: 'hidden', occluded: true }], () => ({ id: 'retry', small: true }));
   await assert.rejects(r.result, /"projection":1,"firstHit":1,"magnification":1/);
-  assert.deepEqual(r.captures, []);
+  assert.deepEqual(r.captures, ['close']);
   assert.equal(r.moves.at(-1), 'wide');
 });
 
@@ -87,7 +87,7 @@ test('bounds retries per view and across the whole search, even on failure', asy
     await assert.rejects(r.result, /No native detail camera/);
     assert.equal(r.moves.length, attempts + 1);
     assert.equal(r.moves.at(-1), 'wide');
-    assert.deepEqual(r.captures, []);
+    assert.deepEqual(r.captures, r.moves.slice(0, -1));
   }
 });
 
@@ -101,7 +101,7 @@ test('restores wide and uses a verified full frame after exhausted inset retries
   assert.equal(capture.fullframeAttempts, 3);
   assert.equal(capture.fallbackReason, 'native-inset-first-hit-unavailable');
   assert.deepEqual(r.nearPlanes, [0.33, 0.33]);
-  assert.deepEqual(r.captures, ['translucent', 'valid']);
+  assert.deepEqual(r.captures, ['close', 'close-retry', 'close-retry-retry', 'too-close', 'translucent', 'valid']);
   assert.equal(r.moves.at(-1), 'wide');
 });
 
@@ -117,6 +117,35 @@ test('the full-frame fallback has its own hard cap even with excess candidates',
 test('a post-capture alpha miss cannot turn a retreat into a successful inset', async () => {
   const r = render([clipped], () => ({ id: 'clear', alpha: 0 }), { alternates: [clipped, { id: 'side' }] });
   assert.equal((await r.result).camera.id, 'side');
-  assert.deepEqual(r.captures, ['clear', 'side']);
+  assert.deepEqual(r.captures, ['close', 'clear', 'side']);
   assert.deepEqual(r.moves, ['close', 'clear', 'side', 'wide']);
+});
+
+test('a stale near plane reuses the first actual capture without retreat or double capture', async () => {
+  const stale = { ...clipped, near: 9.74, measured: { clipped: false, near: 0.01 } };
+  const r = render([stale], () => assert.fail('unexpected retreat'));
+  assert.equal((await r.result).camera, stale);
+  assert.deepEqual(r.captures, ['close']);
+  assert.deepEqual(r.moves, ['close', 'wide']);
+  assert.deepEqual(r.records, [['detailCaptureSyncMs', 7]]);
+});
+
+test('a clipped capture retreats from the measured near plane even after a valid preview', async () => {
+  const view = { id: 'pre', near: 0.01, measured: { clipped: true, near: 0.43 } };
+  const r = render([view], () => ({ id: 'clear' }));
+  assert.equal((await r.result).camera.id, 'clear');
+  assert.deepEqual(r.nearPlanes, [0.43]);
+  assert.deepEqual(r.captures, ['pre', 'clear']);
+  assert.deepEqual(r.records, [['discardedDetailCaptureSyncMs', 7], ['detailCaptureSyncMs', 7]]);
+});
+
+test('recovering a null preview still requires a measured first hit, magnification and alpha', async () => {
+  const views = ['occluded', 'small', 'alpha'].map(id => ({
+    ...clipped, id, [id]: id === 'alpha' ? 0 : true, measured: { clipped: false },
+  }));
+  const r = render(views, () => assert.fail('unexpected retreat'));
+  await assert.rejects(r.result, /"projection":0,"firstHit":0,"magnification":0,"postCapture":3/);
+  assert.deepEqual(r.captures, ['occluded', 'small', 'alpha']);
+  assert.deepEqual(r.records, views.map(() => ['discardedDetailCaptureSyncMs', 7]));
+  assert.equal(r.moves.at(-1), 'wide');
 });
