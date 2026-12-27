@@ -26,6 +26,10 @@ def grid_fixture(*, bad=False, two=False):
             for z in range(nz):
                 pos=[shift+x*(size[0]+.01),0,z*(size[2]+.01)]
                 cells.append((size,pos,2,'palette A' if (x+z)%2 else 'palette B'))
+    return cells_fixture(cells,bad=bad)
+
+
+def cells_fixture(cells, *, bad=False, context=1):
     raw=bytearray(); nodes=[]; meshes=[];accessors=[];views=[];steps=[]
     for i,(size,pos,chapter,mat) in enumerate(cells):
         name=f'cell {i}';half=[s/2 for s in size]
@@ -51,13 +55,40 @@ def grid_fixture(*, bad=False, two=False):
     glb=struct.pack('<4sII',b'glTF',2,12+8+len(j)+8+len(b))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(b),0x004E4942)+b
     proof={'glbSha256':hashlib.sha256(glb).hexdigest(),'allOriginalNodeMappingsVerified':True}
     spec={'schema':'arachne-full-derived-v1','scene':'synthetic-grid','steps':steps,
-          'chapters':[{'index':0,'endPartCount':0,'partCount':0},{'index':1,'endPartCount':1,'partCount':1},
-                      {'index':2,'endPartCount':len(steps),'partCount':len(steps)-1}],
+          'chapters':[{'index':0,'endPartCount':0,'partCount':0},{'index':1,'endPartCount':context,'partCount':context},
+                      {'index':2,'endPartCount':len(steps),'partCount':len(steps)-context}],
           'renderCamera':{'projection':'perspective','eye':[2,4,-7],'target':[0,0,1],'up':[0,1,0],'fov':37,'orthoHeight':1}}
     return spec,glb,proof
 
 
 class SemanticChapterTests(unittest.TestCase):
+    def test_side_bookcase_is_geometry_bound_and_preserves_schedule(self):
+        cells=[([.02,.02,.02],[-2.5+(i%20)*.03,1+(i//20)*.03,.2],1 if i<254 else 2,'wood')
+               for i in range(544)]
+        spec,glb,proof=cells_fixture(cells,context=254)
+        spec['scene']=proof['scene']='n19'
+        def build():
+            return make_span(spec,glb,proof,255,544,fps=2,semantic_policy=SEMANTIC_POLICY)
+        original=build()
+        self.assertNotIn('chapterView',original)
+        with patch('arachne_director_plan.N19_BOOKSHOP_GLB',proof['glbSha256']):
+            cut=build()
+            self.assertEqual(cut['chapterView'],{'policy':'n19-side-bookcase-v1','start':421,'end':544})
+            self.assertEqual(original['sourceGroup'],cut['sourceGroup'])
+            for old,new in zip(original['frames'],cut['frames'],strict=True):
+                if old['sourceStep']<421:self.assertEqual(old,new)
+                else:
+                    self.assertEqual(new['camera'],cut['frames'][-1]['camera'])
+                    self.assertNotEqual(new['camera'],old['camera'])
+                    for key in ('sourceStep','frame','mode','representative','why'):
+                        self.assertEqual(new[key],old[key])
+            for p in (cut,original):verify_teaching_plan(spec,p,glb,proof)
+            for mutate in (lambda p:p['chapterView'].update(start=422),lambda p:p.pop('chapterView'),
+                           lambda p:p['frames'][-1]['camera']['eye'].__setitem__(0,3)):
+                altered=copy.deepcopy(cut);mutate(altered)
+                with self.assertRaises(ValueError):verify_teaching_plan(spec,altered,glb,proof)
+        with self.assertRaises(ValueError):verify_teaching_plan(spec,cut,glb,proof)
+
     def test_large_two_actual_grid_chapter_and_tamper(self):
         spec,glb,proof=grid_fixture(two=True);end=len(spec['steps'])
         with self.assertRaisesRegex(ValueError,'at most 32'):

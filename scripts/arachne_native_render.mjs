@@ -541,7 +541,7 @@ try{
    const raw='frames/probe-native-'+String(row.outputIndex).padStart(6,'0')+'.png';
    await fs.writeFile(path.join(out,raw),png);
    await compositeNative(row);
-   Object.assign(manifest.frames.at(-1),{probeNativeFile:raw,legacyAnchor:row.legacyAnchor??null,anchorMethod:row.legacyAnchor?'legacy-first-hit':row.anchor?'projected-grid-native-first-hit-v1':null});
+   Object.assign(manifest.frames.at(-1),{probeNativeFile:raw,legacyAnchor:row.legacyAnchor??null,anchorMethod:row.anchorMethod});
   }else await compositeNative(row);
  });await page.exposeFunction('deriveDetailCamera',(...args)=>deriveNativeDetailCamera(...args,autoDetailLayout));
  await page.exposeFunction('anchorPixelAlpha',async(data,point)=>{
@@ -660,6 +660,27 @@ try{
     return null;
    }
    function nativeBounds(o,name){const box=new THREE.Box3();for(const m of o.byName.get(name)||[])box.expandByObject(m,director?.sourceGroup?.kind==='verified-native-chapter-span');if(box.isEmpty())throw Error('Missing native detail mesh '+name);return box;}
+   async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
+    const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
+    if(!shot.representative||!name)return {anchor:null,legacyAnchor:null,anchorMethod:null};
+    const pixelView=cut?.policy==='n19-side-bookcase-v1'&&cut.start<=n&&n<=cut.end;
+    // A vertex hit can land on the upright once rounded to a display pixel.
+    // In the side view raycast the exact pixel center, including for legacy hits.
+    const legacyAnchor=(!pixelView||probeShots)?verifiedAnchor(o,name):null;
+    if(!pixelView&&legacyAnchor){
+     const visible=!checkLegacyAlpha||await window.anchorPixelAlpha(data,legacyAnchor);
+     return {anchor:visible?legacyAnchor:null,legacyAnchor,anchorMethod:'legacy-first-hit'};
+    }
+    let anchor=null;
+    if(director.semanticPolicy==='verified-chapter-semantic-v2'){
+     const rect=projectedRect(nativeBounds(o,name),o.camera);
+     anchor=verifiedProjectedGridAnchor(THREE,o,o.byName.get(name)||[],rect,width,height,pixelView);
+     if(anchor&&(await window.anchorPixelAlpha(data,anchor))<(pixelView?250:1))anchor=null;
+    }
+    if(pixelView&&!anchor)throw Error('Missing native chapter-view pixel hit at step '+n);
+    const anchorMethod=!anchor?null:pixelView?'chapter-view-pixel-first-hit-v1':'projected-grid-native-first-hit-v1';
+    return {anchor,legacyAnchor,anchorMethod};
+   }
    function projectedRect(box,camera){const pts=[];for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).project(camera);if(p.z<-1||p.z>1)return null;pts.push([(p.x+1)*width/2,(1-p.y)*height/2]);}const r=[Math.min(...pts.map(v=>v[0])),Math.min(...pts.map(v=>v[1])),Math.max(...pts.map(v=>v[0])),Math.max(...pts.map(v=>v[1]))];return r.every(Number.isFinite)&&r[0]>=0&&r[1]>=0&&r[2]<=width&&r[3]<=height?r:null;}
    const triangleCount=o=>o.meshes.reduce((sum,m)=>sum+Math.floor((m.geometry?.index?.count??m.geometry?.attributes?.position?.count??0)/3),0);
    const detailDone=new Set();
@@ -703,9 +724,7 @@ try{
       }
       const now=performance.now(),ob=prepare(i),captureStart=performance.now(),data=view.capture(),captureMs=performance.now()-captureStart;
       const {after,actualCamera}=checkAfter(i,ob);
-      let anchor=shot.representative?verifiedAnchor(after,names[n-1]):null;
-      if(!anchor&&shot.representative&&director.semanticPolicy==='verified-chapter-semantic-v2')anchor=verifiedProjectedGridAnchor(THREE,after,after.byName.get(names[n-1])||[],projectedRect(nativeBounds(after,names[n-1]),after.camera),width,height);
-      if(anchor&&!(await window.anchorPixelAlpha(data,anchor)))anchor=null;
+      const {anchor}=await directedAnchor(after,shot,data,true);
       const nativeMs=performance.now()-now;
       await window.saveHoldABCapture({pass,planFrame:i,step:n,data,actualCamera,
        visibleNames:names.slice(0,n).filter(v=>after.byName.has(v)),triangles:triangleCount(after),screenAnchor:anchor,nativeMs,captureMs});
@@ -750,10 +769,7 @@ try{
     const actual=director?view.readCamera():null;if(director)checkCamera(actual,shot.camera,outputIndex);
     const visibilityReveal=shot.mode==='visibility-close';
     const visibilityProbe=visibilityReveal?await verifiedVisibilityReveal(drawn,names[n-1],data):null;
-    const legacyAnchor=visibilityReveal?visibilityProbe?.anchor??null:n<=names.length&&(!director||shot.representative)?verifiedAnchor(drawn,names[n-1]):null;
-    const fallback=legacyAnchor===null&&!visibilityReveal&&shot.representative&&director?.semanticPolicy==='verified-chapter-semantic-v2';
-    let anchor=legacyAnchor??(fallback?verifiedProjectedGridAnchor(THREE,drawn,drawn.byName.get(names[n-1])||[],projectedRect(nativeBounds(drawn,names[n-1]),drawn.camera),width,height):null);
-    if(!legacyAnchor&&anchor&&!(await window.anchorPixelAlpha(data,anchor)))anchor=null;
+    const {anchor,legacyAnchor,anchorMethod}=visibilityReveal?{anchor:visibilityProbe?.anchor??null}:await directedAnchor(drawn,shot,data);
     const triangles=triangleCount(ob),wideGrid=grid(drawn.camera);
     if(visibilityReveal&&(!visibilityProbe||drawn.byName.size!==n||names.slice(0,n).some(v=>!drawn.byName.has(v))||triangleCount(drawn)!==triangles))
       throw Error('Visibility-close native first-hit or full-prefix readback failed '+n);
@@ -790,7 +806,7 @@ try{
     }
     const ms=performance.now()-now;totalNativeMs+=ms;
     const glassMaterial=glassState?.verify(n<=names.length)??null;
-    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe,visibilityGroupRect,legacyAnchor,...(sample?{captureKind:'native-capture',captureRef:sample.nativeCapturePlanFrame}:{})});
+    await window.writeNativeFrame({step:n,visible:ob.byName.size,triangles,anchor,grid:wideGrid,ms,data,glassMaterial,outputIndex:outputIndex+1,actualCamera:actual,targetRect,detailCapture,visibilityProbe,visibilityGroupRect,legacyAnchor,anchorMethod,...(sample?{captureKind:'native-capture',captureRef:sample.nativeCapturePlanFrame}:{})});
    }
    }
    const glassProof=glassState?{displayOnlyOpaqueRestorationVerified:performedOpaque,meshCount:glassState.meshCount,materialCount:glassState.materialCount,before:glassState.before,restored:glassState.restore(),limits:'viewport-only original archived opaque PBR; not byte-identical opaque ARCD regeneration'}:null;

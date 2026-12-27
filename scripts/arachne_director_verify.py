@@ -758,6 +758,28 @@ def _reveal_ray_hit(geo,camera,anchor,st,w,h):
         return None
     return int(steps[i]) if bool(opaque[i]) else None
 
+def _chapter_pixel_hit(geo,camera,anchor,st,w,h,checked):
+    """Check the displayed pixel, not just a nearby projected vertex.
+
+    Reuse an intersection only for the exact same readback, visible prefix
+    and pixel. A different step can add a blocker even on a static shot.
+    """
+    require(isinstance(anchor,list) and len(anchor)==2 and
+            all(type(v) in (int,float) and math.isfinite(v) for v in anchor),
+            f'missing or invalid chapter view anchor at step {st}')
+    x,y=anchor[0]*w,anchor[1]*h
+    require(0<=x<w and h*80/720<=y<=h*666/720 and
+            all(abs(v-math.floor(v)-.5)<1e-5 for v in (x,y)),
+            f'chapter view anchor is not a safe pixel center at step {st}')
+    pixel=(math.floor(x)+.5,math.floor(y)+.5)
+    require(camera['projection']=='perspective','chapter view requires perspective projection')
+    key=(st,pixel,w,h,tuple(camera['eye']),tuple(camera['target']),tuple(camera['up']),camera['fov'])
+    if key not in checked:
+        require(_reveal_ray_hit(geo,camera,pixel,st,w,h)==st,
+                f'chapter view pixel blocked or on another part at step {st}')
+        checked.add(key)
+    return int(x),int(y)
+
 def _reveal_fit(cfg,source_geometry,data,w,h):
     doc,binary=source_geometry
     bounds=[step_world_bounds(doc,binary,data['steps'][n-1]) for n in cfg['groupSteps']]
@@ -1207,6 +1229,10 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         require(m.get('captureFps')==plan['fps'],'capture FPS differs from verified plan')
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     hold,hold_paths=_verify_capture_sampling((input_dir/'camera-plan.json').read_bytes(),plan,m,render,allow_capture_hold)
+    cut=plan.get('chapterView')
+    if cut:
+        cut_geo=_reveal_geometry(*source_geometry,data['steps'],cut['end'])
+        checked=set();cut_steps=set();cut_captures=0
     anchors=0;anchored_steps=set();representative_steps={r["sourceStep"] for r in rows if r["representative"]};states=set();actual_cameras=[]
     for i,(r,f) in enumerate(zip(rows,m['frames'],strict=True)):
         st=r['sourceStep'];require(start<=st<=end,'source frame outside claimed rendered span');s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
@@ -1226,6 +1252,10 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             require(len(a[k])==len(c[k])==3 and all(math.isfinite(x) and abs(x-y)<1e-6 for x,y in zip(a[k],c[k])),'actual native camera readback differs')
         require(a['projection']==c['projection'] and abs(a['fov']-c['fov'])<1e-6,'projection differs')
         if a['projection']=='orthographic':require(abs(a['orthoHeight']-c['orthoHeight'])<1e-6,'ortho height differs')
+        if cut and cut['start']<=st<=cut['end'] and r['representative']:
+            _chapter_pixel_hit(cut_geo,a,f['screenAnchor'],st,w,h,checked)
+            cut_steps.add(st)
+            if not hold or f['captureKind']=='native-capture':cut_captures+=1
         if f['screenAnchor'] is not None:
             require(r['representative'] and all(math.isfinite(v) and 0<=v<=1 for v in f['screenAnchor']),'unverified or invalid anchor')
             if not hold or f['captureKind']=='native-capture':anchors+=1
@@ -1233,6 +1263,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         states.add(st)
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
+    if cut:
+        require(cut_steps and anchored_steps==representative_steps,'chapter view representative anchor regression')
     held_pixels=_verify_held_composites(hold,m,render,data) if hold else None
     transition_required=(require_transition or span) and (not semantic or bool(_linked_detail_steps(plan)))
     detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,transition_required,source_geometry,require_hud_backdrop,v8_dir)
@@ -1290,6 +1322,9 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     report['stepTimingProjection']={'intervalCount':len(timing['steps']),'firstFrame':timing['steps'][0]['startFrame'],'lastEndFrame':timing['steps'][-1]['endFrame'],'complete':False,'source':'camera-plan.json'}
     if detail_report:report['nativeDetail']=detail_report
     if reveal_report:report['visibilityReveal']=reveal_report
+    if cut:
+        report['chapterView']={**cut,'nativeAnchorFrames':cut_captures,'independentRayQueries':len(checked),
+                               'pixelFirstHitSteps':sorted(cut_steps)}
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))
     print(json.dumps(report,ensure_ascii=True))

@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from arachne_director_verify import (_reveal_steps,_reveal_ray_hit,_reveal_fit,_reveal_geometry,
+from arachne_director_verify import (_reveal_steps,_reveal_ray_hit,_reveal_fit,_reveal_geometry,_chapter_pixel_hit,
     _project_box,_verify_visibility_reveal,compare_v6_baseline,_linked_detail_steps,_verify_callout,_verified_callout_context,_check_composited_context,_scrim_rgb,_verify_interior_anchor)
 from arachne_glb_bounds import verified_document,step_world_bounds
 
@@ -143,6 +143,27 @@ class RevealProof(unittest.TestCase):
         # Coplanar different object ambiguous => no verified target.
         coincident=(np.asarray([far,far],float),g[1],g[2],g[3])
         self.assertIsNone(_reveal_ray_hit(coincident,camera,[640,360],4,1280,720))
+
+    def test_chapter_anchor_requires_exact_pixel_and_current_prefix(self):
+        import numpy as np
+        camera={**CAM,'eye':[0,0,2]}
+        near=[[-1,-1,1],[1,-1,1],[0,1,1]]
+        far=[[-1,-1,0],[1,-1,0],[0,1,0]]
+        geo=(np.asarray([near,far],float),np.array([3,2]),np.array([True,True]),np.array([False,False]))
+        checked=set()
+        center=[640.5/1280,360.5/720]
+        def verify(anchor=center,st=2,cam=camera):
+            return _chapter_pixel_hit(geo,cam,anchor,st,1280,720,checked)
+        for _ in range(2):self.assertEqual(verify(),(640,360))
+        self.assertEqual(len(checked),1)
+        # Same pixel, new prefix. Step 3 is now the frontmost part.
+        self.assertEqual(verify(st=3),(640,360))
+        self.assertEqual(len(checked),2)
+        with self.assertRaisesRegex(ValueError,'blocked'):verify(st=4)
+        with self.assertRaisesRegex(ValueError,'blocked'):verify(cam={**camera,'target':[6,0,0]})
+        with self.assertRaisesRegex(ValueError,'perspective'):verify(cam={**camera,'projection':'orthographic'})
+        for bad in [None,[],[True,center[1]],[math.nan,.5],[.5,.5],[center[0],79.5/720],[center[0],666.5/720]]:
+            with self.subTest(bad=bad),self.assertRaises(ValueError):verify(bad)
 
     def test_strict_interior_opaque_pixel_center_and_seed(self):
         import numpy as np

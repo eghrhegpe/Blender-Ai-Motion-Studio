@@ -244,7 +244,12 @@ def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps,*,doc=Non
    rows.append({'frame':len(rows),'sourceStep':i,'mode':'complete' if i==end else 'growth' if accelerate else 'focus','representative':not accelerate,'why':why})
  return rows
 
-def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False,semantic_policy=None):
+# Authored camera cut for the registered N19 bookcase. The rear-wall orbit
+# looks through the side uprights after the construction turns 90 degrees.
+# Bind this pose to the actual geometry, never to a step number alone.
+N19_BOOKSHOP_GLB='4a7c0ff16f8fa8d631dc58e821b1298fcf30fad02f03ee39eea55c5d5a26edcc'
+
+def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False,semantic_policy=None,chapter_view=True):
  """Fit a short original chapter with actual transformed GLB POSITION extrema.
  The preceding source prefix remains visible; chapter-local framing need not
  show every prior part. Native raycast/readback remain authoritative.
@@ -305,6 +310,25 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
        'sourceStart':start,'sourceStepCount':end-start+1,'prebuiltContextCount':start-1,'glbSha256':proof['glbSha256'],
        'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
  if semantic_policy is not None:plan['semanticPolicy']=semantic_policy
+ if (chapter_view and semantic_policy==SEMANTIC_POLICY and not (visibility_close or visibility_auto)
+     and (proof.get('scene'),proof['glbSha256'],start,end)==('n19',N19_BOOKSHOP_GLB,255,544)):
+  # One stationary view for the entire side cabinet, including growth frames.
+  # Project the verified world bounds again and preserve all source timings.
+  first=421
+  eye=[1.55,2.5,1.75];target=[-2.5,1.36,.2]
+  delta=_sub(eye,target);back=_unit(delta)
+  yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))
+  for i in range(first,end+1):
+   if max(abs(x) for q in project(_corners(bounds[i]),eye,back) for x in q)>.81:
+    raise ValueError('chapter view outside fitted safe frame')
+  for r in rows:
+   i=r['sourceStep']
+   if i<first:continue
+   focal=_mul(_add(*bounds[i]),.5)
+   r.update(camera={**original,'eye':eye.copy(),'target':target.copy()},
+            screenCenterCandidate=project([focal],eye,back)[0],yawDegrees=yaw,distance=math.hypot(*delta))
+  plan['chapterView']={'policy':'n19-side-bookcase-v1','start':first,'end':end}
+  plan['scope']+='; registered side-bookcase cut with full native prefix'
  if visibility_close or visibility_auto:
   from arachne_visibility_proof import source_meshes,choose_terminal_close,choose_first_blocked_pair
   selector=choose_first_blocked_pair if visibility_auto else choose_terminal_close
@@ -334,7 +358,8 @@ def _verify_span_plan(spec,plan,glb,proof):
  if visibility and not isinstance(cfg,dict):raise ValueError('invalid visibility close evidence')
  auto=bool(visibility and cfg.get('policy')=='first-blocked-pair-v1')
  if visibility and 'policy' in cfg and not auto:raise ValueError('unknown visibility policy')
- expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close=visibility and not auto,visibility_auto=auto,semantic_policy=plan.get('semanticPolicy'))
+ # Old, uncut V2 plans still have to reproduce their original orbit exactly.
+ expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close=visibility and not auto,visibility_auto=auto,semantic_policy=plan.get('semanticPolicy'),chapter_view='chapterView' in plan)
  fields=('fps','sourceGroup','durationSeconds','sourceCamera','sourceStart','sourceStepCount','prebuiltContextCount','glbSha256','scope')
  if any(plan.get(k)!=expected[k] for k in fields):raise ValueError('span range or evidence mismatch')
  if len(plan.get('frames',[]))!=len(expected['frames']):raise ValueError('span frame schedule mismatch')
@@ -349,6 +374,8 @@ def _verify_span_plan(spec,plan,glb,proof):
   return type(a) is type(b) and a==b
  if 'visibilityClose' in expected and not evidence_equal(plan.get('visibilityClose'),expected['visibilityClose']):
   raise ValueError('terminal close visibility evidence mismatch')
+ if 'chapterView' in plan and ('chapterView' not in expected or not evidence_equal(plan['chapterView'],expected['chapterView'])):
+  raise ValueError('chapter view evidence mismatch')
  for a,b in zip(plan['frames'],expected['frames']):
   if any(a.get(k)!=b[k] for k in ('frame','sourceStep','mode','representative','why')):raise ValueError('span teaching schedule mismatch')
   if not all(close(a.get(k),b[k]) for k in ('distance','yawDegrees')):raise ValueError('span camera scalar mismatch')
@@ -406,6 +433,8 @@ def verify_teaching_plan(spec,plan,glb=None,proof=None):
  """Reject unsupported teaching claims even if geometry/video hashes match.
  No comparison of platform-dependent floating point camera coordinates.
  """
+ if 'chapterView' in plan and ('layoutPrefix' in plan or plan.get('sourceGroup',{}).get('kind')!=SPAN_KIND):
+  raise ValueError('chapter view requires a verified chapter span')
  if 'layoutPrefix' in plan:return _verify_layout_prefix(spec,plan,glb,proof)
  if plan.get('sourceGroup',{}).get('kind')==SPAN_KIND:
   return _verify_span_plan(spec,plan,glb,proof)

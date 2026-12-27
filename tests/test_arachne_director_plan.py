@@ -39,6 +39,7 @@ class DirectorPlanTests(unittest.TestCase):
             lambda q:q['frames'][0].update(why='batch completion'),
             lambda q:q['frames'][0].update(representative=False),
             lambda q:q['frames'][0].update(sourceStep=2),
+            lambda q:q.update(chapterView={'policy':'n19-side-bookcase-v1','start':421,'end':544}),
             lambda q:q.update(fps=7),
         ):
             x=copy.deepcopy(p);mutate(x)
@@ -92,6 +93,7 @@ class VerifiedSpanTests(unittest.TestCase):
         from arachne_director_plan import make_span
         s,g,p=span_fixture();plan=make_span(s,g,p,2,6)
         for mutate in (lambda q:q.update(sourceStart=1),lambda q:q.update(sourceStepCount=4),
+                       lambda q:q.update(chapterView={'policy':'n19-side-bookcase-v1','start':421,'end':544}),
                        lambda q:q.update(prebuiltContextCount=0),lambda q:q['sourceGroup'].update(repSteps=[2,4,5]),
                        lambda q:q['frames'][0]['camera']['eye'].__setitem__(0,42),lambda q:q['frames'][0].update(sourceStep=1)):
             q=copy.deepcopy(plan);mutate(q)

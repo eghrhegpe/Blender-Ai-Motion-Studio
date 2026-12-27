@@ -21,12 +21,30 @@ function fixture(behavior){
   }
  }
  const THREE={Vector2,Raycaster},o={camera,meshes};
- const run=()=>verifiedProjectedGridAnchor(THREE,o,[target],[100,200,400,500],1280,720);
+ const run=(includeEdges=false)=>verifiedProjectedGridAnchor(THREE,o,[target],[100,200,400,500],1280,720,includeEdges);
  return{run,target,calls};
 }
 test('fallback recovers only when actual nearest ray hits opaque target',()=>{
  const f=fixture(({target,blocker,point,v,i})=>i===1?[{object:blocker},{object:target}]:[{object:target,point:point(v.x,v.y)}]);
  assert.deepEqual(f.run(),projectedAnchorGrid([100,200,400,500],1280,720)[1]);assert.equal(f.calls.length,2);
+});
+test('side view extends the original grid only for exposed edge pixels',()=>{
+ const rect=[100,200,400,500],coarse=projectedAnchorGrid(rect,1280,720);
+ const fine=projectedAnchorGrid(rect,1280,720,true);
+ assert.deepEqual(fine.slice(0,25),coarse);
+ assert(fine.length>25&&fine.length<=250);
+ assert.equal(new Set(fine.map(String)).size,fine.length);
+ const edge=([x])=>x<110;
+ const exposed=({target,blocker,point,v})=>edge([(v.x+1)*640])?[{object:target,point:point(v.x,v.y)}]:[{object:blocker}];
+ assert.equal(fixture(exposed).run(),null);
+ const f=fixture(exposed);
+ assert.deepEqual(f.run(true),fine.find(edge));
+ assert(f.calls.length>25);
+ const blocked=fixture(({target,blocker})=>[{object:blocker},{object:target}]);
+ assert.equal(blocked.run(true),null);
+ assert.equal(blocked.calls.length,fine.length);
+ assert.deepEqual(projectedAnchorGrid([20,0,100,79],1280,720,true),[]);
+ assert.equal(projectedAnchorGrid([100,200,100.1,200.1],1280,720,true).length,1);
 });
 test('occluded, transparent, clipping, stale projected pixel all fail closed',()=>{
  for(const behavior of [

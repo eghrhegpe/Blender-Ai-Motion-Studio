@@ -7,7 +7,8 @@ from PIL import Image
 from arachne_v8_bundle import source,sha,require
 from arachne_director_plan import verify_teaching_plan
 from arachne_glb_bounds import verified_document
-from arachne_director_verify import _camera_check,_prefix_triangles,_planned_range
+from arachne_director_verify import (_camera_check,_prefix_triangles,_planned_range,
+                                      _chapter_pixel_hit,_reveal_geometry)
 
 def verify_dimension_popup(f,step,im,cm):
     """Separate visible teaching information from a successful locator ray."""
@@ -70,7 +71,7 @@ def verify(input_dir,render,selector):
     planfile=input_dir/'camera-plan.json'
     plan=json.loads(planfile.read_text(encoding='utf-8'))
     glb=(input_dir/'model.glb').read_bytes()
-    doc,_=verified_document(glb,proof)
+    doc,binary=verified_document(glb,proof)
     verify_teaching_plan(data,plan,glb=glb,proof=proof)
     start,end,_=_planned_range(plan,data,digests)
     require(re.fullmatch(r'[1-9][0-9]*(,[1-9][0-9]*)*',selector),'invalid probe selector')
@@ -86,6 +87,10 @@ def verify(input_dir,render,selector):
     require(m['provenance']['runtimeVersion']=='0.4.0' and m['provenance']['projectOpen']['opened'] is True,'runtime open proof')
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     counts=_prefix_triangles(doc,data['steps'],end)
+    cut=plan.get('chapterView')
+    if cut:
+        geo=_reveal_geometry(doc,binary,data['steps'],cut['end'])
+        checked=set()
     require(len(m['frames'])==m['frameCount']==m['renderedSteps']==m['renderedDistinctStates']==len(requested),'probe coverage mismatch')
     results=[]
     for step,f in zip(requested,m['frames'],strict=True):
@@ -101,7 +106,14 @@ def verify(input_dir,render,selector):
         with Image.open(raw) as im,Image.open(composite) as cm:
             require(im.size==cm.size==(w,h) and im.mode=='RGBA','probe native dimensions')
             a=f['screenAnchor'];old=f['legacyAnchor'];method=f['anchorMethod']
-            if old is not None:
+            pixel_view=cut and cut['start']<=step<=cut['end']
+            if pixel_view:
+                require(method=='chapter-view-pixel-first-hit-v1','chapter view pixel method missing')
+                require(old is None or (isinstance(old,list) and len(old)==2 and
+                        all(type(v) in (int,float) and math.isfinite(v) for v in old)),'invalid prior locator sample')
+                pixel=_chapter_pixel_hit(geo,f['actualCamera'],a,step,w,h,checked)
+                require(im.getpixel(pixel)[3]>=250,'chapter view anchor lacks opaque native raster')
+            elif old is not None:
                 require(method=='legacy-first-hit' and isinstance(a,list) and len(a)==2 and isinstance(old,list) and len(old)==2 and all(abs(x-y)<1e-5 for x,y in zip(old,[a[0]*w,a[1]*h])),'existing anchor was changed')
             elif a is not None:
                 require(method=='projected-grid-native-first-hit-v1' and isinstance(a,list) and len(a)==2 and all(math.isfinite(v) for v in a),'fallback method missing')
@@ -111,11 +123,13 @@ def verify(input_dir,render,selector):
                 require(im.getpixel((math.floor(x),math.floor(y)))[3]>0,'fallback anchor not present in native raster')
             else:require(method is None,'false anchor method')
             dimension=verify_dimension_popup(f,s,im,cm)
+            if pixel_view:require(dimension,'chapter view dimensions missing from native probe')
         results.append(dict(step=step,frame=i,legacy=old is not None,new=a is not None,method=method,dimensionVisible=dimension))
     require(m['probeFrames']==[r['frame'] for r in results],'probe plan frame identity changed')
     return dict(schema='arachne-native-anchor-probe-report-v1',publicReleaseEligible=False,steps=requested,
                 recovered=sum(not r['legacy'] and r['new'] for r in results),
-                unchanged=sum(r['legacy'] and r['new'] for r in results),
+                unchanged=sum(r['method']=='legacy-first-hit' for r in results),
+                **({'pixelRechecked':sum(r['method']=='chapter-view-pixel-first-hit-v1' and r['legacy'] for r in results)} if cut else {}),
                 stillMissing=sum(not r['new'] for r in results),dimensionVisible=sum(r['dimensionVisible'] for r in results),results=results)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--input',type=Path,required=True);p.add_argument('--render',type=Path,required=True);p.add_argument('--steps',required=True)
