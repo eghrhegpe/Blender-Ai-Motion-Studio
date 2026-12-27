@@ -784,6 +784,34 @@ def _chapter_pixel_hit(geo,camera,anchor,st,w,h,checked):
         checked.add(key)
     return int(x),int(y)
 
+def _verify_chapter_rasters(render,manifest,data,targets,hold_paths):
+    """Decode each native raster once. Every composite, including holds, needs its own check."""
+    from PIL import Image
+    from arachne_anchor_probe import verify_chapter_pixels
+    size=(manifest['width'],manifest['height'])
+    groups={};files={};held=set(hold_paths)
+    for i,pixel in targets:
+        f=manifest['frames'][i];digest=f['nativeCaptureSha256']
+        if digest not in groups:
+            # Only alias keys already bound to the independently verified hold schedule.
+            key=f'native-hold/{i+1:06d}.png'
+            rel=key if render/key in held else f'native-chapter/{i+1:06d}.png'
+            files[digest]=rel
+            groups[digest]=[]
+        require(f.get('chapterNativeFile')==files[digest],f'chapter native raster reference mismatch at frame {i}')
+        groups[digest].append((f,pixel))
+    paths=[]
+    for digest,frames in groups.items():
+        path=render/files[digest]
+        require(path.is_file() and sha(path)==digest,'chapter native raster digest mismatch')
+        paths.append(path)
+        with Image.open(path) as raw:
+            require(raw.format=='PNG' and raw.mode=='RGBA' and raw.size==size,'invalid chapter native raster')
+            for f,pixel in frames:
+                with Image.open(render/f['file']) as composite:
+                    verify_chapter_pixels(f,data['steps'][f['step']-1],raw,composite,pixel)
+    return paths
+
 def _reveal_fit(cfg,source_geometry,data,w,h):
     doc,binary=source_geometry
     bounds=[step_world_bounds(doc,binary,data['steps'][n-1]) for n in cfg['groupSteps']]
@@ -1380,7 +1408,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         require(m.get('captureFps')==plan['fps'],'capture FPS differs from verified plan')
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     hold,hold_paths=_verify_capture_sampling((input_dir/'camera-plan.json').read_bytes(),plan,m,render,allow_capture_hold)
-    cut=plan.get('chapterView')
+    cut=plan.get('chapterView');cut_paths=[];cut_targets=[]
     if cut:
         cut_geo=_reveal_geometry(*source_geometry,data['steps'],cut['end'])
         checked=set();cut_steps=set();cut_captures=0
@@ -1404,7 +1432,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         require(a['projection']==c['projection'] and abs(a['fov']-c['fov'])<1e-6,'projection differs')
         if a['projection']=='orthographic':require(abs(a['orthoHeight']-c['orthoHeight'])<1e-6,'ortho height differs')
         if cut and cut['start']<=st<=cut['end'] and r['representative']:
-            _chapter_pixel_hit(cut_geo,a,f['screenAnchor'],st,w,h,checked)
+            pixel=_chapter_pixel_hit(cut_geo,a,f['screenAnchor'],st,w,h,checked)
+            cut_targets.append((i,pixel))
             cut_steps.add(st)
             if not hold or f['captureKind']=='native-capture':cut_captures+=1
         if f['screenAnchor'] is not None:
@@ -1416,6 +1445,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     require(anchors>0,'no representative ray-verified anchors')
     if cut:
         require(cut_steps and anchored_steps==representative_steps,'chapter view representative anchor regression')
+        cut_paths=_verify_chapter_rasters(render,m,data,cut_targets,hold_paths)
     dense_report,dense_paths=_verify_dense_native_hud(plan,m,render,data,source_geometry,hold)
     held_pixels=dense_report.pop('heldPixelProof') if dense_report else _verify_held_composites(hold,m,render,data) if hold else None
     _verify_render_timing(m,n,hold,dense_report)
@@ -1452,7 +1482,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         for path in detail_paths:
             dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     keep+=reveal_indices
-    for path in dict.fromkeys([*reveal_paths,*hold_paths,*dense_paths]):
+    for path in dict.fromkeys([*reveal_paths,*hold_paths,*dense_paths,*cut_paths]):
         dest=out/path.relative_to(render);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     header_paths=[render/f for f in ('static-header.svg','static-header.png','static-header-mask.png')] if m.get('hudBackdrop')==STATIC_SCRIM else []
     if detail_report and detail_report.get('hudBackdrop',{}).get('emptyNativeHeaderProof'):
@@ -1480,6 +1510,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if reveal_report:report['visibilityReveal']=reveal_report
     if cut:
         report['chapterView']={**cut,'nativeAnchorFrames':cut_captures,'independentRayQueries':len(checked),
+                               'distinctNativeRasters':len(cut_paths),'opaqueAnchorFrames':len(cut_targets),
+                               'dimensionVisibleFrames':len(cut_targets),
                                'pixelFirstHitSteps':sorted(cut_steps)}
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))

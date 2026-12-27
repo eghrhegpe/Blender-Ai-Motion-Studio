@@ -172,6 +172,10 @@ if(captureHoldEnabled){
  await fs.mkdir(path.join(out,'native-hold'));
 }
 await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-data'));
+// A fixed chapter view can reuse a native RGBA across many output frames.
+// Keep the first copy of each distinct raster, including existing hold keys.
+const chapterView=(!probeShots&&!holdAB)?director?.chapterView:null,chapterRasters=new Map();
+if(chapterView)await fs.mkdir(path.join(out,'native-chapter'));
 if(detailSteps.length){await fs.mkdir(path.join(out,'native-detail'));await fs.mkdir(path.join(out,'native-wide'));await fs.mkdir(path.join(out,'layout-wide'));await fs.mkdir(path.join(out,'fade-proof'));}
 if(visibilityClose)await fs.mkdir(path.join(out,'native-reveal'));
 const log=await fs.open(path.join(out,'native-service.log'),'w');
@@ -557,6 +561,14 @@ async function compositeNative(row){
  if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.startFrame=(row.outputIndex-1)*fps/director.fps;entry.endFrame=row.outputIndex*fps/director.fps;entry.actualCamera=row.captureKind==='hold'?null:row.actualCamera;
  if(captureHold){Object.assign(entry,{captureKind:row.captureKind,captureRef:row.captureRef,effectiveCamera:row.actualCamera,
   ...(row.rawHoldFile?{rawHoldFile:row.rawHoldFile}:{})});}
+ if(chapterView&&entry.step>=chapterView.start&&entry.step<=chapterView.end&&director.frames[entry.outputFrame].representative){
+  if(!chapterRasters.has(nativeHash)){
+   const rawFile=row.rawHoldFile??'native-chapter/'+String(row.outputIndex).padStart(6,'0')+'.png';
+   if(!row.rawHoldFile)await writeEvidence(rawFile,native);
+   chapterRasters.set(nativeHash,rawFile);
+  }
+  entry.chapterNativeFile=chapterRasters.get(nativeHash);
+ }
  if(hudFit)entry.hudFit=hudFit;
  if(detailSteps.includes(i+1)){entry.detailPopover=detailPopover;entry.detailSuppressed=detailSuppressed;entry.detailWideFile=detailWideFile;entry.detailTransition=detailTransition;}}
  manifest.frameCount=manifest.frames.length;manifest.renderedDistinctStates=director?new Set(manifest.frames.map(x=>x.step)).size:manifest.frameCount;
@@ -908,7 +920,7 @@ try{
     record('postObserveCameraMs',performance.now()-phaseStart);phaseStart=performance.now();
     const visibilityReveal=shot.mode==='visibility-close';
     const visibilityProbe=visibilityReveal?await verifiedVisibilityReveal(drawn,names[n-1],data):null;
-const {anchor,legacyAnchor,anchorMethod}=visibilityReveal?{anchor:visibilityProbe?.anchor??null}:await directedAnchor(drawn,shot,data);
+    const {anchor,legacyAnchor,anchorMethod}=visibilityReveal?{anchor:visibilityProbe?.anchor??null}:await directedAnchor(drawn,shot,data);
     record('anchorRayAndAlphaMs',performance.now()-phaseStart);phaseStart=performance.now();
     const triangles=triangleCount(ob),wideGrid=grid(drawn.camera);
     if(visibilityReveal&&(!visibilityProbe||drawn.byName.size!==n||names.slice(0,n).some(v=>!drawn.byName.has(v))||triangleCount(drawn)!==triangles))

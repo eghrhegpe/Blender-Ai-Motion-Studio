@@ -1,10 +1,12 @@
 # test-suite: unit
 """Synthetic pixel contract controls; not a native rendering claim."""
-import copy,sys,unittest
+import copy,sys,tempfile,unittest
 from pathlib import Path
 from PIL import Image,ImageDraw
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from arachne_anchor_probe import verify_dimension_popup
+from arachne_anchor_probe import verify_chapter_pixels,verify_dimension_popup
+from arachne_director_verify import _verify_chapter_rasters
+from arachne_v8_bundle import sha
 
 class DenseDimensionProof(unittest.TestCase):
     def setUp(self):
@@ -45,4 +47,65 @@ class DenseDimensionProof(unittest.TestCase):
         with self.assertRaises(ValueError):verify_dimension_popup(self.f,self.step,self.im,black)
         self.im.putpixel((151,500),(0,0,0,255))
         with self.assertRaises(ValueError):verify_dimension_popup(self.f,self.step,self.im,self.cm)
+
+    def test_chapter_requires_raw_opacity_and_native_dimensions(self):
+        pixel=(600,520)
+        self.im.putpixel(pixel,(20,30,40,249))
+        with self.assertRaisesRegex(ValueError,'opaque native raster'):
+            verify_chapter_pixels(self.f,self.step,self.im,self.cm,pixel)
+        self.im.putpixel(pixel,(20,30,40,250))
+        self.assertTrue(verify_chapter_pixels(self.f,self.step,self.im,self.cm,pixel))
+        popup=self.f['hud']['popups'][0]
+        popup['compact'].pop('axisBasis')
+        with self.assertRaisesRegex(ValueError,'requires native dimensions'):
+            verify_chapter_pixels(self.f,self.step,self.im,self.cm,pixel)
+        self.f['hud']['popups'].clear()
+        with self.assertRaisesRegex(ValueError,'dimensions missing'):
+            verify_chapter_pixels(self.f,self.step,self.im,self.cm,pixel)
+
+    def chapter_pair(self,held=False):
+        directory=tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        render=Path(directory.name)
+        raw=render/('native-hold' if held else 'native-chapter')/'000001.png'
+        raw.parent.mkdir()
+        pixel=(600,520)
+        self.im.putpixel(pixel,(20,30,40,255))
+        self.im.save(raw)
+        digest=sha(raw)
+        frames=[]
+        for i in range(2):
+            file=f'{i+1:06d}.png'
+            self.cm.save(render/file)
+            frames.append(dict(self.f,step=1,file=file,nativeCaptureSha256=digest,
+                               chapterNativeFile=raw.relative_to(render).as_posix()))
+        return (render,dict(width=1280,height=720,frames=frames),dict(steps=[self.step]),
+                [(0,pixel),(1,pixel)],[raw] if held else [])
+
+    def test_chapter_raster_reuse_binds_first_file_and_content(self):
+        args=self.chapter_pair()
+        render,manifest,_,targets,_=args
+        raw=render/'native-chapter/000001.png'
+        self.assertEqual(_verify_chapter_rasters(*args),[raw])
+        targets[1]=(1,(601,520))
+        with self.assertRaisesRegex(ValueError,'opaque native raster'):
+            _verify_chapter_rasters(*args)
+        targets[1]=(1,(600,520))
+        manifest['frames'][1]['chapterNativeFile']='native-chapter/000002.png'
+        with self.assertRaisesRegex(ValueError,'reference mismatch'):
+            _verify_chapter_rasters(*args)
+        manifest['frames'][1]['chapterNativeFile']='native-chapter/000001.png'
+        self.cm.save(raw)
+        with self.assertRaisesRegex(ValueError,'digest mismatch'):
+            _verify_chapter_rasters(*args)
+
+    def test_chapter_hold_checks_its_own_glyphs_and_only_reuses_verified_keys(self):
+        args=self.chapter_pair(held=True)
+        render,_,_,_,keys=args
+        self.assertEqual(_verify_chapter_rasters(*args),keys)
+        with self.assertRaisesRegex(ValueError,'reference mismatch'):
+            _verify_chapter_rasters(*args[:-1],[])
+        Image.new('RGB',self.cm.size).save(render/'000002.png')
+        with self.assertRaisesRegex(ValueError,'no visible rendered glyph'):
+            _verify_chapter_rasters(*args)
 if __name__=='__main__':unittest.main()

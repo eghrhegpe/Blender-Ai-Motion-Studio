@@ -10,7 +10,7 @@ from arachne_glb_bounds import verified_document
 from arachne_director_verify import (_camera_check,_prefix_triangles,_planned_range,
                                       _chapter_pixel_hit,_reveal_geometry)
 
-def verify_dimension_popup(f,step,im,cm):
+def verify_dimension_popup(f,step,im,cm,*,chapter_view=False):
     """Separate visible teaching information from a successful locator ray."""
     dims=[p for p in f.get('hud',{}).get('popups',[]) if p.get('kind')=='dimensions']
     if not dims:return False
@@ -27,7 +27,7 @@ def verify_dimension_popup(f,step,im,cm):
     require(region[0]<=l<r<=region[2] and region[1]<=t<b<=region[3],'dimensions outside measured header region')
     alpha=im.getchannel('A').crop((max(0,l-12),max(0,t-12),min(w,r+12),min(h,b+12)))
     require(alpha.getbbox() is None,'dimension rail overlaps real native alpha')
-    if f.get('hudFit') and d.get('layout')!='compact-native-dimension-rail':
+    if (chapter_view or f.get('hudFit')) and d.get('layout')!='compact-native-dimension-rail':
         # The ordinary short card must still contain real source dimensions
         # and actual secondary glyphs, not just a legal empty rectangle.
         match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?',d['sourceValue'])
@@ -51,6 +51,8 @@ def verify_dimension_popup(f,step,im,cm):
         for val,key in zip(match.groups()[3:],('bevel','radius'),strict=True):
             v=step['params'].get(key)
             require((val is None and not (v and v>0)) or (val is not None and v and abs(float(val)-v)<=.00005001),'dimension modifier changed')
+        if chapter_view:
+            require(q.get('axisBasis')=='native Y-up','chapter view requires native dimensions')
         if q.get('axisBasis')=='native Y-up':
             require(values[:4]==['Y-up m',*['XYZ'[i]+x for i,x in enumerate(match.groups()[:3])]],'native axes changed')
             expected=[]
@@ -79,6 +81,13 @@ def verify_dimension_popup(f,step,im,cm):
                 if bright>=5:break
             require(bright>=5,'dimension rail row has no visible rendered glyph')
     return True
+
+def verify_chapter_pixels(f,step,im,cm,pixel):
+    """Use the uncomposited PNG for opacity and the displayed frame for text."""
+    require(im.getpixel(pixel)[3]>=250,'chapter view anchor lacks opaque native raster')
+    visible=verify_dimension_popup(f,step,im,cm,chapter_view=True)
+    require(visible,'chapter view dimensions missing')
+    return visible
 
 def verify(input_dir,render,selector):
     data,proof,total,digests=source(input_dir)
@@ -126,7 +135,6 @@ def verify(input_dir,render,selector):
                 require(old is None or (isinstance(old,list) and len(old)==2 and
                         all(type(v) in (int,float) and math.isfinite(v) for v in old)),'invalid prior locator sample')
                 pixel=_chapter_pixel_hit(geo,f['actualCamera'],a,step,w,h,checked)
-                require(im.getpixel(pixel)[3]>=250,'chapter view anchor lacks opaque native raster')
             elif old is not None:
                 require(method=='legacy-first-hit' and isinstance(a,list) and len(a)==2 and isinstance(old,list) and len(old)==2 and all(abs(x-y)<1e-5 for x,y in zip(old,[a[0]*w,a[1]*h])),'existing anchor was changed')
             elif a is not None:
@@ -136,8 +144,7 @@ def verify(input_dir,render,selector):
                         abs(x-math.floor(x)-.5)<1e-5 and abs(y-math.floor(y)-.5)<1e-5,'invalid fallback pixel center')
                 require(im.getpixel((math.floor(x),math.floor(y)))[3]>0,'fallback anchor not present in native raster')
             else:require(method is None,'false anchor method')
-            dimension=verify_dimension_popup(f,s,im,cm)
-            if pixel_view:require(dimension,'chapter view dimensions missing from native probe')
+            dimension=verify_chapter_pixels(f,s,im,cm,pixel) if pixel_view else verify_dimension_popup(f,s,im,cm)
         results.append(dict(step=step,frame=i,legacy=old is not None,new=a is not None,method=method,dimensionVisible=dimension))
     require(m['probeFrames']==[r['frame'] for r in results],'probe plan frame identity changed')
     return dict(schema='arachne-native-anchor-probe-report-v1',publicReleaseEligible=False,steps=requested,

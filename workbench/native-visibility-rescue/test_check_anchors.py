@@ -10,7 +10,6 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_anchors as audit  # noqa: E402
@@ -462,28 +461,19 @@ class TestRuntimeCache(unittest.TestCase):
         self.assertEqual(runtime["report"]["summary"]["hit"], 2)
 
 
-NATIVE_ROOT = Path(
-    os.environ.get(
-        "N19_ANCHOR_NATIVE_ROOT",
-        r"C:\Users\zhujieling11\AppData\Local\Temp\motion-studio-01a2b664-native",
-    )
-)
+NATIVE_ROOT = os.environ.get("N19_ANCHOR_NATIVE_ROOT")
 REAL_STEPS = [422, 425, 438, 458, 466, 475, 485, 493, 539, 541, 543]
 
 
-@unittest.skipUnless(
-    (NATIVE_ROOT / "anchor-iteration/original/frame-manifest.json").is_file(),
-    "verified native original/side-0 sample is not present",
-)
+@unittest.skipUnless(NATIVE_ROOT, "set N19_ANCHOR_NATIVE_ROOT to the verified native samples")
 class TestVerifiedOriginalAndSide0(unittest.TestCase):
     def test_original_is_all_missing_and_side0_is_all_true_hits(self):
-        sample = NATIVE_ROOT / "anchor-iteration"
-        original_plan = ROOT / "build/arachne-proof-20261227-n19-255-544/camera-plan.json"
+        sample = Path(NATIVE_ROOT)
         original = audit._view_runtime(
-            "original", sample / "input-s1", sample / "original", original_plan, REAL_STEPS
+            "original", sample / "original-input", sample / "original", None, REAL_STEPS
         )
         side = audit._view_runtime(
-            "side-0", sample / "input-s3", sample / "side-0", None, REAL_STEPS
+            "side-0", sample / "side-input", sample / "side-0", None, REAL_STEPS
         )
         self.assertEqual(original["report"]["summary"]["missing-anchor"], 11)
         self.assertEqual(original["report"]["summary"]["hit"], 0)
@@ -502,9 +492,9 @@ class TestVerifiedOriginalAndSide0(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("N19_AUDIT_SIDE_64") == "1", "64-step side audit not requested")
     def test_side1_and_side2_have_true_anchors(self):
-        sample = NATIVE_ROOT / "anchor-iteration"
+        sample = Path(NATIVE_ROOT)
         for name in ("side-1", "side-2"):
-            report = audit.audit_view(name, sample / "input-s3", sample / name)
+            report = audit.audit_view(name, sample / "side-input", sample / name)
             self.assertEqual(report["summary"]["selected"], 32)
             self.assertEqual(report["summary"]["hit"], 32)
             self.assertEqual(report["summary"]["wrong-target"], 0)
