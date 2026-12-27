@@ -360,7 +360,9 @@ async function compositeNative(row){
  // A single real initial native capture selects the chapter layout, not
  // per-frame popup failures. This avoids jumps between wide/growth/held rows.
  // Keep this proof-only until a full actual chapter passes independent checks.
- if(captureHold&&row.outputIndex===1&&!visibilityClose){
+ const tableCut=chapterView?.policy==='n19-trial-table-v1'&&!captureHold;
+ const fittedStep=step=>!tableCut||chapterView.ranges.some(([a,b])=>a<=step&&step<=b);
+ if((captureHold||tableCut)&&row.outputIndex===1&&!visibilityClose){
   const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height);
   if(coverage>=.95){
    denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:detailSteps.includes(i+1)?'native-wide/000001.png':row.rawHoldFile??'hud-fit-raw/000001.png',sourceSha256:nativeHash,rawStorage:'reuse-held-native-v1',
@@ -369,7 +371,8 @@ async function compositeNative(row){
    // This is the first actual key; its canonical PNG is written by the
    // existing detail/ordinary branch below, not duplicated as an origin PNG.
    await fs.mkdir(path.join(out,'hud-fit-raw'));await fs.mkdir(path.join(out,'hud-fit-layout'));
-   detailTransitions=buildDetailTransitionMap(director.frames,detailSteps,autoDetailLayout,denseHudContext);
+   const fitted=buildDetailTransitionMap(director.frames,detailSteps.filter(fittedStep),autoDetailLayout,denseHudContext);
+   for(const [index,tr] of fitted)detailTransitions.set(index,tr);
   }
  }
  const shot=director?.frames[row.outputIndex-1];
@@ -412,7 +415,7 @@ async function compositeNative(row){
   // image byte-for-byte. Every intermediate is full-frame resampling, never a crop.
   const layoutNative=await fitFullNative(native,t);
   displayNative=layoutNative;
-  r.grid=denseHudProfile?fitContextGrid(r.grid,t):r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
+  r.grid=denseHudProfile&&fittedStep(i+1)?fitContextGrid(r.grid,t):r.grid.map(line=>[...contextPoint(line.slice(0,2),t),...contextPoint(line.slice(2),t)]);
   r.anchors.active=contextPoint(anchor,t);
   const layoutWideFile='layout-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
   await writeEvidence(layoutWideFile,layoutNative);
@@ -442,10 +445,17 @@ async function compositeNative(row){
     detailPopover={...layout,detailRect:cached.capture.rect,nativeSha256:cached.capture.nativeSha256,wideFile:detailWideFile,layoutWideFile,layoutWideSha256:sha(layoutNative),contextTransform:{...t},activeCalloutSuppressed:true,popupOpacity:tr.popupOpacity};
    }else detailSuppressed=row.anchor&&row.targetRect?'no-safe-placement':'missing-wide-anchor';
   }
- }else if(denseHudProfile){
+ }else if(probeShots&&director.chapterView?.policy==='n19-trial-table-v1'&&row.anchorMethod==='chapter-view-pixel-first-hit-v1'){
+  // A sparse probe may begin at any source step, without the chapter opening.
+  const t=denseHudContext;
+  displayNative=await fitFullNative(native,t);
+  hudFit={contextTransform:t,railRegion:denseHudRail,displayAnchor:contextPoint(anchor,t),displayTargetRect:contextRect(row.targetRect,t)};
+  r.grid=fitContextGrid(r.grid,t);
+  r.anchors.active=hudFit.displayAnchor;
+ }else if(denseHudProfile&&fittedStep(i+1)){
   // Native key image and presentation-only fit are kept separate. Held rows
   // reference the exact same raw/fit PNG but still recomposite HUD and clock.
-  const t=denseHudContext,key=row.captureRef;
+  const t=denseHudContext,key=captureHold?row.captureRef:row.outputIndex-1;
   if(row.captureKind==='hold'){
    if(!denseHudKey||denseHudKey.key!==key||denseHudKey.rawSha256!==nativeHash)throw Error('Missing dense HUD key fit');
   }else{
@@ -483,10 +493,10 @@ async function compositeNative(row){
  const occupancyNeeded=strictNativeOccupancy||!f.active&&f.active!==0||!!detailTransition||!mappedTarget;
  let occupancy=null;
  if(occupancyNeeded){
-  if(hudFit&&denseHudKey.occupancy){occupancy=denseHudKey.occupancy;hostTiming.occupancyHits++;}
+  if(hudFit&&denseHudKey?.occupancy){occupancy=denseHudKey.occupancy;hostTiming.occupancyHits++;}
   else{
    occupancy=await timedHost('occupancyMs',async()=>alphaOccupancy(await sharp(displayNative).ensureAlpha().raw().toBuffer(),width,height,W,H));
-   hostTiming.occupancyBuilds++;if(hudFit)denseHudKey.occupancy=occupancy;
+   hostTiming.occupancyBuilds++;if(hudFit&&denseHudKey)denseHudKey.occupancy=occupancy;
   }
  }
  const floatingArgs={overlay,render:r,plan,hudEvidence:compact.evidence,sourceStep:s,dimension:dim,
@@ -563,7 +573,8 @@ async function compositeNative(row){
  if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.startFrame=(row.outputIndex-1)*fps/director.fps;entry.endFrame=row.outputIndex*fps/director.fps;entry.actualCamera=row.captureKind==='hold'?null:row.actualCamera;
  if(captureHold){Object.assign(entry,{captureKind:row.captureKind,captureRef:row.captureRef,effectiveCamera:row.actualCamera,
   ...(row.rawHoldFile?{rawHoldFile:row.rawHoldFile}:{})});}
- if(chapterView&&entry.step>=chapterView.start&&entry.step<=chapterView.end&&director.frames[entry.outputFrame].representative){
+ if(chapterView&&entry.step>=chapterView.start&&entry.step<=chapterView.end&&
+    (!chapterView.ranges||chapterView.ranges.some(([a,b])=>a<=entry.step&&entry.step<=b))&&director.frames[entry.outputFrame].representative){
   if(!chapterRasters.has(nativeHash)){
    const rawFile=row.rawHoldFile??'native-chapter/'+String(row.outputIndex).padStart(6,'0')+'.png';
    if(!row.rawHoldFile)await writeEvidence(rawFile,native);
@@ -781,7 +792,8 @@ try{
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
     if(!shot.representative||!name)return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=cut?.policy==='n19-side-bookcase-v1'&&cut.start<=n&&n<=cut.end;
+    const pixelView=(cut?.policy==='n19-side-bookcase-v1'||cut?.policy==='n19-trial-table-v1')&&cut.start<=n&&n<=cut.end&&
+     (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.
     const legacyAnchor=(!pixelView||probeShots)?verifiedAnchor(o,name):null;

@@ -249,6 +249,10 @@ def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps,*,doc=Non
 # Bind this pose to the actual geometry, never to a step number alone.
 N19_BOOKSHOP_GLB='4a7c0ff16f8fa8d631dc58e821b1298fcf30fad02f03ee39eea55c5d5a26edcc'
 
+def chapter_view_step(cut,step):
+ return bool(cut and cut['start']<=step<=cut['end'] and
+             ('ranges' not in cut or any(a<=step<=b for a,b in cut['ranges'])))
+
 def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False,semantic_policy=None,chapter_view=True):
  """Fit a short original chapter with actual transformed GLB POSITION extrema.
  The preceding source prefix remains visible; chapter-local framing need not
@@ -329,6 +333,21 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
             screenCenterCandidate=project([focal],eye,back)[0],yawDegrees=yaw,distance=math.hypot(*delta))
   plan['chapterView']={'policy':'n19-side-bookcase-v1','start':first,'end':end}
   plan['scope']+='; registered side-bookcase cut with full native prefix'
+ if (chapter_view and semantic_policy==SEMANTIC_POLICY and not (visibility_close or visibility_auto)
+     and (proof.get('scene'),proof['glbSha256'],start,end)==('n19',N19_BOOKSHOP_GLB,545,583)):
+  # Registered trial-table view for the final local states. Keep the original
+  # schedule and framing for the intervening 562–582 states.
+  eye=[-2.57,.226,-3.57];target=center.copy()
+  delta=_sub(eye,target);back=_unit(delta)
+  yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))
+  for r in rows:
+   i=r['sourceStep']
+   if 561<i<583:continue
+   focal=_mul(_add(*bounds[i]),.5)
+   r.update(camera={**original,'eye':eye.copy(),'target':target.copy()},
+            screenCenterCandidate=project([focal],eye,back)[0],yawDegrees=yaw,distance=math.hypot(*delta))
+  plan['chapterView']={'policy':'n19-trial-table-v1','start':545,'end':583,'ranges':[[545,561],[583,583]]}
+  plan['scope']+='; registered trial-table cut for local states 545–561 and 583; original intervening states'
  if visibility_close or visibility_auto:
   from arachne_visibility_proof import source_meshes,choose_terminal_close,choose_first_blocked_pair
   selector=choose_first_blocked_pair if visibility_auto else choose_terminal_close

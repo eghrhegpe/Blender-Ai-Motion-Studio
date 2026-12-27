@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil
 from arachne_v8_bundle import source,video_probe,require,sha
-from arachne_director_plan import verify_teaching_plan,SEMANTIC_POLICIES
+from arachne_director_plan import chapter_view_step,verify_teaching_plan,SEMANTIC_POLICIES
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -138,6 +138,9 @@ def _planned_range(plan,data,digests):
     require(expected==list(range(start,end+1)),'span does not equal original source chapter')
     return start,end,count
 
+def _dense_step(plan,m,step):
+    return bool(m.get('nativeHudFit') and (m.get('captureSampling') or chapter_view_step(plan.get('chapterView'),step)))
+
 def _transition_records(plan,m,selected,required=False):
     """Reject missing/tampered schedule or false fade claims before pixel decoding."""
     rows=plan['frames'];frames=m['frames']
@@ -155,7 +158,8 @@ def _transition_records(plan,m,selected,required=False):
         indices=[i for i,r in enumerate(rows) if r['sourceStep']==st]
         require(indices and indices==list(range(indices[0],indices[0]+len(indices))),
                 'transition hold not contiguous')
-        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices),settled_width=settled_width,base=DENSE_HUD_CONTEXT if m.get('nativeHudFit') else None)
+        base=DENSE_HUD_CONTEXT if _dense_step(plan,m,st) else None
+        for j,i in enumerate(indices):wanted[i]=_schedule_transition(j,len(indices),settled_width=settled_width,base=base)
     for i,f in enumerate(frames):
         tr=f.get('detailTransition')
         if i not in wanted:
@@ -541,7 +545,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         actual_final=None
         if tr:
             ctx=tr['contextTransform'];layoutpath=render/tr['layoutWideFile'];layout=_raw_evidence(layoutpath,tr['layoutWideSha256'],w,h)
-            if tr['ease']==0 and not m.get('nativeHudFit'):require(tr['layoutWideSha256']==f['nativeCaptureSha256'],'transition endpoint differs from untouched native PNG')
+            if tr['ease']==0 and not _dense_step(plan,m,f['step']):require(tr['layoutWideSha256']==f['nativeCaptureSha256'],'transition endpoint differs from untouched native PNG')
             alphaerr,rgb=_check_context(original,layout,ctx,w,h)
             context_alpha_errors.append(alphaerr);context_rgb_errors.append(rgb)
             actual_final=_raw_image(render/f['file'],w,h)
@@ -809,7 +813,21 @@ def _verify_chapter_rasters(render,manifest,data,targets,hold_paths):
             require(raw.format=='PNG' and raw.mode=='RGBA' and raw.size==size,'invalid chapter native raster')
             for f,pixel in frames:
                 with Image.open(render/f['file']) as composite:
-                    verify_chapter_pixels(f,data['steps'][f['step']-1],raw,composite,pixel)
+                    args=(f,data['steps'][f['step']-1],raw,composite,pixel)
+                    # The detail and dense HUD verifiers independently reproduce
+                    # these transforms. The ray still addresses the original PNG.
+                    fit=f.get('hudFit')
+                    tr=f.get('detailTransition')
+                    if fit or tr:
+                        rel=fit['layoutFile'] if fit else tr['layoutWideFile']
+                        digest_expected=fit['layoutSha256'] if fit else tr['layoutWideSha256']
+                        layout_path=render/rel
+                        require(sha(layout_path)==digest_expected,'chapter layout digest mismatch')
+                        with Image.open(layout_path) as layout:
+                            require(layout.mode=='RGBA' and layout.size==size,'invalid chapter layout raster')
+                            verify_chapter_pixels(*args,layout=layout)
+                    else:
+                        verify_chapter_pixels(*args)
     return paths
 
 def _reveal_fit(cfg,source_geometry,data,w,h):
@@ -1204,8 +1222,9 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     if not profile:
         require(not any(f.get('hudFit') for f in m['frames']),'unrequested native HUD fit')
         return None,[]
-    require(hold and not plan.get('visibilityClose') and m.get('publicReleaseEligible') is False,
-            'dense HUD fit is limited to opaque capture-hold chapter proof')
+    table=(plan.get('chapterView') or {}).get('policy')=='n19-trial-table-v1'
+    require((hold or table) and not plan.get('visibilityClose') and m.get('publicReleaseEligible') is False,
+            'dense HUD fit is limited to capture-hold or registered table proofs')
     w,h=m['width'],m['height'];require((w,h)==(1280,720),'dense fit extent')
     storage=profile.get('rawStorage');require(storage in (None,'reuse-held-native-v1'),'unknown dense raw evidence storage')
     first=m['frames'][0]
@@ -1228,6 +1247,9 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     held_worst=0.;held_covered=held_visible=aliases=alias_bytes=0
     for i,(r,f) in enumerate(zip(plan['frames'],m['frames'],strict=True)):
         st=f['step'];step=data['steps'][st-1]
+        if not hold and not chapter_view_step(plan['chapterView'],st):
+            require(not f.get('hudFit'),'unexpected fit outside table cut')
+            continue
         if r['representative']:steps.add(st)
         tr=f.get('detailTransition')
         if tr:
@@ -1237,7 +1259,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
                 if visible:detail_visible+=1;shown.add(st)
             continue
         q=f.get('hudFit');require(isinstance(q,dict),'dense chapter wide frame missing fit')
-        key=hold['rows'][i]['nativeCapturePlanFrame']
+        key=hold['rows'][i]['nativeCapturePlanFrame'] if hold else i
         canonical_hold=m['frames'][key].get('rawHoldFile') if storage else None
         if canonical_hold:require(canonical_hold==f'native-hold/{key+1:06d}.png','dense raw alias is not matching true key')
         rawfile=canonical_hold or f'hud-fit-raw/{key+1:06d}.png';layoutfile=f'hud-fit-layout/{key+1:06d}.png'
@@ -1249,7 +1271,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
                 _same(display,_affine([a[0]*w,a[1]*h],x,y,cw/w,ch/h),1e-6)),'dense display anchor differs from raw ray')
         rect=q.get('displayTargetRect')
         if rect is not None:
-            projected=_project_box(step_world_bounds(*source_geometry,step),f['effectiveCamera'],w,h)
+            projected=_project_box(step_world_bounds(*source_geometry,step),f['effectiveCamera'] if hold else f['actualCamera'],w,h)
             require(_same(rect,_affine(projected,x,y,cw/w,ch/h),1.0),'dense display target differs from actual camera')
         if key!=last:
             rawpath=render/rawfile;fitpath=render/layoutfile
@@ -1272,8 +1294,8 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             mask=base[:,:,3]>=250;require(mask.sum()>=100,'dense composite missing opaque context')
             # Retain one raw/fit pair per true source state, and every held key,
             # not the entire intermediate image directory in the proof artifact.
-            if hold['rows'][i]['disposition']=='native-capture' and (i==0 or m['frames'][i-1]['step']!=st or
-                    any(z['nativeCapturePlanFrame']==key and z['disposition']=='hold' for z in hold['rows'])):
+            if (not hold or hold['rows'][i]['disposition']=='native-capture') and (i==0 or m['frames'][i-1]['step']!=st or
+                    (hold and any(z['nativeCapturePlanFrame']==key and z['disposition']=='hold' for z in hold['rows']))):
                 paths.extend((rawpath,fitpath))
         else:
             require(q['layoutSha256']==m['frames'][key]['hudFit']['layoutSha256'],'held dense fit hash differs from actual key')
@@ -1285,7 +1307,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             visible=verify_dimension_popup(f,step,cached,comp)
             # Same exact independent pixel/card comparison previously repeated
             # by _verify_held_composites; aggregate it here without reopening PNGs.
-            if hold['rows'][i]['disposition']=='hold':
+            if hold and hold['rows'][i]['disposition']=='hold':
                 held_covered+=1;held_worst=max(held_worst,delta);held_visible+=int(visible)
             if r['representative']:
                 representative+=1
@@ -1296,7 +1318,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
             else:
                 repeat_count+=1;require(not visible,'repeated growth must not duplicate dimension lesson')
     require(shown==steps,'representative teaching state lacks visible dimensions')
-    require(held_covered==sum(r['disposition']=='hold' for r in hold['rows']),'dense held independent coverage differs')
+    if hold:require(held_covered==sum(r['disposition']=='hold' for r in hold['rows']),'dense held independent coverage differs')
     require(set((render/'hud-fit-raw').iterdir())==raws and set((render/'hud-fit-layout').iterdir())==layouts,'unexpected or missing fit evidence files')
     return {'policy':profile['policy'],'rawAlphaCoverage':coverage,'contextScale':cw/w,'representativeStates':len(steps),
             'dimensionVisibleStates':len(shown),'ordinaryRepresentativeFrames':representative,'ordinaryVisibleDimensions':ordinary_visible,
@@ -1345,7 +1367,7 @@ def _verify_render_timing(manifest,n,hold,dense):
         if dense:
             require(host.get('rawAliases')==dense['rawAliasesVerified'] and host.get('rawAliasBytes')==dense['rawAliasBytes'],
                     'host raw alias bytes differ from independently verified files')
-            require(host.get('occupancyHits')==hold['heldPlanFrames'],'dense hold occupancy cache count differs')
+            require(host.get('occupancyHits')==(hold['heldPlanFrames'] if hold else 0),'dense hold occupancy cache count differs')
     if timing is not None:
         require(timing.get('policy')=='native-directed-phase-timing-v1','unknown native phase timing policy')
         buckets=timing.get('buckets',{})
@@ -1431,7 +1453,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             require(len(a[k])==len(c[k])==3 and all(math.isfinite(x) and abs(x-y)<1e-6 for x,y in zip(a[k],c[k])),'actual native camera readback differs')
         require(a['projection']==c['projection'] and abs(a['fov']-c['fov'])<1e-6,'projection differs')
         if a['projection']=='orthographic':require(abs(a['orthoHeight']-c['orthoHeight'])<1e-6,'ortho height differs')
-        if cut and cut['start']<=st<=cut['end'] and r['representative']:
+        if chapter_view_step(cut,st) and r['representative']:
             pixel=_chapter_pixel_hit(cut_geo,a,f['screenAnchor'],st,w,h,checked)
             cut_targets.append((i,pixel))
             cut_steps.add(st)

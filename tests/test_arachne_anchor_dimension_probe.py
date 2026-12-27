@@ -93,6 +93,22 @@ class DenseDimensionProof(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'dimensions missing'):
             verify_chapter_pixels(self.f,self.step,self.im,self.cm,pixel)
 
+    def test_chapter_uses_raw_for_hit_and_transformed_layout_for_clearance(self):
+        pixel=(600,520)
+        layout=self.im.copy()
+        card=tuple(self.f['hud']['popups'][0]['rect'][:2])
+        self.im.putpixel(card,(20,30,40,255))
+        self.im.putpixel(pixel,(20,30,40,255))
+        args=(self.f,self.step,self.im,self.cm,pixel)
+        self.assertTrue(verify_chapter_pixels(*args,layout=layout))
+        layout.putpixel(card,(20,30,40,255))
+        with self.assertRaisesRegex(ValueError,'overlaps'):
+            verify_chapter_pixels(*args,layout=layout)
+        self.im.putpixel(pixel,(0,0,0,0))
+        layout.putpixel(pixel,(20,30,40,255))
+        with self.assertRaisesRegex(ValueError,'opaque native raster'):
+            verify_chapter_pixels(*args,layout=layout)
+
     def test_chapter_rejects_suppressed_or_relabelled_dimensions(self):
         pixel=(600,520)
         self.im.putpixel(pixel,(20,30,40,255))
