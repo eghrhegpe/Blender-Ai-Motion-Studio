@@ -13,6 +13,7 @@ import zipfile
 
 from arachne_v8_bundle import check_sums, video_probe, source as derived_source, retained_chapter_index, thumbnail_args
 from arachne_timing_projection import FPS, FIXED_MERGED, DIRECTED_MERGED, from_manifest, MAX_EVIDENCE_BYTES
+from arachne_publish_media import directed_material_annex, verify_material_annex_pixels, ANNEX_KIND, DIRECTOR_DIGEST_FIELDS
 
 WORKFLOW_PATH = '.github/workflows/arachne-full-release.yml'
 V8_BLOB = '590ad52aaef95db5e66cc5150ce9d190803174a6'
@@ -117,6 +118,7 @@ def verify_bundle(bundle,derived,receipt):
     # production receipt and the independently regenerated source chapter clock.
     production = None
     intro_frames = timing['introFrameCount']
+    annex_frame = directed_material_annex(data, manifest, timing) if directed else None
     if directed:
         require(manifest.get('publicReleaseEligible') is True, 'directed proof-only artifact cannot be published without explicit production proof')
         if intro_frames:
@@ -125,6 +127,7 @@ def verify_bundle(bundle,derived,receipt):
             # Preserve the original body-only publication contract. An unrelated
             # or claimed title receipt cannot be accepted as a body-only release.
             require(not (bundle/PRODUCTION_PROOF).exists(), 'body-only bundle cannot claim native intro production')
+            require(annex_frame is None, 'fixed material annex requires formal native intro production proof')
     frames=manifest['frames']
     if not directed:require(len({f['sha256'] for f in frames})==total,'duplicate image digests')
     first={}
@@ -142,18 +145,18 @@ def verify_bundle(bundle,derived,receipt):
         require(f['totalParts']==len(steps) and f['visible']==min(i,len(steps)) and f['node']==(step['node'] if step is not None else None) and f['name']==(step['name'] if step is not None else '玻璃透射材质导入') and f['glassApplied'] is (i>len(steps)) and f.get('hasHistoricalKeys') is False and f['guiCandidate'] is bool(candidate),'native state/GUI candidate claim mismatch')
         if annex:
             materials=f['glassMaterial'];require(f['glassObjects']==len(annex['nodeIndices']) and isinstance(materials,list) and len(materials)==1,'glass ownership mismatch')
-            m=materials[0];opaque=i<=len(steps);derived=annex['derivedMaterial'];pbr=annex['opaqueMaterialPbrLinear'] if opaque else derived['pbrMetallicRoughness']
+            m=materials[0];opaque=i<=len(steps);derived_material=annex['derivedMaterial'];pbr=annex['opaqueMaterialPbrLinear'] if opaque else derived_material['pbrMetallicRoughness']
             close=lambda a,b:isinstance(a,(int,float)) and not isinstance(a,bool) and abs(a-b)<1e-8
-            t=0 if opaque else derived['extensions']['KHR_materials_transmission']['transmissionFactor']
-            require(close(m['transmission'],t) and close(m['roughness'],pbr['roughnessFactor']) and close(m['metalness'],pbr['metallicFactor']) and close(m['opacity'],pbr['baseColorFactor'][3]) and len(m['color'])==3 and all(close(a,b) for a,b in zip(m['color'],pbr['baseColorFactor'][:3])) and m['transparent'] is False and (opaque or close(m['ior'],derived['extensions']['KHR_materials_ior']['ior'])),'per-frame glass PBR differs from archived state')
+            t=0 if opaque else derived_material['extensions']['KHR_materials_transmission']['transmissionFactor']
+            require(close(m['transmission'],t) and close(m['roughness'],pbr['roughnessFactor']) and close(m['metalness'],pbr['metallicFactor']) and close(m['opacity'],pbr['baseColorFactor'][3]) and len(m['color'])==3 and all(close(a,b) for a,b in zip(m['color'],pbr['baseColorFactor'][:3])) and m['transparent'] is False and (opaque or close(m['ior'],derived_material['extensions']['KHR_materials_ior']['ior'])),'per-frame glass PBR differs from archived state')
         else:require(f['glassObjects']==0 and f.get('glassMaterial') is None,'unexpected glass state')
     next_step=1; shard_encoded=0
     for shard in manifest['shards']:
         r=shard['range'];require(r['start']==next_step and r['start']<=r['end']<=total and digest(shard['manifestSHA256']) and digest(shard['videoSHA256']),'shard range/provenance mismatch')
         if directed:
             count=shard.get('decodedFramesCompared')
-            require(type(count) is int and count>0 and all(digest(shard.get(k)) for k in
-                        ('directorPreviewSHA256','directorProofSHA256','directorCameraPlanSHA256')),
+            require(type(count) is int and count>0 and
+                    (shard.get('kind')==ANNEX_KIND or all(digest(shard.get(k)) for k in DIRECTOR_DIGEST_FIELDS)),
                     'missing directed shard verification lineage')
             slice_count=timing['steps'][r['end']-1]['endFrame']-timing['steps'][r['start']-1]['startFrame']
             require(count==slice_count,'directed shard encoded range mismatch')
@@ -330,6 +333,8 @@ if(!registeredIntroRuntimeAllowed(build,r.nativeCliSha256,descriptor,windows?'wi
     prefix_hash,body_hash,joined_hash=decoded_intro_body(video,1280,720,lead,count)
     require(prefix_hash==ip.get('introDecodedSha256') and body_hash==ip.get('bodyDecodedSha256')==body.get('decodedThumbnailSHA256') and
             joined_hash==ip.get('joinedDecodedSha256')==m.get('decodedThumbnailSHA256'),'joined decoded sequence differs from retained proof')
+    annex_frame = directed_material_annex(data, m, mt)
+    annex_report = verify_material_annex_pixels(bundle, m, annex_frame) if annex_frame is not None else None
     cover=bundle/'cover-frame0.png'
     require(ip.get('coverFrame')==0 and ip.get('coverSha256')==sha(cover),'cover receipt mismatch')
     from PIL import Image
@@ -339,11 +344,15 @@ if(!registeredIntroRuntimeAllowed(build,r.nativeCliSha256,descriptor,windows?'wi
     decoded=subprocess.check_output(['ffmpeg','-v','error','-threads','1','-i',str(video),'-frames:v','1',
                '-f','rawvideo','-pix_fmt','rgb24','-'])
     require(decoded==rgb,'cover differs from actual decoded frame zero')
-    return dict(status='passed',scope='retained proof and joined media preflight only',publicReleaseEligible=False,
+    report = dict(status='passed',scope='retained proof and joined media preflight only',publicReleaseEligible=False,
                 scene=proof['scene'],source=digests,introFrames=lead,bodyFrames=count,encodedFrames=lead+count,
                 decodedThumbnailSHA256=joined_hash,coverSha256=sha(cover),
                 stillRequired=['native raw captures/composites and independent shard verification lineage',
                                'trusted production workflow, immutable artifact identity and existing publication gate'])
+    if annex_report is not None:
+        report['materialAnnexAllFrames'] = annex_report
+    return report
+
 def verify_directed_production(bundle,derived,receipt,manifest):
     """Require a successful official full-run receipt AND independent media preflight.
 

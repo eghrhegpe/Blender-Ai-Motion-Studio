@@ -1,6 +1,6 @@
 name: Arachne native directed chapter preview
 # Manual dispatch is proof-only. The official full workflow may call this
-# same renderer for the complete N19 production candidate; neither writes Releases.
+# same renderer for the complete scene production candidate; neither writes Releases.
 on:
   workflow_dispatch:
     inputs:
@@ -101,7 +101,7 @@ jobs:
           if [[ "$PRODUCTION" == true ]]; then
             [[ "$GITHUB_WORKFLOW_REF" == 'eghrhegpe/Blender-Ai-Motion-Studio/.github/workflows/arachne-full-release.yml@refs/heads/master' ]]
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/master ]]
-            [[ "$SCENE" == n19-all-chapters && "$RENDER_ALL" == true && "$CHAPTER_START" == 0 ]]
+            [[ "$SCENE" =~ ^n(19|20|21)-all-chapters$ && "$RENDER_ALL" == true && "$CHAPTER_START" == 0 ]]
             [[ "$INTRO_ONLY" == false && "$HOLD_AB_PROBE" == false && "$CAPTURE_HOLD" == false && "$CAPTURE_COST_PROBE" == false && "$CAPTURE_SCALE_PROBE" == false && -z "$ANCHOR_PROBE" ]]
           fi
           # Static-header pixel proof uses the independent FFmpeg decoder.
@@ -114,6 +114,8 @@ jobs:
           python -m pip install -r scripts/arachne-proof-requirements.txt
           node --version
           python tests/test_arachne_directed_production.py
+          python tests/test_arachne_detail_preflight.py
+          node tests/test_arachne_native_detail.mjs
           if [[ "$PRODUCTION" == true ]]; then
             # Exercise the complete producer/publisher media contract before any
             # Windows runner starts the multi-hour full render.
@@ -243,7 +245,9 @@ jobs:
               else:
                   print('Full plan or full proof; never a release. Unsupported states: '+str(unsupported))
               if production:
-                  assert render_all and not unsupported and scene=='n19'
+                  assert render_all and not unsupported and scene in ('n19','n20','n21')
+                  # Only the verified greenhouse has an independent final glazing state.
+                  assert bool([row for row in rows if row.get('annex')]) == (scene=='n21')
                   # Same run, same source identity: the 72-frame title orbit is
                   # an independent native camera-only job, not a body state.
                   rows.append({'scene':scene,'start':0,'end':0,'id':scene+'-intro','intro':True})
@@ -276,6 +280,22 @@ jobs:
             python scripts/arachne_capture_hold.py "${plans[0]}" "$INPUT/hold-ab-schedule.json"
             python workbench/director-capture-hold/arachne_capture_hold_ab.py select "${plans[0]}" "$INPUT/hold-ab-schedule.json"
           fi
+      - name: Predict physical detail-panel feasibility before native captures
+        if: ${{ inputs.production }}
+        shell: bash
+        env:
+          SCENE: ${{ steps.plan.outputs.scene }}
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          python scripts/arachne_detail_preflight.py --input "$RUNNER_TEMP/v8-inputs/$SCENE" --out "$RUNNER_TEMP/detail-preflight.json" --require-pass
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && inputs.production }}
+        with:
+          name: director-detail-projection-preflight
+          path: ${{ runner.temp }}/detail-preflight.json
+          if-no-files-found: ignore
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: v8-derived-inputs
@@ -708,7 +728,7 @@ jobs:
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
           INPUT="$RUNNER_TEMP/v8-inputs/$SCENE"
           python scripts/arachne_v8_bundle.py attach-intro --input "$INPUT" --bundle "$RUNNER_TEMP/director-proof" --capture "$RUNNER_TEMP/director-intro-capture" --v8-dir "$GITHUB_WORKSPACE/.external-v8/workbench/console/scripts/lesson" --out "$RUNNER_TEMP/director-joined"
-          python scripts/arachne_v8_bundle.py promote-director --input "$INPUT" --bundle "$RUNNER_TEMP/director-joined" --out "$RUNNER_TEMP/director-production" --source-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+          python scripts/arachne_v8_bundle.py promote-director --input "$INPUT" --bundle "$RUNNER_TEMP/director-joined" --out "$RUNNER_TEMP/director-production" --scene "$SCENE" --source-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
           (cd "$RUNNER_TEMP/director-production" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.production }}

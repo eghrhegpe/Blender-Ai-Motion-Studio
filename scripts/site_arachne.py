@@ -126,7 +126,10 @@ def _full_films(plan, out, item):
                   if entry.get("cover") is not None else "")
         player = (f'<video class="arachne-full-video" controls preload="none" playsinline aria-label="{e(item["title"])}完整逐件{orientation}" src="{e(rel_url(out, entry["out"]), quote=True)}"{poster}></video>'
                   if entry["mirror"] else '<p class="note">尚未准备网站视频镜像，请直接下载 MP4 使用本地播放器。</p>')
-        parts.append(f'<details class="arachne-downloads"><summary>完整逐件 · {orientation} · {duration} · {r["totalSteps"]} 步</summary>{player}<p class="note">真实原生几何按部件顺序派生的完整影像；不是真实历史 GUI 录屏。不使用旧短片章轴。</p><div class="cta-row"><a class="btn small" href="{download}">下载完整 MP4</a><a class="btn small" href="{release}">查看发布与证据</a></div></details>')
+        material_annex = r["totalSteps"] == item["parts"] + 1
+        state_label = (f'{item["parts"]} 件 + 1 材质派生态' if material_annex else f'{r["totalSteps"]} 步')
+        annex_note = '末态是独立材质派生与原生导入，不是新增部件或已验证 GUI 操作。' if material_annex else ""
+        parts.append(f'<details class="arachne-downloads"><summary>完整逐件 · {orientation} · {duration} · {state_label}</summary>{player}<p class="note">真实原生几何按部件顺序派生的完整影像；不是真实历史 GUI 录屏。不使用旧短片章轴。{annex_note}</p><div class="cta-row"><a class="btn small" href="{download}">下载完整 MP4</a><a class="btn small" href="{release}">查看发布与证据</a></div></details>')
     rendered = "".join(parts) if parts else '<p class="note">完整逐件成片：尚无已核验的当前版本公开发布。</p>'
     return rendered, arachne_full_player.ready_entries(rows)
 

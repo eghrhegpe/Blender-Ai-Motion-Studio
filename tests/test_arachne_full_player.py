@@ -247,6 +247,126 @@ class FullPlayerTests(unittest.TestCase):
             self.assertIn('src="../arachne/full/n19-landscape-cover-frame0.png"',card)
             self.assertNotIn('cover.webp',card)
 
+    def test_real_n20_n21_source_chapters_and_directed_page_projection(self):
+        """Real archived steps/chapter plans; synthetic media, never a native-render/publication claim."""
+        from arachne_full import derive
+        from arachne_director_plan import write_or_verify_chapters
+        from film_timing_query import query_step, query_frame
+        from PIL import Image
+        works=json.loads((ROOT/index.BASE/"catalog.json").read_text(encoding="utf-8"))["works"]
+        selected={w["id"]:w for w in works if w["id"] in ("n20","n21")}
+        with tempfile.TemporaryDirectory() as tmp:
+            entries={"n19":[]}
+            for cid in ("n20","n21"):
+                item=selected[cid]
+                folder=Path(tmp)/cid
+                proof=derive(ROOT,cid,folder)
+                sb=(folder/"steps.json").read_bytes();spec=json.loads(sb)
+                plans=folder/"chapter-plans"
+                chapters=write_or_verify_chapters(spec,(folder/"model.glb").read_bytes(),proof,digest(sb),plans)
+                # Use the exact planned capture intervals, not an invented
+                # constant duration. Pixels are explicitly not under test.
+                rows=[];cursor=72;part_count=len(spec["steps"])
+                for chapter in chapters["entries"]:
+                    if chapter["kind"]=="fixed-native-material-annex":
+                        rows.append({"step":part_count+1,"visible":part_count,"node":None,
+                                     "name":"玻璃透射材质导入","glassApplied":True,"hasHistoricalKeys":False,
+                                     "startFrame":cursor,"endFrame":cursor+24})
+                        cursor+=24
+                        continue
+                    plan=json.loads((plans/chapter["planFile"]).read_bytes())
+                    factor=24//plan["fps"]
+                    for frame in plan["frames"]:
+                        n=frame["sourceStep"];step=spec["steps"][n-1]
+                        rows.append({"step":n,"visible":n,"node":step["node"],"name":step["name"],
+                                     "glassApplied":False,"hasHistoricalKeys":False,
+                                     "startFrame":cursor,"endFrame":cursor+factor})
+                        cursor+=factor
+                total=chapters["sourceTotalSteps"]
+                self.assertEqual(total,part_count+int(cid=="n21"))
+                self.assertEqual(cursor,72+sum(x["encodedFrameCount"] for x in chapters["entries"]))
+                video=folder/"fixture.mp4";video.write_bytes(("synthetic site fixture "+cid).encode())
+                cover=folder/"cover-frame0.png"
+                Image.new("RGB",(1280,720),"gold" if cid=="n20" else "green").save(cover)
+                cover_record={"file":cover.name,"sha256":digest(cover.read_bytes()),"bytes":cover.stat().st_size,
+                              "frame":0,"width":1280,"height":720}
+                video_record={"file":f"{cid}-full-landscape.mp4","sha256":digest(video.read_bytes()),"bytes":video.stat().st_size}
+                manifest={"schema":"arachne-native-v8-directed-merged-v1","scene":cid,
+                          "layout":"landscape","mode":"full","complete":True,"publicReleaseEligible":True,
+                          "source":{"archiveSha256":spec["sourceArchive"]["sha256"],"stepsSha256":digest(sb)},
+                          "range":{"start":1,"end":total},"video":video_record,"fps":24,
+                          "width":1280,"height":720,"totalSteps":total,"renderedSteps":total,
+                          "renderedDistinctStates":total,"frameCount":len(rows),"frames":rows,
+                          "introFrameCount":72,"introFrames":[{"startFrame":0,"endFrame":72}],
+                          "encodedFrameCount":cursor,"durationSeconds":cursor/24,
+                          "introProof":{"coverFrame":0,"coverSha256":cover_record["sha256"]}}
+                pp=folder/"frame-manifest.json";pp.write_bytes(j(manifest));ss=folder/"steps.json"
+                tag=f"arachne-full-v8-{cid}-landscape-{'a'*40}"
+                row={"scene":cid,"format":"landscape","sourceCommit":"a"*40,"tag":tag,
+                     "url":f"{index.GITHUB}/releases/tag/{tag}","complete":True,"publicationVerified":True,
+                     "totalSteps":total,"renderedSteps":total,"fps":24,"width":1280,"height":720,
+                     "timingSchema":manifest["schema"],"introFrameCount":72,"bodyFrameCount":cursor-72,
+                     "encodedFrameCount":cursor,"durationSeconds":cursor/24,
+                     "manifestSHA256":digest(j(manifest)),"checksumManifestSHA256":"b"*64,
+                     "productionProofSHA256":"c"*64,"video":video_record,"cover":cover_record,
+                     "sourceArchiveSha256":item["files"]["scene.arcd"]["sha256"],
+                     "sourceZipSha256":item["files"]["source.zip"]["sha256"],
+                     "sourceTutorialZipSha256":item["files"]["tutorial.zip"]["sha256"]}
+                self.assertEqual(index.validate_rows(ROOT,works,[row]),[row])
+                nav=player.navigation(row,pp,ss)
+                timing=nav["timing"];self.assertEqual(timing["sourceEnd"],total)
+                self.assertEqual(len(nav["chapters"]),len(chapters["entries"]))
+                self.assertEqual(query_frame(timing,71),{"kind":"intro","step":None})
+                self.assertEqual(query_frame(timing,72),{"kind":"source","step":1})
+                previous=72
+                for chapter in chapters["entries"]:
+                    a=query_step(timing,chapter["start"]);b=query_step(timing,chapter["end"])
+                    self.assertEqual(a["startFrame"],previous)
+                    self.assertEqual(b["endFrame"]-a["startFrame"],chapter["encodedFrameCount"])
+                    previous=b["endFrame"]
+                self.assertEqual(previous,cursor)
+                self.assertEqual(nav["perPartReplayVerified"],cid=="n20")
+                self.assertNotIn("keys",nav["parts"][0]["gui"])
+                if cid=="n21":
+                    final=nav["parts"][-1]
+                    self.assertTrue(final["annex"])
+                    self.assertEqual(final["teachingFact"]["granularity"],"derived-material-state")
+                    self.assertEqual(final["teachingFact"]["routeLevel"],"recorded-programmatic")
+                    self.assertNotIn("gui",final);self.assertNotIn("cli",final)
+                    self.assertEqual(query_step(timing,total)["endFrame"]-query_step(timing,total)["startFrame"],24)
+                    self.assertEqual(nav["batchNavigation"]["units"][-1]["kind"],"material-annex")
+                    # Self-rehashed false annex identity/timing must still fail.
+                    for change in ("historical-keys","native-node","duration"):
+                        bad=copy.deepcopy(manifest);bad_row=copy.deepcopy(row)
+                        if change=="historical-keys":bad["frames"][-1]["hasHistoricalKeys"]=True
+                        elif change=="native-node":bad["frames"][-1]["node"]=0
+                        else:
+                            bad["frames"][-1]["endFrame"]+=1
+                            bad["encodedFrameCount"]+=1
+                            bad["durationSeconds"]=(cursor+1)/24
+                            bad_row.update(encodedFrameCount=cursor+1,bodyFrameCount=cursor+1-72,durationSeconds=(cursor+1)/24)
+                        bad_row["manifestSHA256"]=digest(j(bad));pp.write_bytes(j(bad))
+                        with self.subTest(change=change),self.assertRaises(ValueError):
+                            player.navigation(bad_row,pp,ss)
+                    pp.write_bytes(j(manifest))
+                entries[cid]=[{"row":row,"mirror":video,"navigation":nav,"out":f"arachne/full/{cid}-landscape.mp4",
+                               "download":row["url"],"cover":cover,"coverOut":f"arachne/full/{cid}-landscape-cover-frame0.png"}]
+            with patch("arachne_release_index.inspect",return_value=entries):
+                files=site_build.build(ROOT,use_releases=False)
+            for cid in ("n20","n21"):
+                entry=entries[cid][0];cover_file=entry["coverOut"]
+                self.assertEqual(files[cover_file],entry["cover"].read_bytes())
+                self.assertIn(f'poster="{cid}-landscape-cover-frame0.png"'.encode(),files[f"arachne/full/{cid}.html"])
+                self.assertIn(f'src="../full/{cid}-landscape-cover-frame0.png"'.encode(),files[f"arachne/{cid}/index.html"])
+                self.assertIn(f'src="../arachne/full/{cid}-landscape-cover-frame0.png"'.encode(),files["courses/index.html"])
+                self.assertNotIn(b'id="observe"',files[f"arachne/full/{cid}.html"])
+                data=json.loads(files[f"arachne/full/{cid}-data.js"].decode().split("=",1)[1].strip().rstrip(";"))
+                self.assertEqual(data["totalSteps"],entry["row"]["totalSteps"])
+                self.assertEqual(data["timing"]["encodedFrameCount"],entry["row"]["encodedFrameCount"])
+            self.assertIn("1504 件 + 1 材质派生态",files["arachne/n21/index.html"].decode())
+            self.assertIn(b'../docs/media/arachne/n19/cover.webp',files["courses/index.html"])
+            self.assertNotIn("arachne/full/n19-landscape-cover-frame0.png",files)
+
     def test_generated_page_separate_from_archived_short_player(self):
         r,m,s,movie=fixture()
         with tempfile.TemporaryDirectory() as d:

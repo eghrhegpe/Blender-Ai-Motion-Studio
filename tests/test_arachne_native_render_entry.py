@@ -76,7 +76,16 @@ class DirectedPlanMatrix(unittest.TestCase):
             rows=json.loads(values["matrix"])["include"]
             self.assertEqual([(row["start"],row["end"]) for row in rows],[(1,2),(3,4),(0,0)])
             self.assertEqual(rows[-1],{"scene":"n19","start":0,"end":0,"id":"n19-intro","intro":True})
-            for source,kwargs in (("n20",{"render":True}),("n21",{"render":True}),
+            for source,annex in (("n20",False),("n21",True)):
+                ret,values=self.run_matrix(source,render=True,production=True,annex=annex)
+                self.assertEqual(ret.returncode,0,ret.stderr)
+                rows=json.loads(values["matrix"])["include"]
+                self.assertEqual(rows[-1],{"scene":source,"start":0,"end":0,"id":source+"-intro","intro":True})
+                self.assertEqual(len(rows),4 if annex else 3)
+                if annex:
+                    self.assertTrue(rows[-2]["annex"])
+                    self.assertEqual((rows[-2]["start"],rows[-2]["end"]),(5,5))
+            for source,kwargs in (("n18",{"render":True}),("n21",{"render":True}),("n20",{"render":True,"annex":True}),
                                   ("n19",{}),("n19",{"chapter_start":3}),
                                   ("n19",{"intro":True}),("n19",{"hold_ab":True,"chapter_start":3}),
                                   ("n19",{"capture_hold":True,"chapter_start":3})):

@@ -6,6 +6,7 @@ retained per shard, so this is deliberately a sparse, independent pixel check,
 not a new claim of exhaustive frame parity. No native renderer is invoked.
 """
 import argparse
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -26,7 +27,7 @@ def png_extent(path):
     return struct.unpack(">II", header[16:24])
 
 
-def decode_thumbnails(path, width, height, *, span=None):
+def decode_thumbnails(path, width, height, *, span=None, all_frames=False):
     """Decode PNG once or first/midpoint of a verified *capture* interval."""
     w, h = (96, 54) if width >= height else (54, 96)
     args = ["ffmpeg", "-v", "error", "-nostdin", "-xerror", "-threads", "1",
@@ -39,7 +40,9 @@ def decode_thumbnails(path, width, height, *, span=None):
         args += ["-ss", f"{a/FPS:.9f}"]
     args += ["-i", str(path), "-map", "0:v:0"]
     scale = f"scale={w}:{h}:flags=area"
-    if span is not None and b-a > 1:
+    if span is not None and all_frames:
+        count = b-a
+    elif span is not None and b-a > 1:
         count = 2
         scale = f"select=eq(n\\,0)+eq(n\\,{(b-a)//2})," + scale
     args += ["-vf", scale, "-frames:v", str(count), "-fps_mode", "passthrough",
@@ -49,6 +52,71 @@ def decode_thumbnails(path, width, height, *, span=None):
     stride = w * h * 3
     require(len(decoded) == count * stride, f"incomplete decoded samples: {path.name} span={span}")
     return [decoded[i:i + stride] for i in range(0, len(decoded), stride)]
+
+
+DIRECTOR_DIGEST_FIELDS = ("directorPreviewSHA256", "directorProofSHA256", "directorCameraPlanSHA256")
+ANNEX_KIND = "fixed-native-material-annex"
+
+
+def directed_material_annex(source, manifest, timing):
+    """Identify the unique archived material-only state, never a director ADD."""
+    annex = source.get("glassAnnex")
+    total = timing["totalSteps"]
+    special_shards = [s for s in manifest["shards"] if s.get("kind") == ANNEX_KIND]
+    special_frames = [f for f in manifest["frames"] if f.get("sourceStateKind") == ANNEX_KIND]
+    if not annex:
+        require(not special_shards and not special_frames, "material annex has no source definition")
+        return None
+    require(annex.get("kind") == "material-transform-not-native-part-add"
+            and bool(annex.get("nodeIndices"))
+            and manifest["scene"] == "n21"
+            and len(special_shards) == len(special_frames) == 1,
+            "missing unique archived material annex lineage")
+    shard, frame = special_shards[0], special_frames[0]
+    projected = timing["steps"][-1]
+    require(shard is manifest["shards"][-1]
+            and shard.get("range") == {"start": total, "end": total}
+            and shard.get("decodedFramesCompared") == 24
+            and isinstance(shard.get("shardProofSHA256"), str)
+            and re.fullmatch("[0-9a-f]{64}", shard["shardProofSHA256"])
+            and all(k not in shard for k in DIRECTOR_DIGEST_FIELDS)
+            and type(shard.get("maxMeanAbsoluteRGB8Error")) in (int, float)
+            and 0 <= shard["maxMeanAbsoluteRGB8Error"] <= THRESHOLD,
+            "invalid fixed material annex shard lineage")
+    require(frame is manifest["frames"][-1] and frame["step"] == total
+            and sum(f["step"] == total for f in manifest["frames"]) == 1
+            and frame.get("node") is None and frame.get("glassApplied") is True
+            and frame.get("guiCandidate") is False and frame.get("hasHistoricalKeys") is False
+            and frame.get("visible") == len(source["steps"])
+            and frame.get("totalParts") == len(source["steps"])
+            and projected["step"] == total
+            and frame["startFrame"] == projected["startFrame"] == timing["encodedFrameCount"]-24
+            and frame["endFrame"] == projected["endFrame"] == timing["encodedFrameCount"],
+            "invalid fixed material annex capture/encoded extent")
+    return frame
+
+
+def verify_material_annex_pixels(bundle, manifest, frame):
+    """Verify every encoded frame in the final 24-frame hold against its PNG."""
+    step = frame["step"]
+    sample = bundle / f"sample-{step:06d}.png"
+    rows = [s for s in manifest["samples"] if s["step"] == step]
+    span = (frame["startFrame"], frame["endFrame"])
+    width, height = manifest["width"], manifest["height"]
+    require(len(rows) == 1 and rows[0]["file"] == sample.name
+            and rows[0]["sha256"] == frame["sha256"] == sha(sample)
+            and (rows[0].get("startFrame"), rows[0].get("endFrame")) == span
+            and span[1]-span[0] == 24 and png_extent(sample) == (width, height),
+            "material annex retained sample identity/extent mismatch")
+    video = bundle / manifest["video"]["file"]
+    reference = decode_thumbnails(sample, width, height)[0]
+    actual = decode_thumbnails(video, width, height, span=span, all_frames=True)
+    errors = [sum(abs(a-b) for a,b in zip(reference, image))/len(reference) for image in actual]
+    require(len(errors) == 24, "material annex decode did not cover all 24 frames")
+    for i, error in enumerate(errors):
+        require(error <= THRESHOLD, f"material annex decoded video differs at frame {span[0]+i}: RGB8 MAE {error:.3f}")
+    return {"step": step, "startFrame": span[0], "endFrame": span[1], "samplesDecoded": 24,
+            "maxMeanAbsoluteRGB8Error": round(max(errors), 6), "thresholdRGB8": THRESHOLD}
 
 
 def verify_retained_samples(bundle, proof):
@@ -63,6 +131,7 @@ def verify_retained_samples(bundle, proof):
             "media verification input is not bound to the verified full proof")
     timing = from_manifest((bundle / "steps.json").read_bytes(), manifest)
     directed = manifest["schema"] == DIRECTED_MERGED
+    annex_frame = directed_material_annex(load(bundle / "steps.json"), manifest, timing) if directed else None
     encoded = timing["encodedFrameCount"]
     check_duration(proof["durationSeconds"], encoded)
     require(timing["complete"] and proof.get("timingSchema", FIXED_MERGED) == manifest["schema"]
@@ -141,6 +210,8 @@ def verify_retained_samples(bundle, proof):
             "sampledSteps": sorted(expected), "samplesDecoded": sum(len(x["firstAndMidpointMeanAbsoluteRGB8Error"]) for x in evidence),
             "maxMeanAbsoluteRGB8Error": round(worst, 6), "thresholdRGB8": THRESHOLD,
             "evidence": evidence}
+    if annex_frame is not None:
+        result["materialAnnexAllFrames"] = verify_material_annex_pixels(bundle, manifest, annex_frame)
     if not directed:
         result["samplesPerState"] = 2
     return result

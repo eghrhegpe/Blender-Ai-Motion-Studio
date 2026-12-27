@@ -74,6 +74,77 @@ export function detailCrop(rect,w=1280,h=720,auto=false,tight=false,portrait=fal
  return [x,y,cw,ch];
 }
 
+// Predict the real world-box projection, never infer detail size by object
+// name or shrink the wide context to pass a ratio. The native first-hit and
+// projected rectangle readback are still authoritative after camera choice.
+export function nativeDetailProjectedRect(camera,bounds,w=1280,h=720){
+ if(camera.projection!=='perspective'||!vec(camera.eye)||!vec(camera.target)||!vec(camera.up)||!bounds.every(vec)||!(w>0&&h>0))return null;
+ const forward=norm(sub(camera.target,camera.eye)),right=norm(cross(forward,camera.up)),up=cross(right,forward);
+ const tan=Math.tan(camera.fov*Math.PI/360);if(!(tan>0))return null;
+ const [lo,hi]=bounds,r=[];
+ for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]]){
+  const v=sub([x,y,z],camera.eye),depth=dot(v,forward);if(!(depth>0))return null;
+  r.push([w/2+dot(v,right)*h/(2*depth*tan),h/2-dot(v,up)*h/(2*depth*tan)]);
+ }
+ const rect=[Math.min(...r.map(p=>p[0])),Math.min(...r.map(p=>p[1])),Math.max(...r.map(p=>p[0])),Math.max(...r.map(p=>p[1]))];
+ return rect.every(Number.isFinite)&&rect[0]>=0&&rect[1]>=0&&rect[2]<=w&&rect[3]<=h&&rect[2]>rect[0]&&rect[3]>rect[1]?rect:null;
+}
+function projectedCardMagnification(close,wideRects,w,h){
+ if(!close||!wideRects.length)return null;
+ const tall=tallNativeDetail(close),panel=tall?tallDetailPanel:tightDetailPanel;
+ // An independently decoded native crop must preserve the WHOLE target.
+ let crop;try{crop=detailCrop(close,w,h,true,true,tall);}catch{return null;}
+ const scale=autoDetailContextTransform.width/w,dx=(close[2]-close[0])*panel.rw/crop[2],dy=(close[3]-close[1])*panel.rh/crop[3];
+ return Math.min(...wideRects.map(r=>Math.min(dx/((r[2]-r[0])*scale),dy/((r[3]-r[1])*scale))));
+}
+export function nativeDetailMagnificationFromRect(close,bounds,w=1280,h=720,wideCameras=[]){
+ const rects=wideCameras.map(c=>nativeDetailProjectedRect(c,bounds,w,h));
+ return rects.length&&rects.every(Boolean)?projectedCardMagnification(close,rects,w,h):null;
+}
+export function nativeDetailMagnification(candidate,bounds,w=1280,h=720,wideCameras=[]){
+ return nativeDetailMagnificationFromRect(nativeDetailProjectedRect(candidate,bounds,w,h),bounds,w,h,wideCameras);
+}
+export function deriveNativeDetailCandidates(camera,bounds,w,h,wideCameras=[]){
+ if(camera.projection!=='perspective')throw Error('Adaptive native detail requires perspective projection');
+ const original=deriveNativeDetailCamera(camera,bounds,w,h,true);
+ const wideRects=wideCameras.map(c=>nativeDetailProjectedRect(c,bounds,w,h));
+ if(!wideRects.length||!wideRects.every(Boolean))throw Error('Adaptive native detail requires every shown wide projection');
+ const ratio=c=>projectedCardMagnification(nativeDetailProjectedRect(c,bounds,w,h),wideRects,w,h);
+ const originalRatio=ratio(original),wideDistance=Math.hypot(...sub(camera.eye,camera.target));
+ const trulyCloser=c=>Math.hypot(...sub(c.eye,c.target))<wideDistance*.8;
+ // Preserve the original camera only if the same closer-distance and
+ // projected-size conditions used by the independent verifier both pass.
+ if(originalRatio!==null&&originalRatio>=1.25&&trulyCloser(original))return [original];
+ if(camera.up.some((v,i)=>Math.abs(v-[0,1,0][i])>1e-8))throw Error('Adaptive detail angular search requires Y-up projection');
+ const sourceDirection=norm(sub(camera.eye,camera.target));
+ const yaw=Math.atan2(sourceDirection[0],sourceDirection[2]),elev=Math.asin(sourceDirection[1]),rad=Math.PI/180;
+ const viable=[];
+ // Deterministic finite relative stencil. More elevated views can reveal
+ // the depth of a long thin vertical jamb instead of magnifying only its
+ // height. No course-, object-, or step-specific rule.
+ for(let da=-90;da<=90;da+=5)for(let de=-40;de<=40;de+=5){
+  if(!da&&!de)continue;
+  const a=yaw+da*rad,e=elev+de*rad;if(Math.abs(e)>75*rad)continue;
+  const back=[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)];
+  const candidate=deriveNativeDetailCamera({...camera,eye:add(camera.target,mul(back,wideDistance))},bounds,w,h,true);
+  if(!trulyCloser(candidate))continue;
+  const projected=ratio(candidate);
+  if(projected===null||projected<1.25)continue;
+  const angle=Math.acos(Math.max(-1,Math.min(1,dot(back,sourceDirection))));
+  viable.push({camera:candidate,angle,projected,da,de});
+ }
+ // Prefer extra headroom (1.35x) only when a candidate is at most
+ // eight degrees farther from the original view than the nearest viable
+ // one. The actual verification threshold stays 1.25x.
+ if(!viable.length)throw Error('No native detail camera meets closer-distance and projected magnification; original '+(originalRatio===null?'unprojectable':originalRatio.toFixed(4)));
+ const near=Math.min(...viable.map(v=>v.angle))+8*rad;
+ const priority=v=>v.angle<=near&&v.projected>=1.35?0:1;
+ viable.sort((a,b)=>priority(a)-priority(b)||a.angle-b.angle||b.projected-a.projected||a.da-b.da||a.de-b.de);
+ // Evaluated against the complete native prefix in the viewport, without
+ // changing visibility. Bound attempted camera readbacks on blocked views.
+ return viable.slice(0,48).map(row=>row.camera);
+}
+
 // Four existing native frames ease into/out of an editorial whole-frame layout.
 // The second-camera still never moves, and this does not change camera or source schedule.
 const smoothstep=u=>u*u*(3-2*u);

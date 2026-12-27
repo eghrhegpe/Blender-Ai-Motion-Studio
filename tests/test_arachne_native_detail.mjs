@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {deriveNativeDetailCamera,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid} from '../scripts/arachne_native_detail.mjs';
+import {deriveNativeDetailCamera,deriveNativeDetailCandidates,nativeDetailMagnification,nativeDetailProjectedRect,contextTransform,contextPoint,contextRect,detailCrop,detailTransitionForHold,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid} from '../scripts/arachne_native_detail.mjs';
 const camera={eye:[5,6,7],target:[0,0,0],up:[0,1,0],projection:'perspective',fov:50,orthoHeight:10},bounds=[[1,0,2],[2.5,.04,2.2]];
 const diff=(a,b)=>a.map((x,i)=>x-b[i]),unit=v=>v.map(x=>x/Math.hypot(...v)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function check(camera,aspect){
@@ -110,4 +110,40 @@ test('dense chapter fit is stable from genuine opacity; detail eases from and ba
  const t=Array.from({length:18},(_,i)=>detailTransitionForHold(i,18,true,denseHudContext));
  assert.deepEqual(t[0].contextTransform,denseHudContext);assert.deepEqual(t[17].contextTransform,denseHudContext);
  assert.equal(t[5].contextTransform.width,752);assert.deepEqual(t.slice(-4).map(v=>v.contextTransform),t.slice(0,4).reverse().map(v=>v.contextTransform));
+});
+
+// Real native diagnostic run 52137711921, range 106–178, artifact 17987318944.
+// Camera readbacks and verified source world bounds, not a native render test.
+const diag106={"camera":{"projection":"perspective","eye":[1.447547421889435,3.9915865740506504,-0.8556232969125315],"target":[0.19999999999999996,1.82,2.388],"up":[0,1,0],"fov":42,"orthoHeight":3.1461169314160746},"bounds":[[-0.9,0.9200000000000002,2.3600000000000003],[-0.82,2.7199999999999998,2.54]],"shown":[[[1.4418004966573448,3.9915865740506504,-0.8578278125369296],[0.19999999999999996,1.82,2.388]],[[1.4403631559681402,3.9915865740506504,-0.8583773507485932],[0.19999999999999996,1.82,2.388]],[[1.438925572090009,3.9915865740506504,-0.8589262524668064],[0.19999999999999996,1.82,2.388]],[[1.437487745304807,3.9915865740506504,-0.8594745175839518],[0.19999999999999996,1.82,2.388]],[[1.4360496758944394,3.9915865740506504,-0.8600221459925343],[0.19999999999999996,1.82,2.388]],[[1.4346113641408573,3.9915865740506504,-0.860569137585184],[0.19999999999999996,1.82,2.388]],[[1.4331728103260606,3.9915865740506504,-0.8611154922546573],[0.19999999999999996,1.82,2.388]],[[1.4317340147320954,3.9915865740506504,-0.8616612098938332],[0.19999999999999996,1.82,2.388]],[[1.4302949776410558,3.9915865740506504,-0.8622062903957173],[0.19999999999999996,1.82,2.388]],[[1.428855699335084,3.9915865740506504,-0.8627507336534399],[0.19999999999999996,1.82,2.388]]]};
+const diag141={"camera":{"projection":"perspective","eye":[1.072649743516938,3.9915865740506504,-0.9759187099685569],"target":[0.19999999999999996,1.82,2.388],"up":[0,1,0],"fov":42,"orthoHeight":3.1461169314160746},"bounds":[[-0.4952827296110282,1.3692398610948677,2.43125],[-0.4598932703889718,1.4888781389051324,2.4347499999999997]],"shown":[[[1.0666903441623894,3.9915865740506504,-0.9774590339911104],[0.19999999999999996,1.82,2.388]],[[1.0652000687793257,3.9915865740506504,-0.9778424655828659],[0.19999999999999996,1.82,2.388]],[[1.0637096237628163,3.9915865740506504,-0.9782252372585214],[0.19999999999999996,1.82,2.388]],[[1.0622190094050823,3.9915865740506504,-0.9786073489430303],[0.19999999999999996,1.82,2.388]],[[1.0607282259983766,3.9915865740506504,-0.9789888005614729],[0.19999999999999996,1.82,2.388]],[[1.0592372738349864,3.9915865740506504,-0.9793695920390619],[0.19999999999999996,1.82,2.388]],[[1.0577461532072323,3.9915865740506504,-0.9797497233011381],[0.19999999999999996,1.82,2.388]],[[1.0562548644074674,3.9915865740506504,-0.980129194273172],[0.19999999999999996,1.82,2.388]],[[1.054763407728077,3.9915865740506504,-0.9805080048807637],[0.19999999999999996,1.82,2.388]],[[1.053271783461481,3.9915865740506504,-0.9808861550496424],[0.19999999999999996,1.82,2.388]]]};
+
+const wideFrom=d=>d.shown.map(([eye,target])=>({...d.camera,eye,target}));
+test('independent second-camera direction restores real failed jamb projection without shrinking overview',()=>{
+ const {camera,bounds}=diag106,wide=wideFrom(diag106);
+ const old=deriveNativeDetailCamera(camera,bounds,1280,720,true);
+ assert.ok(Math.abs(nativeDetailMagnification(old,bounds,1280,720,wide)-.6709923214627891)<1e-8);
+ const candidates=deriveNativeDetailCandidates(camera,bounds,1280,720,wide);
+ assert.ok(candidates.length>=1&&candidates.length<=48);
+ assert.notDeepEqual(candidates[0].eye,old.eye);
+ assert.ok(nativeDetailMagnification(candidates[0],bounds,1280,720,wide)>=1.35);
+ for(const c of candidates){
+  assert.deepEqual(c.target,old.target);
+  assert.ok(Math.hypot(...diff(c.eye,c.target))<Math.hypot(...diff(camera.eye,camera.target))*.8);
+  assert.ok(nativeDetailProjectedRect(c,bounds,1280,720));
+  assert.ok(nativeDetailMagnification(c,bounds,1280,720,wide)>=1.25);
+ }
+ assert.equal(detailTransitionForHold(5,18,true).contextTransform.width,752);
+});
+test('real previously sufficient detail remains exact original camera',()=>{
+ const {camera,bounds}=diag141,wide=wideFrom(diag141);
+ const old=deriveNativeDetailCamera(camera,bounds,1280,720,true);
+ assert.ok(nativeDetailMagnification(old,bounds,1280,720,wide)>22);
+ assert.deepEqual(deriveNativeDetailCandidates(camera,bounds,1280,720,wide),[old]);
+});
+
+test('adaptive camera candidates never accept missing/invalid shown projections',()=>{
+ const {camera,bounds}=diag106,wide=wideFrom(diag106);
+ assert.throws(()=>deriveNativeDetailCandidates(camera,bounds,1280,720,[]),/every shown wide projection/);
+ assert.throws(()=>deriveNativeDetailCandidates(camera,bounds,1280,720,[...wide,{...camera,target:camera.eye.map((x,i)=>2*x-camera.target[i])}]),/every shown wide projection/);
+ assert.throws(()=>deriveNativeDetailCandidates({...camera,projection:'orthographic'},bounds,1280,720,wide),/requires perspective/);
 });

@@ -643,7 +643,8 @@ def promote_directed(args):
     """
     from arachne_publish_existing import preflight_directed_intro
 
-    commit, run_id = args.source_commit, args.run_id
+    commit, run_id, scene = args.source_commit, args.run_id, args.scene
+    require(scene in ('n19','n20','n21'), 'unsupported production scene')
     require(isinstance(commit,str) and re.fullmatch(r'[0-9a-f]{40}',commit) and
             type(run_id) is int and run_id>0, 'invalid production run identity')
     expected_env = {
@@ -670,11 +671,11 @@ def promote_directed(args):
         manifest = load(manifest_path)
         require(manifest.get('schema')==DIRECTED_MERGED and manifest.get('mode')=='full' and
                 manifest.get('complete') is True and manifest.get('publicReleaseEligible') is False and
-                manifest.get('scene')=='n19' and manifest.get('layout')=='landscape',
-                'production currently requires the complete N19 landscape director proof')
+                manifest.get('scene')==scene and manifest.get('layout')=='landscape',
+                'production requires the requested complete landscape director proof')
         preflight = preflight_directed_intro(staged, args.input)
         require(preflight.get('status')=='passed' and preflight.get('publicReleaseEligible') is False and
-                preflight.get('scene')=='n19' and preflight.get('source')==manifest['source'] and
+                preflight.get('scene')==scene and preflight.get('source')==manifest['source'] and
                 preflight.get('encodedFrames')==manifest['encodedFrameCount'] and
                 preflight.get('introFrames')==72,
                 'independent joined media preflight mismatch')
@@ -684,13 +685,13 @@ def promote_directed(args):
         manifest['publicReleaseEligible']=True
         save(manifest_path,manifest)
         receipt=dict(schema='arachne-directed-production-v1',status='passed',
-                     scene='n19',layout='landscape',sourceCommit=commit,runId=run_id,
+                     scene=scene,layout='landscape',sourceCommit=commit,runId=run_id,
                      source=manifest['source'],manifestSHA256=sha(manifest_path),preflight=preflight)
         save(staged/'production-proof.json',receipt)
         sums(staged)
         check_sums(staged)
         staged.rename(out)
-    print(f'n19: official director production candidate {run_id} ({commit}), not published')
+    print(f'{scene}: official director production candidate {run_id} ({commit}), not published')
 
 
 def main():
@@ -708,6 +709,7 @@ def main():
     p=sub.add_parser('promote-director')
     for name in ('input','bundle','out'):
         p.add_argument('--'+name,type=Path,required=True)
+    p.add_argument('--scene',choices=['n19','n20','n21'],required=True)
     p.add_argument('--source-commit',required=True)
     p.add_argument('--run-id',type=int,required=True)
     a=cli.parse_args(); {'plan':plan,'shard':shard,'combine':combine,'attach-intro':attach_intro,

@@ -9,6 +9,9 @@ on:
       - .github/workflows/arachne-full-release.yml
       - scripts/arachne_full.py
       - scripts/arachne_native_render.mjs
+      - scripts/arachne_native_detail.mjs
+      - scripts/arachne_detail_preflight.py
+      - tests/test_arachne_detail_preflight.py
       - scripts/arachne_runtime.py
       - scripts/arachne_v8_bundle.py
       - .github/workflows/arachne-directed-preview.yml
@@ -39,7 +42,7 @@ on:
         default: landscape
         options: [landscape, portrait]
       presentation:
-        description: Fixed archive film, or verified N19 full director film with native title orbit
+        description: Fixed archive film, or verified full director film with native title orbit
         type: choice
         default: fixed
         options: [fixed, directed]
@@ -74,13 +77,13 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/master ]]
-          [[ "$SCENE" == n19 && "$MODE" == full && "$LAYOUT" == landscape && "$PUBLISH" == false ]]
+          [[ "$SCENE" =~ ^n(19|20|21)$ && "$MODE" == full && "$LAYOUT" == landscape && "$PUBLISH" == false ]]
 
   directed:
     needs: director-request
     uses: ./.github/workflows/arachne-directed-preview.yml
     with:
-      scene: n19-all-chapters
+      scene: ${{ format('{0}-all-chapters', inputs.scene) }}
       render_all: true
       production: true
 

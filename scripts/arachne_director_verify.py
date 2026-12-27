@@ -600,7 +600,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         crop=pop['sourceCrop'];require(crop==_expected_crop(c['rect'],w,h,crop_margin,tall),'popover source crop mismatch')
         l,t,sw,sh=crop
         ratio=min((c['rect'][2]-c['rect'][0])*rw/sw/(target[2]-target[0]),(c['rect'][3]-c['rect'][1])*rh/sh/(target[3]-target[1]))
-        require(ratio>=1.25,'native detail insufficient projected magnification')
+        require(ratio>=1.25,f'native detail insufficient projected magnification at step {st}, output frame {i}: {ratio:.6f}x')
         magnifications.append(ratio)
         if tr and tr['popupOpacity']==.5:
             ref=tr['fadeReference'];bp=render/ref['baseFile'];op=render/ref['opaqueFile']

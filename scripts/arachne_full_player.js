@@ -114,7 +114,7 @@ function cadence(reset=false,frameTime=v.currentTime){
   const i=at(displayTime());
   // A directed film already encodes the rhythm. Show its verified hold, not
   // another name-based rate or a fabricated representative classification.
-  const baked=bakedTiming&&timingValid?(i?'导演节奏已编码 · 本件 '+(rows[i-1].endFrame-rows[i-1].startFrame)+' 帧 / '+fps+' fps（'+((rows[i-1].endFrame-rows[i-1].startFrame)/fps).toFixed(3)+' 秒）':
+  const baked=bakedTiming&&timingValid?(i?'导演节奏已编码 · '+(data.parts[i-1].annex?'材质派生态 ':'本件 ')+(rows[i-1].endFrame-rows[i-1].startFrame)+' 帧 / '+fps+' fps（'+((rows[i-1].endFrame-rows[i-1].startFrame)/fps).toFixed(3)+' 秒）':
    '导演节奏已编码 · 片头不计入建模步骤'):'';
   const msg=baked|| (smart()?'智能观摩：'+desired+'× · '+pace.reason+'；原片及步骤不变':'');
   if(observeInfo.textContent!==msg)observeInfo.textContent=msg;
@@ -193,7 +193,7 @@ function arm(){if(!valid||switching||!$('practice').checked||v.paused||v.seeking
   armed=b?midpoint(b.end):null;armedKind=b?.kind||'part';return;
  }
  const now=at(v.currentTime),i=now===0?1:now+(v.currentTime>=midpoint(now)-.005?1:0);
- armed=i<=total?midpoint(i):null;armedKind='part';}
+ armed=i<=total?midpoint(i):null;armedKind=data.parts[i-1]?.annex?'material-annex':'part';}
 function maybeStop(t){if(armed===null||v.paused||v.seeking||switching||t<armed-.001)return;
  const target=armed;armed=null;committed=target;committedKind=armedKind;v.pause();v.currentTime=target;status(committedMessage());}
 function play(){if(!valid||switching)return;if(!v.paused){v.pause();return}

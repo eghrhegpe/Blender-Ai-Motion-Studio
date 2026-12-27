@@ -23,7 +23,7 @@ class DirectedProductionTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         root=Path(self.temp.name)
         src=root/'proof'; src.mkdir()
-        self.args=SimpleNamespace(source_commit='a'*40,run_id=123,bundle=src,out=root/'production',input=root/'derived')
+        self.args=SimpleNamespace(scene='n19',source_commit='a'*40,run_id=123,bundle=src,out=root/'production',input=root/'derived')
         self.manifest=dict(schema=bundle.DIRECTED_MERGED,mode='full',complete=True,publicReleaseEligible=False,
                            scene='n19',layout='landscape',source={'archiveSha256':'b'*64},encodedFrameCount=96)
         self.preflight=dict(status='passed',publicReleaseEligible=False,scene='n19',source=self.manifest['source'],
@@ -58,6 +58,20 @@ class DirectedProductionTest(unittest.TestCase):
                          layout='landscape',sourceCommit='a'*40,runId=123,source=self.manifest['source'],
                          manifestSHA256=bundle.sha(self.args.out/'frame-manifest.json'),preflight=self.preflight))
 
+    def test_scene_identity_is_explicit_and_cross_scene_proof_is_rejected(self):
+        for scene in ('n20','n21'):
+            self.args.scene=scene
+            with self.assertRaisesRegex(ValueError,'requested complete'):
+                self.promote()
+            self.write({**self.manifest,'scene':scene})
+            with self.assertRaisesRegex(ValueError,'preflight mismatch'):
+                self.promote()
+            self.promote(preflight={**self.preflight,'scene':scene})
+            self.assertEqual(bundle.load(self.args.out/'production-proof.json')['scene'],scene)
+            import shutil
+            shutil.rmtree(self.args.out)
+            self.write(self.manifest)
+
     def test_no_promotion_from_preview_or_wrong_run(self):
         for k,v in [('GITHUB_ACTIONS','false'),('GITHUB_EVENT_NAME','push'),('GITHUB_REF','refs/heads/feature'),
                     ('GITHUB_WORKFLOW_REF','eghrhegpe/Blender-Ai-Motion-Studio/.github/workflows/arachne-directed-preview.yml@refs/heads/master'),
@@ -69,7 +83,7 @@ class DirectedProductionTest(unittest.TestCase):
     def test_no_smoke_or_existing_candidate_or_incomplete_preflight(self):
         for k,v in [('complete',False),('publicReleaseEligible',True),('scene','n20'),('mode','smoke')]:
             self.write({**self.manifest,k:v})
-            with self.subTest(key=k),self.assertRaisesRegex(ValueError,'complete N19'):
+            with self.subTest(key=k),self.assertRaisesRegex(ValueError,'requested complete'):
                 self.promote()
             self.assertFalse(self.args.out.exists())
         self.write(self.manifest)

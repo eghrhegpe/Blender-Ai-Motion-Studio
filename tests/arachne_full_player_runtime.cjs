@@ -25,30 +25,30 @@ class Video extends Element{
 }
 const semanticSrc=fs.readFileSync(join(__dirname,'../scripts/arachne_native_route.js'),'utf8');
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
-function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false,placement=false,variableTiming=false,badTiming=false,bakedTiming=false}={}){
- const elems={},total=829;const video=new Video(badDuration?38.5:total);
+function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false,placement=false,variableTiming=false,badTiming=false,bakedTiming=false,scene="n19",total=829}={}){
+ const elems={};const video=new Video(badDuration?38.5:total);video.src=scene+"-landscape.mp4";
  if(frameCallback){
   video.requestVideoFrameCallback=f=>{video.frameCallback=f};
   video.present=(t)=>{video.frameCallback(0,{mediaTime:t});};
  }
- const data={totalSteps:total,fps:24,defaultFormat:'landscape',formats:{landscape:{src:'n19-landscape.mp4',width:1280,height:720,download:'landscape.mp4'}},perPartReplayVerified:true,
- chapters:[{index:1,title:'first',start:0,end:250,cue:''},{index:2,title:'second',start:250,end:500,cue:''},{index:3,title:'last',start:500,end:829,cue:''}],
+ const data={totalSteps:total,fps:24,defaultFormat:'landscape',formats:{landscape:{src:scene+'-landscape.mp4',width:1280,height:720,download:'landscape.mp4'}},perPartReplayVerified:true,
+ chapters:[{index:1,title:'first',start:0,end:250,cue:''},{index:2,title:'second',start:250,end:500,cue:''},{index:3,title:'last',start:500,end:total,cue:''}],
  parts:Array.from({length:total},(_,i)=>({name:'part'+(i+1),chapter:i<250?1:i<500?2:3,params:{shape:'cube',size:[1,2,3]},gui:{menu:null},cli:'fixture'}))};
  let cursor=variableTiming?12:0;
- const intervals=Array.from({length:total},(_,i)=>{const startFrame=cursor;cursor+=variableTiming?([36,12,48,6,1][i%5]):24;return {step:i+1,startFrame,endFrame:cursor};});
+ const intervals=Array.from({length:total},(_,i)=>{const startFrame=cursor;cursor+=variableTiming&&!(batches&&i===total-1)?([36,12,48,6,1][i%5]):24;return {step:i+1,startFrame,endFrame:cursor};});
  data.timing={fps:24,complete:true,sourceStart:1,sourceEnd:total,totalSteps:total,introFrameCount:variableTiming?12:0,encodedFrameCount:cursor,steps:intervals};
  if(bakedTiming)data.timing.sourceSchema='arachne-native-v8-directed-merged-v1';
  if(variableTiming&&!badDuration)video.duration=cursor/24;
  if(badTiming)data.timing.steps[2].startFrame++;
- if(both)data.formats.portrait={src:'n19-portrait.mp4',width:720,height:1280,download:'portrait.mp4'};
+ if(both)data.formats.portrait={src:scene+'-portrait.mp4',width:720,height:1280,download:'portrait.mp4'};
  if(batches){
   data.batchNavigation={nativeBatchCount:4,units:[
     {index:1,kind:'native-batch',chapter:1,start:0,end:20,count:20,revision:1,repetitions:[]},
     {index:2,kind:'native-batch',chapter:1,start:20,end:250,count:230,revision:2,repetitions:[]},
     {index:3,kind:'native-batch',chapter:2,start:250,end:500,count:250,revision:3,repetitions:[]},
-    {index:4,kind:'native-batch',chapter:3,start:500,end:828,count:328,revision:4,repetitions:[]},
-    {index:5,kind:'material-annex',chapter:3,start:828,end:829,count:0,revision:null,repetitions:[]}]};
-  data.parts[828]={name:'derived glass',chapter:3,annex:true,params:{affectedPanels:192,opaqueMaterial:{},derivedMaterial:{}}};
+    {index:4,kind:'native-batch',chapter:3,start:500,end:total-1,count:total-501,revision:4,repetitions:[]},
+    {index:5,kind:'material-annex',chapter:3,start:total-1,end:total,count:0,revision:null,repetitions:[]}]};
+  data.parts[total-1]={name:'derived glass',chapter:3,annex:true,params:{affectedPanels:192,opaqueMaterial:{},derivedMaterial:{}}};
  }
  if(observe){data.observationRates=Array.from({length:total},(_,i)=>!noRepetitions&&i>=1&&i<=3?4:1); data.parts[0].gui={menu:['创建','立方体'],dimensionsXYZ_Zup_m:[1,3,2],positionXYZ_Zup_m:[0,0,0]};
   const cli={kind:'part add',part:'part2',input:'micro/002.json',argv:['--json','part','add','--file','state.json','--from','micro/002.json'],sha256:'a'.repeat(64),shell:'arachne --json part add --file state.json --from micro/002.json'};
@@ -151,6 +151,23 @@ function load({badDuration=false,both=false,batches=false,observe=false,frameCal
  assert.deepEqual(fields,['候选尺寸 · Z-up XYZ 1 / 3 / 2 m','候选位置 · Z-up XYZ 0 / 0 / 0 m']);
  assert.match(e.evidence.textContent,/GUI 未核验/);
  v.play();assert.ok(!e.teachingHUD.children.some(x=>x.className==='semantic-placement'));
+}
+// N21's 1505th state is the verified material-import annex, not another
+// model part. Exercise the actual per-part pause path as well as batch mode.
+{
+ const {elems:e,video:v,data}=load({scene:'n21',total:1505,batches:true,observe:true,variableTiming:true,bakedTiming:true});
+ e.practice.checked=true;e.pauseUnit.value='part';e.pauseUnit.onchange();e.practice.onchange();
+ e.stepInput.value='1504';e.go.click();e.play.click();
+ const annex=data.timing.steps.at(-1),mid=(annex.startFrame+annex.endFrame)/48;
+ assert.equal(annex.endFrame-annex.startFrame,24);
+ v.advance(mid+.05);
+ assert.equal(v.paused,true);assert.equal(v.currentTime,mid);
+ assert.match(e.status.textContent,/独立材质派生终态/);assert.doesNotMatch(e.status.textContent,/下一件/);
+ assert.match(e.observeInfo.textContent,/材质派生态 24 帧/);assert.doesNotMatch(e.observeInfo.textContent,/本件/);
+ assert.match(e.evidence.textContent,/独立材质派生 · GUI 未核验/);
+ assert.match(e.teachingHUD.children.map(n=>n.textContent).join(' '),/非新增部件/);
+ assert.ok(!e.teachingHUD.children.some(n=>n.tag==='kbd'||n.className==='semantic-route'));
+ assert.equal(e.next.disabled,true);
 }
 // At 4×, a 250ms timeupdate can cross a complete 1s source state.
 // Only observation mode anticipates the next representative; seeking,

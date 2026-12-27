@@ -135,6 +135,177 @@ class PublishExistingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'native state'):pub.verify_bundle(b,d,self.receipt)
 
     @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe') and shutil.which('node'),'requires ffmpeg/ffprobe/node')
+    def test_directed_material_annex_cli_full_and_hidden_corruption(self):
+        # Synthetic archive identity and PBR, real encoded pixels. The final
+        # capture is material-only; five frames into its hold is neither the
+        # first nor the midpoint of the old sparse check.
+        b,d,m,_,write,v=self.fixture_bundle(2)
+        data=pub.load(d/'steps.json');proof=pub.load(d/'proof.json')
+        data['glassAnnex']=dict(kind='material-transform-not-native-part-add',nodeIndices=[0],
+            opaqueMaterialPbrLinear=dict(roughnessFactor=.5,metallicFactor=0,baseColorFactor=[1,1,1,1]),
+            derivedMaterial=dict(pbrMetallicRoughness=dict(roughnessFactor=.2,metallicFactor=0,baseColorFactor=[.5,.6,.7,1]),
+                extensions={'KHR_materials_transmission':{'transmissionFactor':.9},'KHR_materials_ior':{'ior':1.5}}))
+        pub.save(d/'steps.json',data);shutil.copyfile(d/'steps.json',b/'steps.json')
+        proof.update(scene='n21',stepsSha256=pub.sha(d/'steps.json'))
+        pub.save(d/'proof.json',proof);shutil.copyfile(d/'proof.json',b/'source-proof.json')
+        receipt=dict(self.receipt,scene='n21',artifactName='arachne-v8-n21-full-landscape',tag=f'arachne-full-v8-n21-landscape-{self.commit}')
+        v.unlink();v=b/'n21-full-landscape.mp4'
+        prior=dict(transmission=0,roughness=.5,metalness=0,opacity=1,color=[1,1,1],transparent=False)
+        final=dict(transmission=.9,roughness=.2,metalness=0,opacity=1,color=[.5,.6,.7],transparent=False,ior=1.5)
+        m['frames'].append(dict(m['frames'][-1],step=3,visible=2,node=None,name='玻璃透射材质导入',guiCandidate=False,
+                                glassApplied=True,sourceStateKind='fixed-native-material-annex',file='frames/000003.png'))
+        m.update(scene='n21',schema=pub.DIRECTED_MERGED,range=dict(start=1,end=3),totalSteps=3,renderedSteps=3,
+                renderedDistinctStates=3,frameCount=3,introFrameCount=0,introFrames=[],publicReleaseEligible=True,
+                encodedFrameCount=28,decodedFramesCompared=28,durationSeconds=28/24)
+        m['source']['stepsSha256']=proof['stepsSha256']
+        m.pop('sampledFramesPerState')
+        m['shards'][0].update(decodedFramesCompared=4,directorPreviewSHA256='a'*64,
+                              directorProofSHA256='b'*64,directorCameraPlanSHA256='c'*64)
+        m['shards'].append(dict(range=dict(start=3,end=3),kind='fixed-native-material-annex',
+                               decodedFramesCompared=24,shardProofSHA256='e'*64,
+                               maxMeanAbsoluteRGB8Error=1,manifestSHA256='a'*64,videoSHA256='b'*64))
+        m['samples']=[]
+        for i,f in enumerate(m['frames'],1):
+            start,end=((0,2),(2,4),(4,28))[i-1]
+            path=b/f'sample-{i:06d}.png';path.unlink(missing_ok=True)
+            subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i',f'color={"teal" if i<3 else "gold"}:size=1280x720',
+                            '-frames:v','1','-threads','1',str(path)],check=True)
+            f.update(startFrame=start,endFrame=end,glassObjects=1,glassMaterial=[final if i==3 else prior],sha256=pub.sha(path))
+            m['samples'].append(dict(step=i,file=path.name,sha256=f['sha256'],startFrame=start,endFrame=end))
+        frames=self.root/'encode';frames.mkdir()
+        def encode(bad=False):
+            for i in range(28):
+                step=1 if i<2 or (bad and i==9) else 2 if i<4 else 3
+                shutil.copyfile(b/f'sample-{step:06d}.png',frames/f'{i:06d}.png')
+            subprocess.run(['ffmpeg','-v','error','-y','-framerate','24','-start_number','0','-i',
+                            str(frames/'%06d.png'),'-c:v','libx264','-bf','0','-threads','1','-pix_fmt','yuv420p',str(v)],check=True)
+            m['video']=dict(file=v.name,bytes=v.stat().st_size,sha256=pub.sha(v));write(m)
+        encode()
+        with self.assertRaisesRegex(ValueError,'material annex requires formal native intro'):
+            pub.verify_bundle(b,d,receipt)
+        # Register a 72-frame title prefix (synthetic source/capture receipt,
+        # real FFmpeg media), independently retained source index, then compare
+        # actual offsets after the intro via the production CLI.
+        data.update(scene='n21',renderCamera=dict(projection='perspective'))
+        for step in data['steps']:step['teaching']=dict(geometry=dict(triangles=12))
+        pub.save(d/'steps.json',data);shutil.copyfile(d/'steps.json',b/'steps.json')
+        proof.update(schema='arachne-full-derived-v1',allNonDerivedNumericPBRVerified=True,
+                     individualHistoricalFramesAvailable=False,chapters=1,stepsSha256=pub.sha(d/'steps.json'),
+                     nativeRenderMetadata=dict(editableManifestSha256='e'*64,registrationSha256='f'*64))
+        pub.save(d/'proof.json',proof);shutil.copyfile(d/'proof.json',b/'source-proof.json')
+        m['source']['stepsSha256']=proof['stepsSha256']
+        index=dict(schema='arachne-native-chapter-index-v1',complete=False,sourceStepsSha256=proof['stepsSha256'],
+                   glbSha256=proof['glbSha256'],sourceTotalSteps=3,entries=[
+                       dict(kind='director',start=1,end=2,encodedFrameCount=4,
+                            planFile='chapter-000001-000002.json',planSha256='c'*64),
+                       dict(kind='fixed-native-material-annex',start=3,end=3,encodedFrameCount=24,
+                            planFile=None,planSha256=None)])
+        pub.save(b/'chapter-index.json',index)
+        (d/'chapter-plans').mkdir()
+        shutil.copyfile(b/'chapter-index.json',d/'chapter-plans/chapter-index.json')
+        body=dict(m,publicReleaseEligible=False,encodingPolicy='proof-cfr-no-b-v1',
+                  presentationClock=dict(kind='verified-chapter-index-v1',chapterIndexSha256=pub.sha(b/'chapter-index.json'),
+                                       startFrame=0,endFrame=28,totalFrames=28))
+        prefix=self.root/'intro.mp4';old=self.root/'body.mp4'
+        subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','color=gold:size=1280x720:rate=24:duration=3',
+                        '-c:v','libx264','-threads','1','-preset','ultrafast','-bf','0','-an',str(prefix)],check=True)
+        source=dict(sourceKind='registered-scene',registeredScene='n21',sourceDerivedProofSha256=pub.sha(d/'proof.json'),
+                    sourceStepsSha256=body['source']['stepsSha256'],sourceGLBSha256=body['source']['glbSha256'],
+                    sourceArchiveSha256=body['source']['archiveSha256'])
+        geo=dict(geometryUnchanged=True,before=dict(sha256='9'*64,meshes=2,triangles=24),after=dict(sha256='9'*64,meshes=2,triangles=24))
+        rows=[];claims=[];intro_frames=[]
+        for i in range(72):
+            nh=hashlib.sha256(f'native {i}'.encode()).hexdigest();ch=hashlib.sha256(f'composite {i}'.encode()).hexdigest()
+            a=-7.5+15*i/71;rows.append(dict(index=i,angleDegrees=a,sha256=nh))
+            claims.append(dict(index=i,actualYawDegrees=a,nativeCaptureSha256=nh,compositeSha256=ch))
+            intro_frames.append(dict(file=f'intro-frames/{i+1:06d}.png',startFrame=i,endFrame=i+1,
+                                     nativeCaptureSha256=nh,sha256=ch))
+        capture=dict(schema='bams-arachne-native-intro-capture-v1',status='passed',frames=72,fps=24,seconds=3,
+                     sourceCamera=data['renderCamera'],geometry=geo,rows=rows,registeredParts=2,registeredChapters=1,
+                     sourceEditableManifestSha256='e'*64,sourceRegistrationSha256='f'*64,
+                     nativeRuntime=dict(version='0.4.0',sourceDirty=False,sourceCommit='33470d940a1320e71ec06b82cf1d9b911e504a4d'),
+                     nativeCliSha256='12145fec7310932343bb18101501071d2fd2ee3d21b5321cbd77c932eb7b68cf',**source)
+        pub.save(b/'intro-capture-report.json',capture)
+        hero=dict(schema='bams-arachne-hero-intro-v1',status='passed',frames=72,fps=24,seconds=3,
+                  captureReportSha256=pub.sha(b/'intro-capture-report.json'),v8GitBlob=pub.V8_BLOB,geometryInvariant=geo,
+                  distinctNativeCaptures=72,decodedParity=dict(samples=72,maxRGB8MAE=1,threshold=8),proof=claims,**source)
+        pub.save(b/'intro-report.json',hero)
+        def join():
+            body['video']=dict(file=v.name,bytes=v.stat().st_size,sha256=pub.sha(v))
+            raw_body=subprocess.check_output(pub.thumbnail_args(v,1280,720,True)[0])
+            body['decodedThumbnailSHA256']=hashlib.sha256(raw_body).hexdigest()
+            pub.save(b/'body-manifest.json',body)
+            v.replace(old);concat=self.root/'concat.txt'
+            concat.write_text(f"file '{prefix}'\nduration 3\nfile '{old}'\nduration {28/24:.9f}\n")
+            subprocess.run(['ffmpeg','-v','error','-f','concat','-safe','0','-i',str(concat),'-c','copy',str(v)],check=True)
+            ih,bh,jh=pub.decoded_intro_body(v,1280,720,72,28)
+            cover=b/'cover-frame0.png';cover.unlink(missing_ok=True)
+            subprocess.run(['ffmpeg','-v','error','-i',str(v),'-frames:v','1',str(cover)],check=True)
+            def shift(rows):return [dict(x,startFrame=x['startFrame']+72,endFrame=x['endFrame']+72) for x in rows]
+            joined=dict(body,introFrameCount=72,introFrames=intro_frames,encodedFrameCount=100,decodedFramesCompared=100,
+                    durationSeconds=100/24,decodedThumbnailSHA256=jh,frames=shift(body['frames']),samples=shift(body['samples']),
+                    video=dict(file=v.name,sha256=pub.sha(v),bytes=v.stat().st_size),
+                    introProof=dict(bodyManifestSha256=pub.sha(b/'body-manifest.json'),bodyVideoSha256=body['video']['sha256'],
+                        introReportSha256=pub.sha(b/'intro-report.json'),captureReportSha256=pub.sha(b/'intro-capture-report.json'),
+                        introDecodedSha256=ih,bodyDecodedSha256=bh,joinedDecodedSha256=jh,
+                        coverFrame=0,coverSha256=pub.sha(cover),maxRGB8MAE=1))
+            write(joined)
+            return joined
+        joined=join()
+        result=pub.preflight_directed_intro(b,d)
+        self.assertEqual(result['materialAnnexAllFrames']['samplesDecoded'],24)
+        self.assertEqual(result['materialAnnexAllFrames']['startFrame'],76)
+        self.assertEqual(result['materialAnnexAllFrames']['endFrame'],100)
+        formal=dict(joined,publicReleaseEligible=True)
+        def production(manifest=formal, report=result):
+            write(manifest)
+            r=dict(schema=pub.PRODUCTION_SCHEMA,status='passed',scene='n21',layout='landscape',
+                   sourceCommit=self.commit,runId=self.run_id,source=manifest['source'],
+                   manifestSHA256=pub.sha(b/'frame-manifest.json'),preflight=report)
+            pub.save(b/pub.PRODUCTION_PROOF,r);sums(b)
+        production()
+        rp=self.root/'receipt.json';out=self.root/'proof.json';pub.save(rp,receipt)
+        cmd=[sys.executable,str(Path(pub.__file__)),'verify','--bundle',str(b),'--derived',str(d),
+             '--receipt',str(rp),'--out',str(out)]
+        subprocess.run(cmd,check=True)
+        row=pub.load(out);self.assertEqual(row['encodedFrameCount'],100)
+        media_cmd=[sys.executable,str(Path(pub.__file__).with_name('arachne_publish_media.py')),
+                   '--bundle',str(b),'--proof',str(out)]
+        subprocess.run(media_cmd,check=True)
+        self.assertEqual(pub.load(out)['retainedSampleMediaParity']['materialAnnexAllFrames']['samplesDecoded'],24)
+        for key,value in [('kind','director'),('shardProofSHA256',None),('maxMeanAbsoluteRGB8Error',6.01),
+                          ('directorCameraPlanSHA256','d'*64),('decodedFramesCompared',23)]:
+            wrong=copy.deepcopy(formal);wrong['shards'][-1][key]=value;production(wrong)
+            with self.subTest(key=key),self.assertRaisesRegex(ValueError,'material annex'):
+                pub.verify_bundle(b,d,receipt)
+        # A PBR lie mirrored in body and joined manifests cannot bypass
+        # the publisher's independent archived-material verification.
+        wrong_body=copy.deepcopy(body);wrong_body['frames'][-1]['glassMaterial'][0]['transmission']=.1
+        pub.save(b/'body-manifest.json',wrong_body)
+        wrong=copy.deepcopy(formal);wrong['frames'][-1]['glassMaterial'][0]['transmission']=.1
+        wrong['introProof']['bodyManifestSha256']=pub.sha(b/'body-manifest.json')
+        production(wrong)
+        with self.assertRaisesRegex(ValueError,'glass PBR'):
+            pub.verify_bundle(b,d,receipt)
+        pub.save(b/'body-manifest.json',body)
+        # A single wrong frame precedes the old middle and follows the first.
+        # Recompute both body/joined thumbnail digests and every transport hash.
+        (b/pub.PRODUCTION_PROOF).unlink()
+        encode(bad=True)
+        corrupted=join()
+        with self.assertRaisesRegex(ValueError,'material annex decoded video differs at frame 81'):
+            pub.preflight_directed_intro(b,d)
+        production(dict(corrupted,publicReleaseEligible=True))
+        with self.assertRaisesRegex(ValueError,'material annex decoded video differs at frame 81'):
+            pub.verify_bundle(b,d,receipt)
+        row.update(video=corrupted['video'],manifestSHA256=pub.sha(b/'frame-manifest.json'),
+                   checksumManifestSHA256=pub.sha(b/'SHA256SUMS'))
+        pub.save(out,row)
+        run=subprocess.run(media_cmd,text=True,capture_output=True)
+        self.assertNotEqual(run.returncode,0)
+        self.assertIn('material annex decoded video differs at frame 81',run.stderr)
+
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe') and shutil.which('node'),'requires ffmpeg/ffprobe/node')
     def test_directed_intro_read_only_preflight_never_publication(self):
         # Synthetic source/capture receipts; real FFmpeg clips and decoded pixels.
         # This proves the media/retained-contract check, not native geometry.

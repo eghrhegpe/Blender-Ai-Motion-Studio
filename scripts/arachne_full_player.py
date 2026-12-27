@@ -135,8 +135,12 @@ def navigation(row, manifest_path, steps_path):
         cursor = end
     require(cursor == len(steps), "chapter ranges do not cover all parts")
     if annex:
+        # The final native material import is an independent fixed one-second
+        # state, not a director repetition or another hand-modeled part.
+        final_span = timing["steps"][-1]
         require(annex["kind"] == "material-transform-not-native-part-add"
                 and annex["chapter"] == len(spec["chapters"])
+                and final_span["endFrame"] - final_span["startFrame"] == timing["fps"]
                 and all(f["step"] == total and f["visible"] == len(steps)
                         and f["node"] is None and f["glassApplied"] is True and f["hasHistoricalKeys"] is False
                         for f in frames_by_step[-1]),
