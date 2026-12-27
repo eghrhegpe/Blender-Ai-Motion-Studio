@@ -216,7 +216,9 @@ Arachne 官方 CLI）或 `Blender`，取不到依据时写 `程序化`。标签�
 
 旧的 `arachne/index.html` 保留为历史地址的索引：只列出三件作品并指到各自详情页，不再承载第二份播放器、下载与证据说明，避免同一个作品出现两套内容。历史链接 `arachne/index.html#n19` 仍能落到对应作品条目。
 
-播放器不重做：详情页用 iframe 载入 `docs/media/arachne/<id>/embed.html`，它是既有 `docs/media/arachne/<id>/view.html`（Studio 主题、章节导航、参数面板）去掉页头后的同一份派生结果，脚本、相对媒体路径与 `view.html` 完全一致。`view.html` 保留可单独打开，其页首与页内回链都指向该件详情页。视频不是 GUI 录屏，原生 CLI 批次和 GUI 实证的范围逐件写在各自详情页，模板不会把三件的结论合并成一句。
+播放器不重做：详情页用 iframe 载入 `docs/media/arachne/<id>/embed.html`，它是既有 `docs/media/arachne/<id>/view.html`（Studio 主题、章节导航、参数面板）去掉页头后的同一份派生结果，脚本、相对媒体路径与 `view.html` 完全一致。`view.html` 保留可单独打开，其页首与页内回链都指向该件详情页。
+
+画幅：归档播放器是竖屏优先（`player.html` 的 `portrait.mp4` 与 `player.js` 的 `format='portrait'` 同时打进 tutorial.zip，改它就要动离线包与 SHA-256），所以派生层不写第二套切源逻辑，只在 `arachne/scene-player.js` 里于容器宽度 ≥900px 时点一次归档自己的「横屏」按钮；之后仍由 `竖屏 / 横屏` 按钮决定。iframe 高度据此分档：≥900 用 640（帧宽上限 960），761–899 用 900，≤760 保持竖屏用 860，≤360 用 940，数值为实测出来的贴合高度。视频不是 GUI 录屏，原生 CLI 批次和 GUI 实证的范围逐件写在各自详情页，模板不会把三件的结论合并成一句。
 
 发布物和源码许可请见 LICENSE-SCOPE.md；Arachne 上游链接保留在详情页。
 

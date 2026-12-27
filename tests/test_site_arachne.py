@@ -87,6 +87,21 @@ class ArachneGalleryTests(SiteBuildCase):
         self.assertIn("gui-practice.zip", files["arachne/n21/index.html"].decode())
         self.assertNotIn("gui-practice.zip", files["arachne/n19/index.html"].decode())
 
+    def test_wide_containers_start_in_landscape_through_the_archive_button(self):
+        files = site_build.build(ROOT, use_releases=False)
+        js = files["arachne/scene-player.js"].decode()
+        # 竖屏是归档播放器的默认值，改它要动 tutorial.zip；宽容器只在加载时点一次归档的「横屏」。
+        self.assertIn("matchMedia('(min-width:900px)')", js)
+        self.assertIn("landscapeButton.click()", js)
+        data = json.loads((ROOT / site_arachne.CATALOG).read_text(encoding="utf-8"))
+        for item in data["works"]:
+            base = f"{site_arachne.ASSET_ROOT}/{item['id']}/"
+            self.assertIn('src="portrait.mp4"', files[base + "player.html"].decode())
+            for name in ("view", "embed"):
+                html = files[f"{base}{name}.html"].decode()
+                self.assertIn('id="l"', html)
+                self.assertIn('id="sceneChapter"', html)
+
     def test_embed_page_refuses_to_guess_the_header(self):
         with self.assertRaisesRegex(ValueError, "missing studio header"):
             arachne_scene_presentation.embed_page("<main>no header</main>", "t")

@@ -22,3 +22,14 @@
  for(const event of ['loadedmetadata','timeupdate','seeked']) v.addEventListener(event,sync);
  sync();
 })();
+
+// 归档播放器是竖屏优先：player.html 的视频源写死 portrait.mp4，player.js 里 format='portrait'，
+// 而这套文件同时打进 tutorial.zip，动它就要改离线包和 SHA-256。宽容器里竖屏只是中间一条画面，
+// 所以这里按容器宽度选一次画幅；之后用户点「竖屏 / 横屏」仍以归档播放器自己的 switchFormat 为准。
+(() => {
+ const landscapeButton=document.getElementById('l'), video=document.getElementById('video');
+ if(!landscapeButton||!video)return;
+ if(typeof format==='undefined'||format!=='portrait')return;
+ if(!matchMedia('(min-width:900px)').matches)return;
+ landscapeButton.click();
+})();
