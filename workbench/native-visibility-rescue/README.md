@@ -22,3 +22,17 @@ original wide camera.
 python workbench/native-visibility-rescue/rescue_camera.py derived/n19 anchor-probe/ candidates.json
 python workbench/native-visibility-rescue/test_rescue.py
 ```
+
+## 2026-12-27: the missing 11 are covered by a registered chapter view
+
+The offline candidates above never settled 485 (it has none). The registered
+`n19-side-bookcase-v1` chapter view does: it cuts once at step 421 to
+`eye=[1.55,2.5,1.75]`, `target=[-2.5,1.36,0.2]`, and the side-cabinet segment
+raycasts the display pixel center instead of a part vertex. A full native
+re-render of 255–544 (2348 captures) leaves `missingRepresentativeSteps` empty
+and passes 75 independent ray queries, including 485/539/541.
+
+This does not retire the offline tool: it still answers "which cameras could
+see the part" before anything is re-rendered, and it stays proof-ineligible.
+The verified result, the 11 landing points and the reproduction commands are in
+[docs/N19-BOOKCASE-CAMERA-RESCUE.md](../../docs/N19-BOOKCASE-CAMERA-RESCUE.md).
