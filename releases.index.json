@@ -12663,6 +12663,102 @@
       },
       "course_sha256": "4f888e37db12ecd18a4bf48d90be42607721d93c5048fd1aa5b702532f0d658b",
       "publication_kind": "procedural"
+    },
+    {
+      "course": "quarry-procedural",
+      "version": "V3",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-quarry-procedural-V3"
+      },
+      "assets": {
+        "course.json": {
+          "sha256": "4f888e37db12ecd18a4bf48d90be42607721d93c5048fd1aa5b702532f0d658b",
+          "size": 5556
+        },
+        "events.json": {
+          "sha256": "0ba9c801b637011c1117a6d9dd7cf4d899b111076696dcea8ca227c53e91be73",
+          "size": 1182034
+        },
+        "index.html": {
+          "sha256": "1a3a73067049e8f4c98f4ff564765d632a0e6ddf647956c39c7ccb9020214e4c",
+          "size": 1081751
+        },
+        "intro-binding.json": {
+          "sha256": "1d649cd427d31dd3f7f9e5967402b9436e736c67acb452468ea258127e9672ea",
+          "size": 584
+        },
+        "lesson-geometry.mp4": {
+          "sha256": "a0764c4d814fd4ac61b795654a5e82c58ec7dd682dfa3a6ddff5ef14745ecd0f",
+          "size": 909628
+        },
+        "lesson-intro.mp4": {
+          "sha256": "5aa2a6c25952e80893a8f110dbe4a5f5da5dcf72db2be68be02dab4581b0aeee",
+          "size": 1016384
+        },
+        "lesson.mp4": {
+          "sha256": "7d8756a8b921df7b8c849a79f3a73ef03db27cc8f40d7d13ad0caf5c1f50ae8f",
+          "size": 1860423
+        },
+        "poster.webp": {
+          "sha256": "3561570cb5ecaa553f0efc2625ddb715147fe48a765720bb59346fc559edb3e1",
+          "size": 181664
+        },
+        "poster.webp.json": {
+          "sha256": "3a4b44f64b9d667a047e51f469f72924a302b96a7a13179a230e38c456508bd8",
+          "size": 482
+        },
+        "recovery.json": {
+          "sha256": "94ae341a123de101ba08879ad84d6d4c4edff27ebadc07532afe04364ea3c314",
+          "size": 1767
+        },
+        "source-evidence.zip": {
+          "sha256": "28b0ff33f80e2fa2e28840437a5181e1b400927496254a9ec333e32d6c38d944",
+          "size": 73436
+        },
+        "source.py": {
+          "sha256": "ba1226aea2631c1a389d67f20f4c9a32dcf0c0805dc43b80861f64b6a0e139ad",
+          "size": 5825
+        },
+        "timeline.json": {
+          "sha256": "a069b933ef3babb89ac8d770bab5e187c0a4d4b51286768823cccf9916b758af",
+          "size": 38776
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson-geometry.mp4",
+        "intro": "lesson-intro.mp4",
+        "poster": "poster.webp"
+      },
+      "attachments": [
+        "course.json",
+        "events.json",
+        "intro-binding.json",
+        "poster.webp.json",
+        "recovery.json",
+        "source-evidence.zip",
+        "source.py",
+        "timeline.json"
+      ],
+      "publication_kind": "procedural",
+      "course_sha256": "4f888e37db12ecd18a4bf48d90be42607721d93c5048fd1aa5b702532f0d658b",
+      "intro_frames": 90,
+      "intro_source_sha256": "a0764c4d814fd4ac61b795654a5e82c58ec7dd682dfa3a6ddff5ef14745ecd0f",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "quarry-procedural",
+        "release": "V3",
+        "sourceVideoSha256": "5aa2a6c25952e80893a8f110dbe4a5f5da5dcf72db2be68be02dab4581b0aeee",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, full-frame contain 16:9, pad RGB 14,20,24",
+        "coverSha256": "3561570cb5ecaa553f0efc2625ddb715147fe48a765720bb59346fc559edb3e1",
+        "pixelSha256": "3ce0d0489b82ee68b4b76dae5250b4085cb4749a64b04741c910d65067c4be02"
+      }
     }
   ],
   "arachne_full": [
