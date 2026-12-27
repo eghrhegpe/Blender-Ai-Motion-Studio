@@ -481,7 +481,8 @@ class BatchWorkflowContractTest(unittest.TestCase):
         self.assertIn("uses: ./.github/workflows/course-release.yml", text)
         self.assertIn('dispatch_pages: "false"', text)
         self.assertIn("Publish finished courses incrementally", text)
-        self.assertIn("contents/releases.index.json?ref=master", text)
+        self.assertIn('def manifest_sha(ref="master")', text)
+        self.assertIn('baseline = manifest_sha(os.environ["SOURCE_SHA"])', text)
         self.assertIn("needs.rolling-pages.result != 'success'", text)
         self.assertEqual(text.count("actions/workflows/pages.yml/dispatches"), 2)
         self.assertNotIn("gh workflow run course-release.yml", text)
@@ -522,6 +523,42 @@ class BatchWorkflowContractTest(unittest.TestCase):
                 with patch("urllib.request.urlopen", return_value=response(status, body)):
                     with self.assertRaises(json.JSONDecodeError):
                         ns["api"]("/manifest")
+
+    def test_rolling_pages_detects_registration_before_coordinator_start(self):
+        import io
+        import os
+        import textwrap
+        from unittest.mock import patch
+        text = (ROOT / ".github/workflows/course-production.yml").read_text(encoding="utf-8")
+        rolling = text.split("\n  rolling-pages:", 1)[1].split("\n  refresh-pages:", 1)[0]
+        code = textwrap.dedent(rolling.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
+        source_sha = "a" * 40
+        env = {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "42", "GH_TOKEN": "test",
+               "SOURCE_SHA": source_sha, "MATRIX": json.dumps({"include": [{"course": "cup", "version": "V2"}]})}
+        for changed in (False, True):
+            calls = []
+            def request(req, timeout):
+                calls.append((req.get_method(), req.full_url))
+                url = req.full_url
+                if req.get_method() == "POST":
+                    body, status = None, 204
+                elif "contents/releases.index.json" in url:
+                    body, status = {"sha": "b" * 40 if changed and url.endswith("ref=master") else "c" * 40}, 200
+                elif "/jobs?" in url:
+                    body, status = {"jobs": [{"name": "Release cup V2", "status": "completed", "conclusion": "success"}]}, 200
+                elif "pages.yml/runs" in url:
+                    body, status = {"workflow_runs": []}, 200
+                else:
+                    self.fail(f"Unexpected request: {url}")
+                stream = io.BytesIO(json.dumps(body).encode() if body is not None else b"")
+                stream.status = status
+                return stream
+            with self.subTest(changed=changed), patch.dict(os.environ, env), \
+                    patch("urllib.request.urlopen", side_effect=request), \
+                    patch("time.sleep", side_effect=AssertionError("unexpected extra watch loop")):
+                exec(compile(code, "rolling-pages", "exec"), {})
+            self.assertEqual(sum(method == "POST" for method, _ in calls), int(changed))
+            self.assertTrue(calls[0][1].endswith("ref=" + source_sha))
 
     def test_rolling_pages_waits_for_all_matrix_waves(self):
         import ast

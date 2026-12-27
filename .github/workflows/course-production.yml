@@ -180,6 +180,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           MATRIX: ${{ needs.plan.outputs.matrix }}
+          SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -241,9 +242,9 @@ jobs:
                   if r["status"] in ("queued", "in_progress", "waiting", "pending")
               ]
 
-          def manifest_sha():
+          def manifest_sha(ref="master"):
               return api(
-                  f"/repos/{repo}/contents/releases.index.json?ref=master"
+                  f"/repos/{repo}/contents/releases.index.json?ref={ref}"
               )["sha"]
 
           def dispatch_pages():
@@ -253,7 +254,9 @@ jobs:
                   payload={"ref": "master"},
               )
 
-          baseline = manifest_sha()
+          # The coordinator may start after a fast Release has already registered.
+          # Compare against the frozen planning checkout, not moving master.
+          baseline = manifest_sha(os.environ["SOURCE_SHA"])
           last_dispatched = baseline
           pending_sha = baseline
           pending_since = 0.0
