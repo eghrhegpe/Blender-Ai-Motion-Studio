@@ -25,6 +25,11 @@
       "id": "procedural",
       "title": "程序化",
       "description": "代码或节点一次生成成百上千个部件，讲的是生成规则与规模，不是快捷键"
+    },
+    {
+      "id": "mechanical",
+      "title": "机械零件",
+      "description": "从尺寸链与真实尺度起形，练基准、实体结构和装配"
     }
   ]
 }

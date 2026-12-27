@@ -1090,6 +1090,15 @@
       "evidence": [
         "Git author 是自声明的公开提交署名；不能证明实际操作的 AI、具体模型或人类身份。历史创作者未登记。"
       ]
+    },
+    "bench-flange": {
+      "creators": [],
+      "contributors": [],
+      "evidence": [
+        "workbench/benchmark-to-tutorial/replay/trace.json：项目自行执行的九次 Blender operator 调用与顶点、面绕序记录。",
+        "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/workbench-generated-817cbd3",
+        "参考公开机械题的尺寸关系自行重建毛坯；不是参赛作品或真实键鼠录制。原创作者和具体模型未登记。"
+      ]
     }
   }
 }

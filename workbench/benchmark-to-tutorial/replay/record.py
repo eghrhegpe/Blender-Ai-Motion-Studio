@@ -1,10 +1,15 @@
 """Capture our Blender solution to the bare flange, then annotate a BAMS lesson."""
+import argparse
 import json
 from pathlib import Path
 import sys
 import bpy
 
 here = Path(__file__).resolve().parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--out", type=Path, required=True, help="new evidence directory; never overwrite the formal course")
+args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+args.out.mkdir(parents=True, exist_ok=False)
 sys.path.insert(0, str(here.parents[1] / "op-recorder"))
 import recorder
 from trace_to_lesson import lesson_from_trace
@@ -46,5 +51,6 @@ titles = [
 for row, title in zip(chapter["steps"], titles, strict=True):
     row["title"] = title
 
-for name, data in [('trace',payload),('flange',lesson)]:
-    (here/f'{name}.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+canonical = json.loads((here.parents[2] / "courses/bench-flange/bench-flange.json").read_text(encoding="utf8"))
+assert chapter["steps"] == canonical["chapters"][0]["steps"], "recorded operations diverged from the formal course"
+(args.out / "trace.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
