@@ -60,3 +60,50 @@ def write_worksheet(out, *, title, eyebrow, intro, cases, stages, notes, origina
     import re
     page=re.sub(r"__(TITLE|EYEBROW|INTRO|NOTES|ORIGINAL|DATA)__",lambda m:values[m[1]],TEMPLATE)
     (Path(out)/"index.html").write_text(page,encoding="utf8")
+
+
+def bind_sampled_cases(result,out,specs,caps,stats,describe,*,include_hero=False):
+    """Copy paired real native states after checking their common-camera evidence.
+
+    Source-specific replay and geometry validation must run before this helper.
+    The row describer receives actual recorded operation, not a claimed command.
+    """
+    import hashlib, shutil
+    def sha(b):return hashlib.sha256(b).hexdigest()
+    def require(ok,message):
+        if not ok:raise ValueError(message)
+    require(len(specs)==len(caps)==2 and caps[0]["runtime"]==caps[1]["runtime"]
+            and caps[0]["cameraPlan"]["camera"]==caps[1]["cameraPlan"]["camera"]
+            and caps[0]["focusBounds"]==caps[1]["focusBounds"]==stats["focusBounds"],"comparison cameras/bounds differ")
+    result=Path(result);out=Path(out);out.mkdir(parents=True,exist_ok=False);cases=[]
+    focus=caps[0]["rows"][0]["focusDetail"]["camera"]
+    for (name,directory,label,indices,recipe,recipefile),cap in zip(specs,caps,strict=True):
+        root=result/name;dest=out/directory;dest.mkdir();(dest/"frames").mkdir();(dest/"checkpoints").mkdir()
+        r=json.loads((root/"replay.json").read_text())
+        require(json.loads((result/"source"/recipefile).read_text())==recipe,"worksheet downloadable recipe differs")
+        require(cap["scope"]=="selected real states only; full replay retained"
+                and cap["sampleIndices"]==[i for i in indices if i is not None]
+                and cap["sourceGLBSha256"]==r["sourceGLBSha256"]==sha((root/"final.glb").read_bytes())
+                and [f["index"] for f in cap["rows"]]==cap["sampleIndices"],"actual sampled captures differ")
+        rec={f["index"]:f for f in cap["rows"]};rows=[]
+        for i in indices:
+            if i is None:rows.append(None);continue
+            f=rec[i];rr=r["rows"][i-1];detail=f["focusDetail"];cp=root/f"checkpoints/{i:03}.glb"
+            require(rr["index"]==i and f["inputSha256"]==detail["inputSha256"]==rr["sha256"]==sha(cp.read_bytes())
+                    and detail["camera"]==focus and detail["restoredSha256"]==f["nativeCaptureSha256"]
+                    and detail["worldBounds"]==stats["focusBounds"],"focus/checkpoint binding differs")
+            for entry,digest in ((f,f["nativeCaptureSha256"]),(detail,detail["sha256"])):
+                require(Path(entry["file"]).name==entry["file"],"unsafe capture path")
+                file=root/"native"/entry["file"];require(sha(file.read_bytes())==digest,"capture bytes differ")
+                shutil.copyfile(file,dest/"frames"/entry["file"])
+            shutil.copyfile(cp,dest/"checkpoints"/cp.name)
+            op=rr["operation"];label_,params,text=describe(name,i,op)
+            rows.append({"state":i,"label":label_,"parameters":params,"triangles":f["triangleCount"],
+                         "frame":f["file"],"detail":detail["file"],"source":[text]})
+        for filename in ("final.arcd","final.glb","replay.json","native-history.json","report.json")+(("hero.png",) if include_hero else ()):
+            shutil.copyfile(root/filename,dest/filename)
+        shutil.copyfile(root/"native/capture.json",dest/"capture.json")
+        shutil.copyfile(result/"source"/recipefile,dest/"recipe.json")
+        cases.append({"directory":directory,"label":label,"sourceHref":directory+"/recipe.json","sourceLabel":"完整原生配方（JSON）","rows":rows})
+    shutil.copyfile(result/"experiment-result.json",out/"experiment-result.json")
+    return cases

@@ -67,3 +67,44 @@ class FanRadialTransfer(unittest.TestCase):
         self.assertEqual(radial_clearance(seed,obstacle),0)
         obstacle[:,:,2]+=0.02
         self.assertAlmostEqual(radial_clearance(seed,obstacle),20)
+
+class LampFluteTransfer(unittest.TestCase):
+    def test_coupled_profile_and_inward_shell(self):
+        import copy,math
+        from lamp_flute_transfer import source,derive,profile,TUBE_SCALE
+        _,old,_,_=source();new=derive(old);trial=derive(old,tube_scale=1.)
+        self.assertEqual(len(new),37)
+        self.assertEqual([i+1 for i,(a,b) in enumerate(zip(old,new)) if a!=b],[22,27])
+        self.assertEqual([p for _,p in old[21]["moves"] if p[1]>0],[p for _,p in new[21]["moves"] if p[1]>0])
+        self.assertEqual(new[:26],trial[:26])
+        self.assertEqual(profile([.176,-.078,0]),[.186,-.078,0])
+        self.assertAlmostEqual(profile([.179,0,0],tube_scale=TUBE_SCALE)[0],.1893)
+        for k,key,value in ((22,"parts",[]),(23,"mm",4),(26,"moves",[]),(21,"node",6)):
+            bad=copy.deepcopy(old);bad[k][key]=value
+            with self.assertRaises(ValueError):derive(bad)
+
+    def test_sample_binding_rejects_tampered_frame(self):
+        import hashlib
+        from native_transfer_worksheet import bind_sampled_cases
+        def h(b):return hashlib.sha256(b).hexdigest()
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/"source").mkdir();recipe=[{"type":"loft","node":0}]
+            specs=[];caps=[]
+            for name in ("a","b"):
+                case=root/name;case.mkdir();(case/"checkpoints").mkdir();(case/"native").mkdir()
+                for file in ("final.arcd","final.glb","report.json","native-history.json"):(case/file).write_bytes(b"model")
+                (case/"checkpoints/001.glb").write_bytes(b"model")
+                (case/"native/w.png").write_bytes(b"wide");(case/"native/d.png").write_bytes(b"detail")
+                (root/"source"/(name+".json")).write_text(json.dumps(recipe))
+                (case/"replay.json").write_text(json.dumps({"sourceGLBSha256":h(b"model"),"rows":[{"index":1,"sha256":h(b"model"),"operation":recipe[0]}]}))
+                cap={"runtime":{"version":"0.4.0"},"cameraPlan":{"camera":{"view":1}},"focusBounds":[[-1,-1,-1],[1,1,1]],
+                     "scope":"selected real states only; full replay retained","sampleIndices":[1],"sourceGLBSha256":h(b"model"),
+                     "rows":[{"index":1,"inputSha256":h(b"model"),"nativeCaptureSha256":h(b"wide"),"file":"w.png","triangleCount":1,
+                       "focusDetail":{"camera":{"view":2},"inputSha256":h(b"model"),"restoredSha256":h(b"wide"),"worldBounds":[[-1,-1,-1],[1,1,1]],"file":"d.png","sha256":h(b"detail")}}]}
+                (case/"native/capture.json").write_text(json.dumps(cap));caps.append(cap);specs.append((name,name,name,[1,None],recipe,name+".json"))
+            stats={"focusBounds":[[-1,-1,-1],[1,1,1]]};(root/"experiment-result.json").write_text(json.dumps(stats))
+            desc=lambda n,i,o:("真实",[],o["type"])
+            result=bind_sampled_cases(root,root/"ok",specs,caps,stats,desc)
+            self.assertIsNone(result[0]["rows"][1])
+            (root/"b/native/d.png").write_bytes(b"tampered")
+            with self.assertRaises(ValueError):bind_sampled_cases(root,root/"bad",specs,caps,stats,desc)

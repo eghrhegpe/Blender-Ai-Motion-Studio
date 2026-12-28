@@ -158,7 +158,7 @@ def validate_geometry(control,variant,studio_dir):
             "scope":"actual GLB, exact local mesh attributes and material bindings, disjoint X intervals for ticks and pointer; not general collision certification"}
 
 
-def verify_fresh_replay(p, ops, runtime_commit):
+def verify_fresh_replay(p, ops, runtime_commit, *, uv_normalization_types=("autoBevel",)):
     v=json.loads((p/"replay.json").read_text());r=json.loads((p/"report.json").read_text())
     require(v["finalByteExact"] is True and len(v["rows"])==len(r["steps"])==len(ops)
             and sha((p/"final.glb").read_bytes())==r["finalGlbSha256"]==v["sourceGLBSha256"]
@@ -168,6 +168,7 @@ def verify_fresh_replay(p, ops, runtime_commit):
             "fresh final replay differs")
     with zipfile.ZipFile(p/"final.arcd") as z:
         require(z.testzip() is None and z.read("registration/model.glb")== (p/"final.glb").read_bytes(),"archive GLB differs")
+    require(set(uv_normalization_types)<={"autoBevel","inset","extrude","solidify"},"unknown observed normalization kind")
     changes=[]
     previous=r["initialSha256"]
     for i,(row,step,op) in enumerate(zip(v["rows"],r["steps"],ops,strict=True),1):
@@ -175,7 +176,7 @@ def verify_fresh_replay(p, ops, runtime_commit):
         actual={k:x for k,x in row["operation"].items() if k!="nodeName"}
         # Narrow diagnostic of actual 0.4.0 normalization, never relax
         # the independent fresh byte proof or claim historical equality.
-        if actual!=expected and runtime_commit=="33470d940a1320e71ec06b82cf1d9b911e504a4d" and expected.get("type")=="autoBevel" and expected.get("uvLayout")==2:
+        if actual!=expected and runtime_commit=="33470d940a1320e71ec06b82cf1d9b911e504a4d" and expected.get("type") in uv_normalization_types and expected.get("uvLayout")==2:
             expected["uvLayout"]=4;changes.append(i)
         cp=(p/f"checkpoints/{i:03}.glb").read_bytes()
         require(i==row["index"]==step["index"]==step["revision"] and actual==expected
@@ -253,7 +254,7 @@ def run(runtime,out):
 
 
 def worksheet(result,out):
-    from native_transfer_worksheet import write_worksheet
+    from native_transfer_worksheet import write_worksheet,bind_sampled_cases
     from scripts.archive_recipe_parameters import recipe_parameter_card
     stats=json.loads((result/"experiment-result.json").read_text())
     specs=[("fresh-control","v8","8 枚控制组",[40,41,42,43,None,58],"original-recipe.json"),
@@ -272,39 +273,13 @@ def worksheet(result,out):
             "worksheet source helper differs")
     require(check_results(result,blobs,ops,derive(ops),helpers,caps[0]["runtime"])==stats,
             "worksheet reported geometry differs from actual verified outputs")
-    focus=caps[0]["rows"][0]["focusDetail"]["camera"]
-    out.mkdir(parents=True,exist_ok=False);cases=[]
-    for spec,cap in zip(specs,caps,strict=True):
-        name,directory,label,indices,recipe=spec
-        root=result/name;dest=out/directory;dest.mkdir();(dest/"frames").mkdir();(dest/"checkpoints").mkdir()
-        r=json.loads((root/"replay.json").read_text())
-        require(cap["scope"]=="selected real states only; full replay retained" and cap["sampleIndices"]==[i for i in indices if i]
-                and cap["sourceGLBSha256"]==r["sourceGLBSha256"]==sha((root/"final.glb").read_bytes())
-                and [f["index"] for f in cap["rows"]]==cap["sampleIndices"],"actual sampled captures differ")
-        records={f["index"]:f for f in cap["rows"]};rows=[]
-        for i in indices:
-            if i is None:rows.append(None);continue
-            f=records[i];rr=r["rows"][i-1];detail=f["focusDetail"]
-            cp=root/f"checkpoints/{i:03}.glb"
-            require(f["inputSha256"]==detail["inputSha256"]==rr["sha256"]==sha(cp.read_bytes())
-                    and detail["camera"]==focus and detail["restoredSha256"]==f["nativeCaptureSha256"]
-                    and detail["worldBounds"]==stats["focusBounds"],"focused state/camera binding differs")
-            for entry,digest in ((f,f["nativeCaptureSha256"]),(detail,detail["sha256"])):
-                file=root/"native"/entry["file"];require(sha(file.read_bytes())==digest,"capture bytes differ")
-                shutil.copyfile(file,dest/"frames"/entry["file"])
-            shutil.copyfile(cp,dest/"checkpoints"/cp.name)
-            op=rr["operation"];card=recipe_parameter_card(op)
-            text=(f"duplicateObjects(nodes={op['nodes']}, offset={op['offset']})" if op["type"]=="duplicateObjects"
-                  else f"{op['type']} · node {op.get('node')}")
-            rows.append({"state":i,"label":card["operation"],"parameters":card["parameters"],
-                         "triangles":f["triangleCount"],"frame":f["file"],"detail":detail["file"],
-                         "source":[text]})
-        for filename in ("final.arcd","final.glb","replay.json","native-history.json","report.json","hero.png"):
-            shutil.copyfile(root/filename,dest/filename)
-        shutil.copyfile(root/"native/capture.json",dest/"capture.json")
-        shutil.copyfile(result/"source"/recipe,dest/"recipe.json")
-        cases.append({"directory":directory,"label":label,"sourceHref":directory+"/recipe.json","sourceLabel":"完整原生配方（JSON）","rows":rows})
-    shutil.copyfile(result/"experiment-result.json",out/"experiment-result.json")
+    specs=[(*spec[:4],ops if spec[0]=="fresh-control" else derive(ops),spec[4]) for spec in specs]
+    def describe(name,i,op):
+        card=recipe_parameter_card(op)
+        text=(f"duplicateObjects(nodes={op['nodes']}, offset={op['offset']})" if op["type"]=="duplicateObjects"
+              else f"{op['type']} · node {op.get('node')}")
+        return card["operation"],card["parameters"],text
+    cases=bind_sampled_cases(result,out,specs,caps,stats,describe,include_hero=True)
     write_worksheet(out,title="从一个刻度到十二个：倍增复制与装配空间",
         eyebrow="ARACHNE / 原生建模知识迁移 · 离线实验",
         intro="左为当前运行时重新执行的8枚控制组，右为12枚迁移版。每组完整原生回放通过；以下只展示11个真正拍摄的代表状态。默认看原生相机特写，可随时切换完整全景。",

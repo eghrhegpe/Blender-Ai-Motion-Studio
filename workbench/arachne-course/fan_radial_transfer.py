@@ -191,7 +191,7 @@ def run(runtime,out):
     return result
 
 def worksheet(result,out):
-    from native_transfer_worksheet import write_worksheet
+    from native_transfer_worksheet import write_worksheet,bind_sampled_cases
     from scripts.archive_recipe_parameters import recipe_parameter_card
     blobs,ops,_=source();variants=derive(ops)
     stats=json.loads((result/"experiment-result.json").read_text())
@@ -202,39 +202,14 @@ def worksheet(result,out):
             and caps[0]["focusBounds"]==caps[1]["focusBounds"]==stats["focusBounds"],"comparison camera/bounds differ")
     require(validate(result,caps[0]["runtime"])==stats,"worksheet result differs")
     require(all((result/"source"/n).read_bytes()==blobs["original-authoring/"+n] for n in HELPERS),"source helper differs")
-    out.mkdir();cases=[];focus=caps[0]["rows"][0]["focusDetail"]["camera"]
-    for (name,directory,label,indices,recipe,recipefile),cap in zip(specs,caps,strict=True):
-        root=result/name;dest=out/directory;dest.mkdir();(dest/"frames").mkdir();(dest/"checkpoints").mkdir()
-        r=json.loads((root/"replay.json").read_text())
-        require(json.loads((result/"source"/recipefile).read_text())==recipe,"recipe mismatch")
-        require(cap["scope"]=="selected real states only; full replay retained" and cap["sampleIndices"]==[i for i in indices if i]
-                and cap["sourceGLBSha256"]==r["sourceGLBSha256"]==sha((root/"final.glb").read_bytes())
-                and [f["index"] for f in cap["rows"]]==cap["sampleIndices"],"capture mismatch")
-        rec={f["index"]:f for f in cap["rows"]};rows=[]
-        for i in indices:
-            if i is None:rows.append(None);continue
-            f=rec[i];rr=r["rows"][i-1];detail=f["focusDetail"];cp=root/f"checkpoints/{i:03}.glb"
-            require(f["inputSha256"]==detail["inputSha256"]==rr["sha256"]==sha(cp.read_bytes())
-                    and detail["camera"]==focus and detail["restoredSha256"]==f["nativeCaptureSha256"]
-                    and detail["worldBounds"]==stats["focusBounds"],"focus/checkpoint binding differs")
-            for entry,digest in ((f,f["nativeCaptureSha256"]),(detail,detail["sha256"])):
-                file=root/"native"/entry["file"];require(sha(file.read_bytes())==digest,"capture bytes differ")
-                shutil.copyfile(file,dest/"frames"/entry["file"])
-            shutil.copyfile(cp,dest/"checkpoints"/cp.name)
-            op=rr["operation"];card=recipe_parameter_card(op)
-            params=list(card["parameters"]);text=f'{op["type"]} · node {op.get("node")}'
-            if i in (45,47,49):
-                angle=({45:90,47:180,49:270} if name=="fresh-control" else {45:120,47:240})[i]
-                params=[f"绕轮毂中心 (0, 310, 0) mm · {angle}°",f"{len(op['moves'])} 个逻辑顶点"]
-                text=f"vertexPatch(node={op['node']}, primitive=0, moves={len(op['moves'])})\n原地复制节点14后，实际等效 +Z 旋转 {angle}°"
-            rows.append({"state":i,"label":card["operation"],"parameters":params,"triangles":f["triangleCount"],
-                         "frame":f["file"],"detail":detail["file"],"source":[text]})
-        for filename in ("final.arcd","final.glb","replay.json","report.json","native-history.json"):
-            shutil.copyfile(root/filename,dest/filename)
-        shutil.copyfile(root/"native/capture.json",dest/"capture.json")
-        shutil.copyfile(result/"source"/recipefile,dest/"recipe.json")
-        cases.append({"directory":directory,"label":label,"sourceHref":directory+"/recipe.json","sourceLabel":"完整原生配方（JSON）","rows":rows})
-    shutil.copyfile(result/"experiment-result.json",out/"experiment-result.json")
+    def describe(name,i,op):
+        card=recipe_parameter_card(op);params=list(card["parameters"]);text=f'{op["type"]} · node {op.get("node")}'
+        if i in (45,47,49):
+            angle=({45:90,47:180,49:270} if name=="fresh-control" else {45:120,47:240})[i]
+            params=[f"绕轮毂中心 (0, 310, 0) mm · {angle}°",f"{len(op['moves'])} 个逻辑顶点"]
+            text=f"vertexPatch(node={op['node']}, primitive=0, moves={len(op['moves'])})\n原地复制节点14后，实际等效 +Z 旋转 {angle}°"
+        return card["operation"],params,text
+    cases=bind_sampled_cases(result,out,specs,caps,stats,describe)
     gap=stats["sweptBladeCageWireLowerBoundMm"];hoop=stats["sweptBladeHoopLowerBoundMm"]
     write_worksheet(out,title="三叶与四叶：绕同一个轮毂的旋转阵列",eyebrow="ARACHNE / 原生建模知识迁移 · 离线实验",
         intro="同一截面放样首件与同一机壳。左为当前运行时重新执行的四叶控制组，右为三叶实测迁移。复制时暂时重叠，随后才用原生顶点操作定位；这里显示定位后的真实状态而不是合成图。",
