@@ -248,10 +248,12 @@ jobs:
       artifact_id: ${{ steps.resolve.outputs.artifact_id }}
       artifact_sha256: ${{ steps.resolve.outputs.artifact_sha256 }}
       artifact_bytes: ${{ steps.resolve.outputs.artifact_bytes }}
+      source_commit: ${{ steps.resolve.outputs.source_commit }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -270,7 +272,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN" > "$ROOT/run.json"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN/attempts/1/jobs?per_page=100" > "$ROOT/jobs.json"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN/artifacts?per_page=100" > "$ROOT/artifacts.json"
-          python scripts/reuse_native_archive_package.py resolve --repo "$GITHUB_REPOSITORY" --source-run "$SOURCE_PACKAGE_RUN" --current-run "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --master "$MASTER" --workflow "$ROOT/workflow.json" --run "$ROOT/run.json" --jobs "$ROOT/jobs.json" --artifacts "$ROOT/artifacts.json" --output "$GITHUB_OUTPUT"
+          python scripts/reuse_native_archive_package.py resolve --repo "$GITHUB_REPOSITORY" --source-run "$SOURCE_PACKAGE_RUN" --current-run "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --master "$MASTER" --workflow "$ROOT/workflow.json" --run "$ROOT/run.json" --jobs "$ROOT/jobs.json" --artifacts "$ROOT/artifacts.json" --output "$GITHUB_OUTPUT" --root .
   publish:
     if: ${{ !cancelled() && inputs.publish && ((inputs.source_package_run != '' && needs.validate-reuse.result == 'success') || (inputs.source_package_run == '' && ((inputs.native_archive && needs.prepare-native.result == 'success') || (!inputs.native_archive && needs.prepare.result == 'success')))) }}
     needs: [prepare, prepare-native, validate-reuse]
@@ -285,6 +287,9 @@ jobs:
       RECOVER_INTRO: ${{ inputs.recover_intro }}
       NATIVE_ARCHIVE: ${{ inputs.native_archive }}
       SOURCE_PACKAGE_RUN: ${{ inputs.source_package_run }}
+      SOURCE_PRODUCTION_COMMIT: ${{ needs.validate-reuse.outputs.source_commit }}
+      SOURCE_ARTIFACT_ID: ${{ needs.validate-reuse.outputs.artifact_id }}
+      SOURCE_ARTIFACT_SHA256: ${{ needs.validate-reuse.outputs.artifact_sha256 }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -334,13 +339,21 @@ jobs:
           set -euo pipefail
           STAGE="$RUNNER_TEMP/stage"
           TAG="$(jq -r .source.tag "$STAGE/entry.json")"
+          NOTES="Original source Release geometry, ARCD and movie bytes retained. Shared native presentation, authentic 72-frame title orbit and unchanged source timeline. Separate source code and native modeling presentation, not historical GUI input."
           if [[ "$SOURCE_PACKAGE_RUN" != '' ]]; then
+            [[ "$SOURCE_PRODUCTION_COMMIT" =~ ^[0-9a-f]{40}$ && "$SOURCE_ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$SOURCE_ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ ]] || exit 1
+            NOTES+=$'\n\nFrozen official proof (not rerendered):'
+            NOTES+=$'\nProduction commit: '"$SOURCE_PRODUCTION_COMMIT"
+            NOTES+=$'\nProof run: '"$SOURCE_PACKAGE_RUN"
+            NOTES+=$'\nArtifact ID: '"$SOURCE_ARTIFACT_ID"
+            NOTES+=$'\nArtifact ZIP SHA-256: '"$SOURCE_ARTIFACT_SHA256"
+            NOTES+=$'\nPublication verifier commit (Release tag): '"$GITHUB_SHA"
             [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]] || { echo '::error::master moved beyond proof source'; exit 1; }
             REF="refs/tags/$TAG"
             if REFS=$(git ls-remote --exit-code --tags origin "$REF" "$REF^{}"); then
               DIRECT=$(printf '%s\n' "$REFS" | awk -v ref="$REF" '$2 == ref {print $1}')
               PEELED=$(printf '%s\n' "$REFS" | awk -v ref="$REF^{}" '$2 == ref {print $1}')
-              [[ -n "$DIRECT" && "${PEELED:-$DIRECT}" == "$GITHUB_SHA" ]] || { echo '::error::Existing tag points away from the proof source'; exit 1; }
+              [[ -n "$DIRECT" && "${PEELED:-$DIRECT}" == "$GITHUB_SHA" ]] || { echo '::error::Existing tag points away from the publication verifier'; exit 1; }
             else
               status=$?
               [[ "$status" == 2 ]] || { echo '::error::Cannot check existing tag'; exit 1; }
@@ -348,7 +361,7 @@ jobs:
           fi
           if ! gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
             if [[ "$NATIVE_ARCHIVE" == true ]]; then
-              gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "$TAG — 原生建模复盘" --notes "Original source Release geometry, ARCD and movie bytes retained. Shared native presentation, authentic 72-frame title orbit and unchanged source timeline. Separate source code and native modeling presentation, not historical GUI input."
+              gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "$TAG — 原生建模复盘" --notes "$NOTES"
             elif [[ "$RECOVER_INTRO" == true ]]; then
               gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "矿坑 · 地形与零件（$VERSION）" --notes "Recover the intact historical V2 title prefix and original geometry body without replacing the V2 draft. Three original video byte streams retained; all teaching frames independently decoded and checked. The poster is a complete title frame fitted without cropping."
             else
@@ -364,12 +377,20 @@ jobs:
             python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
           fi
           if [[ "$SOURCE_PACKAGE_RUN" != '' ]]; then
-            # A pre-existing tag is not allowed to point elsewhere; draft targets
-            # must be the exact unchanged proof source, not a branch or a newer SHA.
+            # Keep the actual production proof distinct from the tag for this
+            # verifier/publisher revision. No assets in the frozen pack change.
             [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]] || { echo '::error::master moved during frozen package upload'; exit 1; }
-            [[ "$(jq -r .target_commitish "$RUNNER_TEMP/release.json")" == "$GITHUB_SHA" ]] || { echo '::error::Release target differs from the proof source'; exit 1; }
+            [[ "$(jq -r .target_commitish "$RUNNER_TEMP/release.json")" == "$GITHUB_SHA" ]] || { echo '::error::Release target differs from the publication verifier'; exit 1; }
+            [[ "$(jq -r .body "$RUNNER_TEMP/release.json")" == "$NOTES" ]] || { echo '::error::Release notes differ from frozen proof provenance'; exit 1; }
           fi
           if [[ "$(jq .draft "$RUNNER_TEMP/release.json")" == true ]]; then gh release edit "$TAG" --draft=false; fi
+          if [[ "$SOURCE_PACKAGE_RUN" != '' ]]; then
+            REFS=$(git ls-remote --exit-code --tags origin "$REF" "$REF^{}")
+            DIRECT=$(printf '%s\n' "$REFS" | awk -v ref="$REF" '$2 == ref {print $1}')
+            PEELED=$(printf '%s\n' "$REFS" | awk -v ref="$REF^{}" '$2 == ref {print $1}')
+            [[ -n "$DIRECT" && "${PEELED:-$DIRECT}" == "$GITHUB_SHA" ]] || { echo '::error::Published tag differs from verifier; refusing registry mutation'; exit 1; }
+            [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" == false ]] || exit 1
+          fi
       - name: Register through the sole Release index on current master
         if: ${{ inputs.publish }}
         run: |

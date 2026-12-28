@@ -6,6 +6,7 @@ import functools
 import http.server
 import threading
 import json
+import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -46,6 +47,53 @@ class PathContract(unittest.TestCase):
         altered["rows"][0]["png"] = "/tmp/native/state-002.png"
         with self.assertRaisesRegex(ValueError, "relocation"):
             p.relocate_plan(altered, new)
+
+
+    def test_only_bounded_binary64_projection_drift_is_allowed(self):
+        from copy import deepcopy
+        observed = {"rows": [{
+            "png": "/tmp/new/native/state-001.png",
+            "targetRect": [264.0131085250381, 123.06755193732468,
+                           695.9868914749619, 469.39754195594367],
+            "axisDirections": {"X": [-.8235076010102361, .041416313513734],
+                               "Y": [.5673052362514963, .06012045510058161],
+                               "Z": [1.387778780781446e-17, -.9973315496129815]},
+            "anchors": {"active": [0.5, 1.5]}, "measuredSizeM": [0.06, 0.07, 0.02],
+            "hold": 30, "checkpointSha256": "a"*64, "sourceLine": 123
+        }]}
+        frozen = deepcopy(observed)
+        row = frozen["rows"][0]
+        row["png"] = r"D:\runner\native\state-001.png"
+        # Exact Windows artifact tail bits vs independently rebuilt Linux bits.
+        row["targetRect"][0] = 264.01310852503815
+        row["axisDirections"]["X"][0] = -.823507601010236
+        row["axisDirections"]["Y"][1] = .060120455100581616
+        row["axisDirections"]["Z"][0] = 1.3877787807814457e-17
+        untouched = deepcopy(frozen)
+        p.verify_rebuilt_plan(frozen, observed)
+        self.assertEqual(frozen, untouched)
+        negative = [
+            ("screen shift", lambda r: r["targetRect"].__setitem__(0, 264.0132)),
+            ("axis shift", lambda r: r["axisDirections"]["Y"].__setitem__(0, .57)),
+            ("many ULPs", lambda r: r["targetRect"].__setitem__(
+                0, observed["rows"][0]["targetRect"][0]+5*math.ulp(264.0131085250381))),
+            ("bool", lambda r: r["targetRect"].__setitem__(0, False)),
+            ("nonfinite", lambda r: r["axisDirections"]["Z"].__setitem__(0, float("nan"))),
+            ("extra dimension", lambda r: r["targetRect"].append(0.0)),
+            ("missing axis", lambda r: r["axisDirections"].pop("X")),
+            ("extra axis", lambda r: r["axisDirections"].__setitem__("Q", [0.0, 0.0])),
+            ("ray pixel bit", lambda r: r["anchors"]["active"].__setitem__(0, math.nextafter(.5, 1))),
+            ("world dimension bit", lambda r: r["measuredSizeM"].__setitem__(0, math.nextafter(.06, 1))),
+            ("clock", lambda r: r.__setitem__("hold", 31)),
+            ("source line", lambda r: r.__setitem__("sourceLine", 124)),
+            ("checkpoint digest", lambda r: r.__setitem__("checkpointSha256", "b"*64)),
+        ]
+        for name, alter in negative:
+            with self.subTest(name=name):
+                bad = deepcopy(frozen)
+                alter(bad["rows"][0])
+                with self.assertRaises(ValueError):
+                    p.verify_rebuilt_plan(bad, observed)
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")

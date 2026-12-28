@@ -580,6 +580,27 @@ ZIP by ID/SHA/size. It accepts a successful, unambiguous first-attempt run
 with both native preparation and Ubuntu independent verification successful
 and publication skipped. It rechecks the complete frozen package before
 release creation and registers only through the existing Release index.
-If master moved, the proof source/target or package does not match, or the
-artifact expired, stop rather than tagging another source or rerendering
-implicitly. Leave `source_package_run` empty for the normal proof path.
+If the proof source or package cannot be verified, the artifact expired, or
+an actual producer input changed, stop rather than rerendering implicitly.
+A later master may reuse the frozen proof only if it is a true descendant
+and its entire changed-file set is limited to the narrow verifier, tests,
+docs and publisher allowlist; the workflow's full producer/check prefix
+must be byte-identical. The Release tag points to the current publication
+verifier; the Release notes explicitly bind the original production commit,
+run, artifact ID and ZIP digest. The original 16 assets and source entry
+remain byte-identical. Leave `source_package_run` empty for the normal proof path.
+
+The real Windows proof run `52240537368` passed Windows capture and Chromium
+player checks and independent Ubuntu package verification. A separate
+publication runner `52248160385` refused the package before creating any
+Release: the same NumPy/Pillow versions selected a different OpenBLAS CPU
+kernel. Independent recomputation of the actual ZIP revealed 57 differences
+exclusively in screen-space `targetRect` and `axisDirections`, at most
+1.14e-13 pixel and 1.12e-16 dimensionless respectively. Verification now
+compares only those two derived screen-space fields within four binary64
+ULPs with absolute caps; all other plan fields, including selected geometry,
+world dimensions, ray anchors, source rows, original plan hash, time clock
+and every actual asset digest remain exact. The original plan bytes are not
+modified. The actual frozen 16-file package passes both SkylakeX and Haswell
+OpenBLAS kernels, and tests reject even a one-ULP change in any world-space
+measurement or anchor, as well as a five-ULP screen-space change.

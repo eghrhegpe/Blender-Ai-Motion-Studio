@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import stat
+import subprocess
 import zipfile
 
 REPO = "eghrhegpe/Blender-Ai-Motion-Studio"
@@ -22,6 +23,30 @@ DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 MAX_ZIP = 2_000_000_000
 MAX_UNPACKED = 4_000_000_000
 MAX_MEMBERS = 30_000
+# A historical production proof may be reused only for verifier/publication
+# revisions. All actual renderer, geometry, input, player and registry bytes
+# must remain at their source-commit versions. The workflow producer prefix
+# must also match exactly, even though the publication suffix may evolve.
+VERIFIER_ONLY = frozenset({WORKFLOW, "scripts/prepare_native_archive_release.py",
+    "scripts/reuse_native_archive_package.py", "tests/test_native_archive_release.py",
+    "tests/test_reuse_native_archive_package.py", "workbench/arachne-course/README.md"})
+
+
+def verify_proof_history(root, source, publication):
+    require(SHA.fullmatch(source) and SHA.fullmatch(publication), "invalid proof commit")
+    if source == publication:
+        return
+    root = Path(root).resolve()
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root)
+    require(subprocess.run(["git", "merge-base", "--is-ancestor", source, publication],
+                           cwd=root).returncode == 0, "proof source is not a publication ancestor")
+    paths = set(git("diff", "--no-renames", "--name-only", "-z", source, publication).decode("utf-8").split("\0")) - {""}
+    require(paths <= VERIFIER_ONLY, "producer or course inputs changed since the source proof")
+    marker = b"\n  validate-reuse:\n"
+    older, newer = (git("show", commit + ":" + WORKFLOW) for commit in (source, publication))
+    require(older.count(marker) == newer.count(marker) == 1 and older.split(marker)[0] == newer.split(marker)[0],
+            "producer workflow definition changed since the source proof")
 
 
 def require(ok, why):
@@ -42,7 +67,7 @@ def pages(records, key):
     return rows
 
 
-def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_pages, artifact_pages):
+def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_pages, artifact_pages, *, root=None):
     require(repo == REPO and SHA.fullmatch(commit) and master == commit,
             "package must be published from unchanged exact master")
     require(type(source_run) is int and source_run > 0 and source_run != current_run,
@@ -51,9 +76,13 @@ def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_p
             run["workflow_id"] == workflow["id"] and run["path"] == WORKFLOW,
             "source belongs to another workflow")
     require(run["event"] == "workflow_dispatch" and run["head_branch"] == "master"
-            and run["head_sha"] == commit and run["status"] == "completed"
+            and SHA.fullmatch(run["head_sha"]) and run["status"] == "completed"
             and run["conclusion"] == "success" and run["run_attempt"] == 1,
-            "source is not a successful first-attempt manual run of exact master")
+            "source is not a successful first-attempt manual master run")
+    source_commit = run["head_sha"]
+    if source_commit != commit:
+        require(root is not None, "historical proof requires verifier-only ancestry proof")
+        verify_proof_history(root, source_commit, commit)
     # Artifacts are run-bound but their REST metadata is not attempt-bound.
     # A rerun could retain an artifact from a different attempt; require an unambiguous first attempt.
     rid = run["repository"]["id"]
@@ -66,7 +95,7 @@ def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_p
     by_name = {}
     for job in pages(jobs_pages, "jobs"):
         require(job["name"] not in by_name and job["run_id"] == source_run
-                and job.get("run_attempt", 1) == 1 and job["head_sha"] == commit
+                and job.get("run_attempt", 1) == 1 and job["head_sha"] == source_commit
                 and job["status"] == "completed", "ambiguous or detached source job")
         by_name[job["name"]] = job["conclusion"]
     require(all(by_name.get(name) == result for name, result in expected.items())
@@ -76,14 +105,14 @@ def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_p
     require(len(matches) == 1, "source package artifact missing or ambiguous")
     a = matches[0]
     ar = a["workflow_run"]
-    require(ar["id"] == source_run and ar["head_sha"] == commit and ar["head_branch"] == "master"
+    require(ar["id"] == source_run and ar["head_sha"] == source_commit and ar["head_branch"] == "master"
             and ar["repository_id"] == rid and ar["head_repository_id"] == rid,
             "artifact is detached from exact source run")
     require(type(a["id"]) is int and a["id"] > 0 and a["expired"] is False
             and type(a["size_in_bytes"]) is int and 0 < a["size_in_bytes"] <= MAX_ZIP
             and isinstance(a.get("digest"), str) and DIGEST.fullmatch(a["digest"]),
             "source artifact expired or has no valid bounded SHA256 receipt")
-    return {"source_run": source_run, "source_commit": commit, "artifact_id": a["id"],
+    return {"source_run": source_run, "source_commit": source_commit, "publication_commit": commit, "artifact_id": a["id"],
             "artifact_sha256": a["digest"].removeprefix("sha256:"), "artifact_bytes": a["size_in_bytes"]}
 
 
@@ -144,6 +173,7 @@ def main():
     for name in ("workflow", "run", "jobs", "artifacts"):
         r.add_argument("--" + name, type=Path, required=True)
     r.add_argument("--output", type=Path, required=True)
+    r.add_argument("--root", type=Path, required=True)
     e = sub.add_parser("extract")
     e.add_argument("--archive", type=Path, required=True)
     e.add_argument("--out", type=Path, required=True)
@@ -152,7 +182,7 @@ def main():
     a = p.parse_args()
     if a.action == "resolve":
         row = resolve(a.repo, a.source_run, a.current_run, a.commit, a.master,
-                      read(a.workflow), read(a.run), read(a.jobs), read(a.artifacts))
+                      read(a.workflow), read(a.run), read(a.jobs), read(a.artifacts), root=a.root)
         with a.output.open("a", encoding="utf-8") as f:
             for k, v in row.items():
                 print(f"{k}={v}", file=f)

@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -41,7 +42,7 @@ class ReuseNativePackageTests(unittest.TestCase):
         return reuse.resolve(**values)
 
     def test_accept_exact_successful_proof_package(self):
-        self.assertEqual(self.resolve(), dict(source_run=100, source_commit=self.commit,
+        self.assertEqual(self.resolve(), dict(source_run=100, source_commit=self.commit, publication_commit=self.commit,
                                              artifact_id=300, artifact_sha256="b" * 64, artifact_bytes=456))
         # Fully consume multiple pages rather than trusting a truncated first page.
         jobs = self.jobs[0]["jobs"]
@@ -91,6 +92,55 @@ class ReuseNativePackageTests(unittest.TestCase):
         for count in (2, 3):
             with self.assertRaises(ValueError):
                 self.resolve(artifact_pages=[dict(total_count=count, artifacts=[artifact, dict(artifact, id=999)])])
+
+    def test_ancestor_verifier_only_and_historical_metadata_bindings(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            def git(*args):
+                return subprocess.check_output(["git",*args],cwd=root,stderr=subprocess.STDOUT).decode().strip()
+            def put(name,text):
+                path=root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text,encoding="utf-8")
+            def commit():
+                git("add",".");git("commit","-m","fixture");return git("rev-parse","HEAD")
+            git("init");git("config","user.name","test");git("config","user.email","test@example.invalid")
+            producer="jobs:\n  prepare-native:\n    run: native\n  check-native:\n    run: verify\n"
+            suffix="  validate-reuse:\n    run: old\n"
+            put(reuse.WORKFLOW,producer+suffix);put("courses/n29/source.json","old source")
+            put("scripts/prepare_native_archive_release.py","old verifier")
+            source=commit()
+            put(reuse.WORKFLOW,producer+suffix.replace("old","new"))
+            put("scripts/prepare_native_archive_release.py","fixed verifier")
+            pub=commit()
+            reuse.verify_proof_history(root,source,pub)
+            jobs=copy.deepcopy(self.jobs);artifacts=copy.deepcopy(self.artifacts)
+            for job in jobs[0]["jobs"]:job["head_sha"]=source
+            artifacts[0]["artifacts"][0]["workflow_run"]["head_sha"]=source
+            run=dict(self.run,head_sha=source)
+            got=self.resolve(commit=pub,master=pub,run=run,jobs_pages=jobs,artifact_pages=artifacts,root=root)
+            self.assertEqual((got["source_commit"],got["publication_commit"]),(source,pub))
+            jobs[0]["jobs"][0]["head_sha"]=pub
+            with self.assertRaisesRegex(ValueError,"detached source job"):
+                self.resolve(commit=pub,master=pub,run=run,jobs_pages=jobs,artifact_pages=artifacts,root=root)
+            jobs[0]["jobs"][0]["head_sha"]=source
+            artifacts[0]["artifacts"][0]["workflow_run"]["head_sha"]=pub
+            with self.assertRaisesRegex(ValueError,"artifact is detached"):
+                self.resolve(commit=pub,master=pub,run=run,jobs_pages=jobs,artifact_pages=artifacts,root=root)
+            with self.assertRaisesRegex(ValueError,"not a publication ancestor"):
+                reuse.verify_proof_history(root,pub,source)
+            put("courses/n29/source.json","changed source")
+            changed=commit()
+            with self.assertRaisesRegex(ValueError,"producer or course inputs changed"):
+                reuse.verify_proof_history(root,source,changed)
+            git("reset","--hard",pub)
+            put(reuse.WORKFLOW,producer.replace("run: native","run: modified renderer")+suffix)
+            changed=commit()
+            with self.assertRaisesRegex(ValueError,"producer workflow definition changed"):
+                reuse.verify_proof_history(root,source,changed)
+            git("reset","--hard",pub)
+            put("scripts/arachne_native_render.mjs","changed renderer")
+            changed=commit()
+            with self.assertRaisesRegex(ValueError,"producer or course inputs changed"):
+                reuse.verify_proof_history(root,source,changed)
 
     def zip_fixture(self, folder, extra=()):
         path = Path(folder) / "input.zip"

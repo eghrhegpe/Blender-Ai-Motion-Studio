@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -92,6 +93,44 @@ def relocate_plan(plan, observed):
         if row.get("nativeCornerDetail") and generated.get("nativeCornerDetail"):
             row["nativeCornerDetail"]["png"] = relocate(row["nativeCornerDetail"]["png"], generated["nativeCornerDetail"]["png"])
     return plan
+
+
+def verify_rebuilt_plan(plan, observed):
+    """Re-derive the plan, with a strictly bounded IEEE projection exception.
+
+    The two continuous screen-space presentation fields are calculated by
+    NumPy/BLAS dot products and camera normalization, so different CPU kernels
+    can change the last bits even with identical dependencies and source bytes.
+    Permit at most four local binary64 ULPs, additionally capped in the field's
+    native units. No tolerance applies to world geometry/dimensions, selected
+    nodes, ray/alpha hit anchors, source metadata, event clock, or hash receipts.
+    The original plan (and its content-addressed evidence) is never rewritten.
+    """
+    relocated = relocate_plan(plan, observed)
+
+    def vector(a, b, length, cap, field):
+        require(isinstance(a, list) and isinstance(b, list)
+                and len(a) == len(b) == length,
+                f"native plan projection shape differs: {field}")
+        for x, y in zip(a, b):
+            require(type(x) is float and type(y) is float
+                    and math.isfinite(x) and math.isfinite(y)
+                    and abs(x-y) <= min(cap, 4 * max(math.ulp(x), math.ulp(y))),
+                    f"native plan projection differs: {field}")
+
+    for row, generated in zip(relocated["rows"], observed["rows"]):
+        vector(row.get("targetRect"), generated.get("targetRect"), 4, 1e-10, "targetRect")
+        axes, expected_axes = row.get("axisDirections"), generated.get("axisDirections")
+        require(isinstance(axes, dict) and isinstance(expected_axes, dict)
+                and set(axes) == set(expected_axes) == {"X", "Y", "Z"},
+                "native plan projection axes differ")
+        for axis in ("X", "Y", "Z"):
+            vector(axes[axis], expected_axes[axis], 2, 1e-14, f"axisDirections.{axis}")
+        # ONLY in this local copy, match the independently recomputed field
+        # values after validating the bounded numeric equivalence above.
+        row["targetRect"] = generated["targetRect"]
+        row["axisDirections"] = expected_axes
+    require(relocated == observed, "native plan differs from actual source captures")
 
 
 def verify_pts(video, frames):
@@ -181,7 +220,7 @@ def verify_preview(source, bound, originals, preview, title):
     plan = read(at("plan.json"))
     rebuilt = ap.bind_source_timing(ap.build(archive, preview, title), source, original, source_semantics=True)
     rebuilt = json.loads(json.dumps(rebuilt))  # in-memory tuples vs persisted JSON arrays
-    require(relocate_plan(plan, rebuilt) == rebuilt, "native plan differs from actual source captures")
+    verify_rebuilt_plan(plan, rebuilt)
     frames = bound["timeline"]["frames"]
     require(plan["sourceFrames"] == frames and plan["fps"] == FPS
             and (plan["width"], plan["height"]) == (960, 540), "unsupported source capture extent/clock")
