@@ -517,3 +517,13 @@ preview and release paths are unchanged. On the actual second pose, the
 full film is 29.5 s (72 opening + 636 teaching frames); the opt-in reference
 version is 13.42 s (72 + 250) with all nineteen states, retaining normal
 timing for the four new operations.
+
+### N29 海风百褶裙：源时钟与完整教学预览（2026-12-28）
+
+原 V1 发布中的 ARCD/GLB/lesson.mp4/source-evidence.zip 逐一核对登记摘要，19 个原始源码证据文件与仓库字节一致。直接从 ARCD 的 embedded recipe 重新回放，使用正式 Linux CI artifact 17906432449（clean 0.4.0 / 33470d940a1320e71ec06b82cf1d9b911e504a4d，CLI SHA256 `12145fec7310932343bb18101501071d2fd2ee3d21b5321cbd77c932eb7b68cf`），12/12 历史检查点 GLB SHA 完全一致，最终 GLB 263744 B、原 ARCD 65894 B 不变；无需修改原模型或历史运行时，也不声称历史 GUI 执行。原始 318 帧的 PTS（24 fps，1/12288，每帧512 ticks）保持。沿用 archive source-camera，并使用 pinned V8、三份精确 Noto CJK 字体和现有浮窗合成。
+
+新 sourceTiming `semanticPolicy=source-event-label-v1` 只在已绑定、完整采样的真实程序事件中投影 sourceEvent.name/line/短标签；源 label 标明「源：」，不替代几何测量或提升证据等级。不改变 archive-only 的 sourceLine:null；旧无 marker 计划原样验证。真实 N29 第2/3步从相同「704 个顶点位置」分别显示原事件「单向褶皱起形」与「加深16个真实折返」，继续保留同一实测数值。实际新版12/12 源标签与数值卡可见，0 fallback；12/12 原生捕获 SHA 与无源标签版逐项相同，尺寸5/6（第3步和第2步尺寸相同，因空间安全抑制）、操作/引线或尺寸卡11/12，原机位12/12。伪造源名、行号、标签、换序、错误/丢失 policy 及 source event SHA 的实际回验失败，原 plan 仍通过。
+
+原生相机72个独立帧、15°旋转，独立片头3秒；新版完整影片390帧、16.25秒，源正文318帧和前缀72帧均逐解码 MD5 一致。正文24抽样 MAE2.188/8，片头72抽样 MAE1.664/8。同源完整影片 SHA256 `db7c5795cb58fc76d2f369bf35e0d636afca33fb2c7d0189372a4b48e43fb191`；首帧1200×675封面逐像素重算，SHA256 `6f1517346d26f43b9a96a3b84ff65cb543f81ea2b35ac8e776cffddf9b056172`。源课程的 `--source-course --source-film --camera-profile source-camera --intro` 同时生成现成三切片离线播放器和 player-report，旧影片、正文、含片头版本及原源码同一个教学事件/时间轴，旧历史 Release 不覆盖。此次为本地预览，不在 Git 中存放视频，不新增正式 Release 或第二索引。
+
+浏览器实际以封闭原生 runtime Chromium 运行，HTTP及 file:// 两种入口 × 3切片 × 12步骤全部72次跳转对应相同原始源码行/精确时间，390/1280px 无横向溢出；两项既有浏览器用例也实际通过。下一步正式发布应复用已有 registry/immutable Release 路径而不是将本地证据误作公开索引。

@@ -190,7 +190,12 @@ export function measuredNativePopupRegion(plan,height,maxY){
  return region;
 }
 /** Compact header surface + existing V8 floating fragments. */
-export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null,preferredHorizontalRail=null,recordedUiScreenshotSha256=null,nativePlacementEnabled=false,nativeEntryEnabled=true,nativeDimensionEnabled=true,nativeReservedRail=false,enclosedPartLabel=null,strictNativeOccupancy=false}){
+export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null,preferredHorizontalRail=null,recordedUiScreenshotSha256=null,nativePlacementEnabled=false,nativeEntryEnabled=true,nativeDimensionEnabled=true,nativeReservedRail=false,enclosedPartLabel=null,strictNativeOccupancy=false,sourceEventLabel=null}){
+ if(sourceEventLabel!==null&&(hudEvidence?.level!=='procedural'||hudEvidence?.basis!=='exact archived recipe prefix, not GUI input'||guiProof||compiledContext||
+    typeof sourceEventLabel.name!=='string'||!sourceEventLabel.name.trim()||
+    !Number.isInteger(sourceEventLabel.line)||sourceEventLabel.line<1||
+    typeof sourceEventLabel.label!=='string'||!sourceEventLabel.label.startsWith('源：')||Array.from(sourceEventLabel.label).length>14))
+   throw Error('Source event label requires bound archive recipe context');
  const compiled=isTrustedCompiledBamsEvidence(compiledContext);
  if(compiledContext&&!compiled||compiled&&guiProof)throw Error('Invalid or conflicting compiled route evidence');
  const hexGui=!!hexGuiProof&&isTrustedHexCupGuiStep9(hexGuiProof,compiledContext);
@@ -318,7 +323,12 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
    keyFragment(overlay,f,render,plan,[panel.key],false),{scope:placementRoute.scope,basis:placementRoute.basis,keys:[panel.key],optional:true,condition:panel.condition,menu:panel.menu,anchor:null});
  }
  if(noKeyOperation&&!dimension&&placement?.mode!=='target-safe-card')add('operation',cardFragment(overlay,f,render,plan,operationTitle,null),null,{operation:{title:opTitle,label:opLabel},anchor:null});
- if(frame.op.cue)add('semantic',cardFragment(overlay,f,render,plan,'操作提示',frame.op.cue),null,{value:frame.op.cue,basis:'existing verified semantic cue',anchor:null});
+ if(frame.op.cue){
+  const heading=sourceEventLabel?.label??'操作提示';
+  add('semantic',cardFragment(overlay,f,render,plan,heading,frame.op.cue),null,
+      {value:frame.op.cue,basis:'existing verified semantic cue',anchor:null,
+       ...(sourceEventLabel?{sourceEvent:{...sourceEventLabel},heading,basisTitle:'bound source event name; not inferred geometry or GUI input'}:{})});
+ }
  if(pendingRail){
   const {index,secondary,keys,focus,meta}=pendingRail;
   const rail=compactKeyRail(overlay,f,render,plan,opTitle,secondary,keys,focus);

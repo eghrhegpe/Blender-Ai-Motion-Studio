@@ -37,6 +37,8 @@ async function main(){
  const planfile=path.resolve(arg['--plan']),v8file=path.resolve(arg['--v8-file']),out=path.resolve(arg['--out']);
  const p=JSON.parse(await fs.readFile(planfile,'utf8')),v8=await fs.readFile(v8file);
  const archivePrefix=p.schema==='bams-native-archive-prefix-v1';
+ const sourceLabels=archivePrefix&&p.sourceTiming?.semanticPolicy==='source-event-label-v1';
+ check(sourceLabels||p.rows.every(r=>!Object.hasOwn(r,'sourceEvent')),'source event labels require verified source timing policy');
  check((archivePrefix||p.schema==='bams-native-transaction-v8-plan-v1')&&p.status==='passed'&&p.v8GitBlob===PIN&&blob(v8)===PIN,'verified plan / pinned V8 required');
  if(archivePrefix){
   check([p.sourceArchiveSha256,p.sourceGLBSha256,p.replayReportSha256,p.nativeReportSha256].every(x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))&&p.rows.every(r=>r.sourceLine===null&&r.op.status==='工程配方复现 · 非录屏'),'archive-only source proof required');
@@ -156,7 +158,7 @@ async function main(){
   const bg=await sharp(background(f,r,W,H)).resize(p.width,p.height).png().toBuffer();
   if(archivePrefix&&!hero){
    const scaled=a=>a.map((v,k)=>v*(k%2?sy:sx));
-   const floatingArgs={overlay,render:r,plan,hudEvidence:{level:'procedural',basis:'exact archived recipe prefix, not GUI input'},sourceStep:row.measuredSizeM?{params:{size:row.measuredSizeM}}:null,targetRect:scaled(targetRect),groupRect:scaled(groupRect),popoverRect:detailLayout?[detailLayout.x,detailLayout.y,detailLayout.x+detailLayout.width,detailLayout.y+detailLayout.height]:null,region:[24,H*205/720+12,W-24,H-135],occupied:alphaOccupancy(await sharp(layer).ensureAlpha().raw().toBuffer(),p.width,p.height,W,H)};
+   const floatingArgs={overlay,render:r,plan,...(sourceLabels?{sourceEventLabel:row.sourceEvent}:{}),hudEvidence:{level:'procedural',basis:'exact archived recipe prefix, not GUI input'},sourceStep:row.measuredSizeM?{params:{size:row.measuredSizeM}}:null,targetRect:scaled(targetRect),groupRect:scaled(groupRect),popoverRect:detailLayout?[detailLayout.x,detailLayout.y,detailLayout.x+detailLayout.width,detailLayout.y+detailLayout.height]:null,region:[24,H*205/720+12,W-24,H-135],occupied:alphaOccupancy(await sharp(layer).ensureAlpha().raw().toBuffer(),p.width,p.height,W,H)};
    let floating=floatingHudOverlay({...floatingArgs,frame:{...f,activeLabel:row.sourceObjectName}});
    let compactTitle=false;
    if(row.nativeType==='assignMaterial'&&floating.popups.some(p=>p.kind==='operation'&&p.mode==='suppressed-no-safe-space')){
@@ -180,9 +182,16 @@ async function main(){
      if(hiddenCount(compact)<hiddenCount(floating)){floating=compact;compactTitle=true;extendedRegion=true;}
     }
    }
+   let sourceLabelFallback=false;
+   if(sourceLabels&&floating.popups.some(p=>p.kind==='semantic'&&p.mode==='suppressed-no-safe-space')){
+    const frame={...f,activeLabel:row.sourceObjectName,...(compactTitle?{op:{...f.op,title:'设置材质'}}:{})};
+    const region=extendedRegion?[Math.ceil(140*W/1280),Math.ceil(118*H/720),W-24,H-Math.ceil(54*H/720)]:floatingArgs.region;
+    const retry=floatingHudOverlay({...floatingArgs,region,frame,sourceEventLabel:null});
+    if(hiddenCount(retry)<hiddenCount(floating)){floating=retry;sourceLabelFallback=true;}
+   }
    check(floating.header.operation===''&&floating.header.status==='','archive popup must not bloat header');
    const measured=await makeMeasuredHudBackdrop({sharp,overlay,floating,render:r,plan,width:p.width,height:p.height});
-   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,...(extendedRegion?{extendedRegionBasis:'same pinned popup layout; header, axis and rail excluded'}:{}),...(compactTitle?{sourceOperationTitle:row.op.title,compactTitleBasis:'material name preserved in source; exact action and color remain visible'}:{}),popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header,...(detailLayout?{nativeCornerDetail:detailLayout}:{})});
+   report.popupProof??=[];report.popupProof.push({state:row.state,operation:floating.operation,...(sourceLabels?{sourceEvent:row.sourceEvent,sourceLabelFallback}:{}),...(extendedRegion?{extendedRegionBasis:'same pinned popup layout; header, axis and rail excluded'}:{}),...(compactTitle?{sourceOperationTitle:row.op.title,compactTitleBasis:'material name preserved in source; exact action and color remain visible'}:{}),popups:floating.popups.map(p=>p.kind==='dimensions'?{...p,basis:'actual archive prefix world AABB, XYZ displayed in metres; rounded',rawMeasuredSizeM:row.measuredSizeM}:p),placement:floating.placement,header:floating.header,...(detailLayout?{nativeCornerDetail:detailLayout}:{})});
    const hud=await sharp(floating.svg).resize(p.width,p.height).png().toBuffer();
    return sharp(bg).composite([{input:layer},measured.layer,{input:hud}]).png().toBuffer();
   }

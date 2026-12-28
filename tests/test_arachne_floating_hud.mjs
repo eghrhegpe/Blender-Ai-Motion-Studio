@@ -166,3 +166,20 @@ test('readable native part alias shortens the reserved teaching rail without cha
  assert.ok(alias.rect[3]-alias.rect[1]<original.rect[3]-original.rect[1]);
  assert.equal(occupied(alias.rect),false);
 });
+
+test('bound source event label reuses one semantic card without changing numeric cue or trust', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
+ const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
+ const plan={W:1280,H:720,fps:24,frames:{length:2},chapters:[],visual:{title:'Test',credit:'Arachne',theme:'Fixture'}};
+ const frame={kind:'operation',index:0,phase:1,confirmed:true,active:null,op:{title:'调整顶点',cue:'704 个顶点位置',keys:[]}};
+ const sourceEventLabel={name:'加深16个真实折返 · 腰部释放至展开下摆',line:102,label:'源：加深16个真实折返'};
+ const args={overlay,frame,render:{anchors:{},grid:[]},plan,hudEvidence:{level:'procedural',basis:'exact archived recipe prefix, not GUI input'},occupied:()=>false};
+ const normal=floatingHudOverlay(args),bound=floatingHudOverlay({...args,sourceEventLabel});
+ const base=normal.popups.find(p=>p.kind==='semantic'),label=bound.popups.find(p=>p.kind==='semantic');
+ assert.equal(bound.popups.length,normal.popups.length);
+ assert.equal(label.value,base.value);assert.equal(label.mode,'floating-card');
+ assert.equal(label.heading,sourceEventLabel.label);assert.deepEqual(label.sourceEvent,sourceEventLabel);
+ assert.ok(bound.svg.toString().includes(sourceEventLabel.label));
+ assert.equal(bound.operation.label,'程序化操作');assert.deepEqual(bound.header.keys,[]);
+ for(const invalid of [{...args,hudEvidence:{level:'procedural',basis:'unbound source'}},{...args,sourceEventLabel:{...sourceEventLabel,line:0}}])
+  assert.throws(()=>floatingHudOverlay({...args,sourceEventLabel,...invalid}),/bound archive recipe context/);
+});

@@ -36,7 +36,7 @@ class SourceClock(unittest.TestCase):
             p=Path(d);course=p/'course.json';course.write_text('{}')
             payload={'sourceArchiveSha256':'a'*64,'nativeEvidence':{'archiveSha256':'a'*64,'registeredGlbSha256':'b'*64,'allCheckpointsByteExact':True}}
             (p/'events.json').write_text(json.dumps(payload));film=p/'old.mp4'
-            events=[{'index':i,'nativeStateIndex':i+1,'nativeRevision':i+1,'nativeType':typ,'checkpointSha256':str(i)*64} for i,typ in enumerate(('loft','assignMaterial'))]
+            events=[{'index':i,'nativeStateIndex':i+1,'nativeRevision':i+1,'nativeType':typ,'checkpointSha256':str(i)*64,'name':('原生放样 · 收腰至展开下摆' if i==0 else '加深16个真实折返 · 腰部释放至展开下摆'),'line':96+i} for i,typ in enumerate(('loft','assignMaterial'))]
             bound={'events':events,'media_verified':True,'media_metrics_verified':True,
                    'timeline':{'fps':24,'frames':55,'shots':[{'step':0,'frame':0},{'step':1,'frame':30}]},
                    'course':{'evidence':{k:{'sha256':'e'*64} for k in ('events','timeline','film')},
@@ -48,6 +48,23 @@ class SourceClock(unittest.TestCase):
             self.assertEqual(result['sourceFrames'],55)
             self.assertEqual([(r['sourceFrame'],r['hold']) for r in result['rows']],[(0,30),(30,25)])
             self.assertEqual(plan['sourceFrames'],48)
+            with patch('engine.procedural_contract.load_bound',return_value=bound):
+                labelled=mod.bind_source_timing(plan,course,film,source_semantics=True)
+                self.assertEqual(labelled['sourceTiming']['semanticPolicy'],'source-event-label-v1')
+                self.assertEqual([x['sourceEvent']['label'] for x in labelled['rows']],
+                                 ['源：收腰至展开下摆','源：加深16个真实折返'])
+                self.assertEqual(mod.bind_source_timing(labelled,course,film),labelled)
+                self.assertEqual(mod.bind_source_timing(result,course,film),result)
+                for field,bad in [('name','伪造'),('line',99),('label','伪造')]:
+                    q=copy.deepcopy(labelled);q['rows'][0]['sourceEvent'][field]=bad
+                    self.assertNotEqual(mod.bind_source_timing(q,course,film),q)
+                q=copy.deepcopy(labelled);q['rows'][0]['sourceEvent'],q['rows'][1]['sourceEvent']=q['rows'][1]['sourceEvent'],q['rows'][0]['sourceEvent']
+                self.assertNotEqual(mod.bind_source_timing(q,course,film),q)
+                for policy in (None,'unknown'):
+                    q=copy.deepcopy(labelled)
+                    if policy is None:q['sourceTiming'].pop('semanticPolicy')
+                    else:q['sourceTiming']['semanticPolicy']=policy
+                    with self.assertRaises(ValueError):mod.bind_source_timing(q,course,film)
             for mutation in ('wrong-checkpoint','wrong-revision','sparse','unverified-media','duplicate-shot','wrong-archive'):
                 bad=copy.deepcopy(bound);q=copy.deepcopy(plan)
                 if mutation=='wrong-checkpoint':q['rows'][0]['checkpointSha256']='x'*64

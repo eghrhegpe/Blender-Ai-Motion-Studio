@@ -3,7 +3,7 @@
 Reuse existing transaction projection, visibility and V8 compositing helpers.
 No author receipts, historic timestamps or human shortcut claims.
 """
-import copy,hashlib,json,math,struct,sys,zipfile
+import copy,hashlib,json,math,re,struct,sys,zipfile
 from collections import Counter
 from pathlib import Path
 import numpy as np
@@ -425,7 +425,22 @@ def build(archive,root,title):
         if not chapters or chapters[-1]['phase']!=r['phase']:chapters.append({'phase':r['phase'],'sourceFrame':r['sourceFrame'],'label':f'{r["phase"]:02}'})
     return {'schema':'bams-native-archive-prefix-v1','status':'passed','scope':'exact archive-only recipe prefix and stored rigid frame; newly derived teaching duration, no historical GUI or authoring receipts','title':title,'width':W,'height':H,'fps':24,'sourceFrames':cursor,'sourceArchiveSha256':v.sha(archive),'sourceGLBSha256':final,'replayReportSha256':v.sha(rp),'nativeReportSha256':v.sha(cp),'v8GitBlob':v.V8_BLOB,'recipeOperations':len(steps),'storedMatrixFrames':len(frames),'finalMeshObjectCount':len(nodes),'finalPrimitiveCount':primitive_count,'chapters':chapters,'rows':rows}
 
-def bind_source_timing(plan,course,film):
+SOURCE_EVENT_LABEL_POLICY='source-event-label-v1'
+
+
+def source_event_label(event):
+    """Short literal source-event name, not a newly inferred modelling claim."""
+    name,line=event.get('name'),event.get('line')
+    v.require(isinstance(name,str) and name.strip() and type(line) is int and line>0,
+              'bound source event name/line missing')
+    parts=[x.strip() for x in re.split(r'\s+·\s+|[：:]', ' '.join(name.split())) if x.strip()]
+    generic={'原生放样','截面放样','调整顶点','顶点调整','设置材质','局部赋材'}
+    text=parts[1] if len(parts)>1 and parts[0] in generic else (parts[0] if parts else ' '.join(name.split()))
+    label=text if len(text)<=12 else text[:11]+'…'
+    return {'name':name,'line':line,'label':'源：'+label}
+
+
+def bind_source_timing(plan,course,film,*,source_semantics=False):
     """Use the original verified procedural clock iff every state is sampled.
 
     This remains an archive-derived render. It neither claims that the new
@@ -447,6 +462,11 @@ def bind_source_timing(plan,course,film):
               and evidence.get('archiveSha256')==plan['sourceArchiveSha256']==payload.get('sourceArchiveSha256')
               and evidence.get('registeredGlbSha256')==plan['sourceGLBSha256']
               and evidence.get('allCheckpointsByteExact') is True,'original native source clock is not fully bound')
+    policy=plan.get('sourceTiming',{}).get('semanticPolicy')
+    v.require(policy in (None,SOURCE_EVENT_LABEL_POLICY),'unknown source event label policy')
+    use_labels=source_semantics or policy==SOURCE_EVENT_LABEL_POLICY
+    v.require(use_labels or all('sourceEvent' not in row for row in rows),
+              'source event label requires explicit source timing policy')
     result=copy.deepcopy(plan)
     result['sourceFrames']=timing['encodedFrameCount']
     for i,(row,event,span) in enumerate(zip(result['rows'],events,timing['steps'])):
@@ -458,6 +478,7 @@ def bind_source_timing(plan,course,film):
                   and (i>0 or span['startFrame']==0),'original sampled event identity differs')
         row['sourceFrame']=span['startFrame']
         row['hold']=span['endFrame']-span['startFrame']
+        if use_labels:row['sourceEvent']=source_event_label(event)
     result['chapters']=[]
     for i,ch in enumerate(bound['course']['chapters'],1):
         start,end=ch['steps']
@@ -466,6 +487,7 @@ def bind_source_timing(plan,course,film):
     result['sourceTiming']={'sourceCourseSha256':v.sha(course),'sourceEventsSha256':source['events']['sha256'],
                             'sourceTimelineSha256':source['timeline']['sha256'],'sourceFilmSha256':source['film']['sha256'],
                             'sourceFrames':timing['encodedFrameCount'],'sampledStates':len(events)}
+    if use_labels:result['sourceTiming']['semanticPolicy']=SOURCE_EVENT_LABEL_POLICY
     return result
 
 
@@ -492,7 +514,7 @@ if __name__=='__main__':
         print('verified reference prefix and teaching clocks')
     else:
         p=build(a.archive,a.root,a.title)
-        if a.source_course is not None:p=bind_source_timing(p,a.source_course,a.source_film)
+        if a.source_course is not None:p=bind_source_timing(p,a.source_course,a.source_film,source_semantics=True)
         if a.reference_archive is not None:
             from archive_prefix_pacing import prove_reference_prefix,with_reference_timing
             p=with_reference_timing(p,prove_reference_prefix(a.archive,a.reference_archive,a.root/'replay.json'))

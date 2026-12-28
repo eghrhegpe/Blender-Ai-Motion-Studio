@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Opt-in local experiment; source ARCD only, not a public release producer."""
-import argparse,hashlib,json,os,subprocess,zipfile
+import argparse,hashlib,json,os,subprocess,sys,zipfile
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent; ROOT=HERE.parents[1]
@@ -18,6 +18,38 @@ def runtime_binding(runtime,kind):
     files += [console/'hard-surface.mjs',console/'mesh-glb.mjs'] if kind=='replay' else [console/'render-browser.mjs',console/'public/viewport3d.mjs']
     return {'sourceCommit':build['sourceCommit'],'buildInfoSha256':sha(metadata),
             'files':{str(f.relative_to(runtime)):sha(f) for f in files}}
+
+
+
+def build_bound_player(out,source_course,source_film,title):
+    """Finish a source-clock preview with the existing three-cut offline player."""
+    sys.path.insert(0,str(ROOT))
+    from tools.build_procedural_player import build_player
+    out=Path(out);source_course=Path(source_course)
+    folder=out/'intro-combined';movie=folder/'lesson-intro.mp4'
+    body=out/'film/lesson-geometry.mp4';cover=folder/'cover.webp'
+    binding=json.loads((folder/'intro-binding.json').read_bytes())
+    provenance=json.loads(cover.with_suffix('.webp.json').read_bytes())
+    def meta(path):return {'sha256':sha(path),'size':path.stat().st_size}
+    if (binding.get('status')!='passed' or binding.get('leadFrames')!=72
+        or binding.get('videoSha256')!=sha(movie) or binding.get('geometrySha256')!=sha(body)
+        or provenance.get('sourceVideoSha256')!=sha(movie) or provenance.get('frame')!=0
+        or provenance.get('coverSha256')!=sha(cover)):
+        raise ValueError('source preview player media binding mismatch')
+    catalog=source_course.parent/'catalog-entry.json'
+    info=json.loads(catalog.read_bytes()) if catalog.is_file() else {}
+    report=build_player(source_course,out/'player',media_path=source_film,geometry_path=body,
+        poster_path=cover,poster_binding=meta(cover),intro_path=movie,
+        intro_binding={**meta(movie),'source_sha256':binding['geometrySha256']},
+        intro_frames=binding['leadFrames'],display_title=title,display_subtitle=info.get('subtitle'))
+    if not report['geometry_metrics_verified'] or not report['intro']['metricsVerified']:
+        raise ValueError('source preview player media metrics not verified')
+    report['output']='player' # relative deliverable, not an environment path
+    report['indexSha256']=sha(out/'player/index.html')
+    report['introBindingSha256']=sha(folder/'intro-binding.json')
+    report['coverProvenanceSha256']=sha(cover.with_suffix('.webp.json'))
+    (out/'player-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    return report
 
 
 def main():
@@ -57,6 +89,7 @@ def main():
         # Local preview provenance only, no registry/tag or independent source.
         args=['python',ROOT/'tools/make_course_cover.py','--film',movie,'--course',a.source_course.stem if a.source_course else 'archive-preview','--release','local-preview','--source-video-sha256',merged['videoSha256'],'--frame','0','--out',cover]
         subprocess.run(args,check=True);subprocess.run(args+['--check'],check=True)
+        if a.source_course:build_bound_player(out,a.source_course.resolve(),a.source_film.resolve(),a.title)
     if hashlib.sha256(archive.read_bytes()).hexdigest()!=before:raise ValueError('source archive changed')
     if reference and sha(reference)!=reference_before:raise ValueError('reference archive changed')
     if camera_report and sha(camera_report)!=camera_before:raise ValueError('camera report changed')
@@ -70,6 +103,7 @@ def main():
              'planSha256':sha(out/'plan.json'),'presentationReportSha256':sha(out/'film/presentation-report.json'),
              'sourceCameraReportSha256':camera_before}
     if a.intro:binding['introBindingSha256']=sha(out/'intro-combined/intro-binding.json')
+    if a.intro and a.source_course:binding['playerReportSha256']=sha(out/'player-report.json')
     (out/'runtime-binding.json').write_text(json.dumps(binding,indent=2)+'\n',encoding='utf-8')
     print('source ARCD unchanged',before)
 if __name__=='__main__':main()
