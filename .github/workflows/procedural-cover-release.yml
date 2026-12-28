@@ -17,6 +17,10 @@ on:
         description: Reuse the pinned historical quarry V2 draft intro without changing it
         type: boolean
         default: true
+      native_archive:
+        description: Rebuild the registered native archive using the shared renderer (requires recover_intro off)
+        type: boolean
+        default: false
       publish:
         description: Publish and register only after exact media and frame checks
         type: boolean
@@ -28,6 +32,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
+    if: ${{ !inputs.native_archive }}
     permissions:
       contents: write # GitHub requires push access to read private Release drafts. No writes in prepare.
     runs-on: ubuntu-24.04
@@ -68,9 +73,161 @@ jobs:
           name: procedural-cover-package
           path: ${{ runner.temp }}/stage
           if-no-files-found: error
+  prepare-native:
+    if: ${{ inputs.native_archive }}
+    runs-on: windows-2022
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    env:
+      OLD_TAG: ${{ inputs.old_tag }}
+      VERSION: ${{ inputs.version }}
+      RECOVER_INTRO: ${{ inputs.recover_intro }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Preserve original source bytes
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - uses: actions/checkout@v4
+        with:
+          repository: eghrhegpe/arachne
+          ref: 853a9a6f6cd2e38b01aee0f79e3d8037efdcc359
+          path: .external-v8
+          persist-credentials: false
+          sparse-checkout: workbench/console/scripts/lesson/lesson-visuals.mjs
+          sparse-checkout-cone-mode: false
+      - name: Restore exactly the registered public native archive and source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/master' -or $env:RECOVER_INTRO -ne 'false') { throw 'native_archive requires master and recover_intro=false' }
+          if ($env:VERSION -notmatch '^V[0-9]+(\.[0-9]+)*$') { throw 'Invalid immutable version' }
+          $index=Get-Content releases.index.json -Raw | ConvertFrom-Json -Depth 100
+          $rows=@($index.artifacts | Where-Object { $_.source.tag -ceq $env:OLD_TAG })
+          if ($rows.Count -ne 1 -or $rows[0].source.kind -ne 'github-release' -or $rows[0].source.repo -ne $env:GITHUB_REPOSITORY -or $rows[0].native_archive_in_release -ne $true -or $rows[0].publication_kind -ne 'procedural' -or $rows[0].viewer.video -ne 'lesson.mp4') { throw 'Expected one registered native archive Release' }
+          $row=$rows[0]; $course=$row.course
+          if ($course -notmatch '^[a-z0-9][a-z0-9-]*$') { throw 'Invalid course identity' }
+          $source=Join-Path $env:GITHUB_WORKSPACE "courses/$course/$course.json"
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $source).Hash.ToLowerInvariant() -ne $row.course_sha256) { throw 'Course source changed; rebuilding from old Release is forbidden' }
+          $catalog=Get-Content (Join-Path $env:GITHUB_WORKSPACE "courses/$course/catalog-entry.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+          if (-not $catalog.display) { throw 'Missing human-readable title' }
+          $public=gh release view "$env:OLD_TAG" --json isDraft --jq .isDraft
+          if ($LASTEXITCODE -ne 0 -or $public -ne 'false') { throw 'Original Release is not public' }
+          $stage=Join-Path $env:RUNNER_TEMP 'stage'
+          $originals=Join-Path $stage 'originals'
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          New-Item -ItemType Directory -Path $originals | Out-Null
+          foreach ($asset in $row.assets.PSObject.Properties) {
+            if ($asset.Name -notmatch '^[A-Za-z0-9_.-]+$' -or $asset.Name -in @('.','..')) { throw 'Unsafe asset name' }
+            gh release download "$env:OLD_TAG" --pattern "$($asset.Name)" --dir "$originals"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $path=Join-Path $originals $asset.Name
+            if ((Get-Item -LiteralPath $path).Length -ne $asset.Value.size -or (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant() -ne $asset.Value.sha256) { throw "Original Release asset mismatch: $($asset.Name)" }
+          }
+          "NATIVE_SOURCE=$source" >> $env:GITHUB_ENV
+          "NATIVE_TITLE=$($catalog.display)" >> $env:GITHUB_ENV
+      - name: Verify shared V8 visuals, exact media tools and fonts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs'
+          $blob=(git hash-object --no-filters "$v8").Trim()
+          if ($LASTEXITCODE -ne 0 -or $blob -ne '590ad52aaef95db5e66cc5150ce9d190803174a6') { throw 'Pinned V8 visual source mismatch' }
+          python -m pip install -r scripts/arachne-proof-requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm install --no-save --package-lock=false sharp@0.35.6
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --version=7.1.1 --no-progress -y
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python scripts/arachne_visual_fonts.py prepare (Join-Path $env:RUNNER_TEMP 'v8-fonts')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/install_arachne_visual_fonts.ps1 -FontDir (Join-Path $env:RUNNER_TEMP 'v8-fonts')
+          "NATIVE_V8=$v8" >> $env:GITHUB_ENV
+      - name: Install verified official Windows Arachne runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $runtime=Join-Path $env:RUNNER_TEMP 'arachne-v0.4.0'
+          $result=python scripts/arachne_runtime.py --runtime-dir "$runtime" --install --node (Get-Command node).Source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $json=$result -join "`n"
+          $desc=$json | ConvertFrom-Json
+          $descriptor=Join-Path $env:RUNNER_TEMP 'arachne-runtime.json'
+          [IO.File]::WriteAllText($descriptor,$json,[Text.UTF8Encoding]::new($false))
+          if (-not (Test-Path $desc.resources)) { throw 'Runtime resources missing' }
+          "ARACHNE_RESOURCES=$($desc.resources)" >> $env:GITHUB_ENV
+          "ARACHNE_RUNTIME_DESCRIPTOR=$descriptor" >> $env:GITHUB_ENV
+      - name: Replay original archive, render shared presentation, package without changing old media
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $stage=Join-Path $env:RUNNER_TEMP 'stage'; $originals=Join-Path $stage 'originals'
+          $preview=Join-Path $stage 'preview'; $package=Join-Path $stage 'package'
+          python workbench/arachne-course/run_cardcase_archive_preview.py --archive (Join-Path $originals 'final.arcd') --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-file "$env:NATIVE_V8" --source-course "$env:NATIVE_SOURCE" --source-film (Join-Path $originals 'lesson.mp4') --camera-profile source-camera --title "$env:NATIVE_TITLE" --intro --out "$preview"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/prepare_native_archive_release.py "$env:OLD_TAG" "$env:VERSION" "$originals" "$preview" "$package" --entry (Join-Path $stage 'entry.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the actual native package in the official Chromium player
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          python -m pip install playwright==1.62.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $desc=Get-Content -LiteralPath $env:ARACHNE_RUNTIME_DESCRIPTOR -Raw | ConvertFrom-Json
+          $env:BAMS_CHROMIUM=$desc.browser
+          $env:BAMS_NATIVE_PACKAGE=Join-Path $env:RUNNER_TEMP 'stage/package'
+          python -m unittest tests.test_native_archive_release.NativeArchivePageQA -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: procedural-cover-package
+          path: ${{ runner.temp }}/stage
+          if-no-files-found: error
+          retention-days: 14
+  check-native:
+    # Proof-only validation needs no Release or Actions write privileges.
+    if: ${{ inputs.native_archive && !inputs.publish }}
+    needs: prepare-native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      OLD_TAG: ${{ inputs.old_tag }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: procedural-cover-package
+          path: ${{ runner.temp }}/stage
+      - name: Verify exact cross-platform source and media bytes without publication
+        run: |
+          set -euo pipefail
+          python -m pip install -r scripts/arachne-proof-requirements.txt
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          python scripts/prepare_native_archive_release.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
   publish:
-    if: inputs.publish == true
-    needs: prepare
+    if: ${{ !cancelled() && inputs.publish && ((inputs.native_archive && needs.prepare-native.result == 'success') || (!inputs.native_archive && needs.prepare.result == 'success')) }}
+    needs: [prepare, prepare-native]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -80,6 +237,7 @@ jobs:
       OLD_TAG: ${{ inputs.old_tag }}
       VERSION: ${{ inputs.version }}
       RECOVER_INTRO: ${{ inputs.recover_intro }}
+      NATIVE_ARCHIVE: ${{ inputs.native_archive }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -96,33 +254,45 @@ jobs:
       - name: Reverify frozen package before publication
         run: |
           set -euo pipefail
-          python -m pip install Pillow==13.0.0
+          if [[ "$NATIVE_ARCHIVE" == true ]]; then
+            python -m pip install -r scripts/arachne-proof-requirements.txt
+          else
+            python -m pip install Pillow==13.0.0
+          fi
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
-          if [[ "$RECOVER_INTRO" == true ]]; then
+          if [[ "$NATIVE_ARCHIVE" == true ]]; then
+            python scripts/prepare_native_archive_release.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
+          elif [[ "$RECOVER_INTRO" == true ]]; then
             python scripts/prepare_procedural_intro_recovery.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/draft" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
           else
             python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
           fi
-      - name: Publish immutable completion-frame upgrade
+      - name: Publish immutable procedural upgrade
+        if: ${{ inputs.publish }}
         run: |
           set -euo pipefail
           STAGE="$RUNNER_TEMP/stage"
           TAG="$(jq -r .source.tag "$STAGE/entry.json")"
           if ! gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
-            if [[ "$RECOVER_INTRO" == true ]]; then
+            if [[ "$NATIVE_ARCHIVE" == true ]]; then
+              gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "$TAG — 原生建模复盘" --notes "Original source Release geometry, ARCD and movie bytes retained. Shared native presentation, authentic 72-frame title orbit and unchanged source timeline. Separate source code and native modeling presentation, not historical GUI input."
+            elif [[ "$RECOVER_INTRO" == true ]]; then
               gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "矿坑 · 地形与零件（$VERSION）" --notes "Recover the intact historical V2 title prefix and original geometry body without replacing the V2 draft. Three original video byte streams retained; all teaching frames independently decoded and checked. The poster is a complete title frame fitted without cropping."
             else
               gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "$TAG — 完成画面预览" --notes "Original video bytes unchanged. Actual completion frame, not a title frame."
             fi
           fi
           gh api "$(gh release view "$TAG" --json apiUrl --jq .apiUrl)" > "$RUNNER_TEMP/release.json"
-          if [[ "$RECOVER_INTRO" == true ]]; then
+          if [[ "$NATIVE_ARCHIVE" == true ]]; then
+            python scripts/prepare_native_archive_release.py "$OLD_TAG" "$VERSION" "$STAGE/originals" "$STAGE/preview" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
+          elif [[ "$RECOVER_INTRO" == true ]]; then
             python scripts/prepare_procedural_intro_recovery.py "$OLD_TAG" "$VERSION" "$STAGE/draft" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
           else
             python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
           fi
           if [[ "$(jq .draft "$RUNNER_TEMP/release.json")" == true ]]; then gh release edit "$TAG" --draft=false; fi
       - name: Register through the sole Release index on current master
+        if: ${{ inputs.publish }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -139,4 +309,5 @@ jobs:
           done
           exit 1
       - name: Dispatch Pages
+        if: ${{ inputs.publish }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master

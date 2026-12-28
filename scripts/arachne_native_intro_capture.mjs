@@ -11,7 +11,7 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import {introRuntimeAllowed,registeredIntroRuntimeAllowed,publishedIntroCommit} from './arachne_native_intro_runtime.mjs';
+import {introRuntimeAllowed,registeredIntroRuntimeAllowed,archivePrefixRuntimeAllowed,publishedIntroCommit} from './arachne_native_intro_runtime.mjs';
 import {registeredIntroSource} from './arachne_registered_intro_source.mjs';
 
 const run=promisify(execFile);
@@ -22,7 +22,8 @@ if(registered?(arg['--native-report']||arg['--archive-prefix-plan']||arg['--repl
 const runtime=path.resolve(arg['--runtime']),glb=path.resolve(arg['--glb']),archive=path.resolve(arg['--archive']),nativeReport=registered?null:path.resolve(arg['--native-report']),out=path.resolve(arg['--out']);
 const desc=arg['--runtime-descriptor']?JSON.parse(await fs.readFile(arg['--runtime-descriptor'],'utf8')):null;
 const windows=process.platform==='win32';
-if(windows&&(!registered||!desc))throw Error('Windows registered-scene capture requires the verified runtime descriptor');
+const archivePrefix=!!arg['--archive-prefix-plan'];
+if(windows&&((!registered&&!archivePrefix)||!desc))throw Error('Windows registered-scene or archive-prefix capture requires the verified runtime descriptor');
 const inside=(root,p)=>{const rel=path.relative(root,p);return rel!==''&&!rel.startsWith('..'+path.sep)&&rel!=='..'&&!path.isAbsolute(rel);};
 const expectedPlatforms=windows?['windows-x64','win32-x64']:['linux-x64'];
 if(desc&&(path.resolve(desc.resources)!==runtime||desc.version!=='0.4.0'||!expectedPlatforms.includes(desc.platform)))throw Error('Runtime descriptor must identify the same pinned 0.4.0 resource directory');
@@ -36,15 +37,16 @@ const check=(v,e)=>{if(!v)throw Error(e)};
 const reportBytes=registered?null:await fs.readFile(nativeReport),source=registered?null:JSON.parse(reportBytes),raw=await fs.readFile(glb),ab=await fs.readFile(archive),build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
 if(desc&&desc.sourceCommit!==build.sourceCommit)throw Error('Runtime descriptor source commit differs from build-info');
 const cliSha256=sha(await fs.readFile(nativeCLI));
-const archivePrefix=!!arg['--archive-prefix-plan'];let prefixPlan=null,final,registeredSource=null;
+let prefixPlan=null,final,registeredSource=null;
 // Windows portable runners do not have Info-ZIP on PATH. Use the same
 // Python standard library that derives the registered archive, with no extract.
-const archiveInfo=windows?await run('python',['-c','import json,sys,zipfile;print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))',archive],{maxBuffer:1024*1024}):await run('unzip',['-Z1',archive],{maxBuffer:1024*1024});
+const python=process.env.BAMS_ARCHIVE_PYTHON||'python';
+const archiveInfo=windows?await run(python,['-c','import json,sys,zipfile;print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))',archive],{maxBuffer:1024*1024}):await run('unzip',['-Z1',archive],{maxBuffer:1024*1024});
 const members=windows?JSON.parse(archiveInfo.stdout):archiveInfo.stdout.trim().split('\n');
 const readArchive=async entry=>{
  check(members.filter(x=>x===entry).length===1,'missing or ambiguous archived member '+entry);
  const argv=windows?['-c','import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);i=z.getinfo(sys.argv[2]);assert i.file_size<=100*1024*1024;sys.stdout.buffer.write(z.read(i))',archive,entry]:['-p',archive,entry];
- return (await run(windows?'python':'unzip',argv,{encoding:'buffer',maxBuffer:100*1024*1024})).stdout;
+ return (await run(windows?python:'unzip',argv,{encoding:'buffer',maxBuffer:100*1024*1024})).stdout;
 };
 if(registered){
   check(registeredIntroRuntimeAllowed(build,cliSha256,desc,process.platform),'wrong pinned registered-scene runtime');
@@ -53,7 +55,7 @@ if(registered){
   registeredSource=final.source;
 }else if(archivePrefix){
   // Only exact opt-in CI tuples; the published-course pin is unchanged.
-  check(introRuntimeAllowed(build,cliSha256,true),'wrong archive-prefix runtime');
+  check(archivePrefixRuntimeAllowed(build,cliSha256,desc,process.platform),'wrong archive-prefix runtime');
   check(arg['--replay-report'],'archive prefix replay report required');
   const planBytes=await fs.readFile(path.resolve(arg['--archive-prefix-plan'])),replayBytes=await fs.readFile(path.resolve(arg['--replay-report'])),plan=JSON.parse(planBytes),replay=JSON.parse(replayBytes);
   check(plan.schema==='bams-native-archive-prefix-v1'&&plan.status==='passed'&&plan.sourceArchiveSha256===sha(ab)&&plan.sourceGLBSha256===sha(raw)&&plan.nativeReportSha256===sha(reportBytes)&&plan.replayReportSha256===sha(replayBytes),'archive prefix source proof mismatch');

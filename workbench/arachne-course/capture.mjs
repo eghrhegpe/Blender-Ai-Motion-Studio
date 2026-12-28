@@ -7,17 +7,32 @@ import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {deriveNativeDetailCamera} from '../../scripts/arachne_native_detail.mjs';
+import {archivePrefixRuntimeAllowed} from '../../scripts/arachne_native_intro_runtime.mjs';
 
-const [runtime,root,profile='cardcase',sourceCourse,sourceArchive]=process.argv.slice(2);
-const c=path.join(runtime,'workspace/workbench/console');
-const node=path.join(runtime,'runtime/node/bin/node');
-const browserPath=path.join(runtime,'runtime/browser/chrome-headless-shell');
+const args=process.argv.slice(2),descriptorAt=args.indexOf('--runtime-descriptor');
+let desc=null;
+if(descriptorAt!==-1){
+ if(descriptorAt!==args.length-2)throw Error('Expected trailing --runtime-descriptor FILE');
+ desc=JSON.parse(await fs.readFile(args.pop(),'utf8'));args.pop();
+}
+const [runtime,root,profile='cardcase',sourceCourse,sourceArchive]=args;
+const windows=process.platform==='win32',platforms=windows?['windows-x64','win32-x64']:['linux-x64'];
+if(windows&&!desc)throw Error('Windows requires --runtime-descriptor produced by arachne_runtime.py');
+if(desc&&(path.resolve(desc.resources)!==path.resolve(runtime)||desc.version!=='0.4.0'||!platforms.includes(desc.platform)))throw Error('Runtime descriptor must identify the same pinned 0.4.0 resource directory');
+const c=desc?path.resolve(desc.console):path.join(runtime,'workspace/workbench/console');
+const node=desc?path.resolve(desc.node):path.join(runtime,'runtime/node/bin/node');
+const browserPath=desc?path.resolve(desc.browser):path.join(runtime,'runtime/browser/chrome-headless-shell');
+const nativeCLI=desc?path.resolve(desc.cli):path.join(c,'arachne');
+const inside=(p)=>{const rel=path.relative(runtime,p);return rel!==''&&rel!=='..'&&!rel.startsWith('..'+path.sep)&&!path.isAbsolute(rel)};
+if(![c,browserPath,nativeCLI].every(inside))throw Error('Runtime descriptor paths escape native resources');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,e)=>{if(!v)throw Error(e)};
 const archiveCamera=profile==='archive-camera-report';
 check(['cardcase','fitted-oblique','source-camera','archive-camera-report'].includes(profile)&&Boolean(sourceCourse)===(profile==='source-camera'||archiveCamera)&&Boolean(sourceArchive)===archiveCamera,'unknown camera profile or missing explicit source archive/report');
 const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json')));
 check(build.version==='0.4.0'&&build.sourceDirty===false,'official clean 0.4.0');
+if(desc)check(desc.sourceCommit===build.sourceCommit,'runtime descriptor/build commit mismatch');
+if(windows)check(archivePrefixRuntimeAllowed(build,sha(await fs.readFile(nativeCLI)),desc,process.platform),'wrong official Windows archive-prefix runtime');
 const replay=JSON.parse(await fs.readFile(path.join(root,'replay.json')));
 check(replay.finalByteExact===true,'exact prefix reconstruction required');
 // Reuse the source course's explicitly bound native camera, not a new

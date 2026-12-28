@@ -6,8 +6,9 @@ const published=Object.freeze({
 });
 // The official stable Windows release's signed file inventory, pinned by
 // release asset SHA-256 056aa104365683c842a7d96d9a0300355ac7edcbb3ee77922c398e1c9ffe0224,
-// lists workbench/console/arachne.exe with this exact digest. Only the
-// registered-scene hero mode may use it; existing transaction pins stay intact.
+// lists workbench/console/arachne.exe with this exact digest. Registered-scene
+// and explicitly verified archive-prefix modes may use it; published
+// transaction pins stay intact.
 const registeredWindows=Object.freeze({
  commit:published.commit,
  cli:'9005106c7e91d6506f4c9f87a3594907fca5bb7971872ec8ad10e15b60963b4f',
@@ -43,4 +44,11 @@ export function registeredIntroRuntimeAllowed(build,cliSha256,descriptor,platfor
    descriptor.archiveSha256===registeredWindows.archive&&descriptor.manifestSha256===registeredWindows.manifest;
  }
  return platform==='linux'&&introRuntimeAllowed(build,cliSha256,true);
+}
+
+// Both opt-in paths demonstrate real geometry from the same verified official
+// runtime. An archive-prefix still needs its separate exact replay, archive
+// and source camera proof. Old published transaction mode stays Linux-only.
+export function archivePrefixRuntimeAllowed(build,cliSha256,descriptor,platform){
+ return registeredIntroRuntimeAllowed(build,cliSha256,descriptor,platform);
 }

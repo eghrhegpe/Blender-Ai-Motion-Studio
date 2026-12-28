@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {introRuntimeAllowed,registeredIntroRuntimeAllowed} from '../scripts/arachne_native_intro_runtime.mjs';
+import {introRuntimeAllowed,registeredIntroRuntimeAllowed,archivePrefixRuntimeAllowed} from '../scripts/arachne_native_intro_runtime.mjs';
 
 const pins=[
  {commit:'9b5084f59ce06e45e129710192a976996c4f2f61',cli:'bb0eb8c4604c41898e68c60eead2d24fc43152a7bb79542beb6dcade09c58852',archive:false},
@@ -34,11 +34,15 @@ test('official Windows registered scene accepts only exact installed package and
   archiveSha256:'a9ff0df6effb02dc69975e332644b166ce869364c379c1bd087f1a75eff395a2',
   manifestSha256:'dec295dd2e670ed8a66b25d4c3c794be03949f6a932b4ab809494a0d75c03106'};
  assert.equal(registeredIntroRuntimeAllowed(b,cli,d,'win32'),true);
+ assert.equal(archivePrefixRuntimeAllowed(b,cli,d,'win32'),true);
+ assert.equal(archivePrefixRuntimeAllowed(b,cli,d,'linux'),false);
  assert.equal(introRuntimeAllowed(b,cli,true),false);
  assert.equal(introRuntimeAllowed(b,cli,false),false);
- for(const key of Object.keys(d))assert.equal(registeredIntroRuntimeAllowed(b,cli,{...d,[key]:'wrong'},'win32'),false);
+ for(const key of Object.keys(d)){assert.equal(registeredIntroRuntimeAllowed(b,cli,{...d,[key]:'wrong'},'win32'),false);assert.equal(archivePrefixRuntimeAllowed(b,cli,{...d,[key]:'wrong'},'win32'),false);}
  for(const bad of [null,{...b,platform:'linux-x64'},{...b,sourceDirty:true},{...b,sourceCommit:pins[2].commit}])assert.equal(registeredIntroRuntimeAllowed(bad,cli,d,'win32'),false);
  assert.equal(registeredIntroRuntimeAllowed(b,pins[0].cli,d,'win32'),false);
  assert.equal(registeredIntroRuntimeAllowed(b,cli,null,'win32'),false);
- for(const p of pins)assert.equal(registeredIntroRuntimeAllowed(build(p.commit),p.cli,null,'linux'),p.archive);
+ assert.equal(archivePrefixRuntimeAllowed(b,cli,null,'win32'),false);
+ assert.equal(archivePrefixRuntimeAllowed(b,pins[0].cli,d,'win32'),false);
+ for(const p of pins){assert.equal(registeredIntroRuntimeAllowed(build(p.commit),p.cli,null,'linux'),p.archive);assert.equal(archivePrefixRuntimeAllowed(build(p.commit),p.cli,null,'linux'),p.archive);}
 });

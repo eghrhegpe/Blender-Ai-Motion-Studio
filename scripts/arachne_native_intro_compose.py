@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import re
 from pathlib import Path
 import subprocess
@@ -43,7 +44,7 @@ const require=createRequire(import.meta.url),sharp=require('sharp');
 const {background}=await import(pathToFileURL(process.argv[1]));
 process.stdout.write(await sharp(background({kind:'intro'},{grid:[]},960,540)).png().toBuffer());
 """
-    png=subprocess.check_output(["node","--input-type=module","-e",code,str(Path(v8).resolve())])
+    png=subprocess.check_output([os.environ.get("BAMS_ARCHIVE_NODE","node"),"--input-type=module","-e",code,str(Path(v8).resolve())])
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 

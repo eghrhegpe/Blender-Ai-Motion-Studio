@@ -349,8 +349,19 @@ translation. The later rotation-specific binding is described below.
 registered final GLB; 72 different rendered images, unchanged model geometry.
 It reuses `arachne_native_intro_capture.mjs` and `arachne_native_intro_compose.py`
 with the existing `engine.render_plan.hero_layout`. Archive-prefix mode binds
-archive/GLB/plan/replay/native capture digests to the exact clean official Linux
-CI runtime and CLI hash; the older published-course runtime pin is unchanged.
+archive/GLB/plan/replay/native capture digests to an exact clean official Linux
+CI runtime and CLI hash. The official Windows x64 0.4.0 package also has a
+descriptor-based entry using the same pinned Windows package/CLI as the
+registered scene renderer; the older published-course runtime pin is unchanged.
+Windows layout/argument/pin contracts are tested offline, not a claim of a
+real Windows capture or byte-exact replay acceptance. Install once with the
+existing runtime installer (`python scripts/arachne_runtime.py --runtime-dir
+<fresh external path> --install` with Node 24.22.3 on PATH), retain its JSON
+outside the runtime/output, pass the descriptor's `resources` as `--runtime`
+and its file as `--runtime-descriptor`. An explicit different replay runtime
+requires its own `--replay-runtime-descriptor` on Windows. Linux's existing
+no-descriptor invocation remains valid. A failed exact replay or camera/geometry
+readback must stop, regardless of platform.
 The subtitle derives from the first archived operation; all title text is fitted
 to the common real native image bounds across the orbit, retaining one font
 size. Existing `attach_procedural_intro` stream-copy verifies all decoded
@@ -527,3 +538,17 @@ timing for the four new operations.
 原生相机72个独立帧、15°旋转，独立片头3秒；新版完整影片390帧、16.25秒，源正文318帧和前缀72帧均逐解码 MD5 一致。正文24抽样 MAE2.188/8，片头72抽样 MAE1.664/8。同源完整影片 SHA256 `db7c5795cb58fc76d2f369bf35e0d636afca33fb2c7d0189372a4b48e43fb191`；首帧1200×675封面逐像素重算，SHA256 `6f1517346d26f43b9a96a3b84ff65cb543f81ea2b35ac8e776cffddf9b056172`。源课程的 `--source-course --source-film --camera-profile source-camera --intro` 同时生成现成三切片离线播放器和 player-report，旧影片、正文、含片头版本及原源码同一个教学事件/时间轴，旧历史 Release 不覆盖。此次为本地预览，不在 Git 中存放视频，不新增正式 Release 或第二索引。
 
 浏览器实际以封闭原生 runtime Chromium 运行，HTTP及 file:// 两种入口 × 3切片 × 12步骤全部72次跳转对应相同原始源码行/精确时间，390/1280px 无横向溢出；两项既有浏览器用例也实际通过。下一步正式发布应复用已有 registry/immutable Release 路径而不是将本地证据误作公开索引。
+
+### Source-bound archive course Release
+Use the existing **Procedural completion cover release** workflow on master
+with an already registered native archive course tag (e.g.
+`course-n29-native-pleated-skirt-V1`), a new version, `native_archive=true`,
+`recover_intro=false`, `publish=false` first. It downloads/validates every
+original registered asset, uses the official pinned Windows runtime, rebuilds
+the exact source-clock preview, invokes the existing shared player/cover code,
+tests actual HTTP and file playback, and independently verifies the frozen
+package on Ubuntu. The old Release and source clock remain immutable. Only
+the existing publication workflow may register a new Release, in
+`releases.index.json`; no videos or local preview evidence are committed.
+Do not treat this opt-in production path as a fully validated Windows release
+until the real proof run passes.

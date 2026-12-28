@@ -17,6 +17,7 @@ const require=createRequire(import.meta.url),sharp=require('sharp'),run=promisif
 const PIN='590ad52aaef95db5e66cc5150ce9d190803174a6';
 const check=(v,e)=>{if(!v)throw Error(e)};
 const sha=b=>createHash('sha256').update(b).digest('hex');
+const outside=(root,p)=>{const rel=path.relative(root,p);return rel==='..'||rel.startsWith('..'+path.sep)||path.isAbsolute(rel);};
 const blob=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
 export function axisSvg(dirs,w,h){
  const colors={X:'#e77a74',Y:'#82d794',Z:'#80b6f0'},x=63,y=h-85;
@@ -42,7 +43,7 @@ async function main(){
  check((archivePrefix||p.schema==='bams-native-transaction-v8-plan-v1')&&p.status==='passed'&&p.v8GitBlob===PIN&&blob(v8)===PIN,'verified plan / pinned V8 required');
  if(archivePrefix){
   check([p.sourceArchiveSha256,p.sourceGLBSha256,p.replayReportSha256,p.nativeReportSha256].every(x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))&&p.rows.every(r=>r.sourceLine===null&&r.op.status==='工程配方复现 · 非录屏'),'archive-only source proof required');
-  const checked=async(key,digest)=>{check(arg[key],`archive prefix requires ${key}`);const file=path.resolve(arg[key]);check(path.relative(out,file).startsWith('..'+path.sep),'archive source overlaps output');const bytes=await fs.readFile(file);check(sha(bytes)===digest,'archive-only evidence digest mismatch '+key);return bytes;};
+  const checked=async(key,digest)=>{check(arg[key],`archive prefix requires ${key}`);const file=path.resolve(arg[key]);check(outside(out,file),'archive source overlaps output');const bytes=await fs.readFile(file);check(sha(bytes)===digest,'archive-only evidence digest mismatch '+key);return bytes;};
   await checked('--archive',p.sourceArchiveSha256);
   const replay=JSON.parse(await checked('--replay-report',p.replayReportSha256)),native=JSON.parse(await checked('--native-report',p.nativeReportSha256));
   check(replay.finalByteExact===true&&native.status==='passed'&&replay.sourceGLBSha256===p.sourceGLBSha256&&native.sourceGLBSha256===p.sourceGLBSha256&&replay.rows.length===native.rows.length&&native.rows.length===p.rows.length&&p.rows.at(-1).checkpointSha256===p.sourceGLBSha256,'archive prefix chain differs');
@@ -52,12 +53,12 @@ async function main(){
   check(Boolean(p.sourceTiming)===Boolean(arg['--source-course'])&&Boolean(arg['--source-course'])===Boolean(arg['--source-film'])&&! (p.sourceTiming&&p.referencePacing),'explicit source timing requires source course and original film');
   if(p.sourceTiming){
    const helper=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../workbench/arachne-course/archive_prefix_plan.py');
-   await run('python',[helper,path.resolve(arg['--archive']),path.resolve(arg['--replay-report']),p.title,planfile,'--source-course',path.resolve(arg['--source-course']),'--source-film',path.resolve(arg['--source-film']),'--verify-source-timing']);
+   await run(process.env.BAMS_ARCHIVE_PYTHON||'python',[helper,path.resolve(arg['--archive']),path.resolve(arg['--replay-report']),p.title,planfile,'--source-course',path.resolve(arg['--source-course']),'--source-film',path.resolve(arg['--source-film']),'--verify-source-timing']);
   }
   if(p.referencePacing){
    await checked('--reference-archive',p.referencePacing.referenceArchiveSha256);
    const helper=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../workbench/arachne-course/archive_prefix_plan.py');
-   await run('python',[helper,path.resolve(arg['--archive']),path.resolve(arg['--replay-report']),p.title,planfile,
+   await run(process.env.BAMS_ARCHIVE_PYTHON||'python',[helper,path.resolve(arg['--archive']),path.resolve(arg['--replay-report']),p.title,planfile,
     '--reference-archive',path.resolve(arg['--reference-archive']),'--verify-reference-pacing']);
   }
   for(const [i,r] of p.rows.entries())if(r.nativeCornerDetail){const n=native.rows[i],corner=n.cornerDetail;check(corner&&n.inputSha256===r.checkpointSha256&&corner.inputSha256===r.checkpointSha256&&corner.sha256===r.nativeCornerDetail.sha256&&corner.restoredSha256===n.nativeCaptureSha256&&path.basename(corner.file)===path.basename(r.nativeCornerDetail.png),'native corner capture is not bound to archive row and restored context');}
@@ -74,8 +75,7 @@ async function main(){
  }
  check(cursor===p.sourceFrames,'film hold coverage differs');
  for(const src of [planfile,v8file,...rows.map(r=>r.png),...rows.filter(r=>r.nativeCornerDetail).map(r=>r.nativeCornerDetail.png)]){
-  const rel=path.relative(out,src);
-  check(rel.startsWith('..'+path.sep),'output overlaps immutable inputs');
+  check(outside(out,src),'output overlaps immutable inputs');
  }
  await fs.mkdir(out,{recursive:false});const frameDir=path.join(out,'frames');await fs.mkdir(frameDir);
  const W=p.height>p.width?Math.max(800,p.width):Math.max(1280,p.width),H=Math.round(W*p.height/p.width),sx=W/p.width,sy=H/p.height;

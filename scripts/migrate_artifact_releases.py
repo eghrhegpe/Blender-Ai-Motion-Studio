@@ -359,6 +359,33 @@ def register_existing(root, entry):
                 with Image.open(folder/entry["viewer"]["poster"]) as poster:
                     require(poster.size==(1200,675) and poster.convert("RGB").tobytes()==expected
                             and hashlib.sha256(expected).hexdigest()==proof["pixelSha256"],"poster pixels differ from film")
+            if "native-presentation-evidence.zip" in entry["assets"]:
+                # New native archive presentations retain the actual 72-frame source
+                # intro, not merely a duration assertion. Re-read the public assets
+                # and verify every decoded intro/body frame before registry mutation.
+                from prepare_native_archive_release import verify_sequence
+                require(entry.get("native_archive_in_release") is True
+                        and entry.get("intro_frames")==72
+                        and "intro-binding.json" in entry["assets"]
+                        and {"intro","geometry"} <= set(entry["viewer"]),
+                        "native presentation missing source-bound three-cut proof")
+                for name in ("native-presentation-evidence.zip","intro-binding.json"):
+                    path=folder/name
+                    path.write_bytes(download(entry["source"]["tag"],name))
+                    require(meta(path)==entry["assets"][name],f"{name}: public evidence digest mismatch")
+                binding=json.loads((folder/"intro-binding.json").read_bytes())
+                with zipfile.ZipFile(folder/"native-presentation-evidence.zip") as evidence:
+                    members=evidence.namelist()
+                    required_members={"hero-intro/intro.mp4","intro-combined/intro-binding.json"}
+                    require(len(members)==len(set(members)) and required_members<=set(members),
+                            "native presentation evidence missing/duplicate")
+                    require(evidence.read("intro-combined/intro-binding.json")==
+                            (folder/"intro-binding.json").read_bytes(), "native binding evidence mismatch")
+                    # Never extract arbitrary archive paths.
+                    lead=folder/"retained-native-intro.mp4"
+                    lead.write_bytes(evidence.read("hero-intro/intro.mp4"))
+                verify_sequence(lead,folder/entry["viewer"]["geometry"],
+                                folder/entry["viewer"]["intro"],binding,course["film"]["frames"])
             if "recovery.json" in entry["assets"]:
                 # Re independently decode the published recovery, not just the
                 # frozen local build receipt. Bind all body frames to geometry.
