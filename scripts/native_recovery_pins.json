@@ -1,0 +1,22 @@
+{
+  "n28-native-sailor": {
+    "tag": "course-n28-native-sailor-V1",
+    "zipBytes": 271262,
+    "zipSha256": "2ebc8e6f955acc4bd3574c8e4d8fdcb500bb5a59ed54357024a961f55a9ac3e8",
+    "manifestSha256": "2ee69bfed19a5bac55e77afcdba19ad7528ac5af3ce5d1e6b1bbadefa8ac31d8",
+    "unpackedBytes": 1579930,
+    "operations": 39,
+    "encodedFrames": 615,
+    "evidenceShape": "native-evidence-v1"
+  },
+  "n26-native-boots": {
+    "tag": "course-n26-native-boots-V1",
+    "zipBytes": 512918,
+    "zipSha256": "79584de1cba5924789f9a29e9ab7dab21882db7b5aa7ee4d1f0c10c9a37dddb1",
+    "manifestSha256": "f7d73be228f2c8637583aadeaebdbc334d51a12f5f4da98fc2b62d08e3102272",
+    "unpackedBytes": 3098318,
+    "operations": 51,
+    "encodedFrames": 765,
+    "evidenceShape": "n26-legacy-aliases"
+  }
+}

@@ -54,8 +54,14 @@ if(profile==='source-camera'){
  if(recoveryDir){
   const manifestBytes=await fs.readFile(path.join(recoveryDir,'recovery-manifest.json')),m=JSON.parse(manifestBytes);
   recoverySha=sha(manifestBytes);
-  check(!Object.hasOwn(events,'nativeEvidence')&&recoverySha==='2ee69bfed19a5bac55e77afcdba19ad7528ac5af3ce5d1e6b1bbadefa8ac31d8'&&m.schema==='bams-private-historical-recovery-v1'&&m.course==='n28-native-sailor'&&m.historicalRelease==='course-n28-native-sailor-V1'&&m.historicalCourseSha256===sha(courseBytes)&&m.historicalEventsSha256===sha(eventsBytes)&&m.historicalTimelineSha256===sha(timelineBytes)&&m.historicalAssets?.['lesson.mp4']?.sha256===course.evidence?.film?.sha256&&m.recovered?.['native-report.json']?.sha256===sha(bytes)&&m.recovered?.['native-report.json']?.size===bytes.length,'historical source camera recovery identity differs');
+  const pins=JSON.parse(await fs.readFile(new URL('../../scripts/native_recovery_pins.json',import.meta.url)));
+  const cid=path.basename(sourceCourse,'.json'),pin=Object.hasOwn(pins,cid)?pins[cid]:null;
+  check(pin&&path.basename(base)===cid&&path.basename(path.dirname(base))==='courses'&&!Object.hasOwn(events,'nativeEvidence')&&recoverySha===pin.manifestSha256&&m.schema==='bams-private-historical-recovery-v1'&&m.course===cid&&m.historicalRelease===pin.tag&&m.historicalCourseSha256===sha(courseBytes)&&m.historicalEventsSha256===sha(eventsBytes)&&m.historicalTimelineSha256===sha(timelineBytes)&&m.historicalAssets?.['lesson.mp4']?.sha256===course.evidence?.film?.sha256&&m.historicalAssets?.['lesson.mp4']?.size===course.evidence?.film?.bytes&&m.recovered?.['native-report.json']?.sha256===sha(bytes)&&m.recovered?.['native-report.json']?.size===bytes.length&&events.events.length===pin.operations&&timeline.frames===pin.encodedFrames,'historical source camera recovery identity differs');
   evidence=m.nativeEvidence;
+  if(pin.evidenceShape==='n26-legacy-aliases'){
+   check(evidence?.checkpoints===pin.operations+1&&evidence?.nativeReportSha256===sha(bytes)&&!Object.hasOwn(evidence,'captureReportSha256')&&!Object.hasOwn(evidence,'checkpointCount')&&!Object.hasOwn(evidence,'checkpointComparisonSha256'),'legacy native evidence shape differs');
+   evidence={...evidence,captureReportSha256:evidence.nativeReportSha256};
+  }else check(pin.evidenceShape==='native-evidence-v1'&&evidence?.checkpointCount===pin.operations+1,'native evidence shape differs');
   check(evidence&&evidence.archiveSha256===events.sourceArchiveSha256,'native evidence must bind the original archive');
  }
  check(course.kind==='procedural'&&sha(eventsBytes)===course.evidence.events.sha256&&sha(timelineBytes)===course.evidence.timeline.sha256&&

@@ -122,9 +122,11 @@ jobs:
           $rows=@($index.artifacts | Where-Object { $_.source.tag -ceq $env:OLD_TAG })
           if ($rows.Count -ne 1 -or $rows[0].source.kind -ne 'github-release' -or $rows[0].source.repo -ne $env:GITHUB_REPOSITORY -or $rows[0].publication_kind -ne 'procedural' -or $rows[0].viewer.video -ne 'lesson.mp4') { throw 'Expected one registered native archive Release' }
           $row=$rows[0]; $course=$row.course
-          $recoverNative=($env:OLD_TAG -ceq 'course-n28-native-sailor-V1' -and $course -ceq 'n28-native-sailor' -and $row.version -ceq 'V1' -and $row.native_archive_in_release -eq $false)
-          if ($row.native_archive_in_release -ne $true -and -not $recoverNative) { throw 'Expected registered native archive or exact N28 historical recovery' }
-          if ($recoverNative -and $env:VERSION -cne 'V2') { throw 'Historical recovery is scoped to N28 V2' }
+          $pins=Get-Content scripts/native_recovery_pins.json -Raw | ConvertFrom-Json -AsHashtable
+          $recoverNative=($pins.Contains($course) -and $pins[$course].tag -ceq $env:OLD_TAG -and $row.version -ceq 'V1' -and $row.native_archive_in_release -eq $false)
+          if ($row.native_archive_in_release -ne $true -and -not $recoverNative) { throw 'Expected registered native archive or exact pinned historical recovery' }
+          if ($recoverNative -and $env:VERSION -cne 'V2') { throw 'Historical recovery is scoped to the pinned V1 to V2 upgrade' }
+          "NATIVE_RECOVERY=$($recoverNative.ToString().ToLowerInvariant())" >> $env:GITHUB_ENV
           if ($course -notmatch '^[a-z0-9][a-z0-9-]*$') { throw 'Invalid course identity' }
           $source=Join-Path $env:GITHUB_WORKSPACE "courses/$course/$course.json"
           if ((Get-FileHash -Algorithm SHA256 -LiteralPath $source).Hash.ToLowerInvariant() -ne $row.course_sha256) { throw 'Course source changed; rebuilding from old Release is forbidden' }
@@ -144,7 +146,7 @@ jobs:
             if ((Get-Item -LiteralPath $path).Length -ne $asset.Value.size -or (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant() -ne $asset.Value.sha256) { throw "Original Release asset mismatch: $($asset.Name)" }
           }
           if ($recoverNative) {
-            $zip=Join-Path $env:GITHUB_WORKSPACE 'workbench/arachne-course/source-recovery/n28-native-sailor-V1.zip'
+            $zip=Join-Path $env:GITHUB_WORKSPACE "workbench/arachne-course/source-recovery/$course-V1.zip"
             python scripts/recover_native_source.py stage --root "$env:GITHUB_WORKSPACE" --old-tag "$env:OLD_TAG" --zip "$zip" --originals "$originals"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
@@ -190,9 +192,9 @@ jobs:
           $stage=Join-Path $env:RUNNER_TEMP 'stage'; $originals=Join-Path $stage 'originals'
           $preview=Join-Path $stage 'preview'; $package=Join-Path $stage 'package'
           $recoveryArgs=@()
-          if ($env:OLD_TAG -ceq 'course-n28-native-sailor-V1') {
+          if ($env:NATIVE_RECOVERY -ceq 'true') {
             $recoveryDir=Join-Path $originals 'recovery'
-            if (-not (Test-Path -LiteralPath $recoveryDir -PathType Container)) { throw 'Missing verified N28 recovery staging' }
+            if (-not (Test-Path -LiteralPath $recoveryDir -PathType Container)) { throw 'Missing verified historical recovery staging' }
             $recoveryArgs=@('--recovered-native-evidence',$recoveryDir)
           }
           python workbench/arachne-course/run_cardcase_archive_preview.py --archive (Join-Path $originals 'final.arcd') --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-file "$env:NATIVE_V8" --source-course "$env:NATIVE_SOURCE" --source-film (Join-Path $originals 'lesson.mp4') --camera-profile source-camera --title "$env:NATIVE_TITLE" --intro --out "$preview" @recoveryArgs
@@ -392,8 +394,10 @@ jobs:
           STAGE="$RUNNER_TEMP/stage"
           TAG="$(jq -r .source.tag "$STAGE/entry.json")"
           NOTES="Original source Release geometry, ARCD and movie bytes retained. Shared native presentation, authentic 72-frame title orbit and unchanged source timeline. Separate source code and native modeling presentation, not historical GUI input."
-          if [[ "$OLD_TAG" == course-n28-native-sailor-V1 && "$NATIVE_ARCHIVE" == true ]]; then
-            NOTES="Original V1 movie and source evidence retained. The original ARCD and GLB were absent from the V1 Release and restored byte-exact from the approved historical recovery ZIP, SHA-256 2ebc8e6f955acc4bd3574c8e4d8fdcb500bb5a59ed54357024a961f55a9ac3e8. Official archive replay, original camera and source-clock checks, shared native presentation and authentic 72-frame title orbit. No claim of historical GUI input."
+          if [[ "$NATIVE_ARCHIVE" == true && -f "$STAGE/package/historical-recovery.zip" ]]; then
+            RECOVERY_SHA="$(sha256sum "$STAGE/package/historical-recovery.zip" | cut -d ' ' -f1)"
+            [[ "$RECOVERY_SHA" =~ ^[0-9a-f]{64}$ ]] || exit 1
+            NOTES="Original V1 movie and source evidence retained. The original ARCD and GLB were absent from the V1 Release and restored byte-exact from the approved historical recovery ZIP, SHA-256 $RECOVERY_SHA. Official archive replay, original camera and source-clock checks, shared native presentation and authentic 72-frame title orbit. No claim of historical GUI input. Earlier derived V1 displays remain unchanged in their own Release."
             if [[ "$SOURCE_PACKAGE_RUN" == '' ]]; then
               NOTES+=$'\nProduction and independent publication-verifier run: '"$GITHUB_RUN_ID"
             fi
