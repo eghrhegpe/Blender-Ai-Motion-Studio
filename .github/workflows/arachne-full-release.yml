@@ -9,6 +9,8 @@ on:
       - .github/workflows/arachne-full-release.yml
       - scripts/arachne_full.py
       - scripts/arachne_native_render.mjs
+      - scripts/arachne_native_browser.mjs
+      - tests/test_arachne_native_browser.mjs
       - scripts/arachne_native_detail.mjs
       - scripts/arachne_detail_preflight.py
       - tests/test_arachne_detail_preflight.py
@@ -129,6 +131,7 @@ jobs:
           python tests/test_arachne_runtime.py
           python tests/test_arachne_preview.py
           python tests/test_arachne_native_render_entry.py
+          node --test tests/test_arachne_native_browser.mjs
           python tests/test_arachne_v8_bundle_small.py
           python tests/test_arachne_directed_production.py
           python tests/test_arachne_directed_timing.py

@@ -4,6 +4,7 @@
  * No upstream GPL visual code is copied into BAMS; no keyboard events are invented. */
 import fs from 'node:fs/promises';
 import {anchorProbeShots} from './arachne_anchor_probe.mjs';
+import {launchNativeBrowser} from './arachne_native_browser.mjs';
 import {registeredIntroRuntimeAllowed} from './arachne_native_intro_runtime.mjs';
 import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,visibleAutoDetailSteps,opaqueInteriorCandidates,INTERIOR_ANCHOR_POLICY,INTERIOR_RADIUS,VISIBILITY_PAIR_POLICY} from './arachne_visibility_reveal.mjs';
 import {floatingHudOverlay,nativeDimensionText,nativeShapeLabel,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
@@ -589,11 +590,8 @@ try{
  let ok=false;for(let i=0;i<120;i++){if(service.exitCode!==null)throw Error('Native service exited '+service.exitCode);try{if((await fetch(base+'/')).ok){ok=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}if(!ok)throw Error('Native service timeout');
  const {stdout}=await run(nativeCLI,['--json','project','open',archive],{env,maxBuffer:1024*1024,timeout:120000});const receipt=JSON.parse(stdout);if(!receipt.opened||!receipt.project)throw Error('Original project native open failed');
  manifest.provenance.projectOpen=receipt;
- const {launchRenderBrowser,hardwareRenderArgs}=await import(pathToFileURL(path.join(c,'render-browser.mjs')));
  process.env.ARACHNE_LINUX_BROWSER_FALLBACK ||= 'chromium';
- const browserArgs=['--disable-background-networking',...hardwareRenderArgs()];
- if(typeof launchRenderBrowser==='function')browser=await launchRenderBrowser({executablePath:chrome,args:browserArgs});
- else{const rr=createRequire(path.join(c,'package.json'));const {chromium}=rr('playwright-core');browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:chrome,args:browserArgs});}
+ browser=await launchNativeBrowser(c,chrome);
  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
  let captureCostSource=null,cdpGPU=null;
  if(captureCostEnabled){

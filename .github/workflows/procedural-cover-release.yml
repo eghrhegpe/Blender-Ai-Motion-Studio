@@ -21,6 +21,11 @@ on:
         description: Rebuild the registered native archive using the shared renderer (requires recover_intro off)
         type: boolean
         default: false
+      source_package_run:
+        description: Optional exact-master successful native proof-only run; reuse its original verified ZIP without rendering
+        type: string
+        required: false
+        default: ''
       publish:
         description: Publish and register only after exact media and frame checks
         type: boolean
@@ -32,7 +37,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
-    if: ${{ !inputs.native_archive }}
+    if: ${{ !inputs.native_archive && inputs.source_package_run == '' }}
     permissions:
       contents: write # GitHub requires push access to read private Release drafts. No writes in prepare.
     runs-on: ubuntu-24.04
@@ -74,7 +79,7 @@ jobs:
           path: ${{ runner.temp }}/stage
           if-no-files-found: error
   prepare-native:
-    if: ${{ inputs.native_archive }}
+    if: ${{ inputs.native_archive && inputs.source_package_run == '' }}
     runs-on: windows-2022
     timeout-minutes: 35
     permissions:
@@ -225,9 +230,50 @@ jobs:
           python -m pip install -r scripts/arachne-proof-requirements.txt
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
           python scripts/prepare_native_archive_release.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
+  validate-reuse:
+    # Resolve the existing official proof with read-only Actions/Contents access.
+    if: ${{ inputs.source_package_run != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_PACKAGE_RUN: ${{ inputs.source_package_run }}
+      NATIVE_ARCHIVE: ${{ inputs.native_archive }}
+      RECOVER_INTRO: ${{ inputs.recover_intro }}
+      PUBLISH_REQUESTED: ${{ inputs.publish }}
+    outputs:
+      artifact_id: ${{ steps.resolve.outputs.artifact_id }}
+      artifact_sha256: ${{ steps.resolve.outputs.artifact_sha256 }}
+      artifact_bytes: ${{ steps.resolve.outputs.artifact_bytes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve only an unambiguous exact-master native proof package
+        id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/master && "$NATIVE_ARCHIVE" == true && "$RECOVER_INTRO" == false && "$PUBLISH_REQUESTED" == true ]] || { echo '::error::source_package_run requires master, native_archive=true, recover_intro=false and publish=true'; exit 1; }
+          [[ "$SOURCE_PACKAGE_RUN" =~ ^[1-9][0-9]*$ && "$SOURCE_PACKAGE_RUN" != "$GITHUB_RUN_ID" ]] || { echo '::error::Invalid previous source_package_run'; exit 1; }
+          ROOT="$RUNNER_TEMP/source-proof"
+          mkdir "$ROOT"
+          MASTER="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)"
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$MASTER" == "$GITHUB_SHA" ]] || { echo '::error::master moved beyond proof source'; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/procedural-cover-release.yml" > "$ROOT/workflow.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN" > "$ROOT/run.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN/attempts/1/jobs?per_page=100" > "$ROOT/jobs.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN/artifacts?per_page=100" > "$ROOT/artifacts.json"
+          python scripts/reuse_native_archive_package.py resolve --repo "$GITHUB_REPOSITORY" --source-run "$SOURCE_PACKAGE_RUN" --current-run "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --master "$MASTER" --workflow "$ROOT/workflow.json" --run "$ROOT/run.json" --jobs "$ROOT/jobs.json" --artifacts "$ROOT/artifacts.json" --output "$GITHUB_OUTPUT"
   publish:
-    if: ${{ !cancelled() && inputs.publish && ((inputs.native_archive && needs.prepare-native.result == 'success') || (!inputs.native_archive && needs.prepare.result == 'success')) }}
-    needs: [prepare, prepare-native]
+    if: ${{ !cancelled() && inputs.publish && ((inputs.source_package_run != '' && needs.validate-reuse.result == 'success') || (inputs.source_package_run == '' && ((inputs.native_archive && needs.prepare-native.result == 'success') || (!inputs.native_archive && needs.prepare.result == 'success')))) }}
+    needs: [prepare, prepare-native, validate-reuse]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -238,6 +284,7 @@ jobs:
       VERSION: ${{ inputs.version }}
       RECOVER_INTRO: ${{ inputs.recover_intro }}
       NATIVE_ARCHIVE: ${{ inputs.native_archive }}
+      SOURCE_PACKAGE_RUN: ${{ inputs.source_package_run }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -248,9 +295,23 @@ jobs:
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
+        if: ${{ inputs.source_package_run == '' }}
         with:
           name: procedural-cover-package
           path: ${{ runner.temp }}/stage
+      - name: Download exact official frozen proof ZIP without rerendering
+        if: ${{ inputs.source_package_run != '' }}
+        shell: bash
+        env:
+          SOURCE_ARTIFACT_ID: ${{ needs.validate-reuse.outputs.artifact_id }}
+          SOURCE_ARTIFACT_SHA256: ${{ needs.validate-reuse.outputs.artifact_sha256 }}
+          SOURCE_ARTIFACT_BYTES: ${{ needs.validate-reuse.outputs.artifact_bytes }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$SOURCE_ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ && "$SOURCE_ARTIFACT_BYTES" =~ ^[1-9][0-9]*$ ]] || exit 1
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]] || { echo '::error::master moved beyond proof source'; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT_ID/zip" > "$RUNNER_TEMP/native-proof.zip"
+          python scripts/reuse_native_archive_package.py extract --archive "$RUNNER_TEMP/native-proof.zip" --out "$RUNNER_TEMP/stage" --size "$SOURCE_ARTIFACT_BYTES" --digest "$SOURCE_ARTIFACT_SHA256"
       - name: Reverify frozen package before publication
         run: |
           set -euo pipefail
@@ -273,6 +334,18 @@ jobs:
           set -euo pipefail
           STAGE="$RUNNER_TEMP/stage"
           TAG="$(jq -r .source.tag "$STAGE/entry.json")"
+          if [[ "$SOURCE_PACKAGE_RUN" != '' ]]; then
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]] || { echo '::error::master moved beyond proof source'; exit 1; }
+            REF="refs/tags/$TAG"
+            if REFS=$(git ls-remote --exit-code --tags origin "$REF" "$REF^{}"); then
+              DIRECT=$(printf '%s\n' "$REFS" | awk -v ref="$REF" '$2 == ref {print $1}')
+              PEELED=$(printf '%s\n' "$REFS" | awk -v ref="$REF^{}" '$2 == ref {print $1}')
+              [[ -n "$DIRECT" && "${PEELED:-$DIRECT}" == "$GITHUB_SHA" ]] || { echo '::error::Existing tag points away from the proof source'; exit 1; }
+            else
+              status=$?
+              [[ "$status" == 2 ]] || { echo '::error::Cannot check existing tag'; exit 1; }
+            fi
+          fi
           if ! gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
             if [[ "$NATIVE_ARCHIVE" == true ]]; then
               gh release create "$TAG" "$STAGE/package/"* --draft --target "$GITHUB_SHA" --title "$TAG — 原生建模复盘" --notes "Original source Release geometry, ARCD and movie bytes retained. Shared native presentation, authentic 72-frame title orbit and unchanged source timeline. Separate source code and native modeling presentation, not historical GUI input."
@@ -289,6 +362,12 @@ jobs:
             python scripts/prepare_procedural_intro_recovery.py "$OLD_TAG" "$VERSION" "$STAGE/draft" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
           else
             python scripts/prepare_procedural_cover.py "$OLD_TAG" "$VERSION" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
+          fi
+          if [[ "$SOURCE_PACKAGE_RUN" != '' ]]; then
+            # A pre-existing tag is not allowed to point elsewhere; draft targets
+            # must be the exact unchanged proof source, not a branch or a newer SHA.
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]] || { echo '::error::master moved during frozen package upload'; exit 1; }
+            [[ "$(jq -r .target_commitish "$RUNNER_TEMP/release.json")" == "$GITHUB_SHA" ]] || { echo '::error::Release target differs from the proof source'; exit 1; }
           fi
           if [[ "$(jq .draft "$RUNNER_TEMP/release.json")" == true ]]; then gh release edit "$TAG" --draft=false; fi
       - name: Register through the sole Release index on current master

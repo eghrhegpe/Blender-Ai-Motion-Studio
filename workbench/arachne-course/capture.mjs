@@ -5,7 +5,7 @@ import path from 'node:path';
 import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {pathToFileURL} from 'node:url';
+import {launchNativeBrowser} from '../../scripts/arachne_native_browser.mjs';
 import {deriveNativeDetailCamera} from '../../scripts/arachne_native_detail.mjs';
 import {archivePrefixRuntimeAllowed} from '../../scripts/arachne_native_intro_runtime.mjs';
 
@@ -95,8 +95,7 @@ try{
     await new Promise(r=>setTimeout(r,200));
   }
   check(ready,'native service timeout');
-  const {launchRenderBrowser,hardwareRenderArgs}=await import(pathToFileURL(path.join(c,'render-browser.mjs')));
-  browser=await launchRenderBrowser({executablePath:browserPath,args:['--disable-background-networking',...hardwareRenderArgs()]});
+  browser=await launchNativeBrowser(c,browserPath);
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
   const map=(await fs.readFile(path.join(c,'public/paint.html'),'utf8')).match(/<script type="importmap">.*?<\/script>/s)?.[0];
   check(map,'missing importmap');const models=new Map();

@@ -552,3 +552,34 @@ the existing publication workflow may register a new Release, in
 `releases.index.json`; no videos or local preview evidence are committed.
 Do not treat this opt-in production path as a fully validated Windows release
 until the real proof run passes.
+
+The first Windows pilot (run `52224880890`) verified the original Release
+assets and installed the pinned runtime, visual source, fonts and FFmpeg,
+but stopped before viewport capture: the official 0.4.0 Windows console
+exports `hardwareRenderArgs`, not `launchRenderBrowser`. Archive capture,
+intro capture and existing scene capture now use a shared launcher. It
+selects the official newer export when present; otherwise it uses the
+verified console's packaged Playwright with the same native executable,
+hardware arguments, and `chromiumSandbox: true`. A failed modern launch
+never falls back. The new unit controls exercise both export shapes without
+claiming a real Windows render; the next proof-only run is the acceptance.
+
+A separate source-clock check now reads actual integer presentation
+timestamps via FFprobe for every frame (not just frame count, mean rate,
+duration or decoded RGB). A stream-copy negative control changes one PTS
+without changing the decoded image sequence or aggregate video metrics;
+the frame-clock gate rejects it. The retained real N29 three-cut package
+passes 318/318/390 exact timestamps, and its offline player again passes the
+72 HTTP/file playback and source-line seeks on official Linux Chromium.
+
+After a successful proof-only run on the unchanged master commit, reuse its
+run number as `source_package_run` with the same old tag/version, native
+archive mode enabled, `recover_intro=false`, and `publish=true`. This path
+skips both producer jobs and downloads the actual run-bound GitHub artifact
+ZIP by ID/SHA/size. It accepts a successful, unambiguous first-attempt run
+with both native preparation and Ubuntu independent verification successful
+and publication skipped. It rechecks the complete frozen package before
+release creation and registers only through the existing Release index.
+If master moved, the proof source/target or package does not match, or the
+artifact expired, stop rather than tagging another source or rerendering
+implicitly. Leave `source_package_run` empty for the normal proof path.

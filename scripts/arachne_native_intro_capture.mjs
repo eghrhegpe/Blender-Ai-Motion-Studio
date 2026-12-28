@@ -9,8 +9,7 @@ import net from 'node:net';
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
-import {createRequire} from 'node:module';
-import {pathToFileURL} from 'node:url';
+import {launchNativeBrowser} from './arachne_native_browser.mjs';
 import {introRuntimeAllowed,registeredIntroRuntimeAllowed,archivePrefixRuntimeAllowed,publishedIntroCommit} from './arachne_native_intro_runtime.mjs';
 import {registeredIntroSource} from './arachne_registered_intro_source.mjs';
 
@@ -86,10 +85,7 @@ try{
   await write();let ready=false;
   for(let i=0;i<150;i++){if(service.exitCode!==null)throw Error('Native service exited');try{if((await fetch(base+'/')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}
   check(ready,'Native service startup timeout');
-  const require=createRequire(path.join(c,'package.json')),{chromium}=require('playwright-core');
-  const { launchRenderBrowser, hardwareRenderArgs }=await import(pathToFileURL(path.join(c,'render-browser.mjs')));
-  if(typeof launchRenderBrowser==='function') browser=await launchRenderBrowser({executablePath:browserPath,args:['--disable-background-networking',...hardwareRenderArgs()]});
-  else browser=await chromium.launch({headless:true,executablePath:browserPath,chromiumSandbox:true,args:['--disable-background-networking','--enable-gpu']});
+  browser=await launchNativeBrowser(c,browserPath);
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
   const html=await fs.readFile(path.join(c,'public/paint.html'),'utf8'),map=html.match(/<script type="importmap">.*?<\/script>/s)?.[0];check(map,'missing native importmap');
   await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname==='/native-hero')return route.fulfill({contentType:'text/html',body:map+'<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style><body></body>'});if(u.pathname==='/final.glb')return route.fulfill({contentType:'model/gltf-binary',body:raw});return route.continue();});

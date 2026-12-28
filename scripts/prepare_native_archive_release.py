@@ -74,6 +74,7 @@ def original_assets(root, old, folder):
     bound = load_bound(source, media_path=file(folder, "lesson.mp4"), require_media=True)
     require(bound["media_metrics_verified"] and bound["course"]["film"]["fps"] == FPS,
             "original procedural clock is not verified at 24fps")
+    verify_pts(file(folder, "lesson.mp4"), bound["timeline"]["frames"])
     return source, bound
 
 
@@ -93,6 +94,28 @@ def relocate_plan(plan, observed):
     return plan
 
 
+def verify_pts(video, frames):
+    """Verify real frame presentation timestamps, not average rate alone.
+
+    Read integer ticks: decimal seconds from ffprobe vary by display precision
+    and release. A duplicate, shifted, or missing PTS is never a valid 24fps
+    clock, even if duration, average rate, count and decoded image hash agree.
+    """
+    result = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                             "-show_entries", "stream=time_base:frame=best_effort_timestamp",
+                             "-of", "json", str(video)], capture_output=True, check=True, timeout=120)
+    data = json.loads(result.stdout)
+    streams, rows = data.get("streams", []), data.get("frames", [])
+    require(len(streams) == 1 and len(rows) == frames, "native frame PTS inventory differs")
+    try:
+        time_base = Fraction(streams[0]["time_base"])
+        pts = [int(row["best_effort_timestamp"]) for row in rows]
+    except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+        raise ValueError("native frame PTS unavailable") from exc
+    require(time_base > 0 and all(t * time_base == Fraction(i, FPS) for i, t in enumerate(pts)),
+            "native video frame PTS differs from source clock")
+
+
 def verify_sequence(intro, body, combined, binding, frames):
     info = [probe(p) for p in (intro, body, combined)]
     for s, n in zip(info, (LEAD, frames, LEAD + frames)):
@@ -101,6 +124,8 @@ def verify_sequence(intro, body, combined, binding, frames):
                 and abs(float(s["duration"]) - n / FPS) <= .001, "native video frame clock differs")
     require(all(len({s[k] for s in info}) == 1 for k in ("width", "height", "time_base")),
             "native video stream geometry differs")
+    for movie, count in zip((intro, body, combined), (LEAD, frames, LEAD + frames)):
+        verify_pts(movie, count)
     require(binding == {
         "schema": "bams-procedural-intro-v1", "status": "passed", "fps": FPS,
         "leadFrames": LEAD, "geometryFrames": frames, "totalFrames": LEAD + frames,
@@ -120,7 +145,8 @@ def verify_decoded(video, frames, samples, *, box=False):
     w, h = 96, 54
     pixels = w * h * 3
     # Stream frames rather than retaining a full movie in memory.
-    cmd = ["ffmpeg", "-v", "error", "-threads", "1", "-i", str(video),
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-threads", "1", "-i", str(video),
+           "-map", "0:v:0", "-fps_mode:v", "passthrough", "-frames:v", str(frames + 1),
            "-vf", f"scale={w}:{h}:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-threads", "1", "-"]
     count = 0
     worst = 0.0

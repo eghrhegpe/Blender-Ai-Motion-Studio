@@ -74,6 +74,26 @@ class NativeArchiveRelease(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "frame clock"):
                 p.verify_sequence(intro, body, root / "combined/lesson-intro.mp4", good, 13)
 
+    def test_reject_shifted_pts_despite_identical_duration_rate_and_pixels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, shifted = root / "source.mp4", root / "shifted.mp4"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                            "color=c=white:size=160x90:rate=24", "-frames:v", "12",
+                            "-c:v", "libx264", "-bf", "0", "-pix_fmt", "yuv420p",
+                            "-threads", "1", str(source)], check=True)
+            # Stream-copy only: exactly one presentation timestamp changes;
+            # image data, duration, average rate and frame count stay intact.
+            subprocess.run(["ffmpeg", "-v", "error", "-i", str(source),
+                            "-map", "0:v:0", "-c", "copy", "-bsf:v",
+                            r"setts=pts=if(eq(PTS\,512)\,768\,PTS):dts=DTS:duration=DURATION",
+                            str(shifted)], check=True)
+            self.assertEqual(p.probe(source), p.probe(shifted))
+            self.assertEqual(p.hashes(source), p.hashes(shifted))
+            p.verify_pts(source, 12)
+            with self.assertRaisesRegex(ValueError, "frame PTS differs"):
+                p.verify_pts(shifted, 12)
+
     def test_package_preserves_old_evidence_and_frozen_recheck(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
