@@ -50,6 +50,23 @@ class CacheControlTests(unittest.TestCase):
             label, command, self.root, manifest=self.manifest(), env=env or self.env,
             blender=blender, blender_version=blender_version)
 
+    def test_split_resource_paths_and_course_registries(self):
+        cases = (
+            ('ROOT / "docs" / "media" / "data.json"', "docs/media/data.json"),
+            ("ROOT / 'workbench' / 'probe.py'", "workbench/probe.py"),
+            ('ROOT / "courses" / "catalog.json"', "courses/catalog.json"),
+            ('ROOT / "courses/projects.json"', "courses/projects.json"),
+            ('ROOT / "courses/paths.json"', "courses/paths.json"),
+        )
+        for expression, rel in cases:
+            with self.subTest(rel=rel):
+                self.write("tests/test_alpha.py", "INPUT = " + expression)
+                self.write(rel, "old")
+                before = self.key_for()
+                self.write(rel, "new")
+                self.assertNotEqual(before["key"], self.key_for()["key"])
+                self.assertIn(rel, before["dependencies"])
+
     def test_reviewed_resource_unit_keeps_fixed_inputs(self):
         resources = ("docs/media/evidence/demo/data.json", "docs/demo.md",
                      "workbench/r-experiments/probe.py", "courses/demo/demo.json")

@@ -268,6 +268,7 @@ def _selected_files(label, command, root, manifest):
     course_dirs = {Path(rel).parts[1] for rel in manifest
                    if rel.startswith("courses/") and len(Path(rel).parts) >= 3}
     manifest_set = set(manifest)
+    course_files = {rel for rel in manifest if rel.startswith("courses/") and rel.count("/") == 1}
     id_pattern = None
     if course_dirs:
         ids = sorted(course_dirs, key=len, reverse=True)
@@ -305,8 +306,11 @@ def _selected_files(label, command, root, manifest):
                 referenced.add(part)
         if GENERIC_COURSE_RE.search(text):
             all_courses = True
+        # COURSE_RE only captures the stem of a top-level file like catalog.json.
+        exact_courses.update(item for item in course_files if item in text)
         for prefix in ("tools/", "workbench/", "perf/", "docs/"):
-            if prefix in text:
+            # Also cover Path joins such as ROOT / "docs" / "media".
+            if prefix in text or any(q + prefix[:-1] + q in text for q in ("'", '"')):
                 referenced_dirs.add(prefix)
         if "docs_index" in text or rel.endswith("test_docs.py"):
             include_docs = keep_readme = True
@@ -325,6 +329,7 @@ def _selected_files(label, command, root, manifest):
                 explicit.add(rel)
     if all_courses:
         referenced = course_dirs
+        exact_courses.update(course_files)
     for cid in sorted(referenced):
         for rel in manifest:
             if rel.startswith(f"courses/{cid}/"):
