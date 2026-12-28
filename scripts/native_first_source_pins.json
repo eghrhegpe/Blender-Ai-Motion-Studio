@@ -1,0 +1,263 @@
+{
+  "schema": "bams-approved-first-source-pins-v1",
+  "courses": {
+    "n24-native-radio": {
+      "bundle": "workbench/arachne-course/source-recovery/n24-native-radio-V1.zip",
+      "sha256": "9700eebb125dc549ee7063fea2fdc1258aefd3a54b315ec12f82cef920175eb3",
+      "size": 177843,
+      "unpacked": 1871877,
+      "manifestSha256": "72e8dc0c532aa47d4f785f0cdeb1686e4e8856449b26a6efd7d1a48c20f0df7b",
+      "operations": 58,
+      "title": "晨间波段 · 复古收音机",
+      "subtitle": "机壳、格栅、旋钮与装配 · 原生存档配方",
+      "chapters": [
+        [
+          0,
+          1,
+          "调谐指针的坯体与轮廓"
+        ],
+        [
+          2,
+          14,
+          "机壳圆角、面板与木嵌件"
+        ],
+        [
+          15,
+          28,
+          "扬声器框架与格栅复制"
+        ],
+        [
+          29,
+          42,
+          "调谐窗、刻度与阵列"
+        ],
+        [
+          43,
+          50,
+          "双旋钮的截面与装配"
+        ],
+        [
+          51,
+          56,
+          "木脚座和四角复制"
+        ],
+        [
+          57,
+          57,
+          "装配检验：调整指针"
+        ]
+      ],
+      "category": "daily",
+      "members": [
+        "author-report.json",
+        "checkpoint-comparison.json",
+        "film-report.json",
+        "final.arcd",
+        "final.glb",
+        "native-report.json",
+        "original-authoring/create_radio.py",
+        "original-authoring/fix_pointer.py",
+        "original-authoring/native_rows.mjs",
+        "original-authoring/native_studio.py",
+        "original-authoring/verify_radio.py",
+        "recipe.py",
+        "replay-report.json",
+        "source-manifest.json",
+        "source-proof.json",
+        "source-recipe.json"
+      ],
+      "comparisonSchema": "canonical-v1"
+    },
+    "n22-native-espresso": {
+      "bundle": "workbench/arachne-course/source-recovery/n22-native-espresso-V1.zip",
+      "sha256": "09697478846d4f4023fc06a9ae7ad2fbcf184cb2932008cd3be205c4cff00c10",
+      "size": 162425,
+      "unpacked": 1399649,
+      "manifestSha256": "ff8c872c7a72d3b9fc049cd875628270d216d6b71c21ec70f9f74d13cffcede6",
+      "operations": 48,
+      "title": "晨间咖啡机",
+      "subtitle": "压力表、机身、双冲煮头与蒸汽棒 · 原生存档配方",
+      "chapters": [
+        [
+          0,
+          5,
+          "压力表与底座"
+        ],
+        [
+          6,
+          13,
+          "外壳与顶盖"
+        ],
+        [
+          14,
+          21,
+          "不锈钢面板和冲煮口"
+        ],
+        [
+          22,
+          32,
+          "滴水托盘与格栅阵列"
+        ],
+        [
+          33,
+          44,
+          "双冲煮头与手柄控件"
+        ],
+        [
+          45,
+          47,
+          "蒸汽棒"
+        ]
+      ],
+      "category": "daily",
+      "members": [
+        "author-report.json",
+        "checkpoint-comparison.json",
+        "film-report.json",
+        "final.arcd",
+        "final.glb",
+        "native-report.json",
+        "original-authoring/native_rows.mjs",
+        "original-authoring/native_studio.py",
+        "original-authoring/remaster.py",
+        "recipe.py",
+        "replay-report.json",
+        "source-manifest.json",
+        "source-proof.json",
+        "source-recipe.json"
+      ],
+      "comparisonSchema": "canonical-v1"
+    },
+    "n23-native-lamp": {
+      "bundle": "workbench/arachne-course/source-recovery/n23-native-lamp-V1.zip",
+      "sha256": "62a805ba4f7f7c506c97f2573e17095a7b74e85e4449986fd2fb9283df4190de",
+      "size": 403041,
+      "unpacked": 2732169,
+      "manifestSha256": "313ad9bf057c3ad5209e7b221b04569d7f74ed02c38ca99f3851b132e8ecd0cb",
+      "operations": 37,
+      "title": "琥珀复古台灯",
+      "subtitle": "灯柱、灯罩开口、薄壳与黄铜装配 · 原生存档配方",
+      "chapters": [
+        [
+          0,
+          1,
+          "奶油灯泡"
+        ],
+        [
+          2,
+          12,
+          "底座及立柱座"
+        ],
+        [
+          13,
+          19,
+          "灯柱及套环"
+        ],
+        [
+          20,
+          24,
+          "灯罩开口薄壳"
+        ],
+        [
+          25,
+          30,
+          "灯罩黄铜边顶盖"
+        ],
+        [
+          31,
+          36,
+          "拨钮及内颈"
+        ]
+      ],
+      "category": "daily",
+      "members": [
+        "author-report.json",
+        "checkpoint-comparison.json",
+        "film-report.json",
+        "final.arcd",
+        "final.glb",
+        "native-report.json",
+        "recipe.py",
+        "replay-report.json",
+        "source-manifest.json",
+        "source-proof.json",
+        "source-recipe.json"
+      ],
+      "comparisonSchema": "legacy-two-way-v1"
+    },
+    "n25-native-fan": {
+      "bundle": "workbench/arachne-course/source-recovery/n25-native-fan-V1.zip",
+      "sha256": "86d3aa177592083a1d337403bd6c5568fbd263f7ef64935f151321d11c9a6b2f",
+      "size": 1367302,
+      "unpacked": 9976047,
+      "manifestSha256": "f727e49c322f32eb6e6a4666dc8418aa57cbf003a69e98801905d481384a3e0f",
+      "operations": 111,
+      "title": "弧光微风 · 复古台扇",
+      "subtitle": "底座、曲面扇叶、护罩与径向装配 · 原生存档配方",
+      "chapters": [
+        [
+          0,
+          1,
+          "中心徽章"
+        ],
+        [
+          2,
+          19,
+          "阶梯底座与支柱"
+        ],
+        [
+          20,
+          40,
+          "电机壳、前后盖与叶轮座"
+        ],
+        [
+          41,
+          54,
+          "截面放样叶片与四叶径向装配"
+        ],
+        [
+          55,
+          66,
+          "护罩四环的线径与环径"
+        ],
+        [
+          67,
+          90,
+          "弓形护线首件与十二根径向装配"
+        ],
+        [
+          91,
+          102,
+          "中央徽章及调速旋钮"
+        ],
+        [
+          103,
+          110,
+          "底座装饰与边缘圆角"
+        ]
+      ],
+      "category": "daily",
+      "members": [
+        "author-report.json",
+        "checkpoint-comparison.json",
+        "film-report.json",
+        "final.arcd",
+        "final.glb",
+        "native-report.json",
+        "original-author-checkpoint-hashes.json",
+        "original-authoring/create_fan.py",
+        "original-authoring/create_radio.py",
+        "original-authoring/native_rows.mjs",
+        "original-authoring/native_studio.py",
+        "original-authoring/package_evidence.py",
+        "original-comparison.json",
+        "recipe.py",
+        "replay-report.json",
+        "source-manifest.json",
+        "source-proof.json",
+        "source-recipe.json"
+      ],
+      "comparisonSchema": "derived-author-hashes-v1"
+    }
+  }
+}

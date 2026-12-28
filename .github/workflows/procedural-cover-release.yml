@@ -34,6 +34,32 @@ on:
         description: Publish and register only after exact media and frame checks
         type: boolean
         default: false
+  workflow_call:
+    inputs:
+      old_tag:
+        type: string
+        required: true
+      version:
+        type: string
+        default: V1
+      recover_intro:
+        type: boolean
+        default: false
+      native_archive:
+        type: boolean
+        default: true
+      first_archive:
+        type: boolean
+        default: true
+      source_package_run:
+        type: string
+        default: ''
+      publish:
+        type: boolean
+        default: false
+      batch_mode:
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -79,7 +105,7 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: procedural-cover-package
+          name: ${{ inputs.batch_mode && format('procedural-cover-package-{0}', inputs.old_tag) || 'procedural-cover-package' }}
           path: ${{ runner.temp }}/stage
           if-no-files-found: error
   prepare-native:
@@ -126,12 +152,16 @@ jobs:
           if ($env:GITHUB_REF -ne 'refs/heads/master' -or $env:RECOVER_INTRO -ne 'false') { throw 'native_archive requires master and recover_intro=false' }
           if ($env:VERSION -notmatch '^V[0-9]+(\.[0-9]+)*$') { throw 'Invalid immutable version' }
           if ('${{ inputs.first_archive }}' -ceq 'true') {
-            if ($env:OLD_TAG -cne 'course-n24-native-radio-V1' -or $env:VERSION -cne 'V1') { throw 'First source is not the approved N24 V1' }
+            if ($env:VERSION -cne 'V1') { throw 'First source must be V1' }
+            $identityJson=python scripts/prepare_native_archive_first.py describe --tag "$env:OLD_TAG" --unpublished
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $identity=$identityJson | ConvertFrom-Json
             $stage=Join-Path $env:RUNNER_TEMP 'stage'
             New-Item -ItemType Directory -Path $stage | Out-Null
-            python scripts/prepare_native_archive_first.py stage --originals (Join-Path $stage 'originals')
+            python scripts/prepare_native_archive_first.py stage --course "$($identity.course)" --originals (Join-Path $stage 'originals')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            'NATIVE_TITLE=晨间波段 · 复古收音机' >> $env:GITHUB_ENV
+            "NATIVE_COURSE=$($identity.course)" >> $env:GITHUB_ENV
+            "NATIVE_TITLE=$($identity.title)" >> $env:GITHUB_ENV
             'NATIVE_RECOVERY=false' >> $env:GITHUB_ENV
             exit 0
           }
@@ -209,7 +239,7 @@ jobs:
           if ('${{ inputs.first_archive }}' -ceq 'true') {
             python workbench/arachne-course/run_cardcase_archive_preview.py --archive (Join-Path $originals 'final.arcd') --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-file "$env:NATIVE_V8" --camera-profile archive-camera-report --archive-camera-report (Join-Path $originals 'native-report.json') --title "$env:NATIVE_TITLE" --intro --out "$preview"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            python scripts/prepare_native_archive_first.py prepare "$originals" "$preview" "$package" --entry (Join-Path $stage 'entry.json')
+            python scripts/prepare_native_archive_first.py prepare --course "$env:NATIVE_COURSE" "$originals" "$preview" "$package" --entry (Join-Path $stage 'entry.json')
             exit $LASTEXITCODE
           }
           $recoveryArgs=@()
@@ -236,7 +266,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: procedural-cover-package
+          name: ${{ inputs.batch_mode && format('procedural-cover-package-{0}', inputs.old_tag) || 'procedural-cover-package' }}
           path: ${{ runner.temp }}/stage
           if-no-files-found: error
           retention-days: 14
@@ -260,7 +290,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: procedural-cover-package
+          name: ${{ inputs.batch_mode && format('procedural-cover-package-{0}', inputs.old_tag) || 'procedural-cover-package' }}
           path: ${{ runner.temp }}/stage
       - name: Verify exact cross-platform source and media bytes without publication
         run: |
@@ -268,7 +298,7 @@ jobs:
           python -m pip install -r scripts/arachne-proof-requirements.txt
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
           if [[ "${{ inputs.first_archive }}" == true ]]; then
-            python scripts/prepare_native_archive_first.py prepare "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
+            python scripts/prepare_native_archive_first.py prepare --course "$(python scripts/prepare_native_archive_first.py describe --tag "$OLD_TAG" | jq -er .course)" "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
           else
             python scripts/prepare_native_archive_release.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
           fi
@@ -344,7 +374,7 @@ jobs:
           fi
           cat "$ROOT/producer.env" >> "$GITHUB_OUTPUT"
   publish:
-    if: ${{ !cancelled() && inputs.publish && (!inputs.first_archive || (inputs.native_archive && inputs.source_package_run == '' && !inputs.recover_intro && inputs.version == 'V1' && inputs.old_tag == 'course-n24-native-radio-V1')) && ((inputs.source_package_run != '' && needs.validate-reuse.result == 'success') || (inputs.source_package_run == '' && ((inputs.native_archive && needs.prepare-native.result == 'success') || (!inputs.native_archive && needs.prepare.result == 'success')))) }}
+    if: ${{ !cancelled() && inputs.publish && (!inputs.first_archive || (inputs.native_archive && inputs.source_package_run == '' && !inputs.recover_intro && inputs.version == 'V1')) && ((inputs.source_package_run != '' && needs.validate-reuse.result == 'success') || (inputs.source_package_run == '' && ((inputs.native_archive && needs.prepare-native.result == 'success') || (!inputs.native_archive && needs.prepare.result == 'success')))) }}
     needs: [prepare, prepare-native, validate-reuse]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -378,7 +408,7 @@ jobs:
       - uses: actions/download-artifact@v4
         if: ${{ inputs.source_package_run == '' }}
         with:
-          name: procedural-cover-package
+          name: ${{ inputs.batch_mode && format('procedural-cover-package-{0}', inputs.old_tag) || 'procedural-cover-package' }}
           path: ${{ runner.temp }}/stage
       - name: Download exact official frozen proof ZIP without rerendering
         if: ${{ inputs.source_package_run != '' }}
@@ -407,7 +437,7 @@ jobs:
           fi
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
           if [[ "${{ inputs.first_archive }}" == true ]]; then
-            python scripts/prepare_native_archive_first.py prepare "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
+            python scripts/prepare_native_archive_first.py prepare --course "$(python scripts/prepare_native_archive_first.py describe --tag "$OLD_TAG" | jq -er .course)" "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
           elif [[ "$NATIVE_ARCHIVE" == true ]]; then
             python scripts/prepare_native_archive_release.py "$OLD_TAG" "$VERSION" "$RUNNER_TEMP/stage/originals" "$RUNNER_TEMP/stage/preview" "$RUNNER_TEMP/stage/package" --entry "$RUNNER_TEMP/stage/entry.json" --check
           elif [[ "$RECOVER_INTRO" == true ]]; then
@@ -472,7 +502,7 @@ jobs:
           fi
           gh api "$(gh release view "$TAG" --json apiUrl --jq .apiUrl)" > "$RUNNER_TEMP/release.json"
           if [[ "${{ inputs.first_archive }}" == true ]]; then
-            python scripts/prepare_native_archive_first.py prepare "$STAGE/originals" "$STAGE/preview" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
+            python scripts/prepare_native_archive_first.py prepare --course "$(python scripts/prepare_native_archive_first.py describe --tag "$OLD_TAG" | jq -er .course)" "$STAGE/originals" "$STAGE/preview" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
           elif [[ "$NATIVE_ARCHIVE" == true ]]; then
             python scripts/prepare_native_archive_release.py "$OLD_TAG" "$VERSION" "$STAGE/originals" "$STAGE/preview" "$STAGE/package" --entry "$STAGE/entry.json" --check --check-release "$RUNNER_TEMP/release.json"
           elif [[ "$RECOVER_INTRO" == true ]]; then
@@ -505,8 +535,9 @@ jobs:
             git fetch origin master
             git reset --hard origin/master
             if [[ "${{ inputs.first_archive }}" == true ]]; then
-              python scripts/prepare_native_archive_first.py register --stage "$RUNNER_TEMP/stage"
-              git add courses/n24-native-radio courses/manifest.json
+              COURSE="$(python scripts/prepare_native_archive_first.py describe --tag "$OLD_TAG" | jq -er .course)"
+              python scripts/prepare_native_archive_first.py register --course "$COURSE" --stage "$RUNNER_TEMP/stage"
+              git add -- "courses/$COURSE" courses/manifest.json
             fi
             python scripts/migrate_artifact_releases.py register-release --entry "$RUNNER_TEMP/stage/entry.json"
             git add releases.index.json
@@ -517,5 +548,5 @@ jobs:
           done
           exit 1
       - name: Dispatch Pages
-        if: ${{ inputs.publish }}
+        if: ${{ inputs.publish && !inputs.batch_mode }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master

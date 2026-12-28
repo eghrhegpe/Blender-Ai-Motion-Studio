@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import math
+import re
 from pathlib import Path
 import shutil
 import stat
@@ -29,37 +30,17 @@ from prepare_native_archive_release import (
 )
 from engine.procedural_contract import chapter_record, file_record, load_bound
 
-# An allow-list, not a caller-defined interpretation of archive provenance.
-PINS = {
-    "n24-native-radio": {
-        "bundle": "workbench/arachne-course/source-recovery/n24-native-radio-V1.zip",
-        "sha256": "9700eebb125dc549ee7063fea2fdc1258aefd3a54b315ec12f82cef920175eb3",
-        "size": 177843, "unpacked": 1871877,
-        "manifestSha256": "72e8dc0c532aa47d4f785f0cdeb1686e4e8856449b26a6efd7d1a48c20f0df7b",
-        "operations": 58,
-        "title": "晨间波段 · 复古收音机",
-        "subtitle": "机壳、格栅、旋钮与装配 · 原生存档配方",
-        "chapters": [
-            (0, 1, "调谐指针的坯体与轮廓"),
-            (2, 14, "机壳圆角、面板与木嵌件"),
-            (15, 28, "扬声器框架与格栅复制"),
-            (29, 42, "调谐窗、刻度与阵列"),
-            (43, 50, "双旋钮的截面与装配"),
-            (51, 56, "木脚座和四角复制"),
-            (57, 57, "装配检验：调整指针"),
-        ],
-        "category": "daily",
-    }
-}
+# A reviewed source allow-list, never a second publication registry.
+_config = read(ROOT / "scripts/native_first_source_pins.json")
+require(_config.get("schema") == "bams-approved-first-source-pins-v1"
+        and isinstance(_config.get("courses"), dict), "invalid approved source pins")
+PINS = _config["courses"]
 DEFAULT_COURSE = "n24-native-radio"
 SOURCE_ZIP = "original-archive-source.zip"
-MEMBERS = {
+CORE_MEMBERS = {
     "source-manifest.json", "final.arcd", "final.glb", "source-proof.json",
     "source-recipe.json", "recipe.py", "native-report.json", "replay-report.json",
     "author-report.json", "checkpoint-comparison.json", "film-report.json",
-    "original-authoring/create_radio.py", "original-authoring/fix_pointer.py",
-    "original-authoring/native_rows.mjs", "original-authoring/native_studio.py",
-    "original-authoring/verify_radio.py",
 }
 
 
@@ -76,16 +57,89 @@ def dump(path, data):
 
 
 def pin_for(course):
-    require(course in PINS, "unreviewed first archive source")
-    return PINS[course]
+    require(isinstance(course, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]*", course)
+            and course in PINS, "unreviewed first archive source")
+    pin = PINS[course]
+    require(pin.get("bundle") == f"workbench/arachne-course/source-recovery/{course}-V1.zip"
+            and all(isinstance(pin.get(k), str) and re.fullmatch(r"[0-9a-f]{64}", pin[k])
+                    for k in ("sha256", "manifestSha256"))
+            and all(type(pin.get(k)) is int and pin[k] > 0 for k in ("size", "unpacked", "operations"))
+            and all(isinstance(pin.get(k), str) and pin[k].strip() and "\n" not in pin[k]
+                    and "\r" not in pin[k] for k in ("title", "subtitle", "category"))
+            and isinstance(pin.get("chapters"), list), "invalid approved first source pin")
+    return pin
+
+
+def members_for(course):
+    """Pin the exact allowed ZIP members for each approved course."""
+    pin = pin_for(course)
+    names = pin["members"]
+    require(isinstance(names, list) and len(names) == len(set(names))
+            and CORE_MEMBERS <= set(names)
+            and all(isinstance(n, str) and not n.startswith("/")
+                    and "\\" not in n and all(x not in ("", ".", "..") for x in n.split("/"))
+                    and ":" not in n for n in names),
+            "invalid approved first source member list")
+    return frozenset(names)
+
+
+def course_for_tag(tag):
+    """Only an explicitly pinned V1 identity may enter first production."""
+    matches = [course for course in PINS if ri.tag_name(course, "V1") == tag]
+    require(len(matches) == 1, "unreviewed first archive tag")
+    return matches[0]
+
+
+def comparison_rows(blobs, pin, manifest):
+    """Normalize only known, explicitly pinned historical schemas.
+
+    Raw reports remain exact evidence in the approved ZIP. A new comparison
+    never substitutes for the real, fresh byte-exact official replay.
+    """
+    c = json.loads(blobs["checkpoint-comparison.json"])
+    count = manifest["states"]
+    kind = pin["comparisonSchema"]
+    if kind == "legacy-two-way-v1":
+        require(c["originalStateCount"] == c["replayStateCount"] == count
+                and c["expectedIndices"] == list(range(count))
+                and c["missingStates"] == c["extraStates"] == []
+                and c["allByteExact"] is True and c["allDecodedExact"] is True
+                and c["authorAndReplayReportsBound"] is True
+                and c["authorNativeStackLength"] == count-1
+                and c["actualFinalRegistrationGlbSha256"] == c["blindReplaySourceGlbSha256"] == manifest["glbSha256"]
+                and all(row["decodedExact"] is True and row["differences"] == [] for row in c["states"]),
+                "legacy comparison does not prove all checkpoints")
+        return {"sourceArchiveSha256": c["actualArchiveSha256"], "allByteExact": c["allByteExact"],
+                "states": [{"index": row["state"], "actualSha256": row["aSha256"],
+                            "replaySha256": row["bSha256"], "byteExact": row["byteExact"]}
+                           for row in c["states"]]}
+    if kind == "derived-author-hashes-v1":
+        raw_summary, raw_hashes = blobs["original-comparison.json"], blobs["original-author-checkpoint-hashes.json"]
+        summary, hashes = json.loads(raw_summary), json.loads(raw_hashes)
+        require(c["schema"] == "bams-derived-native-checkpoint-comparison-v1"
+                and c["status"] == summary["status"] == "passed"
+                and c["sourceSummarySha256"] == sha(raw_summary)
+                and c["authorCheckpointHashesSha256"] == sha(raw_hashes)
+                and summary["sourceArchiveSha256"] == manifest["archiveSha256"]
+                and summary["states"] == summary["authorAndReplayExact"] == count
+                and summary["mismatches"] == []
+                and summary["replayReportHash"] == sha(blobs["replay-report.json"])
+                and len(hashes) == len(c["states"]) == count
+                and all(h["index"] == row["index"] == i and h["sha256"] == row["actualSha256"]
+                        for i, (h, row) in enumerate(zip(hashes, c["states"], strict=True))),
+                "derived comparison is not bound to original hashes and replay")
+        return c
+    require(kind == "canonical-v1", "unreviewed checkpoint comparison schema")
+    return c
 
 
 def unpack(bundle, course):
     pin = pin_for(course)
+    members = members_for(course)
     require(rec(bundle) == {"size": pin["size"], "sha256": pin["sha256"]}, "pinned original archive source differs")
     with zipfile.ZipFile(io.BytesIO(bundle)) as z:
         infos = z.infolist()
-        require(len(infos) == len(MEMBERS) and {i.filename for i in infos} == MEMBERS
+        require(len(infos) == len(members) and {i.filename for i in infos} == members
                 and sum(i.file_size for i in infos) == pin["unpacked"] and z.testzip() is None,
                 "invalid first-source ZIP inventory / size / CRC")
         for i in infos:
@@ -121,9 +175,10 @@ def unpack(bundle, course):
             and isinstance(tree.body[0].body[0].value, ast.List), "recipe projection is not literal data")
     literals = tree.body[0].body[0].value
     require(ast.literal_eval(literals) == recipe["steps"], "Python recipe projection differs")
-    n, r, a, c, proof, historical_film = [json.loads(blobs[x]) for x in (
+    n, r, a, proof, historical_film = [json.loads(blobs[x]) for x in (
         "native-report.json", "replay-report.json", "author-report.json",
-        "checkpoint-comparison.json", "source-proof.json", "film-report.json")]
+        "source-proof.json", "film-report.json")]
+    c = comparison_rows(blobs, pin, m)
     require(proof["status"] == "passed" and proof["sourceOnly"] is True and proof["sourceUnchanged"] is True
             and proof["sourceArchiveSha256"] == c["sourceArchiveSha256"] == n["sourceArchiveSha256"]
                 == r["sourceArchiveSha256"] == a["finalArchiveSha256"] == m["archiveSha256"]
@@ -192,7 +247,7 @@ def validate_originals(originals, course, *, root=ROOT):
     paths = list(Path(originals).rglob("*"))
     require(not any(p.is_symlink() for p in paths)
             and {p.relative_to(originals).as_posix() for p in paths if p.is_file()}
-            == MEMBERS | {SOURCE_ZIP}, "staged source inventory differs")
+            == members_for(course) | {SOURCE_ZIP}, "staged source inventory differs")
     for name, b in data[0].items():
         require(file(originals, name).read_bytes() == b, f"staged historical source differs: {name}")
     return data
@@ -429,6 +484,9 @@ def register(stage_root, *, root=ROOT, course=DEFAULT_COURSE):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
+    describe = commands.add_parser("describe")
+    describe.add_argument("--tag", required=True)
+    describe.add_argument("--unpublished", action="store_true")
     for action in ("stage", "prepare", "register"):
         p = commands.add_parser(action)
         p.add_argument("--root", type=Path, default=ROOT)
@@ -444,7 +502,13 @@ def main():
         else:
             p.add_argument("--stage", required=True, type=Path)
     a = parser.parse_args()
-    if a.action == "stage":
+    if a.action == "describe":
+        course = course_for_tag(a.tag)
+        if a.unpublished:
+            index = ri.load_index(ROOT / ri.INDEX)
+            require(not any(row["course"] == course for row in index["artifacts"]), "first source already published")
+        print(json.dumps({"course": course, "title": pin_for(course)["title"]}, ensure_ascii=True))
+    elif a.action == "stage":
         stage(a.originals, root=a.root, course=a.course)
     elif a.action == "register":
         register(a.stage, root=a.root, course=a.course)

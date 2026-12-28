@@ -1,0 +1,85 @@
+name: Native first archive batch
+# One explicit batch of approved archive sources, one existing immutable
+# publication workflow per course, at most two simultaneous native renderers.
+on:
+  workflow_dispatch:
+    inputs:
+      courses:
+        description: Comma-separated approved course IDs; empty scans all approved pins
+        type: string
+        default: ''
+      execute:
+        description: Produce the planned courses (false only scans)
+        type: boolean
+        default: false
+      publish:
+        description: Publish verified outputs to the single Release index
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: native-first-batch
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.inventory.outputs.matrix }}
+      count: ${{ steps.inventory.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/arachne-proof-requirements.txt
+      - name: Discover only pinned unpublished first sources
+        id: inventory
+        env:
+          COURSES: ${{ inputs.courses }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/master
+          python scripts/native_first_batch.py --courses "$COURSES" --github-output
+  produce:
+    needs: plan
+    if: ${{ inputs.execute && needs.plan.outputs.count != '0' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/procedural-cover-release.yml
+    with:
+      old_tag: ${{ matrix.tag }}
+      version: V1
+      recover_intro: false
+      native_archive: true
+      first_archive: true
+      source_package_run: ''
+      publish: ${{ inputs.publish }}
+      batch_mode: true
+  pages:
+    needs: [plan, produce]
+    if: ${{ always() && !cancelled() && inputs.execute && inputs.publish && needs.plan.result == 'success' && needs.plan.outputs.count != '0' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATRIX: ${{ needs.plan.outputs.matrix }}
+    steps:
+      - name: Summarize registered courses and refresh Pages once
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/contents/releases.index.json?ref=master" --jq .content | base64 -d > index.json
+          REGISTERED="$(jq -n --argjson plan "$MATRIX" --slurpfile idx index.json '[ $plan.include[] as $row | $idx[0].artifacts[] | select(.course == $row.course and .source.tag == $row.tag and .version == "V1") | .course ] | unique')"
+          printf 'Registered: %s\n' "$REGISTERED" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$(jq length <<< "$REGISTERED")" -gt 0 ]]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master
+          fi

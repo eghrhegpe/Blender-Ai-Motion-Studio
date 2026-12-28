@@ -289,3 +289,5 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 ### 未发布的原生存档首发
 
 原生工程未曾发布时，不必先制造临时 V1 再升版。已获得公开许可且内容摘要固定的原始存档证据包，通过现有 `procedural-cover-release.yml` 的 `native_archive=true, first_archive=true, recover_intro=false, version=V1` 入口首发。目前仅登记 N24 的批准包；其他课需独立确认源文件与授权。旧原始操作与摄像机读回保留，新正文由同一 archive-prefix 渲染器实际生成，时间轴按本次真实帧号派生；源码窗显示存档配方投影，不虚称历史作者行号或 GUI 输入。片头和正文通过独立跨平台检查、实际浏览器跳转检查才进入 Release。首发正文为唯一 `lesson.mp4`，geometry 角色引用同一文件，完整含片头影片另存。封面由正式片头 frame 0 生成；网页只从同一 Release 登记取得完整来源。课程文件与 manifest 在正式登记时提交，不把短预览冒充已发布课程，不把生成 MP4 放进 Git。
+
+**批量原生首发**：经明确批准的最小原档候选才进入 `scripts/native_first_source_pins.json`（仅源文件审核清单，不是第二发布索引）。`python scripts/native_first_batch.py` 全量发现已批准但未登记的课程并对账实际存档、配方与历史报告；已经登记的课程跳过首发，继续走升级路径。单个损坏或未批准的输入直接停止规划。手动触发 `native-first-batch.yml` 时，默认仅扫描；勾选 `execute` 生产，明确勾选 `publish` 才发布。矩阵调用原有发布工作流，最多两路原生渲染并行、每课冻结证据独立命名和校验、失败不取消其它课；批次完成后仅统一刷新一次 Pages。不同历史报告格式必须在审核 pin 内明确登记，原报告不覆盖，规范化比对仍以真归档、原状态与新官方实际回放逐项对账。
