@@ -173,7 +173,7 @@ class ReuseNativePackageTests(unittest.TestCase):
             def put(name, content):
                 path = root/name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(content, encoding="utf-8")
+                path.write_text(content, encoding="utf-8", newline="\n")
             def commit():
                 git("add", ".")
                 git("commit", "-m", "fixture")
