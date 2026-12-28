@@ -62,6 +62,35 @@ def cells_fixture(cells, *, bad=False, context=1):
 
 
 class SemanticChapterTests(unittest.TestCase):
+    def test_final_chapter_preserves_opening_detail_then_frames_rug_plant_and_stool(self):
+        from arachne_director_plan import chapter_view_step
+        targets=((778,[.02,.015,1.05]),(822,[2.47,.7,.18]),(829,[1.78,.3,-.42]))
+        cells=[([.02,.02,.02],[0,.1,0],1,'wood') for _ in range(742)]
+        cells+=[([.02,.02,.02],next(t for last,t in targets if i<=last),2,'wood') for i in range(743,830)]
+        spec,glb,proof=cells_fixture(cells,context=742)
+        spec['scene']=proof['scene']='n19'
+        def build(end=829):
+            return make_span(spec,glb,proof,743,end,fps=2,semantic_policy=SEMANTIC_POLICY)
+        original=build()
+        self.assertNotIn('chapterView',original)
+        with patch('arachne_director_plan.N19_BOOKSHOP_GLB',proof['glbSha256']):
+            plan=build()
+            verify_teaching_plan(spec,plan,glb,proof)
+            with self.assertRaisesRegex(ValueError,'complete archived chapter'):build(828)
+            cut=plan['chapterView']
+            self.assertEqual(cut['policy'],'n19-rug-plant-stool-v1')
+            self.assertEqual([i for i in range(743,830) if not chapter_view_step(cut,i)],[746])
+            self.assertEqual(plan['sourceGroup'],original['sourceGroup'])
+            self.assertEqual([r['camera'] for r in plan['frames'] if r['sourceStep']==743],
+                             [r['camera'] for r in original['frames'] if r['sourceStep']==743])
+            for r in plan['frames']:
+                s=r['sourceStep']
+                if s>=744:self.assertEqual(r['camera']['target'],next(t for last,t in targets if s<=last))
+            for drift in (dict(step=747),dict(container=744),dict(contact='interior'),dict(label='地毯')):
+                altered=copy.deepcopy(plan)
+                altered['chapterView']['enclosedParts'][0].update(drift)
+                with self.assertRaises(ValueError):verify_teaching_plan(spec,altered,glb,proof)
+
     def test_reading_corner_is_complete_geometry_bound_and_642_enclosed(self):
         shots=((593,[.02,.18,1.69]),(598,[.02,.51,1.625]),
                (613,[.02,.55,1.69]),(619,[1.04,.33,1]),

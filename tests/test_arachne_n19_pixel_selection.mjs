@@ -49,6 +49,22 @@ test('trial-table dense HUD covers the complete chapter including 562–582', ()
   assert.equal(usesDenseChapterHud(null, 562), false);
 });
 
+test('rug keeps its flush stripe unmarked and pixel-checks every visible representative', async () => {
+  const cut = { policy: 'n19-rug-plant-stool-v1', start: 743, end: 829, cameraStart: 744,
+    enclosedParts: [{ step: 746, container: 743, contact: 'flush', label: '地毯内纹 · 底布齐平' }] };
+  for (let n = 743; n <= 829; n++) {
+    assert.equal(usesDenseChapterHud(cut, n), true);
+    const f = load({ cut, probeShots: true });
+    if (n === 746) {
+      assert.deepEqual(await f.run(n), { anchor: null, legacyAnchor: null, anchorMethod: null });
+      assert.deepEqual(f.calls.grid, []);
+    } else {
+      assert.equal((await f.run(n)).anchorMethod, 'chapter-view-pixel-first-hit-v1');
+    }
+  }
+  for (const n of [742, 830]) assert.equal(usesDenseChapterHud(cut, n), false);
+});
+
 test('lamp-underside dense HUD covers its complete chapter and leaves fixed pixels unchanged', async () => {
   const lamp = { policy: 'n20-lamp-underside-v1', start: 397, end: 417, ranges: [[416, 417]] };
   for (let step = 397; step <= 417; step++) assert.equal(usesDenseChapterHud(lamp, step), true);

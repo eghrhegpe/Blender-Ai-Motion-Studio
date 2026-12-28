@@ -255,12 +255,22 @@ N20_CLOCKSHOP_GLB='9193f0670a84a8672f22afafcba1edc27dd8d3e5b62095b15d115fd6b3576
 # The other steps have their own verified second-camera detail sequence.
 N19_TEACHING_RANGES={(179,181):(180,181),(253,254):(254,254),(584,586):(585,585)}
 
+RUG_VIEW={'policy':'n19-rug-plant-stool-v1','start':743,'end':829,'cameraStart':744,
+          'enclosedParts':[{'step':746,'container':743,'label':'地毯内纹 · 底布齐平','contact':'flush'}]}
+
 def _registered_chapter_view(proof,start,end,center):
  """Return a cut only for its original mesh and complete semantic chapter."""
  key=(proof.get('scene'),proof['glbSha256'],start,end)
  if key[:2]==('n19',N19_BOOKSHOP_GLB) and (start,end) in ((8,105),(182,252)):
   return ({'policy':'n19-original-pixels-v1','start':start,'end':end},[],
           'registered pixel-center anchors with original cameras and schedule')
+ if key==('n19',N19_BOOKSHOP_GLB,743,829):
+  from copy import deepcopy
+  return (deepcopy(RUG_VIEW),
+          [(778,[0.31,2.45,0.24],[0.02,0.015,1.05]),
+           (822,[0.11,1.55,2.06],[2.47,0.7,0.18]),
+           (829,[1.21,0.45,0.85],[1.78,0.3,-0.42])],
+          'registered rug, plant and stool shots with full native prefix')
  if key==('n19',N19_BOOKSHOP_GLB,587,653):
   # The liquid is enclosed by the cup. Keep the cup shot through that step.
   return ({'policy':'n19-reading-corner-v1','start':start,'end':end,
@@ -299,10 +309,11 @@ def _registered_chapter_view(proof,start,end,center):
           'registered clock dial and counterweight cuts with full native prefix')
 
 def dense_chapter_view(cut):
- return bool(cut and cut.get('policy') in ('n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
+ return bool(cut and cut.get('policy') in ('n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and
+             all(p['step']!=step for p in cut.get('enclosedParts',())) and
              ('ranges' not in cut or any(a<=step<=b for a,b in cut['ranges'])))
 
 def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False,semantic_policy=None,chapter_view=True):
@@ -373,7 +384,8 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
   cut,shots,description=view
   poses={}
   for i in range(cut['start'],cut['end']+1):
-   if not shots or i<cut.get('cameraStart',cut['start']) or not (chapter_view_step(cut,i) or i==cut.get('enclosed',{}).get('step')):continue
+   if not shots or i<cut.get('cameraStart',cut['start']) or not (chapter_view_step(cut,i) or i==cut.get('enclosed',{}).get('step')
+        or any(p['step']==i for p in cut.get('enclosedParts',()))):continue
    eye,target=next((e,t) for last,e,t in shots if i<=last)
    delta=_sub(eye,target);back=_unit(delta)
    yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))

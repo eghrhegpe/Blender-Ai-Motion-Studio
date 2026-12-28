@@ -8,7 +8,7 @@ from arachne_v8_bundle import source,sha,require
 from arachne_director_plan import chapter_view_step,dense_chapter_view,verify_teaching_plan
 from arachne_glb_bounds import verified_document
 from arachne_director_verify import (_camera_check,_prefix_triangles,_planned_range,
-                                      _chapter_pixel_hit,_reveal_geometry,_enclosed_step,_verify_enclosure,
+                                      _chapter_pixel_hit,_reveal_geometry,_enclosed_parts,_verify_enclosure,
                                       DENSE_HUD_CONTEXT,DENSE_HUD_RAIL)
 
 def _visible_rgb(image,box):
@@ -176,7 +176,7 @@ def verify(input_dir,render,selector):
             require(im.size==cm.size==(w,h) and im.mode=='RGBA','probe native dimensions')
             a=f['screenAnchor'];old=f['legacyAnchor'];method=f['anchorMethod']
             pixel_view=chapter_view_step(cut,step)
-            enclosed=step==_enclosed_step(cut)
+            enclosed=step in _enclosed_parts(cut)
             if geo is None and (pixel_view or enclosed or (old is None and a is not None)):
                 geo=_reveal_geometry(doc,binary,data['steps'],end)
             if enclosed:

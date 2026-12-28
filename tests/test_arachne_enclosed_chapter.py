@@ -27,6 +27,57 @@ class EnclosedChapterTest(unittest.TestCase):
     def verify(self):
         return _verify_enclosure((self.tri, self.steps, self.opaque, None), self.cut, self.camera, self.frame)
 
+    def rug(self):
+        from copy import deepcopy
+        from arachne_director_plan import RUG_VIEW
+        self.cut = deepcopy(RUG_VIEW)
+        self.frame['step'] = 746
+        self.frame['hud']['popups'][0]['compact']['titleLines'] = ['地毯内纹', '底布齐平', '尺寸']
+        # Unit cube with outward oriented triangles and a small top-flush box.
+        corners = np.array([[x, y, z] for x in (0., 1.) for y in (0., 1.) for z in (0., 1.)])
+        quads = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1],
+                 [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
+        faces = [t for a, b, c, d in quads for t in ([a, b, c], [a, c, d])]
+        stripe = corners * [.5, .1, .2] + [.25, .9, .4]
+        self.tri = np.concatenate((corners[faces], stripe[faces]))
+        self.steps = np.repeat([743, 746], 12)
+        self.opaque = np.ones(24, dtype=bool)
+
+    def test_registered_top_contact_keeps_the_dimension_but_no_locator(self):
+        self.rug()
+        self.assertEqual(self.verify(), dict(step=746, container=743, vertices=8, contact='flush',
+                                             kernelMarginMeters=0, touchingVertices=4))
+        self.frame['screenAnchor'] = [.25, .75]
+        with self.assertRaisesRegex(ValueError, 'visible locator'):
+            self.verify()
+
+    def test_top_contact_cannot_hide_wrong_geometry_or_card(self):
+        for offset in [.001, -.001]:
+            self.rug()
+            self.tri[12:, :, 1] += offset
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, 'flush contact'):
+                self.verify()
+        self.rug()
+        self.tri = self.tri[:, :, [1, 2, 0]]
+        with self.assertRaisesRegex(ValueError, 'flush contact'):
+            self.verify()
+        self.rug()
+        self.opaque[0] = False
+        with self.assertRaisesRegex(ValueError, 'transparent'):
+            self.verify()
+        self.rug()
+        self.frame['hud']['popups'][0]['compact']['titleLines'][1] = '内藏'
+        with self.assertRaisesRegex(ValueError, 'hidden target'):
+            self.verify()
+        self.rug()
+        self.cut['enclosedParts'][0]['step'] = 747
+        with self.assertRaisesRegex(ValueError, 'unregistered'):
+            self.verify()
+        self.rug()
+        self.camera['eye'] = [.5, .5, .5]
+        with self.assertRaisesRegex(ValueError, 'camera inside'):
+            self.verify()
+
     def test_inside_opaque_outward_tetrahedron(self):
         self.assertEqual(self.verify(), dict(step=642, container=640, vertices=3, minClearanceMeters=.1))
 

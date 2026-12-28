@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil, re
 from arachne_v8_bundle import source,video_probe,require,sha
-from arachne_director_plan import chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
+from arachne_director_plan import RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -1077,18 +1077,54 @@ def _enclosed_step(cut):
             'unregistered enclosed step')
     return 642
 
-def _verify_enclosure(geo,cut,camera,frame):
-    """Prove a strictly interior part behind a closed opaque convex shell."""
-    import numpy as np
+def _enclosed_parts(cut):
+    if cut and 'enclosedParts' in cut:
+        require(cut==RUG_VIEW,'unregistered enclosed parts')
+        return {p['step']:p for p in cut['enclosedParts']}
     step=_enclosed_step(cut)
-    require(step is not None and frame['step']==step and frame['screenAnchor'] is None
+    return {} if step is None else {step:{**cut['enclosed'],'label':'咖啡液面 · 杯内遮挡'}}
+
+def _verify_kernel_contact(shell,vertices,normals,offsets,points,eye,part):
+    """Prove containment even when a rounded bevel makes the shell nonconvex."""
+    import numpy as np
+    require(np.any((eye<vertices.min(axis=0)-1e-6)|(eye>vertices.max(axis=0)+1e-6)),
+            'camera inside enclosure bounds')
+    # A winding number of +1 puts the center inside the closed oriented shell.
+    # Each segment to the target stays in every inward half-space, so it
+    # cannot cross a shell triangle before its endpoint.
+    distances=points@normals.T-offsets
+    require(distances.mean(axis=0).max()<-1e-6,'target center outside enclosure kernel')
+    directions=shell-points.mean(axis=0)
+    directions/=np.linalg.norm(directions,axis=2,keepdims=True)
+    a,b,c=directions.transpose(1,0,2)
+    def dot(u,v):return (u*v).sum(axis=1)
+    winding=np.arctan2(dot(a,np.cross(b,c)),1+dot(a,b)+dot(b,c)+dot(c,a)).sum()/(2*np.pi)
+    require(abs(winding-1)<1e-7,'invalid enclosure winding')
+    margin=-float(distances.max())
+    touch=distances>=-1e-10
+    touched=touch.any(axis=1)
+    # This registered stripe has four lower corners inside, and only its
+    # four upper corners can coincide with the rug's horizontal top plane.
+    require(part['contact']=='flush' and margin>=-1e-10 and len(points)==8 and touched.sum()==4
+            and distances[~touched].max()<-1e-6
+            and np.all(np.abs(points[touched,1]-vertices[:,1].max())<1e-10)
+            and np.all(normals[touch.any(axis=0),1]>1-1e-10),'invalid flush contact')
+    return {'step':part['step'],'container':part['container'],'vertices':len(points),
+            'contact':part['contact'],'kernelMarginMeters':round(margin,9),
+            'touchingVertices':int(touched.sum())}
+
+def _verify_enclosure(geo,cut,camera,frame):
+    """Prove the registered contact against a closed opaque shell."""
+    import numpy as np
+    step=frame['step'];part=_enclosed_parts(cut).get(step)
+    require(part is not None and frame['screenAnchor'] is None
             and (frame.get('hudFit') or {}).get('displayAnchor') is None,
             'enclosed step must not claim a visible locator')
     cards=[p for p in frame['hud']['popups'] if p['kind']=='dimensions']
     require(len(cards)==1 and cards[0].get('rect') and cards[0].get('anchor') is None
-            and cards[0].get('compact',{}).get('titleLines')==['咖啡液面','杯内遮挡','尺寸'],
+            and cards[0].get('compact',{}).get('titleLines')==part['label'].split(' · ')+['尺寸'],
             'enclosed dimension card must identify the hidden target')
-    container=cut['enclosed']['container']
+    container=part['container']
     tri,steps,opaque,_=geo
     shell=tri[steps==container]
     inner=tri[steps==step]
@@ -1105,9 +1141,11 @@ def _verify_enclosure(geo,cut,camera,frame):
     require(np.all(lengths>1e-12),'degenerate enclosure')
     normals/=lengths[:,None]
     offsets=(a*normals).sum(axis=1)
+    points=np.unique(inner.reshape(-1,3),axis=0)
+    if 'contact' in part:
+        return _verify_kernel_contact(shell,vertices,normals,offsets,points,np.asarray(camera['eye']),part)
     require(np.max(vertices@normals.T-offsets)<1e-7,'enclosure is not outward convex')
     require(np.max(normals@np.asarray(camera['eye'])-offsets)>1e-6,'camera inside enclosure')
-    points=np.unique(inner.reshape(-1,3),axis=0)
     clearance=-float(np.max(points@normals.T-offsets))
     require(clearance>1e-6,'target not strictly inside enclosure')
     return {'step':step,'container':container,'vertices':len(points),'minClearanceMeters':round(clearance,9)}
@@ -1596,7 +1634,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     cut=plan.get('chapterView') or {}
     lamp=cut.get('policy')=='n20-lamp-underside-v1'
     registered=dense_chapter_view(cut)
-    enclosed=_enclosed_step(cut)
+    enclosed=_enclosed_parts(cut)
     if not profile:
         require(not registered,'registered dense HUD profile missing')
         require(not any(f.get('hudFit') for f in m['frames']),'unrequested native HUD fit')
@@ -1614,7 +1652,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     expected_profile={'policy':'dense-native-hud-fit-v1','sourceFrame':0,'sourceFile':origin_path,
         'sourceSha256':first['nativeCaptureSha256'],'alphaCoverage':profile.get('alphaCoverage'),
         'threshold':.95,'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL}
-    if registered and cut['policy']=='n19-window-rail-v1':
+    if registered and cut['policy'] in ('n19-window-rail-v1','n19-rug-plant-stool-v1'):
         expected_profile['coverageRegion']=DENSE_HUD_RAIL
     if storage:
         expected_profile['rawStorage']=storage
@@ -1634,7 +1672,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
         st=f['step'];step=data['steps'][st-1]
         native_dims=(registered and not lamp) or chapter_view_step(cut,st)
         if registered and r['representative']:
-            if st==enclosed:require(f['screenAnchor'] is None,'enclosed step has a locator')
+            if st in enclosed:require(f['screenAnchor'] is None,'enclosed step has a locator')
             else:require(f.get('screenAnchor') is not None,'dense representative locator missing')
         if r['representative']:steps.add(st)
         q=f.get('detailFullFrame')
@@ -1866,7 +1904,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if cut:
         cut_geo=_reveal_geometry(*source_geometry,data['steps'],cut['end'])
         checked=set();cut_steps=set();cut_captures=0
-        enclosed=_enclosed_step(cut);enclosure=None;enclosed_frames=0
+        enclosed=_enclosed_parts(cut);enclosures={};enclosed_frames=0
     anchors=0;anchored_steps=set();representative_steps={r["sourceStep"] for r in rows if r["representative"]};states=set();actual_cameras=[]
     for i,(r,f) in enumerate(zip(rows,m['frames'],strict=True)):
         st=r['sourceStep'];require(start<=st<=end,'source frame outside claimed rendered span');s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
@@ -1887,8 +1925,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             require(len(a[k])==len(c[k])==3 and all(math.isfinite(x) and abs(x-y)<1e-6 for x,y in zip(a[k],c[k])),'actual native camera readback differs')
         require(a['projection']==c['projection'] and abs(a['fov']-c['fov'])<1e-6,'projection differs')
         if a['projection']=='orthographic':require(abs(a['orthoHeight']-c['orthoHeight'])<1e-6,'ortho height differs')
-        if cut and st==enclosed and r['representative']:
-            enclosure=_verify_enclosure(cut_geo,cut,a,f)
+        if cut and st in enclosed and r['representative']:
+            enclosures[st]=_verify_enclosure(cut_geo,cut,a,f)
             enclosed_frames+=1
         if chapter_view_step(cut,st) and r['representative']:
             pixel=_chapter_pixel_hit(cut_geo,a,f['screenAnchor'],st,w,h,checked)
@@ -1903,8 +1941,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
     if cut:
-        if enclosed is not None:require(enclosure,'missing enclosed representative proof')
-        require(cut_steps and anchored_steps==representative_steps-{enclosed},'chapter view representative anchor regression')
+        require(set(enclosures)==set(enclosed),'missing enclosed representative proof')
+        require(cut_steps and anchored_steps==representative_steps-set(enclosed),'chapter view representative anchor regression')
         cut_paths=_verify_chapter_rasters(render,m,data,cut_targets,hold_paths)
     dense_report,dense_paths=_verify_dense_native_hud(plan,m,render,data,source_geometry,hold)
     held_pixels=dense_report.pop('heldPixelProof') if dense_report else _verify_held_composites(hold,m,render,data) if hold else None
@@ -1975,8 +2013,10 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
                                'distinctNativeRasters':len(cut_paths),'opaqueAnchorFrames':len(cut_targets),
                                'dimensionVisibleFrames':len(cut_targets)+enclosed_frames,
                                'pixelFirstHitSteps':sorted(cut_steps)}
-        if enclosure:
-            report['chapterView'].update(enclosureProof=enclosure,enclosedDimensionFrames=enclosed_frames)
+        if enclosures:
+            report['chapterView']['enclosedDimensionFrames']=enclosed_frames
+            if 'enclosed' in cut:report['chapterView']['enclosureProof']=enclosures[cut['enclosed']['step']]
+            else:report['chapterView']['enclosureProofs']=list(enclosures.values())
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))
     print(json.dumps(report,ensure_ascii=True))

@@ -33,7 +33,7 @@ export const denseHudContext=Object.freeze({left:12,top:72,width:1024,height:576
 export const denseHudRail=Object.freeze([1052,180,1256,666]);
 // Camera ranges select a raycast strategy. The dense card rail belongs to these complete chapters.
 export function usesDenseChapterHud(cut,step){
- return ['n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=step&&step<=cut.end;
+ return ['n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=step&&step<=cut.end;
 }
 // Background grid is display decoration: keep its original visible part
 // within the full-source affine rectangle; never trim any native pixels.

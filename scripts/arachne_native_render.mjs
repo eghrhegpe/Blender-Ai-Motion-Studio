@@ -319,7 +319,7 @@ async function compositeNative(row){
  // per-frame popup failures. This avoids jumps between wide/growth/held rows.
  // Keep this proof-only until a full actual chapter passes independent checks.
  if((captureHold||usesDenseChapterHud(chapterView,i+1))&&row.outputIndex===1&&!visibilityClose){
-  const coverageRegion=chapterView?.policy==='n19-window-rail-v1'?denseHudRail:undefined;
+  const coverageRegion=['n19-window-rail-v1','n19-rug-plant-stool-v1'].includes(chapterView?.policy)?denseHudRail:undefined;
   const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height,coverageRegion);
   if(coverage>=.95){
    denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:detailSteps.includes(i+1)?'native-wide/000001.png':row.rawHoldFile??'hud-fit-raw/000001.png',sourceSha256:nativeHash,rawStorage:'reuse-held-native-v1',
@@ -484,9 +484,10 @@ async function compositeNative(row){
    hostTiming.occupancyBuilds++;if(hudFit&&denseHudKey)denseHudKey.occupancy=occupancy;
   }
  }
- const enclosed=director?.chapterView?.policy==='n19-reading-corner-v1'&&director.chapterView.enclosed?.step===i+1;
+ const enclosed=director?.chapterView?.policy==='n19-reading-corner-v1'&&director.chapterView.enclosed?.step===i+1?
+  '咖啡液面 · 杯内遮挡':director?.chapterView?.enclosedParts?.find(p=>p.step===i+1)?.label??null;
  const floatingArgs={overlay,render:r,plan,hudEvidence:compact.evidence,sourceStep:s,dimension:dim,
-  enclosedPartLabel:enclosed?'咖啡液面 · 杯内遮挡':null,
+  enclosedPartLabel:enclosed,
   dimensionBasis:dim?'archived native params.size (m), optional bevel/radius':null,targetRect:overlayRect(mappedTarget),
   groupRect:overlayRect(hudFit?contextRect(row.visibilityGroupRect,hudFit.contextTransform):row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal,
   // Semantic full chapter defaults to native placement, older proofs retain their chosen route.
@@ -792,8 +793,8 @@ try{
    function nativeBounds(o,name){const box=new THREE.Box3();for(const m of o.byName.get(name)||[])box.expandByObject(m,director?.sourceGroup?.kind==='verified-native-chapter-span');if(box.isEmpty())throw Error('Missing native detail mesh '+name);return box;}
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
-    if(!shot.representative||!name)return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
+    if(!shot.representative||!name||cut?.enclosedParts?.some(p=>p.step===n))return {anchor:null,legacyAnchor:null,anchorMethod:null};
+    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
      (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.
