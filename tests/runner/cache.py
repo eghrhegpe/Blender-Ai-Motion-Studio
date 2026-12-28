@@ -100,6 +100,8 @@ def _local_modules(root, manifest):
             continue
         module = rel[:-3].replace("/", ".")
         mapping.setdefault(module, set()).add(rel)
+        if module.endswith(".__init__"):
+            mapping.setdefault(module.removesuffix(".__init__"), set()).add(rel)
         stem = Path(rel).stem
         if rel.startswith(("engine/", "tests/", "scripts/", "tools/", "perf/", "workbench/")):
             mapping.setdefault(stem, set()).add(rel)
@@ -183,6 +185,12 @@ def _closure(test_files, root, manifest):
         if rel in seen:
             continue
         seen.add(rel)
+        # Importing a dotted test or dependency also executes parent packages.
+        for parent_path in Path(rel).parents:
+            initializer = (parent_path / "__init__.py").as_posix()
+            if parent_path.parts and initializer in module_map.get(
+                    ".".join(parent_path.parts), ()):
+                queue.append(initializer)
         path = root / rel
         if not path.is_file():
             continue
@@ -237,6 +245,9 @@ def _selected_files(label, command, root, manifest):
         if text is None:
             continue
         texts.append(text)
+        if "tests/fixtures/" in text:
+            explicit.update(item for item in manifest
+                            if item.startswith("tests/fixtures/") and item in text)
         for match in COURSE_RE.findall(text):
             if match in course_dirs:
                 referenced.add(match)
@@ -339,6 +350,10 @@ def build_key(label, command, root, *, manifest=None, hashes=None, env=None,
     manifest = manifest_paths(root) if manifest is None else manifest
     if hashes is None:
         hashes = {}
+    if not hashes:
+        # Share parsing within a snapshot only. Checkouts can preserve size and mtime.
+        _read_cached.cache_clear()
+        _parse_imports_cached.cache_clear()
     dependencies = _selected_files(label, command, root, manifest)
     dep_hashes = {}
     try:

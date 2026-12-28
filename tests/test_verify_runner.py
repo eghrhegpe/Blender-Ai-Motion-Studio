@@ -45,6 +45,24 @@ class InspectReceiptRunnerTest(unittest.TestCase):
         row = {"name": (task or self.task).name}
         return verify.inspect_receipt(task or self.task, self.run_dir, row), row
 
+    def test_module_counts_separate_skipped_tests_from_fresh_modules(self):
+        cache = {"hits": 1, "misses": 1, "tests_skipped": 3, "modules": {
+            "a": {"status": "hit", "executed_this_run": False},
+            "b": {"status": "miss", "executed_this_run": True, "cacheable": False},
+        }}
+        payload = runner_payload(suites=[{"label": "unit", "status": "pass", "cache": cache}])
+        status, row = self.inspect(payload)
+        self.assertEqual(status, "pass")
+        self.assertEqual(row["module_counts"]["unit"], {
+            "fresh": 1, "cached": 1, "uncacheable": 1, "tests_skipped": 3})
+        del cache["tests_skipped"]
+        self.assertIsNone(self.inspect(payload)[1]["module_counts"]["unit"]["tests_skipped"])
+        cache["hits"] = 2
+        self.assertEqual(self.inspect(payload)[0], "fail")
+        cache["hits"] = 1
+        cache["modules"]["a"]["executed_this_run"] = True
+        self.assertEqual(self.inspect(payload)[0], "fail")
+
     def test_valid_producer_receipts_keep_existing_statuses(self):
         status, row = self.inspect(runner_payload())
         self.assertEqual(status, "warn")

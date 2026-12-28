@@ -94,6 +94,26 @@ def inspect_receipt(task, evidence, row):
                                f"and suites[{index}]")
             first_seen[label] = index
             states[label] = status
+            cache = suite.get("cache")
+            if status == "pass" and isinstance(cache, dict) and "modules" in cache:
+                modules = cache["modules"]
+                if not isinstance(modules, dict) or not modules:
+                    return invalid(f"Invalid module cache for {label}")
+                counts = {"hit": 0, "miss": 0}
+                for name, item in modules.items():
+                    state = item.get("status") if isinstance(item, dict) else None
+                    if state not in ("hit", "miss") or item.get("executed_this_run") is not (state == "miss"):
+                        return invalid(f"Inconsistent execution evidence for {name}")
+                    counts[state] += 1
+                if (counts["hit"], counts["miss"]) != (cache.get("hits"), cache.get("misses")):
+                    return invalid(f"Inconsistent module counts for {label}")
+                skipped = cache.get("tests_skipped") if counts["miss"] else 0
+                if skipped is not None and (type(skipped) is not int or skipped < 0):
+                    return invalid(f"Invalid skip count for {label}")
+                row.setdefault("module_counts", {})[label] = {
+                    "fresh": counts["miss"], "cached": counts["hit"], "tests_skipped": skipped,
+                    "uncacheable": sum(m.get("cacheable") is False for m in modules.values()),
+                }
         row["domains"] = domains or []
         row["suites"] = states
         if data["result"] == "no-changes" and task.name == "changed" and not suites:
@@ -180,7 +200,7 @@ def execute(task, run, command):
             row["status"] = "fail"
             stream.write(f"\n{exc}\n".encode())
     row["seconds"] = round(time.monotonic() - start, 3)
-    if task.receipt == "runner":
+    if task.receipt == "runner" and not row.get("module_counts"):
         with log.open("rb") as stream:
             row["skips"] = [line.decode("utf-8", "replace").strip() for line in stream
                             if line.startswith(b"OK (skipped=")]
@@ -282,7 +302,12 @@ def publish(run, rows, tasks, commands):
             lines.append(f"  Suites: {len(r['suites'])} (evidence/runner.json)")
             lines.extend(f"  - {name}: {s}" for name, s in r["suites"].items() if s != "pass")
         if r.get("skips"):
-            lines.append("  Skips by group: " + ", ".join(r["skips"][:8]))
+            lines.append("  Raw log skip lines (may include nested tests): " + ", ".join(r["skips"][:8]))
+        for label, counts in r.get("module_counts", {}).items():
+            skipped = counts["tests_skipped"]
+            lines.append(f"  {label} modules: Fresh {counts['fresh']}, Cached {counts['cached']}, "
+                         f"uncacheable among fresh {counts['uncacheable']}. "
+                         f"Skipped tests: {skipped if skipped is not None else 'unknown'}")
         if "preview" in r:
             d = r["preview"]
             lines.append(f"  Frames: {d['encodedFrames']}, anchors: {d['verifiedAnchorFrames']} "

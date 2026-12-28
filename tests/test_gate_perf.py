@@ -56,6 +56,22 @@ class GateCacheTests(unittest.TestCase):
         return cache.build_key(label, command, self.root, env=self.env, blender=None,
                                blender_version="not-probed")
 
+    def test_package_initializers_and_transitive_imports_invalidate_cache(self):
+        package = self.root / "helpers"
+        package.mkdir()
+        init = package / "__init__.py"
+        init.write_text("from . import settings\n", encoding="utf-8")
+        settings = package / "settings.py"
+        settings.write_text("VALUE = 1\n", encoding="utf-8")
+        (package / "child.py").touch()
+        (self.root / "tests/test_fake.py").write_text("import helpers.child\n", encoding="utf-8")
+        base = self.key_for()
+        settings.write_text("VALUE = 2\n", encoding="utf-8")
+        changed = self.key_for()
+        self.assertNotEqual(base["key"], changed["key"])
+        init.write_text("from . import settings\nFLAG = True\n", encoding="utf-8")
+        self.assertNotEqual(changed["key"], self.key_for()["key"])
+
     def test_content_key_binds_dependencies_courses_environment_and_blender(self):
         base = self.key_for()
         self.assertTrue(base["key"])
@@ -187,6 +203,7 @@ class GateCacheTests(unittest.TestCase):
         self.assertEqual(run_tests._PENDING_CACHE, [])
         event = run_tests._CACHE_EVENTS["unit tests"]
         self.assertFalse(event["cacheable"])
+        self.assertEqual(event["tests_skipped"], 1)
         self.assertEqual(event["uncacheable_modules"], ["tests.test_skip"])
         state = event["modules"]["tests.test_skip"]
         self.assertFalse(state["cacheable"])

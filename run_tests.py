@@ -684,7 +684,10 @@ def _run_unit_chunks(label, command, cwd, workers, prefix, chunks, parse_skips=F
                                      for module in chunks[index]})
                 else:
                     skip_map.update(attributed)
-    return all(result[1] == 0 for result in results), skip_map
+    skipped_count = None
+    if parse_skips and all(isinstance(result[5], list) for result in results):
+        skipped_count = sum(len(result[5]) for result in results)
+    return all(result[1] == 0 for result in results), skip_map, skipped_count
 
 
 def _run_unit_cached(label, command, cwd, started):
@@ -738,7 +741,9 @@ def _run_unit_cached(label, command, cwd, started):
               f"{len(misses)} to run", flush=True)
     workers = 1 if _TOP_LEVEL_PARALLEL else _RUN_WORKERS
     chunks = _distribute(misses, workers)
-    ok, skip_map = _run_unit_chunks(label, command, cwd, workers, prefix, chunks, parse_skips=True)
+    ok, skip_map, skipped_count = _run_unit_chunks(
+        label, command, cwd, workers, prefix, chunks, parse_skips=True)
+    event["tests_skipped"] = skipped_count
     if ok:
         uncacheable = {module: skip_map[module] for module in misses if module in skip_map}
         if uncacheable:
@@ -813,7 +818,7 @@ def run(label, command, cwd=ROOT, required=True):
     suite_output = ""
     if prefix_chunks:
         prefix, chunks = prefix_chunks
-        ok, _ = _run_unit_chunks(label, command, cwd, _RUN_WORKERS, prefix, chunks)
+        ok, _, _ = _run_unit_chunks(label, command, cwd, _RUN_WORKERS, prefix, chunks)
         code = 0 if ok else 1
     elif _TOP_LEVEL_PARALLEL and command is not None:
         proc = subprocess.run([str(part) for part in command], cwd=cwd, capture_output=True,
