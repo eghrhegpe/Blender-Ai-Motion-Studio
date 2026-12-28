@@ -41,7 +41,7 @@ class ClockWeightsTests(unittest.TestCase):
         with patch('arachne_director_plan.N20_CLOCKSHOP_GLB', self.proof['glbSha256']):
             cut = self.plan()
             self.assertEqual(cut['chapterView'], {
-                'policy': 'n20-clock-dial-weights-v1', 'start': 1011, 'end': 1051,
+                'policy': 'n20-clock-dial-weights-v2', 'start': 972, 'cameraStart': 1011, 'end': 1051,
             })
             self.assertEqual(original['sourceGroup'], cut['sourceGroup'])
             changed = set()
@@ -60,10 +60,16 @@ class ClockWeightsTests(unittest.TestCase):
                 for key in ('frame', 'sourceStep', 'mode', 'representative', 'why'):
                     self.assertEqual(a[key], b[key])
             self.assertEqual(changed, set(range(1011, 1052)))
-            for plan in (cut, original):
+            archived = copy.deepcopy(cut)
+            archived['chapterView'] = {
+                'policy': 'n20-clock-dial-weights-v1', 'start': 1011, 'end': 1051,
+            }
+            for plan in (cut, original, archived):
                 verify_teaching_plan(self.spec, plan, self.glb, self.proof)
             for mutate in (
                 lambda p: p['chapterView'].update(start=1018),
+                lambda p: p['chapterView'].update(cameraStart=1005),
+                lambda p: p['chapterView'].update(policy='n20-clock-dial-weights-v1'),
                 lambda p: p['chapterView'].update(policy='n19-side-bookcase-v1'),
                 lambda p: p['frames'][0]['camera']['eye'].__setitem__(0, 7),
                 lambda p: next(f for f in p['frames'] if f['sourceStep'] == 1011)['camera'].update(eye=[0, 0, 1]),

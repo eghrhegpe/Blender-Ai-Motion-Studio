@@ -801,7 +801,7 @@ try{
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
     if(!shot.representative||!name||cut?.enclosedParts?.some(p=>p.step===n))return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-checkout-v1','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-case-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
+    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-checkout-v1','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-case-v1','n20-clock-dial-weights-v1','n20-clock-dial-weights-v2','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
      (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.

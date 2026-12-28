@@ -326,7 +326,9 @@ def _registered_chapter_view(proof,start,end,center):
  if key==('n20',N20_CLOCKSHOP_GLB,972,1051):
   # Keep the establishing shot through the repeated marks. Move in for the
   # final numeral and hands, then pull back for the pendulum and chains.
-  return ({'policy':'n20-clock-dial-weights-v1','start':1011,'end':end},
+  # Verify the wide shot too. The v3 ring schedule changes the orbit sample
+  # at the narrow VI stroke, where rounding a vertex hits the dial behind it.
+  return ({'policy':'n20-clock-dial-weights-v2','start':start,'cameraStart':1011,'end':end},
           [(1018,[2.5,2.6,-1.5],[2.55,2.407,1.38]),(end,[2.5,2.05,-2.55],[2.35,1.41,1.7])],
           'registered clock dial and counterweight cuts with full native prefix')
 
@@ -474,11 +476,15 @@ def _verify_span_plan(spec,plan,glb,proof):
   return type(a) is type(b) and a==b
  if 'visibilityClose' in expected and not evidence_equal(plan.get('visibilityClose'),expected['visibilityClose']):
   raise ValueError('terminal close visibility evidence mismatch')
- # Archived side-bookcase plans proved only the original side shot. Both
- # versions share identical camera rows; never upgrade old evidence implicitly.
- archived_side={'policy':'n19-side-bookcase-v1','start':421,'end':544}
- if expected.get('chapterView',{}).get('policy')=='n19-side-bookcase-v2' and plan.get('chapterView')==archived_side:
-  expected['chapterView']=archived_side
+ # These archived plans proved only the later camera cut. Both versions
+ # share identical camera rows. Never upgrade old pixel evidence implicitly.
+ archived_views={
+  'n19-side-bookcase-v2':{'policy':'n19-side-bookcase-v1','start':421,'end':544},
+  'n20-clock-dial-weights-v2':{'policy':'n20-clock-dial-weights-v1','start':1011,'end':1051},
+ }
+ archived=archived_views.get(expected.get('chapterView',{}).get('policy'))
+ if archived and evidence_equal(plan.get('chapterView'),archived):
+  expected['chapterView']=archived
  if 'chapterView' in plan and ('chapterView' not in expected or not evidence_equal(plan['chapterView'],expected['chapterView'])):
   raise ValueError('chapter view evidence mismatch')
  for a,b in zip(plan['frames'],expected['frames']):

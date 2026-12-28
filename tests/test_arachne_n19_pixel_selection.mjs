@@ -185,6 +185,13 @@ test('full-chapter gate retains detail transitions and transforms for 562–582'
 });
 
 test('clock dial and weights select exact pixels only within the registered cut', async () => {
+  const wide = { policy: 'n20-clock-dial-weights-v2', start: 972, cameraStart: 1011, end: 1051 };
+  for (const step of [972, 1005, 1010, 1011, 1051]) {
+    const f = load({ cut: wide });
+    assert.equal((await f.run(step)).anchorMethod, 'chapter-view-pixel-first-hit-v1');
+    assert.deepEqual(f.calls.grid, [[720, true]]);
+  }
+  assert.equal((await load({ cut: wide }).run(971)).anchorMethod, 'legacy-first-hit');
   const clock = { policy: 'n20-clock-dial-weights-v1', start: 1011, end: 1051 };
   for (const step of [1011, 1018, 1019, 1051]) {
     const f = load({ cut: clock });
