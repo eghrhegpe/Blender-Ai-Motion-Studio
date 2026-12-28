@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tests.runner import cache
 
@@ -48,6 +49,37 @@ class CacheControlTests(unittest.TestCase):
         return cache.build_key(
             label, command, self.root, manifest=self.manifest(), env=env or self.env,
             blender=blender, blender_version=blender_version)
+
+    def test_reviewed_unit_keeps_runner_scripts_and_falls_back_on_drift(self):
+        self.write("run_tests.py", "from scripts import gates\n")
+        self.write("scripts/gates.py", "from scripts import helper\n")
+        self.write("scripts/helper.py", "VALUE = 1\n")
+        self.write("scripts/child.py", "VALUE = 1\n")
+        self.write("tests/test_alpha.py", "import tests.local\n")
+        self.write("tests/local.py", "VALUE = 1\n")
+        closure = cache._closure(["tests/test_alpha.py"], self.root, self.manifest())
+        digest = cache._closure_digest(self.root, closure)
+        with patch.dict(cache._PURE_UNITS, {"tests.test_alpha": digest}):
+            before = self.key_for()
+            self.assertNotIn("scripts/child.py", before["dependencies"])
+            self.write("scripts/child.py", "VALUE = 2\n")
+            self.assertEqual(before["key"], self.key_for()["key"])
+            self.write("scripts/helper.py", "VALUE = 2\n")
+            self.assertNotEqual(before["key"], self.key_for()["key"])
+            self.assertIn("scripts/child.py", self.key_for(label="site unit tests")["dependencies"])
+            for source in (
+                "from scripts import child",
+                "import subprocess, sys\nsubprocess.run([sys.executable, 'scripts/child.py'])",
+                "from pathlib import Path\n(Path('scripts') / ('chi' + 'ld.py')).read_text()",
+                "VALUE = 2",  # Even a harmless edit requires fresh review.
+            ):
+                with self.subTest(source=source):
+                    self.write("tests/local.py", source + "\n")
+                    self.write("scripts/child.py", "VALUE = 1\n")
+                    changed = self.key_for()
+                    self.assertIn("scripts/child.py", changed["dependencies"])
+                    self.write("scripts/child.py", "VALUE = 2\n")
+                    self.assertNotEqual(changed["key"], self.key_for()["key"])
 
     def test_media_only_import_ignores_only_root_readme(self):
         self.write("tests/test_alpha.py", "from tests import media\n")

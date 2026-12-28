@@ -2,7 +2,7 @@
 
 The cache is deliberately conservative: a key binds the suite command, runner
 and helper files, every Python import reachable from the suite's test files,
-all engine/script files, referenced course directories, documentation inputs
+all engine files, scripts (except for reviewed pure tests), course directories, documentation inputs
 where referenced, installed Python package metadata, and the
 Python/Blender/environment signature.  Unknown or unavailable inputs fall back
 to a rerun; failed or warning suites, and unittest modules with skipped tests,
@@ -207,6 +207,36 @@ def _closure(test_files, root, manifest):
     return sorted(seen)
 
 
+# Reviewed computation-only modules. Re-audit the entire local import closure
+# before updating a digest. Any drift restores full scripts/ coverage.
+_PURE_UNITS = {
+    "tests.test_geometry_clearance": "5978812129451f3d12be01e3fab77092eabf4e21bb05dccc2c54ce4799745bb3",
+    "tests.test_geometry_intent": "004d04d3a15702cfa900147a7b44b4a16c7772033be48c89c6396ed4d9aea569",
+    "tests.test_geometry_math": "607a70917b74208b4fd1f44eb801317446f9daa34bba8a0b1730bfe8347ff67d",
+    "tests.test_geometry_structure": "2fb2403504b9c5485736db2fc9fbb02a18426088e077bd5c2765380ab1de019d",
+    "tests.test_teaching_numbers": "8ac1d4db1bd6753eaa0cd7385e2cf16afe6c80c53baa22b5276c6b1b3bdb6c39",
+    "tests.test_vessel_geometry": "e4d766cce6329a4518324827d892ada50f68c2e9d8420d055319b9ba2e473ef1",
+    "tests.test_vessel_rim_generalization": "bb12fcdb36da7c265fe9f60407c2c873472ede7d644a48f525f2835d4b0af5e3",
+    "tests.test_vessel_stress_generalization": "baf218e571560164e6798c73dafcc157cb3d1067afda4e069786c5d51605b1df",
+    "tests.test_zero_rule_l1": "d01aeb7ad3ff2f0dba7761a8910e46cf7e7d633f91758252a69e13d72ba5a65f",
+    "tests.test_zero_rule_l2": "02cd23fd0142827d1cb5d67e8880ef52006cf5fb1f382ac3b6015ee26c8806c0",
+}
+
+
+def _closure_digest(root, closure):
+    sources = {rel: _read_text(root / rel) for rel in closure}
+    if not sources or None in sources.values():
+        return None
+    return hashlib.sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()
+
+
+def _pure_unit(label, command, root, closure):
+    module = label.removeprefix("unit tests::")
+    return (module in _PURE_UNITS and label == "unit tests::" + module
+            and list(command) == [sys.executable, "-m", "unittest", module]
+            and _closure_digest(root, closure) == _PURE_UNITS[module])
+
+
 def _selected_files(label, command, root, manifest):
     root = Path(root)
     explicit = set()
@@ -215,11 +245,14 @@ def _selected_files(label, command, root, manifest):
     explicit.update(tests)
     explicit.update(closure)
 
-    # Runner and all engine/script contracts are shared production inputs.
+    # Even pure tests share the runner's course gate discovery imports.
+    pure = _pure_unit(label, command, root, closure)
+    if pure:
+        explicit.update(_closure(["run_tests.py"], root, manifest))
     explicit.add("studio.py")
     explicit.add("run_tests.py")
     for rel in manifest:
-        if rel.startswith(("engine/", "scripts/", "tests/runner/")):
+        if rel.startswith(("engine/", "tests/runner/")) or (not pure and rel.startswith("scripts/")):
             explicit.add(rel)
         if rel in ("pyproject.toml", "setup.cfg", "pytest.ini", "requirements.txt"):
             explicit.add(rel)
