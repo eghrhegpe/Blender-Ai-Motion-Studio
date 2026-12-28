@@ -216,6 +216,47 @@ class ReuseNativePackageTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "unreviewed scene blob"):
                     reuse.verify_proof_history(root, other_source, other_publication, allow_reviewed_scene=True)
 
+    def test_exact_reviewed_runner_transition_including_new_file(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.STDOUT).decode().strip()
+            def put(name, text):
+                path=root/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            def commit():
+                git("add", ".");git("commit","-m","fixture");return git("rev-parse","HEAD")
+            git("init");git("config","user.name","test");git("config","user.email","test@example.invalid")
+            put(reuse.WORKFLOW,"jobs:\n  prepare-native:\n    run: native\n  validate-reuse:\n    run: verify\n")
+            modified="run_tests.py";added="tests/test_cache_controls.py"
+            put(modified,"old runner");source=commit();old_blob=git("rev-parse",f"{source}:{modified}")
+            put(modified,"new runner");put(added,"new test");base=commit()
+            transitions={modified:(old_blob,git("rev-parse",f"{base}:{modified}")),
+                         added:(None,git("rev-parse",f"{base}:{added}"))}
+            with self.assertRaisesRegex(ValueError,"producer or course inputs changed"):
+                reuse.verify_proof_history(root,source,base)
+            with patch.object(reuse,"REVIEWED_RUNNER_SOURCE",source),patch.object(reuse,"REVIEWED_RUNNER_BASE",base),patch.object(reuse,"REVIEWED_RUNNER_TRANSITIONS",transitions):
+                # Ordinary successful proof path, no failed-check scene exception.
+                reuse.verify_proof_history(root,source,base)
+                put("scripts/reuse_native_archive_package.py","verifier-only update");publication=commit()
+                reuse.verify_proof_history(root,source,publication)
+                for path in (modified,added,"workbench/arachne-course/archive_prefix_plan.py"):
+                    put(path,"unreviewed change");bad=commit()
+                    with self.assertRaisesRegex(ValueError,"producer or course inputs changed"):
+                        reuse.verify_proof_history(root,source,bad)
+                    git("reset","--hard",publication)
+                git("update-index","--chmod=+x",added);git("commit","-m","bad mode")
+                with self.assertRaisesRegex(ValueError,"unreviewed runner blob"):
+                    reuse.verify_proof_history(root,source,git("rev-parse","HEAD"))
+                git("reset","--hard",source);put(modified,"new runner");put(added,"new test");put("scripts/reuse_native_archive_package.py","other branch")
+                other=commit()
+                with self.assertRaisesRegex(ValueError,"producer or course inputs changed"):
+                    reuse.verify_proof_history(root,source,other)
+                with patch.object(reuse,"REVIEWED_RUNNER_SOURCE","0"*40):
+                    with self.assertRaisesRegex(ValueError,"producer or course inputs changed"):
+                        reuse.verify_proof_history(root,source,base)
+
     def test_revalidation_receipt_matches_exact_original_and_second_run(self):
         prod = dict(source_run="100", source_commit="b"*40, publication_commit=self.commit,
                     artifact_id="300", artifact_sha256="c"*64, artifact_bytes="456")

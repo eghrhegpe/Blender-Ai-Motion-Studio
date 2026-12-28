@@ -57,6 +57,22 @@ REVIEWED_SCENE_TRANSITIONS = {
 }
 
 
+# Exact N31 proof → independently reviewed L1-only sibling commit. None
+# denotes a file absent in the producer tree. These six paths are NOT a
+# reusable allowlist; the producer and base commit and both endpoint blobs
+# must match. The native workflow never calls the L1 runner/cache.
+REVIEWED_RUNNER_SOURCE = "80295aed7c394912a3b2b57133b419c9bf5903dd"
+REVIEWED_RUNNER_BASE = "661779c3d53de386f76f308669b92f6858806dce"
+REVIEWED_RUNNER_TRANSITIONS = {
+    "run_tests.py": ("242b0dee45f51fba689056604de1ab5238f614d6", "f9fc10e2e0d7895d6c7c72318cdab9691a4e02ef"),
+    "tests/runner/cache.py": ("a42092b46cab49f653eebbcdd17bdb3f374de8db", "c3c9187fea261ade0e7d1fcf22a06799391a8043"),
+    "tests/test_cache_controls.py": (None, "fef96d4eb53a642f9b060814b538eb3f37192dd6"),
+    "tests/test_gate_perf.py": ("e6bd640e80e04dd6ca1aaed5a205be656a9cb262", "48e18812223f3c8405ea157f252d1446a5dd40da"),
+    "tests/test_verify_runner.py": ("1148773c2e2b60279f258b6e89430c1b6cef609b", "68f7cafdd1498a643e7d7c3f54c038b2860a1e11"),
+    "tools/verify.py": ("5d3fcdf7249dc66f4ef7c0d9ba77b8537b6ee7b8", "32147fb82b28dd942634e5bde243499f734ef99c"),
+}
+
+
 def verify_proof_history(root, source, publication, *, allow_reviewed_scene=False):
     require(SHA.fullmatch(source) and SHA.fullmatch(publication), "invalid proof commit")
     if source == publication:
@@ -67,12 +83,17 @@ def verify_proof_history(root, source, publication, *, allow_reviewed_scene=Fals
     require(subprocess.run(["git", "merge-base", "--is-ancestor", source, publication],
                            cwd=root).returncode == 0, "proof source is not a publication ancestor")
     paths = set(git("diff", "--no-renames", "--name-only", "-z", source, publication).decode("utf-8").split("\0")) - {""}
+    runner_transition = source == REVIEWED_RUNNER_SOURCE and subprocess.run(
+        ["git", "merge-base", "--is-ancestor", REVIEWED_RUNNER_BASE, publication],
+        cwd=root).returncode == 0
     for path in paths - VERIFIER_ONLY:
-        pair = REVIEWED_SCENE_TRANSITIONS.get(path) if allow_reviewed_scene else None
+        runner_pair = REVIEWED_RUNNER_TRANSITIONS.get(path) if runner_transition else None
+        pair = runner_pair or (REVIEWED_SCENE_TRANSITIONS.get(path) if allow_reviewed_scene else None)
         require(pair is not None, "producer or course inputs changed since the source proof")
         for commit, blob in zip((source, publication), pair, strict=True):
-            expected = f"100644 blob {blob}\t{path}\0".encode("utf-8")
+            expected = b"" if blob is None else f"100644 blob {blob}\t{path}\0".encode("utf-8")
             require(git("ls-tree", "-z", commit, "--", path) == expected,
+                    "producer or course inputs changed since the source proof (unreviewed runner blob)" if runner_pair else
                     "producer or course inputs changed since the source proof (unreviewed scene blob)")
     marker = b"\n  validate-reuse:\n"
     older, newer = (git("show", commit + ":" + WORKFLOW) for commit in (source, publication))
