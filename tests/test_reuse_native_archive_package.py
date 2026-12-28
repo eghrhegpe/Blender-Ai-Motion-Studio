@@ -224,7 +224,7 @@ class ReuseNativePackageTests(unittest.TestCase):
             def put(name, text):
                 path=root/name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+                path.write_text(text, encoding="utf-8", newline="\n")
             def commit():
                 git("add", ".");git("commit","-m","fixture");return git("rev-parse","HEAD")
             git("init");git("config","user.name","test");git("config","user.email","test@example.invalid")
