@@ -789,7 +789,15 @@ def run(label, command, cwd=ROOT, required=True):
                 return None
             return cached_result
     provenance = None
-    if _CACHE_ENABLED and command is not None:
+    if _CACHE_ENABLED and command is not None and label == "test_docs.py":
+        # Markdown links can target arbitrary paths, including ignored files
+        # outside the cache manifest. Always check the live checkout.
+        with _CACHE_LOCK:
+            _CACHE_EVENTS[label] = {
+                "status": "miss", "evidence": "executed", "executed_this_run": True,
+                "cacheable": False, "skip_reason": "dynamic documentation targets",
+            }
+    elif _CACHE_ENABLED and command is not None:
         provenance = _suite_cache_provenance(label, command, cwd)
         if provenance and provenance.get("key"):
             entry = suite_cache.lookup(provenance["key"], label, command)

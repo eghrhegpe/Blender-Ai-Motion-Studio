@@ -221,6 +221,30 @@ class GateCacheTests(unittest.TestCase):
         finally:
             os.environ.pop("GATE_CACHE_PROBE", None)
 
+    def test_docs_audit_rechecks_dynamic_link_targets(self):
+        run_tests.ROOT = self.root
+        run_tests._CACHE_ENABLED = True
+        run_tests._CACHE_EVENTS = {}
+        run_tests._PENDING_CACHE = []
+        target = self.root / "LICENSE"
+        target.touch()
+        (self.root / "README.md").write_text("[license](LICENSE)", encoding="utf8")
+        (self.root / "tests/test_docs.py").write_text(
+            "from pathlib import Path\n"
+            "link = Path('README.md').read_text().split('(')[1].rstrip(')')\n"
+            "raise SystemExit(int(not Path(link).exists()))\n", encoding="utf8")
+        command = [sys.executable, "tests/test_docs.py"]
+        for expected in (True, False):
+            run_tests._CACHE_HASHES = {}
+            run_tests._CACHE_MANIFEST = None
+            self.assertEqual(run_tests.run("test_docs.py", command, cwd=self.root), expected)
+            if expected:
+                for _, provenance, elapsed in run_tests._PENDING_CACHE:
+                    cache.store(provenance, elapsed, source_identity="clean")
+                target.unlink()
+        self.assertFalse(run_tests._PENDING_CACHE)
+        self.assertFalse(run_tests._CACHE_EVENTS["test_docs.py"]["cacheable"])
+
     def test_whole_unittest_suite_with_skips_is_not_cached(self):
         run_tests.ROOT = self.root
         run_tests._CACHE_ENABLED = True
