@@ -98,6 +98,34 @@ class ProceduralPlayerTest(unittest.TestCase):
         subprocess.run(["node", str(ROOT / "tests/procedural_player_runtime.cjs")],
                        check=True, capture_output=True, timeout=30)
 
+    def test_registered_recipe_cards_activate_real_player_policy(self):
+        # Synthetic video / event fixture, with the source verification boundary
+        # mocked: this tests the generated player, not native model replay.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            bound = load_bound(course, media_path=movie, require_media=True)
+            bound["course"]["source"]["entry"] = "make"
+            for i, event in enumerate(bound["events"]):
+                event.update(nativeType="loft", nativeRevision=i+1, nativeStateIndex=i+1,
+                             requestSha256="a"*64, receiptSha256="b"*64, checkpointSha256="c"*64)
+            ops = {i:{"type":"loft","sections":[[],[]],"segments":32} for i in range(len(bound["events"]))}
+            with mock.patch("build_procedural_player.load_bound",return_value=bound), mock.patch(
+                    "build_procedural_player.registered_native_ops",return_value=ops):
+                out = root/"registered"
+                build_player(course,out,media_path=movie,archive_replay_projection=True,
+                             registered_archive=root/"mock.arcd",registered_entry={},require_archive_teaching=True)
+            text = (out/"index.html").read_text()
+            self.assertIn('const card=ev?.archiveTeaching;',text)
+            data = json.loads(re.search(r'<script type="application/json" id="player-data">(.*?)</script>',text,re.S)[1])
+            self.assertEqual(data["events"][0]["archiveTeaching"]["parameters"][:2],["截面 2","分段 32"])
+            if shutil.which("node"):
+                # Run the actual inserted policy, not a parallel implementation.
+                policy = text[text.index(' el("event-evidence").textContent=fact?.granularity==='):
+                              text.index('\n}\nel("direct-line").addEventListener', text.index(' el("event-evidence").textContent=fact?.granularity==='))]
+                js = "const ev="+json.dumps(data["events"][0])+";const fact=ev.teachingFact;const d={source:[]};const els={};const el=k=>els[k]??=( {textContent:''} );\n"+policy+"\nif(!els['native-op'].textContent.includes('分段 32'))process.exit(1);"
+                subprocess.run(["node","-e",js],check=True,capture_output=True,timeout=15)
+
     def test_attribution_is_presentation_only_and_never_promotes_revision(self):
         credit = {"creators": [{"name": "Dot", "model": None, "source": "源记录"},
                                {"name": "共同作者", "model": "模型 X", "source": "记录 2"}],

@@ -264,9 +264,9 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__FRAME_CURSOR__": (ROOT / "scripts" / "media_frame_cursor.js").read_text(encoding="utf-8"),
                     "__ATTRIBUTION_SUMMARY__": render_attribution_summary(attribution, "credit-summary muted"),
                     "__ATTRIBUTION_DETAILS__": render_attribution_details(attribution, "details attribution-details"),
-                    "__EVENT_EVIDENCE_POLICY__": (ARCHIVE_EVENT_EVIDENCE_POLICY if archive_replay else LEGACY_EVENT_EVIDENCE_POLICY),
-                    "__EVENT_TITLE_POLICY__": ARCHIVE_EVENT_TITLE_POLICY if archive_replay else LEGACY_EVENT_TITLE_POLICY,
-                    "__EVENT_GAP_POLICY__": ARCHIVE_EVENT_GAP_POLICY if archive_replay else LEGACY_EVENT_GAP_POLICY,
+                    "__EVENT_EVIDENCE_POLICY__": (ARCHIVE_EVENT_EVIDENCE_POLICY if (archive_replay or archive_cards) else LEGACY_EVENT_EVIDENCE_POLICY),
+                    "__EVENT_TITLE_POLICY__": ARCHIVE_EVENT_TITLE_POLICY if (archive_replay or archive_cards) else LEGACY_EVENT_TITLE_POLICY,
+                    "__EVENT_GAP_POLICY__": ARCHIVE_EVENT_GAP_POLICY if (archive_replay or archive_cards) else LEGACY_EVENT_GAP_POLICY,
                     "__PLAYER_DATA__": json_script(data),
                     "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回全部课程</a>'
                                       if course_index_href else ""),
