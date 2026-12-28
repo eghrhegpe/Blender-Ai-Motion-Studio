@@ -14812,6 +14812,114 @@
   ],
   "artifacts": [
     {
+      "course": "n24-native-radio",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n24-native-radio-V1"
+      },
+      "assets": {
+        "course.json": {
+          "sha256": "e863c45ac3c40f0473ac2efc6a8d21d45fc1507b5be9f7c88967208fa01cb6e7",
+          "size": 3627
+        },
+        "events.json": {
+          "sha256": "639b95dead4efdf49f10496790070da0f6f28fa2544fd54dc4091f3f45b2b58a",
+          "size": 46760
+        },
+        "final.arcd": {
+          "sha256": "0167c5ba0c15a2b18d4e7f21ba8674adf62c8f928eabc24e24307c90c5f8c13f",
+          "size": 35175
+        },
+        "final.glb": {
+          "sha256": "fadc801146ba15d7643be2debcb3a5f2693766eda070c6169770428b9618af42",
+          "size": 177804
+        },
+        "index.html": {
+          "sha256": "d1240decd6a191c515c6ee0ea35da61bbb6da4034e7f073018a5fc382d35d6d1",
+          "size": 92239
+        },
+        "intro-binding.json": {
+          "sha256": "21bcf54a25274edfe8df9fff18a840b353f24c4d23e3637cb0085fb8ac930656",
+          "size": 603
+        },
+        "lesson-intro.mp4": {
+          "sha256": "c064831078b2012fa8e744d8a9eacb6d26b86c8e9a0af352746565a83ea63202",
+          "size": 699105
+        },
+        "lesson.mp4": {
+          "sha256": "0dc73fa4cc7ca1bb6835e59da19565de78ad7e9d34b64558db06a51e6f7dc649",
+          "size": 583795
+        },
+        "native-presentation-evidence.zip": {
+          "sha256": "ef7a8008d706a3bfc92babad3da7011189bf669fc3f81439b5c2c8ec66644c21",
+          "size": 13554473
+        },
+        "original-archive-source.zip": {
+          "sha256": "9700eebb125dc549ee7063fea2fdc1258aefd3a54b315ec12f82cef920175eb3",
+          "size": 177843
+        },
+        "poster.webp": {
+          "sha256": "d4154571ad29b753be5e1f23fef1fb4fbd2972c6e4db0ba4d163082a7d26c341",
+          "size": 195432
+        },
+        "poster.webp.json": {
+          "sha256": "2c650fe7b66dfddedb25a12e103f59492650edd7bbfc2eeaa7e2a0adddc175a6",
+          "size": 467
+        },
+        "source-evidence.zip": {
+          "sha256": "0c0918803c32b292fda24ee8b8086d1edfa3157b6052dc40dc46ecec0621bad4",
+          "size": 27963
+        },
+        "source.py": {
+          "sha256": "b84ae496d9f8a360fcfc7d6d0dde1931e0df3fc4f9e113be33d6d127d4512105",
+          "size": 19284
+        },
+        "timeline.json": {
+          "sha256": "ed5e75d8a52cbb16d2d9ea48b6852ea02b3303e19d0ac8f5971155fa962e395c",
+          "size": 18480
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson.mp4",
+        "intro": "lesson-intro.mp4",
+        "poster": "poster.webp"
+      },
+      "attachments": [
+        "course.json",
+        "events.json",
+        "final.arcd",
+        "final.glb",
+        "intro-binding.json",
+        "native-presentation-evidence.zip",
+        "original-archive-source.zip",
+        "poster.webp.json",
+        "source-evidence.zip",
+        "source.py",
+        "timeline.json"
+      ],
+      "publication_kind": "procedural",
+      "course_sha256": "5df9b22a6320d62419dc1dda1e51aa489408e48f54daf808e5d8eb5fb8cc4e36",
+      "native_archive_in_release": true,
+      "intro_frames": 72,
+      "intro_source_sha256": "0dc73fa4cc7ca1bb6835e59da19565de78ad7e9d34b64558db06a51e6f7dc649",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n24-native-radio",
+        "release": "V1",
+        "sourceVideoSha256": "c064831078b2012fa8e744d8a9eacb6d26b86c8e9a0af352746565a83ea63202",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "d4154571ad29b753be5e1f23fef1fb4fbd2972c6e4db0ba4d163082a7d26c341",
+        "pixelSha256": "364669ae174c4242102a0f3f5c2783f0fae12e4fa0abddac3340811a56315865"
+      }
+    },
+    {
       "course": "n26-native-boots",
       "version": "V1",
       "source": {

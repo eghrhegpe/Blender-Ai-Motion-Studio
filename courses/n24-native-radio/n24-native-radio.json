@@ -1,0 +1,153 @@
+{
+  "kind": "procedural",
+  "title": "晨间波段 · 复古收音机",
+  "subtitle": "机壳、格栅、旋钮与装配 · 原生存档配方",
+  "summary": "58 次真实原生事务；源码区显示存档配方的逐行数据投影，而非历史 Python 调用或 GUI 录屏。",
+  "closing": "晨间波段 · 复古收音机",
+  "source": {
+    "script": "courses/n24-native-radio/n24-native-radio_build.py",
+    "entry": "archived_recipe",
+    "parts": 32,
+    "triangles": 2240,
+    "steps": 58,
+    "buildSeconds": 15.240597,
+    "observationMs": 0
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 66.0,
+    "frames": 1584,
+    "fps": 24,
+    "shots": 58
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n24-native-radio/n24-native-radio_build.py",
+      "sha256": "b84ae496d9f8a360fcfc7d6d0dde1931e0df3fc4f9e113be33d6d127d4512105",
+      "bytes": 19284
+    },
+    "events": {
+      "file": "courses/n24-native-radio/events.json",
+      "sha256": "639b95dead4efdf49f10496790070da0f6f28fa2544fd54dc4091f3f45b2b58a",
+      "bytes": 46760
+    },
+    "timeline": {
+      "file": "courses/n24-native-radio/timeline.json",
+      "sha256": "ed5e75d8a52cbb16d2d9ea48b6852ea02b3303e19d0ac8f5971155fa962e395c",
+      "bytes": 18480
+    },
+    "film": {
+      "file": "build/n24-native-radio/output/n24-native-radio/lesson.mp4",
+      "sha256": "0dc73fa4cc7ca1bb6835e59da19565de78ad7e9d34b64558db06a51e6f7dc649",
+      "bytes": 583795
+    }
+  },
+  "chapters": [
+    {
+      "title": "调谐指针的坯体与轮廓",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 2,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 12,
+      "sourceLine": 5,
+      "steps": [
+        0,
+        1
+      ],
+      "shots": 2
+    },
+    {
+      "title": "机壳圆角、面板与木嵌件",
+      "at": 2.5,
+      "firstFrame": 60,
+      "count": 13,
+      "partsDelta": 4,
+      "partsTo": 5,
+      "trianglesTo": 444,
+      "sourceLine": 7,
+      "steps": [
+        2,
+        14
+      ],
+      "shots": 13
+    },
+    {
+      "title": "扬声器框架与格栅复制",
+      "at": 17.75,
+      "firstFrame": 426,
+      "count": 14,
+      "partsDelta": 9,
+      "partsTo": 14,
+      "trianglesTo": 744,
+      "sourceLine": 20,
+      "steps": [
+        15,
+        28
+      ],
+      "shots": 14
+    },
+    {
+      "title": "调谐窗、刻度与阵列",
+      "at": 33.5,
+      "firstFrame": 804,
+      "count": 14,
+      "partsDelta": 10,
+      "partsTo": 24,
+      "trianglesTo": 1056,
+      "sourceLine": 34,
+      "steps": [
+        29,
+        42
+      ],
+      "shots": 14
+    },
+    {
+      "title": "双旋钮的截面与装配",
+      "at": 49.25,
+      "firstFrame": 1182,
+      "count": 8,
+      "partsDelta": 4,
+      "partsTo": 28,
+      "trianglesTo": 1808,
+      "sourceLine": 48,
+      "steps": [
+        43,
+        50
+      ],
+      "shots": 8
+    },
+    {
+      "title": "木脚座和四角复制",
+      "at": 57.75,
+      "firstFrame": 1386,
+      "count": 6,
+      "partsDelta": 4,
+      "partsTo": 32,
+      "trianglesTo": 2240,
+      "sourceLine": 56,
+      "steps": [
+        51,
+        56
+      ],
+      "shots": 6
+    },
+    {
+      "title": "装配检验：调整指针",
+      "at": 64.5,
+      "firstFrame": 1548,
+      "count": 1,
+      "partsDelta": 0,
+      "partsTo": 32,
+      "trianglesTo": 2240,
+      "sourceLine": 62,
+      "steps": [
+        57,
+        57
+      ],
+      "shots": 1
+    }
+  ]
+}
