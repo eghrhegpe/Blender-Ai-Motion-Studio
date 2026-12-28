@@ -297,6 +297,17 @@ jobs:
           path: ${{ runner.temp }}/detail-preflight.json
           if-no-files-found: ignore
           retention-days: 14
+      - name: Prepare verified CJK fonts once for all native shards
+        if: ${{ steps.plan.outputs.render == 'true' }}
+        run: python scripts/arachne_visual_fonts.py prepare "$RUNNER_TEMP/v8-fonts"
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.plan.outputs.render == 'true' }}
+        with:
+          name: v8-pinned-fonts
+          path: ${{ runner.temp }}/v8-fonts/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
       - uses: actions/upload-artifact@v4
         with:
           name: v8-derived-inputs
@@ -382,39 +393,13 @@ jobs:
           }
           ffmpeg -version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v8-pinned-fonts
+          path: ${{ runner.temp }}/v8-fonts
       - name: Install exact open-source CJK visual font families
         shell: pwsh
-        run: |
-          $ErrorActionPreference='Stop'
-          $fontDir=Join-Path $env:RUNNER_TEMP 'v8-fonts'
-          New-Item -ItemType Directory -Path $fontDir | Out-Null
-          # Official Noto CJK static release files, frozen at the release commits.
-          $fonts=@(
-            @{ref='523d033d6cb47f4a80c58a35753646f5c3608a78'; family='Sans'; file='NotoSansCJKsc-Regular.otf'; label='Noto Sans CJK SC Regular'; sha='2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b'},
-            @{ref='523d033d6cb47f4a80c58a35753646f5c3608a78'; family='Sans'; file='NotoSansCJKsc-Bold.otf'; label='Noto Sans CJK SC Bold'; sha='b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a'},
-            @{ref='9b0f1436e455d902de067a2501422e5dc71ad16b'; family='Serif'; file='NotoSerifCJKsc-Regular.otf'; label='Noto Serif CJK SC Regular'; sha='2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca'}
-          )
-          foreach($f in $fonts){
-            $file=Join-Path $fontDir $f.file
-            $url="https://raw.githubusercontent.com/notofonts/noto-cjk/$($f.ref)/$($f.family)/OTF/SimplifiedChinese/$($f.file)"
-            $downloaded=$false
-            for($attempt=1;$attempt -le 3;$attempt++){
-              try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $file -ErrorAction Stop; $downloaded=$true; break }
-              catch { if($attempt -eq 3){throw}; Start-Sleep -Seconds (2*$attempt) }
-            }
-            if(-not $downloaded){throw 'Pinned font download failed'}
-            if((Get-FileHash -Algorithm SHA256 $file).Hash.ToLowerInvariant() -ne $f.sha){throw "Font SHA mismatch: $($f.file)"}
-            Copy-Item $file (Join-Path "$env:WINDIR/Fonts" $f.file)
-            New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' -Name "$($f.label) (OpenType)" -Value $f.file -PropertyType String -Force | Out-Null
-          }
-          # Allow libvips/Pango fontconfig lookup as well as the Windows fonts registry.
-          $fontConfig=Join-Path $fontDir 'fonts.conf'
-          $safe=[System.Security.SecurityElement]::Escape($fontDir.Replace('\','/'))
-          $cache="$safe/cache"
-          [IO.File]::WriteAllText($fontConfig,"<?xml version=`"1.0`"?><fontconfig><dir>$safe</dir><cachedir>$cache</cachedir></fontconfig>",[Text.UTF8Encoding]::new($false))
-          "FONTCONFIG_FILE=$fontConfig" >> $env:GITHUB_ENV
-          "MOTION_STUDIO_FONT=$(Join-Path $fontDir 'NotoSansCJKsc-Regular.otf')" >> $env:GITHUB_ENV
-          "MOTION_STUDIO_FONT_BOLD=$(Join-Path $fontDir 'NotoSansCJKsc-Bold.otf')" >> $env:GITHUB_ENV
+        run: ./scripts/install_arachne_visual_fonts.ps1 -FontDir (Join-Path $env:RUNNER_TEMP 'v8-fonts')
       - name: Install verified official Arachne runtime
         shell: pwsh
         run: |
@@ -688,6 +673,11 @@ jobs:
           persist-credentials: false
           sparse-checkout: workbench/console/scripts/lesson/lesson-visuals.mjs
           sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.production }}
+        with:
+          name: v8-pinned-fonts
+          path: ${{ runner.temp }}/v8-fonts
       - name: Install pinned title compositor dependencies
         if: ${{ inputs.production }}
         shell: bash
@@ -697,16 +687,7 @@ jobs:
           [[ "$(git hash-object --no-filters "$V8")" == 590ad52aaef95db5e66cc5150ce9d190803174a6 ]]
           npm install --no-save --package-lock=false sharp@0.35.6
           FONT_DIR="$RUNNER_TEMP/v8-fonts"
-          mkdir -p "$FONT_DIR"
-          for name in Regular Bold; do
-            f="NotoSansCJKsc-$name.otf"
-            curl --fail --location --retry 3 --retry-all-errors "https://raw.githubusercontent.com/notofonts/noto-cjk/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/SimplifiedChinese/$f" -o "$FONT_DIR/$f"
-          done
-          (cd "$FONT_DIR" && sha256sum -c <<'FONT_HASHES'
-          2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b  NotoSansCJKsc-Regular.otf
-          b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a  NotoSansCJKsc-Bold.otf
-          FONT_HASHES
-          )
+          python scripts/arachne_visual_fonts.py verify "$FONT_DIR"
           echo "MOTION_STUDIO_FONT=$FONT_DIR/NotoSansCJKsc-Regular.otf" >> "$GITHUB_ENV"
           echo "MOTION_STUDIO_FONT_BOLD=$FONT_DIR/NotoSansCJKsc-Bold.otf" >> "$GITHUB_ENV"
       - name: Merge all independently verified chapter proof shards

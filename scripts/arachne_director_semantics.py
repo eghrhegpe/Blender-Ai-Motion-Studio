@@ -153,12 +153,13 @@ def derive(spec):
 
 # An observed primitive template is a pacing hint, not an equivalent edit
 # command/UV claim. Members never cross a historical add receipt.
-def _mesh_template(doc,binary,step):
+def _mesh_template(doc,binary,step,*,allow_ring=False):
     """Read ordered native positions + actual triangle indices; do not trust counts alone."""
     import struct
     from arachne_glb_bounds import _binary_payload,_position_rows
     params=step['params'];size=params.get('size');shape=params.get('shape');bevel=params.get('bevel') or 0
-    if (shape not in ('cube','cylinder','sphere','cone') or params.get('radius') is not None
+    if (shape not in ('cube','cylinder','sphere','cone',*(['ring'] if allow_ring else []))
+            or (shape!='ring' and params.get('radius') is not None)
             or not isinstance(size,list) or len(size)!=3
             or not all(type(v) in (int,float) and math.isfinite(v) and v>0 for v in size)
             or not math.isfinite(bevel) or bevel<0
@@ -195,6 +196,24 @@ def _mesh_template(doc,binary,step):
     points=[[x*scale[k] for k,x in enumerate(row)] for row in rows]
     if any(abs(fn(row[k] for row in points)-sign*size[k]/2)>max(1e-7,size[k]*2e-6)
            for k in range(3) for fn,sign in ((min,-1),(max,1))):return None
+    if shape=='ring':
+        # Verify all four actual inner/outer top/bottom bands. Retain ordered
+        # angular positions and topology, not only a radius or a part name.
+        inner=params.get('radius');outer=size[0]/2;tol=max(1e-7,max(size)*2e-6)
+        if (type(inner) not in (int,float) or not math.isfinite(inner)
+                or abs(size[0]-size[2])>tol or inner<=tol or outer-inner<=2*tol
+                or bevel or size[1]<=2*tol):
+            return None
+        template=[];bands=set()
+        for x,y,z in points:
+            rad=math.hypot(x,z)
+            rband=min((inner,outer),key=lambda r:abs(rad-r))
+            if abs(rad-rband)>tol or abs(abs(y)-size[1]/2)>tol:return None
+            band=(rband==outer,y>0)
+            bands.add(band)
+            template.append((band,(x/rad,2*y/size[1],z/rad)))
+        if len(bands)!=4:return None
+        return 'annular-radial-positions',topology,template,[2e-6]*3
     if bevel:
         # A native non-clamped rounded cube's corner offsets depend on its
         # physical bevel, not its aspect ratio. Preserve actual signed offsets,
@@ -213,7 +232,7 @@ def _same_template(a,b):
     return all(sa==sb and all(abs(x-y)<=t for x,y,t in zip(pa,pb,tol))
                for (sa,pa),(sb,pb) in zip(a[2],b[2]))
 
-def primitive_templates(spec,doc,binary,start,end,*,exclude=()):
+def primitive_templates(spec,doc,binary,start,end,*,exclude=(),allow_ring=False):
     """Same-receipt parameterized construction families, even when interleaved.
     Only match actual indexed geometry to one anchor template (not transitive
     chaining), so one altered member cannot erase a distinct construction.
@@ -226,8 +245,9 @@ def primitive_templates(spec,doc,binary,start,end,*,exclude=()):
         if not all(type(prov.get(k)) is int for k in ('batch','historicalRevision','row')):continue
         if len(p.get('rotation',[]))!=3 or not all(math.isfinite(x) for x in p['rotation']):continue
         # Geometry scope is verified by native source/GLB binding in the caller.
-        fields={k:v for k,v in p.items() if k not in ('name','material','size','position','rotation')}
-        tpl=_mesh_template(doc,binary,st)
+        fields={k:v for k,v in p.items() if k not in ('name','material','size','position','rotation')
+                and not (allow_ring and k=='radius' and p.get('shape')=='ring')}
+        tpl=_mesh_template(doc,binary,st,allow_ring=allow_ring)
         if tpl is None:continue
         key=compact([st['chapter'],prov['batch'],prov['historicalRevision'],fields,tpl[:2]])
         for cluster in candidates[key]:
@@ -240,7 +260,10 @@ def primitive_templates(spec,doc,binary,start,end,*,exclude=()):
         for tpl,ids in clusters:
             # Parameter variation needs >=5 evidence-backed members; exact
             # size already verified against the source vertices needs >=3.
-            if len(ids)<(3 if len({compact(steps[i-1]['params']['size']) for i in ids})==1 else 5):continue
+            def dimensions(i):
+                p=steps[i-1]['params']
+                return compact([p['size'],p['radius']]) if tpl[0]=='annular-radial-positions' else compact(p['size'])
+            if len(ids)<(3 if len({dimensions(i) for i in ids})==1 else 5):continue
             reps={ids[0],ids[-1]};seen=set()
             for i in ids:
                 p=steps[i-1]['params'];dims=p['size']
@@ -252,6 +275,10 @@ def primitive_templates(spec,doc,binary,start,end,*,exclude=()):
             for name in ('size','rotation'):
                 for axis in range(3):
                     for fn in (min,max):reps.add(fn(ids,key=lambda i:steps[i-1]['params'][name][axis]))
+            if tpl[0]=='annular-radial-positions':
+                for fn in (min,max):
+                    reps.add(fn(ids,key=lambda i:steps[i-1]['params']['radius']))
+                    reps.add(fn(ids,key=lambda i:steps[i-1]['params']['size'][0]/2-steps[i-1]['params']['radius']))
             if len(reps)==len(ids):continue
             result.append({'steps':ids,'protectedSteps':sorted(reps),'geometryMode':tpl[0],
                            'topologySha256':tpl[1],'batch':steps[ids[0]-1]['provenance']['batch']})

@@ -106,8 +106,9 @@ def make(spec, group, fps=12):
 # Chapter-local span from SHA-bound original native registration geometry.
 SPAN_KIND='verified-native-chapter-span'
 SEMANTIC_POLICY_V1='verified-chapter-semantic-v1'
-SEMANTIC_POLICY='verified-chapter-semantic-v2'
-SEMANTIC_POLICIES=(SEMANTIC_POLICY_V1,SEMANTIC_POLICY)
+SEMANTIC_POLICY_V2='verified-chapter-semantic-v2'
+SEMANTIC_POLICY='verified-chapter-semantic-v3'
+SEMANTIC_POLICIES=(SEMANTIC_POLICY_V1,SEMANTIC_POLICY_V2,SEMANTIC_POLICY)
 def _add(a,b):return [x+y for x,y in zip(a,b)]
 def _sub(a,b):return [x-y for x,y in zip(a,b)]
 def _mul(a,k):return [x*k for x in a]
@@ -170,7 +171,7 @@ def _span_schedule(spec,group,shape_first,first_rotated):
                 'representative':i in important,'why':important.get(i,'geometry growth')})
  return rows
 
-def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps,*,doc=None,binary=None):
+def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps,*,doc=None,binary=None,allow_ring=False):
  # Existing native receipt/parameter policies supply conservative repeated
  # candidates. Spatial teaching claims additionally need original GLB bounds.
  from arachne_native_batch_nav import native_batch_navigation,observation_rates
@@ -224,7 +225,7 @@ def _semantic_schedule(spec,group,bounds,shape_first,first_rotated,fps,*,doc=Non
   if doc is None and rates[i-1]==4:fast.add(i)
  if doc is not None:
   from arachne_director_semantics import primitive_templates
-  templates=primitive_templates(spec,doc,binary,start,end,exclude=fast|unproven) if navigation else [] # Spatially verified layout already owns these states.
+  templates=primitive_templates(spec,doc,binary,start,end,exclude=fast|unproven,allow_ring=allow_ring) if navigation else [] # Spatially verified layout already owns these states.
   for g in templates:
    fast.update(g['steps'])
    for i in g['protectedSteps']:important.setdefault(i,'family construction representative')
@@ -348,7 +349,7 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
  if not isinstance(proof,dict):raise ValueError('span requires verified original GLB proof')
  doc,binary=verified_document(glb,proof)
  group,bounds,first_shapes,first_rotated=_verified_span(spec,doc,binary,start,end,semantic=semantic_policy in SEMANTIC_POLICIES)
- scheduled=_semantic_schedule(spec,group,bounds,first_shapes,first_rotated,fps,doc=doc if semantic_policy==SEMANTIC_POLICY else None,binary=binary) if semantic_policy in SEMANTIC_POLICIES else _span_schedule(spec,group,first_shapes,first_rotated)
+ scheduled=_semantic_schedule(spec,group,bounds,first_shapes,first_rotated,fps,doc=doc if semantic_policy in (SEMANTIC_POLICY_V2,SEMANTIC_POLICY) else None,binary=binary,allow_ring=semantic_policy==SEMANTIC_POLICY) if semantic_policy in SEMANTIC_POLICIES else _span_schedule(spec,group,first_shapes,first_rotated)
  overall=[[min(b[0][k] for b in bounds.values()) for k in range(3)],
           [max(b[1][k] for b in bounds.values()) for k in range(3)]]
  center=_mul(_add(*overall),.5);corners=_corners(overall)
@@ -398,7 +399,7 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
        'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
  if semantic_policy is not None:plan['semanticPolicy']=semantic_policy
  view=(_registered_chapter_view(proof,start,end,center)
-       if chapter_view and semantic_policy==SEMANTIC_POLICY and not (visibility_close or visibility_auto) else None)
+       if chapter_view and semantic_policy in (SEMANTIC_POLICY_V2,SEMANTIC_POLICY) and not (visibility_close or visibility_auto) else None)
  if view:
   # Reproject every selected state, including growth frames, without rescheduling.
   cut,shots,description=view

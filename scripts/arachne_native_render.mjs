@@ -128,7 +128,7 @@ if(arg['--chapter-index']){
   throw Error('Selected render not bound to full chapter clock');
  presentationClock={kind:'verified-chapter-index-v1',chapterIndexSha256:sha(bytes),startFrame:selected.offset,endFrame:selected.offset+selected.entry.encodedFrameCount,totalFrames:pos};
 }
-const semanticPolicy=['verified-chapter-semantic-v1','verified-chapter-semantic-v2'].includes(director?.semanticPolicy);
+const semanticPolicy=['verified-chapter-semantic-v1','verified-chapter-semantic-v2','verified-chapter-semantic-v3'].includes(director?.semanticPolicy);
 // Full-chapter proof defaults to the same detail and placement as a chapter pilot;
 // no manual override is allowed to silently omit planned evidence.
 if((semanticPolicy||layoutPrefix)&&arg['--detail-steps']&&arg['--detail-steps']!=='auto')throw Error('Semantic chapter requires automatically derived detail scope');
@@ -152,7 +152,7 @@ if(!inside(runtime,c)||!inside(runtime,nativeCLI)||!inside(runtime,chrome))throw
 const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json'),'utf8'));
 if(build.version!=='0.4.0'||(desc&&desc.sourceCommit!==build.sourceCommit))throw Error('Pinned native Arachne 0.4.0 runtime required; descriptor source commit must match build-info');
 let holdABRuntime=null;
-if(captureHoldEnabled&&(director?.semanticPolicy!=='verified-chapter-semantic-v2'||!chapterSpan||spec.glassAnnex||width!==1280||height!==720))
+if(captureHoldEnabled&&(!['verified-chapter-semantic-v2','verified-chapter-semantic-v3'].includes(director?.semanticPolicy)||!chapterSpan||spec.glassAnnex||width!==1280||height!==720))
  throw Error('Capture hold requires 720p verified V2 opaque chapter');
 if(holdAB||captureHoldEnabled){
  const cliSha256=sha(await fs.readFile(nativeCLI));
@@ -804,7 +804,7 @@ try{
      return {anchor:visible?legacyAnchor:null,legacyAnchor,anchorMethod:'legacy-first-hit'};
     }
     let anchor=null;
-    if(director.semanticPolicy==='verified-chapter-semantic-v2'){
+    if(['verified-chapter-semantic-v2','verified-chapter-semantic-v3'].includes(director.semanticPolicy)){
      const rect=projectedRect(nativeBounds(o,name),o.camera);
      anchor=verifiedProjectedGridAnchor(THREE,o,o.byName.get(name)||[],rect,width,height,pixelView);
      if(anchor&&(await window.anchorPixelAlpha(data,anchor))<(pixelView?250:1))anchor=null;

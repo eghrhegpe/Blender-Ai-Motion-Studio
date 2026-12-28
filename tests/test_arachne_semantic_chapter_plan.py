@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from arachne_director_plan import (SEMANTIC_POLICY,SEMANTIC_POLICY_V1,make_span,verify_teaching_plan,
+from arachne_director_plan import (SEMANTIC_POLICY,SEMANTIC_POLICY_V1,SEMANTIC_POLICY_V2,make_span,verify_teaching_plan,
                                    write_or_verify_chapters)
 
 
@@ -458,6 +458,81 @@ def template_fixture(*, forged_member=None, forged_index=None, split_receipts=Fa
     glb=struct.pack('<4sII',b'glTF',2,12+8+len(j)+8+len(b))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(b),0x004E4942)+b
     proof['glbSha256']=hashlib.sha256(glb).hexdigest()
     return spec,glb,proof
+
+def ring_fixture(mutation=None):
+    """Actual indexed annuli with changes in inner radius and wall depth."""
+    import math
+    from arachne_full import parse_glb
+    spec,glb,proof=template_fixture()
+    doc,b=parse_glb(glb)
+    payload=bytearray(b[8:8+doc['buffers'][0]['byteLength']])
+    for i in range(1,17):
+        st=spec['steps'][i];node=doc['nodes'][i];p=st['params']
+        outer=.3+(i%4)*.02;inner=outer-(.04+(i%3)*.01);h=.06+(i%2)*.02
+        size=[2*outer,h,2*outer]
+        p.update(shape='ring',radius=inner,size=size,rotation=[0,0,0])
+        node.update(scale=[1,1,1],rotation=[0,0,0,1])
+        src=node['extras']['arachnePart'];src.update(shape='ring',size=size,radius=inner)
+        geo=st['teaching']['geometry'];geo['sourcePart'].update(shape='ring',size=size,radius=inner)
+        points=[(r*math.cos(j*math.pi/2),y,r*math.sin(j*math.pi/2))
+                for y in (-h/2,h/2) for r in (inner,outer) for j in range(4)]
+        indices=[]
+        for a,c in ((0,4),(4,12),(12,8),(8,0)):
+            for j in range(4):
+                k=(j+1)%4;indices.extend((a+j,c+j,c+k,a+j,c+k,a+k))
+        if i==9:
+            if mutation=='radius-point':points[0]=(inner*.8,-h/2,0)
+            if mutation=='angle-point':points[0]=(inner*math.cos(.1),-h/2,inner*math.sin(.1))
+            if mutation=='declared-radius':
+                p['radius']=src['radius']=geo['sourcePart']['radius']=inner*.8
+            if mutation=='index':indices[0],indices[1]=indices[1],indices[0]
+        packed=b''.join(struct.pack('<3f',*x) for x in points)
+        actual=list(struct.iter_unpack('<3f',packed))
+        pview=len(doc['bufferViews']);off=len(payload);payload.extend(packed)
+        doc['bufferViews'].append(dict(buffer=0,byteOffset=off,byteLength=len(packed)))
+        pa=len(doc['accessors']);doc['accessors'].append(dict(bufferView=pview,componentType=5126,count=len(points),type='VEC3',
+            min=[min(v[k] for v in actual) for k in range(3)],max=[max(v[k] for v in actual) for k in range(3)]))
+        packed=struct.pack('<'+'H'*len(indices),*indices)
+        iview=len(doc['bufferViews']);off=len(payload);payload.extend(packed)
+        doc['bufferViews'].append(dict(buffer=0,byteOffset=off,byteLength=len(packed)))
+        ia=len(doc['accessors']);doc['accessors'].append(dict(bufferView=iview,componentType=5123,count=len(indices),type='SCALAR'))
+        doc['meshes'][i]['primitives']=[dict(attributes={'POSITION':pa},indices=ia)]
+        geo.update(vertexCount=len(points),triangles=len(indices)//3)
+    doc['buffers'][0]['byteLength']=len(payload)
+    j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*((-len(j))%4)
+    b=bytes(payload)+b'\x00'*((-len(payload))%4)
+    glb=struct.pack('<4sII',b'glTF',2,12+8+len(j)+8+len(b))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(b),0x004E4942)+b
+    proof['glbSha256']=hashlib.sha256(glb).hexdigest()
+    return spec,glb,proof
+
+
+class RingTemplateTests(unittest.TestCase):
+    def test_v3_ring_geometry_and_parameter_extrema(self):
+        spec,glb,proof=ring_fixture()
+        old=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY_V2)
+        new=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY)
+        self.assertEqual(old['sourceGroup']['primitiveTemplates'],[])
+        family,=new['sourceGroup']['primitiveTemplates']
+        self.assertEqual(family['geometryMode'],'annular-radial-positions')
+        self.assertEqual(family['steps'],list(range(2,18)))
+        self.assertTrue(new['sourceGroup']['repeatedSteps'])
+        self.assertLess(len(new['frames']),len(old['frames']))
+        self.assertEqual({f['sourceStep'] for f in old['frames']},{f['sourceStep'] for f in new['frames']})
+        for metric in (lambda p:p['radius'],lambda p:p['size'][0]/2-p['radius']):
+            for fn in (min,max):
+                self.assertIn(fn(range(2,18),key=lambda i:metric(spec['steps'][i-1]['params'])),family['protectedSteps'])
+        verify_teaching_plan(spec,old,glb,proof)
+        verify_teaching_plan(spec,new,glb,proof)
+
+    def test_wrong_geometry_index_or_claimed_radius_stays_slow(self):
+        for mutation in ('radius-point','angle-point','declared-radius','index'):
+            spec,glb,proof=ring_fixture(mutation)
+            plan=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY)
+            with self.subTest(mutation=mutation):
+                self.assertNotIn(10,plan['sourceGroup']['repeatedSteps'])
+                self.assertNotIn(10,[i for g in plan['sourceGroup']['primitiveTemplates'] for i in g['steps']])
+                self.assertTrue(plan['sourceGroup']['repeatedSteps'])
+
 
 class TemplateChapterTests(unittest.TestCase):
     def test_real_indexed_geometry_family_and_extrema(self):

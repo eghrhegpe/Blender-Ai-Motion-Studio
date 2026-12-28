@@ -87,7 +87,7 @@ def make_schedule(plan_bytes: bytes, *, protect_steps=()):
     p = json.loads(plan_bytes)
     group = p.get("sourceGroup", {})
     fps = p.get("fps")
-    if (p.get("semanticPolicy") != "verified-chapter-semantic-v2"
+    if (p.get("semanticPolicy") not in ("verified-chapter-semantic-v2","verified-chapter-semantic-v3")
             or group.get("kind") != "verified-native-chapter-span"
             or type(fps) is not int or fps < 1 or fps > 24 or 24 % fps):
         raise ValueError("only a verified V2 native chapter plan is eligible")
