@@ -244,11 +244,11 @@ function render(i,nextIntro=false){
  }
  const s=shots[i];progressAt(i);activateLine(s.line);updateChapter(i);operation(eventByIndex.get(s.step));
  el("shot-counter").textContent="拍摄点 "+(i+1)+" / "+shots.length+" · 帧 "+s.frame;
- el("event-title").textContent=s.name;
+__EVENT_TITLE_POLICY__
  const ev=eventByIndex.get(s.step), prev=events[eventOrd.get(s.step)-2];
  const partsDelta=s.parts-(prev?.parts??0);
  el("event-metrics").textContent="事件 "+eventOrd.get(s.step)+" / "+events.length+" · 零件 "+s.parts.toLocaleString()+(partsDelta?"（"+(partsDelta>0?"+":"")+partsDelta+"）":"")+" · 三角面 "+s.triangles.toLocaleString()+" · 第 "+ev.line+" 行";
- el("gap-notice").textContent=stepGap(i);
+__EVENT_GAP_POLICY__
 }
 function sampleAt(t){
  const frame=Math.min(d.frames-1,Math.floor(t*d.fps+1e-5)-leadFrames());

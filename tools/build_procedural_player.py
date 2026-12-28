@@ -24,6 +24,8 @@ sys.path.insert(0, str(ROOT / "engine"))
 from engine.procedural_contract import load_bound, verify_media_metrics  # noqa: E402
 import theme as theme_engine  # noqa: E402
 from scripts.teaching_facts import archive_replay_context, procedural_fact
+from scripts.archive_recipe_parameters import archive_recipe_cards
+from scripts.archive_replay_measurements import archive_replay_measurements
 from scripts.film_timing_query import project_procedural_bound  # noqa: E402
 from scripts.attribution_display import render_attribution_summary, render_attribution_details  # noqa: E402
 
@@ -129,7 +131,36 @@ LEGACY_EVENT_EVIDENCE_POLICY = ''' el("event-evidence").textContent=fact?.granul
   ev?.nativeType?"原生事件 · 证据不完整":"构建事件 · 非 GUI 操作";'''
 ARCHIVE_EVENT_EVIDENCE_POLICY = ''' el("event-evidence").textContent=fact?.granularity==="native-archive-replay"?"原生存档复现 · GUI 未核验":
   fact?.granularity==="native-event-record"?"原生事件记录 · GUI 未核验":
-  ev?.nativeType?"原生事件 · 证据不完整":"构建事件 · 非 GUI 操作";'''
+  ev?.nativeType?"原生事件 · 证据不完整":"构建事件 · 非 GUI 操作";
+ const card=ev?.archiveTeaching;
+ if(fact?.granularity==="native-archive-replay"&&card){
+  const measured=card.measurement;
+  const spans=measured?.targetNames?.length?[...card.parameters]:[card.operation,...card.parameters];
+  if(measured?.sourceNames?.length&&measured?.targetNames?.length)
+   spans.push(measured.sourceNames.join(" / ")+" → "+measured.targetNames.join(" / "));
+  if(measured?.existingMaterialColor&&!spans.includes(measured.existingMaterialColor))
+   spans.push(measured.existingMaterialColor);
+  if(measured?.boundsMm&&["addPrimitive","vertexPatch","loft","retopology"].includes(ev.nativeType)){
+   const formatBox=box=>box.map(n=>n.toFixed(1)).join(" × ");
+   const after=formatBox(measured.boundsMm);
+   const before=ev.nativeType==="vertexPatch"&&measured.beforeBoundsMm?formatBox(measured.beforeBoundsMm):null;
+   spans.push("世界包围盒（宽×深×高） "+(before&&before!==after?before+" → ":"")+after+" mm");
+  }
+  el("native-op").textContent=spans.join(" · ");
+  // The mobile shortcut is not a second copy of a 35k-character mesh literal.
+  // The full, selectable original line remains in the source pane/download.
+  const original=d.source[ev.line-1];
+  if(original?.length>240)el("mobile-line").textContent=original.slice(0,240)+"…（其余 "+(original.length-240)+" 字符见完整源码）";
+ }'''
+# The old generated player must remain byte-identical for frozen Release QA.
+LEGACY_EVENT_TITLE_POLICY = ' el("event-title").textContent=s.name;'
+LEGACY_EVENT_GAP_POLICY = ' el("gap-notice").textContent=stepGap(i);'
+ARCHIVE_EVENT_TITLE_POLICY = ''' const archiveCard=eventByIndex.get(s.step)?.archiveTeaching;
+ const archiveNames=archiveCard?.measurement?.targetNames;
+ el("event-title").textContent=archiveNames?.length?archiveCard.operation+" · "+archiveNames.join(" / "):s.name;'''
+ARCHIVE_EVENT_GAP_POLICY = ''' const gap=stepGap(i);
+ el("gap-notice").textContent=archiveNames?.length?
+  (gap==="当前为已记录的实际拍摄点。"?"":gap+" ")+"原始记录："+s.name:gap;'''
 
 
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
@@ -147,6 +178,12 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     events = event_data["events"] if isinstance(event_data, dict) else event_data
     timeline = bound["timeline"]
     archive_replay = archive_replay_context(course_file, bound) if archive_replay_projection else {}
+    archive_cards = archive_recipe_cards(bound, archive_replay)
+    if archive_cards:
+        measurements = archive_replay_measurements(course_file, bound, archive_replay)
+        for index, card in archive_cards.items():
+            if index in measurements:
+                card["measurement"] = measurements[index]
     timing = project_procedural_bound(bound)
     # The common adapter maps only actual samples. Unknown events retain null,
     # even if their source operation metadata exists and its log is complete.
@@ -191,7 +228,9 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         "sourceName": Path(course["evidence"]["script"]["file"]).name,
         "scriptSha256": course["evidence"]["script"]["sha256"],
         "source": script_lines,
-        "events": [{**player_event(event, script_lines, archive_replay.get(event["index"])), "sampledFrame": sampled_frames.get(event["index"])} for event in events],
+        "events": [{**player_event(event, script_lines, archive_replay.get(event["index"])),
+                    **({"archiveTeaching": archive_cards[event["index"]]} if event["index"] in archive_cards else {}),
+                    "sampledFrame": sampled_frames.get(event["index"])} for event in events],
         "poster": poster,
         "intro": intro,
         "shots": [{key: shot[key] for key in ("shot", "frame", "step", "name", "line", "parts", "triangles")}
@@ -212,6 +251,8 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__ATTRIBUTION_SUMMARY__": render_attribution_summary(attribution, "credit-summary muted"),
                     "__ATTRIBUTION_DETAILS__": render_attribution_details(attribution, "details attribution-details"),
                     "__EVENT_EVIDENCE_POLICY__": (ARCHIVE_EVENT_EVIDENCE_POLICY if archive_replay else LEGACY_EVENT_EVIDENCE_POLICY),
+                    "__EVENT_TITLE_POLICY__": ARCHIVE_EVENT_TITLE_POLICY if archive_replay else LEGACY_EVENT_TITLE_POLICY,
+                    "__EVENT_GAP_POLICY__": ARCHIVE_EVENT_GAP_POLICY if archive_replay else LEGACY_EVENT_GAP_POLICY,
                     "__PLAYER_DATA__": json_script(data),
                     "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回全部课程</a>'
                                       if course_index_href else ""),
@@ -220,7 +261,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}
     # Replace in a single scan; never reinterpret a marker inside title or source.
-    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__RELEASE_LINK__|__VIDEO__|__THEME__|__FRAME_CURSOR__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__|__EVENT_EVIDENCE_POLICY__",
+    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__RELEASE_LINK__|__VIDEO__|__THEME__|__FRAME_CURSOR__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__|__EVENT_EVIDENCE_POLICY__|__EVENT_TITLE_POLICY__|__EVENT_GAP_POLICY__",
                   lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
     geometry_metrics_verified = None
