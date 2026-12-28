@@ -14879,6 +14879,118 @@
       "native_archive_in_release": false
     },
     {
+      "course": "n26-native-boots",
+      "version": "V2",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n26-native-boots-V2"
+      },
+      "assets": {
+        "course.json": {
+          "sha256": "553869ca52b4de172f22f3b6a51f8b0bbec3f4b6ea1db77f338f84499f129951",
+          "size": 16296
+        },
+        "events.json": {
+          "sha256": "7daf0e712b82140635364d8f4026003ed11e9dd2a1ca6bcf4fbf04ab9c488a72",
+          "size": 70241
+        },
+        "final.arcd": {
+          "sha256": "e3ddd12841a98a5f647723d45b8953dfe2ddac499c55b6682c759d4a59a27bf2",
+          "size": 217239
+        },
+        "final.glb": {
+          "sha256": "b0e963fa41a2b0eee79dc874dd14759552a1b6f6bbb1d18c57e2762a66485168",
+          "size": 927912
+        },
+        "historical-recovery.zip": {
+          "sha256": "79584de1cba5924789f9a29e9ab7dab21882db7b5aa7ee4d1f0c10c9a37dddb1",
+          "size": 512918
+        },
+        "index.html": {
+          "sha256": "0376356293dd3618187bc9e7acf4d43c3d059a2b48db12c2009e6761589dbe07",
+          "size": 104582
+        },
+        "intro-binding.json": {
+          "sha256": "3504503cb2d8e7f96c6932a80ace411b391d3226c4e5c76392a63dc113089c19",
+          "size": 601
+        },
+        "lesson-geometry.mp4": {
+          "sha256": "e55b44b6e6abb69c74b665dcccd03af53d1f99c8ca722b78bea0c5647177c99a",
+          "size": 363908
+        },
+        "lesson-intro.mp4": {
+          "sha256": "1bc10d440b0c683563a8accfd2498442d43181168100d6ce294256cc3e016f93",
+          "size": 548718
+        },
+        "lesson.mp4": {
+          "sha256": "44a2f7e07aea46dea5f8f100d41aedbc1e59523d28e07de259134412ed7ddf45",
+          "size": 209979
+        },
+        "native-presentation-evidence.zip": {
+          "sha256": "85114819bb43732a99e314c3adb1ec5425a50a2285ea0fb2eac96955aa2078e9",
+          "size": 29283585
+        },
+        "poster.webp": {
+          "sha256": "d599885fd646eaed35827533dcc64423e05d5e9c049cc791de2f880b53090f33",
+          "size": 210662
+        },
+        "poster.webp.json": {
+          "sha256": "64c03e66351c1cab0c7e41f7014d4893d0d1c7a7774aaa537c6e2939af49aa8d",
+          "size": 467
+        },
+        "source-evidence.zip": {
+          "sha256": "02920a402ee0dd5149cee9c57698967567a0fc291a27d07dd3001349a1341294",
+          "size": 39916
+        },
+        "source.py": {
+          "sha256": "804cd40139f313e14929a5f1a2d31a420a541a7f93f271cc0b4bf95ae5c64e62",
+          "size": 16834
+        },
+        "timeline.json": {
+          "sha256": "56b59ff6bd9fc84c4661f3d87498ddba8ec846b1481e06dcb88680de0e766699",
+          "size": 16132
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson-geometry.mp4",
+        "intro": "lesson-intro.mp4",
+        "poster": "poster.webp"
+      },
+      "attachments": [
+        "course.json",
+        "events.json",
+        "final.arcd",
+        "final.glb",
+        "historical-recovery.zip",
+        "intro-binding.json",
+        "native-presentation-evidence.zip",
+        "poster.webp.json",
+        "source-evidence.zip",
+        "source.py",
+        "timeline.json"
+      ],
+      "publication_kind": "procedural",
+      "course_sha256": "562e5337726fdf839da5e0273d12746789729771cb6fed0bb9968017a96ec2e2",
+      "native_archive_in_release": true,
+      "intro_frames": 72,
+      "intro_source_sha256": "e55b44b6e6abb69c74b665dcccd03af53d1f99c8ca722b78bea0c5647177c99a",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n26-native-boots",
+        "release": "V2",
+        "sourceVideoSha256": "1bc10d440b0c683563a8accfd2498442d43181168100d6ce294256cc3e016f93",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "d599885fd646eaed35827533dcc64423e05d5e9c049cc791de2f880b53090f33",
+        "pixelSha256": "edead038ab9a904f04ec676d9de3088bf174f1e6f7ad1046947532ea48ebbbde"
+      }
+    },
+    {
       "course": "n28-native-sailor",
       "version": "V1",
       "source": {
