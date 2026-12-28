@@ -116,6 +116,9 @@ jobs:
           persist-credentials: false
           sparse-checkout: workbench/console/scripts/lesson/lesson-visuals.mjs
           sparse-checkout-cone-mode: false
+      - name: Install pinned native Python dependencies before staging
+        shell: pwsh
+        run: python -m pip install -r scripts/arachne-proof-requirements.txt
       - name: Restore exactly the registered public native archive and source
         shell: pwsh
         run: |
@@ -173,8 +176,6 @@ jobs:
           $v8=Join-Path $env:GITHUB_WORKSPACE '.external-v8/workbench/console/scripts/lesson/lesson-visuals.mjs'
           $blob=(git hash-object --no-filters "$v8").Trim()
           if ($LASTEXITCODE -ne 0 -or $blob -ne '590ad52aaef95db5e66cc5150ce9d190803174a6') { throw 'Pinned V8 visual source mismatch' }
-          python -m pip install -r scripts/arachne-proof-requirements.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm install --no-save --package-lock=false sharp@0.35.6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
