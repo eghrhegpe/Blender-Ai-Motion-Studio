@@ -84,6 +84,27 @@ def source_manifest(folder, regenerate=True):
     }]}
 
 
+class SharedMediaRoleTest(unittest.TestCase):
+    def test_first_archive_body_has_two_roles_and_one_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, cache = Path(tmp) / "source", Path(tmp) / "cache"
+            write_files(source)
+            manifest = manifest_for(source)
+            row = manifest["artifacts"][0]
+            row["viewer"] = {"geometry": "lesson.mp4", **row["viewer"]}
+            course_artifacts.validate_manifest(manifest)
+            with unittest.mock.patch.object(course_artifacts, "_download_release",
+                                            side_effect=release_from(source)) as download:
+                report = course_artifacts.stage(ROOT, manifest, cache)["goblet"]
+                self.assertEqual(report["state"], "ready")
+                self.assertEqual(report["roles"]["geometry"], report["roles"]["video"])
+                self.assertEqual(sum(c.args[2] == "lesson.mp4" for c in download.call_args_list), 1)
+                self.assertEqual(download.call_count, len(FILES))
+                download.reset_mock()
+                course_artifacts.stage(ROOT, manifest, cache)
+                self.assertEqual(download.call_count, 0)
+
+
 class SourcePackageTest(unittest.TestCase):
     def test_prepare_source_release_requires_content_addressed_complete_package(self):
         from course_sources.prepare_release import prepare

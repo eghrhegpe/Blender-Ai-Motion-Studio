@@ -126,7 +126,7 @@ def theme_css():
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
                  geometry_path=None, poster_path=None, poster_binding=None,
                  intro_path=None, intro_binding=None, intro_frames=None, attribution=None,
-                 display_title=None, display_subtitle=None, release_href=None):
+                 display_title=None, display_subtitle=None, release_href=None, geometry_alias=False):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -145,11 +145,23 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     intro = intro_record(intro_path, intro_binding, intro_frames, timeline)
     if intro is not None and geometry_path is None:
         raise ValueError("intro cut must retain its original geometry teaching cut")
+    if geometry_alias:
+        # A first native publication has exactly one source-clock teaching
+        # body. The geometry role may name that same asset, not a duplicate.
+        if geometry_path is None:
+            raise ValueError("geometry alias requires an explicit geometry cut")
+        geometry_file = Path(geometry_path)
+        with geometry_file.open("rb") as stream:
+            geometry_sha = hashlib.file_digest(stream, "sha256").hexdigest()
+        source_film = course["evidence"]["film"]
+        if geometry_sha != source_film["sha256"] or geometry_file.stat().st_size != source_film["bytes"]:
+            raise ValueError("geometry alias differs from bound teaching film")
     script_lines = script.splitlines()
     cuts = ([{"id": "geometry", "label": "原生操作教学" if any(e.get("nativeType") for e in events) else "只看模型",
-              "src": "lesson-geometry.mp4", "leadFrames": 0}]
+              "src": "lesson.mp4" if geometry_alias else "lesson-geometry.mp4", "leadFrames": 0}]
             if geometry_path is not None else [])
-    cuts.append({"id": "full", "label": "原始成片", "src": "lesson.mp4", "leadFrames": 0})
+    if not geometry_alias:
+        cuts.append({"id": "full", "label": "原始成片", "src": "lesson.mp4", "leadFrames": 0})
     if intro is not None:
         cuts.insert(0, {"id": "intro", "label": "完整教学（含片头）",
                         "src": intro["file"], "leadFrames": intro["leadFrames"]})
@@ -210,8 +222,9 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         # A panel-free cut of the same frames. It is a presentation asset, not bound
         # evidence: the bound film stays lesson.mp4 and keeps its recorded SHA-256.
         if geometry_path is not None:
-            cut_file = folder / "lesson-geometry.mp4"
-            shutil.copyfile(Path(geometry_path), cut_file)
+            cut_file = Path(geometry_path) if geometry_alias else folder / "lesson-geometry.mp4"
+            if not geometry_alias:
+                shutil.copyfile(Path(geometry_path), cut_file)
             geometry_metrics_verified = verify_media_metrics(cut_file, timeline)
             if intro is not None:
                 with cut_file.open("rb") as stream:

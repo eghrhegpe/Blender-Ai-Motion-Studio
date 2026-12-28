@@ -222,18 +222,48 @@ def verify_decoded(video, frames, samples, *, box=False):
     return worst
 
 
-def verify_preview(source, bound, originals, preview, title, *, recovery=None):
+def verify_preview(source, bound, originals, preview, title, *, recovery=None,
+                   archive_camera_report=None, fresh=False):
+    """Verify the common archive render, independently of its teaching clock.
+
+    An existing Release retains its original bound source film and event clock.
+    A first archive publication instead derives its teaching clock from the
+    verified native replay plan and may reuse the original camera readbacks,
+    never the historical timestamp or authoring receipts.
+    """
     at = lambda name: file(preview, name)
     archive = file(originals, "final.arcd")
-    original = file(originals, "lesson.mp4")
     glb = file(originals, "final.glb")
     require(digest(at("final.glb")) == digest(glb), "preview source GLB changed")
     plan = read(at("plan.json"))
-    rebuilt = ap.bind_source_timing(ap.build(archive, preview, title), source, original, source_semantics=True,
-                                    recovered_native_evidence=recovery)
+    require((fresh and recovery is None and archive_camera_report is not None
+             and ((source is None) == (bound is None)))
+            or (not fresh and archive_camera_report is None and source is not None and bound is not None),
+            "archive first publication and historical source timing are distinct")
+    rebuilt = ap.build(archive, preview, title)
+    if fresh:
+        require("sourceTiming" not in plan and "referencePacing" not in plan,
+                "first publication requires its own derived teaching clock")
+        frames = rebuilt["sourceFrames"]
+        if bound is not None:
+            # The freshly generated course may be supplied by the packager;
+            # it must describe these actual new rows and sampling intervals.
+            timeline, events = bound["timeline"], bound["events"]
+            require(timeline["frames"] == frames and timeline["fps"] == FPS
+                    and len(events) == len(timeline["shots"]) == len(plan["rows"])
+                    and all(shot["step"] == event["index"] == row["eventIndex"]
+                            and shot["frame"] == row["sourceFrame"]
+                            and event.get("checkpointSha256") == row["checkpointSha256"]
+                            and event.get("nativeType") == row["nativeType"]
+                            for shot, event, row in zip(timeline["shots"], events, plan["rows"], strict=True)),
+                    "first publication course does not bind the derived native clock")
+    else:
+        original = file(originals, "lesson.mp4")
+        rebuilt = ap.bind_source_timing(rebuilt, source, original, source_semantics=True,
+                                        recovered_native_evidence=recovery)
+        frames = bound["timeline"]["frames"]
     rebuilt = json.loads(json.dumps(rebuilt))  # in-memory tuples vs persisted JSON arrays
     verify_rebuilt_plan(plan, rebuilt)
-    frames = bound["timeline"]["frames"]
     require(plan["sourceFrames"] == frames and plan["fps"] == FPS
             and (plan["width"], plan["height"]) == (960, 540), "unsupported source capture extent/clock")
     r, n = read(at("replay.json")), read(at("native/capture.json"))
@@ -242,8 +272,9 @@ def verify_preview(source, bound, originals, preview, title, *, recovery=None):
              "replayReportSha256": digest(at("replay.json")), "nativeReportSha256": digest(at("native/capture.json")),
              "planSha256": digest(at("plan.json")),
              "presentationReportSha256": digest(at("film/presentation-report.json")),
-             "introBindingSha256": digest(at("intro-combined/intro-binding.json")),
-             "playerReportSha256": digest(at("player-report.json"))}
+             "introBindingSha256": digest(at("intro-combined/intro-binding.json"))}
+    if not fresh:
+        chain["playerReportSha256"] = digest(at("player-report.json"))
     require(rb["schema"] == "bams-archive-preview-runtime-binding-v1" and rb["status"] == "passed"
             and all(rb.get(k) == v for k, v in chain.items())
             and rb["renderRuntime"]["sourceCommit"] == n["runtime"]["sourceCommit"]
@@ -254,8 +285,15 @@ def verify_preview(source, bound, originals, preview, title, *, recovery=None):
                 and re.fullmatch(r"[0-9a-f]{64}", rt["buildInfoSha256"])
                 and rt["files"] and all(re.fullmatch(r"[0-9a-f]{64}", x) for x in rt["files"].values()),
                 "invalid frozen runtime receipt")
-    historical_path = source.parent / "native-report.json"
-    if recovery is not None:
+    historical_path = Path(archive_camera_report) if fresh else source.parent / "native-report.json"
+    if fresh:
+        require(historical_path.is_file() and not historical_path.is_symlink()
+                and historical_path.resolve() == file(originals, "native-report.json")
+                and rb.get("sourceCameraReportSha256") == digest(historical_path)
+                and n["cameraPlan"].get("sourceArchiveSha256") == chain["sourceArchiveSha256"]
+                and "historicalRecoveryManifestSha256" not in rb and "playerReportSha256" not in rb,
+                "first publication camera is detached from the verified archive")
+    elif recovery is not None:
         from recover_native_source import recover_evidence
         _, historical_path, recovery_sha = recover_evidence(source, recovery)
         require(rb.get("historicalRecoveryManifestSha256") == recovery_sha
@@ -263,32 +301,56 @@ def verify_preview(source, bound, originals, preview, title, *, recovery=None):
                 and n["cameraPlan"].get("historicalRecoveryManifestSha256") == recovery_sha,
                 "preview is detached from the validated recovery manifest")
     historical = read(historical_path)
-    require(n["profile"] == "source-camera" and len(historical["frames"]) == len(n["rows"]) + 1
+    require(n["profile"] == ("archive-camera-report" if fresh else "source-camera")
+            and len(historical["frames"]) == len(n["rows"]) + 1
             and n["cameraPlan"]["basis"] == "verified original source camera readbacks"
             and n["cameraPlan"]["sourceNativeReportSha256"] == digest(historical_path),
             "native camera is not bound to original source")
-    for past, current in zip(historical["frames"][1:], n["rows"]):
+    if fresh:
+        require(historical["status"] == "passed" and historical["sourceOnly"] is True
+                and historical["sourceArchiveSha256"] == chain["sourceArchiveSha256"]
+                and historical["sourceGLBSha256"] == chain["sourceGLBSha256"]
+                and historical["frames"][0]["empty"] is True,
+                "first publication camera report source identity differs")
+    for past, current in zip(historical["frames"][1:], n["rows"], strict=True):
         a, b = past["camera"], current["camera"]
         require(past["index"] == current["index"] and past["inputSha256"] == current["inputSha256"]
                 and a["projection"] == b["projection"]
                 and all(abs(x-y) <= 1e-6 for key in ("eye", "target", "up")
                         for x, y in zip(a[key], b[key], strict=True))
-                and abs(a["orthoHeight"] - b["orthoHeight"]) <= 1e-6,
+                and abs(a["orthoHeight"] - b["orthoHeight"]) <= 1e-6
+                and (not fresh or (past["nativeTriangleInventoryMatchesReplay"] is True
+                                   and abs(a["fov"] - b["fov"]) <= 1e-6)),
                 "native camera readback differs from original source")
     # Require each original sampled state, its actual PNG, and the generated composite.
     p = read(at("film/presentation-report.json"))
     body = at("film/lesson-geometry.mp4")
+    if fresh and bound is not None:
+        require(bound["media_verified"] and bound["media_metrics_verified"]
+                and digest(bound["media_path"]) == digest(body),
+                "first publication course film differs from the verified native body")
     require(p["schema"] == "bams-native-archive-prefix-composite-v1" and p["status"] == "passed"
-            and p["planSha256"] == chain["planSha256"] and p["sourceTiming"] == plan["sourceTiming"]
+            and p["planSha256"] == chain["planSha256"]
+            and (fresh or p["sourceTiming"] == plan["sourceTiming"])
             and p["v8GitBlob"] == PIN and p["historicalKeys"] is False
             and p["videoSha256"] == digest(body) and p["videoBytes"] == body.stat().st_size
             and p["frames"] == frames and len(p["holds"]) == len(plan["rows"]), "presentation proof differs")
+    if fresh:
+        require("sourceTiming" not in p and "referencePacing" not in p
+                and p["derivedTeachingTiming"] is True and p["sourceFilm"] is False
+                and p["authoringReceipts"] is False and p["sourceKind"] == "archive-only-prefix"
+                and p["sourceGLBSha256"] == chain["sourceGLBSha256"]
+                and p["replayReportSha256"] == chain["replayReportSha256"]
+                and p["storedMatrixFrames"] == plan["storedMatrixFrames"] == 0,
+                "first publication presentation is not an archive-derived clock")
     evidence = {name for name in ("final.glb", "plan.json", "replay.json", "native/capture.json",
-                "runtime-binding.json", "film/presentation-report.json", "player-report.json",
+                "runtime-binding.json", "film/presentation-report.json",
                 "intro-combined/intro-binding.json", "hero-native/capture-report.json",
                 "hero-intro/intro-report.json", "hero-intro/intro.mp4")}
+    if not fresh:
+        evidence.add("player-report.json")
     samples = {}
-    for row, held, state, capture in zip(plan["rows"], p["holds"], r["rows"], n["rows"]):
+    for row, held, state, capture in zip(plan["rows"], p["holds"], r["rows"], n["rows"], strict=True):
         name = f"film/frames/{row['state']:04}.png"
         require(all(held[k] == row[k] for k in ("state", "eventIndex", "sourceFrame", "hold",
                                                 "checkpointSha256", "nativeCaptureSha256"))

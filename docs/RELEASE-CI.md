@@ -255,8 +255,8 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 2. 再用 `scripts/release_check.py` 把当前树与 `releases.index.json` 里该课程最新发布回执逐个比对；输入一致的课程直接跳过，只有真正不一致或缺发布的课程才进入矩阵并取下一个主版本（`V3` → `V4`）。
 3. `.github/workflows/course-production.yml` 是唯一的批量生产入口（手动 `workflow_dispatch`，默认 `execute=false` 干跑；或推送单个 `batch-release-<base>` tag 触发，例如 `git tag -a batch-release-1d709d7 -m batch && git push origin batch-release-1d709d7`）：单条 workflow run 内完成 plan → 校验并创建全部 annotated tag（`GITHUB_TOKEN` 推送不会触发 tag workflow）→ 以 `max-parallel: 2` 调用可复用 `course-release.yml`（`dispatch_pages=false`）。**并行启动的 `rolling-pages` 会监视 `releases.index.json`，每完成一门课就把 Pages 刷新一次（15 s settle 合并同一时刻完成的课程，Pages 正在构建时排队等其结束再刷新，因此不必等整批结束才能预览）；全部 Release job 结束后再做一次最终同步，`refresh-pages` 只在 rolling publisher 失败时兜底。** 13 门课程仍只产生 1 条 Course production run，不会产生 13 条 release run。单门发布仍走单个 `course-*-V*` tag 触发。
 
-**定时缺课试验**：Course production 每日 10:07 UTC（北京时间 18:07）检查固定的 `study-chair`、`study-scene` 两门 Blender 课程；手动勾选 `first_release_pilot` 可干跑相同计划，同时勾选 `execute` 才执行。只为可见、两个发布索引均未登记、没有任何版本 tag 的课创建 V1。已有 tag 而未登记表示上次可能失败，需检查日志并重跑原版本，不自动增加版本；已有登记不因引擎更新而重渲染。若索引/远端查询失败、预算超限或已有独立 release 活动，本次不构建。仍沿用原生完整构建、SHA 验证、Release、Pages 链，不用短预览替代。GitHub cron 可能延迟；试验通过前不扩大名单。**注意：一次 push 超过 3 个 tag 时 GitHub 直接不产生 push 事件，批量发布严禁 `git push --tags` 或一次推多个课程 tag。**
-5. 可行性边界：`engine/**` 任一文件变化都会使所有课程的 `engine` 哈希失配，因此“共享引擎改动”会合理地计划全部可见课程；缓存已有按课程 BuildID 的断点恢复（`course-release-state-v1-<BuildID>`），Pages 资产使用单一发布清单 key + 滚动恢复缓存，但阶段耗时/P95 与真正的按课程分片缓存尚未实现。计划摘要与 Pages 构建都会调用 `scripts/asset_budget.py` 报告 Pages 镜像/Release 总量和本次预估增长（600 MB 预警 / 850 MB 警告）；Pages 部署额外使用 `--strict --max-pages-mb 950` 作为硬护栏，超过 950 MB 会阻止上传。规模增长分析可运行 `python scripts/asset_scale_report.py --root .`：基于当前实测 Release/viewer 均值、镜像预算与 `keep` 保留策略，确定性投影 12/24/48/60/96/120 门课程下的 Pages 入选数量、仅 Release 课程数与 Release 归档体积。
+**定时全量发现与受控生产**：Course production 每日 10:07 UTC（北京时间 18:07）重新读取最新 master 与 GitHub Release inventory，扫描全部正式、可见 Blender 课程。缺首发、缺失/不完整产物、有效输入指纹不一致均自动进入批次；只有完整且匹配当前有效输入才跳过。批次规模不限制两门，实际 Release matrix 最多两路并行；逐课完成后滚动刷新 Pages。手动触发不填 base 默认使用同样的全量发现；`first_release_pilot=true` 仅保留给显式诊断，不是定时默认。GitHub cron 可能延迟，Dot 的外部监控不能替代 Actions 生产。**批量发布严禁一次推多个课程 tag**，由统一工作流创建与执行。
+5. 可行性边界：`engine/**` 任一文件变化都会使所有课程的 `engine` 哈希失配，因此“共享引擎改动”在变更路径审查中会将全部可见课程纳入候选；日常全量计划再按有效依赖指纹筛选；缓存已有按课程 BuildID 的断点恢复（`course-release-state-v1-<BuildID>`），Pages 资产使用单一发布清单 key + 滚动恢复缓存，但阶段耗时/P95 与真正的按课程分片缓存尚未实现。计划摘要与 Pages 构建都会调用 `scripts/asset_budget.py` 报告 Pages 镜像/Release 总量和本次预估增长（600 MB 预警 / 850 MB 警告）；Pages 部署额外使用 `--strict --max-pages-mb 950` 作为硬护栏，超过 950 MB 会阻止上传。规模增长分析可运行 `python scripts/asset_scale_report.py --root .`：基于当前实测 Release/viewer 均值、镜像预算与 `keep` 保留策略，确定性投影 12/24/48/60/96/120 门课程下的 Pages 入选数量、仅 Release 课程数与 Release 归档体积。
 
 ## 权限、失败与边界
 
@@ -284,3 +284,8 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 导演版在采集作业中逐帧验证原生画面、HUD 和编码顺序，合成时再核对章节计划；前置 72 帧原生相机环绕（15°、3 秒）不计为建模操作，正文保留完整原生状态及精确时间范围。封面直接提取最终成片第 0 帧，目录和正式播放器取同一登记资产。发布验收重新推导原 source commit 的章节计划，核对生产回执、影片和首帧，再由已有发布工作流写入同一个 `releases.index.json`；需提供当前的 `expected_previous_tag`。验收失败时保留原线上长片与跟练，不以实验分片、旧式拼图或新封面替代完整成果。
 
 横屏生产入口支持三个已登记场景，各自的章索引由原工程重新生成；正式回执绑定请求场景、源提交和运行编号。N21 的最后一个状态是独立玻璃材质派生附录（24 帧），不算额外零件或 GUI 操作。入口接通并不代表实拍验收已经完成，不自动启动其他场景；先确保 N19 整体通过，再逐件调度 N20、N21。正式导演影片已烘入首件详解与重复件快进的时间分配，播放器不可再叠加旧版 4 倍变速。
+
+
+### 未发布的原生存档首发
+
+原生工程未曾发布时，不必先制造临时 V1 再升版。已获得公开许可且内容摘要固定的原始存档证据包，通过现有 `procedural-cover-release.yml` 的 `native_archive=true, first_archive=true, recover_intro=false, version=V1` 入口首发。目前仅登记 N24 的批准包；其他课需独立确认源文件与授权。旧原始操作与摄像机读回保留，新正文由同一 archive-prefix 渲染器实际生成，时间轴按本次真实帧号派生；源码窗显示存档配方投影，不虚称历史作者行号或 GUI 输入。片头和正文通过独立跨平台检查、实际浏览器跳转检查才进入 Release。首发正文为唯一 `lesson.mp4`，geometry 角色引用同一文件，完整含片头影片另存。封面由正式片头 frame 0 生成；网页只从同一 Release 登记取得完整来源。课程文件与 manifest 在正式登记时提交，不把短预览冒充已发布课程，不把生成 MP4 放进 Git。

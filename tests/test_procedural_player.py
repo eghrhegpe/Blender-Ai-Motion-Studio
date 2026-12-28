@@ -288,6 +288,31 @@ class ProceduralPlayerTest(unittest.TestCase):
                         build_player(course, bad, **inputs)
                     self.assertFalse(bad.exists())
 
+    def test_explicit_geometry_alias_uses_one_bound_body(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course, movie = fixture(root)
+            intro = root / "intro.mp4"
+            intro.write_bytes(movie.read_bytes() + b"synthetic transport fixture")
+            binding = {"sha256": hashlib.sha256(intro.read_bytes()).hexdigest(),
+                       "size": intro.stat().st_size, "source_sha256": FIXTURE_SHA256}
+            with mock.patch.dict(os.environ, {"PATH": str(root / "empty-bin")}):
+                out = root / "alias"
+                build_player(course, out, geometry_path=movie, geometry_alias=True,
+                             intro_path=intro, intro_binding=binding, intro_frames=30)
+                self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
+                self.assertFalse((out / "lesson-geometry.mp4").exists())
+                page = (out / "index.html").read_text()
+                data = json.loads(page.split('id="player-data">', 1)[1].split("</script>", 1)[0])
+                self.assertEqual([(c["id"], c["src"], c["leadFrames"]) for c in data["cuts"]],
+                                 [("intro", "lesson-intro.mp4", 30), ("geometry", "lesson.mp4", 0)])
+                different = root / "different.mp4"
+                different.write_bytes(movie.read_bytes() + b"not the source")
+                for geometry in (None, different):
+                    with self.assertRaises(ValueError):
+                        build_player(course, root / "bad-alias", geometry_path=geometry, geometry_alias=True)
+                    self.assertFalse((root / "bad-alias").exists())
+
     def test_only_recorded_native_fields_and_exact_source_line(self):
         event = {"index": 0, "name": "截面", "line": 1, "parts": 1, "triangles": 2,
                  "nativeType": "loft", "nativeRevision": 1, "receiptSha256": "c"*64,

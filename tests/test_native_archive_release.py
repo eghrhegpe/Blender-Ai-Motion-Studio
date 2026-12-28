@@ -37,6 +37,40 @@ def clip(path, kind, n):
 
 
 class PathContract(unittest.TestCase):
+    def test_fresh_preview_uses_derived_clock_without_original_movie(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            originals, preview = root / "originals", root / "preview"
+            originals.mkdir(); preview.mkdir()
+            (originals / "final.arcd").write_bytes(b"archive")
+            (originals / "final.glb").write_bytes(b"glb")
+            (preview / "final.glb").write_bytes(b"glb")
+            historical_camera = root / "native-report.json"
+            write(historical_camera, {})
+            plan = {"sourceFrames": 12, "fps": 24, "rows": [{"eventIndex": 0, "sourceFrame": 0,
+                    "checkpointSha256": "f"*64, "nativeType": "loft"}]}
+            write(preview / "plan.json", plan)
+            bound = {"timeline": {"frames": 12, "fps": 24, "shots": [{"step": 0, "frame": 0}]},
+                     "events": [{"index": 0, "checkpointSha256": "f"*64, "nativeType": "loft"}]}
+            # Stop at the common rebuilt-plan comparison; no original film or
+            # historical source timing is necessary for this first release.
+            with patch.object(p.ap, "build", return_value=plan), \
+                 patch.object(p.ap, "bind_source_timing", side_effect=AssertionError("historic timing called")), \
+                 patch.object(p, "verify_rebuilt_plan", side_effect=RuntimeError("common plan verified")):
+                with self.assertRaisesRegex(RuntimeError, "common plan verified"):
+                    p.verify_preview(root / "course.json", bound, originals, preview, "title", fresh=True,
+                                     archive_camera_report=historical_camera)
+                with self.assertRaisesRegex(ValueError, "distinct"):
+                    p.verify_preview(None, None, originals, preview, "title", fresh=True)
+                wrong = copy.deepcopy(bound); wrong["timeline"]["shots"][0]["frame"] = 1
+                with self.assertRaisesRegex(ValueError, "derived native clock"):
+                    p.verify_preview(root / "course.json", wrong, originals, preview, "title", fresh=True,
+                                     archive_camera_report=historical_camera)
+                write(preview / "plan.json", {**plan, "sourceTiming": {}})
+                with self.assertRaisesRegex(ValueError, "derived teaching clock"):
+                    p.verify_preview(None, None, originals, preview, "title", fresh=True,
+                                     archive_camera_report=historical_camera)
+
     def test_relocation_only_changes_native_path_prefix(self):
         old = {"rows": [{"png": r"D:\runner\native\state-001.png", "hold": 4}]}
         new = {"rows": [{"png": "/tmp/new/native/state-001.png", "hold": 4}]}
@@ -275,8 +309,15 @@ class NativeArchivePageQA(unittest.TestCase):
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0),
             functools.partial(RangeFixtureHandler, directory=str(folder)))
         thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
-        cuts = (("原始成片", "lesson.mp4", 0), ("原生操作教学", "lesson-geometry.mp4", 0),
-                ("完整教学（含片头）", "lesson-intro.mp4", 72))
+        geometry_alias = os.environ.get("BAMS_NATIVE_GEOMETRY_ALIAS") == "1"
+        if geometry_alias:
+            self.assertFalse((folder / "lesson-geometry.mp4").exists(),
+                             "archive first publication must not duplicate its bound body")
+            cuts = (("原生操作教学", "lesson.mp4", 0),
+                    ("完整教学（含片头）", "lesson-intro.mp4", 72))
+        else:
+            cuts = (("原始成片", "lesson.mp4", 0), ("原生操作教学", "lesson-geometry.mp4", 0),
+                    ("完整教学（含片头）", "lesson-intro.mp4", 72))
         count = 0
         try:
             with sync_playwright() as pw:
@@ -293,6 +334,8 @@ class NativeArchivePageQA(unittest.TestCase):
                         page.locator("#start-lesson").click()
                         page.wait_for_function("document.querySelector('#film').readyState >= 2")
                         page.locator("#film").evaluate("v=>v.pause()")
+                        if geometry_alias:
+                            self.assertEqual(page.get_by_role("button", name="原始成片", exact=True).count(), 0)
                         for label, asset, offset in cuts:
                             page.get_by_role("button",name=label,exact=True).click()
                             page.wait_for_function("(n)=>{const v=document.querySelector('#film');return v.src.endsWith(n)&&v.readyState>=2&&!v.seeking}",arg=asset)

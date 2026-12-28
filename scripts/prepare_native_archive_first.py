@@ -1,0 +1,467 @@
+"""Stage and package an explicitly pinned native archive's first course Release.
+
+The source program is a literal projection of the archived recipe, not a
+reconstruction of historical authoring callsites. Fresh replay, captures and
+movie are mandatory; historical reports bind identity only, not new pixels.
+This offline utility never publishes a Release or edits releases.index.json.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import io
+import json
+import math
+from pathlib import Path
+import shutil
+import stat
+import struct
+import sys
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "workbench/arachne-course")]
+from prepare_native_archive_release import (
+    FPS, LEAD, REPO, ca, ri, file, meta, read, require, digest, release_assets,
+    match, verify_preview, verify_pts, zip_evidence, make_cover, build_player,
+)
+from engine.procedural_contract import chapter_record, file_record, load_bound
+
+# An allow-list, not a caller-defined interpretation of archive provenance.
+PINS = {
+    "n24-native-radio": {
+        "bundle": "workbench/arachne-course/source-recovery/n24-native-radio-V1.zip",
+        "sha256": "9700eebb125dc549ee7063fea2fdc1258aefd3a54b315ec12f82cef920175eb3",
+        "size": 177843, "unpacked": 1871877,
+        "manifestSha256": "72e8dc0c532aa47d4f785f0cdeb1686e4e8856449b26a6efd7d1a48c20f0df7b",
+        "operations": 58,
+        "title": "晨间波段 · 复古收音机",
+        "subtitle": "机壳、格栅、旋钮与装配 · 原生存档配方",
+        "chapters": [
+            (0, 1, "调谐指针的坯体与轮廓"),
+            (2, 14, "机壳圆角、面板与木嵌件"),
+            (15, 28, "扬声器框架与格栅复制"),
+            (29, 42, "调谐窗、刻度与阵列"),
+            (43, 50, "双旋钮的截面与装配"),
+            (51, 56, "木脚座和四角复制"),
+            (57, 57, "装配检验：调整指针"),
+        ],
+        "category": "daily",
+    }
+}
+DEFAULT_COURSE = "n24-native-radio"
+SOURCE_ZIP = "original-archive-source.zip"
+MEMBERS = {
+    "source-manifest.json", "final.arcd", "final.glb", "source-proof.json",
+    "source-recipe.json", "recipe.py", "native-report.json", "replay-report.json",
+    "author-report.json", "checkpoint-comparison.json", "film-report.json",
+    "original-authoring/create_radio.py", "original-authoring/fix_pointer.py",
+    "original-authoring/native_rows.mjs", "original-authoring/native_studio.py",
+    "original-authoring/verify_radio.py",
+}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def rec(data):
+    return {"size": len(data), "sha256": sha(data)}
+
+
+def dump(path, data):
+    Path(path).write_bytes((json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8"))
+
+
+def pin_for(course):
+    require(course in PINS, "unreviewed first archive source")
+    return PINS[course]
+
+
+def unpack(bundle, course):
+    pin = pin_for(course)
+    require(rec(bundle) == {"size": pin["size"], "sha256": pin["sha256"]}, "pinned original archive source differs")
+    with zipfile.ZipFile(io.BytesIO(bundle)) as z:
+        infos = z.infolist()
+        require(len(infos) == len(MEMBERS) and {i.filename for i in infos} == MEMBERS
+                and sum(i.file_size for i in infos) == pin["unpacked"] and z.testzip() is None,
+                "invalid first-source ZIP inventory / size / CRC")
+        for i in infos:
+            require(i.orig_filename == i.filename and not i.is_dir() and not i.flag_bits & 1
+                    and stat.S_IFMT(i.external_attr >> 16) in (0, stat.S_IFREG), "unsafe first-source ZIP member")
+        blobs = {i.filename: z.read(i) for i in infos}
+    manifest_bytes = blobs["source-manifest.json"]
+    require(sha(manifest_bytes) == pin["manifestSha256"], "first-source manifest differs from pin")
+    m = json.loads(manifest_bytes)
+    require(m["schema"] == "bams-pinned-native-first-source-v1" and m["course"] == course
+            and m["operations"] == pin["operations"] and m["states"] == pin["operations"] + 1
+            and m["files"] == {n: rec(b) for n, b in blobs.items() if n != "source-manifest.json"},
+            "first-source manifest identity differs")
+    raw, archive = blobs["final.glb"], blobs["final.arcd"]
+    require(sha(raw) == m["glbSha256"] and sha(archive) == m["archiveSha256"],
+            "registered archive/GLB digest differs")
+    with zipfile.ZipFile(io.BytesIO(archive)) as z:
+        require(len(z.namelist()) == len(set(z.namelist())) and z.testzip() is None
+                and z.read("registration/model.glb") == raw, "archive's registered GLB differs")
+        archive_manifest = z.read("editable/manifest.json")
+    size, kind = struct.unpack_from("<II", raw, 12)
+    require(raw[:4] == b"glTF" and kind == 0x4e4f534a and size + 20 <= len(raw), "invalid registered GLB")
+    glb = json.loads(raw[20:20+size])
+    recipe = glb["asset"]["extras"]["arachneHardSurface"]
+    exported = json.loads(blobs["source-recipe.json"])
+    require(recipe["steps"] == exported["steps"] and recipe.get("frames") == exported["frames"] == []
+            and len(recipe["steps"]) == m["operations"], "archived literal recipe differs")
+    script = blobs["recipe.py"].decode("utf-8")
+    tree = ast.parse(script)
+    require(len(tree.body) == 1 and isinstance(tree.body[0], ast.FunctionDef)
+            and tree.body[0].name == "archived_recipe" and len(tree.body[0].body) == 1
+            and isinstance(tree.body[0].body[0], ast.Return)
+            and isinstance(tree.body[0].body[0].value, ast.List), "recipe projection is not literal data")
+    literals = tree.body[0].body[0].value
+    require(ast.literal_eval(literals) == recipe["steps"], "Python recipe projection differs")
+    n, r, a, c, proof, historical_film = [json.loads(blobs[x]) for x in (
+        "native-report.json", "replay-report.json", "author-report.json",
+        "checkpoint-comparison.json", "source-proof.json", "film-report.json")]
+    require(proof["status"] == "passed" and proof["sourceOnly"] is True and proof["sourceUnchanged"] is True
+            and proof["sourceArchiveSha256"] == c["sourceArchiveSha256"] == n["sourceArchiveSha256"]
+                == r["sourceArchiveSha256"] == a["finalArchiveSha256"] == m["archiveSha256"]
+            and proof["registeredGLBSha256"] == n["sourceGLBSha256"] == r["sourceGLBSha256"]
+                == a["finalGlbSha256"] == m["glbSha256"]
+            and proof["manifestSha256"] == sha(archive_manifest)
+            and n["replayReportSha256"] == sha(blobs["replay-report.json"])
+            and n["sourceOnly"] is True and n["status"] == "passed"
+            and r["finalByteExact"] is True and c["allByteExact"] is True
+            and historical_film["videoSha256"] == m["originalFilm"]["sha256"]
+            and historical_film["videoBytes"] == m["originalFilm"]["bytes"]
+            and historical_film["frames"] == m["originalFilm"]["frames"]
+            and historical_film["fps"] == m["originalFilm"]["fps"]
+            and historical_film["nativeReportSha256"] == sha(blobs["native-report.json"]),
+            "historical archive/source reports differ")
+    require(len(n["frames"]) == len(r["states"]) == len(c["states"]) == m["states"]
+            and len(a["steps"]) == m["operations"] and n["frames"][0]["empty"] is True,
+            "historical state inventory differs")
+    initial = a["initialSha256"]
+    require(initial == n["frames"][0]["inputSha256"] == r["states"][0]["sha256"]
+            == c["states"][0]["actualSha256"] == c["states"][0]["replaySha256"]
+            and c["states"][0]["byteExact"] is True, "empty historical source differs")
+    events = []
+    lines = script.splitlines()
+    for i, (op, literal, old_n, old_r, author, comp) in enumerate(zip(
+            recipe["steps"], literals.elts, n["frames"][1:], r["states"][1:],
+            a["steps"], c["states"][1:], strict=True), 1):
+        require(all(x["index"] == i for x in (old_n, old_r, author, comp))
+                and author["revision"] == i and author["operation"] == op["type"]
+                and old_r["nativeNormalizedTail"] == op
+                and old_n["inputSha256"] == old_r["sha256"] == author["sha256"]
+                    == comp["actualSha256"] == comp["replaySha256"]
+                and comp["byteExact"] is True and old_n["nativeTriangleInventoryMatchesReplay"] is True
+                and author["nativeMeshCount"] == old_r["geometry"]["meshNodes"]
+                and old_n["geometry"]["triangles"] == old_r["geometry"]["triangleCount"],
+                f"historical operation/checkpoint/inventory differs: {i}")
+        # Parsed from the actual archive projection, not inferred old callsites.
+        events.append({"index": i-1, "name": author["label"], "line": literal.lineno,
+                       "parts": author["nativeMeshCount"], "triangles": old_n["geometry"]["triangles"],
+                       "nativeStateIndex": i, "nativeRevision": i, "nativeType": op["type"],
+                       "checkpointSha256": old_r["sha256"], "sourceText": lines[literal.lineno-1],
+                       "sourceLineOrigin": "archived native recipe literal; not historical Python callsite"})
+    require(events[-1]["checkpointSha256"] == m["glbSha256"], "historical final state differs")
+    return blobs, m, recipe, events, initial
+
+
+def stage(originals, *, root=ROOT, course=DEFAULT_COURSE):
+    originals = Path(originals).resolve()
+    bundle = file(root, pin_for(course)["bundle"]).read_bytes()
+    blobs, *_ = unpack(bundle, course)
+    require(not originals.exists(), "expected fresh originals directory")
+    originals.mkdir(parents=True)
+    for name, data in blobs.items():
+        target = originals / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as f:
+            f.write(data)
+    (originals / SOURCE_ZIP).write_bytes(bundle)
+    validate_originals(originals, course, root=root)
+
+
+def validate_originals(originals, course, *, root=ROOT):
+    bundle = file(originals, SOURCE_ZIP).read_bytes()
+    require(bundle == file(root, pin_for(course)["bundle"]).read_bytes(), "staged source ZIP differs")
+    data = unpack(bundle, course)
+    paths = list(Path(originals).rglob("*"))
+    require(not any(p.is_symlink() for p in paths)
+            and {p.relative_to(originals).as_posix() for p in paths if p.is_file()}
+            == MEMBERS | {SOURCE_ZIP}, "staged source inventory differs")
+    for name, b in data[0].items():
+        require(file(originals, name).read_bytes() == b, f"staged historical source differs: {name}")
+    return data
+
+
+def make_course(work, originals, preview, course, *, root=ROOT):
+    """Create source-clock sidecars from the fresh archive-only plan, not the old film."""
+    pin = pin_for(course)
+    blobs, manifest, recipe, events, initial = validate_originals(originals, course, root=root)
+    at = lambda name: file(preview, name)
+    p, r, n = (read(at(name)) for name in ("plan.json", "replay.json", "native/capture.json"))
+    body = at("film/lesson-geometry.mp4")
+    count = pin["operations"]
+    require(p["status"] == "passed", "invalid plan status")
+    require(r["finalByteExact"] is True and n["status"] == "passed"
+            and p.get("sourceTiming") is None and p.get("referencePacing") is None
+            and p["sourceArchiveSha256"] == manifest["archiveSha256"]
+            and r["sourceGLBSha256"] == n["sourceGLBSha256"] == p["sourceGLBSha256"] == manifest["glbSha256"]
+            and p["recipeOperations"] == r["recipeOperations"] == count
+            and p["storedMatrixFrames"] == r["storedMatrixFrames"] == 0
+            and len(p["rows"]) == len(r["rows"]) == len(n["rows"]) == count
+            and n["profile"] == "archive-camera-report"
+            and n["cameraPlan"]["sourceNativeReportSha256"] == sha(blobs["native-report.json"])
+            and n["cameraPlan"]["sourceArchiveSha256"] == manifest["archiveSha256"]
+            and (p["width"], p["height"], p["fps"]) == (960, 540, FPS),
+            "fresh archive-only render does not bind all original states")
+    prior, cursor = initial, 0
+    frames = [{"index": 0, "empty": True, "inputSha256": initial, "nativeCaptureSha256": None}]
+    shots, comparisons = [], [{"index": 0, "historicalSha256": initial, "freshSha256": initial, "byteExact": True}]
+    for i, (event, op, planned, state, capture) in enumerate(zip(
+            events, recipe["steps"], p["rows"], r["rows"], n["rows"], strict=True), 1):
+        require(state["index"] == capture["index"] == planned["state"] == i
+                and state["before"] == prior and state["operation"] == op == recipe["steps"][i-1]
+                and planned["recipeStep"] == i and planned["committedMeshOperation"] is True
+                and planned["eventIndex"] == i-1 and planned["nativeType"] == event["nativeType"]
+                and digest(at("states/" + state["file"])) == state["sha256"] == capture["inputSha256"]
+                    == planned["checkpointSha256"] == event["checkpointSha256"]
+                and digest(at("native/" + capture["file"])) == capture["nativeCaptureSha256"]
+                    == planned["nativeCaptureSha256"]
+                and state["nodes"] == event["parts"] and capture["triangleCount"] == event["triangles"]
+                and planned["sourceFrame"] == cursor and type(planned["hold"]) is int and planned["hold"] > 0,
+                f"fresh replay/capture/plan differs from historical state {i}")
+        frames.append({"index": i, "empty": False, "inputSha256": state["sha256"],
+                       "nativeCaptureSha256": capture["nativeCaptureSha256"], "camera": capture["camera"],
+                       "nativeTriangleInventoryMatchesReplay": True,
+                       "geometry": {"triangles": capture["triangleCount"], "meshCount": capture["meshCount"]}})
+        shots.append({**{k: event[k] for k in ("name", "line", "parts", "triangles", "nativeStateIndex")},
+                      "shot": i-1, "step": i-1, "frame": cursor,
+                      "nativeCaptureSha256": capture["nativeCaptureSha256"]})
+        comparisons.append({"index": i, "historicalSha256": event["checkpointSha256"],
+                            "freshSha256": state["sha256"], "byteExact": True})
+        prior = state["sha256"]
+        cursor += planned["hold"]
+    require(cursor == p["sourceFrames"] and prior == manifest["glbSha256"], "fresh clock or final state differs")
+    course_dir = Path(work) / "courses" / course
+    course_dir.mkdir(parents=True)
+    script = course_dir / f"{course}_build.py"
+    script.write_bytes(blobs["recipe.py"])
+    fresh_comparison = course_dir / "checkpoint-comparison.json"
+    dump(fresh_comparison, {"schema": "bams-native-first-checkpoints-v1", "status": "passed",
+                            "sourceArchiveSha256": manifest["archiveSha256"], "states": comparisons})
+    native_report = course_dir / "native-report.json"
+    dump(native_report, {"status": "passed", "sourceOnly": True,
+                         "scope": "Normalized fresh archive-only capture; empty state is replay evidence, not a rendered frame.",
+                         "sourceArchiveSha256": manifest["archiveSha256"], "sourceGLBSha256": manifest["glbSha256"],
+                         "replayReportSha256": digest(at("replay.json")),
+                         "rawCaptureReportSha256": digest(at("native/capture.json")),
+                         "freshRuntimeBindingSha256": digest(at("runtime-binding.json")),
+                         "historicalNativeReportSha256": sha(blobs["native-report.json"]),
+                         "runtimeVersion": n["runtime"]["version"], "runtimeCommit": n["runtime"]["sourceCommit"],
+                         "width": n["width"], "height": n["height"], "frames": frames})
+    proof = json.loads(blobs["source-proof.json"])
+    build_seconds = r["wallMs"] / 1000
+    require(math.isfinite(build_seconds) and build_seconds >= 0, "fresh replay time unavailable")
+    ep, tp = course_dir / "events.json", course_dir / "timeline.json"
+    dump(ep, {"events": events, "parts": events[-1]["parts"], "triangles": events[-1]["triangles"],
+              "buildSeconds": build_seconds, "sourceSha256": digest(script),
+              "scope": "archived native recipe literal projection; historical author Python callsite not recorded; GUI unverified",
+              "sourceArchiveSha256": manifest["archiveSha256"], "authorReportSha256": sha(blobs["author-report.json"]),
+              "replayReportSha256": digest(at("replay.json")), "historicalReplayReportSha256": sha(blobs["replay-report.json"]),
+              "nativeEvidence": {"archiveSha256": manifest["archiveSha256"], "registeredGlbSha256": manifest["glbSha256"],
+                  "runtimeVersion": n["runtime"]["version"], "runtimeCommit": n["runtime"]["sourceCommit"],
+                  "nativeCliSha256": proof["cliSha256"],
+                  "nativeCliSha256Scope": "historical archive authoring CLI; fresh runtime independently bound below",
+                  "freshRuntimeBindingSha256": digest(at("runtime-binding.json")), "checkpointCount": count+1,
+                  "sourceOnlyReplay": True, "allCheckpointsByteExact": True,
+                  "captureReportSha256": digest(native_report), "checkpointComparisonSha256": digest(fresh_comparison)}})
+    timeline = {"fps": FPS, "frames": cursor, "seconds": cursor/FPS, "shots": shots,
+                "nativeReportSha256": digest(native_report), "sourcePlanSha256": digest(at("plan.json")),
+                "historicalFilmReportSha256": sha(blobs["film-report.json"]),
+                "scope": "Fresh archive-only film clock. Historical film clock is retained separately as evidence."}
+    dump(tp, timeline)
+    chapters = []
+    next_step = 0
+    for start, end, title in pin["chapters"]:
+        require(start == next_step <= end < count, "invalid chapter coverage")
+        recd = chapter_record(events, shots[start:end+1], start, end, FPS)
+        chapters.append({**recd, "title": title})
+        next_step = end+1
+    require(next_step == count, "incomplete chapter coverage")
+    evidence = {"version": 1}
+    for role, path in (("script", script), ("events", ep), ("timeline", tp)):
+        evidence[role] = file_record(path, path.relative_to(work).as_posix())
+    evidence["film"] = file_record(body, f"build/{course}/output/{course}/lesson.mp4")
+    source = course_dir / f"{course}.json"
+    title, subtitle = pin["title"], pin["subtitle"]
+    dump(source, {"kind": "procedural", "title": title, "subtitle": subtitle,
+                  "summary": f"{count} 次真实原生事务；源码区显示存档配方的逐行数据投影，而非历史 Python 调用或 GUI 录屏。",
+                  "closing": title,
+                  "source": {"script": evidence["script"]["file"], "entry": "archived_recipe",
+                             "parts": events[-1]["parts"], "triangles": events[-1]["triangles"],
+                             "steps": count, "buildSeconds": build_seconds, "observationMs": 0},
+                  "film": {"file": "lesson.mp4", "seconds": cursor/FPS, "frames": cursor, "fps": FPS, "shots": count},
+                  "evidence": evidence, "chapters": chapters})
+    dump(course_dir / "catalog-entry.json", {"category": pin["category"], "status": "experiment",
+                  "hidden": False, "display": title, "subtitle": subtitle})
+    bound = load_bound(source, media_path=body, require_media=True)
+    verify_pts(body, cursor)
+    return source, bound
+
+
+def frozen_zip(source_root, names, destination, existing=None):
+    if existing is None:
+        zip_evidence(source_root, names, destination)
+    else:
+        with zipfile.ZipFile(existing) as z:
+            require(len(z.namelist()) == len(set(z.namelist())) and set(z.namelist()) == set(names)
+                    and z.testzip() is None, "frozen proof ZIP inventory differs")
+            for name in names:
+                require(z.read(name) == file(source_root, name).read_bytes(), f"frozen proof differs: {name}")
+        shutil.copyfile(existing, destination)
+
+
+def prepare(originals, preview, folder, *, root=ROOT, course=DEFAULT_COURSE, check=False):
+    root, originals, preview, folder = (Path(x).resolve() for x in (root, originals, preview, folder))
+    require(not any(folder == x or folder.is_relative_to(x) or x.is_relative_to(folder)
+                    for x in (originals, preview)), "package must not overlap inputs")
+    require(folder.is_dir() if check else not folder.exists(), "expected fresh/frozen output")
+    pin = pin_for(course)
+    version, tag = "V1", ri.tag_name(course, "V1")
+    existing = [e for e in ri.load_index(root / ri.INDEX)["artifacts"] if e["course"] == course]
+    require(not existing or (check and len(existing) == 1 and existing[0]["version"] == "V1"),
+            "first source already published")
+    with tempfile.TemporaryDirectory(prefix="native-archive-first-") as td:
+        work = Path(td)
+        source, bound = make_course(work, originals, preview, course, root=root)
+        body, combined, binding, evidence = verify_preview(
+            source, bound, originals, preview, pin["title"], fresh=True,
+            archive_camera_report=originals / "native-report.json")
+        poster = file(folder, "poster.webp") if check else work / "poster.webp"
+        if check:
+            file(folder, "poster.webp.json")
+        provenance = make_cover(combined, poster, course=course, release=version,
+                                source_video_sha256=binding["videoSha256"], frame=0, check=check)
+        built = work / "package"
+        report = build_player(source, built, media_path=body, geometry_path=body, geometry_alias=True,
+            poster_path=poster, poster_binding=meta(poster), intro_path=combined,
+            intro_binding={**meta(combined), "source_sha256": binding["geometrySha256"]}, intro_frames=LEAD,
+            display_title=pin["title"], display_subtitle=pin["subtitle"],
+            course_index_href="https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/index.html",
+            source_repo_href=f"https://github.com/{REPO}/tree/master/courses/{course}",
+            release_href=f"https://github.com/{REPO}/releases/tag/{tag}")
+        require(report["geometry_metrics_verified"] and report["intro"]["metricsVerified"],
+                "first-course player verification failed")
+        require(not (built / "lesson-geometry.mp4").exists() and digest(file(built, "lesson.mp4")) == binding["geometrySha256"],
+                "first-course geometry track must alias one immutable lesson.mp4")
+        for name in ("final.arcd", "final.glb", SOURCE_ZIP):
+            shutil.copyfile(file(originals, name), built / name)
+        shutil.copyfile(poster.with_suffix(".webp.json"), built / "poster.webp.json")
+        shutil.copyfile(file(preview, "intro-combined/intro-binding.json"), built / "intro-binding.json")
+        source_names = {p.relative_to(work).as_posix() for p in source.parent.iterdir() if p.is_file()}
+        for current_root, names, name in ((work, source_names, "source-evidence.zip"),
+                    (preview, evidence, "native-presentation-evidence.zip")):
+            frozen_zip(current_root, names, built / name, file(folder, name) if check else None)
+        if check:
+            for name in ("index.html", "course.json"):
+                require(file(folder, name).read_text(encoding="utf-8") == file(built, name).read_text(encoding="utf-8"),
+                        f"frozen first player differs: {name}")
+                shutil.copyfile(file(folder, name), built / name)
+        assets = {p.name: meta(p) for p in sorted(built.iterdir())}
+        viewer = dict(html="index.html", video="lesson.mp4", geometry="lesson.mp4",
+                      intro="lesson-intro.mp4", poster="poster.webp")
+        entry = dict(course=course, version=version, source=dict(kind="github-release", repo=REPO, tag=tag),
+                     assets=assets, viewer=viewer, attachments=sorted(set(assets) - set(viewer.values())),
+                     publication_kind="procedural", course_sha256=digest(source), native_archive_in_release=True,
+                     intro_frames=LEAD, intro_source_sha256=binding["geometrySha256"], cover_provenance=provenance)
+        ca.validate_manifest({"schema": 1, "artifacts": [entry]})
+        if existing:
+            require(existing[0] == entry, "existing first release differs")
+        if check:
+            require(set(assets) == {p.name for p in folder.iterdir()}
+                    and all(meta(file(folder, name)) == value for name, value in assets.items()),
+                    "frozen first package differs")
+        else:
+            shutil.copytree(built, folder)
+    return entry
+
+
+def register(stage_root, *, root=ROOT, course=DEFAULT_COURSE):
+    """Install frozen course metadata only, leaving the existing registrar in charge of the index."""
+    stage_root, root = Path(stage_root).resolve(), Path(root).resolve()
+    package = stage_root / "package"
+    entry = read(file(stage_root, "entry.json"))
+    require(prepare(stage_root / "originals", stage_root / "preview", package,
+                    root=root, course=course, check=True) == entry, "registration input differs from verified first package")
+    with zipfile.ZipFile(file(package, "source-evidence.zip")) as z:
+        names = z.namelist()
+        require(len(names) == len(set(names)) and z.testzip() is None, "invalid course evidence")
+        prefix = f"courses/{course}/"
+        expected = {prefix + n for n in (f"{course}.json", f"{course}_build.py", "events.json", "timeline.json",
+                    "native-report.json", "checkpoint-comparison.json", "catalog-entry.json")}
+        require(set(names) == expected and sha(z.read(prefix + course + ".json")) == entry["course_sha256"],
+                "first course source inventory or digest differs")
+        target = root / "courses" / course
+        if target.exists():
+            require({p.relative_to(root).as_posix() for p in target.iterdir()} == expected
+                    and all(file(root, n).read_bytes() == z.read(n) for n in names),
+                    "existing first course files differ; will not overwrite")
+        manifest_path = file(root, "courses/manifest.json")
+        manifest = read(manifest_path)
+        require(manifest["schema"] == 1 and len(manifest["courses"]) == len(set(manifest["courses"])),
+                "invalid course manifest")
+        if not target.exists():
+            target.mkdir()
+            for n in names:
+                with (root / n).open("xb") as f:
+                    f.write(z.read(n))
+        if course not in manifest["courses"]:
+            manifest["courses"].append(course)
+            dump(manifest_path, manifest)
+    load_bound(target / f"{course}.json", media_path=file(package, "lesson.mp4"), require_media=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    for action in ("stage", "prepare", "register"):
+        p = commands.add_parser(action)
+        p.add_argument("--root", type=Path, default=ROOT)
+        p.add_argument("--course", choices=PINS, default=DEFAULT_COURSE)
+        if action == "stage":
+            p.add_argument("--originals", required=True, type=Path)
+        elif action == "prepare":
+            for name in ("originals", "preview", "folder"):
+                p.add_argument(name, type=Path)
+            p.add_argument("--entry", required=True, type=Path)
+            p.add_argument("--check", action="store_true")
+            p.add_argument("--check-release", type=Path)
+        else:
+            p.add_argument("--stage", required=True, type=Path)
+    a = parser.parse_args()
+    if a.action == "stage":
+        stage(a.originals, root=a.root, course=a.course)
+    elif a.action == "register":
+        register(a.stage, root=a.root, course=a.course)
+    else:
+        entry = prepare(a.originals, a.preview, a.folder, root=a.root, course=a.course, check=a.check)
+        if a.check:
+            require(read(a.entry) == entry, "frozen first registry entry differs")
+        else:
+            with a.entry.open("x", encoding="utf-8") as f:
+                json.dump(entry, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+        if a.check_release:
+            remote = release_assets(read(a.check_release), entry["source"]["tag"])
+            require(set(remote) == set(entry["assets"]) and all(match(remote[n], m) for n, m in entry["assets"].items()),
+                    "Release inventory or digest differs; never overwrite")
+        print(entry["source"]["tag"], "verified first native immutable package", len(entry["assets"]))
+
+
+if __name__ == "__main__":
+    main()

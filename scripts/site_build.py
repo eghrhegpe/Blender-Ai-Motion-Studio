@@ -1336,6 +1336,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     # video may serve as the exact bound media instead; explicit local extra
     # courses may use their local build, but CI (--no-releases) cannot.
     procedural_media, procedural_geometry, procedural_posters, procedural_intros = {}, {}, {}, {}
+    procedural_geometry_aliases = set()
     procedural_releases = {}
     plan.procedural_covers = {}
     plan.concept_covers = {}
@@ -1364,6 +1365,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         geometry = roles.get("geometry", {})
         if geometry.get("status") == "ok":
             procedural_geometry[cid] = Path(geometry["path"])
+            viewer = (recorded.get("entry") or {}).get("viewer") or {}
+            if viewer.get("geometry") is not None and viewer["geometry"] == viewer.get("video"):
+                procedural_geometry_aliases.add(cid)
         elif "geometry" in ((recorded.get("entry") or {}).get("viewer") or {}):
             # Declared but absent: a local build can still render the page on the
             # bound film, but CI asks for the cut the page is supposed to open on
@@ -1480,6 +1484,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         intro = procedural_intros.get(cid)
                         report = build_player(course_file, folder, media_path=media,
                                               geometry_path=procedural_geometry.get(cid),
+                                              geometry_alias=cid in procedural_geometry_aliases,
                                               poster_path=Path(poster["path"]) if poster else None,
                                               poster_binding={"sha256": poster["sha256"], "size": poster["size"]} if poster else None,
                                               intro_path=Path(intro["path"]) if intro else None,
