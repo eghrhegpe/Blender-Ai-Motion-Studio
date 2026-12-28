@@ -631,6 +631,44 @@ def _fullframe_teaching_layout(frame,i,render,original,raw,w,h):
     return layout,path,ae,re
 
 
+# Independently bind a short caption to the archived noun. Older proofs with
+# no narrowPart receipt retain their original operation and validation rules.
+_NARROW_NOUNS={
+    'Architecture | window west reveal / jamb':'西侧窗洞立边',
+    'Architecture | pane 1 rainfall streak 01':'窗1雨痕01',
+    '雨夜书店 | 陈列桌 / 桌面':'陈列桌面',
+    '雨夜书店 | 陈列桌 / 斜放插画集 下封面':'斜放画集下封面',
+    'Bookshop | Reading loveseat solid foot 1.1':'实心脚1.1',
+    'Bookshop | Reading loveseat brass shoe 1.1':'黄铜脚套1.1',
+    'Bookshop | Reading loveseat solid foot 1.2':'实心脚1.2',
+    'Bookshop | Checkout panel brass lozenge 1':'黄铜菱饰1',
+    'Bookshop | Checkout lamp shade lip':'灯罩口沿',
+    'Bookshop | Reading woven rug foundation':'地毯底布',
+    'Bookshop | Reading rug small woven diamond 1':'地毯小菱纹1',
+    'Bookshop | Window-side plant saucer':'花盆托盘',
+}
+
+def _verify_narrow_part(frame,step):
+    hud=frame.get('hud') or {}
+    for card in hud.get('popups',[]):
+        compact=card.get('compact') or {}
+        if 'narrowPart' not in compact:
+            continue
+        name=step['name']
+        noun=_NARROW_NOUNS.get(name)
+        book=re.fullmatch(r'雨夜书店 \| (?:后[左右]书柜|左侧双格书柜) / 格[0-9]+ 层[0-9]+ (册|平放书 )([0-9]+) · (书脊|左封皮|右封皮|烫金题签|纸页|封面|纸芯|封底|横书脊)',name)
+        if book:
+            noun=('册' if book[1]=='册' else '平放')+book[2]+'·'+book[3]
+        title=hud['original']['title']
+        rows=title.split() if len(title)>7 else [title]
+        op=card.get('operation') or {}
+        require(frame.get('name')==name and noun and len(noun)<=7 and compact['narrowPart']==noun
+                and card.get('kind')=='dimensions' and card.get('rect') and not card.get('placementScope')
+                and card.get('layout')=='compact-native-dimension-rail' and compact.get('maxCodepoints',7)==7
+                and hud.get('level')=='procedural' and op.get('label')==hud.get('label')=='程序化操作'
+                and op.get('title','').startswith(title+' · ') and compact.get('titleLines')==rows+[noun,hud['label']],
+                'narrow part title differs from archived operation or part')
+
 def _verify_readable_part_alias(frame,step):
     """Verify an explicit editorial alias against its original authored name.
 
@@ -1977,6 +2015,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         require(f['step']==f['visible']==st and f['node']==s['node'] and f['name']==s['name'] and not f['glassApplied'] and f['hasHistoricalKeys'] is False,'native source identity mismatch')
         if exact:verify_glass_frame(data,f)
         _verify_readable_part_alias(f,s)
+        _verify_narrow_part(f,s)
         if _bound_geometry(plan):require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
         require(file.is_file() and sha(file)==f['sha256'],'capture digest mismatch')
         raw=file.read_bytes()[:24];require(raw[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',raw[16:24])==(w,h),'PNG dimensions')

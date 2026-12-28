@@ -10,7 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_director_plan import SEMANTIC_POLICY
 from arachne_director_verify import (_fullframe_records,_fullframe_projection,
     _fullframe_ray,_fullframe_pixels,_project_box,_transition_records,
-    _fullframe_teaching_layout,_verify_fullframe_teaching_hud,_representative_hud_receipts,_verify_readable_part_alias,
+    _fullframe_teaching_layout,_verify_fullframe_teaching_hud,_representative_hud_receipts,_verify_readable_part_alias,_verify_narrow_part,
     DENSE_HUD_CONTEXT,DENSE_HUD_RAIL,FULLFRAME_TEACHING_POLICY)
 from arachne_v8_bundle import sha
 from PIL import Image,ImageDraw
@@ -177,6 +177,26 @@ class FullFrameVerification(unittest.TestCase):
         self.assertRaises(ValueError,_verify_fullframe_teaching_hud,f,step,rail,rail)
         blocked=rail.copy();blocked.putpixel((1051,190),(0,0,0,1))
         with self.assertRaisesRegex(ValueError,'12px guard'):_verify_fullframe_teaching_hud(f,step,blocked,comp)
+
+    def test_narrow_part_names_preserve_operation_and_book_number(self):
+        for name,noun in [('Bookshop | Reading woven rug foundation','地毯底布'),
+                          ('雨夜书店 | 后左书柜 / 格1 层3 册2 · 书脊','册2·书脊'),
+                          ('雨夜书店 | 左侧双格书柜 / 格2 层2 平放书 1 · 横书脊','平放1·横书脊')]:
+            step={'name':name}
+            compact={'narrowPart':noun,'titleLines':['新增','圆角立方体',noun,'程序化操作']}
+            card={'kind':'dimensions','layout':'compact-native-dimension-rail','rect':[24,457,146,666],
+                  'operation':{'title':'新增 圆角立方体 · '+name.split(' | ')[1],'label':'程序化操作'},'compact':compact}
+            frame={'name':name,'hud':{'original':{'title':'新增 圆角立方体'},'level':'procedural',
+                                      'label':'程序化操作','popups':[card]}}
+            _verify_narrow_part(frame,step)
+            with self.assertRaises(ValueError):_verify_narrow_part(frame,{'name':name+' copy'})
+            for change in [{'narrowPart':'书脊'},{'maxCodepoints':11},
+                           {'titleLines':['新增','圆角立方体','Read','程序化操作']},
+                           {'titleLines':['新增','圆角立方体',noun,'已实测']}]:
+                card['compact']={**compact,**change}
+                with self.assertRaises(ValueError):_verify_narrow_part(frame,step)
+            card['compact']={'titleLines':['新增','圆角立方体','Read','程序化操作']}
+            _verify_narrow_part(frame,step)  # historical capture without a short caption
 
     def test_readable_part_alias_is_bound_to_original_name_and_compact_card(self):
         for suffix,alias in [('Checkout walnut structural cabinet','收银柜体'),

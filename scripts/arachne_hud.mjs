@@ -16,6 +16,30 @@ export function nativeReadablePartAlias(name){
  const displayName=fixed||(foot?'双人沙发实心脚 '+foot[1]:null);
  return displayName?{policy:'native-readable-part-v1',sourceName:name,displayName}:null;
 }
+// In the 122 px native rail a clipped operation often names only the
+// cabinet, or the first letters of the English room name. Keep the authored
+// object and operation in the receipt. Fit its distinguishing noun in one row.
+const narrowNouns=new Map([
+ ['Architecture | window west reveal / jamb','西侧窗洞立边'],
+ ['Architecture | pane 1 rainfall streak 01','窗1雨痕01'],
+ ['雨夜书店 | 陈列桌 / 桌面','陈列桌面'],
+ ['雨夜书店 | 陈列桌 / 斜放插画集 下封面','斜放画集下封面'],
+ ['Bookshop | Reading loveseat solid foot 1.1','实心脚1.1'],
+ ['Bookshop | Reading loveseat brass shoe 1.1','黄铜脚套1.1'],
+ ['Bookshop | Reading loveseat solid foot 1.2','实心脚1.2'],
+ ['Bookshop | Checkout panel brass lozenge 1','黄铜菱饰1'],
+ ['Bookshop | Checkout lamp shade lip','灯罩口沿'],
+ ['Bookshop | Reading woven rug foundation','地毯底布'],
+ ['Bookshop | Reading rug small woven diamond 1','地毯小菱纹1'],
+ ['Bookshop | Window-side plant saucer','花盆托盘'],
+]);
+export function nativeNarrowPart(name){
+ if(typeof name!=='string')return null;
+ const book=name.match(/^雨夜书店 \| (?:后[左右]书柜|左侧双格书柜) \/ 格[0-9]+ 层[0-9]+ (册|平放书 )([0-9]+) · (书脊|左封皮|右封皮|烫金题签|纸页|封面|纸芯|封底|横书脊)$/u);
+ if(!book)return narrowNouns.get(name)??null;
+ const noun=(book[1]==='册'?'册':'平放')+book[2]+'·'+book[3];
+ return Array.from(noun).length<=7?noun:null;
+}
 export function nativeReadableName(s,{directed=false}={}){
  const n=String(s.name).split(' | ').at(-1).trim(),low=n.toLowerCase();
  const known=s.teaching?.displayName||s.teaching?.label||s.displayName;

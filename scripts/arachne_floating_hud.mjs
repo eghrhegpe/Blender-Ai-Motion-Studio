@@ -4,7 +4,7 @@ const {equivalentNativePlacement,nativePlacementText}=nativeRoute;
 /** Presentation adapter for exact pinned V8 overlay. Keep emitted glyphs/cards;
  * move only the presentation fragments, never invent an anchor or key event. */
 import {nativeCalloutFragment,targetSafeOverlay} from './arachne_target_callout.mjs';
-import {equivalentNativeRoute} from './arachne_hud.mjs';
+import {equivalentNativeRoute,nativeNarrowPart} from './arachne_hud.mjs';
 import {isTrustedGuiVerification} from './arachne_gui_evidence.mjs';
 import {isTrustedCompiledBamsEvidence} from './bams_compiled_evidence.mjs';
 import {isTrustedHexCupGuiStep9} from './hex_cup_gui_bridge.mjs';
@@ -284,7 +284,11 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  // retain their original layout; no actual native pixel
  // or verified ray anchor is moved, and the full padded rail must be empty.
  if(strictNativeOccupancy&&(nativeEntryEnabled||nativeReservedRail)&&dimension&&popups.at(-1)?.kind==='dimensions'&&popups.at(-1)?.mode==='suppressed-no-safe-space'){
-  const prior=popups.at(-1),label=nativeReservedRail&&enclosedPartLabel&&!placementRoute?
+  const narrowPart=!nativeReservedRail&&noKeyOperation&&!placementRoute&&!enclosedTitle&&
+   hudEvidence?.level==='procedural'&&hudEvidence.original?.title&&hudEvidence.sourcePart?
+   nativeNarrowPart(sourceStep?.name):null;
+  const prior=popups.at(-1),label=narrowPart?[hudEvidence.original.title,narrowPart,opLabel].join(' · '):
+   nativeReservedRail&&enclosedPartLabel&&!placementRoute?
    enclosedPartLabel+' · 尺寸':nativeReservedRail&&noKeyOperation?
    [hudEvidence?.original?.title||opTitle,hudEvidence?.sourcePart,opLabel].filter(Boolean).join(' · '):
    noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle;
@@ -293,7 +297,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   if(rect){
    base=insert(base,move(rail.fragment,rect[0],rect[1]));guards.push(rect);
    popups[popups.length-1]={...prior,mode:'floating-card',rect,layout:'compact-native-dimension-rail',
-    compact:{titleLines:rail.titleLines,valueLines:rail.valueLines,axisBasis:rail.axisBasis,minFontPx:rail.minFontPx,sourceScale:1,guardPaddingPx:12,...(nativeReservedRail?{maxCodepoints:11}:{})}};
+    compact:{titleLines:rail.titleLines,valueLines:rail.valueLines,axisBasis:rail.axisBasis,minFontPx:rail.minFontPx,sourceScale:1,guardPaddingPx:12,...(nativeReservedRail?{maxCodepoints:11}:narrowPart?{narrowPart}:{})}};
   }
  }
  if(scoped){

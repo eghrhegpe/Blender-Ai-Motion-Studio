@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {floatingHudOverlay,nativeDimensionText,nativeShapeLabel,alphaOccupancy} from '../scripts/arachne_floating_hud.mjs';
-import {compactHud,nativeReadableName} from '../scripts/arachne_hud.mjs';
+import {compactHud,nativeReadableName,nativeNarrowPart} from '../scripts/arachne_hud.mjs';
 const step={name:'real fixture',params:{shape:'cube',size:[1,2,3],position:[1,2,3],rotation:[0,0,0],material:{color:'#aaccee'}},
  gui:{status:'candidate-not-executed',menu:['物体模式','Shift+A','网格','立方体'],positionXYZ_Zup_m:[1,-3,2],dimensionsXYZ_Zup_m:[1,3,2],rotationXYZ_Zup_deg:[0,0,0]},
  teaching:{perPartReplayVerified:true,geometry:{sourcePart:{shape:'cube',size:[1,2,3]}},singlePartCLI:{kind:'part add',part:'real fixture',input:'micro/1.json',argv:['--json','part','add','--file','state.json','--from','micro/1.json'],shell:'arachne --json part add --file state.json --from micro/1.json',sha256:'a'.repeat(64)}}};
@@ -53,6 +53,20 @@ test('floating native popup routes are explicit, never confirmed; true no-anchor
  assert(!noDim.popups.some(p=>p.kind==='dimensions'));
 });
 
+test('narrow native labels identify the archived object within a single seven-character row',()=>{
+ for(const [name,part] of [
+  ['Bookshop | Checkout lamp shade lip','灯罩口沿'],
+  ['Bookshop | Reading loveseat brass shoe 1.1','黄铜脚套1.1'],
+  ['雨夜书店 | 后左书柜 / 格1 层3 册2 · 书脊','册2·书脊'],
+  ['雨夜书店 | 左侧双格书柜 / 格1 层4 平放书 1 · 横书脊','平放1·横书脊']
+ ]){
+  assert.equal(nativeNarrowPart(name),part);
+  assert.equal(nativeNarrowPart(name+' copy'),null);
+ }
+ for(const name of [null,'Other | Checkout lamp shade lip','雨夜书店 | 后右书柜 / 格1 层2 册10 · 烫金题签'])
+  assert.equal(nativeNarrowPart(name),null);
+});
+
 test('dense native dimensions reflow in a 122px rail with unchanged model scale and truthful axis values', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
  const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
  const plan={W:1280,H:720,fps:24,frames:{length:2},chapters:[],visual:{title:'Test',credit:'Arachne',theme:'Fixture'}};
@@ -72,6 +86,15 @@ test('dense native dimensions reflow in a 122px rail with unchanged model scale 
  assert.deepEqual(d.compact.valueLines,['Y-up m','X0.133','Y0.278','Z0.2119','圆角0.001']);
  assert.equal(d.compact.sourceScale,1);assert.equal(d.compact.minFontPx,15);assert.equal(d.compact.axisBasis,'native Y-up');
  assert.equal(d.rect[2]-d.rect[0],122);assert.equal(occupied(d.rect),false);
+ const name='Bookshop | Checkout panel brass lozenge 1',part=name.split(' | ')[1];
+ const labeled={...sourceStep,name};
+ const op=compactHud(frame,{nativeSource:true,sourceStep:labeled,part,usePartInTitle:true});
+ const card=floatingHudOverlay({...opts,frame:op.frame,hudEvidence:op.evidence,sourceStep:labeled}).popups.find(p=>p.kind==='dimensions');
+ assert.deepEqual(card.compact.titleLines,['新增','圆角立方体','黄铜菱饰1','程序化操作']);
+ assert.equal(card.compact.narrowPart,'黄铜菱饰1');
+ assert.equal(card.operation.title,'新增 圆角立方体 · '+part);
+ assert.deepEqual(card.compact.valueLines,d.compact.valueLines);
+ assert.equal(occupied(card.rect),false);
  assert.equal(d.anchor,null);assert(!String(result.svg).includes('<circle'));
  assert.equal(result.header.operation,'');assert.equal(result.header.status,'');
  assert(!String(result.svg).includes('>G</text>'));
