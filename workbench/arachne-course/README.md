@@ -590,6 +590,17 @@ verifier; the Release notes explicitly bind the original production commit,
 run, artifact ID and ZIP digest. The original 16 assets and source entry
 remain byte-identical. Leave `source_package_run` empty for the normal proof path.
 
+If native preparation succeeded but the independent checker failed, the
+ordinary single-run input still rejects it. Run the read-only
+`native-package-revalidate.yml` first; after it succeeds, pass
+`source_package_run=PRODUCER_RUN:REVALIDATION_RUN` to the same existing
+publisher. Both official first-attempt runs, the original package ZIP,
+the revalidation receipt ZIP, and the frozen entry SHA must agree. The
+publisher performs the full check again, records both run identities in
+Release notes, and never rerenders or modifies the original media. Failure,
+expiration, changed producer inputs, or missing receipts stop publication.
+
+
 The real Windows proof run `52240537368` passed Windows capture and Chromium
 player checks and independent Ubuntu package verification. A separate
 publication runner `52248160385` refused the package before creating any

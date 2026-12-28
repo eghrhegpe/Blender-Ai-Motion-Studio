@@ -165,6 +165,108 @@ class ReuseNativePackageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"producer or course inputs changed"):
                 reuse.verify_proof_history(root,source,changed)
 
+    def test_only_exact_reviewed_scene_blob_transition(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.STDOUT).decode().strip()
+            def put(name, content):
+                path = root/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            def commit():
+                git("add", ".")
+                git("commit", "-m", "fixture")
+                return git("rev-parse", "HEAD")
+            git("init")
+            git("config", "user.name", "test")
+            git("config", "user.email", "test@example.invalid")
+            scene = "scripts/arachne_native_detail.mjs"
+            put(reuse.WORKFLOW, "jobs:\n  prepare-native:\n    run: native\n  validate-reuse:\n    run: verify\n")
+            put(scene, "function used(){return 1;} function unused(){return 1;}")
+            source = commit()
+            old_blob = git("rev-parse", f"{source}:{scene}")
+            put(scene, "function used(){return 1;} function unused(){return 2;}")
+            publication = commit()
+            reviewed_blob = git("rev-parse", f"{publication}:{scene}")
+            # An unaudited scene change cannot pass merely by path name.
+            with self.assertRaisesRegex(ValueError, "unreviewed scene blob"):
+                reuse.verify_proof_history(root, source, publication, allow_reviewed_scene=True)
+            with patch.object(reuse, "REVIEWED_SCENE_TRANSITIONS", {scene: (old_blob, reviewed_blob)}):
+                with self.assertRaisesRegex(ValueError, "producer or course inputs changed"):
+                    reuse.verify_proof_history(root, source, publication)
+                reuse.verify_proof_history(root, source, publication, allow_reviewed_scene=True)
+                put(scene, "function used(){return 99;} function unused(){return 2;}")
+                changed = commit()
+                with self.assertRaisesRegex(ValueError, "unreviewed scene blob"):
+                    reuse.verify_proof_history(root, source, changed, allow_reviewed_scene=True)
+                # A byte-identical blob as executable or symlink is not the
+                # reviewed regular source file mode either.
+                git("reset", "--hard", publication)
+                git("update-index", "--chmod=+x", scene)
+                git("commit", "-m", "mode")
+                with self.assertRaisesRegex(ValueError, "unreviewed scene blob"):
+                    reuse.verify_proof_history(root, source, git("rev-parse", "HEAD"), allow_reviewed_scene=True)
+                # Proof's source itself must have the reviewed beginning blob.
+                git("reset", "--hard", source)
+                put(scene, "function used(){return 0;} function unused(){return 1;}")
+                other_source = commit()
+                put(scene, "function used(){return 1;} function unused(){return 2;}")
+                other_publication = commit()
+                with self.assertRaisesRegex(ValueError, "unreviewed scene blob"):
+                    reuse.verify_proof_history(root, other_source, other_publication, allow_reviewed_scene=True)
+
+    def test_revalidation_receipt_matches_exact_original_and_second_run(self):
+        prod = dict(source_run="100", source_commit="b"*40, publication_commit=self.commit,
+                    artifact_id="300", artifact_sha256="c"*64, artifact_bytes="456")
+        rid = 101
+        vcommit = "d"*40
+        wf = dict(id=789, path=reuse.REVALIDATION_WORKFLOW)
+        run = dict(self.run, id=rid, workflow_id=789, path=reuse.REVALIDATION_WORKFLOW, head_sha=vcommit)
+        job = dict(name="revalidate", run_id=rid, head_sha=vcommit, run_attempt=1, status="completed", conclusion="success")
+        jobs = [dict(total_count=1, jobs=[job])]
+        receipt = dict(schema="bams-native-package-revalidation-v1", status="passed", source_conclusion="failure",
+                       source_attempt=1, source_prepare_native="success", source_check_native="failure",
+                       verifier_attempt=1, published=False, old_tag="course-native-V1", version="V2",
+                       source_run="100", source_commit="b"*40, artifact_id="300", artifact_sha256="c"*64,
+                       artifact_bytes="456", verifier_run="101", verifier_commit=vcommit, entry_sha256="e"*64)
+        with tempfile.TemporaryDirectory() as t:
+            path = Path(t)/"receipt.zip"
+            def fixture(payload, name="receipt.json", extra=False):
+                with zipfile.ZipFile(path,"w") as z:
+                    z.writestr(name,json.dumps(payload) if isinstance(payload,dict) else payload)
+                    if extra:z.writestr("other.json","{}")
+                a = dict(id=901,name=reuse.REVALIDATION_ARTIFACT,size_in_bytes=path.stat().st_size,
+                         expired=False,digest="sha256:"+hashlib.sha256(path.read_bytes()).hexdigest(),
+                         workflow_run=dict(id=rid,head_sha=vcommit,head_branch="master",repository_id=123,head_repository_id=123))
+                return [dict(total_count=1,artifacts=[a])]
+            def verify(payload=receipt, metadata=None, **changes):
+                args = dict(repo=reuse.REPO,revalidation_run=rid,current_run=200,commit=self.commit,master=self.commit,
+                            workflow=wf,run=run,jobs_pages=jobs,artifact_pages=metadata if metadata is not None else fixture(payload),
+                            source=prod,old_tag="course-native-V1",version="V2",receipt_zip=path,root=t)
+                args.update(changes)
+                with patch.object(reuse,"verify_proof_history") as history,patch.object(reuse.subprocess,"check_output",return_value=b"exact verifier workflow"):
+                    got = reuse.resolve_revalidation(**args)
+                    self.assertEqual([c.args for c in history.call_args_list],[(t,"b"*40,vcommit),(t,vcommit,self.commit)])
+                    self.assertEqual(history.call_args_list[1].kwargs,{"allow_reviewed_scene":True})
+                    return got
+            self.assertEqual(verify()["entry_sha256"],"e"*64)
+            for field,value in {"source_run":"999","source_commit":"a"*40,"artifact_id":"999","artifact_sha256":"d"*64,
+                                "artifact_bytes":"999","verifier_run":"999","verifier_commit":"a"*40,"old_tag":"wrong",
+                                "version":"V3","entry_sha256":"bad","published":True,"status":"failure","source_attempt":True,
+                                "source_prepare_native":"failure","verifier_attempt":2}.items():
+                with self.subTest(field=field),self.assertRaises(ValueError):verify(dict(receipt,**{field:value}))
+            for field,value in {"conclusion":"failure","run_attempt":2,"head_branch":"other","path":reuse.WORKFLOW}.items():
+                with self.subTest(field=field),self.assertRaises(ValueError):verify(run=dict(run,**{field:value}))
+            for field,value in {"name":"publish","conclusion":"failure","run_id":100,"run_attempt":2,"head_sha":"a"*40}.items():
+                with self.subTest(job_field=field),self.assertRaises(ValueError):verify(jobs_pages=[dict(total_count=1,jobs=[dict(job,**{field:value})])])
+            for field,value in {"expired":True,"digest":"sha256:"+"a"*64,"size_in_bytes":10,"id":0,"name":"other"}.items():
+                meta=fixture(receipt);meta[0]["artifacts"][0][field]=value
+                with self.subTest(artifact_field=field),self.assertRaises(ValueError):verify(metadata=meta)
+            with self.assertRaises(ValueError):verify(metadata=fixture(receipt,name="../receipt.json"))
+            with self.assertRaises(ValueError):verify(metadata=fixture(receipt,extra=True))
+            with self.assertRaises(ValueError):verify(metadata=fixture(json.dumps(receipt)[:-1]+',"published":false}'))
+
     def zip_fixture(self, folder, extra=()):
         path = Path(folder) / "input.zip"
         with zipfile.ZipFile(path, "w") as z:

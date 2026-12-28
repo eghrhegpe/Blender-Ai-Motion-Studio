@@ -244,11 +244,19 @@ jobs:
       NATIVE_ARCHIVE: ${{ inputs.native_archive }}
       RECOVER_INTRO: ${{ inputs.recover_intro }}
       PUBLISH_REQUESTED: ${{ inputs.publish }}
+      OLD_TAG: ${{ inputs.old_tag }}
+      VERSION: ${{ inputs.version }}
     outputs:
       artifact_id: ${{ steps.resolve.outputs.artifact_id }}
       artifact_sha256: ${{ steps.resolve.outputs.artifact_sha256 }}
       artifact_bytes: ${{ steps.resolve.outputs.artifact_bytes }}
       source_commit: ${{ steps.resolve.outputs.source_commit }}
+      producer_run: ${{ steps.resolve.outputs.source_run }}
+      revalidation_run: ${{ steps.resolve.outputs.revalidation_run }}
+      revalidation_commit: ${{ steps.resolve.outputs.revalidation_commit }}
+      revalidation_receipt_artifact_id: ${{ steps.resolve.outputs.revalidation_receipt_artifact_id }}
+      revalidation_receipt_artifact_sha256: ${{ steps.resolve.outputs.revalidation_receipt_artifact_sha256 }}
+      entry_sha256: ${{ steps.resolve.outputs.entry_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -263,16 +271,36 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_REF" == refs/heads/master && "$NATIVE_ARCHIVE" == true && "$RECOVER_INTRO" == false && "$PUBLISH_REQUESTED" == true ]] || { echo '::error::source_package_run requires master, native_archive=true, recover_intro=false and publish=true'; exit 1; }
-          [[ "$SOURCE_PACKAGE_RUN" =~ ^[1-9][0-9]*$ && "$SOURCE_PACKAGE_RUN" != "$GITHUB_RUN_ID" ]] || { echo '::error::Invalid previous source_package_run'; exit 1; }
+          [[ "$SOURCE_PACKAGE_RUN" =~ ^[1-9][0-9]*(:[1-9][0-9]*)?$ ]] || { echo '::error::Invalid previous source_package_run'; exit 1; }
+          PRODUCER="${SOURCE_PACKAGE_RUN%%:*}"
+          REVALIDATOR=""
+          FLAGS=()
+          if [[ "$SOURCE_PACKAGE_RUN" == *:* ]]; then
+            REVALIDATOR="${SOURCE_PACKAGE_RUN#*:}"
+            [[ "$REVALIDATOR" != "$PRODUCER" && "$REVALIDATOR" != "$GITHUB_RUN_ID" ]] || exit 1
+            FLAGS=(--revalidate-failed-check)
+          fi
+          [[ "$PRODUCER" != "$GITHUB_RUN_ID" ]] || exit 1
           ROOT="$RUNNER_TEMP/source-proof"
           mkdir "$ROOT"
           MASTER="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)"
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$MASTER" == "$GITHUB_SHA" ]] || { echo '::error::master moved beyond proof source'; exit 1; }
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/procedural-cover-release.yml" > "$ROOT/workflow.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN" > "$ROOT/run.json"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN/attempts/1/jobs?per_page=100" > "$ROOT/jobs.json"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN/artifacts?per_page=100" > "$ROOT/artifacts.json"
-          python scripts/reuse_native_archive_package.py resolve --repo "$GITHUB_REPOSITORY" --source-run "$SOURCE_PACKAGE_RUN" --current-run "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --master "$MASTER" --workflow "$ROOT/workflow.json" --run "$ROOT/run.json" --jobs "$ROOT/jobs.json" --artifacts "$ROOT/artifacts.json" --output "$GITHUB_OUTPUT" --root .
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER" > "$ROOT/run.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER/attempts/1/jobs?per_page=100" > "$ROOT/jobs.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER/artifacts?per_page=100" > "$ROOT/artifacts.json"
+          python scripts/reuse_native_archive_package.py resolve "${FLAGS[@]}" --repo "$GITHUB_REPOSITORY" --source-run "$PRODUCER" --current-run "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --master "$MASTER" --workflow "$ROOT/workflow.json" --run "$ROOT/run.json" --jobs "$ROOT/jobs.json" --artifacts "$ROOT/artifacts.json" --output "$ROOT/producer.env" --root .
+          if [[ -n "$REVALIDATOR" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-package-revalidate.yml" > "$ROOT/rv-workflow.json"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REVALIDATOR" > "$ROOT/rv-run.json"
+            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$REVALIDATOR/attempts/1/jobs?per_page=100" > "$ROOT/rv-jobs.json"
+            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$REVALIDATOR/artifacts?per_page=100" > "$ROOT/rv-artifacts.json"
+            RECEIPT_ID="$(jq -er '[.[].artifacts[] | select(.name=="native-package-revalidation-receipt")] | if length==1 and .[0].expired==false and .[0].size_in_bytes>0 and .[0].size_in_bytes<=1048576 and (.[0].digest|test("^sha256:[0-9a-f]{64}$")) then .[0].id else error("missing or oversized receipt") end' "$ROOT/rv-artifacts.json")"
+            [[ "$RECEIPT_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$RECEIPT_ID/zip" > "$ROOT/receipt.zip"
+            python scripts/reuse_native_archive_package.py verify-revalidation --repo "$GITHUB_REPOSITORY" --revalidation-run "$REVALIDATOR" --current-run "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --master "$MASTER" --workflow "$ROOT/rv-workflow.json" --run "$ROOT/rv-run.json" --jobs "$ROOT/rv-jobs.json" --artifacts "$ROOT/rv-artifacts.json" --source "$ROOT/producer.env" --old-tag "$OLD_TAG" --version "$VERSION" --receipt-zip "$ROOT/receipt.zip" --output "$GITHUB_OUTPUT" --root .
+          fi
+          cat "$ROOT/producer.env" >> "$GITHUB_OUTPUT"
   publish:
     if: ${{ !cancelled() && inputs.publish && ((inputs.source_package_run != '' && needs.validate-reuse.result == 'success') || (inputs.source_package_run == '' && ((inputs.native_archive && needs.prepare-native.result == 'success') || (!inputs.native_archive && needs.prepare.result == 'success')))) }}
     needs: [prepare, prepare-native, validate-reuse]
@@ -288,6 +316,12 @@ jobs:
       NATIVE_ARCHIVE: ${{ inputs.native_archive }}
       SOURCE_PACKAGE_RUN: ${{ inputs.source_package_run }}
       SOURCE_PRODUCTION_COMMIT: ${{ needs.validate-reuse.outputs.source_commit }}
+      SOURCE_PRODUCER_RUN: ${{ needs.validate-reuse.outputs.producer_run }}
+      SOURCE_REVALIDATION_RUN: ${{ needs.validate-reuse.outputs.revalidation_run }}
+      SOURCE_REVALIDATION_COMMIT: ${{ needs.validate-reuse.outputs.revalidation_commit }}
+      SOURCE_REVALIDATION_RECEIPT_ID: ${{ needs.validate-reuse.outputs.revalidation_receipt_artifact_id }}
+      SOURCE_REVALIDATION_RECEIPT_SHA256: ${{ needs.validate-reuse.outputs.revalidation_receipt_artifact_sha256 }}
+      SOURCE_REVALIDATION_ENTRY_SHA256: ${{ needs.validate-reuse.outputs.entry_sha256 }}
       SOURCE_ARTIFACT_ID: ${{ needs.validate-reuse.outputs.artifact_id }}
       SOURCE_ARTIFACT_SHA256: ${{ needs.validate-reuse.outputs.artifact_sha256 }}
       GH_TOKEN: ${{ github.token }}
@@ -317,6 +351,10 @@ jobs:
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]] || { echo '::error::master moved beyond proof source'; exit 1; }
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT_ID/zip" > "$RUNNER_TEMP/native-proof.zip"
           python scripts/reuse_native_archive_package.py extract --archive "$RUNNER_TEMP/native-proof.zip" --out "$RUNNER_TEMP/stage" --size "$SOURCE_ARTIFACT_BYTES" --digest "$SOURCE_ARTIFACT_SHA256"
+          if [[ "$SOURCE_PACKAGE_RUN" == *:* ]]; then
+            [[ "$SOURCE_REVALIDATION_RUN" == "${SOURCE_PACKAGE_RUN#*:}" && "$SOURCE_PRODUCER_RUN" == "${SOURCE_PACKAGE_RUN%%:*}" && "$SOURCE_REVALIDATION_ENTRY_SHA256" =~ ^[0-9a-f]{64}$ ]] || exit 1
+            [[ "$(sha256sum "$RUNNER_TEMP/stage/entry.json" | cut -d ' ' -f1)" == "$SOURCE_REVALIDATION_ENTRY_SHA256" ]] || { echo '::error::Frozen entry differs from independent revalidation'; exit 1; }
+          fi
       - name: Reverify frozen package before publication
         run: |
           set -euo pipefail
@@ -344,9 +382,18 @@ jobs:
             [[ "$SOURCE_PRODUCTION_COMMIT" =~ ^[0-9a-f]{40}$ && "$SOURCE_ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$SOURCE_ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ ]] || exit 1
             NOTES+=$'\n\nFrozen official proof (not rerendered):'
             NOTES+=$'\nProduction commit: '"$SOURCE_PRODUCTION_COMMIT"
-            NOTES+=$'\nProof run: '"$SOURCE_PACKAGE_RUN"
+            [[ "$SOURCE_PRODUCER_RUN" =~ ^[1-9][0-9]*$ ]] || exit 1
+            NOTES+=$'\nProof run: '"$SOURCE_PRODUCER_RUN"
             NOTES+=$'\nArtifact ID: '"$SOURCE_ARTIFACT_ID"
             NOTES+=$'\nArtifact ZIP SHA-256: '"$SOURCE_ARTIFACT_SHA256"
+            if [[ "$SOURCE_PACKAGE_RUN" == *:* ]]; then
+              [[ "$SOURCE_REVALIDATION_RUN" =~ ^[1-9][0-9]*$ && "$SOURCE_REVALIDATION_COMMIT" =~ ^[0-9a-f]{40}$ && "$SOURCE_REVALIDATION_RECEIPT_ID" =~ ^[1-9][0-9]*$ && "$SOURCE_REVALIDATION_RECEIPT_SHA256" =~ ^[0-9a-f]{64}$ ]] || exit 1
+              NOTES+=$'\nOriginal producer succeeded; its cross-platform checker failed.'
+              NOTES+=$'\nIndependent revalidation run (passed): '"$SOURCE_REVALIDATION_RUN"
+              NOTES+=$'\nRevalidation commit: '"$SOURCE_REVALIDATION_COMMIT"
+              NOTES+=$'\nRevalidation receipt artifact ID: '"$SOURCE_REVALIDATION_RECEIPT_ID"
+              NOTES+=$'\nRevalidation receipt ZIP SHA-256: '"$SOURCE_REVALIDATION_RECEIPT_SHA256"
+            fi
             NOTES+=$'\nPublication verifier commit (Release tag): '"$GITHUB_SHA"
             [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]] || { echo '::error::master moved beyond proof source'; exit 1; }
             REF="refs/tags/$TAG"
