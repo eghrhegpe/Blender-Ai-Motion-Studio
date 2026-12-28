@@ -256,6 +256,7 @@ N20_CLOCKSHOP_GLB='9193f0670a84a8672f22afafcba1edc27dd8d3e5b62095b15d115fd6b3576
 # The short opening chapters already frame their subjects. Retain the wide
 # camera even on ordinary steps that need a pixel-centred hit (notably 254).
 # The other steps have their own verified second-camera detail sequence.
+N20_RAIL_SPANS={(332,396),(718,844),(1154,1195)}
 N19_TEACHING_RANGES={(179,181):(180,181),(253,254):(254,254),(584,586):(585,585)}
 
 CHECKOUT_V1={'policy':'n19-checkout-v1','start':654,'end':742,'fullframeTeachingSteps':[654],
@@ -319,6 +320,12 @@ def _registered_chapter_view(proof,start,end,center):
  if key==('n19',N19_BOOKSHOP_GLB,545,583):
   return ({'policy':'n19-trial-table-v1','start':545,'end':583,'ranges':[[545,561],[583,583]]},
           [(end,[-2.57,.226,-3.57],center)],'registered trial-table cut for local states 545–561 and 583; original intervening states')
+ if key[:2]==('n20',N20_CLOCKSHOP_GLB) and (start,end) in N20_RAIL_SPANS:
+  # Retain all original cameras. Check the completed chapter at pixel centers.
+  # The legacy vertex ray also misses the stool at 386.
+  ranges=[[386,386],[end,end]] if start==332 else [[end,end]]
+  return ({'policy':'n20-dense-teaching-v1','start':start,'end':end,'ranges':ranges},[],
+          'registered clockshop teaching rail with original cameras and schedule')
  if key==('n20',N20_CLOCKSHOP_GLB,397,417):
   return ({'policy':'n20-lamp-underside-v1','start':397,'end':417,'ranges':[[416,417]]},
           [(417,[.4,1.01,-.23],[.13,1.26,1.06])],
@@ -336,7 +343,7 @@ def _registered_chapter_view(proof,start,end,center):
           'registered clock dial and counterweight cuts with full native prefix')
 
 def dense_chapter_view(cut):
- return bool(cut and cut.get('policy') in ('n19-checkout-v1','n19-checkout-v2','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
+ return bool(cut and cut.get('policy') in ('n19-checkout-v1','n19-checkout-v2','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-dense-teaching-v1','n20-lamp-underside-v1'))
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and

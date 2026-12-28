@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from arachne_director_plan import SEMANTIC_POLICY
+from arachne_director_plan import SEMANTIC_POLICY,N20_CLOCKSHOP_GLB,_registered_chapter_view,dense_chapter_view
 from arachne_director_verify import (_fullframe_records,_fullframe_projection,
     _fullframe_ray,_fullframe_pixels,_project_box,_transition_records,
     _fullframe_teaching_layout,_verify_fullframe_teaching_hud,_representative_hud_receipts,_verify_readable_part_alias,_verify_narrow_part,
@@ -35,29 +35,45 @@ def fixture():
     return plan,manifest,[cap]
 
 class FullFrameVerification(unittest.TestCase):
-    def test_sofa_rail_preserves_close_source_and_covers_both_endpoints(self):
+    def test_clockshop_rail_requires_exact_archive_and_complete_span(self):
+        proof={'scene':'n20','glbSha256':N20_CLOCKSHOP_GLB}
+        for start,end in [(332,396),(718,844),(1154,1195)]:
+            cut,shots,_=_registered_chapter_view(proof,start,end,None)
+            self.assertTrue(dense_chapter_view(cut))
+            self.assertEqual(cut['ranges'],[[386,386],[end,end]] if start==332 else [[end,end]])
+            self.assertEqual(shots,[])
+            self.assertIsNone(_registered_chapter_view(proof,start,end-1,None))
+            self.assertIsNone(_registered_chapter_view(dict(proof,glbSha256='0'*64),start,end,None))
+
+    def test_continuous_rail_preserves_close_source_and_covers_both_endpoints(self):
+        self.check_rail(584,586,'n19-dense-teaching-v1','n19-sofa-continuous-rail-v1')
+        for start,end in [(332,396),(718,844),(1154,1195)]:
+            with self.subTest(start=start):
+                self.check_rail(start,end,'n20-dense-teaching-v1','n20-continuous-rail-v1')
+
+    def check_rail(self,start,end,policy,rail):
         p,m,c=fixture()
-        p['sourceGroup']['repSteps']=[584]
-        p['chapterView']={'policy':'n19-dense-teaching-v1','start':584,'end':586}
-        c[0]['step']=584
-        m['detailFullFrameTeachingPolicy']='n19-sofa-continuous-rail-v1'
+        p['sourceGroup']['repSteps']=[start]
+        p['chapterView']={'policy':policy,'start':start,'end':end}
+        c[0]['step']=start
+        m['detailFullFrameTeachingPolicy']=rail
         phases=['wide']+['teaching']*6+['close']*10+['wide']
-        p['frames']=[{'sourceStep':584} for _ in phases]
+        p['frames']=[{'sourceStep':start} for _ in phases]
         m['frames']=[{'nativeCaptureSha256':'a'*64,'detailFullFrame':{
             'holdIndex':j,'holdCount':18,'phase':phase,'teachingFit':{},
             'nativeSha256':('b' if phase=='close' else 'a')*64}}
             for j,phase in enumerate(phases)]
-        self.assertEqual([v[3] for v in _fullframe_records(p,m,[584],c).values()],phases)
+        self.assertEqual([v[3] for v in _fullframe_records(p,m,[start],c).values()],phases)
         for i in range(18):
             bad=copy.deepcopy(m)
             del bad['frames'][i]['detailFullFrame']['teachingFit']
             with self.subTest(i=i),self.assertRaises(ValueError):
-                _fullframe_records(p,bad,[584],c)
+                _fullframe_records(p,bad,[start],c)
         bad=copy.deepcopy(m)
         bad['frames'][7]['detailFullFrame']['nativeSha256']='a'*64
-        with self.assertRaises(ValueError):_fullframe_records(p,bad,[584],c)
-        p['chapterView']['end']=587
-        with self.assertRaises(ValueError):_fullframe_records(p,m,[584],c)
+        with self.assertRaises(ValueError):_fullframe_records(p,bad,[start],c)
+        p['chapterView']['end']=end+1
+        with self.assertRaises(ValueError):_fullframe_records(p,m,[start],c)
 
     def test_sofa_grid_clips_before_fitting(self):
         from arachne_director_verify import _fitted_grid

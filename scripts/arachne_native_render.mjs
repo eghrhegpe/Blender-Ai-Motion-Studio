@@ -178,6 +178,7 @@ if(captureHoldEnabled){
 await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-data'));
 // A fixed chapter view can reuse a native RGBA across many output frames.
 // Keep the first copy of each distinct raster, including existing hold keys.
+const clockshopRailPolicy='n20-continuous-rail-v1';
 const sofaRailPolicy='n19-sofa-continuous-rail-v1';
 const chapterView=(!probeShots&&!holdAB)?director?.chapterView:null,chapterRasters=new Map();
 const exactAnchorEvidence=!probeShots&&!holdAB&&exactAnchorPolicy;
@@ -363,7 +364,8 @@ async function compositeNative(row){
    if(capture.mode==='full-frame'){
     manifest.detailPresentation='whole-source inset ease or wide teaching rail followed by bounded full-frame native cut; original wide and independently captured current-prefix camera';
     manifest.detailFullFrameTeachingPolicy=chapterView?.policy==='n19-dense-teaching-v1'&&row.step===584
-     ?sofaRailPolicy:fullframeTeachingPolicy;
+     ?sofaRailPolicy:chapterView?.policy==='n20-dense-teaching-v1'&&row.step===chapterView.start
+     ?clockshopRailPolicy:fullframeTeachingPolicy;
    }
   }
   const cached=detailCache.get(row.step);
@@ -378,10 +380,10 @@ async function compositeNative(row){
   if(!tr)throw Error('Native detail transition missing from selected state '+row.step);
   if(cached.capture.mode==='full-frame'){
    // All wide PNGs are retained, including those not shown during close.
-   // Keep the same shot timing. The sofa uses one fixed rail for both cameras.
+   // Keep the same shot timing. A continuous layout uses one fixed rail for both cameras.
    const phase=fullframeDetailPhaseForHold(tr.holdIndex,tr.holdCount),close=phase==='close';
    const facts=cached.capture;
-   const continuous=manifest.detailFullFrameTeachingPolicy===sofaRailPolicy;
+   const continuous=[sofaRailPolicy,clockshopRailPolicy].includes(manifest.detailFullFrameTeachingPolicy);
    if(close){
     displayNative=cached.detail;r.grid=facts.grid;r.anchors.active=facts.anchor.map((v,k)=>v*(k?scaleY:scaleX));f.active=i;
     if(!continuous)f.op.title='局部实拍 · '+f.op.title;
@@ -500,7 +502,8 @@ async function compositeNative(row){
   // Semantic full chapter defaults to native placement, older proofs retain their chosen route.
   // Pixel-verified chapter shots display the archived axes, even for parts
   // that also have a candidate Z-up placement recipe.
-  nativePlacementEnabled:!teachingFit&&!enclosed&&nativePlacement&&!!shot?.representative&&row.anchorMethod!=='chapter-view-pixel-first-hit-v1',
+  nativePlacementEnabled:chapterView?.policy!=='n20-dense-teaching-v1'&&
+   !teachingFit&&!enclosed&&nativePlacement&&!!shot?.representative&&row.anchorMethod!=='chapter-view-pixel-first-hit-v1',
   nativeEntryEnabled:!teachingFit&&(!nativePlacement||!!director.frames[row.outputIndex-1]?.representative),
   nativeDimensionEnabled:!reservedRail||!!shot.representative,nativeReservedRail:reservedRail};
  if(strictNativeOccupancy){
@@ -803,7 +806,7 @@ try{
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
     if(!shot.representative||!name||cut?.enclosedParts?.some(p=>p.step===n))return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-checkout-v1','n19-checkout-v2','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-case-v1','n20-clock-dial-weights-v1','n20-clock-dial-weights-v2','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
+    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-checkout-v1','n19-checkout-v2','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-dense-teaching-v1','n20-clock-case-v1','n20-clock-dial-weights-v1','n20-clock-dial-weights-v2','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
      (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.

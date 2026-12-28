@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil, re
 from arachne_v8_bundle import source,video_probe,require,sha,verify_glass_provenance,verify_glass_frame,preview_manifest_digest
-from arachne_director_plan import CHECKOUT_V1,CHECKOUT_VIEW,CLOCK_CASE_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES,EXACT_PIXEL_POLICY
+from arachne_director_plan import N20_RAIL_SPANS,CHECKOUT_V1,CHECKOUT_VIEW,CLOCK_CASE_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES,EXACT_PIXEL_POLICY
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -79,6 +79,7 @@ def _expected_crop(rect,w,h,margin=1.16,portrait=False):
 DENSE_HUD_CONTEXT={"left":12,"top":72,"width":1024,"height":576}
 DENSE_HUD_RAIL=[1052,180,1256,666]
 FULLFRAME_TEACHING_POLICY='native-wide-teaching-rail-v1'
+CLOCKSHOP_RAIL='n20-continuous-rail-v1'
 SOFA_RAIL='n19-sofa-continuous-rail-v1'
 
 def _schedule_transition(j, count, w=1280, h=720, settled_width=832,base=None):
@@ -524,7 +525,11 @@ def _fullframe_records(plan,m,selected,captures):
         require(_bound_geometry(plan) and plan.get('semanticPolicy') in SEMANTIC_POLICIES,
                 'full-frame detail requires a verified semantic source chapter')
     teaching=m.get('detailFullFrameTeachingPolicy')
-    require(teaching in (None,FULLFRAME_TEACHING_POLICY,SOFA_RAIL),'unknown full-frame teaching policy')
+    require(teaching in (None,FULLFRAME_TEACHING_POLICY,SOFA_RAIL,CLOCKSHOP_RAIL),'unknown full-frame teaching policy')
+    if teaching==CLOCKSHOP_RAIL:
+        cut=plan.get('chapterView') or {}
+        require(cut.get('policy')=='n20-dense-teaching-v1' and (cut.get('start'),cut.get('end')) in N20_RAIL_SPANS
+                and set(full)=={cut['start']},'continuous clockshop rail outside registered chapter')
     if teaching==SOFA_RAIL:
         cut=plan.get('chapterView') or {}
         require(cut.get('policy')=='n19-dense-teaching-v1' and (cut.get('start'),cut.get('end'))==(584,586)
@@ -561,7 +566,7 @@ def _fullframe_records(plan,m,selected,captures):
                 'full-frame detail cannot include inset, fit, suppression or reveal')
         require(q.get('nativeSha256')==(c['nativeSha256'] if phase=='close' else f['nativeCaptureSha256']),
                 'full-frame detail displayed raw SHA mismatch')
-        fitted=phase=='teaching' or teaching==SOFA_RAIL
+        fitted=phase=='teaching' or teaching in (SOFA_RAIL,CLOCKSHOP_RAIL)
         require(('teachingFit' in q)==fitted and
                 (not fitted or isinstance(q['teachingFit'],dict)),
                 'full-frame teaching fit outside the verified teaching phase')
@@ -1045,7 +1050,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
             'sampleFrameIndices':sorted(set(full_samples)),
             'scope':'actual independent native second-camera raster; original wide precedes/follows; complete unchanged source timeline'}
         if m.get('detailFullFrameTeachingPolicy'):
-            continuous=m['detailFullFrameTeachingPolicy']==SOFA_RAIL
+            continuous=m['detailFullFrameTeachingPolicy'] in (SOFA_RAIL,CLOCKSHOP_RAIL)
             beats=len(fullframe) if continuous else 6
             require(rail_steps==full_steps and rail_operations==beats*len(full_steps),
                     'full-frame teaching rail missing contiguous operation/parameter beats')
