@@ -59,18 +59,50 @@ def plan(a, evidence):
 
 def inspect_receipt(task, evidence, row):
     if task.receipt == "runner":
-        data = json.loads((evidence / "runner.json").read_text(encoding="utf-8"))
-        suites = data["suites"]
-        row["domains"] = data.get("domains") or []
-        row["suites"] = {s["label"]: s["status"] for s in suites}
+        def invalid(message):
+            row["receipt_error"] = message
+            return "fail"
+        try:
+            data = json.loads((evidence / "runner.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            return invalid(f"Invalid runner receipt: {exc}")
+        if not isinstance(data, dict):
+            return invalid("Invalid runner receipt: expected a JSON object")
+        suites = data.get("suites")
+        if not isinstance(suites, list):
+            return invalid("Invalid runner receipt: 'suites' must be a list")
+        domains = data.get("domains")
+        if domains is not None and (not isinstance(domains, list)
+                                    or not all(isinstance(d, str) for d in domains)):
+            return invalid("Invalid runner receipt: 'domains' must be a list of strings")
+        if not isinstance(data.get("result"), str):
+            return invalid("Invalid runner receipt: 'result' must be a string")
+        if "inputs_stable" in data and not isinstance(data["inputs_stable"], bool):
+            return invalid("Invalid runner receipt: 'inputs_stable' must be a boolean")
+        states = {}
+        first_seen = {}
+        for index, suite in enumerate(suites):
+            if not isinstance(suite, dict):
+                return invalid(f"Invalid runner receipt: suites[{index}] must be an object")
+            label, status = suite.get("label"), suite.get("status")
+            if not isinstance(label, str) or not label.strip():
+                return invalid(f"Invalid runner receipt: suites[{index}].label must be a non-empty string")
+            if not isinstance(status, str) or not status:
+                return invalid(f"Invalid runner receipt: suites[{index}].status must be a non-empty string")
+            if label in states:
+                return invalid(f"Duplicate suite label {label!r} at suites[{first_seen[label]}] "
+                               f"and suites[{index}]")
+            first_seen[label] = index
+            states[label] = status
+        row["domains"] = domains or []
+        row["suites"] = states
         if data["result"] == "no-changes" and task.name == "changed" and not suites:
             return "no-changes"
         if data["result"] != "pass" or not suites or data.get("inputs_stable") is False:
             return "fail"
-        states = {s["status"] for s in suites}
-        if not states <= {"pass", "warn"}:
+        if not set(states.values()) <= {"pass", "warn"}:
             return "fail"
-        return "warn" if "warn" in states else "pass"
+        return "warn" if "warn" in states.values() else "pass"
     if task.receipt == "preview":
         proof = task.option("--out") / "preview-proof.json"
         row["proof"] = str(proof.relative_to(ROOT))
@@ -194,7 +226,14 @@ def publish(run, rows, tasks, commands):
     states = {r["status"] for r in rows}
     status = next((s for s in ("fail", "warn", "no-changes") if s in states), "pass")
     manual = any(r["name"] == "L4-browser" for r in rows)
+    not_run = [t.name for t in tasks[len(rows):]]
+    order = ("pass", "warn", "no-changes", "fail")
+    counts = {s: sum(r["status"] == s for r in rows) for s in order}
+    counts = {s: n for s, n in counts.items() if n}
+    total_seconds = round(sum(r["seconds"] for r in rows
+                              if isinstance(r.get("seconds"), (int, float))), 3)
     report = dict(run=run.name, status=status, manual_review="pending" if manual else "not-run",
+                  totals=dict(counts=counts, not_run=not_run, seconds=total_seconds),
                   results=rows)
     dump(run / "manifest.json", dict(run=run.name, commands=commands, status=status))
     dump(run / "timings.json", {r["name"]: r["seconds"] for r in rows})
@@ -206,6 +245,11 @@ def publish(run, rows, tasks, commands):
                   key=lambda r: r["seconds"], default=None)
     if slowest and len(rows) > 1:
         lines.append(f"Slowest task: {slowest['name']} ({slowest['seconds']}s)")
+    if len(tasks) > 1:
+        summary = ", ".join(f"{s} {n}" for s, n in counts.items()) or "none"
+        if not_run:
+            summary += f" · not run: {len(not_run)}"
+        lines.append(f"Totals: {summary} · {total_seconds}s")
     previews = [r for t, r in zip(tasks, rows) if t.receipt == "preview"]
     if previews:
         failed = [r["name"] for r in previews if r["status"] == "fail"]
@@ -224,6 +268,8 @@ def publish(run, rows, tasks, commands):
             lines.append("  Failure log: " + str((run / "logs" / (r["name"] + ".log")).relative_to(ROOT)))
         if r.get("cache"):
             lines.append("  Cache: " + r["cache"])
+        if "receipt_error" in r:
+            lines.append("  " + r["receipt_error"])
         if "proof_error" in r:
             lines.append(f"  {r['proof_error']} ({r['proof']})")
         if "frame_error" in r:
@@ -247,8 +293,8 @@ def publish(run, rows, tasks, commands):
                 lines.append(f"  - {error}")
         if tail:
             lines.extend(["", "```text", tail, "```"])
-    if len(rows) < len(tasks):
-        lines.append("Not run: " + ", ".join(t.name for t in tasks[len(rows):]))
+    if not_run:
+        lines.append("Not run: " + ", ".join(not_run))
     if manual:
         lines.append("\nManual review pending: check occlusion, pacing and follow-along usability.")
     dump(run / "summary.json", report)
@@ -258,6 +304,18 @@ def publish(run, rows, tasks, commands):
         tmp.write_bytes((run / ("summary." + ext)).read_bytes())
         tmp.replace(OUT / tmp.name)
     return status
+
+
+def failed_chapters(path):
+    """Select names only. Never replay commands or paths from a report."""
+    report = json.loads(path.read_text(encoding="utf-8"))
+    previews = report.get("previews") if isinstance(report, dict) else None
+    failed = previews.get("failed") if isinstance(previews, dict) else None
+    prefix = "L3-preview-"
+    if not isinstance(failed, list) or not failed or not all(
+            isinstance(name, str) and name.startswith(prefix) for name in failed):
+        raise ValueError(f"{path}: expected a nonempty list of failed chapter previews")
+    return [name[len(prefix):] for name in failed]
 
 
 def main():
@@ -270,11 +328,20 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--chapter", action="append", help="select a chapter subdirectory (repeatable)")
     group.add_argument("--chapters", action="store_true", help="discover all chapter subdirectories")
+    group.add_argument("--failed-from", type=Path, metavar="SUMMARY_JSON",
+                       help="select failed preview chapters from a previous verification report")
     parser.add_argument("--incremental", action="store_true", help="reuse matching successful preview checks")
     parser.add_argument("--input")
     parser.add_argument("--render")
     parser.add_argument("--v8-dir")
     a = parser.parse_args()
+    if a.failed_from:
+        if a.tier != "L3" or not a.input or not a.render:
+            parser.error("--failed-from requires --tier L3, --input and --render")
+        try:
+            a.chapter = failed_chapters(a.failed_from)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     if any((a.input, a.render, a.v8_dir)) and not (
             a.input and a.render and (a.all or a.tier == "L3")):
         parser.error("--input and --render require each other and L3 or --all")

@@ -13,6 +13,7 @@ RENDER = ROOT / "build" / "render"
 PLAN_FILE, MANIFEST_FILE = "camera-plan.json", "frame-manifest.json"
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+MAX_REPORTED_ERRORS = 20
 
 
 class ChapterError(ValueError):
@@ -69,7 +70,21 @@ def chapters(names=None, root=ROOT, render=RENDER):
     # Chapter names also become log and evidence paths on Windows.
     if len({name.casefold() for name in chosen if isinstance(name, str)}) != len(chosen):
         raise ChapterError("invalid or conflicting chapter names")
-    return [verify_chapter(name, root, render) for name in chosen]
+    verified, errors = [], []
+    for name in chosen:
+        try:
+            verified.append(verify_chapter(name, root, render))
+        except ChapterError as exc:
+            errors.append(str(exc))
+    if errors:
+        shown = errors[:MAX_REPORTED_ERRORS]
+        hidden = len(errors) - len(shown)
+        lines = [f"{len(errors)} chapter(s) failed verification:"]
+        lines.extend(f"  - {msg}" for msg in shown)
+        if hidden:
+            lines.append(f"  ... and {hidden} more error(s) not shown")
+        raise ChapterError("\n".join(lines))
+    return verified
 
 
 def main(argv=None):

@@ -155,6 +155,8 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 从仓库根目录运行。先看 `build/verification/latest.md`，失败时按摘要中的路径打开对应日志。自动化消费者读取 `latest.json`，用 run ID 对应到同一次执行。
 
+多任务摘要显示各状态数量和累计任务耗时。JSON 中的 `totals.counts` 只列出现过的状态，`totals.seconds` 为已执行任务耗时之和，`totals.not_run` 列出未执行任务。测试回执格式异常或套件名重复会标记为失败，摘要中会给出原因。
+
 | 命令 | 范围 |
 | --- | --- |
 | `python tools/verify.py --changed` | 沿用 run_tests.py 的变更域、未跟踪文件和保守回退规则，默认对比 origin/master。可传 `--changed HEAD~1` 检查最近提交 |
@@ -180,6 +182,8 @@ python tools/verify.py --tier L3 --input build/scene --render build/clip --v8-di
 ```bash
 python tools/verify.py --tier L3 --input plans --render renders --chapters --incremental --v8-dir /path/to/v8
 ```
+
+章节预检一次最多列出 20 条错误。修复预览失败后，可将上面命令的 `--chapters` 换成 `--failed-from build/verification/latest.json`，只复核报告中失败的章节。若已运行其他验证，可指定 `build/verification/runs/<run-id>/summary.json`。此选项仅用于 L3，从报告中只读取章节名，使用本次命令提供的目录重新预检。没有失败章节时会报错退出，不会覆盖原报告。
 
 - `--chapters` 取两端子目录的并集。换成 `--chapter n19 --chapter n20` 仅检查指定章节。空选择、缺少配对文件或计划摘要不匹配会在启动前报错。复核过程中某一章失败仍会检查其余章节。
 - 执行预览后，`latest.md` 开头汇总通过数、缓存命中和未命中次数，并列出失败任务名。对应的 `latest.json` 中读取 `previews.passed`、`failed`（任务名数组）、`hits` 和 `misses`。未启用缓存时两项缓存计数均为零。
