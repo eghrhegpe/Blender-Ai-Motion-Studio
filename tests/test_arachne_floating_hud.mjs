@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {floatingHudOverlay,nativeDimensionText,alphaOccupancy} from '../scripts/arachne_floating_hud.mjs';
-import {compactHud} from '../scripts/arachne_hud.mjs';
+import {compactHud,nativeReadableName} from '../scripts/arachne_hud.mjs';
 const step={name:'real fixture',params:{shape:'cube',size:[1,2,3],position:[1,2,3],rotation:[0,0,0],material:{color:'#aaccee'}},
  gui:{status:'candidate-not-executed',menu:['物体模式','Shift+A','网格','立方体'],positionXYZ_Zup_m:[1,-3,2],dimensionsXYZ_Zup_m:[1,3,2],rotationXYZ_Zup_deg:[0,0,0]},
  teaching:{perPartReplayVerified:true,geometry:{sourcePart:{shape:'cube',size:[1,2,3]}},singlePartCLI:{kind:'part add',part:'real fixture',input:'micro/1.json',argv:['--json','part','add','--file','state.json','--from','micro/1.json'],shell:'arachne --json part add --file state.json --from micro/1.json',sha256:'a'.repeat(64)}}};
@@ -110,4 +110,29 @@ test('reserved teaching rail retains native source operation even when candidate
  assert.ok(d.operation.title.includes('新增'));assert.equal(occupied(d.rect),false);
  assert.equal(result.popups.some(p=>p.kind==='keys'),false);assert.ok(compact.evidence.scopedRoute.route.includes('Shift+A'));
  assert.equal(floatingHudOverlay({overlay,frame:compact.frame,render:{anchors:{},grid:[]},plan,hudEvidence:compact.evidence,sourceStep:step,occupied:()=>false}).popups.some(p=>p.kind==='keys'),true);
+});
+
+
+// Same factual native dimensions and protected geometry as the reading
+// loveseat plinth source. Only the exact noun alias should alter rail height.
+test('readable native part alias shortens the reserved teaching rail without changing dimensions', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
+ const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
+ const plan={W:1280,H:720,fps:24,frames:{length:18},chapters:[],visual:{title:'Test',credit:'Arachne',theme:'Fixture'}};
+ const sourceStep={name:'Bookshop | Reading loveseat wooden plinth',params:{shape:'cube',size:[1.58,.12,.7],bevel:.025}};
+ const frame={kind:'operation',index:1,phase:1,confirmed:true,active:null,op:{title:'新增 圆角立方体',keys:[],detail:''}};
+ const raw=Buffer.alloc(1280*720*4);
+ for(let y=72;y<648;y++)for(let x=12;x<1036;x++)raw[(y*1280+x)*4+3]=255;
+ const occupied=alphaOccupancy(raw,1280,720);
+ const renderRail=part=>{
+  const compact=compactHud(frame,{nativeSource:true,sourceStep,part});
+  return floatingHudOverlay({overlay,frame:compact.frame,render:{anchors:{},grid:[]},plan,hudEvidence:compact.evidence,sourceStep,occupied,
+   region:[1052,180,1256,666],nativeReservedRail:true,nativeEntryEnabled:false,strictNativeOccupancy:true}).popups.find(p=>p.kind==='dimensions');
+ };
+ const {source,human}=nativeReadableName(sourceStep,{directed:true});
+ const original=renderRail(source),alias=renderRail(human);
+ assert.equal(original.layout,'compact-native-dimension-rail');assert.equal(alias.layout,original.layout);
+ assert.equal(alias.sourceValue,original.sourceValue);assert.deepEqual(alias.compact.valueLines,original.compact.valueLines);
+ assert.equal(alias.compact.titleLines.includes('双人沙发木底座'),true);
+ assert.ok(alias.rect[3]-alias.rect[1]<original.rect[3]-original.rect[1]);
+ assert.equal(occupied(alias.rect),false);
 });

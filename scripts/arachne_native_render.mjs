@@ -8,7 +8,7 @@ import {registeredIntroRuntimeAllowed} from './arachne_native_intro_runtime.mjs'
 import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,visibleAutoDetailSteps,opaqueInteriorCandidates,INTERIOR_ANCHOR_POLICY,INTERIOR_RADIUS,VISIBILITY_PAIR_POLICY} from './arachne_visibility_reveal.mjs';
 import {floatingHudOverlay,nativeDimensionText,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
 import {MEASURED_HUD_SCRIM,makeMeasuredHudBackdrop,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
-import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud} from './arachne_hud.mjs';
+import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud,nativeReadableName} from './arachne_hud.mjs';
 import {deriveNativeDetailCamera,deriveNativeDetailCandidates,retreatClippedDetailCamera,deriveNativeFullframeCandidates,fullframeTeachingPolicy,fullframeDetailPhaseForHold,fullframeDetailWideCameras,nativeFullframeMagnificationFromRect,nativeDetailMagnificationFromRect,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid,usesDenseChapterHud} from './arachne_native_detail.mjs';
 import path from 'node:path';
 import net from 'node:net';
@@ -254,52 +254,10 @@ const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥
 const fmt=a=>a.map(x=>Number(Number(x).toFixed(4))).join(' × ');
 // Deterministic vocabulary for common authored architectural labels. Only
 // translate recognized terms, and preserve the exact source suffix otherwise.
-function directedReadableName(s){
- const n=String(s.name).split(' | ').at(-1).trim(),low=n.toLowerCase();
- const known=s.teaching?.displayName||s.teaching?.label||s.displayName;
- if(known&&/[\u4e00-\u9fff]/.test(known))return {human:String(known),source:n};
- if(/[\u4e00-\u9fff]/.test(n))return {human:n,source:n};
- const direction={west:'西',east:'东',left:'左',right:'右',front:'前',back:'后',rear:'后'};
- const side=Object.keys(direction).find(x=>new RegExp('\\b'+x+'\\b').test(low));let human=null;
- const bench=low.match(/^garden bench (seat slat|leg|lateral frame|back upright|back slat) ([0-9]+(?:-[0-9]+)?)$/);
- if(low.includes('open cutaway floor'))human='开放剖面地板';
- else if(low.includes('rear')&&low.includes('jamb')){const d=['west','east','left','right'].find(x=>low.includes(x));if(d)human='后墙'+direction[d]+'侧窗洞边墙';}
- else if(low.includes('plaster wall')&&side)human=direction[side]+'侧抹灰墙';
- else if(low==='floor foundation')human='地板承托底板';
- else if(low.startsWith('floor border')&&side)human='地板'+direction[side]+'侧收边';
- else if(/^floorboard [0-9]+-[0-9]+$/.test(low)){const [,r,c]=low.match(/^floorboard ([0-9]+)-([0-9]+)$/);human='木地板 '+r+'-'+c;}
- else if(/(?:^|[_ ])lampweightedfoot$/.test(low))human='灯具配重底座';
- else if(/(?:^|[_ ])lampfootbrasscap$/.test(low))human='底座黄铜盖';
- else if(/(?:^|[_ ])lampswivel$/.test(low))human='转动底座';
- else if(/(?:^|[_ ])lamparmjoint\d+$/.test(low))human='灯臂连接球 '+low.match(/\d+$/)[0];
- else if(/(?:^|[_ ])lamparm\d+$/.test(low))human='灯臂杆 '+low.match(/\d+$/)[0];
- else if(/(?:^|[_ ])lamphinge$/.test(low))human='灯罩铰接球';
- else if(/(?:^|[_ ])lampshade$/.test(low))human='灯罩';
- else if(/(?:^|[_ ])lampshadelip$/.test(low))human='灯罩收边';
- else if(/(?:^|[_ ])lampreflector$/.test(low))human='反光罩';
- else if(/(?:^|[_ ])lampbulb$/.test(low))human='灯泡';
- else if(bench)human='花园长椅 · '+({'seat slat':'座面木条',leg:'椅腿','lateral frame':'侧框','back upright':'靠背立杆','back slat':'靠背板条'})[bench[1]]+' '+bench[2];
- else if(low==='garden bench low central stretcher')human='花园长椅 · 底部横撑';
- return {human,source:n};
-}
-function readableName(s){
- const n=String(s.name).split(' | ').at(-1).trim(),low=n.toLowerCase();
- const known=s.teaching?.displayName||s.teaching?.label||s.displayName;
- if(known&&/[\u4e00-\u9fff]/.test(known))return {human:String(known),source:n};
- if(/[\u4e00-\u9fff]/.test(n))return {human:n,source:n};
- const direction={west:'西',east:'东',left:'左',right:'右',front:'前',back:'后',rear:'后'};
- const side=Object.keys(direction).find(x=>new RegExp('\\b'+x+'\\b').test(low));let human=null;
- if(low.includes('open cutaway floor'))human='开放剖面地板';
- else if(low.includes('rear')&&low.includes('jamb')){const d=['west','east','left','right'].find(x=>low.includes(x));if(d)human='后墙'+direction[d]+'侧窗洞边墙';}
- else if(low.includes('plaster wall')&&side)human=direction[side]+'侧抹灰墙';
- else if(low==='floor foundation')human='地板承托底板';
- else if(low.startsWith('floor border')&&side)human='地板'+direction[side]+'侧收边';
- return {human,source:n};
-}
 async function compositeFixedNative(row){
  const i=row.step-1,derived=i>=names.length;
  const s=derived?null:spec.steps[i],p=s?.params,shape=p?(p.bevel?'圆角':'')+(labels[p.shape]||p.shape):'';
- const {human,source}=s?readableName(s):{human:null,source:'玻璃透射材质导入'};
+ const {human,source}=s?nativeReadableName(s):{human:null,source:'玻璃透射材质导入'};
  const menu=s?.gui?.menu??s?.teaching?.gui?.menu;
  const candidate=!derived&&Array.isArray(menu)&&!p.bevel&&!p.radius&&s.gui?.status!=='unsupported';
  const chapterStart=i===0||(!derived&&spec.steps[i-1].chapter!==s.chapter);
@@ -322,7 +280,7 @@ async function compositeNative(row){
  if(!director)return compositeFixedNative(row);
  const i=row.step-1,derived=i>=names.length;
  const s=derived?null:spec.steps[i],p=s?.params,shape=p?(p.bevel?'圆角':'')+(labels[p.shape]||p.shape):'';
- const {human,source}=s?directedReadableName(s):{human:null,source:'玻璃透射材质导入'};
+ const {human,source,partAlias}=s?nativeReadableName(s,{directed:true}):{human:null,source:'玻璃透射材质导入'};
  const candidateText=archivedCandidate(s),candidate=candidateText!==null;
  const chapterStart=i===0||(!derived&&spec.steps[i-1].chapter!==s.chapter);
  const dim=nativeDimensionText(s);
@@ -566,6 +524,7 @@ async function compositeNative(row){
   compact.evidence.nativePopupRegion=manifest.nativePlacementRegion;
  }
  if(teachingFit&&compact.evidence.scopedRoute)compact.evidence.nativeCandidateDisplay='not-shown-in-teaching-rail';
+ if(partAlias)compact.evidence.partAlias=partAlias;
  compact.evidence.header=floating.header;
  compact.evidence.operation=floating.operation;
  compact.evidence.popups=floating.popups;

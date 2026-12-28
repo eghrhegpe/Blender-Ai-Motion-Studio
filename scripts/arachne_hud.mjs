@@ -5,6 +5,47 @@ import {isTrustedGuiVerification} from './arachne_gui_evidence.mjs';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const short=(value,max)=>{const a=Array.from(String(value??''));return a.length>max?a.slice(0,max-1).join('')+'…':a.join('');};
 const mm=v=>String(Number((v*1000).toFixed(3)))+'mm';
+// Presentation-only literal part-name glossary. Exact noun matches avoid
+// inferring material, shape or function from geometry or unrelated labels.
+export function nativeReadablePartAlias(name){
+ if(typeof name!=='string')return null;
+ const noun=name.split(' | ').at(-1).trim().toLowerCase();
+ const fixed=noun==='reading loveseat wooden plinth'?'双人沙发木底座':noun==='reading loveseat lower rail'?'双人沙发下横档':null;
+ const foot=noun.match(/^reading loveseat solid foot ([0-9]+\.[0-9]+)$/);
+ const displayName=fixed||(foot?'双人沙发实心脚 '+foot[1]:null);
+ return displayName?{policy:'native-readable-part-v1',sourceName:name,displayName}:null;
+}
+export function nativeReadableName(s,{directed=false}={}){
+ const n=String(s.name).split(' | ').at(-1).trim(),low=n.toLowerCase();
+ const known=s.teaching?.displayName||s.teaching?.label||s.displayName;
+ if(known&&/[\u4e00-\u9fff]/.test(known))return {human:String(known),source:n};
+ if(/[\u4e00-\u9fff]/.test(n))return {human:n,source:n};
+ const partAlias=directed?nativeReadablePartAlias(s.name):null;
+ if(partAlias)return {human:partAlias.displayName,source:n,partAlias};
+ const direction={west:'西',east:'东',left:'左',right:'右',front:'前',back:'后',rear:'后'};
+ const side=Object.keys(direction).find(x=>new RegExp('\\b'+x+'\\b').test(low));let human=null;
+ const bench=low.match(/^garden bench (seat slat|leg|lateral frame|back upright|back slat) ([0-9]+(?:-[0-9]+)?)$/);
+ if(low.includes('open cutaway floor'))human='开放剖面地板';
+ else if(low.includes('rear')&&low.includes('jamb')){const d=['west','east','left','right'].find(x=>low.includes(x));if(d)human='后墙'+direction[d]+'侧窗洞边墙';}
+ else if(low.includes('plaster wall')&&side)human=direction[side]+'侧抹灰墙';
+ else if(low==='floor foundation')human='地板承托底板';
+ else if(low.startsWith('floor border')&&side)human='地板'+direction[side]+'侧收边';
+ else if(!directed)return {human,source:n};
+ else if(/^floorboard [0-9]+-[0-9]+$/.test(low)){const [,r,c]=low.match(/^floorboard ([0-9]+)-([0-9]+)$/);human='木地板 '+r+'-'+c;}
+ else if(/(?:^|[_ ])lampweightedfoot$/.test(low))human='灯具配重底座';
+ else if(/(?:^|[_ ])lampfootbrasscap$/.test(low))human='底座黄铜盖';
+ else if(/(?:^|[_ ])lampswivel$/.test(low))human='转动底座';
+ else if(/(?:^|[_ ])lamparmjoint\d+$/.test(low))human='灯臂连接球 '+low.match(/\d+$/)[0];
+ else if(/(?:^|[_ ])lamparm\d+$/.test(low))human='灯臂杆 '+low.match(/\d+$/)[0];
+ else if(/(?:^|[_ ])lamphinge$/.test(low))human='灯罩铰接球';
+ else if(/(?:^|[_ ])lampshade$/.test(low))human='灯罩';
+ else if(/(?:^|[_ ])lampshadelip$/.test(low))human='灯罩收边';
+ else if(/(?:^|[_ ])lampreflector$/.test(low))human='反光罩';
+ else if(/(?:^|[_ ])lampbulb$/.test(low))human='灯泡';
+ else if(bench)human='花园长椅 · '+({'seat slat':'座面木条',leg:'椅腿','lateral frame':'侧框','back upright':'靠背立杆','back slat':'靠背板条'})[bench[1]]+' '+bench[2];
+ else if(low==='garden bench low central stretcher')human='花园长椅 · 底部横撑';
+ return {human,source:n};
+}
 export function chapterHeading(spec,index,fallback='',portrait=false){
  const chapters=(spec.chapters||[]).filter(c=>Number.isInteger(c.index)&&c.index>0);
  const ids=new Set(chapters.map(c=>c.index));

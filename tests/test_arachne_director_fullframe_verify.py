@@ -10,7 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from arachne_director_plan import SEMANTIC_POLICY
 from arachne_director_verify import (_fullframe_records,_fullframe_projection,
     _fullframe_ray,_fullframe_pixels,_project_box,_transition_records,
-    _fullframe_teaching_layout,_verify_fullframe_teaching_hud,_representative_hud_receipts,
+    _fullframe_teaching_layout,_verify_fullframe_teaching_hud,_representative_hud_receipts,_verify_readable_part_alias,
     DENSE_HUD_CONTEXT,DENSE_HUD_RAIL,FULLFRAME_TEACHING_POLICY)
 from arachne_v8_bundle import sha
 from PIL import Image,ImageDraw
@@ -177,6 +177,30 @@ class FullFrameVerification(unittest.TestCase):
         self.assertRaises(ValueError,_verify_fullframe_teaching_hud,f,step,rail,rail)
         blocked=rail.copy();blocked.putpixel((1051,190),(0,0,0,1))
         with self.assertRaisesRegex(ValueError,'12px guard'):_verify_fullframe_teaching_hud(f,step,blocked,comp)
+
+    def test_readable_part_alias_is_bound_to_original_name_and_compact_card(self):
+        for suffix,alias in [('Reading loveseat wooden plinth','双人沙发木底座'),
+                             ('Reading loveseat lower rail','双人沙发下横档'),
+                             ('Reading loveseat solid foot 1.2','双人沙发实心脚 1.2')]:
+            step={'name':'Reading | '+suffix}
+            f={'name':step['name'],'hudFit':True,'hud':{'sourcePart':alias,'label':'程序化操作',
+                'original':{'title':'新增 圆角立方体'},'partAlias':{
+                    'policy':'native-readable-part-v1','sourceName':step['name'],'displayName':alias},
+                'popups':[{'kind':'dimensions','rect':[1,2,3,4],'operation':{'title':'新增 圆角立方体'},
+                    'compact':{'maxCodepoints':11,'titleLines':['新增 圆角立方体',alias,'程序化操作']}}]}}
+            self.assertTrue(_verify_readable_part_alias(f,step))
+            for change in [
+                lambda d:d['hud']['partAlias'].update(sourceName='Other | '+suffix),
+                lambda d:d['hud']['partAlias'].update(displayName='沙发'),
+                lambda d:d['hud'].update(sourcePart='其它'),
+                lambda d:d.update(name='wrong original'),
+                lambda d:d['hud']['popups'][0]['compact'].update(titleLines=['新增 圆角立方体','程序化操作']),
+            ]:
+                d=copy.deepcopy(f);change(d)
+                with self.assertRaises(ValueError):_verify_readable_part_alias(d,step)
+            with self.assertRaises(ValueError):_verify_readable_part_alias(f,{'name':'unknown'})
+            d=copy.deepcopy(f);d['hud'].pop('partAlias')
+            self.assertFalse(_verify_readable_part_alias(d,step))
 
     def test_general_representative_hud_coverage_is_receipt_only(self):
         rows=[{'sourceStep':i,'representative':rep} for i,rep in [(1,True),(1,True),(2,True),(3,True),(4,False)]]

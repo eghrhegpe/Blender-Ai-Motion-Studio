@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chapterHeading,archivedCandidate,layoutCue,directorReason} from '../scripts/arachne_hud.mjs';
+import {chapterHeading,archivedCandidate,layoutCue,directorReason,nativeReadablePartAlias,nativeReadableName} from '../scripts/arachne_hud.mjs';
 const g={start:6,end:71,count:66,layout:{rows:18,gapM:.003,period:3,staggerFirstJointVerified:true,rowCounts:Array.from({length:18},(_,i)=>[4,4,3][i%3]),firstLengthsM:Array.from({length:18},(_,i)=>[.447,1.047,1.647][i%3])}};
 const a={params:{shape:'cube'},gui:{status:'candidate-not-executed',menu:['物体模式','Shift+A','网格','立方体']}};
 test('source chapter replaces hard-coded theme',()=>{
@@ -93,4 +93,35 @@ test('part title is not duplicated in HUD when already named or visible in a rea
  assert.equal(compactHud(old,{part:'灯泡',nativeSource:true}).frame.op.title,'新增球体');
  assert.equal(compactHud({...old,active:null},{part:'灯泡',nativeSource:true,usePartInTitle:true}).frame.op.title,'新增球体 · 灯泡');
  assert.equal(compactHud({op:{title:'新增球体'}},{part:'灯泡',nativeSource:true,usePartInTitle:true}).frame.op.title,'新增球体 · 灯泡');
+});
+
+
+test('literal native part alias preserves exact source and unknowns',()=>{
+ for(const [name,displayName] of [
+  ['Bookshop | Reading loveseat wooden plinth','双人沙发木底座'],
+  ['Other scene | Reading loveseat lower rail','双人沙发下横档'],
+  ['Reading loveseat solid foot 1.1','双人沙发实心脚 1.1'],
+  ['READING LOVESEAT SOLID FOOT 12.3','双人沙发实心脚 12.3'],
+ ])assert.deepEqual(nativeReadablePartAlias(name),{policy:'native-readable-part-v1',sourceName:name,displayName});
+ for(const name of ['Bookshop | Reading loveseat wooden plinth replacement','Reading loveseat upper rail',
+  'Reading loveseat solid foot 1.1 shadow','Reading loveseat solid foot','opaque 585',null])
+  assert.equal(nativeReadablePartAlias(name),null);
+});
+
+
+test('shared naming preserves legacy common labels and directed-only additions',()=>{
+ for(const [name,human] of [['Scene | rear east jamb','后墙东侧窗洞边墙'],['floor foundation','地板承托底板'],['east plaster wall','东侧抹灰墙']]){
+  assert.equal(nativeReadableName({name}).human,human);
+  assert.deepEqual(nativeReadableName({name},{directed:true}),nativeReadableName({name}));
+ }
+ const name='Bookshop | Reading loveseat wooden plinth';
+ assert.deepEqual(nativeReadableName({name}),{human:null,source:'Reading loveseat wooden plinth'});
+ assert.deepEqual(nativeReadableName({name},{directed:true}),{human:'双人沙发木底座',source:'Reading loveseat wooden plinth',partAlias:nativeReadablePartAlias(name)});
+ assert.equal(nativeReadableName({name,teaching:{displayName:'原作者标签'}},{directed:true}).human,'原作者标签');
+ const directedOnly=[['floorboard 1-2','木地板 1-2'],['garden bench low central stretcher','花园长椅 · 底部横撑'],['LampWeightedFoot','灯具配重底座']];
+ for(const [name,human] of directedOnly){
+  assert.equal(nativeReadableName({name}).human,null);
+  assert.equal(nativeReadableName({name},{directed:true}).human,human);
+ }
+ assert.equal(nativeReadablePartAlias('constructor'),null);
 });

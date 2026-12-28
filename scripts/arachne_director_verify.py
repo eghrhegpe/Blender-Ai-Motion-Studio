@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify only a derived native camera preview. Cannot register full Releases."""
 from pathlib import Path
-import argparse, json, math, hashlib, subprocess, struct, shutil
+import argparse, json, math, hashlib, subprocess, struct, shutil, re
 from arachne_v8_bundle import source,video_probe,require,sha
 from arachne_director_plan import chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
 from arachne_glb_bounds import verified_document,step_world_bounds
@@ -629,6 +629,39 @@ def _fullframe_teaching_layout(frame,i,render,original,raw,w,h):
     layout=_raw_evidence(path,fit['layoutWideSha256'],w,h)
     ae,re=_check_context(original,layout,fit['contextTransform'],w,h)
     return layout,path,ae,re
+
+
+def _verify_readable_part_alias(frame,step):
+    """Verify an explicit editorial alias against its original authored name.
+
+    Earlier manifests have no alias receipt; these remain valid historical
+    proofs. A readable name is not a geometry or GUI execution claim.
+    """
+    hud=frame.get('hud') or {}
+    if 'partAlias' not in hud:
+        return False
+    source=step['name']
+    suffix=source.split(' | ')[-1].strip().lower()
+    alias={'reading loveseat wooden plinth':'双人沙发木底座',
+           'reading loveseat lower rail':'双人沙发下横档'}.get(suffix)
+    foot=re.fullmatch(r'reading loveseat solid foot ([0-9]+\.[0-9]+)',suffix)
+    if foot:alias='双人沙发实心脚 '+foot[1]
+    require(alias is not None and frame.get('name')==source and hud['partAlias']=={
+        'policy':'native-readable-part-v1','sourceName':source,'displayName':alias}
+        and hud.get('sourcePart')==alias,'readable part alias differs from archived name')
+    # When a reserved rail actually uses the compact merged operation
+    # card, its reflowed title must carry this very alias. We do not require
+    # aliases to appear in other cards where the locator carries the name.
+    for pop in hud.get('popups',[]):
+        compact=pop.get('compact') or {}
+        if (pop.get('kind')=='dimensions' and pop.get('rect') and
+                compact.get('maxCodepoints')==11 and pop.get('operation') and
+                (frame.get('hudFit') or (frame.get('detailFullFrame') or {}).get('teachingFit'))):
+            expected=''.join((hud['original']['title'],alias,hud['label']))
+            without_space=lambda text:''.join(text.split())
+            require(without_space(''.join(compact['titleLines']))==without_space(expected),
+                    'readable part alias absent from compact teaching title')
+    return True
 
 
 def _verify_fullframe_teaching_hud(frame,step,im,cm):
@@ -1843,6 +1876,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
                     and (f['startFrame'],f['endFrame'])==(i*factor,(i+1)*factor),
                     'native capture encoded interval differs from verified plan')
         require(f['step']==f['visible']==st and f['node']==s['node'] and f['name']==s['name'] and not f['glassApplied'] and f['hasHistoricalKeys'] is False,'native source identity mismatch')
+        _verify_readable_part_alias(f,s)
         if _bound_geometry(plan):require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
         require(file.is_file() and sha(file)==f['sha256'],'capture digest mismatch')
         raw=file.read_bytes()[:24];require(raw[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',raw[16:24])==(w,h),'PNG dimensions')
