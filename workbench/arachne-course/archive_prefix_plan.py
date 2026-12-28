@@ -15,7 +15,7 @@ import arachne_transaction_visual as v
 TEACHING_HOLD={'retopology':30,'loft':30,'addPrimitive':24,'vertexPatch':36,
                'vertexBevel':36,'extrude':42,'inset':42,'deleteElements':42,
                'subdivideEdges':42,'bridgeEdges':42,'solidify':42,
-               'extrudeEdges':42,'triangulateFaces':42,
+               'extrudeEdges':42,'triangulateFaces':42,'weightedNormals':24,
                'assignMaterial':18,'matrixFrame':48,'duplicateObjects':24,'autoBevel':36}
 
 
@@ -293,6 +293,80 @@ def verified_auto_bevel(op,previous,current,before_faces,before_owners,faces,own
             'scope':'native recipe input width is not evaluated edge width; bystander geometry exact'}
 
 
+def verified_weighted_normals(op,previous,current):
+    """Bind a genuine normal-only change, allowing native corner/ID reordering.
+
+    Vertex row order can change when the native writer recomputes normals.
+    Compare oriented triangle POSITION/UV corner identity and logical vertex
+    memberships instead of mistaking accessor ordering for changed geometry.
+    This adapter intentionally covers only the reviewed single UV channel.
+    """
+    before,bb=glb_document(previous);after,ab=glb_document(current)
+    n,j=op['node'],op['primitive']
+    v.require(type(n) is int and type(j) is int and op.get('uniqueMaterial') is False
+              and before['nodes']==after['nodes'] and before['materials']==after['materials']
+              and 0<=n<len(before['nodes']),'weighted normals changed objects/materials')
+    def prims(doc,node):
+        return doc['meshes'][doc['nodes'][node]['mesh']]['primitives']
+    def tags(doc,pr):
+        return (pr.get('extras'),doc['accessors'][pr['indices']].get('extras'),
+                [(name,doc['accessors'][i].get('extras')) for name,i in sorted(pr['attributes'].items())])
+    for k in range(len(before['nodes'])):
+        x=object_mesh_binding(before,bb,k);y=object_mesh_binding(after,ab,k)
+        px,py=prims(before,k),prims(after,k)
+        v.require(len(x)==len(y),'weighted normals primitive count changed')
+        for l,(p,q) in enumerate(zip(px,py,strict=True)):
+            if (k,l)!=(n,j):
+                v.require(x[l]==y[l] and tags(before,p)==tags(after,q),
+                          'weighted normals changed unrelated primitive')
+    px,py=prims(before,n),prims(after,n)
+    v.require(0<=j<len(px) and px[j].get('extras')==py[j].get('extras'),
+              'weighted normal face groups changed')
+    def signature(doc,binary):
+        p=prims(doc,n)[j]
+        mode,material,idx,attributes=object_mesh_binding(doc,binary,n)[j];attrs=dict(attributes)
+        v.require(mode==4 and set(attrs)=={'POSITION','NORMAL','TEXCOORD_0'},
+                  'unsupported weighted normal target channels')
+        def arr(record,kind,allowed):
+            typ,ctype,count,normalized,raw=record
+            v.require(typ==kind and ctype in allowed and not normalized,'weighted normal accessor layout')
+            x=np.frombuffer(raw,dtype=np.dtype({5126:'<f4',5125:'<u4',5123:'<u2',5121:'u1'}[ctype])).reshape(count,{'SCALAR':1,'VEC2':2,'VEC3':3}[kind])
+            v.require(np.isfinite(x).all(),'nonfinite weighted normal accessor')
+            return x
+        pos=arr(attrs['POSITION'],'VEC3',{5126});uv=arr(attrs['TEXCOORD_0'],'VEC2',{5126})
+        norm=arr(attrs['NORMAL'],'VEC3',{5126});ix=arr(idx,'SCALAR',{5121,5123,5125}).ravel()
+        v.require(len(ix)>0 and len(ix)%3==0 and len(pos)==len(uv)==len(norm) and ix.max()<len(pos)
+                  and np.allclose(np.linalg.norm(norm,axis=1),1.,rtol=0,atol=1e-5),
+                  'invalid weighted normal geometry')
+        fg=p.get('extras',{}).get('arachneFaceGroups')
+        vg=doc['accessors'][p['attributes']['POSITION']].get('extras',{}).get('arachneVertexGroups')
+        v.require(isinstance(fg,list) and isinstance(vg,list) and len(fg)==len(ix)//3
+                  and len(vg)==len(pos) and all(type(x) is int and x>=0 for x in fg+vg),
+                  'invalid weighted normal groups')
+        triangles=Counter();groups={};normals=Counter()
+        for k,row in enumerate(ix.reshape(-1,3)):
+            t=[tuple(pos[i])+tuple(uv[i]) for i in row]
+            v.require(len(set(t))==3,'degenerate weighted normal corner identity')
+            start=min(range(3),key=lambda x:tuple(t[x:]+t[:x]))
+            tri=(fg[k],tuple(t[start:]+t[:start]));triangles[tri]+=1
+            # Canonical cyclic triangle orientation retains winding and exact
+            # corner identity even if its native accessor row IDs are reused.
+            corners=list(row[start:])+list(row[:start])
+            for q,i in enumerate(corners):
+                key=(tri,q);groups.setdefault(vg[i],[]).append(key)
+                normals[(key,tuple(norm[i]))]+=1
+        v.require(len(triangles)==len(ix)//3,'ambiguous duplicate weighted normal triangles')
+        return material,triangles,Counter(tuple(sorted(g)) for g in groups.values()),normals
+    bm,bt,bg,bn=signature(before,bb);am,at,ag,an=signature(after,ab)
+    changed=sum(bn.values())-sum((bn&an).values())
+    v.require(bm==am and bt==at and bg==ag and sum(bn.values())==sum(an.values()) and changed>0,
+              'weighted normals changed topology/UV or no normals changed')
+    return {'beforeTriangles':sum(bt.values()),'afterTriangles':sum(at.values()),
+            'logicalVertices':sum(bg.values()),'changedNormalCorners':changed,
+            'orientedPositionUVExact':True,'logicalVertexPartitionExact':True,
+            'scope':'normal-only corner attributes; no historic GUI claim'}
+
+
 def verify_existing_material_faces(op, before, after, active, before_binary, after_binary):
     """Bind selected triangle index records to unchanged typed vertex channels.
 
@@ -500,6 +574,11 @@ def build(archive,root,title):
             v.require(prev_bytes is not None,'bevel has no prior checkpoint')
             topology_metrics=verified_auto_bevel(op,prev_bytes,b,prev_faces,prev_owners,faces,owners)
             title_op='自动倒角 · '+op['nodeName'];cue=f"宽度请求 {op['mm']:g} mm · {op['segments']} 段";detail=f"三角面 {topology_metrics['beforeTriangles']} → {topology_metrics['afterTriangles']}";hold=TEACHING_HOLD[typ];category='corner'
+        elif typ=='weightedNormals':
+            v.require(prev_bytes is not None,'weighted normals has no prior checkpoint')
+            topology_metrics=verified_weighted_normals(op,prev_bytes,b)
+            title_op='加权法线 · '+op['nodeName'];cue='平滑明暗 · 不改形状'
+            detail=f"实际改变 {topology_metrics['changedNormalCorners']} 个角点法线";hold=TEACHING_HOLD[typ];category='surface'
         elif typ=='vertexBevel':
             title_op='顶点倒角 · '+op['nodeName'];cue=f"{op['mm']:g} mm · {op.get('segments',1) if op.get('roundCorners') else 1} 段";hold=TEACHING_HOLD[typ];category='corner'
             native_corner=corner_detail(s,c,root,faces,owners,opaque,double,project,alpha,W,H,prev_faces,prev_owners)

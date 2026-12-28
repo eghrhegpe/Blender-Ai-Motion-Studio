@@ -217,8 +217,7 @@ function operation(ev){
  el("native-op").textContent=values.join(" · ");
  el("direct-line").hidden=!directLine;
  el("direct-line").textContent=directLine?"查看原生调用 · 第 "+directLine+" 行":"查看原生调用";
- el("event-evidence").textContent=fact?.granularity==="native-event-record"?"原生事件记录 · GUI 未核验":
-  ev?.nativeType?"原生事件 · 证据不完整":"构建事件 · 非 GUI 操作";
+__EVENT_EVIDENCE_POLICY__
 }
 el("direct-line").addEventListener("click",()=>{
  if(!directLine)return;setCode(true);

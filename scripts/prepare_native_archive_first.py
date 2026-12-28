@@ -70,12 +70,32 @@ def pin_for(course):
     return pin
 
 
+ENDPOINT_KIND = "archive-endpoints-fresh-camera-v1"
+HISTORICAL_KIND = "historical-camera-film-v1"
+ENDPOINT_MEMBERS = {
+    "final.arcd", "final.glb", "source-recipe.json", "recipe.py", "source-manifest.json",
+    "author-report.json", "weighted-v2-annotated-report.json", "prior-v1-replay-report.json",
+    "prior-v1-source-proof.json", "prior-v1-checkpoint-comparison.json",
+    "weighted-normal-qa.json", "endpoint-checkpoints.json",
+}
+
+
+def evidence_kind(pin):
+    kind = pin.get("evidenceKind", HISTORICAL_KIND)
+    require(kind in (HISTORICAL_KIND, ENDPOINT_KIND), "unreviewed first source evidence kind")
+    return kind
+
+
+def camera_profile(pin):
+    return "fitted-oblique" if evidence_kind(pin) == ENDPOINT_KIND else "archive-camera-report"
+
+
 def members_for(course):
     """Pin the exact allowed ZIP members for each approved course."""
     pin = pin_for(course)
     names = pin["members"]
     require(isinstance(names, list) and len(names) == len(set(names))
-            and CORE_MEMBERS <= set(names)
+            and (set(names) == ENDPOINT_MEMBERS if evidence_kind(pin) == ENDPOINT_KIND else CORE_MEMBERS <= set(names))
             and all(isinstance(n, str) and not n.startswith("/")
                     and "\\" not in n and all(x not in ("", ".", "..") for x in n.split("/"))
                     and ":" not in n for n in names),
@@ -133,6 +153,93 @@ def comparison_rows(blobs, pin, manifest):
     return c
 
 
+def endpoint_events(blobs, m, recipe, literals, lines, archive_manifest, pin):
+    """Verify prior V1 replay and original V2 author endpoints, not a V2 historical replay."""
+    count = m["operations"]
+    prior_count = count - 2
+    require(pin.get("comparisonSchema") == "endpoint-v1"
+            and m.get("evidenceKind") == ENDPOINT_KIND and m.get("originalFilm", False) is None
+            and prior_count > 0, "invalid endpoint-only source identity")
+    a, r, comparison, proof, annotation, qa, expected = [json.loads(blobs[k]) for k in (
+        "author-report.json", "prior-v1-replay-report.json", "prior-v1-checkpoint-comparison.json",
+        "prior-v1-source-proof.json", "weighted-v2-annotated-report.json", "weighted-normal-qa.json",
+        "endpoint-checkpoints.json")]
+    editable = json.loads(archive_manifest)
+    require(editable["revision"] == len(annotation["steps"]) and editable["geometry"]["modelSha256"] == m["glbSha256"]
+            and proof["status"] == r["status"] == "passed"
+            and proof["sourceOnly"] is proof["sourceUnchanged"] is r["sourceOnly"] is True
+            and r["finalByteExact"] is r["registeredRecipeFinalByteExact"] is True
+            and proof["nativeArchiveRevision"] == prior_count == a["nativeStackLength"]
+            and len(a["steps"]) == prior_count and len(r["states"]) == len(comparison) == prior_count+1
+            and proof["sourceArchiveSha256"] == r["sourceArchiveSha256"] == a["finalArchiveSha256"]
+                == annotation["originalArchiveSHA256"]
+            and proof["registeredGLBSha256"] == r["sourceGLBSha256"] == a["finalGlbSha256"]
+                == r["states"][-1]["sha256"]
+            and annotation["newArchiveSHA256"] == expected["source_archive_sha256"] == m["archiveSha256"]
+            and annotation["newGlbSHA256"] == expected["source_glb_sha256"] == m["glbSha256"]
+            and annotation["reopenedGLBExact"] is True and annotation["nativeStackLength"] == count
+            and len(annotation["steps"]) == 2 and len(expected["states"]) == count+1
+            and expected["official_version"] == "0.4.0"
+            and expected["historical_runtime_cli_sha256"] == proof["cliSha256"]
+            and expected["historical_runtime_evaluator_sha256"] == r["nativeEvaluatorOriginalSha256"]
+            and expected["historical_adapter_sha256"] == r["nativeEvaluatorAdapterSha256"],
+            "endpoint archive lineage or prior replay differs")
+    states = expected["states"]
+    require(all(row["index"] == i and re.fullmatch(r"[0-9a-f]{64}", row["sha256"])
+                for i, row in enumerate(states)),
+            "endpoint state index inventory differs")
+    initial = a["initialSha256"]
+    require(initial == r["states"][0]["sha256"] == states[0]["sha256"]
+            and comparison[0] == {"state": 0, "exact": True, "sha256": initial},
+            "prior empty endpoint differs")
+    events = []
+    for i, (op, literal, author, old_r, comp, endpoint) in enumerate(zip(
+            recipe["steps"][:prior_count], literals.elts[:prior_count], a["steps"],
+            r["states"][1:], comparison[1:], states[1:prior_count+1], strict=True), 1):
+        require(author["index"] == author["revision"] == old_r["index"] == comp["state"] == endpoint["index"] == i
+                and author["operation"] == op["type"] and old_r["nativeNormalizedTail"] == op
+                and author["sha256"] == old_r["sha256"] == comp["sha256"] == endpoint["sha256"]
+                and comp["exact"] is True and author["nativeMeshCount"] == old_r["geometry"]["meshNodes"],
+                f"prior V1 endpoint differs: {i}")
+        events.append({"index": i-1, "name": author["label"], "line": literal.lineno,
+            "parts": author["nativeMeshCount"], "triangles": old_r["geometry"]["triangleCount"],
+            "nativeStateIndex": i, "nativeRevision": i, "nativeType": op["type"],
+            "checkpointSha256": endpoint["sha256"], "sourceText": lines[literal.lineno-1],
+            "sourceLineOrigin": "archived native recipe literal; not historical Python callsite"})
+    # QA is the previously recorded endpoint-only comparison. The two final
+    # actual triangle counts are still read from fresh replay/capture below.
+    require(qa["all_nodes_exact"] is qa["all_oriented_triangle_corner_positionUV_multisets_exact"]
+            is qa["all_materials_face_groups_exact"] is True
+            and len(qa["parts"]) == events[-1]["parts"]
+            and len(qa["changed_normal_nodes"]) == 2
+            and len(set(qa["changed_normal_nodes"])) == 2
+            and {x["node"] for x in qa["parts"]} == set(range(events[-1]["parts"]))
+            and sum(x["triangleCount"] for x in qa["parts"]) == events[-1]["triangles"]
+            and {x["node"] for x in qa["parts"] if x["normal_changed_corner_count"] > 0} == set(qa["changed_normal_nodes"])
+            and all(x["oriented_triangle_corner_positionUV_multiset_exact"] is True
+                    and x["material_equal"] is True and x["face_groups_equal"] is True for x in qa["parts"]),
+            "weighted endpoint QA differs")
+    nodes = []
+    for i, (op, literal, step, endpoint) in enumerate(zip(recipe["steps"][prior_count:],
+            literals.elts[prior_count:], annotation["steps"], states[prior_count+1:], strict=True), prior_count+1):
+        require(step["index"] == endpoint["index"] == i
+                and step["operation"] == op["type"] == "weightedNormals"
+                and step["node"] == op["node"] and step["node"] in qa["changed_normal_nodes"]
+                and step["sha256"] == endpoint["sha256"], f"original V2 endpoint differs: {i}")
+        nodes.append(step["node"])
+        events.append({"index": i-1, "name": f"加权法线 · 部件 {step['node']}", "line": literal.lineno,
+            "parts": events[-1]["parts"], "triangles": None,
+            "nativeStateIndex": i, "nativeRevision": i, "nativeType": op["type"],
+            "checkpointSha256": endpoint["sha256"], "sourceText": lines[literal.lineno-1],
+            "sourceLineOrigin": "archived native recipe literal; not historical Python callsite",
+            "triangleCountSource": "fresh archive replay/capture required"})
+    require(set(nodes) == set(qa["changed_normal_nodes"])
+            and events[-1]["checkpointSha256"] == m["glbSha256"]
+            and annotation["steps"][-1]["archiveSha256"] == m["archiveSha256"],
+            "final weighted endpoint differs")
+    return events, initial
+
+
 def unpack(bundle, course):
     pin = pin_for(course)
     members = members_for(course)
@@ -175,6 +282,11 @@ def unpack(bundle, course):
             and isinstance(tree.body[0].body[0].value, ast.List), "recipe projection is not literal data")
     literals = tree.body[0].body[0].value
     require(ast.literal_eval(literals) == recipe["steps"], "Python recipe projection differs")
+    if evidence_kind(pin) == ENDPOINT_KIND:
+        events, initial = endpoint_events(blobs, m, recipe, literals, script.splitlines(), archive_manifest, pin)
+        return blobs, m, recipe, events, initial
+    require(m.get("evidenceKind", HISTORICAL_KIND) == HISTORICAL_KIND and isinstance(m.get("originalFilm"), dict),
+            "historical camera/film evidence missing")
     n, r, a, proof, historical_film = [json.loads(blobs[x]) for x in (
         "native-report.json", "replay-report.json", "author-report.json",
         "source-proof.json", "film-report.json")]
@@ -261,6 +373,7 @@ def make_course(work, originals, preview, course, *, root=ROOT):
     p, r, n = (read(at(name)) for name in ("plan.json", "replay.json", "native/capture.json"))
     body = at("film/lesson-geometry.mp4")
     count = pin["operations"]
+    new_camera = evidence_kind(pin) == ENDPOINT_KIND
     require(p["status"] == "passed", "invalid plan status")
     require(r["finalByteExact"] is True and n["status"] == "passed"
             and p.get("sourceTiming") is None and p.get("referencePacing") is None
@@ -269,14 +382,14 @@ def make_course(work, originals, preview, course, *, root=ROOT):
             and p["recipeOperations"] == r["recipeOperations"] == count
             and p["storedMatrixFrames"] == r["storedMatrixFrames"] == 0
             and len(p["rows"]) == len(r["rows"]) == len(n["rows"]) == count
-            and n["profile"] == "archive-camera-report"
-            and n["cameraPlan"]["sourceNativeReportSha256"] == sha(blobs["native-report.json"])
-            and n["cameraPlan"]["sourceArchiveSha256"] == manifest["archiveSha256"]
+            and n["profile"] == camera_profile(pin)
+            and (new_camera or (n["cameraPlan"]["sourceNativeReportSha256"] == sha(blobs["native-report.json"])
+                 and n["cameraPlan"]["sourceArchiveSha256"] == manifest["archiveSha256"]))
             and (p["width"], p["height"], p["fps"]) == (960, 540, FPS),
             "fresh archive-only render does not bind all original states")
     prior, cursor = initial, 0
     frames = [{"index": 0, "empty": True, "inputSha256": initial, "nativeCaptureSha256": None}]
-    shots, comparisons = [], [{"index": 0, "historicalSha256": initial, "freshSha256": initial, "byteExact": True}]
+    shots, comparisons = [], [{"index": 0, ("originalEndpointSha256" if new_camera else "historicalSha256"): initial, "freshSha256": initial, "byteExact": True}]
     for i, (event, op, planned, state, capture) in enumerate(zip(
             events, recipe["steps"], p["rows"], r["rows"], n["rows"], strict=True), 1):
         require(state["index"] == capture["index"] == planned["state"] == i
@@ -287,9 +400,14 @@ def make_course(work, originals, preview, course, *, root=ROOT):
                     == planned["checkpointSha256"] == event["checkpointSha256"]
                 and digest(at("native/" + capture["file"])) == capture["nativeCaptureSha256"]
                     == planned["nativeCaptureSha256"]
-                and state["nodes"] == event["parts"] and capture["triangleCount"] == event["triangles"]
+                and state["nodes"] == event["parts"]
+                and (capture["triangleCount"] == event["triangles"] or (new_camera and event["triangles"] is None
+                     and i > count-2 and capture["triangleCount"] == events[count-3]["triangles"]))
                 and planned["sourceFrame"] == cursor and type(planned["hold"]) is int and planned["hold"] > 0,
                 f"fresh replay/capture/plan differs from historical state {i}")
+        if new_camera and event["triangles"] is None:
+            event["triangles"] = capture["triangleCount"]
+            event["triangleCountSource"] = "fresh archive replay/capture"
         frames.append({"index": i, "empty": False, "inputSha256": state["sha256"],
                        "nativeCaptureSha256": capture["nativeCaptureSha256"], "camera": capture["camera"],
                        "nativeTriangleInventoryMatchesReplay": True,
@@ -297,7 +415,7 @@ def make_course(work, originals, preview, course, *, root=ROOT):
         shots.append({**{k: event[k] for k in ("name", "line", "parts", "triangles", "nativeStateIndex")},
                       "shot": i-1, "step": i-1, "frame": cursor,
                       "nativeCaptureSha256": capture["nativeCaptureSha256"]})
-        comparisons.append({"index": i, "historicalSha256": event["checkpointSha256"],
+        comparisons.append({"index": i, ("originalEndpointSha256" if new_camera else "historicalSha256"): event["checkpointSha256"],
                             "freshSha256": state["sha256"], "byteExact": True})
         prior = state["sha256"]
         cursor += planned["hold"]
@@ -316,29 +434,34 @@ def make_course(work, originals, preview, course, *, root=ROOT):
                          "replayReportSha256": digest(at("replay.json")),
                          "rawCaptureReportSha256": digest(at("native/capture.json")),
                          "freshRuntimeBindingSha256": digest(at("runtime-binding.json")),
-                         "historicalNativeReportSha256": sha(blobs["native-report.json"]),
+                         **({"cameraBasis": "fresh fitted-oblique camera; no historical camera report"} if new_camera
+                            else {"historicalNativeReportSha256": sha(blobs["native-report.json"])}),
                          "runtimeVersion": n["runtime"]["version"], "runtimeCommit": n["runtime"]["sourceCommit"],
                          "width": n["width"], "height": n["height"], "frames": frames})
-    proof = json.loads(blobs["source-proof.json"])
+    proof = json.loads(blobs["prior-v1-source-proof.json" if new_camera else "source-proof.json"])
     build_seconds = r["wallMs"] / 1000
     require(math.isfinite(build_seconds) and build_seconds >= 0, "fresh replay time unavailable")
     ep, tp = course_dir / "events.json", course_dir / "timeline.json"
     dump(ep, {"events": events, "parts": events[-1]["parts"], "triangles": events[-1]["triangles"],
               "buildSeconds": build_seconds, "sourceSha256": digest(script),
               "scope": "archived native recipe literal projection; historical author Python callsite not recorded; GUI unverified",
-              "sourceArchiveSha256": manifest["archiveSha256"], "authorReportSha256": sha(blobs["author-report.json"]),
-              "replayReportSha256": digest(at("replay.json")), "historicalReplayReportSha256": sha(blobs["replay-report.json"]),
+              "sourceArchiveSha256": manifest["archiveSha256"],
+              ("priorAuthorReportSha256" if new_camera else "authorReportSha256"): sha(blobs["author-report.json"]),
+              "replayReportSha256": digest(at("replay.json")),
+              ("priorReplayReportSha256" if new_camera else "historicalReplayReportSha256"): sha(blobs["prior-v1-replay-report.json" if new_camera else "replay-report.json"]),
               "nativeEvidence": {"archiveSha256": manifest["archiveSha256"], "registeredGlbSha256": manifest["glbSha256"],
                   "runtimeVersion": n["runtime"]["version"], "runtimeCommit": n["runtime"]["sourceCommit"],
                   "nativeCliSha256": proof["cliSha256"],
-                  "nativeCliSha256Scope": "historical archive authoring CLI; fresh runtime independently bound below",
+                  "nativeCliSha256Scope": ("prior V1 CLI; fresh V2 runtime independently bound below" if new_camera
+                      else "historical archive authoring CLI; fresh runtime independently bound below"),
                   "freshRuntimeBindingSha256": digest(at("runtime-binding.json")), "checkpointCount": count+1,
                   "sourceOnlyReplay": True, "allCheckpointsByteExact": True,
                   "captureReportSha256": digest(native_report), "checkpointComparisonSha256": digest(fresh_comparison)}})
     timeline = {"fps": FPS, "frames": cursor, "seconds": cursor/FPS, "shots": shots,
                 "nativeReportSha256": digest(native_report), "sourcePlanSha256": digest(at("plan.json")),
-                "historicalFilmReportSha256": sha(blobs["film-report.json"]),
-                "scope": "Fresh archive-only film clock. Historical film clock is retained separately as evidence."}
+                **({} if new_camera else {"historicalFilmReportSha256": sha(blobs["film-report.json"])}),
+                "scope": ("Fresh archive-only film clock and newly fitted camera. No historical film or camera is claimed." if new_camera
+                          else "Fresh archive-only film clock. Historical film clock is retained separately as evidence.")}
     dump(tp, timeline)
     chapters = []
     next_step = 0
@@ -396,14 +519,24 @@ def prepare(originals, preview, folder, *, root=ROOT, course=DEFAULT_COURSE, che
         source, bound = make_course(work, originals, preview, course, root=root)
         body, combined, binding, evidence = verify_preview(
             source, bound, originals, preview, pin["title"], fresh=True,
-            archive_camera_report=originals / "native-report.json")
+            archive_camera_report=originals / "native-report.json" if camera_profile(pin) == "archive-camera-report" else None,
+            fresh_camera=camera_profile(pin) == "fitted-oblique")
         poster = file(folder, "poster.webp") if check else work / "poster.webp"
         if check:
             file(folder, "poster.webp.json")
         provenance = make_cover(combined, poster, course=course, release=version,
                                 source_video_sha256=binding["videoSha256"], frame=0, check=check)
         built = work / "package"
+        # Existing historical-camera Releases keep their byte-exact legacy
+        # player. Newly introduced endpoint sources use the same archive
+        # evidence projection as Pages in both production and revalidation.
+        endpoint_player = evidence_kind(pin) == ENDPOINT_KIND
+        if endpoint_player:
+            from scripts.teaching_facts import archive_replay_context
+            require(len(archive_replay_context(source, bound)) == pin["operations"],
+                    "endpoint teaching evidence is incomplete")
         report = build_player(source, built, media_path=body, geometry_path=body, geometry_alias=True,
+            archive_replay_projection=endpoint_player,
             poster_path=poster, poster_binding=meta(poster), intro_path=combined,
             intro_binding={**meta(combined), "source_sha256": binding["geometrySha256"]}, intro_frames=LEAD,
             display_title=pin["title"], display_subtitle=pin["subtitle"],
@@ -507,7 +640,8 @@ def main():
         if a.unpublished:
             index = ri.load_index(ROOT / ri.INDEX)
             require(not any(row["course"] == course for row in index["artifacts"]), "first source already published")
-        print(json.dumps({"course": course, "title": pin_for(course)["title"]}, ensure_ascii=True))
+        print(json.dumps({"course": course, "title": pin_for(course)["title"],
+                          "cameraProfile": camera_profile(pin_for(course))}, ensure_ascii=True))
     elif a.action == "stage":
         stage(a.originals, root=a.root, course=a.course)
     elif a.action == "register":

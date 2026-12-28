@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "engine"))
 from engine.procedural_contract import load_bound, verify_media_metrics  # noqa: E402
 import theme as theme_engine  # noqa: E402
-from scripts.teaching_facts import procedural_fact
+from scripts.teaching_facts import archive_replay_context, procedural_fact
 from scripts.film_timing_query import project_procedural_bound  # noqa: E402
 from scripts.attribution_display import render_attribution_summary, render_attribution_details  # noqa: E402
 
@@ -43,10 +43,10 @@ def copy_bound(source: Path, destination: Path, binding):
         raise ValueError(f"artifact changed before/during player build: {source.name}")
 
 
-def player_event(event, script_lines):
+def player_event(event, script_lines, archive_replay=None):
     """Expose recorded facts, not guessed GUI actions or unrecorded parameters."""
     row = {key: event[key] for key in ("index", "name", "line", "parts", "triangles")}
-    row["teachingFact"] = procedural_fact(event, script_lines)
+    row["teachingFact"] = procedural_fact(event, script_lines, archive_replay)
     if isinstance(event.get("nativeType"), str) and event["nativeType"]:
         row["nativeType"] = event["nativeType"]
         revision = event.get("nativeRevision")
@@ -123,10 +123,20 @@ def theme_css():
     return theme_engine.css_text(theme_engine.validate(doc, base_dir=path.parent))
 
 
+# Keep the default policy byte-identical to earlier immutable Release players.
+# Only Pages opts into the independent presentation of archive-replay metadata.
+LEGACY_EVENT_EVIDENCE_POLICY = ''' el("event-evidence").textContent=fact?.granularity==="native-event-record"?"原生事件记录 · GUI 未核验":
+  ev?.nativeType?"原生事件 · 证据不完整":"构建事件 · 非 GUI 操作";'''
+ARCHIVE_EVENT_EVIDENCE_POLICY = ''' el("event-evidence").textContent=fact?.granularity==="native-archive-replay"?"原生存档复现 · GUI 未核验":
+  fact?.granularity==="native-event-record"?"原生事件记录 · GUI 未核验":
+  ev?.nativeType?"原生事件 · 证据不完整":"构建事件 · 非 GUI 操作";'''
+
+
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
                  geometry_path=None, poster_path=None, poster_binding=None,
                  intro_path=None, intro_binding=None, intro_frames=None, attribution=None,
-                 display_title=None, display_subtitle=None, release_href=None, geometry_alias=False):
+                 display_title=None, display_subtitle=None, release_href=None, geometry_alias=False,
+                 archive_replay_projection=False):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -136,6 +146,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     event_data = bound["events"]
     events = event_data["events"] if isinstance(event_data, dict) else event_data
     timeline = bound["timeline"]
+    archive_replay = archive_replay_context(course_file, bound) if archive_replay_projection else {}
     timing = project_procedural_bound(bound)
     # The common adapter maps only actual samples. Unknown events retain null,
     # even if their source operation metadata exists and its log is complete.
@@ -180,7 +191,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
         "sourceName": Path(course["evidence"]["script"]["file"]).name,
         "scriptSha256": course["evidence"]["script"]["sha256"],
         "source": script_lines,
-        "events": [{**player_event(event, script_lines), "sampledFrame": sampled_frames.get(event["index"])} for event in events],
+        "events": [{**player_event(event, script_lines, archive_replay.get(event["index"])), "sampledFrame": sampled_frames.get(event["index"])} for event in events],
         "poster": poster,
         "intro": intro,
         "shots": [{key: shot[key] for key in ("shot", "frame", "step", "name", "line", "parts", "triangles")}
@@ -200,6 +211,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__FRAME_CURSOR__": (ROOT / "scripts" / "media_frame_cursor.js").read_text(encoding="utf-8"),
                     "__ATTRIBUTION_SUMMARY__": render_attribution_summary(attribution, "credit-summary muted"),
                     "__ATTRIBUTION_DETAILS__": render_attribution_details(attribution, "details attribution-details"),
+                    "__EVENT_EVIDENCE_POLICY__": (ARCHIVE_EVENT_EVIDENCE_POLICY if archive_replay else LEGACY_EVENT_EVIDENCE_POLICY),
                     "__PLAYER_DATA__": json_script(data),
                     "__COURSE_NAV__": ('<a href="' + html.escape(course_index_href, quote=True) + '" style="color:var(--accent)">← 返回全部课程</a>'
                                       if course_index_href else ""),
@@ -208,7 +220,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}
     # Replace in a single scan; never reinterpret a marker inside title or source.
-    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__RELEASE_LINK__|__VIDEO__|__THEME__|__FRAME_CURSOR__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__",
+    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__RELEASE_LINK__|__VIDEO__|__THEME__|__FRAME_CURSOR__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__|__EVENT_EVIDENCE_POLICY__",
                   lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
     geometry_metrics_verified = None

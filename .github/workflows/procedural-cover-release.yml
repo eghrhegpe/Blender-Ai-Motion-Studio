@@ -162,6 +162,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             "NATIVE_COURSE=$($identity.course)" >> $env:GITHUB_ENV
             "NATIVE_TITLE=$($identity.title)" >> $env:GITHUB_ENV
+            if ($identity.cameraProfile -cnotin @('archive-camera-report','fitted-oblique')) { throw 'Unknown first source camera profile' }
+            "NATIVE_CAMERA_PROFILE=$($identity.cameraProfile)" >> $env:GITHUB_ENV
             'NATIVE_RECOVERY=false' >> $env:GITHUB_ENV
             exit 0
           }
@@ -237,7 +239,11 @@ jobs:
           $stage=Join-Path $env:RUNNER_TEMP 'stage'; $originals=Join-Path $stage 'originals'
           $preview=Join-Path $stage 'preview'; $package=Join-Path $stage 'package'
           if ('${{ inputs.first_archive }}' -ceq 'true') {
-            python workbench/arachne-course/run_cardcase_archive_preview.py --archive (Join-Path $originals 'final.arcd') --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-file "$env:NATIVE_V8" --camera-profile archive-camera-report --archive-camera-report (Join-Path $originals 'native-report.json') --title "$env:NATIVE_TITLE" --intro --out "$preview"
+            $cameraArgs=@()
+            if ($env:NATIVE_CAMERA_PROFILE -ceq 'archive-camera-report') {
+              $cameraArgs=@('--archive-camera-report',(Join-Path $originals 'native-report.json'))
+            } elseif ($env:NATIVE_CAMERA_PROFILE -cne 'fitted-oblique') { throw 'Unknown first archive camera profile' }
+            python workbench/arachne-course/run_cardcase_archive_preview.py --archive (Join-Path $originals 'final.arcd') --runtime "$env:ARACHNE_RESOURCES" --runtime-descriptor "$env:ARACHNE_RUNTIME_DESCRIPTOR" --v8-file "$env:NATIVE_V8" --camera-profile "$env:NATIVE_CAMERA_PROFILE" --title "$env:NATIVE_TITLE" --intro --out "$preview" @cameraArgs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             python scripts/prepare_native_archive_first.py prepare --course "$env:NATIVE_COURSE" "$originals" "$preview" "$package" --entry (Join-Path $stage 'entry.json')
             exit $LASTEXITCODE

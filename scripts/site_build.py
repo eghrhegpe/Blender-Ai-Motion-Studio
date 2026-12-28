@@ -499,7 +499,8 @@ def course_info(root, cid, display=None, meta=None):
         source = data.get("source") or {}
         film = data.get("film") or {}
         info["kind"] = "procedural"
-        info["engine"] = procedural_engine(root, source.get("script"))
+        info["engine"] = procedural_engine(root, source.get("script"),
+                                            course_file=path, source_entry=source.get("entry"))
         info["steps"] = source.get("steps", 0) if type(source.get("steps")) is int else 0
         info["shots"] = film.get("shots", 0) if type(film.get("shots")) is int else 0
         info["load"] = 0  # not comparable with DSL command difficulty
@@ -523,14 +524,25 @@ def course_info(root, cid, display=None, meta=None):
     return info
 
 
-def procedural_engine(root, script):
-    """程序化课用哪个工具生成几何：`Arachne`（官方 CLI，构建脚本经 `native_studio` 驱动）
-    还是 Blender 脚本。
+def procedural_engine(root, script, *, course_file=None, source_entry=None):
+    """Classify native archive courses by bound evidence, not marker words.
 
-    卡片统一成"代码建模"之后，Arachne 课和 Blender 脚本课长得一样，只有每门都相同的
-    副标题里提到 Arachne，等于看不出来。判断依据是构建脚本本身，不新加数据字段：
-    走 Arachne 官方 CLI 的课都由 `native_studio` 驱动。
+    For existing non-archive scripts preserve the old lightweight engine hint.
+    A literal archived_recipe is a different source form: it does not import
+    native_studio, and a comment claiming Arachne cannot establish provenance.
     """
+    if source_entry == "archived_recipe":
+        if course_file is None:
+            return None
+        try:
+            from procedural_contract import load_bound
+            from teaching_facts import archive_replay_context
+            bound = load_bound(course_file, source_only=True)
+            if bound["course"]["source"]["script"] != script:
+                return None
+            return "arachne" if archive_replay_context(course_file, bound) else None
+        except (OSError, ValueError, TypeError, KeyError, IndexError, SyntaxError):
+            return None
     if not isinstance(script, str) or not script:
         return None
     try:
@@ -1485,6 +1497,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         report = build_player(course_file, folder, media_path=media,
                                               geometry_path=procedural_geometry.get(cid),
                                               geometry_alias=cid in procedural_geometry_aliases,
+                                              archive_replay_projection=True,
                                               poster_path=Path(poster["path"]) if poster else None,
                                               poster_binding={"sha256": poster["sha256"], "size": poster["size"]} if poster else None,
                                               intro_path=Path(intro["path"]) if intro else None,

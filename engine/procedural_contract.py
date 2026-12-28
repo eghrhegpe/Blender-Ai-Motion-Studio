@@ -266,12 +266,16 @@ def verify_media_metrics(path, timeline):
     return True
 
 
-def load_bound(course_file, media_path=None, require_media=False):
+def load_bound(course_file, media_path=None, require_media=False, *, source_only=False):
     """Load immutable evidence and validate all bindings; optionally require MP4.
 
     Course layout is repo/courses/<slug>/<slug>.json. The media path may be a
     separately supplied Release file; its bytes must match the bound digest.
+    Explicit source_only validates the movie declaration but never accesses its
+    bytes: this is only for source-side metadata, not a media/player acceptance.
     """
+    require(type(source_only) is bool and (not source_only or (media_path is None and not require_media)),
+            "source_only is incompatible with media verification")
     course_file = Path(course_file).resolve()
     root = course_file.parents[2]
     data = read_json(course_file)
@@ -294,6 +298,9 @@ def load_bound(course_file, media_path=None, require_media=False):
                 f"invalid {role} SHA-256")
         integer(record.get("bytes"), f"{role} bytes", 1)
         path = in_repo(root, filename)
+        if role == "film" and source_only:
+            records[role] = None
+            continue
         if role == "film" and media_path is not None:
             path = Path(media_path)
         if role == "film" and not path.exists() and not require_media and media_path is None:

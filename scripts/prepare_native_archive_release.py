@@ -222,8 +222,70 @@ def verify_decoded(video, frames, samples, *, box=False):
     return worst
 
 
+def verify_fitted_camera(n, rb):
+    """Check the explicitly new common fitted camera, never a historical view."""
+    require(n["profile"] == "fitted-oblique" and rb.get("sourceCameraReportSha256") is None
+            and "historicalRecoveryManifestSha256" not in rb and "playerReportSha256" not in rb,
+            "fresh fitted camera falsely claims historical source")
+    plan = n["cameraPlan"]
+    require(plan.get("basis") == "common camera fitted to real union of prefix model bounds, eye distance within every native radius control bound"
+            and not {"sourceNativeReportSha256", "sourceArchiveSha256", "historicalRecoveryManifestSha256"} & plan.keys(),
+            "fitted camera provenance differs")
+    def finite_num(x):
+        return type(x) in (int, float) and math.isfinite(x)
+    def vector3(x):
+        return isinstance(x, list) and len(x) == 3 and all(finite_num(v) for v in x)
+    def equal(a, b):
+        return abs(a-b) <= 1e-6
+    def camera(c):
+        return isinstance(c, dict) and c.get("projection") == "orthographic" and all(vector3(c.get(k)) for k in ("eye", "target", "up")) \
+            and finite_num(c.get("fov")) and finite_num(c.get("orthoHeight")) and c["orthoHeight"] > 0
+    requested = plan.get("camera")
+    require(camera(requested) and requested["fov"] == 35 and
+            all(finite_num(plan.get(k)) for k in ("distance", "smallestRadius", "requestedDistance", "maxDepth")),
+            "invalid fitted camera dimensions")
+    bounds = plan.get("bounds", {})
+    low, high = bounds.get("min"), bounds.get("max")
+    require(vector3(low) and vector3(high) and all(a <= b for a, b in zip(low, high, strict=True))
+            and all(equal(v, (a+b)/2) for v, a, b in zip(requested["target"], low, high, strict=True))
+            and plan["smallestRadius"] >= .001 and plan["distance"] > plan["maxDepth"] + .002
+            and equal(plan["requestedDistance"], max(.2, math.dist(low, high)*3))
+            and equal(plan["distance"], min(plan["requestedDistance"], plan["smallestRadius"]*35))
+            and equal(math.dist(requested["eye"], requested["target"]), plan["distance"]),
+            "fitted camera bounds/distance differ")
+    # Re-derive the captured profile's deterministic orientation and framing
+    # from its bound union box; no arbitrary custom camera may masquerade
+    # as the fitted profile.
+    back_norm = math.sqrt(.8**2 + .85**2 + 1.35**2)
+    back = [.8/back_norm, .85/back_norm, 1.35/back_norm]
+    right_norm = math.hypot(back[0], back[2])
+    right = [back[2]/right_norm, 0., -back[0]/right_norm]
+    up = [back[1]*right[2]-back[2]*right[1],
+          back[2]*right[0]-back[0]*right[2],
+          back[0]*right[1]-back[1]*right[0]]
+    center = requested["target"]
+    corners = [[x-center[0], y-center[1], z-center[2]]
+               for x in (low[0], high[0]) for y in (low[1], high[1]) for z in (low[2], high[2])]
+    def dot(x, y):
+        return sum(a*b for a, b in zip(x, y, strict=True))
+    max_x = max(abs(dot(c, right)) for c in corners)
+    max_y = max(abs(dot(c, up)) for c in corners)
+    require(all(equal(v, c+b*plan["distance"]) for v,c,b in zip(requested["eye"], center, back, strict=True))
+            and all(equal(a,b) for a,b in zip(requested["up"], up, strict=True))
+            and equal(plan["maxDepth"], max(dot(c, back) for c in corners))
+            and equal(requested["orthoHeight"], 2*max(max_y, max_x*n["height"]/n["width"])/.72),
+            "fitted camera projection differs from its union bounds")
+    for row in n["rows"]:
+        actual = row.get("camera")
+        require(camera(actual) and all(equal(a, b) for k in ("eye", "target", "up")
+                    for a, b in zip(requested[k], actual[k], strict=True))
+                and equal(requested["orthoHeight"], actual["orthoHeight"])
+                and equal(requested["fov"], actual["fov"]),
+                "fresh fitted camera readback differs from its plan")
+
+
 def verify_preview(source, bound, originals, preview, title, *, recovery=None,
-                   archive_camera_report=None, fresh=False):
+                   archive_camera_report=None, fresh=False, fresh_camera=False):
     """Verify the common archive render, independently of its teaching clock.
 
     An existing Release retains its original bound source film and event clock.
@@ -236,9 +298,9 @@ def verify_preview(source, bound, originals, preview, title, *, recovery=None,
     glb = file(originals, "final.glb")
     require(digest(at("final.glb")) == digest(glb), "preview source GLB changed")
     plan = read(at("plan.json"))
-    require((fresh and recovery is None and archive_camera_report is not None
+    require((fresh and recovery is None and (bool(archive_camera_report) != bool(fresh_camera))
              and ((source is None) == (bound is None)))
-            or (not fresh and archive_camera_report is None and source is not None and bound is not None),
+            or (not fresh and not fresh_camera and archive_camera_report is None and source is not None and bound is not None),
             "archive first publication and historical source timing are distinct")
     rebuilt = ap.build(archive, preview, title)
     if fresh:
@@ -285,43 +347,46 @@ def verify_preview(source, bound, originals, preview, title, *, recovery=None,
                 and re.fullmatch(r"[0-9a-f]{64}", rt["buildInfoSha256"])
                 and rt["files"] and all(re.fullmatch(r"[0-9a-f]{64}", x) for x in rt["files"].values()),
                 "invalid frozen runtime receipt")
-    historical_path = Path(archive_camera_report) if fresh else source.parent / "native-report.json"
-    if fresh:
-        require(historical_path.is_file() and not historical_path.is_symlink()
-                and historical_path.resolve() == file(originals, "native-report.json")
-                and rb.get("sourceCameraReportSha256") == digest(historical_path)
-                and n["cameraPlan"].get("sourceArchiveSha256") == chain["sourceArchiveSha256"]
-                and "historicalRecoveryManifestSha256" not in rb and "playerReportSha256" not in rb,
-                "first publication camera is detached from the verified archive")
-    elif recovery is not None:
-        from recover_native_source import recover_evidence
-        _, historical_path, recovery_sha = recover_evidence(source, recovery)
-        require(rb.get("historicalRecoveryManifestSha256") == recovery_sha
-                and plan["sourceTiming"].get("historicalRecoveryManifestSha256") == recovery_sha
-                and n["cameraPlan"].get("historicalRecoveryManifestSha256") == recovery_sha,
-                "preview is detached from the validated recovery manifest")
-    historical = read(historical_path)
-    require(n["profile"] == ("archive-camera-report" if fresh else "source-camera")
-            and len(historical["frames"]) == len(n["rows"]) + 1
-            and n["cameraPlan"]["basis"] == "verified original source camera readbacks"
-            and n["cameraPlan"]["sourceNativeReportSha256"] == digest(historical_path),
-            "native camera is not bound to original source")
-    if fresh:
-        require(historical["status"] == "passed" and historical["sourceOnly"] is True
-                and historical["sourceArchiveSha256"] == chain["sourceArchiveSha256"]
-                and historical["sourceGLBSha256"] == chain["sourceGLBSha256"]
-                and historical["frames"][0]["empty"] is True,
-                "first publication camera report source identity differs")
-    for past, current in zip(historical["frames"][1:], n["rows"], strict=True):
-        a, b = past["camera"], current["camera"]
-        require(past["index"] == current["index"] and past["inputSha256"] == current["inputSha256"]
-                and a["projection"] == b["projection"]
-                and all(abs(x-y) <= 1e-6 for key in ("eye", "target", "up")
-                        for x, y in zip(a[key], b[key], strict=True))
-                and abs(a["orthoHeight"] - b["orthoHeight"]) <= 1e-6
-                and (not fresh or (past["nativeTriangleInventoryMatchesReplay"] is True
-                                   and abs(a["fov"] - b["fov"]) <= 1e-6)),
-                "native camera readback differs from original source")
+    if fresh_camera:
+        verify_fitted_camera(n, rb)
+    else:
+        historical_path = Path(archive_camera_report) if fresh else source.parent / "native-report.json"
+        if fresh:
+            require(historical_path.is_file() and not historical_path.is_symlink()
+                    and historical_path.resolve() == file(originals, "native-report.json")
+                    and rb.get("sourceCameraReportSha256") == digest(historical_path)
+                    and n["cameraPlan"].get("sourceArchiveSha256") == chain["sourceArchiveSha256"]
+                    and "historicalRecoveryManifestSha256" not in rb and "playerReportSha256" not in rb,
+                    "first publication camera is detached from the verified archive")
+        elif recovery is not None:
+            from recover_native_source import recover_evidence
+            _, historical_path, recovery_sha = recover_evidence(source, recovery)
+            require(rb.get("historicalRecoveryManifestSha256") == recovery_sha
+                    and plan["sourceTiming"].get("historicalRecoveryManifestSha256") == recovery_sha
+                    and n["cameraPlan"].get("historicalRecoveryManifestSha256") == recovery_sha,
+                    "preview is detached from the validated recovery manifest")
+        historical = read(historical_path)
+        require(n["profile"] == ("archive-camera-report" if fresh else "source-camera")
+                and len(historical["frames"]) == len(n["rows"]) + 1
+                and n["cameraPlan"]["basis"] == "verified original source camera readbacks"
+                and n["cameraPlan"]["sourceNativeReportSha256"] == digest(historical_path),
+                "native camera is not bound to original source")
+        if fresh:
+            require(historical["status"] == "passed" and historical["sourceOnly"] is True
+                    and historical["sourceArchiveSha256"] == chain["sourceArchiveSha256"]
+                    and historical["sourceGLBSha256"] == chain["sourceGLBSha256"]
+                    and historical["frames"][0]["empty"] is True,
+                    "first publication camera report source identity differs")
+        for past, current in zip(historical["frames"][1:], n["rows"], strict=True):
+            a, b = past["camera"], current["camera"]
+            require(past["index"] == current["index"] and past["inputSha256"] == current["inputSha256"]
+                    and a["projection"] == b["projection"]
+                    and all(abs(x-y) <= 1e-6 for key in ("eye", "target", "up")
+                            for x, y in zip(a[key], b[key], strict=True))
+                    and abs(a["orthoHeight"] - b["orthoHeight"]) <= 1e-6
+                    and (not fresh or (past["nativeTriangleInventoryMatchesReplay"] is True
+                                       and abs(a["fov"] - b["fov"]) <= 1e-6)),
+                    "native camera readback differs from original source")
     # Require each original sampled state, its actual PNG, and the generated composite.
     p = read(at("film/presentation-report.json"))
     body = at("film/lesson-geometry.mp4")
