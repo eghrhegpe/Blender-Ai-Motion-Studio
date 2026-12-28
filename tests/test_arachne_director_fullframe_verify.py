@@ -35,6 +35,35 @@ def fixture():
     return plan,manifest,[cap]
 
 class FullFrameVerification(unittest.TestCase):
+    def test_sofa_rail_preserves_close_source_and_covers_both_endpoints(self):
+        p,m,c=fixture()
+        p['sourceGroup']['repSteps']=[584]
+        p['chapterView']={'policy':'n19-dense-teaching-v1','start':584,'end':586}
+        c[0]['step']=584
+        m['detailFullFrameTeachingPolicy']='n19-sofa-continuous-rail-v1'
+        phases=['wide']+['teaching']*6+['close']*10+['wide']
+        p['frames']=[{'sourceStep':584} for _ in phases]
+        m['frames']=[{'nativeCaptureSha256':'a'*64,'detailFullFrame':{
+            'holdIndex':j,'holdCount':18,'phase':phase,'teachingFit':{},
+            'nativeSha256':('b' if phase=='close' else 'a')*64}}
+            for j,phase in enumerate(phases)]
+        self.assertEqual([v[3] for v in _fullframe_records(p,m,[584],c).values()],phases)
+        for i in range(18):
+            bad=copy.deepcopy(m)
+            del bad['frames'][i]['detailFullFrame']['teachingFit']
+            with self.subTest(i=i),self.assertRaises(ValueError):
+                _fullframe_records(p,bad,[584],c)
+        bad=copy.deepcopy(m)
+        bad['frames'][7]['detailFullFrame']['nativeSha256']='a'*64
+        with self.assertRaises(ValueError):_fullframe_records(p,bad,[584],c)
+        p['chapterView']['end']=587
+        with self.assertRaises(ValueError):_fullframe_records(p,m,[584],c)
+
+    def test_sofa_grid_clips_before_fitting(self):
+        from arachne_director_verify import _fitted_grid
+        self.assertEqual(_fitted_grid([[-10,0,1290,0],[0,-1,10,-1],[0,0,0,720]],1280,720),
+                         [[12,72,1036,72],[12,72,12,648]])
+
     def test_attempt_limits_are_independent_and_include_inset_retries(self):
         p,m,c=fixture()
         c[0].update(normalAttempts=48,fullframeAttempts=48,fallbackReason='native-inset-first-hit-unavailable')

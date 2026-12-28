@@ -178,6 +178,7 @@ if(captureHoldEnabled){
 await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-data'));
 // A fixed chapter view can reuse a native RGBA across many output frames.
 // Keep the first copy of each distinct raster, including existing hold keys.
+const sofaRailPolicy='n19-sofa-continuous-rail-v1';
 const chapterView=(!probeShots&&!holdAB)?director?.chapterView:null,chapterRasters=new Map();
 const exactAnchorEvidence=!probeShots&&!holdAB&&exactAnchorPolicy;
 if(chapterView||exactAnchorEvidence)await fs.mkdir(path.join(out,'native-chapter'));
@@ -361,7 +362,8 @@ async function compositeNative(row){
    manifest.detailCaptures.push(capture);detailCache.set(row.step,{capture,detail});
    if(capture.mode==='full-frame'){
     manifest.detailPresentation='whole-source inset ease or wide teaching rail followed by bounded full-frame native cut; original wide and independently captured current-prefix camera';
-    manifest.detailFullFrameTeachingPolicy=fullframeTeachingPolicy;
+    manifest.detailFullFrameTeachingPolicy=chapterView?.policy==='n19-dense-teaching-v1'&&row.step===584
+     ?sofaRailPolicy:fullframeTeachingPolicy;
    }
   }
   const cached=detailCache.get(row.step);
@@ -376,22 +378,24 @@ async function compositeNative(row){
   if(!tr)throw Error('Native detail transition missing from selected state '+row.step);
   if(cached.capture.mode==='full-frame'){
    // All wide PNGs are retained, including those not shown during close.
-   // Keep both original wide endpoints and the previous number of unscaled
-   // close samples. The intervening six WIDE frames form a teaching beat,
-   // using the existing dense rail and the entire wide source, never a crop.
+   // Keep the same shot timing. The sofa uses one fixed rail for both cameras.
    const phase=fullframeDetailPhaseForHold(tr.holdIndex,tr.holdCount),close=phase==='close';
    const facts=cached.capture;
-   if(close){displayNative=cached.detail;r.grid=facts.grid;r.anchors.active=facts.anchor.map((v,k)=>v*(k?scaleY:scaleX));f.active=i;f.op.title='局部实拍 · '+f.op.title;}
+   const continuous=manifest.detailFullFrameTeachingPolicy===sofaRailPolicy;
+   if(close){
+    displayNative=cached.detail;r.grid=facts.grid;r.anchors.active=facts.anchor.map((v,k)=>v*(k?scaleY:scaleX));f.active=i;
+    if(!continuous)f.op.title='局部实拍 · '+f.op.title;
+   }
    const currentAnchor=close?facts.anchor:row.anchor;
    detailFullFrame={holdIndex:tr.holdIndex,holdCount:tr.holdCount,phase,
     nativeSha256:close?facts.nativeSha256:nativeHash,rect:close?facts.rect:row.targetRect,anchor:currentAnchor,grid:r.grid};
-   if(phase==='teaching'){
+   if(phase==='teaching'||continuous){
     const t=denseHudContext,layoutWideFile='layout-wide/'+String(row.outputIndex).padStart(6,'0')+'.png';
-    displayNative=await fitFullNative(native,t);await writeEvidence(layoutWideFile,displayNative);
-    r.grid=fitContextGrid(r.grid,t);r.anchors.active=contextPoint(anchor,t);
+    displayNative=await fitFullNative(displayNative,t);await writeEvidence(layoutWideFile,displayNative);
+    r.grid=fitContextGrid(r.grid,t);r.anchors.active=contextPoint(close?facts.anchor:anchor,t);
     detailFullFrame.grid=r.grid;
     detailFullFrame.teachingFit={contextTransform:t,railRegion:denseHudRail,layoutWideFile,layoutWideSha256:sha(displayNative),
-     displayAnchor:r.anchors.active,displayTargetRect:contextRect(row.targetRect,t)};
+     displayAnchor:r.anchors.active,displayTargetRect:contextRect(detailFullFrame.rect,t)};
    }
    f.op.detail=currentAnchor?'':dim;
   }else{

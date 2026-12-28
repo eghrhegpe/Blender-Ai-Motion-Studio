@@ -79,6 +79,7 @@ def _expected_crop(rect,w,h,margin=1.16,portrait=False):
 DENSE_HUD_CONTEXT={"left":12,"top":72,"width":1024,"height":576}
 DENSE_HUD_RAIL=[1052,180,1256,666]
 FULLFRAME_TEACHING_POLICY='native-wide-teaching-rail-v1'
+SOFA_RAIL='n19-sofa-continuous-rail-v1'
 
 def _schedule_transition(j, count, w=1280, h=720, settled_width=832,base=None):
     """Independent editorial timing from real held states; no renderer imports."""
@@ -497,9 +498,25 @@ def _prefix_triangles(doc,steps,end):
         prefix.append(prefix[-1]+triangles)
     return prefix
 
+def _fitted_grid(lines,w,h):
+    """Clip source grid segments to the raster before mapping to the rail layout."""
+    x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
+    result=[]
+    for a,b,c,d in lines:
+        dx,dy=c-a,d-b
+        lo,hi=0.,1.
+        for p,q in ((-dx,a),(dx,w-a),(-dy,b),(dy,h-b)):
+            if p<0:lo=max(lo,q/p)
+            elif p>0:hi=min(hi,q/p)
+            elif q<0:break
+        else:
+            if lo<=hi:
+                result.append(_affine([a+lo*dx,b+lo*dy,a+hi*dx,b+hi*dy],x,y,cw/w,ch/h))
+    return result
+
+
 def _fullframe_records(plan,m,selected,captures):
-    """Temporal second-camera mode is a held observation, not an alternate
-    timeline. Four unmodified wide rows at each end; close only in the middle."""
+    """Bind each held observation to its original wide and close timing."""
     full={c['step']:c for c in captures if c.get('mode')=='full-frame'}
     require(all(c.get('mode') in (None,'full-frame') for c in captures),'unknown native detail mode')
     require(set(full)<=set(selected),'unrequested full-frame detail')
@@ -507,7 +524,11 @@ def _fullframe_records(plan,m,selected,captures):
         require(_bound_geometry(plan) and plan.get('semanticPolicy') in SEMANTIC_POLICIES,
                 'full-frame detail requires a verified semantic source chapter')
     teaching=m.get('detailFullFrameTeachingPolicy')
-    require(teaching in (None,FULLFRAME_TEACHING_POLICY),'unknown full-frame teaching policy')
+    require(teaching in (None,FULLFRAME_TEACHING_POLICY,SOFA_RAIL),'unknown full-frame teaching policy')
+    if teaching==SOFA_RAIL:
+        cut=plan.get('chapterView') or {}
+        require(cut.get('policy')=='n19-dense-teaching-v1' and (cut.get('start'),cut.get('end'))==(584,586)
+                and set(full)=={584},'continuous sofa rail outside registered chapter')
     require(teaching is None or bool(full),'unrequested full-frame teaching policy')
     wanted={}
     for st,c in full.items():
@@ -540,8 +561,9 @@ def _fullframe_records(plan,m,selected,captures):
                 'full-frame detail cannot include inset, fit, suppression or reveal')
         require(q.get('nativeSha256')==(c['nativeSha256'] if phase=='close' else f['nativeCaptureSha256']),
                 'full-frame detail displayed raw SHA mismatch')
-        require(('teachingFit' in q)==(phase=='teaching') and
-                (phase!='teaching' or isinstance(q['teachingFit'],dict)),
+        fitted=phase=='teaching' or teaching==SOFA_RAIL
+        require(('teachingFit' in q)==fitted and
+                (not fitted or isinstance(q['teachingFit'],dict)),
                 'full-frame teaching fit outside the verified teaching phase')
     return wanted
 
@@ -610,7 +632,7 @@ def _fullframe_pixels(raw,actual,rect,w,h,anchor=None,backed=False,header_end=17
 
 
 def _fullframe_teaching_layout(frame,i,render,original,raw,w,h):
-    """Bind the fitted native PNG to the entire original wide capture: no
+    """Bind the fitted native PNG to the entire original wide or close capture: no
     crop, hidden geometry, fabricated anchor, or altered source camera."""
     q=frame['detailFullFrame'];fit=q['teachingFit']
     require(set(fit)=={'contextTransform','railRegion','layoutWideFile','layoutWideSha256',
@@ -834,12 +856,16 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         original=render/raw_name;_raw_evidence(original,f['nativeCaptureSha256'],w,h,decode=False)
         if i in fullframe:
             c,j,count,phase=fullframe[i];q=f['detailFullFrame']
-            close=phase=='close';teaching=phase=='teaching'
+            close=phase=='close';teaching='teachingFit' in q
             original_raw=_raw_evidence(original,f['nativeCaptureSha256'],w,h)
             raw=full_raw[st] if close else original_raw
             rect=c['rect'] if close else _project_box(c['worldBounds'],f['actualCamera'],w,h)
             if close:
-                require(q.get('rect')==c['rect'] and q.get('anchor')==c['anchor'] and q.get('grid')==c.get('grid'),
+                grid_ok=q.get('grid')==c.get('grid')
+                if teaching:
+                    expected=_fitted_grid(c['grid'],w,h)
+                    grid_ok=len(expected)==len(q['grid']) and all(_same(a,b) for a,b in zip(expected,q['grid']))
+                require(q.get('rect')==c['rect'] and q.get('anchor')==c['anchor'] and grid_ok,
                         'full-frame detail display geometry differs from actual second camera')
                 magnifications.append(_fullframe_projection(c['worldBounds'],c,f['actualCamera'],w,h,first[st]['actualCamera']))
                 shown.add(st);shown_indices.append(i)
@@ -852,7 +878,8 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
                         'full-frame wide anchor differs from original native ray')
             actual_final=_raw_image(render/f['file'],w,h)
             if teaching:
-                raw,layout_path,ae,re=_fullframe_teaching_layout(f,i,render,original,original_raw,w,h)
+                source_path=render/c['file'] if close else original
+                raw,layout_path,ae,re=_fullframe_teaching_layout(f,i,render,source_path,raw,w,h)
                 rail_alpha_errors.append(ae);rail_rgb_errors.append(re)
                 x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
                 fitted_rect=_affine(rect,x,y,cw/w,ch/h)
@@ -1009,25 +1036,27 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
             'pinnedPlacement':[864,272],'sampleFrameIndices':sorted(set(transition_samples)),
             'scope':'editorial full-image affine and opacity; not a new moving native close camera'}
     if fullframe:
-        report['proofScope']='actual independent native detail evidence; temporal unscaled second-camera where required; selected representative states only'
+        report['proofScope']='actual independent native detail evidence; temporal second-camera with verified display geometry; selected representative states only'
         report['fullFrameObservation']={'steps':sorted(full_steps),'verifiedFrames':len(fullframe),
             'closeFrames':sum(v[3]=='close' for v in fullframe.values()),
-            'independentPrefixRayQueries':full_ray_count,'maxUnscaledCompositeRGBMAE':max(full_errors),
-            'maxNativeTargetRGBMAE':max(full_target_errors),'dimensionVisibleFrames':full_dimensions,
+            'independentPrefixRayQueries':full_ray_count,'maxUnscaledCompositeRGBMAE':max(full_errors,default=None),
+            'maxNativeTargetRGBMAE':max(full_target_errors,default=None),'dimensionVisibleFrames':full_dimensions,
             'dimensionSuppressedFrames':full_dimensions_suppressed,
             'sampleFrameIndices':sorted(set(full_samples)),
             'scope':'actual independent native second-camera raster; original wide precedes/follows; complete unchanged source timeline'}
         if m.get('detailFullFrameTeachingPolicy'):
-            require(rail_steps==full_steps and rail_operations==6*len(full_steps),
-                    'full-frame teaching rail missing contiguous original-wide operation/parameter beats')
-            report['fullFrameObservation']['teachingRail']={'policy':FULLFRAME_TEACHING_POLICY,
+            continuous=m['detailFullFrameTeachingPolicy']==SOFA_RAIL
+            beats=len(fullframe) if continuous else 6
+            require(rail_steps==full_steps and rail_operations==beats*len(full_steps),
+                    'full-frame teaching rail missing contiguous operation/parameter beats')
+            report['fullFrameObservation']['teachingRail']={'policy':m['detailFullFrameTeachingPolicy'],
                 'steps':sorted(rail_steps),'verifiedTeachingFrames':rail_operations,
-                'contiguousFramesPerStep':6,'secondsPerStep':6/plan['fps'],
+                'contiguousFramesPerStep':beats,'secondsPerStep':beats/plan['fps'],
                 'dimensionVisibleFrames':rail_operations,'operationVisibleFrames':rail_operations,
                 'maxFullSourceFitAlphaMAE':max(rail_alpha_errors),'maxFullSourceFitRGBMAE':max(rail_rgb_errors),
                 'maxFullSourceCompositeRGBMAE':max(rail_composite_errors),
                 'maxFittedTargetRGBMAE':max(rail_target_errors,default=None),
-                'scope':'actual full native wide resize plus verified original parameter and operation cards; close and endpoints unscaled'}
+                'scope':'complete wide and close rasters fitted to one continuous rail' if continuous else 'actual full native wide resize plus verified original parameter and operation cards; close and endpoints unscaled'}
     return report,list(dict.fromkeys(detail_paths+wide_paths)),shown_indices
 
 
@@ -1773,16 +1802,17 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
         if q:
             require(not f.get('hudFit'),'full-frame detail must not use dense fitting')
             c=next(c for c in m['detailCaptures'] if c['step']==st)
-            rel=c['file'] if q['phase']=='close' else q['teachingFit']['layoutWideFile'] if q['phase']=='teaching' else f['detailWideFile']
+            fitted='teachingFit' in q
+            rel=q['teachingFit']['layoutWideFile'] if fitted else c['file'] if q['phase']=='close' else f['detailWideFile']
             # Independent full-frame detail verification validates the whole
             # teaching fit and its strict card evidence. Dense summary uses
             # the actual displayed fit instead of the original unscaled PNG.
             with Image.open(render/rel) as raw,Image.open(render/f['file']) as comp:
-                visible=verify_dimension_popup({**f,'hudFit':True} if q['phase']=='teaching' else f,step,raw,comp,chapter_view=native_dims or q['phase']=='teaching',lamp=lamp)
+                visible=verify_dimension_popup({**f,'hudFit':True} if fitted else f,step,raw,comp,chapter_view=native_dims or fitted,lamp=lamp)
                 # Only explicitly registered full-frame steps may leave the
                 # unscaled endpoints and close shot clear. The independent
-                # detail proof checks every frame of the six-frame teaching fit.
-                unscaled=(cut.get('policy') in ('n19-dense-teaching-v1','n19-checkout-v1')
+                # detail proof checks every fitted frame.
+                unscaled=(not fitted and cut.get('policy') in ('n19-dense-teaching-v1','n19-checkout-v1')
                           and st in cut.get('fullframeTeachingSteps',()) and q.get('phase') in ('wide','close'))
                 if registered and r['representative'] and not unscaled:
                     require(visible,'dense representative dimension popup missing')
