@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil, re
 from arachne_v8_bundle import source,video_probe,require,sha
-from arachne_director_plan import RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
+from arachne_director_plan import CHECKOUT_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -1079,7 +1079,7 @@ def _enclosed_step(cut):
 
 def _enclosed_parts(cut):
     if cut and 'enclosedParts' in cut:
-        require(cut==RUG_VIEW,'unregistered enclosed parts')
+        require(cut in (RUG_VIEW,CHECKOUT_VIEW),'unregistered enclosed parts')
         return {p['step']:p for p in cut['enclosedParts']}
     step=_enclosed_step(cut)
     return {} if step is None else {step:{**cut['enclosed'],'label':'咖啡液面 · 杯内遮挡'}}
@@ -1103,6 +1103,10 @@ def _verify_kernel_contact(shell,vertices,normals,offsets,points,eye,part):
     margin=-float(distances.max())
     touch=distances>=-1e-10
     touched=touch.any(axis=1)
+    if part['contact']=='interior':
+        require(margin>1e-6,'target not strictly inside enclosure kernel')
+        return {'step':part['step'],'container':part['container'],'vertices':len(points),
+                'contact':part['contact'],'kernelMarginMeters':round(margin,9),'touchingVertices':0}
     # This registered stripe has four lower corners inside, and only its
     # four upper corners can coincide with the rug's horizontal top plane.
     require(part['contact']=='flush' and margin>=-1e-10 and len(points)==8 and touched.sum()==4
@@ -1652,7 +1656,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     expected_profile={'policy':'dense-native-hud-fit-v1','sourceFrame':0,'sourceFile':origin_path,
         'sourceSha256':first['nativeCaptureSha256'],'alphaCoverage':profile.get('alphaCoverage'),
         'threshold':.95,'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL}
-    if registered and cut['policy'] in ('n19-window-rail-v1','n19-rug-plant-stool-v1'):
+    if registered and cut['policy'] in ('n19-window-rail-v1','n19-rug-plant-stool-v1','n19-checkout-v1'):
         expected_profile['coverageRegion']=DENSE_HUD_RAIL
     if storage:
         expected_profile['rawStorage']=storage
@@ -1688,7 +1692,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
                 # Only explicitly registered full-frame steps may leave the
                 # unscaled endpoints and close shot clear. The independent
                 # detail proof checks every frame of the six-frame teaching fit.
-                unscaled=(cut.get('policy')=='n19-dense-teaching-v1'
+                unscaled=(cut.get('policy') in ('n19-dense-teaching-v1','n19-checkout-v1')
                           and st in cut.get('fullframeTeachingSteps',()) and q.get('phase') in ('wide','close'))
                 if registered and r['representative'] and not unscaled:
                     require(visible,'dense representative dimension popup missing')
@@ -2011,7 +2015,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if cut:
         report['chapterView']={**cut,'nativeAnchorFrames':cut_captures,'independentRayQueries':len(checked),
                                'distinctNativeRasters':len(cut_paths),'opaqueAnchorFrames':len(cut_targets),
-                               'dimensionVisibleFrames':len(cut_targets)+enclosed_frames,
+                               'dimensionVisibleFrames':(dense_report['dimensionVisibleFrames'] if cut==CHECKOUT_VIEW
+                                                         else len(cut_targets)+enclosed_frames),
                                'pixelFirstHitSteps':sorted(cut_steps)}
         if enclosures:
             report['chapterView']['enclosedDimensionFrames']=enclosed_frames

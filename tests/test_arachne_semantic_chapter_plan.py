@@ -62,6 +62,39 @@ def cells_fixture(cells, *, bad=False, context=1):
 
 
 class SemanticChapterTests(unittest.TestCase):
+    def test_checkout_shots_and_hidden_brass_are_bound_to_the_registered_source(self):
+        from arachne_director_plan import chapter_view_step
+        targets=((686,[1.88,.64,-1.18]),(696,[1.78,.54,-1.16]),(699,[2.06,1.19,-1.08]),
+                 (702,[2.06,1.29,-.98]),(737,[1.66,1.16,-1.22]),(742,[2.35,1.29,-1.31]))
+        def target(i):
+            return next(t for last,t in targets if i<=last)
+        cells=[([.02,.02,.02],[0,.1,0],1,'wood') for _ in range(653)]
+        cells+=[([.02,.02,.02],target(i),2,'wood') for i in range(654,743)]
+        spec,glb,proof=cells_fixture(cells,context=653)
+        spec['scene']=proof['scene']='n19'
+        def build(end=742):
+            return make_span(spec,glb,proof,654,end,fps=2,semantic_policy=SEMANTIC_POLICY)
+        original=build()
+        self.assertNotIn('chapterView',original)
+        with patch('arachne_director_plan.N19_BOOKSHOP_GLB',proof['glbSha256']):
+            plan=build()
+            verify_teaching_plan(spec,plan,glb,proof)
+            with self.assertRaisesRegex(ValueError,'complete archived chapter'):build(741)
+            cut=plan['chapterView']
+            self.assertEqual(cut['policy'],'n19-checkout-v1')
+            self.assertEqual(cut['fullframeTeachingSteps'],[654])
+            self.assertEqual([i for i in range(654,743) if not chapter_view_step(cut,i)],[659,660])
+            self.assertEqual(plan['sourceGroup'],original['sourceGroup'])
+            for r in plan['frames']:
+                self.assertEqual(r['camera']['target'],target(r['sourceStep']))
+            for change in ('enclosed','teaching','camera'):
+                altered=copy.deepcopy(plan)
+                if change=='enclosed':altered['chapterView']['enclosedParts'][1]['container']=657
+                if change=='teaching':altered['chapterView']['fullframeTeachingSteps'].append(655)
+                if change=='camera':altered['frames'][-1]['camera']['eye'][0]+=.01
+                with self.subTest(change=change),self.assertRaises(ValueError):
+                    verify_teaching_plan(spec,altered,glb,proof)
+
     def test_final_chapter_preserves_opening_detail_then_frames_rug_plant_and_stool(self):
         from arachne_director_plan import chapter_view_step
         targets=((778,[.02,.015,1.05]),(822,[2.47,.7,.18]),(829,[1.78,.3,-.42]))

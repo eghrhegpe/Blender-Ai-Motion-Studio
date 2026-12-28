@@ -49,20 +49,24 @@ test('trial-table dense HUD covers the complete chapter including 562–582', ()
   assert.equal(usesDenseChapterHud(null, 562), false);
 });
 
-test('rug keeps its flush stripe unmarked and pixel-checks every visible representative', async () => {
-  const cut = { policy: 'n19-rug-plant-stool-v1', start: 743, end: 829, cameraStart: 744,
-    enclosedParts: [{ step: 746, container: 743, contact: 'flush', label: '地毯内纹 · 底布齐平' }] };
-  for (let n = 743; n <= 829; n++) {
+for (const cut of [
+  { policy: 'n19-checkout-v1', start: 654, end: 742, fullframeTeachingSteps: [654],
+    enclosedParts: [{ step: 659, container: 658, contact: 'interior', label: '黄铜前缘 · 台面内藏' },
+                    { step: 660, container: 658, contact: 'interior', label: '黄铜侧缘 · 台面内藏' }] },
+  { policy: 'n19-rug-plant-stool-v1', start: 743, end: 829, cameraStart: 744,
+    enclosedParts: [{ step: 746, container: 743, contact: 'flush', label: '地毯内纹 · 底布齐平' }] },
+]) test(cut.policy + ' leaves hidden parts unmarked and pixel-checks visible representatives', async () => {
+  for (let n = cut.start; n <= cut.end; n++) {
     assert.equal(usesDenseChapterHud(cut, n), true);
     const f = load({ cut, probeShots: true });
-    if (n === 746) {
+    if (cut.enclosedParts.some(part => part.step === n)) {
       assert.deepEqual(await f.run(n), { anchor: null, legacyAnchor: null, anchorMethod: null });
       assert.deepEqual(f.calls.grid, []);
     } else {
       assert.equal((await f.run(n)).anchorMethod, 'chapter-view-pixel-first-hit-v1');
     }
   }
-  for (const n of [742, 830]) assert.equal(usesDenseChapterHud(cut, n), false);
+  for (const n of [cut.start - 1, cut.end + 1]) assert.equal(usesDenseChapterHud(cut, n), false);
 });
 
 test('lamp-underside dense HUD covers its complete chapter and leaves fixed pixels unchanged', async () => {

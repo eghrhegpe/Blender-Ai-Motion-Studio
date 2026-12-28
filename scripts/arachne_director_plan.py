@@ -2,6 +2,7 @@
 The existing Arachne camera packer can consume the camera fields unchanged.
 """
 import math, json,sys,hashlib
+from copy import deepcopy
 from pathlib import Path
 from arachne_director_semantics import derive
 def lerp(a,b,u):return a+(b-a)*u
@@ -255,6 +256,10 @@ N20_CLOCKSHOP_GLB='9193f0670a84a8672f22afafcba1edc27dd8d3e5b62095b15d115fd6b3576
 # The other steps have their own verified second-camera detail sequence.
 N19_TEACHING_RANGES={(179,181):(180,181),(253,254):(254,254),(584,586):(585,585)}
 
+CHECKOUT_VIEW={'policy':'n19-checkout-v1','start':654,'end':742,'fullframeTeachingSteps':[654],
+               'enclosedParts':[{'step':659,'container':658,'label':'黄铜前缘 · 台面内藏','contact':'interior'},
+                                {'step':660,'container':658,'label':'黄铜侧缘 · 台面内藏','contact':'interior'}]}
+
 RUG_VIEW={'policy':'n19-rug-plant-stool-v1','start':743,'end':829,'cameraStart':744,
           'enclosedParts':[{'step':746,'container':743,'label':'地毯内纹 · 底布齐平','contact':'flush'}]}
 
@@ -264,8 +269,16 @@ def _registered_chapter_view(proof,start,end,center):
  if key[:2]==('n19',N19_BOOKSHOP_GLB) and (start,end) in ((8,105),(182,252)):
   return ({'policy':'n19-original-pixels-v1','start':start,'end':end},[],
           'registered pixel-center anchors with original cameras and schedule')
+ if key==('n19',N19_BOOKSHOP_GLB,654,742):
+  return (deepcopy(CHECKOUT_VIEW),
+          [(686,[2.98,2.33,-3.86],[1.88,0.64,-1.18]),
+           (696,[1.14,1.32,1.24],[1.78,0.54,-1.16]),
+           (699,[1.55,1.85,-2.26],[2.06,1.19,-1.08]),
+           (702,[1.71,1.63,0.04],[2.06,1.29,-0.98]),
+           (737,[1.83,2.24,-2.66],[1.66,1.16,-1.22]),
+           (742,[1.55,1.16,-2.13],[2.35,1.29,-1.31])],
+          'registered checkout cabinet, drawers, displays, counter and lamp shots with full native prefix')
  if key==('n19',N19_BOOKSHOP_GLB,743,829):
-  from copy import deepcopy
   return (deepcopy(RUG_VIEW),
           [(778,[0.31,2.45,0.24],[0.02,0.015,1.05]),
            (822,[0.11,1.55,2.06],[2.47,0.7,0.18]),
@@ -309,7 +322,7 @@ def _registered_chapter_view(proof,start,end,center):
           'registered clock dial and counterweight cuts with full native prefix')
 
 def dense_chapter_view(cut):
- return bool(cut and cut.get('policy') in ('n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
+ return bool(cut and cut.get('policy') in ('n19-checkout-v1','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and

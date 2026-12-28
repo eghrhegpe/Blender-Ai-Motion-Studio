@@ -11,13 +11,13 @@ const end = source.indexOf('const restoreStart=', start);
 assert(start >= 0 && end > start, 'missing native detail readback loop');
 const loop = new vm.Script('(async()=>{' + source.slice(start, end) + 'return captured;})()');
 
-function render(candidates, retry, { alternates = [], fullframe = [] } = {}) {
+function render(candidates, retry, { alternates = [], fullframe = [], chapterView } = {}) {
   const wide = { id: 'wide' }, worldBounds = [[0, 0, 0], [1, 1, 1]];
   const wideCameras = [wide], heldFrames = [{ camera: wide }], fullframeWide = [wide, { id: 'exit' }];
   const moves = [], captures = [], nearPlanes = [], records = [];
   let current = wide, captured = false, now = 0;
   const result = loop.runInNewContext({
-    shot: { camera: wide }, wideCameras, heldFrames, worldBounds, width: 1280, height: 720,
+    director: { chapterView }, shot: { camera: wide }, wideCameras, heldFrames, worldBounds, width: 1280, height: 720,
     n: 1, name: 'lamp', names: ['lamp'], box: {}, clip: {}, triangles: 2, triangleCount: () => 2,
     performance: { now: () => now }, record: (...args) => records.push(args), packCamera: c => c, checkCamera: assert.strictEqual,
     observed: () => ({ camera: captured ? { ...current, ...current.measured } : current, byName: new Map([['lamp', []]]) }),
@@ -56,6 +56,13 @@ function render(candidates, retry, { alternates = [], fullframe = [] } = {}) {
   });
   return { result, moves, captures, nearPlanes, records };
 }
+
+test('checkout inset requires an exact pixel even if a projected vertex looks valid', async () => {
+  for (const policy of ['n19-checkout-v1', 'n19-reading-corner-v1', undefined]) {
+    const r = render([{ id: 'clear' }], () => null, { chapterView: { policy } });
+    assert.deepEqual((await r.result).anchor, policy === 'n19-checkout-v1' ? [2.5, 3.5] : [2, 3]);
+  }
+});
 
 const clipped = { id: 'close', clipped: true, near: 0.33 };
 test('rechecks a moving near plane and restores the wide camera after capture', async () => {

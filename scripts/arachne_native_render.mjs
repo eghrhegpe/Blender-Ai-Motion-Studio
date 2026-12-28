@@ -319,7 +319,7 @@ async function compositeNative(row){
  // per-frame popup failures. This avoids jumps between wide/growth/held rows.
  // Keep this proof-only until a full actual chapter passes independent checks.
  if((captureHold||usesDenseChapterHud(chapterView,i+1))&&row.outputIndex===1&&!visibilityClose){
-  const coverageRegion=['n19-window-rail-v1','n19-rug-plant-stool-v1'].includes(chapterView?.policy)?denseHudRail:undefined;
+  const coverageRegion=['n19-window-rail-v1','n19-rug-plant-stool-v1','n19-checkout-v1'].includes(chapterView?.policy)?denseHudRail:undefined;
   const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height,coverageRegion);
   if(coverage>=.95){
    denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:detailSteps.includes(i+1)?'native-wide/000001.png':row.rawHoldFile??'hud-fit-raw/000001.png',sourceSha256:nativeHash,rawStorage:'reuse-held-native-v1',
@@ -794,7 +794,7 @@ try{
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
     if(!shot.representative||!name||cut?.enclosedParts?.some(p=>p.step===n))return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
+    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-checkout-v1','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
      (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.
@@ -1010,12 +1010,14 @@ try{
       let captured,normalAttempts=0,fullframeAttempts=0;
       const tried=new Set(),rejected={projection:0,firstHit:0,magnification:0,postCapture:0};
       function prefixOK(o){return o.byName.size===n&&names.slice(0,n).every(v=>o.byName.has(v))&&triangleCount(o)===triangles;}
+      // A rounded vertex on the checkout lamp can land on a different mesh.
+      const pixelInset=director?.chapterView?.policy==='n19-checkout-v1';
       function anchorFor(o,rect,fullframe=false){
        // Prefer exact pixel-center first hit for the full-frame capture.
        // Keep proven older detail path unchanged, but when a sparse vertex
        // sample misses the exposed patch try the actual projected grid.
        const exact=()=>verifiedProjectedGridAnchor(THREE,o,o.byName.get(name)||[],rect,width,height,true);
-       return fullframe?exact():verifiedAnchor(o,name)||exact();
+       return fullframe||pixelInset?exact():verifiedAnchor(o,name)||exact();
       }
       async function tryCandidates(list,mode,comparisonWide=wideCameras){
        const fullframe=mode==='full-frame';
@@ -1050,7 +1052,7 @@ try{
         if(!await window.checkDetailProjection(rect,worldBounds,width,height,comparisonWide,mode)){rejected.postCapture++;record('discardedDetailCaptureSyncMs',detailMs);continue;}
         let detailAnchor=anchorFor(detailOb,rect,fullframe);
         let anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
-        if(!fullframe&&(!detailAnchor||!anchorAlpha)){
+        if(!fullframe&&!pixelInset&&(!detailAnchor||!anchorAlpha)){
          detailAnchor=verifiedProjectedGridAnchor(THREE,detailOb,detailOb.byName.get(name)||[],rect,width,height,true);
          anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
         }

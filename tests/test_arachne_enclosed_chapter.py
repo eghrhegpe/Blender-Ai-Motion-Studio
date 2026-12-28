@@ -78,6 +78,34 @@ class EnclosedChapterTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'camera inside'):
             self.verify()
 
+    def checkout(self, step, name):
+        from copy import deepcopy
+        from arachne_director_plan import CHECKOUT_VIEW
+        self.cut = deepcopy(CHECKOUT_VIEW)
+        self.steps[:4] = 658
+        self.frame['step'] = self.steps[-1] = step
+        self.frame['hud']['popups'][0]['compact']['titleLines'] = [name, '台面内藏', '尺寸']
+
+    def test_checkout_edges_must_be_strictly_inside_and_named_individually(self):
+        for step, name in ((659, '黄铜前缘'), (660, '黄铜侧缘')):
+            self.checkout(step, name)
+            self.assertEqual(self.verify(), dict(step=step, container=658, vertices=3, contact='interior',
+                                                 kernelMarginMeters=.1, touchingVertices=0))
+        self.checkout(660, '黄铜前缘')
+        with self.assertRaisesRegex(ValueError, 'hidden target'):
+            self.verify()
+        self.checkout(659, '黄铜前缘')
+        self.cut['enclosedParts'][0]['contact'] = 'flush'
+        with self.assertRaisesRegex(ValueError, 'unregistered'):
+            self.verify()
+
+    def test_checkout_rejects_surface_contact_and_unresolved_clearance(self):
+        self.checkout(659, '黄铜前缘')
+        for clearance in (0., 1e-7, -.01):
+            self.tri[-1, 0, 0] = clearance
+            with self.subTest(clearance=clearance), self.assertRaisesRegex(ValueError, 'strictly inside'):
+                self.verify()
+
     def test_inside_opaque_outward_tetrahedron(self):
         self.assertEqual(self.verify(), dict(step=642, container=640, vertices=3, minClearanceMeters=.1))
 
