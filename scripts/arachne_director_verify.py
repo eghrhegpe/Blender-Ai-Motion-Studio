@@ -2046,18 +2046,18 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     anchors=0;anchored_steps=set();representative_steps={r["sourceStep"] for r in rows if r["representative"]};states=set();actual_cameras=[]
     for i,(r,f) in enumerate(zip(rows,m['frames'],strict=True)):
         st=r['sourceStep'];require(start<=st<=end,'source frame outside claimed rendered span');s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
-        require(r['frame']==f['outputFrame']==i and f['file']==f'frames/{i+1:06d}.png','frame identity')
+        require(r['frame']==f['outputFrame']==i and f['file']==f'frames/{i+1:06d}.png',f'frame identity at output frame {i}')
         if interval_fields:
             require(type(f.get('startFrame')) is int and type(f.get('endFrame')) is int
                     and (f['startFrame'],f['endFrame'])==(i*factor,(i+1)*factor),
                     'native capture encoded interval differs from verified plan')
-        require(f['step']==f['visible']==st and f['node']==s['node'] and f['name']==s['name'] and not f['glassApplied'] and f['hasHistoricalKeys'] is False,'native source identity mismatch')
+        require(f['step']==f['visible']==st and f['node']==s['node'] and f['name']==s['name'] and not f['glassApplied'] and f['hasHistoricalKeys'] is False,f'native source identity mismatch at output frame {i}')
         if exact:verify_glass_frame(data,f)
         _verify_readable_part_alias(f,s)
         _verify_narrow_part(f,s)
         if _bound_geometry(plan):require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
-        require(file.is_file() and sha(file)==f['sha256'],'capture digest mismatch')
-        raw=file.read_bytes()[:24];require(raw[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',raw[16:24])==(w,h),'PNG dimensions')
+        require(file.is_file() and sha(file)==f['sha256'],f'capture digest mismatch at output frame {i}')
+        raw=file.read_bytes()[:24];require(raw[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',raw[16:24])==(w,h),f'PNG dimensions at output frame {i}')
         key=hold['rows'][i]['nativeCapturePlanFrame'] if hold else i
         a=f['effectiveCamera'] if hold else f['actualCamera'];c=rows[key]['camera']
         if not hold or f['captureKind']=='native-capture':actual_cameras.append(a)
@@ -2124,8 +2124,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     actual=subprocess.check_output(['ffmpeg','-v','error','-threads','1','-i',str(video),'-vf',f'scale={thumb_w}:{thumb_h}:flags=area','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'])
     ref=subprocess.check_output(['ffmpeg','-v','error','-threads','1','-framerate',str(plan['fps']),'-start_number','1','-i',str(render/'frames/%06d.png'),'-frames:v',str(n),'-vf',f'scale={thumb_w}:{thumb_h}:flags=area','-f','rawvideo','-pix_fmt','rgb24','-'])
     k=thumb_w*thumb_h*3;require(len(ref)==n*k and len(actual)==enc*k,'sample count')
-    worst=max(sum(abs(a-b) for a,b in zip(actual[i*k:(i+1)*k],ref[(i//factor)*k:(i//factor+1)*k]))/k for i in range(enc))
-    require(worst<=6,f'encoded/capture thumbnail parity {worst:.3f}')
+    worst,encoded_index=max((sum(abs(a-b) for a,b in zip(actual[i*k:(i+1)*k],ref[(i//factor)*k:(i//factor+1)*k]))/k,i) for i in range(enc))
+    require(worst<=6,f'encoded/capture thumbnail parity {worst:.3f} at output frame {encoded_index//factor}')
     out.mkdir(parents=True,exist_ok=False)
     keep=[0,n-1]+[next(i for i,r in enumerate(rows) if r['sourceStep']==st) for st in _group_representatives(plan)]
     if detail_report:

@@ -21,6 +21,10 @@ class Task:
     args: list
     categories: tuple = ("test",)
     receipt: str = ""
+    incremental: bool = False
+
+    def option(self, flag):
+        return Path(self.args[self.args.index(flag) + 1])
 
 
 def plan(a, evidence):
@@ -40,11 +44,13 @@ def plan(a, evidence):
         if a.all or not a.render:
             yield Task("L3-lessons", ["tests/test_lessons.py"], ("render", "video"))
         if a.render:
-            args = ["scripts/arachne_director_verify.py", "--input", a.input,
-                    "--render", a.render, "--out", str(evidence / "preview")]
-            if a.v8_dir:
-                args.extend(["--v8-dir", a.v8_dir])
-            yield Task("L3-preview", args, ("render", "video"), "preview")
+            for chapter in a.chapters:
+                name = "preview" + ("-" + chapter if chapter else "")
+                args = ["scripts/arachne_director_verify.py", "--input", str(Path(a.input) / chapter),
+                        "--render", str(Path(a.render) / chapter), "--out", str(evidence / name)]
+                if a.v8_dir:
+                    args.extend(["--v8-dir", a.v8_dir])
+                yield Task("L3-" + name, args, ("render", "video"), "preview", a.incremental)
     if a.all or a.tier == "L4":
         yield Task("L4-browser", ["-c", "import run_tests; raise SystemExit(0 if run_tests.browser_smoke(course_only=True) else 1)"])
 
@@ -64,11 +70,35 @@ def inspect_receipt(task, evidence, row):
             return "fail"
         return "warn" if "warn" in states else "pass"
     if task.receipt == "preview":
-        data = json.loads((evidence / "preview/preview-proof.json").read_text(encoding="utf-8"))
+        proof = task.option("--out") / "preview-proof.json"
+        row["proof"] = str(proof.relative_to(ROOT))
+        data = json.loads(proof.read_text(encoding="utf-8"))
         row["preview"] = {k: data[k] for k in ("encodedFrames", "verifiedAnchorFrames", "video")}
         if data["status"] != "passed":
             return "fail"
     return "pass"
+
+
+def preview_key(task):
+    import shutil
+    from verify_cache import content_key, _file_digest
+    from importlib.metadata import version, PackageNotFoundError
+    try:
+        pillow = version("Pillow")
+    except PackageNotFoundError:
+        pillow = None
+    deps = [task.name, sys.version, pillow]
+    for name in ("ffmpeg", "ffprobe", "node"):
+        binary = shutil.which(name)
+        deps.append(_file_digest(binary) if binary else None)
+    for path in sorted((ROOT / "scripts").glob("arachne_*.py")):
+        deps.extend((path.name, _file_digest(path)))
+    v8 = task.option("--v8-dir") if "--v8-dir" in task.args else None
+    if v8 and shutil.which("node"):
+        sharp = subprocess.run(["node", "-p", "JSON.stringify(require('sharp').versions)"],
+                               cwd=ROOT, capture_output=True)
+        deps.extend((sharp.returncode, sharp.stdout))
+    return content_key(ROOT / task.args[0], task.option("--input"), task.option("--render"), v8, deps)
 
 
 def execute(task, run, command):
@@ -77,14 +107,32 @@ def execute(task, run, command):
     start = time.monotonic()
     with log.open("wb") as stream:
         try:
-            p = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
-                               env=dict(os.environ, PYTHONUTF8="1", PYTHONOPTIMIZE="0"))
-            row["exit"] = p.returncode
-            if p.returncode == 0 or (task.receipt == "runner" and (run / "evidence/runner.json").exists()):
-                status = inspect_receipt(task, run / "evidence", row)
-                if p.returncode == 0:
-                    row["status"] = status
+            hit = False
+            if task.incremental:
+                from verify_cache import reuse, store
+                cache = OUT / "cache"
+                dest = task.option("--out")
+                key = row["key"] = preview_key(task)
+                hit = reuse(cache, key, dest) is not None
+                row["cache"] = "hit" if hit else "miss"
+            if hit:
+                stream.write(f"Reused {key}\n".encode())
+                row["status"] = inspect_receipt(task, run / "evidence", row)
+            else:
+                p = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
+                                   env=dict(os.environ, PYTHONUTF8="1", PYTHONOPTIMIZE="0"))
+                row["exit"] = p.returncode
+                if p.returncode == 0 or (task.receipt == "runner" and (run / "evidence/runner.json").exists()):
+                    status = inspect_receipt(task, run / "evidence", row)
+                    if p.returncode == 0:
+                        row["status"] = status
+            if task.incremental and row["status"] == "pass":
+                if key != preview_key(task):
+                    raise ValueError("Preview inputs changed during verification")
+                if not hit and not store(cache, key, dest):
+                    raise ValueError("Incomplete preview checksums")
         except (OSError, ValueError, KeyError, TypeError) as exc:
+            row["status"] = "fail"
             stream.write(f"\n{exc}\n".encode())
     row["seconds"] = round(time.monotonic() - start, 3)
     if task.receipt == "runner":
@@ -92,6 +140,14 @@ def execute(task, run, command):
             row["skips"] = [line.decode("utf-8", "replace").strip() for line in stream
                             if line.startswith(b"OK (skipped=")]
     if row["status"] == "fail":
+        if task.receipt == "preview":
+            from verify_frames import collect_failed_frames
+            folder = run / "evidence" / (task.name + "-failures")
+            try:
+                names = collect_failed_frames(log, task.option("--render"), folder)
+                row["frames"] = [str((folder / name).relative_to(ROOT)) for name in names]
+            except OSError as exc:
+                row["frame_error"] = str(exc)
         with log.open("rb") as stream:
             stream.seek(max(0, log.stat().st_size - 1600))
             tail = stream.read().decode("utf-8", "replace").strip().splitlines()
@@ -125,6 +181,12 @@ def publish(run, rows, tasks, commands):
     lines = [f"# {status.upper()} · {run.name}", "", f"Directory: {run.relative_to(ROOT)}"]
     for r in rows:
         lines.append(f"- {r['name']} **{r['status']}** {r['seconds']}s — {r['log']}")
+        if r.get("cache"):
+            lines.append("  Cache: " + r["cache"])
+        if "frame_error" in r:
+            lines.append("  Extraction failed: " + r["frame_error"])
+        for frame in r.get("frames", []):
+            lines.append("  Failure frame: " + frame)
         if r.get("domains"):
             lines.append("  Scope: " + ", ".join(r["domains"]))
         if "suites" in r:
@@ -135,7 +197,7 @@ def publish(run, rows, tasks, commands):
         if "preview" in r:
             d = r["preview"]
             lines.append(f"  Frames: {d['encodedFrames']}, anchors: {d['verifiedAnchorFrames']} "
-                         "(evidence/preview/preview-proof.json)")
+                         f"({r['proof']})")
         for error in r.get("errors", []):
             lines.append(f"  - {error}")
         if r.get("tail"):
@@ -160,6 +222,10 @@ def main():
     mode.add_argument("--tier", choices=TIERS)
     mode.add_argument("--all", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--chapter", action="append", help="select a chapter subdirectory (repeatable)")
+    group.add_argument("--chapters", action="store_true", help="discover all chapter subdirectories")
+    parser.add_argument("--incremental", action="store_true", help="reuse matching successful preview checks")
     parser.add_argument("--input")
     parser.add_argument("--render")
     parser.add_argument("--v8-dir")
@@ -167,6 +233,16 @@ def main():
     if any((a.input, a.render, a.v8_dir)) and not (
             a.input and a.render and (a.all or a.tier == "L3")):
         parser.error("--input and --render require each other and L3 or --all")
+    if (a.chapter or a.chapters or a.incremental) and not a.render:
+        parser.error("chapter selection and incremental checks require preview inputs")
+    if a.chapter or a.chapters:
+        from verify_chapter import chapters
+        try:
+            a.chapters = chapters(a.chapter, a.input, a.render)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+    else:
+        a.chapters = [""]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run = OUT / "runs" / (stamp + "-" + uuid.uuid4().hex[:10])
     evidence = run / "evidence"
@@ -191,7 +267,7 @@ def main():
         row = execute(t, run, commands[t.name])
         rows.append(row)
         print(t.name, row["status"], row["seconds"], "s", flush=True)
-        if row["status"] == "fail":
+        if row["status"] == "fail" and t.receipt != "preview":
             break
     status = publish(run, rows, tasks, commands)
     print(status, "build/verification/latest.md", run.name)

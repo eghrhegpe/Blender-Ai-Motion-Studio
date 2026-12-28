@@ -173,6 +173,18 @@ python tools/verify.py --tier L3 --input build/scene --render build/clip --v8-di
 
 复核使用已有帧和视频，不重新渲染，也不证明这些帧来自最新代码。可以给 `--all` 附加同一组参数，额外检查指定片段。自动检查通过后仍需人工查看遮挡、字幕节奏和跟练效果。
 
+### 按章节增量复核
+
+将各章放在同名子目录，例如输入端有 `plans/n19/camera-plan.json`，渲染端有 `renders/n19/frame-manifest.json` 和对应帧、视频。两个根目录只放待验证的章节目录。需要 V8 背景的片段还需在仓库根目录能用 Node 加载 `sharp`。
+
+```bash
+python tools/verify.py --tier L3 --input plans --render renders --chapters --incremental --v8-dir /path/to/v8
+```
+
+- `--chapters` 取两端子目录的并集。换成 `--chapter n19 --chapter n20` 仅检查指定章节。空选择、缺少配对文件或计划摘要不匹配会在启动前报错。复核过程中某一章失败仍会检查其余章节。
+- `--incremental` 也适用于原来的单片段命令。它在 `build/verification/cache/` 保存通过的预览凭据，按章节、输入与渲染目录内容、V8 文件、验证脚本和工具环境区分。命中时校验 SHA256SUMS 后复制到本次报告。省略该参数强制重新复核。缓存仅用于本机迭代，清理缓存后下次重新验证。
+- 当失败日志给出输出帧号时，摘要链接到本次 evidence 下最多 3 张对应的现有 PNG。输出索引从 0 开始，文件编号从 1 开始。缺帧或没有定位信息的错误请看日志。
+
 每次执行保留 `build/verification/runs/<id>/`。manifest.json 记录命令，timings.json 记录耗时，test-results.json、render-results.json、video-results.json 按类别索引检查。空列表表示未执行该类检查。完整输出和原始凭据分别在 logs/ 和 evidence/。
 
 ## 三、构建、发布与维护
