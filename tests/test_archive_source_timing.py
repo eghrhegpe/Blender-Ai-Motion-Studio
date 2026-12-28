@@ -28,6 +28,63 @@ class ExistingMaterial(unittest.TestCase):
                 mod.existing_material_color(op,old,changed,{0})
 
 
+    def test_partial_existing_material_preserves_exact_selected_triangle_and_vertex_channels(self):
+        import struct
+
+        # Minimal indexed GLB binary: every fragment shares all typed
+        # vertex channels, with two independently selectable logical faces.
+        def fixture(split=False):
+            payload=bytearray()
+            accessors=[];views=[]
+            def attr(values,components=1,component=5125,extras=None):
+                byte=struct.pack('<'+('f' if component==5126 else 'I')*len(values),*values)
+                views.append({'buffer':0,'byteOffset':len(payload),'byteLength':len(byte)})
+                payload.extend(byte)
+                a={'bufferView':len(views)-1,'count':len(values)//components,
+                   'type':{1:'SCALAR',2:'VEC2',3:'VEC3'}[components],'componentType':component}
+                if extras is not None:a['extras']=extras
+                accessors.append(a)
+                return len(accessors)-1
+            pos=attr([0,0,0,1,0,0,0,1,0,1,1,0],3,5126,{'arachneVertexGroups':[0,1,2,3]})
+            norm=attr([0,0,1]*4,3,5126)
+            uv=attr([0,0,1,0,0,1,1,1],2,5126)
+            attrs={'POSITION':pos,'NORMAL':norm,'TEXCOORD_0':uv}
+            def primitive(ix,mi,groups):
+                return {'indices':attr(ix),'attributes':dict(attrs),'material':mi,
+                        'extras':{'arachneFaceGroups':groups}}
+            if split:
+                prim=[primitive([1,3,2],0,[0]),primitive([1,2,0],1,[0])]
+            else:
+                prim=[primitive([0,1,2,1,3,2],0,[3,4])]
+            mat={'name':'paint','pbrMetallicRoughness':{'baseColorFactor':[.013702083043526807,.03954623527052923,.08437621153575764,1]}}
+            return {'materials':[{'name':'untouched'},mat],'nodes':[{'mesh':0}],
+                    'meshes':[{'primitives':prim}],'accessors':accessors,'bufferViews':views},bytes(8)+payload
+
+        before,bb=fixture();after,ab=fixture(True)
+        op={'type':'assignMaterial','mode':'existing','name':'paint','node':0,
+            'parts':[{'primitive':0,'selected':[0]}]}
+        def verify(o=op,a=after,binary=ab,start=before):
+            return mod.existing_material_color(o,start,a,{0},face_binary=(bb,binary))
+        self.assertEqual(verify(),'#1F3852')
+        wrong=copy.deepcopy(after)
+        wrong['meshes'][0]['primitives'][0]['material']=1
+        wrong['meshes'][0]['primitives'][1]['material']=0
+        changed_uv=bytearray(ab); view=after['bufferViews'][after['accessors'][2]['bufferView']]
+        struct.pack_into('<f',changed_uv,8+view['byteOffset'],.25)
+        changed_table=copy.deepcopy(after);changed_table['materials'][0]['name']='bad'
+        changed_groups=copy.deepcopy(before)
+        changed_groups['meshes'][0]['primitives'][0]['extras']['arachneFaceGroups']=[3,3]
+        changed_facegroup=copy.deepcopy(after);changed_facegroup['meshes'][0]['primitives'][0]['extras'].pop('arachneFaceGroups')
+        changed_weld=copy.deepcopy(after)
+        changed_weld['accessors'][0]['extras']['arachneVertexGroups']=[0,1,2,1]
+        for invalid in (lambda:verify(a=wrong),lambda:verify(binary=changed_uv),
+                        lambda:verify(a=changed_table),lambda:verify(start=changed_groups),
+                        lambda:verify(a=changed_weld),lambda:verify(a=changed_facegroup),
+                        lambda:verify(o={**op,'source':'untouched'}),
+                        lambda:verify(o={**op,'parts':[{'primitive':0,'selected':[1]}]})):
+            with self.assertRaises(ValueError):invalid()
+
+
 class SourceClock(unittest.TestCase):
     def test_source_duration_only_when_all_exact_samples_match(self):
         # Explicitly synthetic pre-validated load_bound fixture. Actual native

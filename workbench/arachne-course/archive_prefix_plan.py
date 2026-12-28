@@ -247,7 +247,83 @@ def verified_auto_bevel(op,previous,current,before_faces,before_owners,faces,own
             'scope':'native recipe input width is not evaluated edge width; bystander geometry exact'}
 
 
-def existing_material_color(op, before, after, active):
+def verify_existing_material_faces(op, before, after, active, before_binary, after_binary):
+    """Bind selected triangle index records to unchanged typed vertex channels.
+
+    The official material-only split shares the original POSITION/NORMAL/UV
+    accessors, creates index streams, and may renumber logical face groups.
+    Compare cyclic oriented index records plus all original vertex channel
+    bytes. Every other triangle retains its exact material index; the complete
+    material table and every object transform must remain identical.
+    """
+    v.require(active and (not op.get('parts') or active=={op['node']})
+              and op.get('source') is None and before['materials']==after['materials']
+              and len(before['nodes'])==len(after['nodes']),
+              'invalid per-face material target or material table')
+    selected={}
+    target=op.get('node')
+    pp=before['meshes'][before['nodes'][target]['mesh']]['primitives'] if op.get('parts') else []
+    for part in op.get('parts',[]):
+        j,rows=part.get('primitive'),part.get('selected')
+        v.require(type(j) is int and 0<=j<len(pp) and j not in selected
+                  and isinstance(rows,list) and rows and all(type(i) is int for i in rows)
+                  and len(set(rows))==len(rows)
+                  and all(0<=i<before['accessors'][pp[j]['indices']]['count']//3 for i in rows),
+                  'invalid material triangle selection rows')
+        chosen=set(rows)
+        groups=pp[j].get('extras',{}).get('arachneFaceGroups')
+        if groups is not None:
+            v.require(isinstance(groups,list)
+                      and len(groups)==before['accessors'][pp[j]['indices']]['count']//3
+                      and all(type(g) is int and g>=0 for g in groups),
+                      'invalid logical face groups')
+            picked={groups[i] for i in chosen}
+            v.require(chosen=={i for i,g in enumerate(groups) if g in picked},
+                      'partial selection does not contain complete logical faces')
+        selected[j]=chosen
+    intended=next(i for i,m in enumerate(before['materials']) if m.get('name')==op['name'])
+    for old,new in zip(before['nodes'],after['nodes']):
+        v.require({k:x for k,x in old.items() if k!='mesh'}==
+                  {k:x for k,x in new.items() if k!='mesh'},'material assignment changed object')
+    def inventory(doc,binary,rewrite):
+        result=Counter();known={};partitions=Counter()
+        for node,nd in enumerate(doc['nodes']):
+            for j,(mode,mi,index,attrs) in enumerate(object_mesh_binding(doc,binary,node)):
+                kind,ctype,count,normalized,raw=index
+                v.require(mode==4 and type(mi) is int and 0<=mi<len(doc['materials'])
+                          and kind=='SCALAR' and ctype in (5121,5123,5125)
+                          and not normalized and count>0 and count%3==0 and attrs,
+                          'material face inventory differs')
+                ix=np.frombuffer(raw,dtype={5121:'u1',5123:'<u2',5125:'<u4'}[ctype])
+                v.require(all(a[1][2]>int(ix.max()) for a in attrs),'material index outside vertex channels')
+                primitive=doc['meshes'][nd['mesh']]['primitives'][j]
+                attribute_binding=(tuple(attrs),tuple((name,json.dumps(
+                    doc['accessors'][i].get('extras',{}),sort_keys=True,separators=(',',':'),allow_nan=False))
+                    for name,i in sorted(primitive['attributes'].items())))
+                groups=primitive.get('extras',{}).get('arachneFaceGroups')
+                if groups is not None:
+                    v.require(isinstance(groups,list) and len(groups)==count//3
+                              and all(type(g) is int and g>=0 for g in groups),'invalid logical face groups')
+                memberships={}
+                for i,triangle in enumerate(ix.reshape(-1,3)):
+                    tri=tuple(int(x) for x in triangle)
+                    identity=(node,attribute_binding,min(tri[k:]+tri[:k] for k in range(3)))
+                    chosen=intended if rewrite and node in active and (not op.get('parts') or i in selected.get(j,())) else mi
+                    v.require(identity not in known or known[identity]==chosen,
+                              'ambiguous coincident material face binding')
+                    known[identity]=chosen
+                    result[identity,chosen]+=1
+                    # Face identifiers can be renumbered within a split
+                    # primitive, but their triangle-membership partition cannot.
+                    memberships.setdefault((groups[i] if groups is not None else i,chosen),[]).append(identity)
+                for key,members in memberships.items():
+                    partitions[groups is not None,key[1],tuple(sorted(members))]+=1
+        return result,partitions
+    v.require(inventory(before,before_binary,True)==inventory(after,after_binary,False),
+              'actual per-face material binding differs from selection')
+
+
+def existing_material_color(op, before, after, active, *, face_binary=None):
     """Derive a display swatch from a verified existing material assignment.
 
     The native request intentionally carries a name, not a color. The old
@@ -255,7 +331,7 @@ def existing_material_color(op, before, after, active):
     reference it. The sRGB hex describes actual PBR data, not a typed input.
     """
     v.require(op.get('mode')=='existing' and 'color' not in op
-              and isinstance(op.get('name'),str) and op['name'] and active and not op.get('parts'),
+              and isinstance(op.get('name'),str) and op['name'] and active,
               'existing material selection needs independent per-face binding')
     def unique(doc):
         matches=[(i,m) for i,m in enumerate(doc.get('materials',[])) if m.get('name')==op['name']]
@@ -263,11 +339,16 @@ def existing_material_color(op, before, after, active):
         return matches[0]
     _,old=unique(before);index,actual=unique(after)
     v.require(old==actual,'existing material properties changed')
-    for node in active:
-        primitives=after['meshes'][after['nodes'][node]['mesh']]['primitives']
-        assigned=[p.get('material')==index for p in primitives]
-        v.require(bool(assigned) and all(assigned),
-                  'existing material not assigned to target')
+    v.require(op.get('source') is None,'existing source material filter is unsupported')
+    if face_binary is not None:
+        verify_existing_material_faces(op,before,after,active,*face_binary)
+    else:
+        v.require(not op.get('parts'),'existing material selection needs independent per-face binding')
+        for node in active:
+            primitives=after['meshes'][after['nodes'][node]['mesh']]['primitives']
+            assigned=[p.get('material')==index for p in primitives]
+            v.require(bool(assigned) and all(assigned),
+                      'existing material not assigned to target')
     rgba=actual.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])
     v.require(isinstance(rgba,list) and len(rgba)==4 and
               all(type(x) in (int,float) and math.isfinite(x) and 0<=x<=1 for x in rgba),
@@ -389,8 +470,10 @@ def build(archive,root,title):
             existing=op.get('mode')=='existing' and 'color' not in op
             if existing:
                 v.require(prev_bytes is not None,'missing existing material source state')
-                before_doc,_=glb_document(prev_bytes)
-                color=existing_material_color(op,before_doc,d,active)
+                before_doc,before_binary=glb_document(prev_bytes)
+                _,after_binary=glb_document(b)
+                color=existing_material_color(op,before_doc,d,active,
+                    face_binary=(before_binary,after_binary))
             else:color=op['color']
             if op.get('parts'):
                 v.require(prev_bytes is not None and active=={op['node']},'partial material target not bound to previous prefix')
