@@ -40,6 +40,7 @@
     "quarry-procedural",
     "bench-flange",
     "n24-native-radio",
-    "n23-native-lamp"
+    "n23-native-lamp",
+    "n22-native-espresso"
   ]
 }

@@ -14812,6 +14812,114 @@
   ],
   "artifacts": [
     {
+      "course": "n22-native-espresso",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n22-native-espresso-V1"
+      },
+      "assets": {
+        "course.json": {
+          "sha256": "77478326681a06fb30f9ecc9692aa096c951b2a8e9ec581c0c6a26c203b63f75",
+          "size": 3294
+        },
+        "events.json": {
+          "sha256": "ab63bb5a0955ef09ce13169876ad72bb72270fb8c723d845a0c82969faef754d",
+          "size": 52960
+        },
+        "final.arcd": {
+          "sha256": "688680ed68fee3940542b64ce64c0a000230355ccc1a15bf65f162af58319b10",
+          "size": 43056
+        },
+        "final.glb": {
+          "sha256": "40f95b6e55d989ad268710978380856fb8850d76d1b0e48dbbff8165a0999218",
+          "size": 240640
+        },
+        "index.html": {
+          "sha256": "b22857c69e5f01c54e7c6ca9c0251f660ad533d183c4bd3d4bb03f599b3b7689",
+          "size": 96161
+        },
+        "intro-binding.json": {
+          "sha256": "bdec53315bb01d9f2b140d24e44d3205f7d6ff203c78c4a790767ad8c81282cd",
+          "size": 604
+        },
+        "lesson-intro.mp4": {
+          "sha256": "c3bd014f05dadd8df9413cf69f5bf81a3cc75245c5ed65d108ba88aebb56eb67",
+          "size": 571923
+        },
+        "lesson.mp4": {
+          "sha256": "3303a304b45f191578a384a8259b84fe60a210e227bf4cf52c3b0172d816eb93",
+          "size": 475547
+        },
+        "native-presentation-evidence.zip": {
+          "sha256": "49a460e3e330caa4316b3d3508a5925c349cfb3ac4f3894d484c846953152de2",
+          "size": 13277550
+        },
+        "original-archive-source.zip": {
+          "sha256": "09697478846d4f4023fc06a9ae7ad2fbcf184cb2932008cd3be205c4cff00c10",
+          "size": 162425
+        },
+        "poster.webp": {
+          "sha256": "b6dddbb7264671cdfe328e680a124204078d859815664cebd96b4dd03eb23477",
+          "size": 162172
+        },
+        "poster.webp.json": {
+          "sha256": "8e1750d7369cd842bcc4083f90729440566dc05a9aef39034fbddc39ca0b2038",
+          "size": 470
+        },
+        "source-evidence.zip": {
+          "sha256": "36a80f4ca99369ef1552a5eab5b8dcb7e43d112e1ed5c57ee8c3810806c53948",
+          "size": 29814
+        },
+        "source.py": {
+          "sha256": "a9ce2b2cd3710e0ba13b3cd0f6b894345d52c0585f5ba9e9aceb9908ca068f9d",
+          "size": 29700
+        },
+        "timeline.json": {
+          "sha256": "8676646287f5163c4d0c3a7a193c545397d46623e1b6eb52abb6dfb661c4fa23",
+          "size": 15659
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson.mp4",
+        "intro": "lesson-intro.mp4",
+        "poster": "poster.webp"
+      },
+      "attachments": [
+        "course.json",
+        "events.json",
+        "final.arcd",
+        "final.glb",
+        "intro-binding.json",
+        "native-presentation-evidence.zip",
+        "original-archive-source.zip",
+        "poster.webp.json",
+        "source-evidence.zip",
+        "source.py",
+        "timeline.json"
+      ],
+      "publication_kind": "procedural",
+      "course_sha256": "1703ca82517d1715674edfeb42226fa1bd8e09462ce2b08cf9369101da9050f4",
+      "native_archive_in_release": true,
+      "intro_frames": 72,
+      "intro_source_sha256": "3303a304b45f191578a384a8259b84fe60a210e227bf4cf52c3b0172d816eb93",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n22-native-espresso",
+        "release": "V1",
+        "sourceVideoSha256": "c3bd014f05dadd8df9413cf69f5bf81a3cc75245c5ed65d108ba88aebb56eb67",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "b6dddbb7264671cdfe328e680a124204078d859815664cebd96b4dd03eb23477",
+        "pixelSha256": "05d6eba83acd5b0bfa188f747bbf209f48e01c6e7710b84503fe28f725f60fe2"
+      }
+    },
+    {
       "course": "n23-native-lamp",
       "version": "V1",
       "source": {

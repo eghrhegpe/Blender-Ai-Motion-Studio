@@ -1,0 +1,138 @@
+{
+  "kind": "procedural",
+  "title": "晨间咖啡机",
+  "subtitle": "压力表、机身、双冲煮头与蒸汽棒 · 原生存档配方",
+  "summary": "48 次真实原生事务；源码区显示存档配方的逐行数据投影，而非历史 Python 调用或 GUI 录屏。",
+  "closing": "晨间咖啡机",
+  "source": {
+    "script": "courses/n22-native-espresso/n22-native-espresso_build.py",
+    "entry": "archived_recipe",
+    "parts": 18,
+    "triangles": 2584,
+    "steps": 48,
+    "buildSeconds": 8.504198600000002,
+    "observationMs": 0
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 54.75,
+    "frames": 1314,
+    "fps": 24,
+    "shots": 48
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n22-native-espresso/n22-native-espresso_build.py",
+      "sha256": "a9ce2b2cd3710e0ba13b3cd0f6b894345d52c0585f5ba9e9aceb9908ca068f9d",
+      "bytes": 29700
+    },
+    "events": {
+      "file": "courses/n22-native-espresso/events.json",
+      "sha256": "ab63bb5a0955ef09ce13169876ad72bb72270fb8c723d845a0c82969faef754d",
+      "bytes": 52960
+    },
+    "timeline": {
+      "file": "courses/n22-native-espresso/timeline.json",
+      "sha256": "8676646287f5163c4d0c3a7a193c545397d46623e1b6eb52abb6dfb661c4fa23",
+      "bytes": 15659
+    },
+    "film": {
+      "file": "build/n22-native-espresso/output/n22-native-espresso/lesson.mp4",
+      "sha256": "3303a304b45f191578a384a8259b84fe60a210e227bf4cf52c3b0172d816eb93",
+      "bytes": 475547
+    }
+  },
+  "chapters": [
+    {
+      "title": "压力表与底座",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 6,
+      "partsDelta": 2,
+      "partsTo": 2,
+      "trianglesTo": 296,
+      "sourceLine": 5,
+      "steps": [
+        0,
+        5
+      ],
+      "shots": 6
+    },
+    {
+      "title": "外壳与顶盖",
+      "at": 7.25,
+      "firstFrame": 174,
+      "count": 8,
+      "partsDelta": 2,
+      "partsTo": 4,
+      "trianglesTo": 512,
+      "sourceLine": 11,
+      "steps": [
+        6,
+        13
+      ],
+      "shots": 8
+    },
+    {
+      "title": "不锈钢面板和冲煮口",
+      "at": 16.75,
+      "firstFrame": 402,
+      "count": 8,
+      "partsDelta": 2,
+      "partsTo": 6,
+      "trianglesTo": 728,
+      "sourceLine": 19,
+      "steps": [
+        14,
+        21
+      ],
+      "shots": 8
+    },
+    {
+      "title": "滴水托盘与格栅阵列",
+      "at": 26.25,
+      "firstFrame": 630,
+      "count": 11,
+      "partsDelta": 5,
+      "partsTo": 11,
+      "trianglesTo": 1268,
+      "sourceLine": 27,
+      "steps": [
+        22,
+        32
+      ],
+      "shots": 11
+    },
+    {
+      "title": "双冲煮头与手柄控件",
+      "at": 38.75,
+      "firstFrame": 930,
+      "count": 12,
+      "partsDelta": 6,
+      "partsTo": 17,
+      "trianglesTo": 2396,
+      "sourceLine": 38,
+      "steps": [
+        33,
+        44
+      ],
+      "shots": 12
+    },
+    {
+      "title": "蒸汽棒",
+      "at": 51.5,
+      "firstFrame": 1236,
+      "count": 3,
+      "partsDelta": 1,
+      "partsTo": 18,
+      "trianglesTo": 2584,
+      "sourceLine": 50,
+      "steps": [
+        45,
+        47
+      ],
+      "shots": 3
+    }
+  ]
+}
