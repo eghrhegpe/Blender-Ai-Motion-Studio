@@ -77,7 +77,9 @@ jobs:
       - name: Summarize registered courses and refresh Pages once
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/contents/releases.index.json?ref=master" --jq .content | base64 -d > index.json
+          # Contents API omits base64 content for files over 1 MiB.
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/releases.index.json?ref=master" > index.json
+          jq -e '.artifacts | type == "array"' index.json >/dev/null
           REGISTERED="$(jq -n --argjson plan "$MATRIX" --slurpfile idx index.json '[ $plan.include[] as $row | $idx[0].artifacts[] | select(.course == $row.course and .source.tag == $row.tag and .version == "V1") | .course ] | unique')"
           printf 'Registered: %s\n' "$REGISTERED" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$(jq length <<< "$REGISTERED")" -gt 0 ]]; then
