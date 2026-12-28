@@ -1,0 +1,83 @@
+name: Revalidate frozen native proof
+on:
+  workflow_dispatch:
+    inputs:
+      old_tag:
+        description: Existing registered source Release
+        type: string
+        required: true
+      version:
+        description: Frozen package target version
+        type: string
+        required: true
+      source_package_run:
+        description: Completed run with successful Windows package and failed Ubuntu checker
+        type: string
+        required: true
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: native-revalidation-${{ inputs.source_package_run }}
+  cancel-in-progress: false
+jobs:
+  revalidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OLD_TAG: ${{ inputs.old_tag }}
+      VERSION: ${{ inputs.version }}
+      SOURCE_PACKAGE_RUN: ${{ inputs.source_package_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve failed-check proof without publication authorization
+        id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/master && "$GITHUB_RUN_ATTEMPT" == 1 && "$SOURCE_PACKAGE_RUN" =~ ^[1-9][0-9]*$ && "$SOURCE_PACKAGE_RUN" != "$GITHUB_RUN_ID" ]]
+          ROOT="$RUNNER_TEMP/source-proof"
+          mkdir "$ROOT"
+          MASTER="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)"
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$MASTER" == "$GITHUB_SHA" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/procedural-cover-release.yml" > "$ROOT/workflow.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN" > "$ROOT/run.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN/attempts/1/jobs?per_page=100" > "$ROOT/jobs.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_PACKAGE_RUN/artifacts?per_page=100" > "$ROOT/artifacts.json"
+          python scripts/reuse_native_archive_package.py resolve --revalidate-failed-check --repo "$GITHUB_REPOSITORY" --source-run "$SOURCE_PACKAGE_RUN" --current-run "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --master "$MASTER" --workflow "$ROOT/workflow.json" --run "$ROOT/run.json" --jobs "$ROOT/jobs.json" --artifacts "$ROOT/artifacts.json" --output "$GITHUB_OUTPUT" --root .
+      - name: Reverify actual original frozen ZIP and package
+        shell: bash
+        env:
+          SOURCE_COMMIT: ${{ steps.resolve.outputs.source_commit }}
+          SOURCE_ARTIFACT_ID: ${{ steps.resolve.outputs.artifact_id }}
+          SOURCE_ARTIFACT_SHA256: ${{ steps.resolve.outputs.artifact_sha256 }}
+          SOURCE_ARTIFACT_BYTES: ${{ steps.resolve.outputs.artifact_bytes }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ && "$SOURCE_ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$SOURCE_ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ && "$SOURCE_ARTIFACT_BYTES" =~ ^[1-9][0-9]*$ ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT_ID/zip" > "$RUNNER_TEMP/native-proof.zip"
+          python scripts/reuse_native_archive_package.py extract --archive "$RUNNER_TEMP/native-proof.zip" --out "$RUNNER_TEMP/stage" --size "$SOURCE_ARTIFACT_BYTES" --digest "$SOURCE_ARTIFACT_SHA256"
+          python -m pip install -r scripts/arachne-proof-requirements.txt
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          STAGE="$RUNNER_TEMP/stage"
+          python scripts/prepare_native_archive_release.py "$OLD_TAG" "$VERSION" "$STAGE/originals" "$STAGE/preview" "$STAGE/package" --entry "$STAGE/entry.json" --check
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          ENTRY_SHA="$(sha256sum "$STAGE/entry.json" | cut -d ' ' -f1)"
+          mkdir "$RUNNER_TEMP/revalidation"
+          jq -n --arg old_tag "$OLD_TAG" --arg version "$VERSION" --arg source_run "$SOURCE_PACKAGE_RUN" --arg source_commit "$SOURCE_COMMIT" --arg artifact_id "$SOURCE_ARTIFACT_ID" --arg artifact_sha256 "$SOURCE_ARTIFACT_SHA256" --arg artifact_bytes "$SOURCE_ARTIFACT_BYTES" --arg verifier_run "$GITHUB_RUN_ID" --arg verifier_commit "$GITHUB_SHA" --arg entry_sha256 "$ENTRY_SHA" '{schema:"bams-native-package-revalidation-v1",status:"passed",source_conclusion:"failure",source_attempt:1,source_prepare_native:"success",source_check_native:"failure",verifier_attempt:1,published:false,old_tag:$old_tag,version:$version,source_run:$source_run,source_commit:$source_commit,artifact_id:$artifact_id,artifact_sha256:$artifact_sha256,artifact_bytes:$artifact_bytes,verifier_run:$verifier_run,verifier_commit:$verifier_commit,entry_sha256:$entry_sha256}' > "$RUNNER_TEMP/revalidation/receipt.json"
+          cat "$RUNNER_TEMP/revalidation/receipt.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-package-revalidation-receipt
+          path: ${{ runner.temp }}/revalidation/receipt.json
+          if-no-files-found: error
+          retention-days: 14

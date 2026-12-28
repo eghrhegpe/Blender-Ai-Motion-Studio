@@ -80,6 +80,29 @@ class ReuseNativePackageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.resolve(jobs_pages=changed)
 
+    def test_failed_checker_is_only_eligible_for_revalidation(self):
+        failed = dict(self.run, conclusion="failure")
+        jobs = copy.deepcopy(self.jobs)
+        next(j for j in jobs[0]["jobs"] if j["name"] == "check-native")["conclusion"] = "failure"
+        with self.assertRaises(ValueError):
+            self.resolve(run=failed, jobs_pages=jobs)
+        self.assertEqual(self.resolve(run=failed, jobs_pages=jobs,
+                         revalidate_failed_check=True)["artifact_id"], 300)
+        with self.assertRaises(ValueError):
+            self.resolve(revalidate_failed_check=True)
+        for name, conclusion in (("prepare-native", "failure"), ("check-native", "success"),
+                                 ("check-native", "cancelled"), ("publish", "success"),
+                                 ("validate-reuse", "success"), ("prepare", "success")):
+            changed = copy.deepcopy(jobs)
+            next(j for j in changed[0]["jobs"] if j["name"] == name)["conclusion"] = conclusion
+            with self.subTest(name=name, conclusion=conclusion), self.assertRaises(ValueError):
+                self.resolve(run=failed, jobs_pages=changed, revalidate_failed_check=True)
+        for field, value in (("run_attempt", 2), ("status", "in_progress"),
+                             ("head_branch", "feature"), ("conclusion", "cancelled")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.resolve(run=dict(failed, **{field:value}), jobs_pages=jobs,
+                             revalidate_failed_check=True)
+
     def test_duplicate_expired_or_detached_artifact_rejected(self):
         for key, value in dict(id=0, expired=True, digest=None, size_in_bytes=0,
                                name="other-artifact", workflow_run=dict(id=999, head_sha=self.commit,

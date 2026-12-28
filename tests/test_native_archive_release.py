@@ -72,6 +72,34 @@ class PathContract(unittest.TestCase):
         untouched = deepcopy(frozen)
         p.verify_rebuilt_plan(frozen, observed)
         self.assertEqual(frozen, untouched)
+        # Real N30 near-zero cancellation: different BLAS CPU kernels
+        # differ by many result-local ULPs but less than one unit-scale ULP.
+        cancelled = deepcopy(observed)
+        cancelled["rows"][0]["axisDirections"]["Z"][0] = -2.0816681711721682e-17
+        cancellation = deepcopy(frozen)
+        cancellation["rows"][0]["axisDirections"]["Z"][0] = -2.7755575615628914e-17
+        untouched = deepcopy(cancellation)
+        p.verify_rebuilt_plan(cancellation, cancelled)
+        self.assertEqual(cancellation, untouched)
+        for x in (0.0, +2.0816681711721682e-17):
+            cancellation["rows"][0]["axisDirections"]["Z"][0] = x
+            p.verify_rebuilt_plan(cancellation, cancelled)
+        # Both values AND the difference must be within the same zero band.
+        zero = 4 * math.ulp(1.0)
+        for x, y in ((0.0, math.nextafter(zero, math.inf)),
+                     (zero, -zero),
+                     (zero, math.nextafter(zero, math.inf) + math.ulp(zero)*8),
+                     (1e-12, 1e-12 + math.ulp(1e-12)*5)):
+            cancellation["rows"][0]["axisDirections"]["Z"][0] = x
+            cancelled["rows"][0]["axisDirections"]["Z"][0] = y
+            with self.assertRaises(ValueError):
+                p.verify_rebuilt_plan(cancellation, cancelled)
+        # A tiny targetRect result is still governed ONLY by its local ULP.
+        pixel_a, pixel_b = deepcopy(observed), deepcopy(frozen)
+        pixel_a["rows"][0]["targetRect"][0] = -2.0816681711721682e-17
+        pixel_b["rows"][0]["targetRect"][0] = -2.7755575615628914e-17
+        with self.assertRaises(ValueError):
+            p.verify_rebuilt_plan(pixel_b, pixel_a)
         negative = [
             ("screen shift", lambda r: r["targetRect"].__setitem__(0, 264.0132)),
             ("axis shift", lambda r: r["axisDirections"]["Y"].__setitem__(0, .57)),

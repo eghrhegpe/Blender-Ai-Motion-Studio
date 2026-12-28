@@ -17,6 +17,7 @@ import zipfile
 
 REPO = "eghrhegpe/Blender-Ai-Motion-Studio"
 WORKFLOW = ".github/workflows/procedural-cover-release.yml"
+REVALIDATION_WORKFLOW = ".github/workflows/native-package-revalidate.yml"
 ARTIFACT = "procedural-cover-package"
 SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
@@ -27,7 +28,7 @@ MAX_MEMBERS = 30_000
 # revisions. All actual renderer, geometry, input, player and registry bytes
 # must remain at their source-commit versions. The workflow producer prefix
 # must also match exactly, even though the publication suffix may evolve.
-VERIFIER_ONLY = frozenset({WORKFLOW, "scripts/prepare_native_archive_release.py",
+VERIFIER_ONLY = frozenset({WORKFLOW, REVALIDATION_WORKFLOW, "scripts/prepare_native_archive_release.py",
     "scripts/reuse_native_archive_package.py", "tests/test_native_archive_release.py",
     "tests/test_reuse_native_archive_package.py", "workbench/arachne-course/README.md"})
 
@@ -67,7 +68,7 @@ def pages(records, key):
     return rows
 
 
-def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_pages, artifact_pages, *, root=None):
+def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_pages, artifact_pages, *, root=None, revalidate_failed_check=False):
     require(repo == REPO and SHA.fullmatch(commit) and master == commit,
             "package must be published from unchanged exact master")
     require(type(source_run) is int and source_run > 0 and source_run != current_run,
@@ -75,10 +76,13 @@ def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_p
     require(workflow["path"] == WORKFLOW and run["id"] == source_run and
             run["workflow_id"] == workflow["id"] and run["path"] == WORKFLOW,
             "source belongs to another workflow")
+    # A failed checker is eligible only for the read-only revalidation workflow.
+    # It cannot authorize publication via the default successful-proof path.
+    expected_conclusion = "failure" if revalidate_failed_check else "success"
     require(run["event"] == "workflow_dispatch" and run["head_branch"] == "master"
             and SHA.fullmatch(run["head_sha"]) and run["status"] == "completed"
-            and run["conclusion"] == "success" and run["run_attempt"] == 1,
-            "source is not a successful first-attempt manual master run")
+            and run["conclusion"] == expected_conclusion and run["run_attempt"] == 1,
+            "source is not an eligible first-attempt manual master run")
     source_commit = run["head_sha"]
     if source_commit != commit:
         require(root is not None, "historical proof requires verifier-only ancestry proof")
@@ -91,7 +95,7 @@ def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_p
             and run["head_repository"]["full_name"] == repo,
             "source is not from the original repository")
     expected = dict(zip(("prepare", "prepare-native", "check-native", "publish"),
-                        ("skipped", "success", "success", "skipped")))
+                        ("skipped", "success", expected_conclusion, "skipped")))
     by_name = {}
     for job in pages(jobs_pages, "jobs"):
         require(job["name"] not in by_name and job["run_id"] == source_run
@@ -100,7 +104,7 @@ def resolve(repo, source_run, current_run, commit, master, workflow, run, jobs_p
         by_name[job["name"]] = job["conclusion"]
     require(all(by_name.get(name) == result for name, result in expected.items())
             and all(result == "skipped" for name, result in by_name.items() if name not in expected),
-            "source was not a successful native proof-only workflow")
+            "source was not an eligible native proof-only workflow")
     matches = [a for a in pages(artifact_pages, "artifacts") if a["name"] == ARTIFACT]
     require(len(matches) == 1, "source package artifact missing or ambiguous")
     a = matches[0]
@@ -174,6 +178,8 @@ def main():
         r.add_argument("--" + name, type=Path, required=True)
     r.add_argument("--output", type=Path, required=True)
     r.add_argument("--root", type=Path, required=True)
+    r.add_argument("--revalidate-failed-check", action="store_true",
+                   help="Read-only revalidation; never authorizes publishing a failed source.")
     e = sub.add_parser("extract")
     e.add_argument("--archive", type=Path, required=True)
     e.add_argument("--out", type=Path, required=True)
@@ -182,7 +188,8 @@ def main():
     a = p.parse_args()
     if a.action == "resolve":
         row = resolve(a.repo, a.source_run, a.current_run, a.commit, a.master,
-                      read(a.workflow), read(a.run), read(a.jobs), read(a.artifacts), root=a.root)
+                      read(a.workflow), read(a.run), read(a.jobs), read(a.artifacts), root=a.root,
+                      revalidate_failed_check=a.revalidate_failed_check)
         with a.output.open("a", encoding="utf-8") as f:
             for k, v in row.items():
                 print(f"{k}={v}", file=f)

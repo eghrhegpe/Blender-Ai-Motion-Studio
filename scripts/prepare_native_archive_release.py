@@ -102,21 +102,31 @@ def verify_rebuilt_plan(plan, observed):
     NumPy/BLAS dot products and camera normalization, so different CPU kernels
     can change the last bits even with identical dependencies and source bytes.
     Permit at most four local binary64 ULPs, additionally capped in the field's
-    native units. No tolerance applies to world geometry/dimensions, selected
-    nodes, ray/alpha hit anchors, source metadata, event clock, or hash receipts.
+    native units. For dimensionless normalized axis components only, a
+    cancellation result can be near zero while its arithmetic operands are
+    order-one; accept at most four unit-scale ULPs, provided BOTH values and
+    their difference are inside that same near-zero interval. No tolerance
+    applies to world geometry/dimensions, selected nodes, ray/alpha hit anchors, source metadata, event clock, or hash receipts.
     The original plan (and its content-addressed evidence) is never rewritten.
     """
     relocated = relocate_plan(plan, observed)
 
-    def vector(a, b, length, cap, field):
+    def vector(a, b, length, cap, field, *, normalized_axis=False):
         require(isinstance(a, list) and isinstance(b, list)
                 and len(a) == len(b) == length,
                 f"native plan projection shape differs: {field}")
         for x, y in zip(a, b):
             require(type(x) is float and type(y) is float
-                    and math.isfinite(x) and math.isfinite(y)
-                    and abs(x-y) <= min(cap, 4 * max(math.ulp(x), math.ulp(y))),
+                    and math.isfinite(x) and math.isfinite(y),
                     f"native plan projection differs: {field}")
+            delta = abs(x-y)
+            # Cancellation of normalized camera basis dot products is bounded
+            # by the scale of the unit-length operands, not the tiny result.
+            # Do not apply this to pixel coordinates or ordinary components.
+            zero = 4 * math.ulp(1.0)
+            near_zero = (normalized_axis and max(abs(x), abs(y), delta) <= zero)
+            require(delta <= min(cap, 4 * max(math.ulp(x), math.ulp(y)))
+                    or near_zero, f"native plan projection differs: {field}")
 
     for row, generated in zip(relocated["rows"], observed["rows"]):
         vector(row.get("targetRect"), generated.get("targetRect"), 4, 1e-10, "targetRect")
@@ -125,7 +135,8 @@ def verify_rebuilt_plan(plan, observed):
                 and set(axes) == set(expected_axes) == {"X", "Y", "Z"},
                 "native plan projection axes differ")
         for axis in ("X", "Y", "Z"):
-            vector(axes[axis], expected_axes[axis], 2, 1e-14, f"axisDirections.{axis}")
+            vector(axes[axis], expected_axes[axis], 2, 1e-14, f"axisDirections.{axis}",
+                   normalized_axis=True)
         # ONLY in this local copy, match the independently recomputed field
         # values after validating the bounded numeric equivalence above.
         row["targetRect"] = generated["targetRect"]
