@@ -151,6 +151,30 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 百褶裙第 6 步的原生对照：以圆环 **+X 顶点为活动顶点**，间隔式弃选的间隔设为一选一跳、偏移设为 **1**。在已核对的两版中，偏移 0 也选 16 点，但选中的恰好是另一半。此结论来自原生操作器实测，不是逐鼠标跟练验收。
 
+## 分层验证
+
+从仓库根目录运行。先看 `build/verification/latest.md`，失败时按摘要中的路径打开对应日志。自动化消费者读取 `latest.json`，用 run ID 对应到同一次执行。
+
+| 命令 | 范围 |
+| --- | --- |
+| `python tools/verify.py --changed` | 沿用 run_tests.py 的变更域、未跟踪文件和保守回退规则，默认对比 origin/master。可传 `--changed HEAD~1` 检查最近提交 |
+| `python tools/verify.py --tier L0` | Python 语法、步骤断言和装配数据契约 |
+| `python tools/verify.py --tier L1` | CI 快速单测，沿用现有并行和缓存策略 |
+| `python tools/verify.py --tier L2` | Blender 无头回放、几何对照、重新打开模型 |
+| `python tools/verify.py --tier L3` | 四门样例课构建和视频检查。指定已有片段时改为逐帧复核该片段 |
+| `python tools/verify.py --tier L4` | 浏览器播放冒烟测试和人工验收清单 |
+| `python tools/verify.py --all` | 顺序运行上述五层。原发布门禁仍为 `python run_tests.py --all` |
+
+预演加 `--dry-run`，不覆盖已有报告。复核 Arachne 片段时使用当前计划对应的输入目录、原生渲染输出目录和 V8 源码目录，例如
+
+```bash
+python tools/verify.py --tier L3 --input build/scene --render build/clip --v8-dir /path/to/v8
+```
+
+复核使用已有帧和视频，不重新渲染，也不证明这些帧来自最新代码。可以给 `--all` 附加同一组参数，额外检查指定片段。自动检查通过后仍需人工查看遮挡、字幕节奏和跟练效果。
+
+每次执行保留 `build/verification/runs/<id>/`。manifest.json 记录命令，timings.json 记录耗时，test-results.json、render-results.json、video-results.json 按类别索引检查。空列表表示未执行该类检查。完整输出和原始凭据分别在 logs/ 和 evidence/。
+
 ## 三、构建、发布与维护
 
 ### 一键环境安装

@@ -100,7 +100,7 @@ def test_semantic_surface(page, html):
     page.wait_for_function("document.querySelector('#playerSettings').hidden")
     assert page.evaluate("document.activeElement.id") == "settingsToggle"
 
-    next_button = page.get_by_role("button", name="下一步", exact=True)
+    next_button = page.get_by_role("button", name="下一步", exact=True).and_(page.locator("#nextstep"))
     next_button.focus()
     page.keyboard.press("Enter")
     page.wait_for_function("i === 0", timeout=10_000)
@@ -115,7 +115,7 @@ def test_semantic_surface(page, html):
     assert page.locator("#currentCue").count() == 0
     assert page.locator("#announceStep").count() == 0
     assert page.locator("aside button").nth(0).get_attribute("title") == narration
-    assert not page.locator("aside button").nth(1).get_attribute("title")
+    assert page.locator("aside button").nth(1).get_attribute("title") == "压薄方块"
 
     next_button.focus()
     page.keyboard.press("Enter")
@@ -123,7 +123,7 @@ def test_semantic_surface(page, html):
     page.evaluate("v.pause()")
     second_title = page.evaluate("list[1].firstChild.textContent")
     assert page.locator("#stepStatus").inner_text() == f"第 2 步，共 2 步：{second_title}"
-    assert not page.locator("aside button").nth(1).get_attribute("title")
+    assert page.locator("aside button").nth(1).get_attribute("title") == "压薄方块"
 
 
 def test_resident_pose(page):
@@ -812,6 +812,7 @@ if __name__ == "__main__":
     cli.add_argument("html", type=Path)
     cli.add_argument("--chromium", type=Path,
                      help=f"browser executable; defaults to {BROWSER_ENV} or the platform browser")
+    cli.add_argument("--course-only", action="store_true", help="Check keyboard and semantic controls only")
     args = cli.parse_args()
     with sync_playwright() as pw:
         if args.chromium:
@@ -821,6 +822,10 @@ if __name__ == "__main__":
         page = browser.new_page()
         test_keyboard(page, args.html)
         test_semantic_surface(page, args.html)
+        if args.course_only:
+            browser.close()
+            print("Course keyboard and semantic controls OK")
+            raise SystemExit(0)
         test_resident_pose(page)
         test_stable_view_redraw(page)
         test_static_scene_reuse(page)

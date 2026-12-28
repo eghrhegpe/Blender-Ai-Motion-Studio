@@ -873,7 +873,7 @@ def run(label, command, cwd=ROOT, required=True):
             _CACHE_EVENTS[label] = event
     return ok
 
-def browser_smoke():
+def browser_smoke(*, course_only=False):
     """Build a two-step lesson in a temp dir and check keyboard + playback assertions in a browser."""
     with tempfile.TemporaryDirectory(prefix="motion-smoke-") as tmp:
         work = Path(tmp)
@@ -889,7 +889,10 @@ def browser_smoke():
         if not run("smoke build", [sys.executable, "studio.py", "build", "block"], cwd=work):
             return False
         html = work / "build/block/output/block/index.html"
-        if not run("browser keyboard smoke", [sys.executable, "tests/test_viewer_keyboard.py", html]):
+        keyboard = [sys.executable, "tests/test_viewer_keyboard.py", html]
+        if course_only:
+            keyboard.append("--course-only")
+        if not run("browser keyboard smoke", keyboard):
             return False
         probe = (
             "import json, sys; from pathlib import Path\n"
@@ -903,6 +906,8 @@ def browser_smoke():
             "print('playback OK')\n")
         if not run("browser playback smoke", [sys.executable, "-c", probe, ROOT / "tests", html.parent]):
             return False
+        if course_only:
+            return True
         return run("browser transfer cache smoke", [sys.executable, "tests/test_transfer_cache.py"])
 
 
