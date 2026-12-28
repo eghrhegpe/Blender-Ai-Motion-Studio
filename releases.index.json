@@ -15006,6 +15006,118 @@
       "native_archive_in_release": true
     },
     {
+      "course": "n29-native-pleated-skirt",
+      "version": "V2",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n29-native-pleated-skirt-V2"
+      },
+      "assets": {
+        "course.json": {
+          "sha256": "01e1e6fa07f827403070aeb9b093632422d2c321f88ca02c9a423e97ee3fb9c8",
+          "size": 5292
+        },
+        "events.json": {
+          "sha256": "3c7bd41e10d72c3abea41cae4b053cedb7083741866f586eede07a24251872bd",
+          "size": 17445
+        },
+        "final.arcd": {
+          "sha256": "90d47a08841eaf016744528b7fc9c21b33776272f6e202b4c9c97282c65c522d",
+          "size": 65894
+        },
+        "final.glb": {
+          "sha256": "27329197614e597d911db32dcd67de8df7af0afbee4cc3e17b0e6e74c6b311d3",
+          "size": 263744
+        },
+        "hem-section-proof.png": {
+          "sha256": "382e98828a5e2f30e9d081e96c4080d892f908c8db1c57f507bfbf2303d26eda",
+          "size": 50043
+        },
+        "index.html": {
+          "sha256": "9afb3f97205909af33a1315167bf05aef6fac0adb4cf1d2ea5f853ed855575d9",
+          "size": 53039
+        },
+        "intro-binding.json": {
+          "sha256": "c26a1c7b4801d2ca24da5577e645bebb9de4bf4ec91b239e644c4b62ebd12d8a",
+          "size": 600
+        },
+        "lesson-geometry.mp4": {
+          "sha256": "900c316685fce10da83328496a66568513fae269f7907a0fb8b66aa4618aed3e",
+          "size": 123956
+        },
+        "lesson-intro.mp4": {
+          "sha256": "ec0952dd32dd46a3319d56e832e13dd34627ad76102551db798edfad9dd55d01",
+          "size": 210496
+        },
+        "lesson.mp4": {
+          "sha256": "a8ee7d375904f3b20ccde70a21060f038dab452f5ffddaa2840c46ba04d57db3",
+          "size": 82014
+        },
+        "native-presentation-evidence.zip": {
+          "sha256": "3d15d545bdd6ff48c6a06ccad80dffb7e47b47e1c704f086b5bd77888e900cfa",
+          "size": 11126345
+        },
+        "poster.webp": {
+          "sha256": "f433a2d6da72cb2c0c2db0ec8ab32c2d7a42081ab572f2477ef9726d53e3cc95",
+          "size": 136200
+        },
+        "poster.webp.json": {
+          "sha256": "a923be836cfd129f02257a71d57bc28507bac59d5e7a582494c8da403c38ef60",
+          "size": 475
+        },
+        "source-evidence.zip": {
+          "sha256": "30a3d9c8b720823af9ddf1055b788bcbe2ce191f9232e71da98f3a8749867221",
+          "size": 49124
+        },
+        "source.py": {
+          "sha256": "58f5b7a536d979ee11cbc17106a3cd5cc790ce65f1df565194a79850374a7ee5",
+          "size": 7370
+        },
+        "timeline.json": {
+          "sha256": "9204aae880eb9fe2a10224ef3da9d2d217767ba7b258deb69a9f01e51b7de5c5",
+          "size": 4130
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson-geometry.mp4",
+        "intro": "lesson-intro.mp4",
+        "poster": "poster.webp"
+      },
+      "attachments": [
+        "course.json",
+        "events.json",
+        "final.arcd",
+        "final.glb",
+        "hem-section-proof.png",
+        "intro-binding.json",
+        "native-presentation-evidence.zip",
+        "poster.webp.json",
+        "source-evidence.zip",
+        "source.py",
+        "timeline.json"
+      ],
+      "publication_kind": "procedural",
+      "course_sha256": "26cb6f1f5e4d7470e87eadf41b1377bd4c8c8c1a6df4c93560baf0a5b6bc7281",
+      "native_archive_in_release": true,
+      "intro_frames": 72,
+      "intro_source_sha256": "900c316685fce10da83328496a66568513fae269f7907a0fb8b66aa4618aed3e",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n29-native-pleated-skirt",
+        "release": "V2",
+        "sourceVideoSha256": "ec0952dd32dd46a3319d56e832e13dd34627ad76102551db798edfad9dd55d01",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "f433a2d6da72cb2c0c2db0ec8ab32c2d7a42081ab572f2477ef9726d53e3cc95",
+        "pixelSha256": "d7740974471d8c390fb13253077f1c2e3ec8aec820dedc17ce93ef3b4b410abe"
+      }
+    },
+    {
       "course": "n30-native-neckerchief",
       "version": "V1",
       "source": {
