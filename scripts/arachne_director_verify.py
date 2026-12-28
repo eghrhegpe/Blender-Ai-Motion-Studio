@@ -1036,6 +1036,49 @@ def _reveal_geometry(doc,binary,steps,end):
     tri=np.concatenate(alltri,axis=0)
     return tri,np.asarray(which),np.asarray(opaque),np.asarray(two)
 
+def _enclosed_step(cut):
+    """Only this registered, source-verified shot may show dimensions without a locator."""
+    if not cut or 'enclosed' not in cut:return None
+    require(cut=={'policy':'n19-reading-corner-v1','start':587,'end':653,
+                  'ranges':[[587,641],[643,653]],'enclosed':{'step':642,'container':640}},
+            'unregistered enclosed step')
+    return 642
+
+def _verify_enclosure(geo,cut,camera,frame):
+    """Prove a strictly interior part behind a closed opaque convex shell."""
+    import numpy as np
+    step=_enclosed_step(cut)
+    require(step is not None and frame['step']==step and frame['screenAnchor'] is None
+            and (frame.get('hudFit') or {}).get('displayAnchor') is None,
+            'enclosed step must not claim a visible locator')
+    cards=[p for p in frame['hud']['popups'] if p['kind']=='dimensions']
+    require(len(cards)==1 and cards[0].get('rect') and cards[0].get('anchor') is None
+            and cards[0].get('compact',{}).get('titleLines')==['咖啡液面','杯内遮挡','尺寸'],
+            'enclosed dimension card must identify the hidden target')
+    container=cut['enclosed']['container']
+    tri,steps,opaque,_=geo
+    shell=tri[steps==container]
+    inner=tri[steps==step]
+    require(len(shell) and len(inner) and opaque[steps==container].all(),'missing or transparent enclosure')
+    # Matching edges in both directions rules out holes and inconsistent winding.
+    vertices,indices=np.unique(shell.reshape(-1,3),axis=0,return_inverse=True)
+    faces=indices.reshape(-1,3)
+    edges=np.stack((faces,np.roll(faces,-1,axis=1)),axis=-1).reshape(-1,2)
+    _,counts=np.unique(np.sort(edges,axis=1),axis=0,return_counts=True)
+    require(np.all(counts==2) and len(np.unique(edges,axis=0))==len(edges),'open or misoriented enclosure')
+    a,b,c=shell.transpose(1,0,2)
+    normals=np.cross(b-a,c-a)
+    lengths=np.linalg.norm(normals,axis=1)
+    require(np.all(lengths>1e-12),'degenerate enclosure')
+    normals/=lengths[:,None]
+    offsets=(a*normals).sum(axis=1)
+    require(np.max(vertices@normals.T-offsets)<1e-7,'enclosure is not outward convex')
+    require(np.max(normals@np.asarray(camera['eye'])-offsets)>1e-6,'camera inside enclosure')
+    points=np.unique(inner.reshape(-1,3),axis=0)
+    clearance=-float(np.max(points@normals.T-offsets))
+    require(clearance>1e-6,'target not strictly inside enclosure')
+    return {'step':step,'container':container,'vertices':len(points),'minClearanceMeters':round(clearance,9)}
+
 def _reveal_ray_hit(geo,camera,anchor,st,w,h):
     """Nearest forward triangle on a pixel ray, independent of native hit label."""
     import numpy as np
@@ -1520,6 +1563,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     cut=plan.get('chapterView') or {}
     lamp=cut.get('policy')=='n20-lamp-underside-v1'
     registered=dense_chapter_view(cut)
+    enclosed=_enclosed_step(cut)
     if not profile:
         require(not registered,'registered dense HUD profile missing')
         require(not any(f.get('hudFit') for f in m['frames']),'unrequested native HUD fit')
@@ -1557,7 +1601,8 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
         st=f['step'];step=data['steps'][st-1]
         native_dims=(registered and not lamp) or chapter_view_step(cut,st)
         if registered and r['representative']:
-            require(f.get('screenAnchor') is not None,'dense representative locator missing')
+            if st==enclosed:require(f['screenAnchor'] is None,'enclosed step has a locator')
+            else:require(f.get('screenAnchor') is not None,'dense representative locator missing')
         if r['representative']:steps.add(st)
         q=f.get('detailFullFrame')
         if q:
@@ -1788,6 +1833,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if cut:
         cut_geo=_reveal_geometry(*source_geometry,data['steps'],cut['end'])
         checked=set();cut_steps=set();cut_captures=0
+        enclosed=_enclosed_step(cut);enclosure=None;enclosed_frames=0
     anchors=0;anchored_steps=set();representative_steps={r["sourceStep"] for r in rows if r["representative"]};states=set();actual_cameras=[]
     for i,(r,f) in enumerate(zip(rows,m['frames'],strict=True)):
         st=r['sourceStep'];require(start<=st<=end,'source frame outside claimed rendered span');s=data['steps'][st-1];file=render/'frames'/f'{i+1:06d}.png'
@@ -1807,6 +1853,9 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             require(len(a[k])==len(c[k])==3 and all(math.isfinite(x) and abs(x-y)<1e-6 for x,y in zip(a[k],c[k])),'actual native camera readback differs')
         require(a['projection']==c['projection'] and abs(a['fov']-c['fov'])<1e-6,'projection differs')
         if a['projection']=='orthographic':require(abs(a['orthoHeight']-c['orthoHeight'])<1e-6,'ortho height differs')
+        if cut and st==enclosed and r['representative']:
+            enclosure=_verify_enclosure(cut_geo,cut,a,f)
+            enclosed_frames+=1
         if chapter_view_step(cut,st) and r['representative']:
             pixel=_chapter_pixel_hit(cut_geo,a,f['screenAnchor'],st,w,h,checked)
             cut_targets.append((i,pixel))
@@ -1820,7 +1869,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     require(states==set(range(start,end+1)),'missing source state')
     require(anchors>0,'no representative ray-verified anchors')
     if cut:
-        require(cut_steps and anchored_steps==representative_steps,'chapter view representative anchor regression')
+        if enclosed is not None:require(enclosure,'missing enclosed representative proof')
+        require(cut_steps and anchored_steps==representative_steps-{enclosed},'chapter view representative anchor regression')
         cut_paths=_verify_chapter_rasters(render,m,data,cut_targets,hold_paths)
     dense_report,dense_paths=_verify_dense_native_hud(plan,m,render,data,source_geometry,hold)
     held_pixels=dense_report.pop('heldPixelProof') if dense_report else _verify_held_composites(hold,m,render,data) if hold else None
@@ -1889,8 +1939,10 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if cut:
         report['chapterView']={**cut,'nativeAnchorFrames':cut_captures,'independentRayQueries':len(checked),
                                'distinctNativeRasters':len(cut_paths),'opaqueAnchorFrames':len(cut_targets),
-                               'dimensionVisibleFrames':len(cut_targets),
+                               'dimensionVisibleFrames':len(cut_targets)+enclosed_frames,
                                'pixelFirstHitSteps':sorted(cut_steps)}
+        if enclosure:
+            report['chapterView'].update(enclosureProof=enclosure,enclosedDimensionFrames=enclosed_frames)
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))
     print(json.dumps(report,ensure_ascii=True))

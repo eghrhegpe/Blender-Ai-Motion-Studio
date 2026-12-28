@@ -526,13 +526,15 @@ async function compositeNative(row){
    hostTiming.occupancyBuilds++;if(hudFit&&denseHudKey)denseHudKey.occupancy=occupancy;
   }
  }
+ const enclosed=director?.chapterView?.policy==='n19-reading-corner-v1'&&director.chapterView.enclosed?.step===i+1;
  const floatingArgs={overlay,render:r,plan,hudEvidence:compact.evidence,sourceStep:s,dimension:dim,
+  enclosedPartLabel:enclosed?'咖啡液面 · 杯内遮挡':null,
   dimensionBasis:dim?'archived native params.size (m), optional bevel/radius':null,targetRect:overlayRect(mappedTarget),
   groupRect:overlayRect(hudFit?contextRect(row.visibilityGroupRect,hudFit.contextTransform):row.visibilityGroupRect),popoverRect:overlayRect(popupRect),occupied:occupancy,visibilityClose:!!visibilityReveal,
   // Semantic full chapter defaults to native placement, older proofs retain their chosen route.
   // Pixel-verified chapter shots display the archived axes, even for parts
   // that also have a candidate Z-up placement recipe.
-  nativePlacementEnabled:!teachingFit&&nativePlacement&&!!shot?.representative&&row.anchorMethod!=='chapter-view-pixel-first-hit-v1',
+  nativePlacementEnabled:!teachingFit&&!enclosed&&nativePlacement&&!!shot?.representative&&row.anchorMethod!=='chapter-view-pixel-first-hit-v1',
   nativeEntryEnabled:!teachingFit&&(!nativePlacement||!!director.frames[row.outputIndex-1]?.representative),
   nativeDimensionEnabled:!reservedRail||!!shot.representative,nativeReservedRail:reservedRail};
  if(strictNativeOccupancy){
@@ -832,7 +834,7 @@ try{
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
     if(!shot.representative||!name)return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=['n19-side-bookcase-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
+    const pixelView=['n19-side-bookcase-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-dial-weights-v1','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
      (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.

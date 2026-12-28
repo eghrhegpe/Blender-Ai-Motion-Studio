@@ -84,6 +84,12 @@ test('reserved dense chapter rail reuses pinned glyphs and suppresses only repea
  const result=floatingHudOverlay(opts),d=result.popups.find(p=>p.kind==='dimensions');
  assert.equal(d.layout,'compact-native-dimension-rail');assert.equal(d.rect[2]-d.rect[0],196);assert.equal(d.rect[1],180);assert.equal(d.compact.maxCodepoints,11);assert.equal(occupied(d.rect),false);
  assert.ok(String(result.svg).includes('width="196"'));
+ const hidden=floatingHudOverlay({...opts,enclosedPartLabel:'咖啡液面 · 杯内遮挡'});
+ const cup=hidden.popups.find(p=>p.kind==='dimensions');
+ assert.deepEqual(cup.compact.titleLines,['咖啡液面','杯内遮挡','尺寸']);
+ assert.deepEqual(cup.compact.valueLines,d.compact.valueLines);
+ assert.equal(cup.anchor,null);
+ assert.match(String(hidden.svg),/杯内遮挡/);
  assert.equal(floatingHudOverlay({...opts,nativeDimensionEnabled:false,nativeEntryEnabled:false}).popups.some(p=>p.kind==='dimensions'),false);
 });
 

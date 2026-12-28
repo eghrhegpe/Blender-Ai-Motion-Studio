@@ -190,7 +190,7 @@ export function measuredNativePopupRegion(plan,height,maxY){
  return region;
 }
 /** Compact header surface + existing V8 floating fragments. */
-export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null,preferredHorizontalRail=null,recordedUiScreenshotSha256=null,nativePlacementEnabled=false,nativeEntryEnabled=true,nativeDimensionEnabled=true,nativeReservedRail=false,strictNativeOccupancy=false}){
+export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,sourceStep=null,dimension='',dimensionBasis=null,targetRect=null,groupRect=null,popoverRect=null,visibilityClose=false,occupied=null,region=null,guiProof=false,guiHeaderOffset=null,verifiedContext=null,verificationContext=null,compiledContext=null,hexGuiProof=null,preferredHorizontalRail=null,recordedUiScreenshotSha256=null,nativePlacementEnabled=false,nativeEntryEnabled=true,nativeDimensionEnabled=true,nativeReservedRail=false,enclosedPartLabel=null,strictNativeOccupancy=false}){
  const compiled=isTrustedCompiledBamsEvidence(compiledContext);
  if(compiledContext&&!compiled||compiled&&guiProof)throw Error('Invalid or conflicting compiled route evidence');
  const hexGui=!!hexGuiProof&&isTrustedHexCupGuiStep9(hexGuiProof,compiledContext);
@@ -275,7 +275,8 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  // retain their original layout; no actual native pixel
  // or verified ray anchor is moved, and the full padded rail must be empty.
  if(strictNativeOccupancy&&(nativeEntryEnabled||nativeReservedRail)&&dimension&&popups.at(-1)?.kind==='dimensions'&&popups.at(-1)?.mode==='suppressed-no-safe-space'){
-  const prior=popups.at(-1),label=nativeReservedRail&&noKeyOperation?
+  const prior=popups.at(-1),label=nativeReservedRail&&enclosedPartLabel&&!placementRoute?
+   enclosedPartLabel+' · 尺寸':nativeReservedRail&&noKeyOperation?
    [hudEvidence?.original?.title||opTitle,hudEvidence?.sourcePart,opLabel].filter(Boolean).join(' · '):
    noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle;
   const rail=compactNativeDimensionRail(overlay,f,render,plan,label,placementRoute?placementText.dimensions:displayDimension,nativeReservedRail);

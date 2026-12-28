@@ -1,0 +1,85 @@
+"""A missing locator is only defensible when the source geometry proves it."""
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from arachne_director_verify import _enclosed_step, _verify_enclosure
+
+
+class EnclosedChapterTest(unittest.TestCase):
+    def setUp(self):
+        self.cut = dict(policy='n19-reading-corner-v1', start=587, end=653,
+                        ranges=[[587, 641], [643, 653]], enclosed=dict(step=642, container=640))
+        self.frame = dict(step=642, screenAnchor=None, hudFit=dict(displayAnchor=None),
+                          hud=dict(popups=[dict(kind='dimensions', anchor=None, rect=[1052, 180, 1248, 347],
+                                                compact=dict(titleLines=['咖啡液面', '杯内遮挡', '尺寸']))]))
+        self.camera = dict(eye=[2, 1, 1])
+        vertices = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
+        shell = vertices[[[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]]
+        inside = [[[.1, .1, .1], [.2, .1, .1], [.1, .2, .1]]]
+        self.tri = np.concatenate((shell, inside))
+        self.steps = np.array([640, 640, 640, 640, 642])
+        self.opaque = np.ones(5, dtype=bool)
+
+    def verify(self):
+        return _verify_enclosure((self.tri, self.steps, self.opaque, None), self.cut, self.camera, self.frame)
+
+    def test_inside_opaque_outward_tetrahedron(self):
+        self.assertEqual(self.verify(), dict(step=642, container=640, vertices=3, minClearanceMeters=.1))
+
+    def test_only_proven_registered_step_is_eligible(self):
+        self.assertIsNone(_enclosed_step(None))
+        self.assertIsNone(_enclosed_step(dict(policy='n19-trial-table-v1')))
+        for drift in [dict(policy='n19-window-rail-v1'), dict(start=588), dict(ranges=[[587, 653]]),
+                      dict(enclosed=dict(step=643, container=640)), dict(enclosed=dict(step=642, container=641))]:
+            with self.subTest(drift=drift), self.assertRaisesRegex(ValueError, 'unregistered'):
+                _enclosed_step({**self.cut, **drift})
+
+    def test_opaque_watertight_outward_shell_required(self):
+        self.opaque[1] = False
+        with self.assertRaisesRegex(ValueError, 'transparent'):
+            self.verify()
+        self.opaque[1] = True
+        self.steps[1] = 641
+        with self.assertRaisesRegex(ValueError, 'open'):
+            self.verify()
+        self.steps[1] = 640
+        self.tri[1] = self.tri[1, ::-1]
+        with self.assertRaisesRegex(ValueError, 'misoriented'):
+            self.verify()
+        self.tri[1] = self.tri[1, ::-1]
+        self.tri[:4] = self.tri[:4, ::-1]
+        with self.assertRaisesRegex(ValueError, 'outward convex'):
+            self.verify()
+
+    def test_intersecting_missing_and_exposed_targets_rejected(self):
+        for coordinate in [0., .0000001, -.1, 1.]:
+            self.tri[-1, 0, 0] = coordinate
+            with self.subTest(coordinate=coordinate), self.assertRaisesRegex(ValueError, 'strictly inside'):
+                self.verify()
+        self.steps[-1] = 641
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            self.verify()
+
+    def test_camera_cannot_be_inside_or_on_surface(self):
+        for eye in [[.1, .1, .1], [0., .1, .1]]:
+            self.camera['eye'] = eye
+            with self.subTest(eye=eye), self.assertRaisesRegex(ValueError, 'camera inside'):
+                self.verify()
+
+    def test_no_false_locator_or_unidentified_dimension_card(self):
+        for drift in [dict(step=641), dict(screenAnchor=[.5, .5]), dict(hudFit=dict(displayAnchor=[640, 360]))]:
+            with self.subTest(drift=drift), self.assertRaisesRegex(ValueError, 'visible locator'):
+                _verify_enclosure(None, self.cut, self.camera, {**self.frame, **drift})
+        original = self.frame['hud']['popups'][0]
+        for drift in [dict(anchor=[1, 2]), dict(rect=None), dict(compact=dict(titleLines=['尺寸']))]:
+            self.frame['hud']['popups'] = [{**original, **drift}]
+            with self.subTest(drift=drift), self.assertRaisesRegex(ValueError, 'hidden target'):
+                self.verify()
+
+
+if __name__ == '__main__':
+    unittest.main()

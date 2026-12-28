@@ -8,7 +8,8 @@ from arachne_v8_bundle import source,sha,require
 from arachne_director_plan import chapter_view_step,dense_chapter_view,verify_teaching_plan
 from arachne_glb_bounds import verified_document
 from arachne_director_verify import (_camera_check,_prefix_triangles,_planned_range,
-                                      _chapter_pixel_hit,_reveal_geometry,DENSE_HUD_CONTEXT,DENSE_HUD_RAIL)
+                                      _chapter_pixel_hit,_reveal_geometry,_enclosed_step,_verify_enclosure,
+                                      DENSE_HUD_CONTEXT,DENSE_HUD_RAIL)
 
 def _visible_rgb(image,box):
     """Count only the light contributed by the displayed glyphs."""
@@ -175,9 +176,13 @@ def verify(input_dir,render,selector):
             require(im.size==cm.size==(w,h) and im.mode=='RGBA','probe native dimensions')
             a=f['screenAnchor'];old=f['legacyAnchor'];method=f['anchorMethod']
             pixel_view=chapter_view_step(cut,step)
-            if geo is None and (pixel_view or (old is None and a is not None)):
+            enclosed=step==_enclosed_step(cut)
+            if geo is None and (pixel_view or enclosed or (old is None and a is not None)):
                 geo=_reveal_geometry(doc,binary,data['steps'],end)
-            if pixel_view:
+            if enclosed:
+                require(old is None and method is None,'false enclosed probe locator')
+                _verify_enclosure(geo,cut,f['actualCamera'],f)
+            elif pixel_view:
                 require(method=='chapter-view-pixel-first-hit-v1','chapter view pixel method missing')
                 require(old is None or (isinstance(old,list) and len(old)==2 and
                         all(type(v) in (int,float) and math.isfinite(v) for v in old)),'invalid prior locator sample')
@@ -190,10 +195,10 @@ def verify(input_dir,render,selector):
             if dense_chapter_view(cut):
                 lamp=cut['policy']=='n20-lamp-underside-v1'
                 fit=f.get('hudFit') or {}
-                require(a is not None and fit.get('contextTransform')==DENSE_HUD_CONTEXT and fit.get('railRegion')==DENSE_HUD_RAIL,
+                require((a is not None or enclosed) and fit.get('contextTransform')==DENSE_HUD_CONTEXT and fit.get('railRegion')==DENSE_HUD_RAIL,
                         'dense probe framing mismatch')
                 x,y,cw,ch=(DENSE_HUD_CONTEXT[k] for k in ('left','top','width','height'))
-                require(all(abs(u-v)<1e-6 for u,v in zip(fit['displayAnchor'],(x+a[0]*cw,y+a[1]*ch),strict=True)),
+                require(enclosed or all(abs(u-v)<1e-6 for u,v in zip(fit['displayAnchor'],(x+a[0]*cw,y+a[1]*ch),strict=True)),
                         'dense probe display anchor mismatch')
                 layout=Image.new('RGBA',im.size)
                 layout.paste(im.resize((cw,ch),Image.Resampling.LANCZOS),(x,y))

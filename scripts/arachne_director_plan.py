@@ -258,6 +258,18 @@ N19_TEACHING_RANGES={(179,181):(180,181),(253,254):(254,254),(584,586):(585,585)
 def _registered_chapter_view(proof,start,end,center):
  """Return a cut only for its original mesh and complete semantic chapter."""
  key=(proof.get('scene'),proof['glbSha256'],start,end)
+ if key==('n19',N19_BOOKSHOP_GLB,587,653):
+  # The liquid is enclosed by the cup. Keep the cup shot through that step.
+  return ({'policy':'n19-reading-corner-v1','start':start,'end':end,
+           'ranges':[[587,641],[643,653]],'enclosed':{'step':642,'container':640}},
+          [(593,[0.62,0.18,-0.55],[0.02,0.18,1.69]),
+           (598,[0.02,0.52,-0.24],[0.02,0.51,1.625]),
+           (613,[1.45,1.2,-0.6],[0.02,0.55,1.69]),
+           (619,[1.65,0.88,-0.12],[1.04,0.33,1]),
+           (643,[1.44,1.55,0.57],[1.05,0.65,1]),
+           (651,[2.38,1.46,-1.85],[1.12,1,1.5]),
+           (653,[1.53,1.2,0.68],[1.04,1.8,1.51])],
+          'registered reading corner cuts with full native prefix')
  if key==('n19',N19_BOOKSHOP_GLB,106,178):
   # The opening is transparent but the frame fills the entire card rail.
   return ({'policy':'n19-window-rail-v1','start':start,'end':end},[],
@@ -284,7 +296,7 @@ def _registered_chapter_view(proof,start,end,center):
           'registered clock dial and counterweight cuts with full native prefix')
 
 def dense_chapter_view(cut):
- return bool(cut and cut.get('policy') in ('n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
+ return bool(cut and cut.get('policy') in ('n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and
@@ -358,7 +370,7 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
   cut,shots,description=view
   poses={}
   for i in range(cut['start'],cut['end']+1):
-   if not shots or not chapter_view_step(cut,i):continue
+   if not shots or not (chapter_view_step(cut,i) or i==cut.get('enclosed',{}).get('step')):continue
    eye,target=next((e,t) for last,e,t in shots if i<=last)
    delta=_sub(eye,target);back=_unit(delta)
    yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))

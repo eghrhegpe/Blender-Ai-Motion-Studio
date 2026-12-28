@@ -62,6 +62,99 @@ def cells_fixture(cells, *, bad=False, context=1):
 
 
 class SemanticChapterTests(unittest.TestCase):
+    def test_reading_corner_is_complete_geometry_bound_and_642_enclosed(self):
+        shots=((593,[.02,.18,1.69]),(598,[.02,.51,1.625]),
+               (613,[.02,.55,1.69]),(619,[1.04,.33,1]),
+               (643,[1.05,.65,1]),(651,[1.12,1,1.5]),(653,[1.04,1.8,1.51]))
+        def target(step):
+            return next(t for last,t in shots if step<=last)
+        cells=[([.02,.02,.02],[0,.1,0],1,'wood') for _ in range(586)]
+        cells += [([.02,.02,.02],target(i),2,'wood') for i in range(587,654)]
+        spec,glb,proof=cells_fixture(cells,context=586)
+        spec['scene']=proof['scene']='n19'
+        def build(start=587,end=653):
+            return make_span(spec,glb,proof,start,end,fps=2,semantic_policy=SEMANTIC_POLICY)
+        original=build()
+        self.assertNotIn('chapterView',original)
+        with patch('arachne_director_plan.N19_BOOKSHOP_GLB',proof['glbSha256']):
+            plan=build()
+            self.assertEqual(plan['chapterView'],{
+                'policy':'n19-reading-corner-v1','start':587,'end':653,
+                'ranges':[[587,641],[643,653]],
+                'enclosed':{'step':642,'container':640},
+            })
+            self.assertEqual(original['sourceGroup'],plan['sourceGroup'])
+            verify_teaching_plan(spec,plan,glb,proof)
+            self.assertTrue(all(f['sourceStep'] in range(587,654) for f in plan['frames']))
+            self.assertEqual({f['sourceStep'] for f in plan['frames']},set(range(587,654)))
+
+            # Every source step keeps one camera within each authored range,
+            # and the enclosed step 642 explicitly inherits the cup camera.
+            cameras={f['sourceStep']:f['camera'] for f in plan['frames']}
+            for lo,hi in ((587,593),(594,598),(599,613),(614,619),
+                          (620,643),(644,651),(652,653)):
+                self.assertEqual(len({json.dumps(cameras[i],sort_keys=True) for i in range(lo,hi+1)}),1)
+            self.assertEqual(cameras[642],cameras[640])
+            self.assertEqual(cameras[642],cameras[643])
+            self.assertNotEqual(cameras[643],cameras[644])
+
+            # 642 is intentionally outside the pixel-centred ranges. The
+            # renderer/probe must still reuse the cup camera without claiming
+            # a pixel anchor for the enclosed state.
+            from arachne_director_plan import chapter_view_step
+            self.assertFalse(chapter_view_step(plan['chapterView'],642))
+            self.assertTrue(chapter_view_step(plan['chapterView'],641))
+            self.assertTrue(chapter_view_step(plan['chapterView'],643))
+
+            mutations=(
+                lambda p:p['chapterView'].update(start=586),
+                lambda p:p['chapterView'].update(end=654),
+                lambda p:p['chapterView'].update(ranges=[[587,642],[643,653]]),
+                lambda p:p['chapterView'].update(ranges=[[587,641]]),
+                lambda p:p['chapterView'].update(enclosed={'step':641,'container':640}),
+                lambda p:p['chapterView'].update(enclosed={'step':642,'container':641}),
+                lambda p:p['chapterView'].update(policy='n19-window-rail-v1'),
+                lambda p:p.pop('chapterView'),
+                lambda p:next(f for f in p['frames'] if f['sourceStep']==642)['camera'].update(eye=[0,0,0]),
+            )
+            for mutate in mutations:
+                altered=copy.deepcopy(plan);mutate(altered)
+                with self.assertRaises(ValueError):verify_teaching_plan(spec,altered,glb,proof)
+
+            # The registered cut is bound to the complete semantic chapter and
+            # original mesh, not to a reusable step interval or another scene.
+            for field,value in (('start',588),('end',641),('end',652)):
+                altered=copy.deepcopy(plan);altered['chapterView'][field]=value
+                with self.assertRaises(ValueError):verify_teaching_plan(spec,altered,glb,proof)
+            isolated=[([.02,.02,.02],[0,.1,0],1,'wood') for _ in range(544)]
+            isolated += [([.02,.02,.02],[0,.1,0],2,'wood') for _ in range(545,584)]
+            isolated += [([.02,.02,.02],target(i),3,'wood') for i in range(587,654)]
+            isolated_spec,isolated_glb,isolated_proof=cells_fixture(isolated,context=544)
+            isolated_spec['scene']=isolated_proof['scene']='n19'
+            isolated_spec['chapters']=[
+                {'index':0,'endPartCount':0,'partCount':0},
+                {'index':1,'endPartCount':544,'partCount':544},
+                {'index':2,'endPartCount':583,'partCount':39},
+                {'index':3,'endPartCount':653,'partCount':67},
+            ]
+            other=make_span(isolated_spec,isolated_glb,isolated_proof,545,583,fps=2,
+                            semantic_policy=SEMANTIC_POLICY)
+            self.assertNotIn('chapterView',other)
+            verify_teaching_plan(isolated_spec,other,isolated_glb,isolated_proof)
+            other_scene={**proof,'scene':'n20'}
+            self.assertNotIn('chapterView',make_span(
+                spec,glb,other_scene,587,653,fps=2,semantic_policy=SEMANTIC_POLICY))
+            with self.assertRaises(ValueError):
+                make_span(spec,glb,{**proof,'glbSha256':'0'*64},587,653,fps=2,
+                          semantic_policy=SEMANTIC_POLICY)
+            self.assertNotIn('chapterView',make_span(
+                spec,glb,proof,587,653,fps=2,semantic_policy=SEMANTIC_POLICY_V1))
+
+        # Without the registered mesh digest the same interval stays ordinary
+        # semantic planning and cannot claim the reading-corner strategy.
+        with patch('arachne_director_plan.N19_BOOKSHOP_GLB','0'*64):
+            self.assertNotIn('chapterView',build())
+
     def test_window_rail_keeps_full_orbit_and_requires_registered_mesh(self):
         cells=[([.02,.02,.02],[.03*(i%10),.3+.02*(i//10%10),.08],1 if i<105 else 2,'wood')
                for i in range(178)]
