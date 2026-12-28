@@ -15,6 +15,7 @@ import arachne_transaction_visual as v
 TEACHING_HOLD={'retopology':30,'loft':30,'addPrimitive':24,'vertexPatch':36,
                'vertexBevel':36,'extrude':42,'inset':42,'deleteElements':42,
                'subdivideEdges':42,'bridgeEdges':42,'solidify':42,
+               'extrudeEdges':42,'triangulateFaces':42,
                'assignMaterial':18,'matrixFrame':48,'duplicateObjects':24,'autoBevel':36}
 
 
@@ -138,7 +139,7 @@ def corner_detail(s,c,root,faces,owners,opaque,double,project,alpha,W,H,before_f
 
 def topology_operation_semantic(op, before_doc, after_doc):
     """Typed mesh instructions from the embedded recipe and exact endpoint topology.
-    This pilot only supports retained, single-primitive nodes and face deletion;
+    This pilot supports selected topology operations on retained, single-primitive nodes;
     it does not derive a GUI shortcut or invent historic selection events.
     """
     typ=op['type'];node=op['node']
@@ -155,7 +156,7 @@ def topology_operation_semantic(op, before_doc, after_doc):
     bf,bv,bfaces,bverts,btris=inventory(before_doc)
     af,av,afaces,averts,atris=inventory(after_doc)
     name=op['nodeName'];metrics={'beforeFaces':bfaces,'afterFaces':afaces,'beforeVertices':bverts,'afterVertices':averts,'beforeTriangles':btris,'afterTriangles':atris}
-    if typ in ('deleteElements','subdivideEdges','bridgeEdges'):
+    if typ in ('deleteElements','subdivideEdges','bridgeEdges','extrudeEdges','triangulateFaces'):
         parts=op.get('parts')
         v.require(isinstance(parts,list) and len(parts)==1 and parts[0].get('primitive')==0,'single primitive selection required')
         selected=parts[0].get('selected')
@@ -165,7 +166,7 @@ def topology_operation_semantic(op, before_doc, after_doc):
         removed=len({bf[x] for x in selected})
         v.require(bfaces-afaces==removed and btris>atris,'face deletion count differs from exact prefix topology')
         title='删除面 · '+name;cue=f'原生面选区 {removed} 面';detail=f'逻辑面 {bfaces} → {afaces}';metrics['removedLogicalFaces']=removed
-    elif typ in ('subdivideEdges','bridgeEdges'):
+    elif typ in ('subdivideEdges','bridgeEdges','extrudeEdges'):
         v.require(len(selected)%2==0 and all(x<len(bv) for x in selected),'invalid edge row pairs')
         pairs=[tuple(sorted((bv[x],bv[y]))) for x,y in zip(selected[::2],selected[1::2])]
         v.require(all(x!=y for x,y in pairs) and len(set(pairs))==len(pairs),'degenerate or repeated edge selection')
@@ -174,11 +175,29 @@ def topology_operation_semantic(op, before_doc, after_doc):
             count=op.get('count')
             v.require(type(count) is int and 1<=count<=64 and averts-bverts==edges*count and atris>btris,'edge subdivision count differs from exact prefix topology')
             title='细分边 · '+name;cue=f'{edges} 条选边 · 每边 {count} 刀';detail=f'实际新增 {averts-bverts} 个逻辑顶点';metrics['introducedVertices']=averts-bverts
+        elif typ=='extrudeEdges':
+            offset=op.get('offset')
+            v.require(isinstance(offset,list) and len(offset)==3 and all(type(x) in (int,float) and math.isfinite(x) for x in offset) and any(x!=0 for x in offset) and op.get('geometricEdges') is True,'invalid native edge extrusion offset')
+            added_vertices=len({x for pair in pairs for x in pair})
+            v.require(afaces-bfaces==edges and atris-btris==2*edges and averts-bverts==added_vertices,'edge extrusion topology differs from exact prefix')
+            title='边挤出 · '+name;cue=f'{edges} 条选边 · 原生位移'
+            detail='输入偏移 '+ ' / '.join(f'{x*1000:+.1f}' for x in offset)+' mm'
+            metrics.update(introducedFaces=edges,introducedVertices=added_vertices,requestedOffsetM=offset)
         else:
             segments=op.get('segments');twist=op.get('twist')
             v.require(type(segments) is int and 1<=segments<=64 and type(twist) is int and abs(twist)<=4096 and afaces>bfaces and atris>btris,'invalid bridge parameters or missing face growth')
             title='桥接边 · '+name;cue=f'{edges} 条选边 · {segments} 段'+(f' · 扭转 {twist}' if twist else '')
             detail=f'实际新增 {afaces-bfaces} 个逻辑面';metrics['introducedFaces']=afaces-bfaces
+    elif typ=='triangulateFaces':
+        v.require(len(selected)==len(set(selected)) and all(x<len(bf) for x in selected),'invalid triangulation selection rows')
+        targets={bf[x] for x in selected};counts=Counter(bf)
+        v.require(all(counts[x]>1 for x in targets),'triangulation requires nontriangle authored faces')
+        delta=sum(counts[x]-1 for x in targets)
+        expected=Counter([n for group,n in counts.items() if group not in targets]+[1]*sum(counts[x] for x in targets))
+        v.require(atris==btris and averts==bverts and afaces-bfaces==delta and Counter(Counter(af).values())==expected,'triangulation group partition inventory differs')
+        title='三角化选面 · '+name;cue=f'原生选区 {len(targets)} 个逻辑面'
+        detail=f'逻辑面 {bfaces} → {afaces} · 三角面不变'
+        metrics.update(selectedLogicalFaces=len(targets),introducedFaces=delta)
     elif typ=='solidify':
         mm=op.get('mm');direction=op.get('direction');rim=op.get('rim')
         v.require(op.get('primitive',0)==0 and type(mm) in (float,int) and math.isfinite(mm) and mm>0 and direction in ('in','out','both') and type(rim) is bool and afaces>bfaces and averts>bverts,'invalid solidify parameters or missing topology growth')
@@ -196,6 +215,33 @@ def verify_material_surface(before_faces,before_owners,after_faces,after_owners)
             (int(owner),min(tuple(tri[i:]+tri[:i]) for i in range(3)))
             for triangle,owner in zip(faces,owners) for tri in [list(map(tuple,triangle))])
     v.require(signature(before_faces,before_owners)==signature(after_faces,after_owners),'material operation changed oriented surface geometry')
+
+
+def verify_triangulated_partition(op,before_doc,after_doc,before_faces,before_owners,after_faces,after_owners):
+    # Compare selected logical face membership by true oriented world triangle
+    # keys, not group IDs or triangle order (both may be renumbered).
+    verify_material_surface(before_faces,before_owners,after_faces,after_owners)
+    node=op['node']
+    def grouped(doc,faces,owners):
+        prim=doc['meshes'][doc['nodes'][node]['mesh']]['primitives'][0]
+        groups=prim['extras']['arachneFaceGroups'];triangles=faces[owners==node]
+        v.require(len(groups)==len(triangles),'logical face group/geometry mismatch')
+        out={}
+        for group,triangle in zip(groups,triangles):
+            tri=list(map(tuple,triangle));key=min(tuple(tri[i:]+tri[:i]) for i in range(3))
+            out.setdefault(group,[]).append(key)
+        return groups,out
+    ids,before=grouped(before_doc,before_faces,before_owners)
+    _,after=grouped(after_doc,after_faces,after_owners)
+    selected={ids[i] for i in op['parts'][0]['selected']}
+    expected=Counter()
+    for g,keys in before.items():
+        if g in selected:
+            expected.update((key,) for key in keys)
+        else:
+            expected.update([tuple(sorted(keys))])
+    actual=Counter(tuple(sorted(keys)) for keys in after.values())
+    v.require(actual==expected,'triangulation changed an unselected face or failed to split selected face')
 
 
 def object_mesh_binding(doc,binary,node):
@@ -460,10 +506,13 @@ def build(archive,root,title):
             anchor=native_corner['contextPoint'] if native_corner else None
         elif typ in ('extrude','inset'):
             title_op=('挤出' if typ=='extrude' else '内插')+' · '+op['nodeName'];cue=f"{op['mm']:+g} mm";hold=TEACHING_HOLD[typ];category='surface'
-        elif typ in ('deleteElements','subdivideEdges','bridgeEdges','solidify'):
+        elif typ in ('deleteElements','subdivideEdges','bridgeEdges','solidify','extrudeEdges','triangulateFaces'):
             v.require(prev_bytes is not None,'missing prior topology checkpoint')
             before_doc,_=glb_document(prev_bytes)
             title_op,cue,detail,topology_metrics=topology_operation_semantic(op,before_doc,d)
+            if typ=='triangulateFaces':
+                verify_triangulated_partition(op,before_doc,d,prev_faces,prev_owners,faces,owners)
+                topology_metrics['selectedPartitionExact']=True
             hold=TEACHING_HOLD[typ];category='surface'
         elif typ=='assignMaterial':
             title_op='设置材质 · '+op['name'];hold=TEACHING_HOLD[typ];category='material'

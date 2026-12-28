@@ -43,6 +43,52 @@ class ArchiveTopologyTeachingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mod.topology_operation_semantic(invalid,before,after)
 
+    def test_edge_extrusion_counts_shared_logical_vertices_and_face_growth(self):
+        before=doc([0,0,1,1],list(range(6))+[1,2])
+        after=doc([0,0,1,1,2,2,3,3],list(range(9)))
+        op=self.op('extrudeEdges',geometricEdges=True,offset=[.012,0,-.055],
+                   parts=[{'primitive':0,'selected':[0,1,6,7]}])
+        _,cue,detail,m=mod.topology_operation_semantic(op,before,after)
+        self.assertEqual((m['selectedLogicalEdges'],m['introducedVertices'],m['introducedFaces']),(2,3,2))
+        self.assertIn('+12.0 / +0.0 / -55.0 mm',detail)
+        for invalid in ({**op,'offset':[0,0,0]},{**op,'offset':[0,float('nan'),1]},
+                        {**op,'geometricEdges':False},{**op,'parts':[{'primitive':0,'selected':[0,1,0,6]}]},
+                        {**op,'parts':[{'primitive':0,'selected':[0,99]}]}):
+            with self.assertRaises(ValueError):
+                mod.topology_operation_semantic(invalid,before,after)
+        for invalid_after in (before,doc([0,0,1,1,2,2,2,3],list(range(8))),
+                              doc([0,0,1,1,2,2,3,3],list(range(10)))):
+            with self.assertRaises(ValueError):
+                mod.topology_operation_semantic(op,before,invalid_after)
+
+    def test_triangulate_selected_partition_and_surface_not_just_count(self):
+        import numpy as np
+        before=doc([0,0,1,1],list(range(6)))
+        after=doc([3,4,8,8],list(range(6)))
+        op=self.op('triangulateFaces',parts=[{'primitive':0,'selected':[0,1]}])
+        _,cue,detail,m=mod.topology_operation_semantic(op,before,after)
+        self.assertEqual((m['selectedLogicalFaces'],m['introducedFaces'],m['afterTriangles']),(1,1,4))
+        self.assertIn('三角面不变',detail)
+        faces=np.array([[[0.,0.,0.],[1.,0.,0.],[0.,0.,1.]],
+                        [[1.,0.,0.],[1.,0.,1.],[0.,0.,1.]],
+                        [[3.,0.,0.],[4.,0.,0.],[3.,0.,1.]],
+                        [[4.,0.,0.],[4.,0.,1.],[3.,0.,1.]]])
+        owners=np.zeros(4,dtype=int)
+        mod.verify_triangulated_partition(op,before,after,faces,owners,faces,owners)
+        # IDs, index-row order and cyclic triangle rotations are not semantic.
+        reorder=[2,0,3,1];renumbered=doc([11,12,11,13],list(range(6)))
+        mod.verify_triangulated_partition(op,before,renumbered,faces,owners,faces[reorder][:,[1,2,0]],owners)
+        for invalid_after,invalid_faces in ((doc([8,8,3,4],list(range(6))),faces),
+                                            (after,faces+.001),(after,faces[:,[1,0,2]])):
+            with self.assertRaises(ValueError):
+                mod.verify_triangulated_partition(op,before,invalid_after,faces,owners,invalid_faces,owners)
+        for invalid in ({**op,'parts':[{'primitive':0,'selected':[0,0]}]},
+                        {**op,'parts':[{'primitive':0,'selected':[4]}]}):
+            with self.assertRaises(ValueError):
+                mod.topology_operation_semantic(invalid,before,after)
+        with self.assertRaises(ValueError):
+            mod.topology_operation_semantic(op,before,before)
+
     def test_bridge_and_solidify_use_typed_inputs_and_measured_growth(self):
         before=doc([0,0,1,1],list(range(8)))
         bridge=doc([0,0,1,1,2,2],list(range(8)))
