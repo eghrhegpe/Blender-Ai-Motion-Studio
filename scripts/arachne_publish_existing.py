@@ -382,6 +382,43 @@ def require_absent_release(release_pages,tag):
     require(not any(r['tag_name']==tag for page in release_pages for r in page),'tag already has a draft or published release; no overwrite')
 
 
+def publication_tag_plan(reply, exit_code, receipt, repo, master_commit):
+    """Authorize only an absent same-workflow tag or an exact existing lightweight ref.
+
+    The GitHub Actions token cannot create a historical ref whose workflow tree
+    differs from current master. An owner-created ref is normal GitHub tag
+    management; this helper never creates, moves or overwrites one.
+    """
+    source = receipt['sourceCommit']
+    tag = receipt['tag']
+    require(digest(source,40) and digest(master_commit,40),'invalid source or master commit')
+    require(tag==f"arachne-full-v8-{scene_id(receipt['scene'])}-{receipt['format']}-{source}" and
+            receipt['format'] in ('portrait','landscape'),'invalid publication tag identity')
+    for commit in (source,master_commit):
+        result=subprocess.run(['git','-C',str(repo),'rev-parse','--verify',commit+'^{commit}'],
+                              capture_output=True,text=True)
+        require(result.returncode==0 and result.stdout.strip()==commit,'source/master commit not available for workflow comparison')
+    matches = list(re.finditer(r'^HTTP/[^ \r\n]+ ([0-9]{3})(?:[ \t][^\r\n]*)?\r?$',reply,re.M))
+    require(len(matches)==1,'cannot confirm tag HTTP status; refusing publication')
+    status = int(matches[0].group(1))
+    if status==200 and exit_code==0:
+        parts = re.split(r'\r?\n\r?\n',reply[matches[0].end():],maxsplit=1)
+        require(len(parts)==2,'cannot read existing tag response')
+        ref = json.loads(parts[1])
+        require(isinstance(ref,dict) and ref.get('ref')=='refs/tags/'+tag and
+                isinstance(ref.get('object'),dict) and
+                ref['object'].get('type')=='commit' and ref['object'].get('sha')==source,
+                'existing tag is not the exact lightweight source ref; no overwrite')
+        return 'existing'
+    require(status==404 and exit_code!=0,'cannot confirm absence of tag; refusing publication')
+    diff=subprocess.run(['git','-C',str(repo),'diff','--quiet','--no-ext-diff',
+                         source,master_commit,'--','.github/workflows/'],capture_output=True)
+    require(diff.returncode in (0,1),'cannot compare historical and current workflow trees')
+    require(diff.returncode==0,
+            'historical workflow tree differs from current master: repository owner must create the exact lightweight source tag before publication; no Actions token escalation')
+    return 'create'
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True)
     q=sub.add_parser('resolve');q.add_argument('--repo',required=True);q.add_argument('--run-id',type=int,required=True);q.add_argument('--scene',required=True);q.add_argument('--format',required=True);q.add_argument('--workflow',type=Path,required=True);q.add_argument('--run',type=Path,required=True);q.add_argument('--artifacts',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
@@ -389,11 +426,13 @@ def main():
     q=sub.add_parser('verify');q.add_argument('--bundle',type=Path,required=True);q.add_argument('--derived',type=Path,required=True);q.add_argument('--receipt',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
     q=sub.add_parser('preflight-directed-intro');q.add_argument('--bundle',type=Path,required=True);q.add_argument('--derived',type=Path,required=True)
     q=sub.add_parser('absent-release');q.add_argument('--releases',type=Path,required=True);q.add_argument('--receipt',type=Path,required=True)
+    q=sub.add_parser('tag-plan');q.add_argument('--response',type=Path,required=True);q.add_argument('--exit-code',type=int,required=True);q.add_argument('--receipt',type=Path,required=True);q.add_argument('--repo',type=Path,required=True);q.add_argument('--master-commit',required=True)
     a=p.parse_args()
     if a.cmd=='resolve':save(a.out,resolve_run(a.repo,a.run_id,a.scene,a.format,load(a.workflow),load(a.run),load(a.artifacts)))
     elif a.cmd=='extract':safe_extract(a.archive,a.out,load(a.receipt))
     elif a.cmd=='verify':save(a.out,verify_bundle(a.bundle,a.derived,load(a.receipt)))
     elif a.cmd=='preflight-directed-intro':print(json.dumps(preflight_directed_intro(a.bundle,a.derived),ensure_ascii=False,indent=2))
+    elif a.cmd=='tag-plan':print(publication_tag_plan(a.response.read_text(encoding='utf-8'),a.exit_code,load(a.receipt),a.repo,a.master_commit))
     else:require_absent_release(load(a.releases),load(a.receipt)['tag'])
 
 

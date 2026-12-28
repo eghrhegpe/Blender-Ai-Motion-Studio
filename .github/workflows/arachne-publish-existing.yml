@@ -191,7 +191,8 @@ jobs:
           (cd "$BUNDLE" && sha256sum -c SHA256SUMS)
           [[ "$(sha256sum "$BUNDLE/SHA256SUMS" | cut -d' ' -f1)" == "$(jq -r .checksumManifestSHA256 "$RECEIPT")" ]] || exit 1
           git fetch --depth=1 origin master
-          git show FETCH_HEAD:releases.index.json > "$ROOT/current-index.json"
+          MASTER_COMMIT=$(git rev-parse FETCH_HEAD)
+          git show "$MASTER_COMMIT:releases.index.json" > "$ROOT/current-index.json"
           RECEIPT="$RECEIPT" CURRENT_INDEX="$ROOT/current-index.json" python - <<'PY'
           import json,os,sys
           sys.path.insert(0,'scripts')
@@ -199,13 +200,26 @@ jobs:
           row=json.load(open(os.environ['RECEIPT'],encoding='utf-8'))
           ri.require_gallery_previous(ri.load_index(os.environ['CURRENT_INDEX']),row['scene'],row['format'],row['expectedPreviousTag'])
           PY
+          echo 'Checking for existing draft or published Release'
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$ROOT/releases.json"
           python scripts/arachne_publish_existing.py absent-release --releases "$ROOT/releases.json" --receipt "$RECEIPT"
-          set +e; response=$(gh api --include "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>&1); result=$?; set -e
-          if [[ $result -eq 0 ]]; then echo '::error::Existing tag; no overwrite'; exit 1; fi
-          if ! grep -Eq '^HTTP/[^ ]+ 404([[:space:]]|$)' <<< "$response"; then echo '::error::Cannot confirm absence of tag'; exit 1; fi
+          echo 'Checking exact source tag and workflow-tree compatibility'
+          git fetch --depth=1 origin "$SOURCE_COMMIT"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$SOURCE_COMMIT" ]] || exit 1
+          set +e
+          gh api --include "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > "$ROOT/tag-response.txt" 2>&1
+          result=$?
+          set -e
+          TAG_MODE=$(python scripts/arachne_publish_existing.py tag-plan --response "$ROOT/tag-response.txt" --exit-code "$result" --receipt "$RECEIPT" --repo . --master-commit "$MASTER_COMMIT")
+          TARGET_ARGS=()
+          case "$TAG_MODE" in
+            existing) echo 'Exact existing lightweight tag accepted; no tag write' ;;
+            create) TARGET_ARGS=(-f target_commitish="$SOURCE_COMMIT"); echo 'Absent tag; workflow tree unchanged' ;;
+            *) exit 1 ;;
+          esac
+          echo 'Creating a new Release draft'
           gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
-            -f tag_name="$TAG" -f target_commitish="$SOURCE_COMMIT" -F draft=true -f make_latest=false \
+            -f tag_name="$TAG" "${TARGET_ARGS[@]}" -F draft=true -f make_latest=false \
             -f name="Arachne native V8 full lesson / $(jq -r .scene "$RECEIPT") / $(jq -r .format "$RECEIPT")" \
             -f body="Publication of the exact validated existing full render from Actions run $(jq -r .runId "$RECEIPT"). Original artifact $(jq -r .artifactDigest "$RECEIPT"). Archived native state order; not historical GUI recording. A failed upload or verification leaves this as an unmodified draft for explicit review. Short Pages previews unchanged." > "$ROOT/draft.json"
           RID=$(jq -r .id "$ROOT/draft.json"); [[ "$RID" =~ ^[0-9]+$ ]] || exit 1
@@ -227,6 +241,13 @@ jobs:
           diff <(find "$BUNDLE" -maxdepth 1 -type f -printf '%f\n' | sort) <(find "$ROOT/downloaded" -maxdepth 1 -type f -printf '%f\n' | sort)
           cmp "$BUNDLE/SHA256SUMS" "$ROOT/downloaded/SHA256SUMS"
           (cd "$ROOT/downloaded" && sha256sum -c SHA256SUMS)
+          # A pre-provisioned historical tag might have been changed during upload.
+          # Recheck before the draft becomes public; never create or move this ref here.
+          if [[ "$TAG_MODE" == existing ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > "$ROOT/pre-publish-tag.json"
+            [[ "$(jq -r .ref "$ROOT/pre-publish-tag.json")" == "refs/tags/$TAG" && "$(jq -r .object.sha "$ROOT/pre-publish-tag.json")" == "$SOURCE_COMMIT" && "$(jq -r .object.type "$ROOT/pre-publish-tag.json")" == commit ]] || exit 1
+          fi
+          echo 'Publishing the byte-verified draft'
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RID" -F draft=false -f make_latest=false > "$ROOT/published.json"
           [[ "$(jq -r .draft "$ROOT/published.json")" == false && "$(jq -r .tag_name "$ROOT/published.json")" == "$TAG" ]] || exit 1
           gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > "$ROOT/tag.json"

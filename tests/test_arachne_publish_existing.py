@@ -48,6 +48,76 @@ class PublishExistingTest(unittest.TestCase):
         for is_draft in (True,False):
             with self.assertRaises(ValueError):pub.require_absent_release([[{'tag_name':self.receipt['tag'],'draft':is_draft}]],self.receipt['tag'])
 
+    def tag_fixture(self):
+        # Actual local Git trees, not mocked digests or a comparison of commit dates.
+        repo=self.root/'git';repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(['git','-C',str(repo),*args],text=True,
+                                           stderr=subprocess.STDOUT).strip()
+        git('init','-q')
+        git('config','user.name','BAMS fixture')
+        git('config','user.email','test@example.invalid')
+        workflow=repo/'.github/workflows/demo.yml';workflow.parent.mkdir(parents=True)
+        workflow.write_text("name: original\n",encoding='utf-8')
+        git('add','.');git('commit','-qm','source')
+        source=git('rev-parse','HEAD')
+        (repo/'README').write_text('content only',encoding='utf-8')
+        git('add','.');git('commit','-qm','content-only successor')
+        content_commit=git('rev-parse','HEAD')
+        workflow.write_text("name: updated\n",encoding='utf-8')
+        git('add','.');git('commit','-qm','workflow successor')
+        master=git('rev-parse','HEAD')
+        receipt=dict(self.receipt,sourceCommit=source,
+                     tag=f"arachne-full-v8-{self.scene}-{self.layout}-{source}")
+        return repo,receipt,content_commit,master
+
+    @staticmethod
+    def tag_response(status,body,*,newline='\n'):
+        return newline.join([f'HTTP/2.0 {status}','Content-Type: application/json','',
+                              json.dumps(body),''])
+
+    def test_owner_exact_lightweight_tag_accepted_even_when_workflows_differ(self):
+        repo,receipt,_,master=self.tag_fixture()
+        exact={'ref':'refs/tags/'+receipt['tag'],
+               'object':{'type':'commit','sha':receipt['sourceCommit']}}
+        for newline in ('\n','\r\n'):
+            with self.subTest(newline=newline):
+                self.assertEqual(pub.publication_tag_plan(
+                    self.tag_response('200 OK',exact,newline=newline),0,receipt,repo,master),'existing')
+
+    def test_wrong_or_annotated_tags_and_ambiguous_ref_rejected(self):
+        repo,receipt,_,master=self.tag_fixture()
+        exact={'ref':'refs/tags/'+receipt['tag'],
+               'object':{'type':'commit','sha':receipt['sourceCommit']}}
+        for wrong in (dict(exact,ref='refs/tags/other'),
+                      dict(exact,object=dict(exact['object'],sha='f'*40)),
+                      dict(exact,object=dict(exact['object'],type='tag')),
+                      [exact],None):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                pub.publication_tag_plan(self.tag_response('200 OK',wrong),0,receipt,repo,master)
+
+    def test_missing_historical_tag_requires_owner_no_token_escalation(self):
+        repo,receipt,content_commit,master=self.tag_fixture()
+        missing=self.tag_response('404 Not Found',{'message':'Not Found'})+'gh: Not Found (HTTP 404)\n'
+        with self.assertRaisesRegex(ValueError,'repository owner must create the exact lightweight source tag'):
+            pub.publication_tag_plan(missing,1,receipt,repo,master)
+        # Missing tag is still legitimate for current or same-workflow successor.
+        for current in (receipt['sourceCommit'],content_commit):
+            self.assertEqual(pub.publication_tag_plan(missing,1,receipt,repo,current),'create')
+
+    def test_tag_http_errors_or_missing_git_commits_fail_closed(self):
+        repo,receipt,_,master=self.tag_fixture()
+        for reply,status_code in ((self.tag_response('403 Forbidden',{}),1),
+                                  (self.tag_response('503 Service Unavailable',{}),1),
+                                  (self.tag_response('404 Not Found',{}),0),
+                                  (self.tag_response('200 OK',{}),1),
+                                  ('gh: network timeout',1),
+                                  ('HTTP/2 404 Not Found\nHTTP/2 503 Service Unavailable\n',1)):
+            with self.subTest(reply=reply,status_code=status_code),self.assertRaises(ValueError):
+                pub.publication_tag_plan(reply,status_code,receipt,repo,master)
+        with self.assertRaisesRegex(ValueError,'commit not available'):
+            pub.publication_tag_plan(self.tag_response('404 Not Found',{}),1,receipt,repo,'f'*40)
+
     def test_zip_sha_and_traversal(self):
         archive=self.root/'unsafe.zip'
         with zipfile.ZipFile(archive,'w') as z:z.writestr('../evil','evil')
