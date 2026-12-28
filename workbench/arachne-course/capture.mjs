@@ -34,7 +34,7 @@ if(![c,browserPath,nativeCLI].every(inside))throw Error('Runtime descriptor path
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,e)=>{if(!v)throw Error(e)};
 const archiveCamera=profile==='archive-camera-report';
-check(['cardcase','fitted-oblique','source-camera','archive-camera-report'].includes(profile)&&Boolean(sourceCourse)===(profile==='source-camera'||archiveCamera)&&Boolean(sourceArchive)===archiveCamera,'unknown camera profile or missing explicit source archive/report');
+check(['cardcase','fitted-oblique','fitted-low-oblique','source-camera','archive-camera-report'].includes(profile)&&Boolean(sourceCourse)===(profile==='source-camera'||archiveCamera)&&Boolean(sourceArchive)===archiveCamera,'unknown camera profile or missing explicit source archive/report');
 check(!recoveryDir||(profile==='source-camera'&&sourceCourse&&!sourceArchive),'recovery requires original course camera profile');
 const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json')));
 check(build.version==='0.4.0'&&build.sourceDirty===false,'official clean 0.4.0');
@@ -148,14 +148,17 @@ try{
       scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material??[]))m.dispose();}});
     }
     if(bounds.isEmpty())throw Error('empty prefix bounds');
-    const target=bounds.getCenter(new T.Vector3()),back=new T.Vector3(.8,.85,1.35).normalize();
+    const target=bounds.getCenter(new T.Vector3());
+    // An explicit low front three-quarter profile for open thin shells.
+    // It is newly fitted to these actual states, never a historical camera.
+    const back=(profile==='fitted-low-oblique'?new T.Vector3(.8,.10,-1.2):new T.Vector3(.8,.85,1.35)).normalize();
     const right=new T.Vector3().crossVectors(new T.Vector3(0,1,0),back).normalize(),up=new T.Vector3().crossVectors(back,right);
     const corners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new T.Vector3(x,y,z).sub(target));
     const maxX=Math.max(...corners.map(v=>Math.abs(v.dot(right)))),maxY=Math.max(...corners.map(v=>Math.abs(v.dot(up))));
     const orthoHeight=2*Math.max(maxY,maxX*height/width)/.72,maxDepth=Math.max(...corners.map(v=>v.dot(back))),requestedDistance=Math.max(.2,bounds.getSize(new T.Vector3()).length()*3),distance=Math.min(requestedDistance,smallestRadius*35);
     if(!(distance>maxDepth+.002))throw Error('native camera distance cannot fit all prefix geometry within control bound');
     const eye=target.clone().addScaledVector(back,distance);
-    return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight},basis:'common camera fitted to real union of prefix model bounds, eye distance within every native radius control bound',smallestRadius,requestedDistance,distance,maxDepth,bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}};
+    return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight},basis:(profile==='fitted-low-oblique'?'low frontal view; ':'')+'common camera fitted to real union of prefix model bounds, eye distance within every native radius control bound',smallestRadius,requestedDistance,distance,maxDepth,bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}};
   },{profile,files:replay.rows.map(r=>r.file),width,height});
   for(const row of replay.rows){
     const feature=row.cornerFeature?.status==='verified'?row.cornerFeature:null;
