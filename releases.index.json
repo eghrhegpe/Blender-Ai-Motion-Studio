@@ -14935,6 +14935,118 @@
       "native_archive_in_release": false
     },
     {
+      "course": "n28-native-sailor",
+      "version": "V2",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n28-native-sailor-V2"
+      },
+      "assets": {
+        "course.json": {
+          "sha256": "23c8ffe7b43ba6d46a1b96b28118c4996a2abedd2051348c40d11415fb97bdf9",
+          "size": 13749
+        },
+        "events.json": {
+          "sha256": "d5a814632c2b22280ec7688a767db9279a13f89a4c5a695443913b017fc6037a",
+          "size": 54950
+        },
+        "final.arcd": {
+          "sha256": "8fd154e3b8a7f7ff20b600c42b8382a4f3cb84fcf2e7bf769f992f4d77f26b5e",
+          "size": 106331
+        },
+        "final.glb": {
+          "sha256": "7413bfe5024266a619ab7f89b41214cb9b067600395de113934f4d63ed70422f",
+          "size": 403124
+        },
+        "historical-recovery.zip": {
+          "sha256": "2ebc8e6f955acc4bd3574c8e4d8fdcb500bb5a59ed54357024a961f55a9ac3e8",
+          "size": 271262
+        },
+        "index.html": {
+          "sha256": "d046198e9b493509416aef55977a33c1c24de756ba9a0b625ae33c1b4266fee3",
+          "size": 89251
+        },
+        "intro-binding.json": {
+          "sha256": "9b916ecc53e5280e21af8c2247e9d577037088d5e74980cd180c22cd40aff17d",
+          "size": 601
+        },
+        "lesson-geometry.mp4": {
+          "sha256": "a8d0e2f1565fa09d1b5ecb8e0f968135e55ad1db5511e28d08047c2cec383489",
+          "size": 246758
+        },
+        "lesson-intro.mp4": {
+          "sha256": "2c7703b94512fc5fe36707482e4ed79e0560cd23335e4e5930dd0b397be36761",
+          "size": 327311
+        },
+        "lesson.mp4": {
+          "sha256": "e5b0f0829a66a6c2037d7b123d548da9d4491baeafc74a74dce600912737b179",
+          "size": 129806
+        },
+        "native-presentation-evidence.zip": {
+          "sha256": "4614780f22194d2d67703eb1af666bfde5fd886e8e8e8f82235b379ae447cc82",
+          "size": 15451299
+        },
+        "poster.webp": {
+          "sha256": "ecfe2d485407379ba8bcad1c815b3e0ed6b8afb5fddb385b01afb61af1e5ea7f",
+          "size": 133966
+        },
+        "poster.webp.json": {
+          "sha256": "49272b09203efce0905664a065bfd23c9b7af7066597019059bf8161eca6cc6f",
+          "size": 468
+        },
+        "source-evidence.zip": {
+          "sha256": "ca6583002415228cddef6122df7d48670687db00612bf93d85fbd9961a06748c",
+          "size": 32670
+        },
+        "source.py": {
+          "sha256": "83a5583df0f19180813a0ff017c40fea3f18a4839648545fef75d5fee1cbb107",
+          "size": 13594
+        },
+        "timeline.json": {
+          "sha256": "ea3c3278e5b34ed50bfd37d9dcbbfa9e9904f418b0e7d37c5acab027a70231a3",
+          "size": 12767
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson-geometry.mp4",
+        "intro": "lesson-intro.mp4",
+        "poster": "poster.webp"
+      },
+      "attachments": [
+        "course.json",
+        "events.json",
+        "final.arcd",
+        "final.glb",
+        "historical-recovery.zip",
+        "intro-binding.json",
+        "native-presentation-evidence.zip",
+        "poster.webp.json",
+        "source-evidence.zip",
+        "source.py",
+        "timeline.json"
+      ],
+      "publication_kind": "procedural",
+      "course_sha256": "d0666416a18ce112685dce08e51625e9dc409dd805ff2cd1f40595ccde4d043e",
+      "native_archive_in_release": true,
+      "intro_frames": 72,
+      "intro_source_sha256": "a8d0e2f1565fa09d1b5ecb8e0f968135e55ad1db5511e28d08047c2cec383489",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n28-native-sailor",
+        "release": "V2",
+        "sourceVideoSha256": "2c7703b94512fc5fe36707482e4ed79e0560cd23335e4e5930dd0b397be36761",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "ecfe2d485407379ba8bcad1c815b3e0ed6b8afb5fddb385b01afb61af1e5ea7f",
+        "pixelSha256": "c8bbc9ff6f6065064277ca9d01561825990194d2db7fbbac28448d3abead0d77"
+      }
+    },
+    {
       "course": "n29-native-pleated-skirt",
       "version": "V1",
       "source": {
