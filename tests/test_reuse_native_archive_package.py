@@ -122,7 +122,7 @@ class ReuseNativePackageTests(unittest.TestCase):
             def git(*args):
                 return subprocess.check_output(["git",*args],cwd=root,stderr=subprocess.STDOUT).decode().strip()
             def put(name,text):
-                path=root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text,encoding="utf-8")
+                path=root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(text.encode("utf-8"))
             def commit():
                 git("add",".");git("commit","-m","fixture");return git("rev-parse","HEAD")
             git("init");git("config","user.name","test");git("config","user.email","test@example.invalid")
