@@ -322,7 +322,7 @@ async function compositeNative(row){
  // per-frame popup failures. This avoids jumps between wide/growth/held rows.
  // Keep this proof-only until a full actual chapter passes independent checks.
  if((captureHold||usesDenseChapterHud(chapterView,i+1))&&row.outputIndex===1&&!visibilityClose){
-  const coverageRegion=['n19-window-rail-v1','n19-rug-plant-stool-v1','n19-checkout-v1'].includes(chapterView?.policy)?denseHudRail:undefined;
+  const coverageRegion=['n19-window-rail-v1','n19-rug-plant-stool-v1','n19-checkout-v1','n19-checkout-v2'].includes(chapterView?.policy)?denseHudRail:undefined;
   const coverage=denseHudCoverage(await sharp(native).ensureAlpha().raw().toBuffer(),width,height,coverageRegion);
   if(coverage>=.95){
    denseHudProfile={policy:'dense-native-hud-fit-v1',sourceFrame:0,sourceFile:detailSteps.includes(i+1)?'native-wide/000001.png':row.rawHoldFile??'hud-fit-raw/000001.png',sourceSha256:nativeHash,rawStorage:'reuse-held-native-v1',
@@ -799,7 +799,7 @@ try{
    async function directedAnchor(o,shot,data,checkLegacyAlpha=false){
     const n=shot.sourceStep,name=names[n-1],cut=director.chapterView;
     if(!shot.representative||!name||cut?.enclosedParts?.some(p=>p.step===n))return {anchor:null,legacyAnchor:null,anchorMethod:null};
-    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-checkout-v1','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-case-v1','n20-clock-dial-weights-v1','n20-clock-dial-weights-v2','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
+    const pixelView=['n19-side-bookcase-v1','n19-side-bookcase-v2','n19-original-pixels-v1','n19-checkout-v1','n19-checkout-v2','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-clock-case-v1','n20-clock-dial-weights-v1','n20-clock-dial-weights-v2','n20-lamp-underside-v1'].includes(cut?.policy)&&cut.start<=n&&n<=cut.end&&
      (!cut.ranges||cut.ranges.some(([a,b])=>a<=n&&n<=b));
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.
@@ -1022,7 +1022,7 @@ try{
       const tried=new Set(),rejected={projection:0,firstHit:0,magnification:0,postCapture:0};
       function prefixOK(o){return o.byName.size===n&&names.slice(0,n).every(v=>o.byName.has(v))&&triangleCount(o)===triangles;}
       // A rounded vertex on the checkout lamp can land on a different mesh.
-      const pixelInset=director?.chapterView?.policy==='n19-checkout-v1';
+      const pixelInset=['n19-checkout-v1','n19-checkout-v2'].includes(director?.chapterView?.policy);
       const pixelExact=director?.anchorPolicy==='exact-pixel-v1';
       async function anchorFor(o,rect,fullframe=false,data=null){
        // Prefer exact pixel-center first hit for the full-frame capture.
@@ -1091,6 +1091,8 @@ try{
        if(!captured){
         const fullframeWide=await window.fullframeDetailWideCameras(heldFrames);
         const fullframe=await window.deriveFullframeDetailCandidates(shot.camera,worldBounds,width,height,fullframeWide);
+        const close=director?.chapterView?.fullframeClose;
+        if(close?.step===n)fullframe.unshift({...shot.camera,eye:close.eye,target:worldBounds[0].map((x,i)=>(x+worldBounds[1][i])/2)});
         await tryCandidates(fullframe,'full-frame',fullframeWide);
        }
        if(!captured)throw Error('No native detail camera has verified projection and target first hit '+n+'; rejected views '+JSON.stringify(rejected));

@@ -434,12 +434,14 @@ class DenseTableVerification(unittest.TestCase):
         frames = [(584, 'wide', False), (584, 'close', False),
                   (584, 'teaching', True), (585, 'teaching', True),
                   (586, 'teaching', True)]
-        with tempfile.TemporaryDirectory() as tmp:
-            fixture = make_teaching_fixture(
-                tmp, policy='n19-trial-table-v1', fullframe_steps=(584,),
-                frames=frames)
-            with self.assertRaisesRegex(ValueError, 'popup missing'):
-                self.verify(fixture, Path(tmp))
+        for policy in ('n19-trial-table-v1', 'n19-checkout-v2'):
+            with self.subTest(policy=policy), tempfile.TemporaryDirectory() as tmp:
+                fixture = make_teaching_fixture(
+                    tmp, policy=policy, fullframe_steps=(584,), frames=frames)
+                if policy == 'n19-checkout-v2':
+                    fixture[1]['nativeHudFit']['coverageRegion'] = DENSE_HUD_RAIL
+                with self.assertRaisesRegex(ValueError, 'popup missing'):
+                    self.verify(fixture, Path(tmp))
 
     def test_remove_profile_is_rejected_for_table(self):
         with tempfile.TemporaryDirectory() as tmp:

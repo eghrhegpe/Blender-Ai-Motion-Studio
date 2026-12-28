@@ -103,14 +103,18 @@ class SemanticChapterTests(unittest.TestCase):
             verify_teaching_plan(spec,plan,glb,proof)
             with self.assertRaisesRegex(ValueError,'complete archived chapter'):build(741)
             cut=plan['chapterView']
-            self.assertEqual(cut['policy'],'n19-checkout-v1')
+            self.assertEqual(cut['policy'],'n19-checkout-v2')
             self.assertEqual(cut['fullframeTeachingSteps'],[654])
             self.assertEqual([i for i in range(654,743) if not chapter_view_step(cut,i)],[659,660])
             self.assertEqual(plan['sourceGroup'],original['sourceGroup'])
             for r in plan['frames']:
                 self.assertEqual(r['camera']['target'],target(r['sourceStep']))
-            for change in ('enclosed','teaching','camera'):
+            from arachne_director_plan import CHECKOUT_V1
+            verify_teaching_plan(spec,{**plan,'chapterView':CHECKOUT_V1},glb,proof)
+            self.assertEqual(cut['fullframeClose']['step'],654)
+            for change in ('enclosed','teaching','camera','close'):
                 altered=copy.deepcopy(plan)
+                if change=='close':altered['chapterView']['fullframeClose']['eye'][0]+=.01
                 if change=='enclosed':altered['chapterView']['enclosedParts'][1]['container']=657
                 if change=='teaching':altered['chapterView']['fullframeTeachingSteps'].append(655)
                 if change=='camera':altered['frames'][-1]['camera']['eye'][0]+=.01

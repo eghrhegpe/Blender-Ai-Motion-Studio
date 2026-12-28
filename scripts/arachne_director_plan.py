@@ -258,9 +258,12 @@ N20_CLOCKSHOP_GLB='9193f0670a84a8672f22afafcba1edc27dd8d3e5b62095b15d115fd6b3576
 # The other steps have their own verified second-camera detail sequence.
 N19_TEACHING_RANGES={(179,181):(180,181),(253,254):(254,254),(584,586):(585,585)}
 
-CHECKOUT_VIEW={'policy':'n19-checkout-v1','start':654,'end':742,'fullframeTeachingSteps':[654],
+CHECKOUT_V1={'policy':'n19-checkout-v1','start':654,'end':742,'fullframeTeachingSteps':[654],
                'enclosedParts':[{'step':659,'container':658,'label':'黄铜前缘 · 台面内藏','contact':'interior'},
                                 {'step':660,'container':658,'label':'黄铜侧缘 · 台面内藏','contact':'interior'}]}
+
+CHECKOUT_VIEW={**deepcopy(CHECKOUT_V1),'policy':'n19-checkout-v2',
+               'fullframeClose':{'step':654,'eye':[.9687,2.7145,.0882]}}
 
 RUG_VIEW={'policy':'n19-rug-plant-stool-v1','start':743,'end':829,'cameraStart':744,
           'enclosedParts':[{'step':746,'container':743,'label':'地毯内纹 · 底布齐平','contact':'flush'}]}
@@ -333,7 +336,7 @@ def _registered_chapter_view(proof,start,end,center):
           'registered clock dial and counterweight cuts with full native prefix')
 
 def dense_chapter_view(cut):
- return bool(cut and cut.get('policy') in ('n19-checkout-v1','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
+ return bool(cut and cut.get('policy') in ('n19-checkout-v1','n19-checkout-v2','n19-rug-plant-stool-v1','n19-reading-corner-v1','n19-window-rail-v1','n19-trial-table-v1','n19-dense-teaching-v1','n20-lamp-underside-v1'))
 
 def chapter_view_step(cut,step):
  return bool(cut and cut['start']<=step<=cut['end'] and
@@ -479,6 +482,7 @@ def _verify_span_plan(spec,plan,glb,proof):
  # These archived plans proved only the later camera cut. Both versions
  # share identical camera rows. Never upgrade old pixel evidence implicitly.
  archived_views={
+  'n19-checkout-v2':CHECKOUT_V1,
   'n19-side-bookcase-v2':{'policy':'n19-side-bookcase-v1','start':421,'end':544},
   'n20-clock-dial-weights-v2':{'policy':'n20-clock-dial-weights-v1','start':1011,'end':1051},
  }

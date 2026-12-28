@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil, re
 from arachne_v8_bundle import source,video_probe,require,sha,verify_glass_provenance,verify_glass_frame,preview_manifest_digest
-from arachne_director_plan import CHECKOUT_VIEW,CLOCK_CASE_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES,EXACT_PIXEL_POLICY
+from arachne_director_plan import CHECKOUT_V1,CHECKOUT_VIEW,CLOCK_CASE_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES,EXACT_PIXEL_POLICY
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -634,6 +634,7 @@ def _fullframe_teaching_layout(frame,i,render,original,raw,w,h):
 # Independently bind a short caption to the archived noun. Older proofs with
 # no narrowPart receipt retain their original operation and validation rules.
 _NARROW_NOUNS={
+    'Bookshop | Checkout walnut structural cabinet':'收银柜体',
     'Architecture | window west reveal / jamb':'西侧窗洞立边',
     'Architecture | pane 1 rainfall streak 01':'窗1雨痕01',
     '雨夜书店 | 陈列桌 / 桌面':'陈列桌面',
@@ -660,7 +661,7 @@ def _verify_narrow_part(frame,step):
         if book:
             noun=('册' if book[1]=='册' else '平放')+book[2]+'·'+book[3]
         title=hud['original']['title']
-        rows=title.split() if len(title)>7 else [title]
+        rows=[row for part in title.split(' · ') for row in (part.split() if len(part)>7 else [part])]
         op=card.get('operation') or {}
         require(frame.get('name')==name and noun and len(noun)<=7 and compact['narrowPart']==noun
                 and card.get('kind')=='dimensions' and card.get('rect') and not card.get('placementScope')
@@ -808,6 +809,9 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         if _bound_geometry(plan):require(source_geometry is not None,'missing verified GLB geometry for linked detail')
         bounds=_verify_detail_bounds(s,c['worldBounds'],source_geometry if _bound_geometry(plan) else None)
         _camera_check(c['actualCamera'],c['camera'])
+        if plan.get('chapterView')==CHECKOUT_VIEW and st==CHECKOUT_VIEW['fullframeClose']['step']:
+            require(st in full_steps and _same(c['camera']['eye'],CHECKOUT_VIEW['fullframeClose']['eye'],2e-5),
+                    'checkout close camera mismatch')
         center=[(x+y)/2 for x,y in zip(*bounds)]
         require(_same(c['camera']['target'],center,2e-5),'native detail camera not centered on target')
         require(math.dist(c['camera']['eye'],c['camera']['target'])<math.dist(base['actualCamera']['eye'],base['actualCamera']['target'])*.8,'detail is not a genuine closer camera')
@@ -1147,7 +1151,7 @@ def _enclosed_step(cut):
 
 def _enclosed_parts(cut):
     if cut and 'enclosedParts' in cut:
-        require(cut in (RUG_VIEW,CHECKOUT_VIEW,CLOCK_CASE_VIEW),'unregistered enclosed parts')
+        require(cut in (RUG_VIEW,CHECKOUT_V1,CHECKOUT_VIEW,CLOCK_CASE_VIEW),'unregistered enclosed parts')
         return {p['step']:p for p in cut['enclosedParts']}
     step=_enclosed_step(cut)
     return {} if step is None else {step:{**cut['enclosed'],'label':'咖啡液面 · 杯内遮挡'}}
@@ -1742,7 +1746,7 @@ def _verify_dense_native_hud(plan, m, render, data, source_geometry, hold):
     expected_profile={'policy':'dense-native-hud-fit-v1','sourceFrame':0,'sourceFile':origin_path,
         'sourceSha256':first['nativeCaptureSha256'],'alphaCoverage':profile.get('alphaCoverage'),
         'threshold':.95,'contextTransform':DENSE_HUD_CONTEXT,'railRegion':DENSE_HUD_RAIL}
-    if registered and cut['policy'] in ('n19-window-rail-v1','n19-rug-plant-stool-v1','n19-checkout-v1'):
+    if registered and cut['policy'] in ('n19-window-rail-v1','n19-rug-plant-stool-v1','n19-checkout-v1','n19-checkout-v2'):
         expected_profile['coverageRegion']=DENSE_HUD_RAIL
     if storage:
         expected_profile['rawStorage']=storage
@@ -2127,7 +2131,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if cut:
         report['chapterView']={**cut,'nativeAnchorFrames':cut_captures,'independentRayQueries':len(checked),
                                'distinctNativeRasters':len({m['frames'][i]['nativeCaptureSha256'] for i,_ in cut_targets+enclosed_targets}),'opaqueAnchorFrames':len(cut_targets),
-                               'dimensionVisibleFrames':(dense_report['dimensionVisibleFrames'] if cut==CHECKOUT_VIEW
+                               'dimensionVisibleFrames':(dense_report['dimensionVisibleFrames'] if cut in (CHECKOUT_V1,CHECKOUT_VIEW)
                                                          else len(cut_targets)+enclosed_frames),
                                'pixelFirstHitSteps':sorted(cut_steps)}
         if enclosures:

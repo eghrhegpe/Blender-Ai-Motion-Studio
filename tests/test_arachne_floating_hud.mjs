@@ -56,6 +56,7 @@ test('floating native popup routes are explicit, never confirmed; true no-anchor
 test('narrow native labels identify the archived object within a single seven-character row',()=>{
  for(const [name,part] of [
   ['Bookshop | Checkout lamp shade lip','灯罩口沿'],
+  ['Bookshop | Checkout walnut structural cabinet','收银柜体'],
   ['Bookshop | Reading loveseat brass shoe 1.1','黄铜脚套1.1'],
   ['雨夜书店 | 后左书柜 / 格1 层3 册2 · 书脊','册2·书脊'],
   ['雨夜书店 | 左侧双格书柜 / 格1 层4 平放书 1 · 横书脊','平放1·横书脊']

@@ -20,6 +20,7 @@ export function nativeReadablePartAlias(name){
 // cabinet, or the first letters of the English room name. Keep the authored
 // object and operation in the receipt. Fit its distinguishing noun in one row.
 const narrowNouns=new Map([
+ ['Bookshop | Checkout walnut structural cabinet','收银柜体'],
  ['Architecture | window west reveal / jamb','西侧窗洞立边'],
  ['Architecture | pane 1 rainfall streak 01','窗1雨痕01'],
  ['雨夜书店 | 陈列桌 / 桌面','陈列桌面'],
