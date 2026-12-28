@@ -182,25 +182,45 @@ class FullEntryTest(unittest.TestCase):
             def fetch(url):
                 if "/releases/tags/" in url: return io.BytesIO(json.dumps(release).encode())
                 if url.endswith(record["file"]): return io.BytesIO(png)
-                return io.BytesIO(payload)
-            # MP4 is budget-excluded, but the same verified cover is still useful
+                raise OSError("temporary MP4 transfer failure")
+            # When a real transfer fails, the verified cover remains useful
             # for a download-only Release.
-            with patch.object(full,"open_public",side_effect=fetch), patch.object(full,"MAX_MIRROR_BYTES",1):
+            with patch.object(full,"open_public",side_effect=fetch):
                 full.stage(root,assets)
             entry=full.inspect(root,[WORK],assets)["n19"][0]
             self.assertIsNone(entry["mirror"])
             self.assertEqual(entry["cover"].read_bytes(),png)
             self.assertEqual(entry["coverOut"],"arachne/full/n19-landscape-cover-frame0.png")
+            # The directory and detail must show exactly the same verified frame,
+            # even when full video download or chapter metadata is unavailable.
+            for mirrored in (False, True):
+                if mirrored:
+                    vid=folder/row["video"]["file"]
+                    vid.write_bytes(payload)
+                    chosen={**entry,"mirror":vid}
+                else:
+                    chosen=entry
+                with patch("arachne_release_index.inspect",return_value={"n19":[chosen],"n20":[],"n21":[]}):
+                    pages=site_build.build(ROOT,use_releases=False)
+                detail=pages["arachne/n19/index.html"].decode()
+                card=pages["courses/index.html"].decode()
+                self.assertIn('src="../full/n19-landscape-cover-frame0.png"',detail)
+                self.assertIn('src="../arachne/full/n19-landscape-cover-frame0.png"',card)
+                self.assertEqual(pages[entry["coverOut"]],png)
+                self.assertNotIn("完整逐件回放 →",detail)
+                self.assertIn("逐件索引暂不可用" if mirrored else "网站镜像暂不可用",detail)
+                self.assertLess(detail.index("cover-frame0.png"),detail.index("历史阶段导览与跟练"))
+                self.assertNotIn("arachne/full/n19.html",pages)
             entry["cover"].write_bytes(b"wrong")
             self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
-            with patch.object(full,"open_public",side_effect=fetch), patch.object(full,"MAX_MIRROR_BYTES",1):
+            with patch.object(full,"open_public",side_effect=fetch):
                 full.stage(root,assets)
             self.assertEqual(full.inspect(root,[WORK],assets)["n19"][0]["cover"].read_bytes(),png)
             # A failed fresh cover fetch must not preserve a stale receipt.
             (folder/record["file"]).unlink()
             def wrong(url):
                 return io.BytesIO(json.dumps(release).encode()) if "/releases/tags/" in url else io.BytesIO(b"wrong")
-            with patch.object(full,"open_public",side_effect=wrong), patch.object(full,"MAX_MIRROR_BYTES",1):
+            with patch.object(full,"open_public",side_effect=wrong):
                 full.stage(root,assets)
             self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
 
@@ -324,7 +344,7 @@ class FullEntryTest(unittest.TestCase):
                 else:r["assets"][0]["browser_download_url"]="https://example.com/not-safe"
                 with self.assertRaises(ValueError):full.validate_public(row,r)
 
-    def test_pages_staging_transient_failure_and_bounded_download_fallback(self):
+    def test_pages_staging_transient_failure_and_download_fallback(self):
         row,_=row_fixture()
         with tempfile.TemporaryDirectory() as tmp:
             root,index,assets,folder=self.fixture(tmp,row)
@@ -332,13 +352,61 @@ class FullEntryTest(unittest.TestCase):
             with patch("arachne_release_index.open_public",side_effect=OSError("temporary network failure")):
                 full.stage(root,assets)
             self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
-            with patch("arachne_release_index.open_public",return_value=io.BytesIO(json.dumps(release_fixture(row)).encode())) as req:
-                with patch("arachne_release_index.MAX_MIRROR_BYTES",1):
-                    full.stage(root,assets)
-                self.assertEqual(req.call_count,1)
+            def fetch(url):
+                if "/releases/tags/" in url:
+                    return io.BytesIO(json.dumps(release_fixture(row)).encode())
+                raise OSError("temporary MP4 transfer failure")
+            with patch("arachne_release_index.open_public",side_effect=fetch) as req:
+                full.stage(root,assets)
+                self.assertEqual(req.call_count,2)
             entry=full.inspect(root,[WORK],assets)["n19"][0]
             self.assertIsNone(entry["mirror"])
             self.assertIn("/releases/download/",entry["download"])
+
+    def test_newer_full_film_never_evicts_another_registered_scene(self):
+        # Use real current registry identities and cached exact bytes. The updated
+        # N19 plus two otherwise valid old scenes exceed the retired 64 MiB cap.
+        works = json.loads((ROOT/full.BASE/"catalog.json").read_text(encoding="utf-8"))["works"]
+        rows=[]
+        for work in works:
+            cid=work["id"]
+            if cid not in {"n19","n20","n21"}:
+                continue
+            row,_=row_fixture()
+            tag=f"arachne-full-v8-{cid}-landscape-{row['sourceCommit']}"
+            row.update(scene=cid,tag=tag,url=f"{full.GITHUB}/releases/tag/{tag}",
+                       manifestSHA256="c"*64,
+                       sourceZipSha256=work["files"]["source.zip"]["sha256"],
+                       sourceArchiveSha256=work["files"]["scene.arcd"]["sha256"],
+                       sourceTutorialZipSha256=work["files"]["tutorial.zip"]["sha256"])
+            row["video"]["file"]=f"{cid}-full-landscape.mp4"
+            rows.append(row)
+        self.assertEqual({r["scene"] for r in rows}, {"n19", "n20", "n21"})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            responses = {}
+            for row in rows:
+                folder = root/row["tag"]
+                folder.mkdir()
+                video = folder/row["video"]["file"]
+                with video.open("wb") as stream:
+                    stream.truncate(40*1024*1024 if row["scene"]=="n19" else 18*1024*1024)
+                row["video"].update(bytes=video.stat().st_size, sha256=full.file_hash(video))
+                responses[f"https://api.github.com/repos/{full.REPO}/releases/tags/{row['tag']}"] = {**release_fixture(row),"id":row["releaseId"]}
+            def fetch(url):
+                return io.BytesIO(json.dumps(responses[url]).encode())
+            def navigation(row, release, folder):
+                return {"stepsSha256":"b"*64}
+            with patch.object(full,"read_index",return_value=rows), \
+                 patch.object(full,"open_public",side_effect=fetch), \
+                 patch.object(full,"stage_navigation",side_effect=navigation) as nav:
+                full.stage(ROOT, root)
+                self.assertEqual(nav.call_count,3)
+            for row in rows:
+                folder=root/row["tag"]
+                self.assertTrue(full.valid_file(folder/row["video"]["file"],row["video"]))
+                proof=json.loads((folder/"arachne-public-release.json").read_text())
+                self.assertEqual(proof["navigationManifestSha256"],row["manifestSHA256"])
 
     def test_n21_glass_annex_counts_as_separate_state(self):
         row,_=row_fixture()

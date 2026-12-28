@@ -95,6 +95,7 @@ __ATTRIBUTION_DETAILS__
 </main>
 <script type="application/json" id="player-data">__PLAYER_DATA__</script>
 <script>
+__FRAME_CURSOR__
 "use strict";
 const d=JSON.parse(document.getElementById("player-data").textContent);
 const el=id=>document.getElementById(id), video=el("film"), code=el("code"), range=el("shot-range"), chapter=el("chapter"), lookup=el("lookup");
@@ -258,9 +259,8 @@ function sampleAt(t){
  return lo-1;
 }
 function sync(t=video.currentTime){
- if(!ready||!Number.isFinite(t))return;
+ if(!ready||video.seeking||!Number.isFinite(t))return;
  if(pending>=0){
-   if(video.seeking)return;
    // A media frame callback may still refer to a frame from before the seek.
    if(Math.abs(t-video.currentTime)>1/d.fps)return;
    pending=-1;
@@ -297,7 +297,7 @@ function useCut(next,keepTime,replayIntro=false){
  const target=replayIntro?0:keepTime?traceTime+leadSeconds(next):0;
  const playing=replayIntro||(keepTime&&(pendingSwitch?.playing??!video.paused));
  pendingSwitch={target,playing};
- cut=next;paintCuts();ready=false;pending=-1;navEnabled(false);
+ cut=next;paintCuts();ready=false;pending=-1;frameCursor.reset();navEnabled(false);
  video.src=next.src;
 }
 paintCuts();
@@ -350,7 +350,7 @@ lookup.addEventListener("submit",e=>{
  (before?"前一采样事件 "+before+"。":"")+(after?"后一采样事件 "+after+"。":"");
 });
 function failCut(message){
- failedCuts.add(cut.id);ready=false;navEnabled(false);paintCuts();
+ failedCuts.add(cut.id);ready=false;frameCursor.reset();navEnabled(false);paintCuts();
  el("media-label").textContent=message;
  const fallback=d.cuts.find(c=>!failedCuts.has(c.id)&&c.id!=="intro");
  if(fallback){
@@ -359,6 +359,7 @@ function failCut(message){
  }
 }
 const loaded=()=>{
+ frameCursor.reset();
  // The prologue extends only this media cut. The original trace contract is
  // still d.frames/d.fps. A one-frame tolerance accounts for container rounding.
  const expected=d.seconds+leadSeconds();
@@ -383,17 +384,24 @@ const loaded=()=>{
   if(!video.seeking){pending=-1;sync()}
   if(restore.playing)playVideo();
  }else sync();
+ frameCursor.queue();
 };
+// Keep source highlighter and navigation on the presented frame, not on a
+// stale request from the previous cut, seek, paused position or tab session.
+const frameCursor=createPresentedFrameCursor(video,{fps:d.fps,
+ frameCount:()=>d.frames+leadFrames(),isActive:()=>ready&&!pendingSwitch,
+ onFrame:t=>sync(t),onUnaligned:t=>sync(t)
+});
 navEnabled(false);
 video.addEventListener("loadedmetadata",loaded);
 video.addEventListener("error",()=>failCut("无法读取已绑定影片"));
-video.addEventListener("timeupdate",()=>{if(video.paused||!("requestVideoFrameCallback" in video))sync()});
-video.addEventListener("seeked",()=>{pending=-1;sync()});
-video.addEventListener("ended",()=>sync());
-if("requestVideoFrameCallback" in video){
- const onframe=(_,meta)=>{sync(meta.mediaTime);video.requestVideoFrameCallback(onframe)};
- video.requestVideoFrameCallback(onframe);
+video.addEventListener("timeupdate",()=>{if(video.paused||!frameCursor.enabled)sync()});
+video.addEventListener("seeking",()=>frameCursor.reset());
+video.addEventListener("seeked",()=>{pending=-1;sync();frameCursor.queue()});
+for(const name of ["play","pause","ended"]){
+ video.addEventListener(name,()=>{frameCursor.reset();sync();frameCursor.queue()});
 }
+document.addEventListener("visibilitychange",()=>{frameCursor.reset();sync();frameCursor.queue()});
 if(video.readyState>=1)loaded();
 </script>
 </body>

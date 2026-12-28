@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import releases_index  # noqa: E402
 import course_artifacts  # noqa: E402
+import play_mirror  # noqa: E402
+import mirror_budget  # noqa: E402
 
 MB = 1024 * 1024
 DEFAULT_WARN_PAGES_MB = 600.0
@@ -104,13 +106,15 @@ def measure(root, index_path=None, artifacts_path=None, assets_dir=None, site_di
                     artifacts_total += size
                     if name in mirrored:
                         artifact_mirror_total += size
-    # The gallery has a bounded independent verified-video mirror; engineering attachments
-    # remain on Release and must not consume the Pages estimate.
-    gallery_video_bytes = min(64 * 1024 * 1024, sum(
-        row["video"]["bytes"] for row in index.get("arachne_full", [])))
+    # All registered gallery films are mirrored; only the final site-wide limit
+    # is authoritative. Historical standard-course versions are Release-only.
+    current_viewers = play_mirror.viewer_entries(index)
+    selected, _ = mirror_budget.select_for_root(current_viewers, root)
+    current_viewer_bytes = sum(mirror_budget.viewer_bytes(current_viewers[cid]) for cid in selected)
+    gallery_video_bytes = sum(row["video"]["bytes"] for row in index.get("arachne_full", []))
     gallery_cover_bytes = sum(row.get("cover", {}).get("bytes", 0) for row in index.get("arachne_full", []))
     pages_estimate = (actual_site_bytes if actual_site_bytes is not None
-                      else viewer_total + docs_media_bytes + artifact_mirror_total + gallery_video_bytes + gallery_cover_bytes)
+                      else current_viewer_bytes + docs_media_bytes + artifact_mirror_total + gallery_video_bytes + gallery_cover_bytes)
     warn_bytes = int(warn_pages_mb * MB)
     max_bytes = int(max_pages_mb * MB)
     return {
@@ -118,6 +122,7 @@ def measure(root, index_path=None, artifacts_path=None, assets_dir=None, site_di
         "release_count": len(rows),
         "release_total_bytes": release_total,
         "viewer_total_bytes": viewer_total,
+        "current_viewer_bytes": current_viewer_bytes,
         "artifacts_total_bytes": artifacts_total,
         "artifact_mirror_bytes": artifact_mirror_total,
         "gallery_video_estimate_bytes": gallery_video_bytes,
@@ -145,7 +150,9 @@ def render_summary(report):
         "| Metric | Value |",
         "| --- | ---: |",
         f"| GitHub Release assets (index) | {_mb(report['release_total_bytes'])} ({report['release_count']} 门) |",
-        f"| Pages mirror viewer assets | {_mb(report['viewer_total_bytes'])} |",
+        f"| Viewer assets (all historical versions) | {_mb(report['viewer_total_bytes'])} |",
+        f"| Pages current standard mirrors | {_mb(report['current_viewer_bytes'])} |",
+        f"| Pages current full gallery films | {_mb(report['gallery_video_estimate_bytes'])} |",
         f"| Docs media in repo | {_mb(report['docs_media_bytes'])} |",
         f"| Site size | {_mb(report['pages_estimate_bytes'])} ({'actual _site' if report['site_dir_bytes'] is not None else 'estimate'}) |",
         f"| Pages budget | warn {_mb(report['warn_pages_bytes'])} / limit {_mb(report['max_pages_bytes'])} |",

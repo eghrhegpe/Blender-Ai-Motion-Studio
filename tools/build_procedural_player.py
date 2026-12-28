@@ -185,6 +185,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__ORIGINAL_COURSE__": original_html,
                     "__VIDEO__": html.escape(cuts[0]["src"], quote=True),
                     "__THEME__": theme_css(),
+                    "__FRAME_CURSOR__": (ROOT / "scripts" / "media_frame_cursor.js").read_text(encoding="utf-8"),
                     "__ATTRIBUTION_SUMMARY__": render_attribution_summary(attribution, "credit-summary muted"),
                     "__ATTRIBUTION_DETAILS__": render_attribution_details(attribution, "details attribution-details"),
                     "__PLAYER_DATA__": json_script(data),
@@ -195,7 +196,7 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
                     "__SOURCE_REPO__": ('<a href="' + html.escape(source_repo_href, quote=True) +
                                         '">完整源码目录（含依赖）</a>' if source_repo_href else "")}
     # Replace in a single scan; never reinterpret a marker inside title or source.
-    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__RELEASE_LINK__|__VIDEO__|__THEME__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__",
+    page = re.sub(r"__TITLE__|__SUBTITLE__|__ORIGINAL_COURSE__|__PLAYER_DATA__|__COURSE_NAV__|__SOURCE_REPO__|__RELEASE_LINK__|__VIDEO__|__THEME__|__FRAME_CURSOR__|__ATTRIBUTION_SUMMARY__|__ATTRIBUTION_DETAILS__",
                   lambda match: replacements[match.group()], template)
     output.parent.mkdir(parents=True, exist_ok=True)
     geometry_metrics_verified = None

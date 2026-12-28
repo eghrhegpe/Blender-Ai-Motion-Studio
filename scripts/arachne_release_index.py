@@ -1,7 +1,8 @@
 """Verified Arachne long-film projection of the public Release registry.
 
 The site is pure/offline. Pages stages a receipt from a public GitHub release
-and optionally mirrors the exact verified MP4 below a bounded byte budget.
+and mirrors every exact verified MP4. The final Pages build enforces its
+whole-site budget, rather than silently evicting another registered film.
 Unverifiable releases are not advertised. Existing short players are untouched.
 """
 from argparse import ArgumentParser
@@ -27,7 +28,6 @@ BASE = "docs/media/arachne"
 REPO = "eghrhegpe/Blender-Ai-Motion-Studio"
 GITHUB = f"https://github.com/{REPO}"
 MAX_LAYOUT_OBSERVATION_BYTES = 16 * 1024 * 1024  # separate bounded derived previews
-MAX_MIRROR_BYTES = 64 * 1024 * 1024  # total new media in one Pages build
 HEX = re.compile(r"[0-9a-f]{64}")
 HOSTS = {"api.github.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
 
@@ -363,7 +363,6 @@ def stage_cover(row, folder):
 def stage(root, assets_dir, *, layout_observation=False):
     works = load(Path(root) / BASE / "catalog.json")["works"]
     rows = read_index(root, works)
-    remaining = MAX_MIRROR_BYTES
     observation_remaining = MAX_LAYOUT_OBSERVATION_BYTES
     for row in sorted(rows, key=lambda r: (r["scene"], r["format"])):
         folder = Path(assets_dir) / row["tag"]
@@ -389,32 +388,28 @@ def stage(root, assets_dir, *, layout_observation=False):
                 continue
         vid, expected = folder / row["video"]["file"], row["video"]
         mirror_ready = False
-        if expected["bytes"] <= remaining:
-            try:
-                if not valid_file(vid, expected):
-                    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
-                        temp = Path(tmp.name)
-                        try:
-                            n = 0
-                            with open_public(receipt["download"]) as resp:
-                                while chunk := resp.read(1 << 20):
-                                    n += len(chunk)
-                                    require(n <= expected["bytes"], "mirror exceeds declared byte count")
-                                    tmp.write(chunk)
-                            tmp.flush()
-                            require(valid_file(temp, expected), "mirror SHA/size differs")
-                        except BaseException:
-                            tmp.close()
-                            temp.unlink(missing_ok=True)
-                            raise
-                    temp.replace(vid)
-                remaining -= expected["bytes"]
-                mirror_ready = True
-            except (OSError, URLError, ValueError) as exc:
-                vid.unlink(missing_ok=True)
-                print(f"Arachne {row['scene']} {row['format']}: no local mirror; download retained ({error_kind(exc)})")
-        elif vid.exists():
-            vid.unlink()
+        try:
+            if not valid_file(vid, expected):
+                with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+                    temp = Path(tmp.name)
+                    try:
+                        n = 0
+                        with open_public(receipt["download"]) as resp:
+                            while chunk := resp.read(1 << 20):
+                                n += len(chunk)
+                                require(n <= expected["bytes"], "mirror exceeds declared byte count")
+                                tmp.write(chunk)
+                        tmp.flush()
+                        require(valid_file(temp, expected), "mirror SHA/size differs")
+                    except BaseException:
+                        tmp.close()
+                        temp.unlink(missing_ok=True)
+                        raise
+                temp.replace(vid)
+            mirror_ready = True
+        except (OSError, URLError, ValueError) as exc:
+            vid.unlink(missing_ok=True)
+            print(f"Arachne {row['scene']} {row['format']}: no local mirror; download retained ({error_kind(exc)})")
         if mirror_ready:
             try:
                 timeline = stage_navigation(row, release, folder)

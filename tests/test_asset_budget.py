@@ -92,6 +92,21 @@ class AssetBudgetTest(unittest.TestCase):
         self.assertEqual(after["artifact_mirror_bytes"],535)
         self.assertEqual(after["pages_estimate_bytes"],before["pages_estimate_bytes"]+535)
 
+    def test_estimate_counts_current_viewers_and_all_gallery_films(self):
+        index=json.loads((self.root/"releases.index.json").read_text())
+        index["releases"].append(release_entry("alpha","V2", {"index.html":500,"lesson.mp4":2000,"cover.jpg":50}))
+        actual=json.loads((ROOT/"releases.index.json").read_text())
+        index["arachne_full"]=[r for r in actual["arachne_full"]
+                              if r["scene"] in {"n19","n20","n21"} and r["format"]=="landscape"]
+        for row in index["arachne_full"]:
+            row["video"]["bytes"]=40*1024*1024
+        write(self.root/"releases.index.json",json.dumps(index))
+        report=asset_budget.measure(self.root)
+        self.assertEqual(report["viewer_total_bytes"],1880+2550)
+        self.assertEqual(report["current_viewer_bytes"],730+2550)
+        self.assertEqual(report["gallery_video_estimate_bytes"],120*1024*1024)
+        self.assertEqual(report["pages_estimate_bytes"],110+730+2550+120*1024*1024+report["gallery_cover_estimate_bytes"])
+
     def test_actual_site_dir_overrides_estimation(self):
         write(self.root / "_site/index.html", "x" * 42)
         report = asset_budget.measure(self.root)

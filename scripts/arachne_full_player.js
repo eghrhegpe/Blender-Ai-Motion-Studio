@@ -17,8 +17,12 @@ const timingValid=timing?.complete===true&&timing?.fps===fps&&fps===24&&
  rows.at(-1).endFrame===timing.encodedFrameCount;
 const duration=timingValid?timing.encodedFrameCount/fps:0;
 const bakedTiming=timing?.sourceSchema==='arachne-native-v8-directed-merged-v1';
-let shownMediaTime=null,frameGeneration=0,pendingFrame=null;
-const displayTime=()=>!v.paused&&shownMediaTime!==null?shownMediaTime:v.currentTime;
+const frameCursor=createPresentedFrameCursor(v,{fps,
+ frameCount:()=>timing.encodedFrameCount,
+ isActive:()=>bakedTiming&&valid&&!switching,
+ onFrame:pts=>{maybeStop(pts);update();}
+});
+const displayTime=()=>!v.paused&&frameCursor.time!==null?frameCursor.time:v.currentTime;
 const stepStart=i=>rows[i-1].startFrame/fps;
 const stepEnd=i=>rows[i-1].endFrame/fps;
 const midpoint=i=>(rows[i-1].startFrame+rows[i-1].endFrame)/(2*fps);
@@ -229,30 +233,8 @@ v.addEventListener('ended',()=>{armed=null;resetFrameCursor();update();queueFram
 // interval. For directed films read presented CFR frame PTS, then keep all
 // HUD/counter/next/prev navigation anchored to that same half-open interval.
 // Invalidate callbacks on seek/format/play events; ignore distant stale PTS.
-function resetFrameCursor(){
- shownMediaTime=null;
- if(!bakedTiming||!frameCadence)return;
- frameGeneration++;
- if(pendingFrame!==null&&typeof v.cancelVideoFrameCallback==='function')v.cancelVideoFrameCallback(pendingFrame);
- pendingFrame=null;
-}
-function queueFrame(){
- if(!bakedTiming||!frameCadence||pendingFrame!==null||v.seeking)return;
- const generation=frameGeneration;
- pendingFrame=v.requestVideoFrameCallback((_now,meta)=>{
-  if(generation!==frameGeneration)return;
-  pendingFrame=null;
-  const pts=meta.mediaTime,frame=Math.round(pts*fps);
-  if(valid&&!switching&&!v.seeking&&!v.paused&&Number.isFinite(pts)&&frame>=0&&frame<timing.encodedFrameCount&&
-     Math.abs(pts*fps-frame)<.001&&Math.abs(pts-v.currentTime)<=.25*Math.max(1,Math.abs(v.playbackRate))+1/fps&&
-     (shownMediaTime===null||frame/fps>=shownMediaTime)){
-   // Media timestamps can round down by microseconds at exact frame boundaries.
-   // The nearest integer frame here is justified by verified 24 fps CFR.
-   shownMediaTime=frame/fps;maybeStop(shownMediaTime);update();
-  }
-  if(generation===frameGeneration)queueFrame();
- });
-}
+function resetFrameCursor(){frameCursor.reset();}
+function queueFrame(){if(bakedTiming)frameCursor.queue();}
 if(bakedTiming)queueFrame();
 else if(frameCadence){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);if(smart())cadence(false,meta.mediaTime);v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}
 document.addEventListener?.('visibilitychange',()=>{if(bakedTiming){resetFrameCursor();queueFrame();update();}else if(smart())cadence();});

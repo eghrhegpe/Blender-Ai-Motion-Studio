@@ -300,7 +300,7 @@ def build_player(item, entries, attribution=None):
 </main><script src="{scene}-data.js"></script><script src="native-route.js"></script><script src="full-player.js"></script>{observation_script}</html>
 """
     files = {player_output(scene): html.encode(), f"arachne/full/{scene}-data.js": data_script.encode(),
-            "arachne/full/full-player.js": (HERE / "arachne_full_player.js").read_bytes(),
+            "arachne/full/full-player.js": (HERE / "media_frame_cursor.js").read_bytes() + b"\n" + (HERE / "arachne_full_player.js").read_bytes(),
             "arachne/full/full-player.css": (HERE / "arachne_full_player.css").read_bytes(),
             "arachne/full/native-route.js": (HERE / "arachne_native_route.js").read_bytes()}
     if derived is not None:

@@ -372,7 +372,7 @@ def render_summary(result):
     if budget:
         plan_budget = budget["plan"]
         lines += [
-            f"- Asset budget: Pages mirror ~{budget['viewer_total_bytes'] / (1024 * 1024):.1f} MB now, "
+            f"- Asset budget: Pages site ~{budget['pages_estimate_bytes'] / (1024 * 1024):.1f} MB now, "
             f"~{plan_budget['estimated_pages_after_bytes'] / (1024 * 1024):.1f} MB after plan "
             f"(warn {budget['warn_pages_bytes'] / (1024 * 1024):.0f} MB / limit {budget['max_pages_bytes'] / (1024 * 1024):.0f} MB); "
             f"Release archive {budget['release_total_bytes'] / (1024 * 1024):.1f} MB, "

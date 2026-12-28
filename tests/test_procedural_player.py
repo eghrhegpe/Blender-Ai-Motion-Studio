@@ -93,6 +93,11 @@ def fixture(root: Path):
 
 
 class ProceduralPlayerTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "optional Node runtime for JS event contract")
+    def test_js_frame_contract(self):
+        subprocess.run(["node", str(ROOT / "tests/procedural_player_runtime.cjs")],
+                       check=True, capture_output=True, timeout=30)
+
     def test_attribution_is_presentation_only_and_never_promotes_revision(self):
         credit = {"creators": [{"name": "Dot", "model": None, "source": "源记录"},
                                {"name": "共同作者", "model": "模型 X", "source": "记录 2"}],
@@ -171,6 +176,9 @@ class ProceduralPlayerTest(unittest.TestCase):
             self.assertEqual((out / "lesson.mp4").read_bytes(), movie.read_bytes())
             self.assertEqual((out / "source.py").read_bytes(), course.with_name("test-procedural_build.py").read_bytes())
             self.assertNotIn("</script><img", (out / "index.html").read_text())
+            page = (out / "index.html").read_text()
+            self.assertIn((ROOT / "scripts/media_frame_cursor.js").read_text(), page)
+            self.assertNotIn("__FRAME_CURSOR__", page)
             with self.assertRaises(FileExistsError):
                 build_player(course, out)
 

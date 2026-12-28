@@ -75,6 +75,15 @@ class ImpactTest(unittest.TestCase):
         self.assertIn("Fast CI does not execute Blender gates", course_impact.render_summary(report))
 
 
+    def test_media_frame_cursor_is_presentation_only(self):
+        for path in ("scripts/media_frame_cursor.js", "scripts/arachne_full_player.js",
+                     "scripts/arachne_full_player.py", "tools/build_procedural_player.py",
+                     "tools/procedural_player_template.html"):
+            with self.subTest(path=path):
+                report = course_impact.classify(ROOT, [path])
+                self.assertTrue(report["site_changed"])
+                self.assertEqual(report["production_courses"], [])
+
     def test_course_projects_changes_do_not_rebuild_course_video(self):
         for path in ("courses/goblet/projects.json", "scripts/course_projects.py"):
             report = course_impact.classify(ROOT, [path])

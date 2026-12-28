@@ -24,7 +24,7 @@ class Video extends Element{
  load(){const p=this.src.includes('portrait');if(p&&this.failPortrait){this.fire('error');return;}this.videoHeight=p?1280:720;this.videoWidth=p?720:1280;this._time=0;this.fire('loadedmetadata')}
 }
 const semanticSrc=fs.readFileSync(join(__dirname,'../scripts/arachne_native_route.js'),'utf8');
-const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
+const src=fs.readFileSync(join(__dirname,'../scripts/media_frame_cursor.js'),'utf8')+'\n'+fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
 function load({badDuration=false,both=false,batches=false,observe=false,frameCallback=false,noRepetitions=false,placement=false,variableTiming=false,badTiming=false,bakedTiming=false,scene="n19",total=829}={}){
  const elems={};const video=new Video(badDuration?38.5:total);video.src=scene+"-landscape.mp4";
  if(frameCallback){

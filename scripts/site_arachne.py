@@ -183,13 +183,24 @@ def render_detail(plan, out, item):
                         if observation is not None else "")
         film_cta = (f'<div class="cta-row"><a class="btn primary" href="{primary}">完整逐件回放 →</a>'
                     f'<a class="btn small" href="{online}">阶段导览</a>{observe_link}</div>')
-        if preferred.get("cover") is not None:
-            # The new complete player's opening frame leads the detail page.
-            # The earlier stage player remains available, not rewritten.
-            cover_url = e(rel_url(out, preferred["coverOut"]), quote=True)
-            stage = (f'<div class="scene-frame"><a class="card-cover scene-cover" href="{primary}">'
-                     f'<img src="{cover_url}" alt="{e(item["title"])} · 完整成片首帧" loading="eager"></a></div>')
-            archive_fold = f'<details class="arachne-downloads"><summary>历史阶段导览与跟练</summary>{archived_player}</details>'
+    else:
+        preferred = arachne_full_player.preferred_entry(getattr(plan, "gallery_full", {}).get(wid, []))
+        if preferred is not None and preferred.get("cover") is not None:
+            if preferred.get("mirror") is not None:
+                primary = e(rel_url(out, preferred["out"]), quote=True)
+                label = "完整成片（逐件索引暂不可用）"
+            else:
+                primary = e(preferred["download"], quote=True)
+                label = "下载完整 MP4（网站镜像暂不可用）"
+            film_cta = (f'<div class="cta-row"><a class="btn primary" href="{primary}">{label} →</a>'
+                        f'<a class="btn small" href="{online}">历史阶段导览</a></div>')
+    if preferred is not None and preferred.get("cover") is not None:
+        # Same verified frame zero as the directory even if the full player is
+        # temporarily unavailable. The link names the capability actually present.
+        cover_url = e(rel_url(out, preferred["coverOut"]), quote=True)
+        stage = (f'<div class="scene-frame"><a class="card-cover scene-cover" href="{primary}">'
+                 f'<img src="{cover_url}" alt="{e(item["title"])} · 完整成片首帧" loading="eager"></a></div>')
+        archive_fold = f'<details class="arachne-downloads"><summary>历史阶段导览与跟练</summary>{archived_player}</details>'
     body = f'''<section class="arachne-intro scene-detail">{crumb}
 <p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
 <h1>{e(item["title"])}</h1><p class="lede">{e(item["description"])}</p>
