@@ -103,6 +103,8 @@ def extract(archive, out, size, digest):
                 "archive member/expanded size limit exceeded")
         names = set()
         for info in infos:
+            # Reject separators normalized by Windows and names truncated at NUL.
+            require(info.orig_filename == info.filename, "unsafe or duplicate ZIP member")
             name = info.filename
             path = name[:-1] if info.is_dir() else name
             segments = path.split("/")

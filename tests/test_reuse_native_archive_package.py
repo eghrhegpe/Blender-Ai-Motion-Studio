@@ -101,6 +101,12 @@ class ReuseNativePackageTests(unittest.TestCase):
             z.writestr("package/index.html", b"real package")
             z.writestr("entry.json", b"{}")
             for name, contents in extra:
+                # ZipInfo normalizes backslashes on Windows. Preserve the raw
+                # member name in both ZIP headers to exercise the reader.
+                if isinstance(name, str) and "\\" in name:
+                    member = zipfile.ZipInfo(name)
+                    member.filename = name
+                    name = member
                 z.writestr(name, contents)
         return path, path.stat().st_size, hashlib.sha256(path.read_bytes()).hexdigest()
 
