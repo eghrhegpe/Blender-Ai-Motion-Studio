@@ -15,6 +15,12 @@ if(descriptorAt!==-1){
  if(descriptorAt!==args.length-2)throw Error('Expected trailing --runtime-descriptor FILE');
  desc=JSON.parse(await fs.readFile(args.pop(),'utf8'));args.pop();
 }
+let recoveryDir=null;
+const recoveryAt=args.indexOf('--recovered-native-evidence');
+if(recoveryAt!==-1){
+ if(recoveryAt!==args.length-2||args.lastIndexOf('--recovered-native-evidence')!==recoveryAt)throw Error('Expected trailing --recovered-native-evidence DIR');
+ recoveryDir=path.resolve(args.pop());args.pop();
+}
 const [runtime,root,profile='cardcase',sourceCourse,sourceArchive]=args;
 const windows=process.platform==='win32',platforms=windows?['windows-x64','win32-x64']:['linux-x64'];
 if(windows&&!desc)throw Error('Windows requires --runtime-descriptor produced by arachne_runtime.py');
@@ -29,6 +35,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,e)=>{if(!v)throw Error(e)};
 const archiveCamera=profile==='archive-camera-report';
 check(['cardcase','fitted-oblique','source-camera','archive-camera-report'].includes(profile)&&Boolean(sourceCourse)===(profile==='source-camera'||archiveCamera)&&Boolean(sourceArchive)===archiveCamera,'unknown camera profile or missing explicit source archive/report');
+check(!recoveryDir||(profile==='source-camera'&&sourceCourse&&!sourceArchive),'recovery requires original course camera profile');
 const build=JSON.parse(await fs.readFile(path.join(runtime,'build-info.json')));
 check(build.version==='0.4.0'&&build.sourceDirty===false,'official clean 0.4.0');
 if(desc)check(desc.sourceCommit===build.sourceCommit,'runtime descriptor/build commit mismatch');
@@ -39,10 +46,18 @@ check(replay.finalByteExact===true,'exact prefix reconstruction required');
 // fitted angle which may expose backface-culled interiors of thin shells.
 let sourceCapture=null;
 if(profile==='source-camera'){
- const course=JSON.parse(await fs.readFile(sourceCourse)),base=path.dirname(sourceCourse);
- const bytes=await fs.readFile(path.join(base,'native-report.json'));
+ const courseBytes=await fs.readFile(sourceCourse),course=JSON.parse(courseBytes),base=path.dirname(sourceCourse);
+ const bytes=await fs.readFile(path.join(recoveryDir||base,'native-report.json'));
  const eventsBytes=await fs.readFile(path.join(base,'events.json')),timelineBytes=await fs.readFile(path.join(base,'timeline.json'));
- const events=JSON.parse(eventsBytes),timeline=JSON.parse(timelineBytes),native=JSON.parse(bytes),evidence=events.nativeEvidence;
+ const events=JSON.parse(eventsBytes),timeline=JSON.parse(timelineBytes),native=JSON.parse(bytes);
+ let evidence=events.nativeEvidence,recoverySha=null;
+ if(recoveryDir){
+  const manifestBytes=await fs.readFile(path.join(recoveryDir,'recovery-manifest.json')),m=JSON.parse(manifestBytes);
+  recoverySha=sha(manifestBytes);
+  check(!Object.hasOwn(events,'nativeEvidence')&&recoverySha==='2ee69bfed19a5bac55e77afcdba19ad7528ac5af3ce5d1e6b1bbadefa8ac31d8'&&m.schema==='bams-private-historical-recovery-v1'&&m.course==='n28-native-sailor'&&m.historicalRelease==='course-n28-native-sailor-V1'&&m.historicalCourseSha256===sha(courseBytes)&&m.historicalEventsSha256===sha(eventsBytes)&&m.historicalTimelineSha256===sha(timelineBytes)&&m.historicalAssets?.['lesson.mp4']?.sha256===course.evidence?.film?.sha256&&m.recovered?.['native-report.json']?.sha256===sha(bytes)&&m.recovered?.['native-report.json']?.size===bytes.length,'historical source camera recovery identity differs');
+  evidence=m.nativeEvidence;
+  check(evidence&&evidence.archiveSha256===events.sourceArchiveSha256,'native evidence must bind the original archive');
+ }
  check(course.kind==='procedural'&&sha(eventsBytes)===course.evidence.events.sha256&&sha(timelineBytes)===course.evidence.timeline.sha256&&
        sha(bytes)===timeline.nativeReportSha256&&sha(bytes)===evidence.captureReportSha256&&
        native.status==='passed'&&native.sourceOnly===true&&native.sourceGLBSha256===replay.sourceGLBSha256&&
@@ -59,7 +74,7 @@ if(profile==='source-camera'){
         Number.isFinite(camera.orthoHeight)&&camera.orthoHeight>0&&Number.isFinite(camera.fov),
         'recorded source camera/state identity differs');
  }
- sourceCapture={nativeReportSha256:sha(bytes),cameras:rows.map(r=>r.camera)};
+ sourceCapture={nativeReportSha256:sha(bytes),cameras:rows.map(r=>r.camera),...(recoverySha?{historicalRecoveryManifestSha256:recoverySha}:{})};
 }
 
 if(archiveCamera){
@@ -112,7 +127,7 @@ try{
   // Preserve the earlier cardcase framing. The opt-in fitted camera derives
   // one common frame from real loader geometry for every stored prefix,
   // including the intermediate rigid frame; no crop or fabricated pose.
-  const cameraPlan=sourceCapture?{camera:sourceCapture.cameras.at(-1),basis:'verified original source camera readbacks',sourceNativeReportSha256:sourceCapture.nativeReportSha256,...(sourceCapture.sourceArchiveSha256?{sourceArchiveSha256:sourceCapture.sourceArchiveSha256}:{})}:await page.evaluate(async ({profile,files,width,height})=>{
+  const cameraPlan=sourceCapture?{camera:sourceCapture.cameras.at(-1),basis:'verified original source camera readbacks',sourceNativeReportSha256:sourceCapture.nativeReportSha256,...(sourceCapture.sourceArchiveSha256?{sourceArchiveSha256:sourceCapture.sourceArchiveSha256}:{}),...(sourceCapture.historicalRecoveryManifestSha256?{historicalRecoveryManifestSha256:sourceCapture.historicalRecoveryManifestSha256}:{})}:await page.evaluate(async ({profile,files,width,height})=>{
     const T=await import('three');
     if(profile==='cardcase'){
       const target=new T.Vector3(0,0,-.031),eye=target.clone().add(new T.Vector3(.09,.20,-.11)),z=eye.clone().sub(target).normalize();

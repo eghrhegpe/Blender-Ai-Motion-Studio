@@ -51,9 +51,10 @@ async function main(){
   for(const [i,r] of p.rows.entries())check(r.state===replay.rows[i].index&&r.state===native.rows[i].index&&r.checkpointSha256===replay.rows[i].sha256&&r.checkpointSha256===native.rows[i].inputSha256&&r.nativeCaptureSha256===native.rows[i].nativeCaptureSha256&&r.nativeType===replay.rows[i].operation.type,'archive prefix row identity differs');
   check(Boolean(p.referencePacing)===Boolean(arg['--reference-archive']),'reference pacing requires explicit reference archive');
   check(Boolean(p.sourceTiming)===Boolean(arg['--source-course'])&&Boolean(arg['--source-course'])===Boolean(arg['--source-film'])&&! (p.sourceTiming&&p.referencePacing),'explicit source timing requires source course and original film');
+  check(Boolean(p.sourceTiming?.historicalRecoveryManifestSha256)===Boolean(arg['--recovered-native-evidence']),'source timing recovery evidence explicitly required');
   if(p.sourceTiming){
    const helper=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../workbench/arachne-course/archive_prefix_plan.py');
-   await run(process.env.BAMS_ARCHIVE_PYTHON||'python',[helper,path.resolve(arg['--archive']),path.resolve(arg['--replay-report']),p.title,planfile,'--source-course',path.resolve(arg['--source-course']),'--source-film',path.resolve(arg['--source-film']),'--verify-source-timing']);
+   await run(process.env.BAMS_ARCHIVE_PYTHON||'python',[helper,path.resolve(arg['--archive']),path.resolve(arg['--replay-report']),p.title,planfile,'--source-course',path.resolve(arg['--source-course']),'--source-film',path.resolve(arg['--source-film']),'--verify-source-timing',...(arg['--recovered-native-evidence']?['--recovered-native-evidence',path.resolve(arg['--recovered-native-evidence'])]:[])]);
   }
   if(p.referencePacing){
    await checked('--reference-archive',p.referencePacing.referenceArchiveSha256);
@@ -63,7 +64,7 @@ async function main(){
   }
   for(const [i,r] of p.rows.entries())if(r.nativeCornerDetail){const n=native.rows[i],corner=n.cornerDetail;check(corner&&n.inputSha256===r.checkpointSha256&&corner.inputSha256===r.checkpointSha256&&corner.sha256===r.nativeCornerDetail.sha256&&corner.restoredSha256===n.nativeCaptureSha256&&path.basename(corner.file)===path.basename(r.nativeCornerDetail.png),'native corner capture is not bound to archive row and restored context');}
  }
- if(!archivePrefix)check(!p.referencePacing&&!p.sourceTiming&&!arg['--reference-archive']&&!arg['--source-course']&&!arg['--source-film'],'source/reference pacing is archive-prefix only');
+ if(!archivePrefix)check(!p.referencePacing&&!p.sourceTiming&&!arg['--reference-archive']&&!arg['--source-course']&&!arg['--source-film']&&!arg['--recovered-native-evidence'],'source/reference pacing is archive-prefix only');
  const {background,overlay,prepareNativePopover}=await import(pathToFileURL(v8file)),rows=p.rows;
  check(p.fps===24&&Number.isInteger(p.sourceFrames)&&[p.width,p.height].every(x=>Number.isInteger(x)&&x>=240&&x%2===0)&&rows.length>0,'unsupported film extent / FPS');
  let cursor=0;

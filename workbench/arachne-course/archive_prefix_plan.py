@@ -523,7 +523,7 @@ def source_event_label(event):
     return {'name':name,'line':line,'label':'源：'+label}
 
 
-def bind_source_timing(plan,course,film,*,source_semantics=False):
+def bind_source_timing(plan,course,film,*,source_semantics=False,recovered_native_evidence=None):
     """Use the original verified procedural clock iff every state is sampled.
 
     This remains an archive-derived render. It neither claims that the new
@@ -539,6 +539,13 @@ def bind_source_timing(plan,course,film,*,source_semantics=False):
     source=bound['course']['evidence']
     payload=v.load(course.parent/'events.json')
     evidence=payload.get('nativeEvidence',{})
+    recovery_sha=None
+    if recovered_native_evidence is not None:
+        from recover_native_source import recover_evidence
+        v.require('nativeEvidence' not in payload,'recovery cannot override registered native evidence')
+        evidence,_,recovery_sha=recover_evidence(course,Path(recovered_native_evidence))
+    v.require(not plan.get('sourceTiming',{}).get('historicalRecoveryManifestSha256') or
+              plan['sourceTiming']['historicalRecoveryManifestSha256']==recovery_sha,'source recovery manifest differs')
     v.require(bound['media_verified'] and bound['media_metrics_verified']
               and timing['fps']==plan['fps']==24 and timing['allSourceStepsSampled']
               and plan['storedMatrixFrames']==0 and plan['recipeOperations']==len(rows)==len(events)==len(timing['steps'])
@@ -570,6 +577,7 @@ def bind_source_timing(plan,course,film,*,source_semantics=False):
     result['sourceTiming']={'sourceCourseSha256':v.sha(course),'sourceEventsSha256':source['events']['sha256'],
                             'sourceTimelineSha256':source['timeline']['sha256'],'sourceFilmSha256':source['film']['sha256'],
                             'sourceFrames':timing['encodedFrameCount'],'sampledStates':len(events)}
+    if recovery_sha:result['sourceTiming']['historicalRecoveryManifestSha256']=recovery_sha
     if use_labels:result['sourceTiming']['semanticPolicy']=SOURCE_EVENT_LABEL_POLICY
     return result
 
@@ -583,12 +591,14 @@ if __name__=='__main__':
     parser.add_argument('--verify-reference-pacing',action='store_true')
     parser.add_argument('--source-course',type=Path);parser.add_argument('--source-film',type=Path)
     parser.add_argument('--verify-source-timing',action='store_true')
+    parser.add_argument('--recovered-native-evidence',type=Path)
     a=parser.parse_args()
+    v.require(a.recovered_native_evidence is None or (a.source_course is not None and a.source_film is not None),'recovered native evidence requires source timing')
     v.require(bool(a.source_course)==bool(a.source_film) and not (a.source_course and a.reference_archive),'source timing and reference pacing are distinct clocks')
     if a.verify_source_timing:
         v.require(a.source_course is not None,'source course/movie required')
         plan=v.load(a.out)
-        v.require('sourceTiming' in plan and bind_source_timing(plan,a.source_course,a.source_film)==plan,'source timing differs from bound course')
+        v.require('sourceTiming' in plan and bind_source_timing(plan,a.source_course,a.source_film,recovered_native_evidence=a.recovered_native_evidence)==plan,'source timing differs from bound course')
         print('verified original sampled source clock')
     elif a.verify_reference_pacing:
         from archive_prefix_pacing import verify_reference_timing
@@ -597,7 +607,7 @@ if __name__=='__main__':
         print('verified reference prefix and teaching clocks')
     else:
         p=build(a.archive,a.root,a.title)
-        if a.source_course is not None:p=bind_source_timing(p,a.source_course,a.source_film,source_semantics=True)
+        if a.source_course is not None:p=bind_source_timing(p,a.source_course,a.source_film,source_semantics=True,recovered_native_evidence=a.recovered_native_evidence)
         if a.reference_archive is not None:
             from archive_prefix_pacing import prove_reference_prefix,with_reference_timing
             p=with_reference_timing(p,prove_reference_prefix(a.archive,a.reference_archive,a.root/'replay.json'))

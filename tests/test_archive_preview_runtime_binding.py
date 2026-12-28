@@ -79,7 +79,7 @@ class Wrapper(unittest.TestCase):
             for extra in (['--camera-profile','archive-camera-report'],['--archive-camera-report',str(t/'report.json')],
                           ['--camera-profile','archive-camera-report','--archive-camera-report',str(t/'report.json'),
                            '--source-course',str(t/'c.json'),'--source-film',str(t/'film.mp4')],
-                          ['--replay-runtime',str(t/'out/replay')]):
+                          ['--replay-runtime',str(t/'out/replay')],['--recovered-native-evidence',str(t/'rec')]):
                 done=subprocess.run([sys.executable,str(w.__file__),*base,*extra],capture_output=True,text=True)
                 self.assertNotEqual(done.returncode,0);self.assertFalse((t/'out').exists())
 

@@ -86,8 +86,9 @@ def build_bound_player(out,source_course,source_film,title):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('archive','runtime','v8-file','out'):p.add_argument('--'+k,required=True,type=Path)
-    p.add_argument('--runtime-descriptor',type=Path,help='same external runtime descriptor from arachne_runtime.py (required on Windows)');p.add_argument('--replay-runtime-descriptor',type=Path,help='descriptor for a distinct replay runtime');p.add_argument('--title',default='海风·双槽卡包');p.add_argument('--camera-profile',choices=['cardcase','fitted-oblique','source-camera','archive-camera-report'],default='cardcase');p.add_argument('--intro',action='store_true',help='optional separate verified 3-second opening and exact frame cover');p.add_argument('--reference-archive',type=Path,help='explicit completed ARCD to accelerate only an exact stored prefix');p.add_argument('--source-course',type=Path);p.add_argument('--source-film',type=Path);p.add_argument('--replay-runtime',type=Path,help='exact historical official resources for archive replay only');p.add_argument('--archive-camera-report',type=Path,help='original native camera report bound to this exact archive and all prefixes');a=p.parse_args()
+    p.add_argument('--runtime-descriptor',type=Path,help='same external runtime descriptor from arachne_runtime.py (required on Windows)');p.add_argument('--replay-runtime-descriptor',type=Path,help='descriptor for a distinct replay runtime');p.add_argument('--title',default='海风·双槽卡包');p.add_argument('--camera-profile',choices=['cardcase','fitted-oblique','source-camera','archive-camera-report'],default='cardcase');p.add_argument('--intro',action='store_true',help='optional separate verified 3-second opening and exact frame cover');p.add_argument('--reference-archive',type=Path,help='explicit completed ARCD to accelerate only an exact stored prefix');p.add_argument('--source-course',type=Path);p.add_argument('--source-film',type=Path);p.add_argument('--replay-runtime',type=Path,help='exact historical official resources for archive replay only');p.add_argument('--archive-camera-report',type=Path,help='original native camera report bound to this exact archive and all prefixes');p.add_argument('--recovered-native-evidence',type=Path,help='explicit validated recovery evidence directory; never rewrites historical source sidecars');a=p.parse_args()
     archive,runtime,v8,out=(x.resolve() for x in (a.archive,a.runtime,a.v8_file,a.out))
+    recovery=a.recovered_native_evidence.resolve() if a.recovered_native_evidence else None
     reference=a.reference_archive.resolve() if a.reference_archive else None
     replay_runtime=a.replay_runtime.resolve() if a.replay_runtime else runtime
     camera_report=a.archive_camera_report.resolve() if a.archive_camera_report else None
@@ -99,8 +100,17 @@ def main():
     if camera_report and a.source_course:raise ValueError('original archive camera report and procedural source course are distinct')
     if bool(a.source_course)!=bool(a.source_film) or (a.source_course and reference):raise ValueError('source timing and reference pacing are distinct')
     if a.camera_profile=='source-camera' and not a.source_course:raise ValueError('source-camera needs a checked source course')
+    if recovery and (a.camera_profile!='source-camera' or not a.source_course or not a.source_film):
+        raise ValueError('historical recovery requires source-camera and original course/movie')
+    recovery_sha=None
+    if recovery:
+        from recover_native_source import recover_evidence
+        recovered,_,recovery_sha=recover_evidence(a.source_course.resolve(),recovery)
+        if sha(archive)!=recovered['archiveSha256']:raise ValueError('recovered source archive differs')
     source_args=['--source-course',str(a.source_course.resolve()),'--source-film',str(a.source_film.resolve())] if a.source_course else []
-    if out.exists() or any(out==p or out.is_relative_to(p) or p.is_relative_to(out) for p in (archive,runtime,replay_runtime,v8,*([descriptor_file] if descriptor_file else []),*([replay_descriptor_file] if replay_descriptor_file else []),*([camera_report] if camera_report else []),*([reference] if reference else []),*([a.source_course.resolve().parent,a.source_film.resolve()] if a.source_course else []))):
+    recovery_args=['--recovered-native-evidence',str(recovery)] if recovery else []
+    source_args+=recovery_args
+    if out.exists() or any(out==p or out.is_relative_to(p) or p.is_relative_to(out) for p in (archive,runtime,replay_runtime,v8,*([descriptor_file] if descriptor_file else []),*([replay_descriptor_file] if replay_descriptor_file else []),*([camera_report] if camera_report else []),*([recovery] if recovery else []),*([reference] if reference else []),*([a.source_course.resolve().parent,a.source_film.resolve()] if a.source_course else []))):
         raise ValueError('output must be fresh and separate from inputs')
     desc=resolve_descriptor(runtime,descriptor_file)
     replay_desc=desc if replay_descriptor_file==descriptor_file and replay_runtime==runtime else resolve_descriptor(replay_runtime,replay_descriptor_file)
@@ -119,7 +129,7 @@ def main():
         (out/'final.glb').write_bytes(z.read('registration/model.glb'))
     with (out/'replay.json').open('xb') as f:call([replay_node,HERE/'replay.mjs',replay_runtime,out/'final.glb',out/'states'],stdout=f,check=True)
     camera_args=([a.source_course.resolve()] if a.camera_profile=='source-camera' else [camera_report,archive] if camera_report else [])
-    call([node,HERE/'capture.mjs',runtime,out,a.camera_profile,*camera_args,*descriptor_args],check=True)
+    call([node,HERE/'capture.mjs',runtime,out,a.camera_profile,*camera_args,*recovery_args,*descriptor_args],check=True)
     call([sys.executable,HERE/'archive_prefix_plan.py',archive,out,a.title,out/'plan.json',*(['--reference-archive',reference] if reference else []),*source_args],check=True)
     call([host_node,ROOT/'scripts/arachne_transaction_visual.mjs','--plan',out/'plan.json','--v8-file',v8,'--archive',archive,'--replay-report',out/'replay.json','--native-report',out/'native/capture.json','--out',out/'film',*(['--reference-archive',reference] if reference else []),*source_args],check=True)
     if a.intro:
@@ -134,6 +144,7 @@ def main():
         call(args,check=True);call(args+['--check'],check=True)
         if a.source_course:build_bound_player(out,a.source_course.resolve(),a.source_film.resolve(),a.title)
     if hashlib.sha256(archive.read_bytes()).hexdigest()!=before:raise ValueError('source archive changed')
+    if recovery and recover_evidence(a.source_course.resolve(),recovery)[2]!=recovery_sha:raise ValueError('historical recovery manifest changed during production')
     if reference and sha(reference)!=reference_before:raise ValueError('reference archive changed')
     if camera_report and sha(camera_report)!=camera_before:raise ValueError('camera report changed')
     if (descriptor_file and sha(descriptor_file)!=descriptor_before) or (replay_descriptor_file and sha(replay_descriptor_file)!=replay_descriptor_before):
@@ -147,6 +158,7 @@ def main():
              'replayReportSha256':sha(out/'replay.json'),'nativeReportSha256':sha(out/'native/capture.json'),
              'planSha256':sha(out/'plan.json'),'presentationReportSha256':sha(out/'film/presentation-report.json'),
              'sourceCameraReportSha256':camera_before}
+    if recovery_sha:binding['historicalRecoveryManifestSha256']=recovery_sha
     if a.intro:binding['introBindingSha256']=sha(out/'intro-combined/intro-binding.json')
     if a.intro and a.source_course:binding['playerReportSha256']=sha(out/'player-report.json')
     (out/'runtime-binding.json').write_text(json.dumps(binding,indent=2)+'\n',encoding='utf-8')

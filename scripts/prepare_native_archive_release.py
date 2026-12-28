@@ -222,14 +222,15 @@ def verify_decoded(video, frames, samples, *, box=False):
     return worst
 
 
-def verify_preview(source, bound, originals, preview, title):
+def verify_preview(source, bound, originals, preview, title, *, recovery=None):
     at = lambda name: file(preview, name)
     archive = file(originals, "final.arcd")
     original = file(originals, "lesson.mp4")
     glb = file(originals, "final.glb")
     require(digest(at("final.glb")) == digest(glb), "preview source GLB changed")
     plan = read(at("plan.json"))
-    rebuilt = ap.bind_source_timing(ap.build(archive, preview, title), source, original, source_semantics=True)
+    rebuilt = ap.bind_source_timing(ap.build(archive, preview, title), source, original, source_semantics=True,
+                                    recovered_native_evidence=recovery)
     rebuilt = json.loads(json.dumps(rebuilt))  # in-memory tuples vs persisted JSON arrays
     verify_rebuilt_plan(plan, rebuilt)
     frames = bound["timeline"]["frames"]
@@ -253,10 +254,18 @@ def verify_preview(source, bound, originals, preview, title):
                 and re.fullmatch(r"[0-9a-f]{64}", rt["buildInfoSha256"])
                 and rt["files"] and all(re.fullmatch(r"[0-9a-f]{64}", x) for x in rt["files"].values()),
                 "invalid frozen runtime receipt")
-    historical = read(source.parent / "native-report.json")
+    historical_path = source.parent / "native-report.json"
+    if recovery is not None:
+        from recover_native_source import recover_evidence
+        _, historical_path, recovery_sha = recover_evidence(source, recovery)
+        require(rb.get("historicalRecoveryManifestSha256") == recovery_sha
+                and plan["sourceTiming"].get("historicalRecoveryManifestSha256") == recovery_sha
+                and n["cameraPlan"].get("historicalRecoveryManifestSha256") == recovery_sha,
+                "preview is detached from the validated recovery manifest")
+    historical = read(historical_path)
     require(n["profile"] == "source-camera" and len(historical["frames"]) == len(n["rows"]) + 1
             and n["cameraPlan"]["basis"] == "verified original source camera readbacks"
-            and n["cameraPlan"]["sourceNativeReportSha256"] == digest(source.parent / "native-report.json"),
+            and n["cameraPlan"]["sourceNativeReportSha256"] == digest(historical_path),
             "native camera is not bound to original source")
     for past, current in zip(historical["frames"][1:], n["rows"]):
         a, b = past["camera"], current["camera"]
@@ -340,8 +349,15 @@ def prepare(old_tag, version, originals, preview, folder, *, root=ROOT, check=Fa
     old = old_rows[0]
     cid = old["course"]
     require(old["source"]["kind"] == "github-release" and old["source"]["repo"] == REPO
-            and old.get("publication_kind") == "procedural" and old.get("native_archive_in_release") is True
+            and old.get("publication_kind") == "procedural"
             and old["viewer"]["video"] == "lesson.mp4", "source Release is not a native archive procedural course")
+    recovery = None
+    if old.get("native_archive_in_release") is not True:
+        from recover_native_source import validate
+        recovery = validate(root, old, originals)
+    else:
+        require(not (originals / "historical-recovery.zip").exists() and not (originals / "recovery").exists(),
+                "recovery cannot override registered native archive assets")
     require(ri.VERSION.fullmatch(version) and ri.version_key(version) > ri.version_key(old["version"])
             and not any(r["course"] == cid and r["version"] != version
                 and ri.version_key(r["version"]) > ri.version_key(old["version"]) for r in idx["artifacts"]),
@@ -349,7 +365,7 @@ def prepare(old_tag, version, originals, preview, folder, *, root=ROOT, check=Fa
     source, bound = original_assets(root, old, originals)
     catalog = read(source.parent / "catalog-entry.json")
     title = catalog["display"]
-    body, combined, binding, evidence = verify_preview(source, bound, originals, preview, title)
+    body, combined, binding, evidence = verify_preview(source, bound, originals, preview, title, recovery=recovery)
     tag = ri.tag_name(cid, version)
     with tempfile.TemporaryDirectory(prefix="native-archive-release-") as temp:
         work = Path(temp)
@@ -377,6 +393,13 @@ def prepare(old_tag, version, originals, preview, folder, *, root=ROOT, check=Fa
         for name in set(old["assets"]) - old_excluded - {"lesson.mp4"}:
             require(not (built / name).exists(), f"old attachment conflicts with new player: {name}")
             shutil.copyfile(file(originals, name), built / name)
+        if recovery is not None:
+            # Add restored source assets only to the new immutable version.
+            # The original archive and reporting ZIP remain the recovered bytes.
+            for name in ("final.arcd", "final.glb", "historical-recovery.zip"):
+                target = built / name
+                require(not target.exists(), f"recovery asset conflicts with player: {name}")
+                shutil.copyfile(file(originals, name), target)
         shutil.copyfile(poster.with_suffix(".webp.json"), built / "poster.webp.json")
         shutil.copyfile(file(preview, "intro-combined/intro-binding.json"), built / "intro-binding.json")
         if check:

@@ -122,6 +122,21 @@ class SourceClock(unittest.TestCase):
                     if policy is None:q['sourceTiming'].pop('semanticPolicy')
                     else:q['sourceTiming']['semanticPolicy']=policy
                     with self.assertRaises(ValueError):mod.bind_source_timing(q,course,film)
+            # Recovery is explicit and must not overwrite an existing registered receipt.
+            with patch('engine.procedural_contract.load_bound',return_value=bound),                     patch('recover_native_source.recover_evidence',return_value=(payload['nativeEvidence'],p/'native-report.json','f'*64)):
+                with self.assertRaisesRegex(ValueError,'override'):
+                    mod.bind_source_timing(plan,course,film,recovered_native_evidence=p)
+                historical=dict(payload);historical.pop('nativeEvidence')
+                (p/'events.json').write_text(json.dumps(historical))
+                with self.assertRaises(ValueError):mod.bind_source_timing(plan,course,film)
+                recovered=mod.bind_source_timing(plan,course,film,recovered_native_evidence=p)
+                self.assertEqual(recovered['sourceTiming']['historicalRecoveryManifestSha256'],'f'*64)
+                self.assertEqual(recovered['sourceFrames'],55)
+                self.assertEqual(mod.bind_source_timing(recovered,course,film,recovered_native_evidence=p),recovered)
+                with self.assertRaises(ValueError):mod.bind_source_timing(recovered,course,film)
+                tampered=copy.deepcopy(recovered);tampered['sourceTiming']['historicalRecoveryManifestSha256']='0'*64
+                with self.assertRaises(ValueError):mod.bind_source_timing(tampered,course,film,recovered_native_evidence=p)
+                (p/'events.json').write_text(json.dumps(payload))
             for mutation in ('wrong-checkpoint','wrong-revision','sparse','unverified-media','duplicate-shot','wrong-archive'):
                 bad=copy.deepcopy(bound);q=copy.deepcopy(plan)
                 if mutation=='wrong-checkpoint':q['rows'][0]['checkpointSha256']='x'*64
