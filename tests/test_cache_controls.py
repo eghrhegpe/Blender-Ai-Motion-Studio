@@ -50,6 +50,27 @@ class CacheControlTests(unittest.TestCase):
             label, command, self.root, manifest=self.manifest(), env=env or self.env,
             blender=blender, blender_version=blender_version)
 
+    def test_reviewed_resource_unit_keeps_fixed_inputs(self):
+        resources = ("docs/media/evidence/demo/data.json", "docs/demo.md",
+                     "workbench/r-experiments/probe.py", "courses/demo/demo.json")
+        self.write("tests/test_alpha.py", "INPUTS = " + repr(resources))
+        for rel in (*resources, "docs/media/evidence/demo/view.png", "scripts/other.py"):
+            self.write(rel, "old")
+        closure = cache._closure(["tests/test_alpha.py"], self.root, self.manifest())
+        digest = cache._closure_digest(self.root, closure)
+        with patch.dict(cache._REVIEWED_UNITS, {"tests.test_alpha": digest}):
+            before = self.key_for()
+            self.assertIsNotNone(before["key"])
+            self.write("scripts/other.py", "new")
+            self.assertEqual(before["key"], self.key_for()["key"])
+            # The image is a sibling of the JSON, not a literal in the source.
+            for rel in (*resources, "docs/media/evidence/demo/view.png"):
+                with self.subTest(rel=rel):
+                    self.assertIn(rel, before["dependencies"])
+                    self.write(rel, "new")
+                    self.assertNotEqual(before["key"], self.key_for()["key"])
+                    self.write(rel, "old")
+
     def test_reviewed_unit_keeps_runner_scripts_and_falls_back_on_drift(self):
         self.write("run_tests.py", "from scripts import gates\n")
         self.write("scripts/gates.py", "from scripts import helper\n")
@@ -59,7 +80,7 @@ class CacheControlTests(unittest.TestCase):
         self.write("tests/local.py", "VALUE = 1\n")
         closure = cache._closure(["tests/test_alpha.py"], self.root, self.manifest())
         digest = cache._closure_digest(self.root, closure)
-        with patch.dict(cache._PURE_UNITS, {"tests.test_alpha": digest}):
+        with patch.dict(cache._REVIEWED_UNITS, {"tests.test_alpha": digest}):
             before = self.key_for()
             self.assertNotIn("scripts/child.py", before["dependencies"])
             self.write("scripts/child.py", "VALUE = 2\n")
