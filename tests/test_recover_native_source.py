@@ -2,6 +2,7 @@
 """A recovered source ZIP has a single exact identity and bounded inventory."""
 import hashlib
 import io
+import json
 import stat
 import unittest
 from unittest.mock import patch
@@ -25,6 +26,20 @@ class RecoveryZipTests(unittest.TestCase):
         with patch.object(recovery, "ZIP_BYTES", len(data)), patch.object(
                 recovery, "ZIP_SHA", hashlib.sha256(data).hexdigest()):
             return recovery.unpack(data)
+
+    def test_approved_source_is_exact_and_matches_v1_registry(self):
+        path = recovery.ROOT / "workbench/arachne-course/source-recovery/n28-native-sailor-V1.zip"
+        blobs = recovery.unpack(path.read_bytes())
+        manifest = json.loads(blobs["recovery-manifest.json"])
+        old = recovery.old_row(recovery.ROOT, recovery.TAG)
+        self.assertEqual(recovery.sha(blobs["recovery-manifest.json"]), recovery.MANIFEST_SHA)
+        self.assertEqual(manifest["historicalAssets"], old["assets"])
+        self.assertEqual(manifest["historicalCourseSha256"], old["course_sha256"])
+        self.assertFalse(old["native_archive_in_release"])
+        for name, asset in manifest["recovered"].items():
+            self.assertEqual(recovery.record(blobs[name]), asset)
+        with zipfile.ZipFile(io.BytesIO(blobs["final.arcd"])) as z:
+            self.assertEqual(z.read("registration/model.glb"), blobs["final.glb"])
 
     def test_pinned_bytes_before_zip_parse(self):
         with self.assertRaisesRegex(ValueError, "pinned"):
