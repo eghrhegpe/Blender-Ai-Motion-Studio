@@ -14812,6 +14812,114 @@
   ],
   "artifacts": [
     {
+      "course": "n23-native-lamp",
+      "version": "V1",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n23-native-lamp-V1"
+      },
+      "assets": {
+        "course.json": {
+          "sha256": "70fbd3c49d7bc2c3ab0f63be222e3cbc8c678e92ecc27f8fab83a080365007aa",
+          "size": 3240
+        },
+        "events.json": {
+          "sha256": "6316eca0687af0e0c346208ed8529f8c85a7bbe415e50b8fd0cba80e5db7ee6f",
+          "size": 118057
+        },
+        "final.arcd": {
+          "sha256": "e2c6043b65b17c9ef5b99f97d75045edc25cb5917d0316b1ea77aa5e2613dd22",
+          "size": 147598
+        },
+        "final.glb": {
+          "sha256": "deef99cb5399e4a4cdc3e5aad36c13c0dcf0e8ccd6b8c7dfe5cd3d9f89bc94e7",
+          "size": 636544
+        },
+        "index.html": {
+          "sha256": "55700e307499a50fbac88e2fcb178e030a5eb601fa12aea91fe1f563d2a27ffa",
+          "size": 157949
+        },
+        "intro-binding.json": {
+          "sha256": "7ac00fa99d1c25bd237490439cff82ba416344e9e8a882d47c3dfadbeb485690",
+          "size": 603
+        },
+        "lesson-intro.mp4": {
+          "sha256": "c591b6a0351902070e6666a79471e051877df00e4c25228ce3c2253460d4d766",
+          "size": 433007
+        },
+        "lesson.mp4": {
+          "sha256": "1f398d4c2c937ce0e7f9121e03808f438e39540f1cfaea38c5e953eccdffd3f3",
+          "size": 377375
+        },
+        "native-presentation-evidence.zip": {
+          "sha256": "dd701393e7cebc9c94163ef81872a51b451b3c3fde5a3a3a877dc93ff8db7f55",
+          "size": 14899731
+        },
+        "original-archive-source.zip": {
+          "sha256": "62a805ba4f7f7c506c97f2573e17095a7b74e85e4449986fd2fb9283df4190de",
+          "size": 403041
+        },
+        "poster.webp": {
+          "sha256": "0902bb10bb71a29bb7bdb8d0f7531371e998c3da4fa639186b21d999aeb5ed7d",
+          "size": 141328
+        },
+        "poster.webp.json": {
+          "sha256": "e4c1158bda972c95cc365744d2f4cdaf2e7ddeb8d40bc5d990c885aa00c4f1c6",
+          "size": 466
+        },
+        "source-evidence.zip": {
+          "sha256": "bf6bb45e4fd1c57f5c4d4d70ee56ec256a0340bf1311b57108543595785dfc93",
+          "size": 50168
+        },
+        "source.py": {
+          "sha256": "ca7d401461c2bab2c4eccc152246961fda69017153bf4c83d0af692ce0de6b13",
+          "size": 100205
+        },
+        "timeline.json": {
+          "sha256": "0ea75a7697c27461bb383542a9704c5b92f7e9173baa9089e4a614133c4c120a",
+          "size": 11629
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson.mp4",
+        "intro": "lesson-intro.mp4",
+        "poster": "poster.webp"
+      },
+      "attachments": [
+        "course.json",
+        "events.json",
+        "final.arcd",
+        "final.glb",
+        "intro-binding.json",
+        "native-presentation-evidence.zip",
+        "original-archive-source.zip",
+        "poster.webp.json",
+        "source-evidence.zip",
+        "source.py",
+        "timeline.json"
+      ],
+      "publication_kind": "procedural",
+      "course_sha256": "e4e9297a94ae9420ef1516d5f0aedb26b861ae27592b4789695f72baf71808d0",
+      "native_archive_in_release": true,
+      "intro_frames": 72,
+      "intro_source_sha256": "1f398d4c2c937ce0e7f9121e03808f438e39540f1cfaea38c5e953eccdffd3f3",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n23-native-lamp",
+        "release": "V1",
+        "sourceVideoSha256": "c591b6a0351902070e6666a79471e051877df00e4c25228ce3c2253460d4d766",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "0902bb10bb71a29bb7bdb8d0f7531371e998c3da4fa639186b21d999aeb5ed7d",
+        "pixelSha256": "bc11f7ca422d2b3763ec156ff15b3c33c1f0e26fb0f8cd565795305cb1c8ef2d"
+      }
+    },
+    {
       "course": "n24-native-radio",
       "version": "V1",
       "source": {

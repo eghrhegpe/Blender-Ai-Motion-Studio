@@ -1,0 +1,138 @@
+{
+  "kind": "procedural",
+  "title": "琥珀复古台灯",
+  "subtitle": "灯柱、灯罩开口、薄壳与黄铜装配 · 原生存档配方",
+  "summary": "37 次真实原生事务；源码区显示存档配方的逐行数据投影，而非历史 Python 调用或 GUI 录屏。",
+  "closing": "琥珀复古台灯",
+  "source": {
+    "script": "courses/n23-native-lamp/n23-native-lamp_build.py",
+    "entry": "archived_recipe",
+    "parts": 12,
+    "triangles": 4632,
+    "steps": 37,
+    "buildSeconds": 5.463902200000001,
+    "observationMs": 0
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 43.0,
+    "frames": 1032,
+    "fps": 24,
+    "shots": 37
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n23-native-lamp/n23-native-lamp_build.py",
+      "sha256": "ca7d401461c2bab2c4eccc152246961fda69017153bf4c83d0af692ce0de6b13",
+      "bytes": 100205
+    },
+    "events": {
+      "file": "courses/n23-native-lamp/events.json",
+      "sha256": "6316eca0687af0e0c346208ed8529f8c85a7bbe415e50b8fd0cba80e5db7ee6f",
+      "bytes": 118057
+    },
+    "timeline": {
+      "file": "courses/n23-native-lamp/timeline.json",
+      "sha256": "0ea75a7697c27461bb383542a9704c5b92f7e9173baa9089e4a614133c4c120a",
+      "bytes": 11629
+    },
+    "film": {
+      "file": "build/n23-native-lamp/output/n23-native-lamp/lesson.mp4",
+      "sha256": "1f398d4c2c937ce0e7f9121e03808f438e39540f1cfaea38c5e953eccdffd3f3",
+      "bytes": 377375
+    }
+  },
+  "chapters": [
+    {
+      "title": "奶油灯泡",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 2,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 1472,
+      "sourceLine": 3,
+      "steps": [
+        0,
+        1
+      ],
+      "shots": 2
+    },
+    {
+      "title": "底座及立柱座",
+      "at": 2.5,
+      "firstFrame": 60,
+      "count": 11,
+      "partsDelta": 3,
+      "partsTo": 4,
+      "trianglesTo": 1972,
+      "sourceLine": 5,
+      "steps": [
+        2,
+        12
+      ],
+      "shots": 11
+    },
+    {
+      "title": "灯柱及套环",
+      "at": 15.75,
+      "firstFrame": 378,
+      "count": 7,
+      "partsDelta": 3,
+      "partsTo": 7,
+      "trianglesTo": 2344,
+      "sourceLine": 16,
+      "steps": [
+        13,
+        19
+      ],
+      "shots": 7
+    },
+    {
+      "title": "灯罩开口薄壳",
+      "at": 23.25,
+      "firstFrame": 558,
+      "count": 5,
+      "partsDelta": 1,
+      "partsTo": 8,
+      "trianglesTo": 2724,
+      "sourceLine": 23,
+      "steps": [
+        20,
+        24
+      ],
+      "shots": 5
+    },
+    {
+      "title": "灯罩黄铜边顶盖",
+      "at": 30.0,
+      "firstFrame": 720,
+      "count": 6,
+      "partsDelta": 2,
+      "partsTo": 10,
+      "trianglesTo": 4384,
+      "sourceLine": 28,
+      "steps": [
+        25,
+        30
+      ],
+      "shots": 6
+    },
+    {
+      "title": "拨钮及内颈",
+      "at": 36.5,
+      "firstFrame": 876,
+      "count": 6,
+      "partsDelta": 2,
+      "partsTo": 12,
+      "trianglesTo": 4632,
+      "sourceLine": 34,
+      "steps": [
+        31,
+        36
+      ],
+      "shots": 6
+    }
+  ]
+}
