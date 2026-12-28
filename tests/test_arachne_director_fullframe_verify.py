@@ -179,7 +179,8 @@ class FullFrameVerification(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'12px guard'):_verify_fullframe_teaching_hud(f,step,blocked,comp)
 
     def test_readable_part_alias_is_bound_to_original_name_and_compact_card(self):
-        for suffix,alias in [('Reading loveseat wooden plinth','双人沙发木底座'),
+        for suffix,alias in [('Checkout walnut structural cabinet','收银柜体'),
+                             ('Reading loveseat wooden plinth','双人沙发木底座'),
                              ('Reading loveseat lower rail','双人沙发下横档'),
                              ('Reading loveseat solid foot 1.2','双人沙发实心脚 1.2')]:
             step={'name':'Reading | '+suffix}

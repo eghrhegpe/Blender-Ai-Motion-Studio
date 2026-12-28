@@ -10,7 +10,8 @@ const mm=v=>String(Number((v*1000).toFixed(3)))+'mm';
 export function nativeReadablePartAlias(name){
  if(typeof name!=='string')return null;
  const noun=name.split(' | ').at(-1).trim().toLowerCase();
- const fixed=noun==='reading loveseat wooden plinth'?'双人沙发木底座':noun==='reading loveseat lower rail'?'双人沙发下横档':null;
+ const fixed=noun==='checkout walnut structural cabinet'?'收银柜体':
+  noun==='reading loveseat wooden plinth'?'双人沙发木底座':noun==='reading loveseat lower rail'?'双人沙发下横档':null;
  const foot=noun.match(/^reading loveseat solid foot ([0-9]+\.[0-9]+)$/);
  const displayName=fixed||(foot?'双人沙发实心脚 '+foot[1]:null);
  return displayName?{policy:'native-readable-part-v1',sourceName:name,displayName}:null;

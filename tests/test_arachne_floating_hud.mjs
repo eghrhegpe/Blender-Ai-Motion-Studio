@@ -73,6 +73,21 @@ test('dense native dimensions reflow in a 122px rail with unchanged model scale 
  assert.equal(open.popups.find(p=>p.kind==='dimensions').sourceValue,d.sourceValue);
 });
 
+test('unscaled enclosed crown supports keep their name and dimensions without a leader', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
+ const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
+ const plan={W:1280,H:720,fps:24,frames:{length:2},chapters:[],visual:{title:'Test',credit:'Arachne',theme:'Fixture'}};
+ const sourceStep={name:'N20 | 座钟外壳 / 左黄铜冠托',params:{size:[.064,.075,.064],bevel:.007}};
+ const compact=compactHud({kind:'operation',index:0,phase:1,confirmed:true,active:null,op:{title:'新增 圆角圆柱体 · 座钟外壳 / 左黄铜冠托',keys:[],detail:''}},{nativeSource:true,sourceStep});
+ const result=floatingHudOverlay({overlay,frame:compact.frame,render:{anchors:{},grid:[]},plan,hudEvidence:compact.evidence,
+  sourceStep,enclosedPartLabel:'左黄铜冠托 · 圆顶内藏',occupied:()=>false,region:[24,180,1256,666],strictNativeOccupancy:true});
+ const d=result.popups.find(p=>p.kind==='dimensions');
+ assert.equal(d.mode,'floating-card');
+ assert.equal(d.anchor,null);
+ assert.equal(d.enclosedTitle,'新增左黄铜冠托 · 圆顶内藏 · 程序化操作');
+ assert.ok(String(result.svg).includes(d.enclosedTitle));
+ assert.ok(String(result.svg).includes('尺寸 0.064 × 0.075 × 0.064 m'));
+});
+
 test('reserved dense chapter rail reuses pinned glyphs and suppresses only repeated dimensions', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
  const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
  const plan={W:1280,H:720,fps:24,frames:{length:2},chapters:[],visual:{title:'Test',credit:'Arachne',theme:'Fixture'}};

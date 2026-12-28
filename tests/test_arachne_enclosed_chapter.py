@@ -99,6 +99,30 @@ class EnclosedChapterTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unregistered'):
             self.verify()
 
+    def test_clock_case_floating_cards_require_both_identity_and_clearance(self):
+        from copy import deepcopy
+        from arachne_director_plan import CLOCK_CASE_VIEW
+        self.cut = deepcopy(CLOCK_CASE_VIEW)
+        self.steps[:4] = 962
+        card = self.frame['hud']['popups'][0]
+        del card['compact']
+        card.update(mode='floating-card', rect=[24, 616, 374, 666])
+        for step, side in ((964, '左'), (966, '右')):
+            self.frame['step'] = self.steps[-1] = step
+            card['enclosedTitle'] = f'新增{side}黄铜冠托 · 圆顶内藏 · 程序化操作'
+            self.assertEqual(self.verify(), dict(step=step, container=962, vertices=3, contact='interior',
+                                                 kernelMarginMeters=.1, touchingVertices=0))
+        card['enclosedTitle'] = card['enclosedTitle'].replace('右', '左')
+        with self.assertRaisesRegex(ValueError, 'hidden target'):
+            self.verify()
+        card['enclosedTitle'] = card['enclosedTitle'].replace('左', '右')
+        self.tri[-1, 0, 0] = 0.
+        with self.assertRaisesRegex(ValueError, 'strictly inside'):
+            self.verify()
+        self.cut['enclosedParts'][1]['container'] = 961
+        with self.assertRaisesRegex(ValueError, 'unregistered'):
+            self.verify()
+
     def test_checkout_rejects_surface_contact_and_unresolved_clearance(self):
         self.checkout(659, '黄铜前缘')
         for clearance in (0., 1e-7, -.01):

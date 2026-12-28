@@ -62,6 +62,28 @@ def cells_fixture(cells, *, bad=False, context=1):
 
 
 class SemanticChapterTests(unittest.TestCase):
+    def test_clock_case_preserves_original_cameras_and_excludes_only_the_two_supports(self):
+        from arachne_director_plan import chapter_view_step,dense_chapter_view
+        cells=[([.02,.02,.02],[0,.1,0],1,'wood') for _ in range(938)]
+        cells+=[([.02,.02,.02],[.15,.2,0],2,'wood') for _ in range(33)]
+        spec,glb,proof=cells_fixture(cells,context=938)
+        spec['scene']=proof['scene']='n20'
+        def build():
+            return make_span(spec,glb,proof,939,971,fps=2,semantic_policy=SEMANTIC_POLICY)
+        original=build()
+        self.assertNotIn('chapterView',original)
+        with patch('arachne_director_plan.N20_CLOCKSHOP_GLB',proof['glbSha256']):
+            plan=build()
+            verify_teaching_plan(spec,plan,glb,proof)
+            verify_teaching_plan(spec,original,glb,proof)
+            cut=plan['chapterView']
+            self.assertEqual(cut['policy'],'n20-clock-case-v1')
+            self.assertFalse(dense_chapter_view(cut))
+            self.assertEqual([s for s in range(939,972) if not chapter_view_step(cut,s)],[964,966])
+            self.assertEqual(plan['frames'],original['frames'])
+            cut['enclosedParts'][0]['step']=965
+            with self.assertRaises(ValueError):verify_teaching_plan(spec,plan,glb,proof)
+
     def test_checkout_shots_and_hidden_brass_are_bound_to_the_registered_source(self):
         from arachne_director_plan import chapter_view_step
         targets=((686,[1.88,.64,-1.18]),(696,[1.78,.54,-1.16]),(699,[2.06,1.19,-1.08]),

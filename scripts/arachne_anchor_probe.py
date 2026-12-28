@@ -76,6 +76,16 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False,lamp=False):
             v=step['params'].get(key)
             require((val is None and not (v and v>0)) or (val is not None and v and abs(float(val)-v)<=.00005001),'dense card modifier changed')
         require(b-t>=48,'dense dimension card missing parameter line')
+        if chapter_view and d.get('enclosedTitle'):
+            # There is no leader on a concealed part. Require visible ink
+            # across the name, enclosure note and operation on its top line.
+            for i in range(3):
+                left=l+9+(r-l-18)*i//3
+                right=l+9+(r-l-18)*(i+1)//3
+                ink=_visible_rgb(cm,(left,t+5,right,t+24))
+                pixels=ink.get_flattened_data() if hasattr(ink,'get_flattened_data') else ink.getdata()
+                require(sum(R>=70 and G>=110 and B>=100 for R,G,B in pixels)>=5,
+                        'enclosed dimension card lacks visible title glyphs')
         glyphs=_visible_rgb(cm,(l+9,t+27,r-4,b-3))
         # Proof hosts use Pillow 11, while the fast gate uses Pillow 13.
         pixels=glyphs.get_flattened_data() if hasattr(glyphs,'get_flattened_data') else glyphs.getdata()

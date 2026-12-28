@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil, re
 from arachne_v8_bundle import source,video_probe,require,sha
-from arachne_director_plan import CHECKOUT_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
+from arachne_director_plan import CHECKOUT_VIEW,CLOCK_CASE_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -642,7 +642,8 @@ def _verify_readable_part_alias(frame,step):
         return False
     source=step['name']
     suffix=source.split(' | ')[-1].strip().lower()
-    alias={'reading loveseat wooden plinth':'双人沙发木底座',
+    alias={'checkout walnut structural cabinet':'收银柜体',
+           'reading loveseat wooden plinth':'双人沙发木底座',
            'reading loveseat lower rail':'双人沙发下横档'}.get(suffix)
     foot=re.fullmatch(r'reading loveseat solid foot ([0-9]+\.[0-9]+)',suffix)
     if foot:alias='双人沙发实心脚 '+foot[1]
@@ -1079,7 +1080,7 @@ def _enclosed_step(cut):
 
 def _enclosed_parts(cut):
     if cut and 'enclosedParts' in cut:
-        require(cut in (RUG_VIEW,CHECKOUT_VIEW),'unregistered enclosed parts')
+        require(cut in (RUG_VIEW,CHECKOUT_VIEW,CLOCK_CASE_VIEW),'unregistered enclosed parts')
         return {p['step']:p for p in cut['enclosedParts']}
     step=_enclosed_step(cut)
     return {} if step is None else {step:{**cut['enclosed'],'label':'咖啡液面 · 杯内遮挡'}}
@@ -1125,9 +1126,15 @@ def _verify_enclosure(geo,cut,camera,frame):
             and (frame.get('hudFit') or {}).get('displayAnchor') is None,
             'enclosed step must not claim a visible locator')
     cards=[p for p in frame['hud']['popups'] if p['kind']=='dimensions']
-    require(len(cards)==1 and cards[0].get('rect') and cards[0].get('anchor') is None
-            and cards[0].get('compact',{}).get('titleLines')==part['label'].split(' · ')+['尺寸'],
+    require(len(cards)==1 and cards[0].get('rect') and cards[0].get('anchor') is None,
             'enclosed dimension card must identify the hidden target')
+    if cut==CLOCK_CASE_VIEW:
+        require(cards[0].get('mode')=='floating-card' and 'compact' not in cards[0]
+                and cards[0].get('enclosedTitle')=='新增'+part['label']+' · 程序化操作',
+                'enclosed dimension card must identify the hidden target')
+    else:
+        require(cards[0].get('compact',{}).get('titleLines')==part['label'].split(' · ')+['尺寸'],
+                'enclosed dimension card must identify the hidden target')
     container=part['container']
     tri,steps,opaque,_=geo
     shell=tri[steps==container]
@@ -1204,7 +1211,7 @@ def _chapter_pixel_hit(geo,camera,anchor,st,w,h,checked):
 def _verify_chapter_rasters(render,manifest,data,targets,hold_paths):
     """Decode each native raster once. Every composite, including holds, needs its own check."""
     from PIL import Image
-    from arachne_anchor_probe import verify_chapter_pixels
+    from arachne_anchor_probe import verify_chapter_pixels,verify_dimension_popup
     size=(manifest['width'],manifest['height'])
     groups={};files={};held=set(hold_paths)
     for i,pixel in targets:
@@ -1226,7 +1233,15 @@ def _verify_chapter_rasters(render,manifest,data,targets,hold_paths):
             require(raw.format=='PNG' and raw.mode=='RGBA' and raw.size==size,'invalid chapter native raster')
             for f,pixel in frames:
                 with Image.open(render/f['file']) as composite:
-                    args=(f,data['steps'][f['step']-1],raw,composite,pixel)
+                    step=data['steps'][f['step']-1]
+                    if pixel is None:
+                        # Enclosed parts in the unscaled clock shot still need
+                        # an independently clear, source-bound dimension card.
+                        require(not any(f.get(k) for k in ('hudFit','detailTransition','detailFullFrame'))
+                                and verify_dimension_popup(f,step,raw,composite,chapter_view=True),
+                                'enclosed chapter dimensions missing')
+                        continue
+                    args=(f,step,raw,composite,pixel)
                     # The detail and dense HUD verifiers independently reproduce
                     # these transforms. The ray still addresses the original PNG.
                     fit=f.get('hudFit')
@@ -1904,7 +1919,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         require(m.get('captureFps')==plan['fps'],'capture FPS differs from verified plan')
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     hold,hold_paths=_verify_capture_sampling((input_dir/'camera-plan.json').read_bytes(),plan,m,render,allow_capture_hold)
-    cut=plan.get('chapterView');cut_paths=[];cut_targets=[]
+    cut=plan.get('chapterView');cut_paths=[];cut_targets=[];enclosed_targets=[]
     if cut:
         cut_geo=_reveal_geometry(*source_geometry,data['steps'],cut['end'])
         checked=set();cut_steps=set();cut_captures=0
@@ -1932,6 +1947,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
         if cut and st in enclosed and r['representative']:
             enclosures[st]=_verify_enclosure(cut_geo,cut,a,f)
             enclosed_frames+=1
+            if cut==CLOCK_CASE_VIEW:enclosed_targets.append((i,None))
         if chapter_view_step(cut,st) and r['representative']:
             pixel=_chapter_pixel_hit(cut_geo,a,f['screenAnchor'],st,w,h,checked)
             cut_targets.append((i,pixel))
@@ -1947,7 +1963,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if cut:
         require(set(enclosures)==set(enclosed),'missing enclosed representative proof')
         require(cut_steps and anchored_steps==representative_steps-set(enclosed),'chapter view representative anchor regression')
-        cut_paths=_verify_chapter_rasters(render,m,data,cut_targets,hold_paths)
+        cut_paths=_verify_chapter_rasters(render,m,data,sorted(cut_targets+enclosed_targets),hold_paths)
     dense_report,dense_paths=_verify_dense_native_hud(plan,m,render,data,source_geometry,hold)
     held_pixels=dense_report.pop('heldPixelProof') if dense_report else _verify_held_composites(hold,m,render,data) if hold else None
     _verify_render_timing(m,n,hold,dense_report)

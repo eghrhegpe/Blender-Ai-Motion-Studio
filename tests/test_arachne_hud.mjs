@@ -98,13 +98,14 @@ test('part title is not duplicated in HUD when already named or visible in a rea
 
 test('literal native part alias preserves exact source and unknowns',()=>{
  for(const [name,displayName] of [
+  ['Bookshop | Checkout walnut structural cabinet','收银柜体'],
   ['Bookshop | Reading loveseat wooden plinth','双人沙发木底座'],
   ['Other scene | Reading loveseat lower rail','双人沙发下横档'],
   ['Reading loveseat solid foot 1.1','双人沙发实心脚 1.1'],
   ['READING LOVESEAT SOLID FOOT 12.3','双人沙发实心脚 12.3'],
  ])assert.deepEqual(nativeReadablePartAlias(name),{policy:'native-readable-part-v1',sourceName:name,displayName});
  for(const name of ['Bookshop | Reading loveseat wooden plinth replacement','Reading loveseat upper rail',
-  'Reading loveseat solid foot 1.1 shadow','Reading loveseat solid foot','opaque 585',null])
+  'Checkout walnut structural cabinet panel','Reading loveseat solid foot 1.1 shadow','Reading loveseat solid foot','opaque 585',null])
   assert.equal(nativeReadablePartAlias(name),null);
 });
 

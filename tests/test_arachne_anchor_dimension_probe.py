@@ -138,6 +138,20 @@ class DenseDimensionProof(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'dimensions differ from source'):
             verify_dimension_popup(self.f,self.step,self.im,self.cm,chapter_view=True)
 
+    def test_enclosed_card_cannot_hide_the_name_while_retaining_the_dimensions(self):
+        p=self.f['hud']['popups'][0]
+        del p['layout'],p['compact']
+        p['enclosedTitle']='新增左黄铜冠托 · 圆顶内藏 · 程序化操作'
+        l,t,r,_=p['rect']
+        p['rect'][3]=t+55
+        draw=ImageDraw.Draw(self.cm)
+        draw.line((l+10,t+12,r-10,t+12),fill='#8fe1cf')
+        self.assertTrue(verify_dimension_popup(self.f,self.step,self.im,self.cm,chapter_view=True))
+        self.cm.putalpha(255)
+        self.cm.paste((143,225,207,0),(l+9,t+5,l+9+(r-l-18)//3,t+24))
+        with self.assertRaisesRegex(ValueError,'lacks visible title glyphs'):
+            verify_dimension_popup(self.f,self.step,self.im,self.cm,chapter_view=True)
+
     def chapter_pair(self,held=False):
         directory=tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

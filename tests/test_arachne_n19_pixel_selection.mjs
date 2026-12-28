@@ -50,6 +50,9 @@ test('trial-table dense HUD covers the complete chapter including 562–582', ()
 });
 
 for (const cut of [
+  { policy: 'n20-clock-case-v1', start: 939, end: 971,
+    enclosedParts: [{ step: 964, container: 962, contact: 'interior', label: '左黄铜冠托 · 圆顶内藏' },
+                    { step: 966, container: 962, contact: 'interior', label: '右黄铜冠托 · 圆顶内藏' }] },
   { policy: 'n19-checkout-v1', start: 654, end: 742, fullframeTeachingSteps: [654],
     enclosedParts: [{ step: 659, container: 658, contact: 'interior', label: '黄铜前缘 · 台面内藏' },
                     { step: 660, container: 658, contact: 'interior', label: '黄铜侧缘 · 台面内藏' }] },
@@ -57,7 +60,7 @@ for (const cut of [
     enclosedParts: [{ step: 746, container: 743, contact: 'flush', label: '地毯内纹 · 底布齐平' }] },
 ]) test(cut.policy + ' leaves hidden parts unmarked and pixel-checks visible representatives', async () => {
   for (let n = cut.start; n <= cut.end; n++) {
-    assert.equal(usesDenseChapterHud(cut, n), true);
+    assert.equal(usesDenseChapterHud(cut, n), cut.policy !== 'n20-clock-case-v1');
     const f = load({ cut, probeShots: true });
     if (cut.enclosedParts.some(part => part.step === n)) {
       assert.deepEqual(await f.run(n), { anchor: null, legacyAnchor: null, anchorMethod: null });

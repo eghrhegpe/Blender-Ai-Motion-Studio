@@ -263,6 +263,10 @@ CHECKOUT_VIEW={'policy':'n19-checkout-v1','start':654,'end':742,'fullframeTeachi
 RUG_VIEW={'policy':'n19-rug-plant-stool-v1','start':743,'end':829,'cameraStart':744,
           'enclosedParts':[{'step':746,'container':743,'label':'地毯内纹 · 底布齐平','contact':'flush'}]}
 
+CLOCK_CASE_VIEW={'policy':'n20-clock-case-v1','start':939,'end':971,
+                 'enclosedParts':[{'step':964,'container':962,'label':'左黄铜冠托 · 圆顶内藏','contact':'interior'},
+                                  {'step':966,'container':962,'label':'右黄铜冠托 · 圆顶内藏','contact':'interior'}]}
+
 def _registered_chapter_view(proof,start,end,center):
  """Return a cut only for its original mesh and complete semantic chapter."""
  key=(proof.get('scene'),proof['glbSha256'],start,end)
@@ -314,6 +318,9 @@ def _registered_chapter_view(proof,start,end,center):
   return ({'policy':'n20-lamp-underside-v1','start':397,'end':417,'ranges':[[416,417]]},
           [(417,[.4,1.01,-.23],[.13,1.26,1.06])],
           'registered lamp underside cut for local states 416–417; original preceding states and schedule')
+ if key==('n20',N20_CLOCKSHOP_GLB,939,971):
+  return (deepcopy(CLOCK_CASE_VIEW),[],
+          'original clock case cameras with pixel-center locators and two concealed crown supports')
  if key==('n20',N20_CLOCKSHOP_GLB,972,1051):
   # Keep the establishing shot through the repeated marks. Move in for the
   # final numeral and hands, then pull back for the pendulum and chains.

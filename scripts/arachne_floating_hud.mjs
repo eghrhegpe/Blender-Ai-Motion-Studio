@@ -223,7 +223,11 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
  const opLabel=hexGui?'已实测':compiled?compiledContext.label:guiProof?'已实测':hudEvidence?.level==='procedural'?'程序化操作':'待核验';
  const take=(s,n)=>Array.from(String(s)).slice(0,n).join('');
  const opText=label=>take(opTitle,Math.max(1,23-Array.from(label).length-3))+' · '+label;
- const operationTitle=opText(opLabel);
+ // A free-standing card has no model leader to identify an enclosed part.
+ // Preserve the operation scope and put the approved part name on the card.
+ const enclosedTitle=enclosedPartLabel&&!nativeReservedRail&&!placementRoute&&!scoped?
+  '新增'+enclosedPartLabel+' · '+opLabel:null;
+ const operationTitle=enclosedTitle??opText(opLabel);
  const noKeyOperation=!scoped;
  const targetLabel=String(frame.activeLabel??'').replace(/^当前新增 · /,'').split(' · ').at(-1).trim();
  const available=23-Array.from(operationTitle).length-3;
@@ -266,7 +270,7 @@ export function floatingHudOverlay({overlay,frame,render,plan,hudEvidence,source
   base=insert(base,fragment);guards.push(rect);popups.push({kind,mode:'floating-card',rect,...meta});return true;
  };
  if(dimension&&dimensionBasis&&placement?.mode!=='target-safe-card')
-  add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle,placementRoute?placementText.dimensions:displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...objectMeta,...(placementRoute?{placementScope:placementRoute.scope,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.dimensionsXYZ_Zup_m}:{}),...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
+  add('dimensions',cardFragment(overlay,f,render,plan,noKeyOperation?operationTitle:placementRoute?'候选尺寸 · Z-up':parameterTitle,placementRoute?placementText.dimensions:displayDimension),null,{value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:null,...(enclosedTitle?{enclosedTitle}:{}),...objectMeta,...(placementRoute?{placementScope:placementRoute.scope,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.dimensionsXYZ_Zup_m}:{}),...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  else if(dimension&&dimensionBasis&&placement?.mode==='target-safe-card')
   popups.push({kind:'dimensions',mode:'model-callout',rect:placement.panelRect,value:displayDimension,sourceValue:dimension,basis:dimensionBasis,anchor:placement.anchor,...(placementRoute?{placementScope:placementRoute.scope,coordinateFrame:placementRoute.coordinateFrame,values:placementRoute.dimensionsXYZ_Zup_m}:{}),...(noKeyOperation?{operation:{title:opTitle,label:opLabel}}:{})});
  // Compact fallback only after the normal native dimensions card fails.
