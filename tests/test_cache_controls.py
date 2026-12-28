@@ -49,6 +49,31 @@ class CacheControlTests(unittest.TestCase):
             label, command, self.root, manifest=self.manifest(), env=env or self.env,
             blender=blender, blender_version=blender_version)
 
+    def test_media_only_import_ignores_only_root_readme(self):
+        self.write("tests/test_alpha.py", "from tests import media\n")
+        self.write("tests/media.py", "BASE = 'docs/media/arachne'\n")
+        self.write("README.md", "old")
+        self.write("courses/demo/README.md", "lesson")
+        self.write("docs/media/arachne/catalog.json", "{}")
+        before = self.key_for()
+        self.assertNotIn("README.md", before["dependencies"])
+        self.assertIn("courses/demo/README.md", before["dependencies"])
+        self.write("README.md", "new")
+        self.assertEqual(before["key"], self.key_for()["key"])
+        self.write("docs/media/arachne/catalog.json", "[]")
+        self.assertNotEqual(before["key"], self.key_for()["key"])
+
+    def test_media_path_does_not_mask_readme_consumers(self):
+        self.write("tests/test_alpha.py", "import tests.media\nBASE = 'docs/media/demo'\n")
+        for reader in ("'README.md'", "'site.json'", "'docs/INDEX.md'",
+                       "root.glob('*.md')", "import docs_index"):
+            with self.subTest(reader=reader):
+                self.write("tests/media.py", reader + "\n")
+                self.write("README.md", "old")
+                before = self.key_for()
+                self.write("README.md", "new")
+                self.assertNotEqual(before["key"], self.key_for()["key"])
+
     def test_input_test_source_edit_changes_key_and_misses_cache(self):
         before = self.key_for()
         self.assertIsNotNone(cache.store(before, 0.1, root=self.cache_env))

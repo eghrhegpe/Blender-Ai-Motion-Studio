@@ -235,16 +235,20 @@ def _selected_files(label, command, root, manifest):
     referenced = set()
     exact_courses = set()
     referenced_dirs = set()
-    include_docs = False
+    include_docs = label == "test_docs.py"
     include_site = label in {"test_site_build.py", "site unit tests"}
     all_courses = False
-    texts = []
+    keep_readme = include_docs
     for rel in sorted(set(closure) | set(tests)):
         path = root / rel
         text = _read_text(path)
         if text is None:
             continue
-        texts.append(text)
+        # A docs/media/ asset path alone doesn't imply a repository-wide
+        # Markdown scan. Keep broad coverage for links, globs and indexes.
+        if ("docs/" in text.replace("docs/media/", "") or ".md" in text.lower()
+                or "README" in text or "glob(" in text):
+            keep_readme = True
         if "tests/fixtures/" in text:
             explicit.update(item for item in manifest
                             if item.startswith("tests/fixtures/") and item in text)
@@ -263,20 +267,19 @@ def _selected_files(label, command, root, manifest):
         for prefix in ("tools/", "workbench/", "perf/", "docs/"):
             if prefix in text:
                 referenced_dirs.add(prefix)
-                if prefix == "docs/":
-                    include_docs = True
         if "docs_index" in text or rel.endswith("test_docs.py"):
-            include_docs = True
+            include_docs = keep_readme = True
         if "site.json" in text:
             include_site = True
         for root_file in ("AGENTS.md", "README.md", "pyproject.toml", "requirements.txt"):
             if root_file in text:
                 exact_courses.add(root_file)
-    if label == "test_docs.py":
-        include_docs = True
-    if include_docs:
+    # Site pages can include README.md indirectly via site.json.
+    if include_docs or "docs/" in referenced_dirs:
         referenced_dirs.add("docs/")
         for rel in manifest:
+            if rel == "README.md" and not (keep_readme or include_site):
+                continue
             if rel.endswith(".md"):
                 explicit.add(rel)
     if all_courses:
