@@ -17,7 +17,18 @@ from pathlib import Path
 PROOF = "preview-proof.json"
 SUMS = "SHA256SUMS"
 _CHUNK = 1 << 20
-_PROOF_KEYS = {"encodedFrames", "verifiedAnchorFrames", "video"}
+
+
+def valid_preview(data):
+    if not isinstance(data, dict) or data.get("schema") not in (
+            "arachne-directed-preview-proof-v1", "arachne-directed-hold-preview-proof-v1"):
+        return False
+    encoded, anchors = data.get("encodedFrames"), data.get("verifiedAnchorFrames")
+    video = data.get("video")
+    if isinstance(video, dict):
+        video = video.get("file")
+    return (type(encoded) is int and type(anchors) is int and encoded > 0
+            and 0 <= anchors <= encoded and isinstance(video, str) and bool(video.strip()))
 
 
 def _file_digest(path):
@@ -80,7 +91,7 @@ def _passed(entry):
         lines = (entry / SUMS).read_text(encoding="utf-8").splitlines()
     except (OSError, ValueError):
         return None
-    if not isinstance(proof, dict) or proof.get("status") != "passed" or not _PROOF_KEYS <= proof.keys():
+    if not valid_preview(proof) or proof.get("status") != "passed":
         return None
     listed = set()
     for line in filter(None, lines):

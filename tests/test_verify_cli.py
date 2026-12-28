@@ -92,7 +92,7 @@ with open('calls', 'a') as f:
 if (render/'bad').exists():
     raise ValueError('capture digest mismatch at output frame 0')
 out.mkdir()
-(out/'preview-proof.json').write_text(json.dumps(dict(status='passed', encodedFrames=2,
+(out/'preview-proof.json').write_text(json.dumps(dict(schema='arachne-directed-preview-proof-v1', status='passed', encodedFrames=2,
     verifiedAnchorFrames=1, video='lesson.mp4')))
 digest = hashlib.sha256((out/'preview-proof.json').read_bytes()).hexdigest()
 (out/'SHA256SUMS').write_text(digest+'  preview-proof.json')

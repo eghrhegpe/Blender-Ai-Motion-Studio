@@ -74,9 +74,20 @@ def inspect_receipt(task, evidence, row):
     if task.receipt == "preview":
         proof = task.option("--out") / "preview-proof.json"
         row["proof"] = str(proof.relative_to(ROOT))
-        data = json.loads(proof.read_text(encoding="utf-8"))
+        try:
+            data = json.loads(proof.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            row["proof_error"] = str(exc)
+            return "fail"
+        if __package__:
+            from .verify_cache import valid_preview
+        else:
+            from verify_cache import valid_preview
+        if not valid_preview(data):
+            row["proof_error"] = "Invalid preview schema, frame counts or video metadata"
+            return "fail"
         row["preview"] = {k: data[k] for k in ("encodedFrames", "verifiedAnchorFrames", "video")}
-        if data["status"] != "passed":
+        if data.get("status") != "passed":
             return "fail"
     return "pass"
 
@@ -152,16 +163,26 @@ def execute(task, run, command):
                 row["frame_error"] = str(exc)
         with log.open("rb") as stream:
             stream.seek(max(0, log.stat().st_size - 1600))
-            tail = stream.read().decode("utf-8", "replace").strip().splitlines()
+            tail = stream.read(1600).decode("utf-8", "replace").strip().splitlines()
             row["tail"] = "\n".join(line[:180] for line in tail[-10:] if line.strip())[-700:]
+        markers = (b"FAIL:", b"ERROR:", b"AssertionError:", b"Traceback ")
+        errors = []
         with log.open("rb") as stream:
-            errors = []
-            for line in stream:
-                if line.startswith((b"FAIL:", b"ERROR:", b"AssertionError:", b"Traceback ")):
+            while len(errors) < 4:
+                line = stream.readline(161)
+                if not line:
+                    break
+                if len(line) == 161 and not line.endswith(b"\n"):
+                    while True:
+                        rest = stream.readline(65536)
+                        if not rest or rest.endswith(b"\n"):
+                            break
+                    line = line[:160]
+                if line.startswith(markers):
                     errors.append(line[:160].decode("utf-8", "replace").strip())
-                    if len(errors) == 4:
-                        break
-            row["errors"] = errors
+        if not errors:
+            errors = [line[:160] for line in row["tail"].splitlines() if line.strip()][-4:]
+        row["errors"] = errors
     return row
 
 
@@ -181,6 +202,10 @@ def publish(run, rows, tasks, commands):
         dump(run / (category + "-results.json"),
              [r for t, r in zip(tasks, rows) if category in t.categories])
     lines = [f"# {status.upper()} · {run.name}", "", f"Directory: {run.relative_to(ROOT)}"]
+    slowest = max((r for r in rows if isinstance(r.get("seconds"), (int, float))),
+                  key=lambda r: r["seconds"], default=None)
+    if slowest and len(rows) > 1:
+        lines.append(f"Slowest task: {slowest['name']} ({slowest['seconds']}s)")
     previews = [r for t, r in zip(tasks, rows) if t.receipt == "preview"]
     if previews:
         failed = [r["name"] for r in previews if r["status"] == "fail"]
@@ -193,9 +218,14 @@ def publish(run, rows, tasks, commands):
             lines.append("Failed previews: " + ", ".join(failed))
         lines.append("")
     for r in rows:
-        lines.append(f"- {r['name']} **{r['status']}** {r['seconds']}s — {r['log']}")
+        log = r.get("log")
+        lines.append(f"- {r['name']} **{r['status']}** {r['seconds']}s" + (f" — {log}" if log else ""))
+        if r["status"] == "fail" and not log:
+            lines.append("  Failure log: " + str((run / "logs" / (r["name"] + ".log")).relative_to(ROOT)))
         if r.get("cache"):
             lines.append("  Cache: " + r["cache"])
+        if "proof_error" in r:
+            lines.append(f"  {r['proof_error']} ({r['proof']})")
         if "frame_error" in r:
             lines.append("  Extraction failed: " + r["frame_error"])
         for frame in r.get("frames", []):
@@ -211,10 +241,12 @@ def publish(run, rows, tasks, commands):
             d = r["preview"]
             lines.append(f"  Frames: {d['encodedFrames']}, anchors: {d['verifiedAnchorFrames']} "
                          f"({r['proof']})")
+        tail = r.get("tail", "")
         for error in r.get("errors", []):
-            lines.append(f"  - {error}")
-        if r.get("tail"):
-            lines.extend(["", "```text", r["tail"], "```"])
+            if error not in tail:
+                lines.append(f"  - {error}")
+        if tail:
+            lines.extend(["", "```text", tail, "```"])
     if len(rows) < len(tasks):
         lines.append("Not run: " + ", ".join(t.name for t in tasks[len(rows):]))
     if manual:
