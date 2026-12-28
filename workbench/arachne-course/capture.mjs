@@ -9,7 +9,27 @@ import {launchNativeBrowser} from '../../scripts/arachne_native_browser.mjs';
 import {deriveNativeDetailCamera} from '../../scripts/arachne_native_detail.mjs';
 import {archivePrefixRuntimeAllowed} from '../../scripts/arachne_native_intro_runtime.mjs';
 
-const args=process.argv.slice(2),descriptorAt=args.indexOf('--runtime-descriptor');
+const args=process.argv.slice(2);
+let sampleIndices=null;
+const sampleAt=args.indexOf('--sample-states');
+if(sampleAt!==-1){
+ if(sampleAt===args.length-1||args.lastIndexOf('--sample-states')!==sampleAt)throw Error('one explicit --sample-states list required');
+ const raw=args.splice(sampleAt,2)[1];
+ if(!/^[1-9][0-9]*(,[1-9][0-9]*)*$/.test(raw))throw Error('invalid sample state list');
+ sampleIndices=raw.split(',').map(Number);
+ if(!sampleIndices.every(Number.isSafeInteger)||sampleIndices.some((v,i)=>i>0&&v<=sampleIndices[i-1]))throw Error('sample states must be strictly increasing');
+}
+let focusBounds=null;
+const focusAt=args.indexOf('--focus-bounds');
+if(focusAt!==-1){
+ if(!sampleIndices||focusAt===args.length-1||args.lastIndexOf('--focus-bounds')!==focusAt)throw Error('focus bounds require explicit selected-state proof');
+ const segments=args.splice(focusAt,2)[1].split(',');
+ if(segments.some(v=>!v.trim()))throw Error('empty focus coordinate');
+ const raw=segments.map(Number);
+ if(raw.length!==6||!raw.every(Number.isFinite)||raw.slice(0,3).some((v,i)=>v>=raw[i+3]))throw Error('invalid explicit focus bounds');
+ focusBounds=[raw.slice(0,3),raw.slice(3)];
+}
+const descriptorAt=args.indexOf('--runtime-descriptor');
 let desc=null;
 if(descriptorAt!==-1){
  if(descriptorAt!==args.length-2)throw Error('Expected trailing --runtime-descriptor FILE');
@@ -42,6 +62,7 @@ if(desc)check(desc.sourceCommit===build.sourceCommit,'runtime descriptor/build c
 if(windows)check(archivePrefixRuntimeAllowed(build,sha(await fs.readFile(nativeCLI)),desc,process.platform),'wrong official Windows archive-prefix runtime');
 const replay=JSON.parse(await fs.readFile(path.join(root,'replay.json')));
 check(replay.finalByteExact===true,'exact prefix reconstruction required');
+if(sampleIndices)check(sampleIndices.every(i=>replay.rows.filter(r=>r.index===i).length===1),'sample state absent or ambiguous');
 // Reuse the source course's explicitly bound native camera, not a new
 // fitted angle which may expose backface-culled interiors of thin shells.
 let sourceCapture=null;
@@ -161,10 +182,13 @@ try{
     return {camera:{eye:eye.toArray(),target:target.toArray(),up:up.toArray(),projection:'orthographic',fov:35,orthoHeight},basis:(profile==='fitted-low-oblique'?'low frontal view; ':'')+'common camera fitted to real union of prefix model bounds, eye distance within every native radius control bound',smallestRadius,requestedDistance,distance,maxDepth,bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}};
   },{profile,files:replay.rows.map(r=>r.file),width,height});
   for(const row of replay.rows){
+    if(sampleIndices&&!sampleIndices.includes(row.index))continue;
     const feature=row.cornerFeature?.status==='verified'?row.cornerFeature:null;
     if(feature)check(feature.beforeSha256===row.before&&feature.afterSha256===row.sha256,'corner feature state binding');
     const requestedCamera=sourceCapture?sourceCapture.cameras[row.index-1]:cameraPlan.camera;
-    const detailCamera=feature?deriveNativeDetailCamera(requestedCamera,feature.worldBounds,width,height):null;
+    check(!(feature&&focusBounds),'explicit focus and verified corner detail are distinct');
+    const detailBounds=feature?.worldBounds??focusBounds;
+    const detailCamera=detailBounds?deriveNativeDetailCamera(requestedCamera,detailBounds,width,height):null;
     const result=await page.evaluate(async ({file,camera,detailCamera})=>{
       const [{createViewport},{createViewportModelLoader}]=await Promise.all([import('/viewport3d.mjs'),import('/viewport-model-loader.mjs')]);
       const loader=createViewportModelLoader({embeddedOnly:true}),{scene}=await loader.parseAsync(await(await fetch('/'+file)).arrayBuffer(),'');
@@ -195,13 +219,13 @@ try{
     if(detail){
       const dpng=Buffer.from(detail.png.split(',')[1],'base64'),rpng=Buffer.from(restored.png.split(',')[1],'base64');
       check(dpng.readUInt32BE(16)===width&&dpng.readUInt32BE(20)===height&&dpng[25]===6,'detail native RGBA dimensions');
-      check(rpng.equals(png),'restoring corner camera changed main PNG bytes');
+      check(rpng.equals(png),'restoring detail camera changed main PNG bytes');
       const detailFile=`detail-${String(row.index).padStart(3,'0')}.png`;
       await fs.writeFile(path.join(dir,detailFile),dpng,{flag:'wx'});
-      result.cornerDetail={file:detailFile,sha256:sha(dpng),inputSha256:row.sha256,camera:detail.camera,restoredSha256:sha(rpng),worldBounds:feature.worldBounds};
+      result[feature?"cornerDetail":"focusDetail"]={file:detailFile,sha256:sha(dpng),inputSha256:row.sha256,camera:detail.camera,restoredSha256:sha(rpng),worldBounds:detailBounds};
     }
     rows.push({...result,index:row.index,nativeCaptureSha256:sha(png),inputSha256:row.sha256,file});
     console.log(row.index,result.meshCount,result.triangleCount);
   }
-  await fs.writeFile(path.join(dir,'capture.json'),JSON.stringify({status:'passed',runtime:build,sourceGLBSha256:replay.sourceGLBSha256,width,height,profile,cameraPlan,rows,wallMs:performance.now()-t},null,2),{flag:'wx'});
+  await fs.writeFile(path.join(dir,'capture.json'),JSON.stringify({status:'passed',runtime:build,sourceGLBSha256:replay.sourceGLBSha256,width,height,profile,cameraPlan,rows,...(sampleIndices?{sampleIndices,scope:"selected real states only; full replay retained"}:{}),...(focusBounds?{focusBounds,focusBasis:"explicit measured world bounds; not a historical camera"}:{}),wallMs:performance.now()-t},null,2),{flag:'wx'});
 }finally{if(browser)await browser.close();svc.kill();await log.close()}

@@ -520,6 +520,7 @@ def build(archive,root,title):
     final=hashlib.sha256(raw).hexdigest();doc,_=glb_document(raw)
     recipe=doc['asset']['extras']['arachneHardSurface'];steps=recipe['steps'];frames=recipe.get('frames',[])
     rp=root/'replay.json';cp=root/'native/capture.json';replay,capture=v.load(rp),v.load(cp)
+    v.require('sampleIndices' not in capture and 'focusBounds' not in capture,'selected-state experimental proof cannot serve as a full formal archive plan')
     v.require(replay['finalByteExact'] and capture['status']=='passed' and replay['sourceGLBSha256']==capture['sourceGLBSha256']==final and len(replay['rows'])==len(capture['rows'])==len(steps)+len(frames)>0,'archive replay/capture mismatch')
     v.require(v.sha(root/'states'/replay['rows'][-1]['file'])==final,'final state not identical to archive')
     W,H=capture['width'],capture['height'];rows=[];cursor=0;recipe_cursor=0;frame_cursor=0;prev_bytes=None;prev_faces=None;prev_owners=None;phase=0;previous_category=None
