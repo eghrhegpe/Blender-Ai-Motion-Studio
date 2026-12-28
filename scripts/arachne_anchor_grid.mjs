@@ -25,18 +25,29 @@ export function projectedAnchorGrid(rect,width,height,includeEdges=false){
  }
  return out;
 }
+/** Common complete-prefix first hit. The archived policies keep their
+ * original permissive edge semantics; exact receipts additionally reject
+ * missing material opacity and a co-located different object's hit. */
+export function nativeOpaqueFirstHit(THREE,o,wanted,ray,x,y,strict=false){
+ ray.setFromCamera(new THREE.Vector2(x,y),o.camera);
+ const hits=ray.intersectObjects(o.meshes,false),hit=hits[0];
+ if(!hit||!wanted.has(hit.object))return null;
+ if(strict&&(!Number.isFinite(hit.distance)||hits.some(h=>!wanted.has(h.object)&&Math.abs(h.distance-hit.distance)<=1e-7)))return null;
+ const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
+ if(!mat||mat.transparent||mat.transmission>0||(strict&&!Number.isFinite(mat.opacity))||mat.opacity<.999||mat.alphaTest>0)return null;
+ return hit;
+}
+function pixelTargetHit(THREE,o,wanted,ray,x,y,width,height,strict=false){
+ const hit=nativeOpaqueFirstHit(THREE,o,wanted,ray,2*x/width-1,1-2*y/height,strict);
+ if(!hit)return false;
+ const pt=hit.point.clone().project(o.camera);
+ return [pt.x,pt.y,pt.z].every(Number.isFinite)&&pt.z>=-1&&pt.z<=1&&
+  Math.abs((pt.x+1)*width/2-x)<=1e-5&&Math.abs((1-pt.y)*height/2-y)<=1e-5;
+}
 export function verifiedProjectedGridAnchor(THREE,o,targets,rect,width,height,includeEdges=false){
  const wanted=new Set(targets),ray=new THREE.Raycaster();
  for(const [x,y] of projectedAnchorGrid(rect,width,height,includeEdges)){
-  ray.setFromCamera(new THREE.Vector2(2*x/width-1,1-2*y/height),o.camera);
-  const hit=ray.intersectObjects(o.meshes,false)[0];
-  if(!hit||!wanted.has(hit.object))continue;
-  const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
-  if(!mat||mat.transparent||mat.transmission>0||mat.opacity<.999||mat.alphaTest>0)continue;
-  const pt=hit.point.clone().project(o.camera);
-  if(![pt.x,pt.y,pt.z].every(Number.isFinite)||pt.z<-1||pt.z>1||
-    Math.abs((pt.x+1)*width/2-x)>1e-5||Math.abs((1-pt.y)*height/2-y)>1e-5)continue;
-  return [x,y];
+  if(pixelTargetHit(THREE,o,wanted,ray,x,y,width,height))return [x,y];
  }
  return null;
 }
@@ -58,14 +69,7 @@ export async function verifiedExactPixelAnchor(THREE,o,targets,rect,width,height
  const wanted=new Set(targets),ray=new THREE.Raycaster();
  for(const [i,[x,y]] of candidates.entries()){
   if(alpha&&alpha[i]<250)continue;
-  ray.setFromCamera(new THREE.Vector2(2*x/width-1,1-2*y/height),o.camera);
-  const hits=ray.intersectObjects(o.meshes,false),hit=hits[0];
-  if(!hit||!wanted.has(hit.object)||!Number.isFinite(hit.distance)||hits.some(h=>!wanted.has(h.object)&&Math.abs(h.distance-hit.distance)<=1e-7))continue;
-  const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
-  if(!mat||mat.transparent||mat.transmission>0||!Number.isFinite(mat.opacity)||mat.opacity<.999||mat.alphaTest>0)continue;
-  const pt=hit.point.clone().project(o.camera);
-  if(![pt.x,pt.y,pt.z].every(Number.isFinite)||pt.z<-1||pt.z>1||Math.abs((pt.x+1)*width/2-x)>1e-5||Math.abs((1-pt.y)*height/2-y)>1e-5)continue;
-  return {anchor:[x,y],alpha:alpha?.[i]??null};
+  if(pixelTargetHit(THREE,o,wanted,ray,x,y,width,height,true))return {anchor:[x,y],alpha:alpha?.[i]??null};
  }
  return null;
 }

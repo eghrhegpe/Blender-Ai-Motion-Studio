@@ -48,6 +48,14 @@ test('new semantic exact locator is used only outside registered range; historic
  assert.equal((await historical.run(1)).anchorMethod,'legacy-first-hit');assert.equal(historical.calls.exact.length,0);
 });
 
+test('new registered chapter reuses strict search without legacy seed and keeps fail-closed view',async()=>{
+ const opts={cut:{policy:'n19-original-pixels-v1',start:1,end:9},semanticPolicy:'verified-chapter-semantic-v3',anchorPolicy:'exact-pixel-v1'};
+ const current=load(opts);const hit=await current.run(1);
+ assert.deepEqual(hit.anchor,[53.5,64.5]);assert.equal(hit.anchorMethod,'chapter-view-pixel-first-hit-v1');
+ assert.equal(current.calls.exact.length,1);assert.equal(current.calls.exact[0][1],null);assert.equal(current.calls.grid.length,0);
+ const blocked=load({...opts,exactResult:null});await assert.rejects(blocked.run(1),/Missing native chapter-view/);
+ const old=load({...opts,anchorPolicy:undefined,alpha:249});await assert.rejects(old.run(1),/Missing native chapter-view/);
+});
 const trial = { policy: 'n19-trial-table-v1', start: 545, end: 583,
                 ranges: [[545, 561], [583, 583]] };
 

@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,copy,hashlib,json,sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from arachne_director_plan import make_layout_prefix,verify_teaching_plan
+from arachne_director_plan import make_layout_prefix,verify_teaching_plan,EXACT_PIXEL_POLICY
 from arachne_timing_projection import from_camera_plan
 
 def test(root):
@@ -17,6 +17,14 @@ def test(root):
     assert plan["sourceGroup"]["layout"]["repSteps"]==[6,10,14]
     assert plan["sourceGroup"]["layout"]["staggerFirstJointVerified"] is True
     assert verify_teaching_plan(spec,plan,glb,proof)==plan["frames"]
+    current=make_layout_prefix(spec,glb,proof,anchor_policy=EXACT_PIXEL_POLICY)
+    assert current.pop('anchorPolicy')==EXACT_PIXEL_POLICY
+    assert current=={k:v for k,v in plan.items() if k!='stepsSha256'}
+    current['anchorPolicy']=EXACT_PIXEL_POLICY
+    assert verify_teaching_plan(spec,current,glb,proof)==plan['frames']
+    try:verify_teaching_plan(spec,{**current,'anchorPolicy':'unknown'},glb,proof)
+    except ValueError:pass
+    else:raise AssertionError('unknown layout anchor policy accepted')
     timing=from_camera_plan(sb,plan)
     assert timing["encodedFrameCount"]==620 and timing["complete"] is False
     assert [r["step"] for r in timing["steps"]]==list(range(1,72))

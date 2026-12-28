@@ -92,3 +92,11 @@ test('exact native pixel refuses nonopaque, ambiguous, clipped and alpha-only ta
  assert.equal(await absent.runExact(legacy,points=>points.map(()=>249)),null);
  await assert.rejects(absent.runExact(legacy,()=>[]),/Invalid exact native alpha response/);
 });
+
+test('shared first hit retains archived ambiguity behavior and rejects ambiguity on exact proof',async()=>{
+ const tie=fixture(({target,blocker,point,v})=>[{object:target,distance:1,point:point(v.x,v.y)},{object:blocker,distance:1+1e-8}]);
+ assert(tie.run());
+ assert.equal(await tie.runExact([200.5,300.5],p=>p.map(()=>255)),null);
+ const same=fixture(({target,point,v})=>[{object:target,distance:1,point:point(v.x,v.y)},{object:target,distance:1,point:point(v.x,v.y)}]);
+ assert.deepEqual(await same.runExact([200.5,300.5],p=>p.map(()=>255)),{anchor:[200.5,300.5],alpha:255});
+});

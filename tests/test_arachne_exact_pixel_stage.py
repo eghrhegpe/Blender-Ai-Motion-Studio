@@ -11,14 +11,14 @@ sys.path.insert(0,str(ROOT/'scripts'))
 from arachne_full import derive
 from arachne_glb_bounds import verified_document
 from arachne_director_verify import _opaque_stage_nodes,_reveal_geometry,_reveal_ray_hit,_chapter_pixel_hit
-from arachne_v8_bundle import glass_material_matches,verify_glass_frame,verify_exact_anchor_receipt
+from arachne_v8_bundle import glass_material_matches,verify_glass_frame,verify_exact_anchor_receipt,preview_manifest_digest,verify_retained_anchor_summary
 
 
 class ExactReceiptTests(unittest.TestCase):
     def test_new_receipt_must_bind_all_claimed_and_missing_steps(self):
         plan={'anchorPolicy':'exact-pixel-v1','frames':[{'sourceStep':1,'representative':True},{'sourceStep':2,'representative':True}]}
         raw={'anchorPolicy':'exact-pixel-v1','frames':[{'step':1,'screenAnchor':[.5,.5],'nativeCaptureSha256':'a'*64},{'step':2,'screenAnchor':None}]}
-        check=dict(policy='exact-pixel-v1',logicalFrames=1,actualCaptureFrames=1,distinctNativeRasters=1,independentRayQueries=1,
+        check=dict(policy='exact-pixel-v1',canonicalPreviewManifestSha256=preview_manifest_digest(raw),logicalFrames=1,actualCaptureFrames=1,distinctNativeRasters=1,independentRayQueries=1,
                    pixelFirstHitSteps=[1],missingRepresentativeSteps=[2],exactDetailCaptures=0)
         receipt={'exactAnchorProof':check}
         verify_exact_anchor_receipt(plan,raw,receipt)
@@ -26,9 +26,28 @@ class ExactReceiptTests(unittest.TestCase):
             bad={'exactAnchorProof':dict(check,**{key:value})}
             with self.subTest(key=key),self.assertRaises(ValueError):
                 verify_exact_anchor_receipt(plan,raw,bad)
+        for change in (dict(screenAnchor=[.501,.5]),dict(anchorMethod='legacy-first-hit'),dict(chapterNativeFile='other.png')):
+            altered=copy.deepcopy(raw);altered['frames'][0].update(change)
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,'not bound to verified preview'):
+                verify_exact_anchor_receipt(plan,altered,receipt)
         with self.assertRaises(ValueError):verify_exact_anchor_receipt(plan,raw,{})
         with self.assertRaises(ValueError):verify_exact_anchor_receipt({},raw,receipt)
         verify_exact_anchor_receipt({}, {}, {})
+
+
+    def test_retained_summary_is_source_plan_bound_without_releasing_native_pngs(self):
+        plan={'anchorPolicy':'exact-pixel-v1','sourceGroup':{'kind':'verified-native-chapter-span','repSteps':[1]},
+              'frames':[{'sourceStep':1,'representative':True},{'sourceStep':2,'representative':True},
+                        {'sourceStep':3,'representative':False}]}
+        check=dict(policy='exact-pixel-v1',canonicalPreviewManifestSha256='a'*64,logicalFrames=1,actualCaptureFrames=1,distinctNativeRasters=1,
+                   independentRayQueries=1,pixelFirstHitSteps=[1],missingRepresentativeSteps=[2],exactDetailCaptures=1)
+        verify_retained_anchor_summary({}, {'exactAnchorProof':check},plan)
+        for changes in (dict(pixelFirstHitSteps=[1,3]),dict(missingRepresentativeSteps=[]),dict(logicalFrames=0),dict(exactDetailCaptures=0)):
+            with self.subTest(changes=changes),self.assertRaises(ValueError):
+                verify_retained_anchor_summary({}, {'exactAnchorProof':{**check,**changes}},plan)
+        with self.assertRaises(ValueError):verify_retained_anchor_summary({}, {},plan)
+        with self.assertRaises(ValueError):verify_retained_anchor_summary({}, {'exactAnchorProof':check},None)
+        verify_retained_anchor_summary({}, {},None)
 
 
 class HistoricalGlassTest(unittest.TestCase):

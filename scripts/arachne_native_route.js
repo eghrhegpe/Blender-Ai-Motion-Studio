@@ -58,13 +58,19 @@ function nativePlacementText(step){
   position:'XYZ '+values(p.positionXYZ_Zup_m)+' m',
   transformPanel:p.transformPanel};
 }
+const nativeShapeLabels=Object.freeze({cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'});
+function nativeShapeLabel(step){
+ const p=step?.params;if(!p)return '';
+ return (finite(p.bevel)&&p.bevel>0?'圆角':'')+(nativeShapeLabels[p.shape]||'原生 '+(p.shape||'形状'));
+}
+function nativeRadiusLabel(step){return step?.params?.shape==='ring'?'内半径':'轮廓半径';}
 function nativeDimensionText(step){
  const p=step?.params;if(!p||!Array.isArray(p.size)||p.size.length!==3||p.size.some(v=>!finite(v)||v<=0))return '';
  const fmt=v=>String(Number(v.toFixed(4)));
- return '尺寸 '+p.size.map(fmt).join(' × ')+' m'+(finite(p.bevel)&&p.bevel>0?' · 圆角 '+fmt(p.bevel)+' m':'')+(finite(p.radius)&&p.radius>0?' · 轮廓半径 '+fmt(p.radius)+' m':'');
+ return '尺寸 '+p.size.map(fmt).join(' × ')+' m'+(finite(p.bevel)&&p.bevel>0?' · 圆角 '+fmt(p.bevel)+' m':'')+(finite(p.radius)&&p.radius>0?' · '+nativeRadiusLabel(step)+' '+fmt(p.radius)+' m':'');
 }
 
-const api=Object.freeze({archivedCandidate,equivalentNativeRoute,equivalentNativePlacement,nativePlacementText,nativeDimensionText});
+const api=Object.freeze({archivedCandidate,equivalentNativeRoute,equivalentNativePlacement,nativePlacementText,nativeDimensionText,nativeShapeLabel,nativeRadiusLabel});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.ARACHNE_NATIVE_ROUTE=api;
 })(globalThis);

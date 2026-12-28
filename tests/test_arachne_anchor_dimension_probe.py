@@ -46,6 +46,22 @@ class DenseDimensionProof(unittest.TestCase):
         self.assertTrue(verify_dimension_popup(self.f,self.step,self.im,self.cm))
         self.f['hud']['popups'][0].update(rect=None,mode='suppressed-no-safe-space')
         self.assertFalse(verify_dimension_popup(self.f,self.step,self.im,self.cm))
+    def test_ring_inner_radius_and_historical_label_share_verified_numeric_rows(self):
+        self.step['params'].update(shape='ring',bevel=0,radius=.033)
+        d=self.f['hud']['popups'][0]
+        for label in ('内半径','轮廓半径'):
+            v='尺寸 0.133 × 0.278 × 0.2119 m · '+label+' 0.033 m'
+            d.update(sourceValue=v,value=v)
+            d['compact']['valueLines']=['Y-up m','X0.133','Y0.278','Z0.2119',label,'0.033']
+            d['rect'][1]=420;d['rect'][3]=420+20+21*(len(d['compact']['titleLines'])+len(d['compact']['valueLines']))
+            draw=ImageDraw.Draw(self.cm)
+            for i in range(8):draw.rectangle((40,430+i*21,48,437+i*21),fill='#8fe1cf')
+            self.assertTrue(verify_dimension_popup(self.f,self.step,self.im,self.cm))
+        d['sourceValue']=d['value']=d['value'].replace('轮廓半径','内半径')
+        d['compact']['valueLines'][4]='内半径';self.step['params']['shape']='cube'
+        with self.assertRaisesRegex(ValueError,'inner radius requires source ring'):
+            verify_dimension_popup(self.f,self.step,self.im,self.cm)
+
     def test_reported_region_cannot_extend_card_past_frame(self):
         self.f['hud']['nativePopupRegion']['region'][2]=1500
         self.r[0],self.r[2]=1190,1312

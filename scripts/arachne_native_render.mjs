@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import {anchorProbeShots} from './arachne_anchor_probe.mjs';
 import {registeredIntroRuntimeAllowed} from './arachne_native_intro_runtime.mjs';
 import {VISIBILITY_CLOSE_MODE,validateVisibilityClose,visibilityRevealEvidence,visibleAutoDetailSteps,opaqueInteriorCandidates,INTERIOR_ANCHOR_POLICY,INTERIOR_RADIUS,VISIBILITY_PAIR_POLICY} from './arachne_visibility_reveal.mjs';
-import {floatingHudOverlay,nativeDimensionText,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
+import {floatingHudOverlay,nativeDimensionText,nativeShapeLabel,alphaOccupancy,measuredNativePopupRegion} from './arachne_floating_hud.mjs';
 import {MEASURED_HUD_SCRIM,makeMeasuredHudBackdrop,resolveStaticHeaderPlan} from './arachne_hud_backdrop.mjs';
 import {chapterHeading,archivedCandidate,layoutCue,directorReason,compactHud,nativeReadableName} from './arachne_hud.mjs';
 import {deriveNativeDetailCamera,deriveNativeDetailCandidates,retreatClippedDetailCamera,deriveNativeFullframeCandidates,fullframeTeachingPolicy,fullframeDetailPhaseForHold,fullframeDetailWideCameras,nativeFullframeMagnificationFromRect,nativeDetailMagnificationFromRect,contextPoint,contextRect,detailCrop,tightDetailPanel,tallDetailPanel,tallNativeDetail,buildDetailTransitionMap,detailPanelPosition,verifyReservedPanel,hasOccupiedAlpha,denseHudContext,denseHudRail,denseHudCoverage,fitContextGrid,usesDenseChapterHud} from './arachne_native_detail.mjs';
@@ -130,7 +130,7 @@ if(arg['--chapter-index']){
 }
 const semanticPolicy=['verified-chapter-semantic-v1','verified-chapter-semantic-v2','verified-chapter-semantic-v3'].includes(director?.semanticPolicy);
 const exactAnchorPolicy=director?.anchorPolicy==='exact-pixel-v1';
-if(director&&Object.hasOwn(director,'anchorPolicy')&&(!exactAnchorPolicy||director.semanticPolicy!=='verified-chapter-semantic-v3'||!chapterSpan||director.visibilityClose||layoutPrefix))throw Error('Unsupported exact-pixel anchor policy scope');
+if(director&&Object.hasOwn(director,'anchorPolicy')&&(!exactAnchorPolicy||!(layoutPrefix||(chapterSpan&&director.semanticPolicy==='verified-chapter-semantic-v3'))||director.visibilityClose))throw Error('Unsupported exact-pixel anchor policy scope');
 // Full-chapter proof defaults to the same detail and placement as a chapter pilot;
 // no manual override is allowed to silently omit planned evidence.
 if((semanticPolicy||layoutPrefix)&&arg['--detail-steps']&&arg['--detail-steps']!=='auto')throw Error('Semantic chapter requires automatically derived detail scope');
@@ -254,18 +254,16 @@ if(holdAB){
  manifest.provenance.holdABRuntime=holdABRuntime;manifest.provenance.visual='raw native RGBA only; no V8 compositing';
 }
 const write=()=>fs.writeFile(path.join(out,captureScaleEnabled?'capture-scale-report.json':holdAB?'hold-ab-report.json':'frame-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
-const labels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',cone:'圆锥体',ring:'圆环件',torus:'圆环体',plane:'平面',knob:'旋钮轮廓',cyclorama:'弧面背景'};
-const fmt=a=>a.map(x=>Number(Number(x).toFixed(4))).join(' × ');
 // Deterministic vocabulary for common authored architectural labels. Only
 // translate recognized terms, and preserve the exact source suffix otherwise.
 async function compositeFixedNative(row){
  const i=row.step-1,derived=i>=names.length;
- const s=derived?null:spec.steps[i],p=s?.params,shape=p?(p.bevel?'圆角':'')+(labels[p.shape]||p.shape):'';
+ const s=derived?null:spec.steps[i],p=s?.params,shape=nativeShapeLabel(s);
  const {human,source}=s?nativeReadableName(s):{human:null,source:'玻璃透射材质导入'};
  const menu=s?.gui?.menu??s?.teaching?.gui?.menu;
  const candidate=!derived&&Array.isArray(menu)&&!p.bevel&&!p.radius&&s.gui?.status!=='unsupported';
  const chapterStart=i===0||(!derived&&spec.steps[i-1].chapter!==s.chapter);
- const dim=p?'尺寸 '+fmt(p.size)+' m'+(p.bevel?' · 圆角 '+p.bevel+' m':''):'';
+ const dim=nativeDimensionText(s);
  const anchor=row.anchor?row.anchor.map((v,k)=>v*(k?scaleY:scaleX)):null;
  const cue=chapterStart&&!derived?String(s.chapterCue||s.chapterTitle).split('；')[0]:candidate?menu.join(' › '):'';
  const f=derived?{kind:'operation',index:(i+1)*seconds*fps-1,phase:spec.glassAnnex.chapter??spec.chapters.length,confirmed:true,op:{title:'玻璃透射材质导入',status:'独立材质派生 · 最终原生工程状态',keys:[],detail:glassNodes.length+' 块采光板 · KHR_materials_transmission'}}:{kind:'operation',index:(i+1)*seconds*fps-1,phase:s.chapter,active:anchor?i:null,activeLabel:'当前新增 · '+(human||source),confirmed:true,op:{title:'添加'+shape+(human?' · '+human:''),status:(spec.perPartReplayVerified?'逐件 CLI 已验证':'原生 CLI 配方')+(candidate?' · 界面候选未核验':' · GUI 等价步骤未核验'),keys:[],cue,detail:anchor?'':dim,annotation:dim}};
@@ -283,7 +281,7 @@ async function compositeFixedNative(row){
 async function compositeNative(row){
  if(!director)return compositeFixedNative(row);
  const i=row.step-1,derived=i>=names.length;
- const s=derived?null:spec.steps[i],p=s?.params,shape=p?(p.bevel?'圆角':'')+(labels[p.shape]||p.shape):'';
+ const s=derived?null:spec.steps[i],p=s?.params,shape=nativeShapeLabel(s);
  const {human,source,partAlias}=s?nativeReadableName(s,{directed:true}):{human:null,source:'玻璃透射材质导入'};
  const candidateText=archivedCandidate(s),candidate=candidateText!==null;
  const chapterStart=i===0||(!derived&&spec.steps[i-1].chapter!==s.chapter);
@@ -707,7 +705,7 @@ try{
  await page.goto(base+'/native-capture');
  const t=performance.now();
  const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy,probeShots,holdAB,captureHold,captureCostEnabled,captureScaleEnabled,cdpGPU})=>{
-  const {verifiedProjectedGridAnchor,verifiedExactPixelAnchor}=await import('/anchor-grid.mjs');
+  const {verifiedProjectedGridAnchor,verifiedExactPixelAnchor,nativeOpaqueFirstHit}=await import('/anchor-grid.mjs');
   const [{createViewport},{packCamera},paint,THREE]=await Promise.all([import('/viewport3d.mjs'),import('/animation-view.mjs'),import('/sequence-paint.mjs'),import('three')]);
   const doc=await(await fetch('/api/projects/'+encodeURIComponent(project))).json();
   const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);
@@ -763,7 +761,7 @@ try{
    function verifiedAnchor(o,name){const targets=o.byName.get(name);if(!targets?.length)return null;
     const target=new Set(targets),box=new THREE.Box3();for(const mesh of targets)box.expandByObject(mesh);if(box.isEmpty())return null;
     const samples=[box.getCenter(new THREE.Vector3())];for(const mesh of targets.slice(0,4)){const p=mesh.geometry?.attributes?.position;if(!p)continue;for(let i=0;i<Math.min(6,p.count);i++){const k=Math.round(i*(p.count-1)/Math.max(1,Math.min(6,p.count)-1));samples.push(new THREE.Vector3().fromBufferAttribute(p,k).applyMatrix4(mesh.matrixWorld));}}
-    for(const s of samples){const v=s.clone().project(o.camera);if(v.x<-1||v.x>1||v.y<-1||v.y>1||v.z<-1||v.z>1)continue;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(v.x,v.y),o.camera);const hit=ray.intersectObjects(o.meshes,false)[0];if(!hit||!target.has(hit.object))continue;const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;if(!mat||mat.transparent||mat.transmission>0||mat.opacity<.999||mat.alphaTest>0)continue;const pt=hit.point.project(o.camera);return [(pt.x+1)*width/2,(1-pt.y)*height/2];}return null;}
+    for(const s of samples){const v=s.clone().project(o.camera);if(v.x<-1||v.x>1||v.y<-1||v.y>1||v.z<-1||v.z>1)continue;const ray=new THREE.Raycaster(),hit=nativeOpaqueFirstHit(THREE,o,target,ray,v.x,v.y);if(!hit)continue;const pt=hit.point.project(o.camera);return [(pt.x+1)*width/2,(1-pt.y)*height/2];}return null;}
    async function verifiedVisibilityReveal(o,name,data){
     const targets=o.byName.get(name);if(!targets?.length)return null;
     const target=new Set(targets),box=new THREE.Box3();for(const mesh of targets)box.expandByObject(mesh,true);if(box.isEmpty())return null;
@@ -776,10 +774,7 @@ try{
     for(const s of samples){
      const v=s.clone().project(o.camera);if(v.x<-1||v.x>1||v.y<-1||v.y>1||v.z<-1||v.z>1)continue;
      inFrustumSamples++;
-     const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(v.x,v.y),o.camera);
-     const hit=ray.intersectObjects(o.meshes,false)[0];if(!hit||!target.has(hit.object))continue;
-     const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
-     if(!mat||mat.transparent||mat.transmission>0||mat.opacity<.999||mat.alphaTest>0)continue;
+     const ray=new THREE.Raycaster(),hit=nativeOpaqueFirstHit(THREE,o,target,ray,v.x,v.y);if(!hit)continue;
      const pt=hit.point.project(o.camera),pixel=[(pt.x+1)*width/2,(1-pt.y)*height/2];
      if(pt.z<-1||pt.z>1||pixel[0]<0||pixel[0]>=width||pixel[1]<0||pixel[1]>=height)continue;
      targetFirstHits++;
@@ -794,10 +789,7 @@ try{
     const candidates=await window.revealOpaqueCenters(data,safeSeeds);
     for(const [i,c] of candidates.entries()){
      const [x,y]=c.point,ray=new THREE.Raycaster();
-     ray.setFromCamera(new THREE.Vector2(2*x/width-1,1-2*y/height),o.camera);
-     const hit=ray.intersectObjects(o.meshes,false)[0];if(!hit||!target.has(hit.object))continue;
-     const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
-     if(!mat||mat.transparent||mat.transmission>0||mat.opacity<.999||mat.alphaTest>0)continue;
+     const hit=nativeOpaqueFirstHit(THREE,o,target,ray,2*x/width-1,1-2*y/height);if(!hit)continue;
      const pt=hit.point.project(o.camera),px=(pt.x+1)*width/2,py=(1-pt.y)*height/2;
      if(pt.z<-1||pt.z>1||Math.abs(px-x)>1e-5||Math.abs(py-y)>1e-5)continue;
      return {...evidence,anchor:c.point,interiorSelection:{policy:interiorPolicy.name,radiusPixels:interiorPolicy.radius,
@@ -814,10 +806,11 @@ try{
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.
     const legacyAnchor=(!pixelView||probeShots)?verifiedAnchor(o,name):null;
-    if(!pixelView&&director.anchorPolicy==='exact-pixel-v1'){
+    if(director.anchorPolicy==='exact-pixel-v1'){
      if(cut?.enclosed?.step===n)return {anchor:null,legacyAnchor:null,anchorMethod:null};
-     const result=await verifiedExactPixelAnchor(THREE,o,o.byName.get(name)||[],projectedRect(nativeBounds(o,name),o.camera),width,height,legacyAnchor,points=>window.anchorOpaquePixels(data,points));
-     return {anchor:result?.anchor??null,legacyAnchor,anchorMethod:result?'exact-pixel-first-hit-v1':null};
+     const result=await verifiedExactPixelAnchor(THREE,o,o.byName.get(name)||[],projectedRect(nativeBounds(o,name),o.camera),width,height,pixelView?null:legacyAnchor,points=>window.anchorOpaquePixels(data,points));
+     if(pixelView&&!result)throw Error('Missing native chapter-view pixel hit at step '+n);
+     return {anchor:result?.anchor??null,legacyAnchor,anchorMethod:result?(pixelView?'chapter-view-pixel-first-hit-v1':'exact-pixel-first-hit-v1'):null};
     }
     if(!pixelView&&legacyAnchor){
      const visible=!checkLegacyAlpha||await window.anchorPixelAlpha(data,legacyAnchor);

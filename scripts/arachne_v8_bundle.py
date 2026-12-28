@@ -128,6 +128,11 @@ def decoded_digest(video,width,height,count,acc=None):
     return own.hexdigest()
 
 
+def preview_manifest_digest(manifest):
+    """One canonical JSON identity, independent of whitespace and platform encoding."""
+    return hashlib.sha256(json.dumps(manifest,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf-8')).hexdigest()
+
+
 def verify_exact_anchor_receipt(plan,raw,receipt):
     """Bind the independent verifier's scope before canonicalizing a release shard."""
     require(('anchorPolicy' in plan)==('anchorPolicy' in raw) and plan.get('anchorPolicy')==raw.get('anchorPolicy'),
@@ -139,6 +144,7 @@ def verify_exact_anchor_receipt(plan,raw,receipt):
     require(plan['anchorPolicy']==EXACT_PIXEL_POLICY,'unknown director anchor policy')
     check=receipt.get('exactAnchorProof')
     require(isinstance(check,dict) and check.get('policy')==EXACT_PIXEL_POLICY,'missing exact anchor verification')
+    require(check.get('canonicalPreviewManifestSha256')==preview_manifest_digest(raw),'exact anchor receipt not bound to verified preview manifest')
     reps={f['sourceStep'] for f in plan['frames'] if f['representative']}
     anchors=[f for f in raw['frames'] if f.get('screenAnchor') is not None]
     hit={f['step'] for f in anchors}
@@ -452,6 +458,7 @@ def combine(args):
         all_frames.extend(manifest['frames']);shard_report={'range':manifest['range'],'manifestSHA256':sha(folder/'frame-manifest.json'),'videoSHA256':sha(v)}
         if current_directed:
             shard_report.update(directorPreviewSHA256=sha(folder/'director-preview-manifest.json'),directorProofSHA256=sha(folder/'director-proof.json'),directorCameraPlanSHA256=sha(folder/'director-camera-plan.json'),decodedFramesCompared=manifest['encodedFrameCount'])
+            if 'exactAnchorProof' in director_receipt:shard_report['exactAnchorProof']=director_receipt['exactAnchorProof']
         if is_annex:
             shard_report.update(kind='fixed-native-material-annex',decodedFramesCompared=24,
                   maxMeanAbsoluteRGB8Error=worst,shardProofSHA256=sha(folder/'shard-proof.json'))
@@ -506,6 +513,31 @@ def combine(args):
     print(f'{args.scene}: verified merged {target} native states, {encoded_cursor} video frames')
 
 
+def verify_retained_anchor_summary(row,shard,plan):
+    """Keep the verified compact coverage, not another source of locator coordinates."""
+    from arachne_director_plan import EXACT_PIXEL_POLICY
+    report=shard.get('exactAnchorProof')
+    if plan is None or plan.get('anchorPolicy')!=EXACT_PIXEL_POLICY:
+        require(report is None,'retained exact anchor evidence lacks its source policy')
+        return
+    require(isinstance(report,dict) and report.get('policy')==EXACT_PIXEL_POLICY
+            and re.fullmatch('[0-9a-f]{64}',report.get('canonicalPreviewManifestSha256') or '') is not None,
+            'missing retained exact anchor proof')
+    reps={f['sourceStep'] for f in plan['frames'] if f['representative']}
+    hit=report.get('pixelFirstHitSteps');missing=report.get('missingRepresentativeSteps')
+    require(isinstance(hit,list) and isinstance(missing,list) and all(type(i) is int for i in hit+missing)
+            and hit==sorted(set(hit)) and missing==sorted(set(missing))
+            and not set(hit)&set(missing) and set(hit)|set(missing)==reps,
+            'retained exact anchor representative coverage differs from plan')
+    n=report.get('logicalFrames');actual=report.get('actualCaptureFrames');queries=report.get('independentRayQueries');rasters=report.get('distinctNativeRasters')
+    maximum=sum(f['representative'] for f in plan['frames'])
+    from arachne_director_verify import _linked_detail_steps
+    require(all(type(v) is int for v in (n,actual,queries,rasters)) and len(hit)<=n==actual<=maximum
+            and int(bool(n))<=queries<=n and int(bool(n))<=rasters<=n
+            and report.get('exactDetailCaptures')==len(_linked_detail_steps(plan)),
+            'retained exact anchor frame or detail coverage mismatch')
+
+
 def retained_chapter_index(input_dir, bundle_dir, manifest, timing, digests):
     """Resolve the original full-body chapter index without inventing a new clock.
 
@@ -544,8 +576,18 @@ def retained_chapter_index(input_dir, bundle_dir, manifest, timing, digests):
             require(row.get('planSha256')==shard.get('directorCameraPlanSHA256') and
                     re.fullmatch('[0-9a-f]{64}',row.get('planSha256') or '') is not None,
                     'retained chapter index director plan digest mismatch')
+            filename=row.get('planFile');plan=None
+            if isinstance(filename,str) and filename==f'chapter-{next_step:06d}-{end:06d}.json':
+                candidate=local.parent/filename
+                if candidate.is_file() and not candidate.is_symlink():
+                    require(sha(candidate)==row['planSha256'],'retained local director plan digest mismatch')
+                    plan=load(candidate)
+            # New exact receipts require the independently regenerated chapter
+            # plan; old proof-only bundles without that policy remain valid.
+            if 'exactAnchorProof' in shard or (plan is not None and 'anchorPolicy' in plan):
+                verify_retained_anchor_summary(row,shard,plan)
         else:
-            require(shard.get('kind')==kind and next_step==end==timing['totalSteps'] and count==24 and
+            require('exactAnchorProof' not in shard and shard.get('kind')==kind and next_step==end==timing['totalSteps'] and count==24 and
                     row.get('planSha256') is None and row.get('planFile') is None,
                     'retained chapter index material annex mismatch')
         encoded+=count;next_step=end+1

@@ -141,6 +141,29 @@ class FullPlayerTests(unittest.TestCase):
                         dict(step=2,startFrame=48,endFrame=54)])
                     self.assertEqual(n["totalSteps"],2)
 
+    def test_exact_locator_summary_is_optional_digest_bound_and_not_a_gui_claim(self):
+        with tempfile.TemporaryDirectory() as d:
+            r,m,s,_=fixture();first,second=m['frames']
+            m.update(schema='arachne-native-v8-directed-merged-v1',publicReleaseEligible=True,
+                     range={'start':1,'end':2},introFrameCount=0,introFrames=[],
+                     encodedFrameCount=48,durationSeconds=2,renderedDistinctStates=2,frameCount=2,
+                     frames=[dict(first,startFrame=0,endFrame=24),dict(second,startFrame=24,endFrame=48)])
+            r.update(timingSchema=m['schema'],encodedFrameCount=48)
+            def project(manifest):
+                r['manifestSHA256']=digest(j(manifest));pp,ss=self.write(Path(d),r,manifest,s)
+                return player.navigation(r,pp,ss)
+            self.assertTrue(all('locatorEvidence' not in part for part in project(m)['parts']))
+            m['shards']=[{'range':{'start':1,'end':1},'exactAnchorProof':{
+                'policy':'exact-pixel-v1','pixelFirstHitSteps':[1],'missingRepresentativeSteps':[]}},
+                {'range':{'start':2,'end':2},'exactAnchorProof':{
+                'policy':'exact-pixel-v1','pixelFirstHitSteps':[],'missingRepresentativeSteps':[2]}}]
+            n=project(m)
+            self.assertEqual([x.get('locatorEvidence') for x in n['parts']],
+                             ['pixel-first-hit-confirmed','representative-no-confirmed-locator'])
+            self.assertTrue(all('keys' not in x['gui'] for x in n['parts']))
+            m['shards'][0]['exactAnchorProof']['pixelFirstHitSteps']=[2]
+            with self.assertRaisesRegex(ValueError,'invalid exact locator summary'):project(m)
+
     def test_directed_preferred_over_legacy_portrait_without_false_format_sync(self):
         with tempfile.TemporaryDirectory() as d:
             folder=Path(d)

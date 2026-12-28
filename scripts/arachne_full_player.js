@@ -64,16 +64,15 @@ function observationCadence(t){
  for(let j=i+1;j<=last;j++)if(rates[j]===1)return {rate:1,reason:'接近代表件，提前减速'};
  return {rate:4,reason:'参数族重复件'};
 }
-const shapeLabels={cube:'立方体',cylinder:'圆柱体',sphere:'球体',ring:'圆环',cone:'圆锥体'};
 const nums=value=>Array.isArray(value)?value.map(n=>typeof n==='number'?String(Number(n.toPrecision(6))):String(n)).join(' / '):String(value);
 function renderHUD(s,i){
  if(!hud)return;
  const a=s.params,g=s.gui||{};
  if(s.annex){hud.replaceChildren(e('strong','独立材质派生'),e('span','影响 '+a.affectedPanels+' 块面板 · 非新增部件'));return;}
- const label='新增 '+(a.bevel>0?'圆角':'')+(shapeLabels[a.shape]||'原生 '+(a.shape||'形状'));
+ const semantic=globalThis.ARACHNE_NATIVE_ROUTE;
+ const label='新增 '+(semantic?.nativeShapeLabel?.(s)||'原生 '+(a.shape||'形状'));
  const spans=[e('strong',label)];
  const field=(name,value,unit='')=>{if(value!==undefined&&value!==null)spans.push(e('span',name+' '+nums(value)+unit));};
- const semantic=globalThis.ARACHNE_NATIVE_ROUTE;
  const dimension=semantic?.nativeDimensionText(s);
  const showRoute=v.paused||!smart()||rates?.[i-1]!==4;
  const scoped=showRoute?semantic?.equivalentNativeRoute(s):null;
@@ -94,7 +93,7 @@ function renderHUD(s,i){
  }else field('原生位置 XYZ',a.position,' m');
  if(a.rotation?.some(x=>x!==0))field('原生旋转 XYZ',a.rotation,'°');
  if(!dimension&&a.bevel>0)field('圆角',a.bevel,' m');
- if(!dimension&&a.radius!==undefined&&a.radius!==null)field('半径',a.radius,' m');
+ if(!dimension&&a.radius!==undefined&&a.radius!==null)field(semantic?.nativeRadiusLabel?.(s)||'半径',a.radius,' m');
  if(a.material){const chip=e('span',(a.material.name||'')+' '+(a.material.color||''));chip.className='material-chip';spans.push(chip);}
  spans.push(e('span',placement?'候选 Z-up · 绝对尺寸/位置 · 非实际按键；原生 Y-up 参数见详情':
  '原生 Y-up；'+(mapped?'形体入口仅为等效候选，非实际按键':candidate?'候选界面参数见详情（未核验）':'无已证明等价界面映射')));
@@ -136,8 +135,10 @@ function renderDetail(s,c,b){
   p.append(e('p','独立材质派生与原生导入，不是新增部件。GUI 操作未验证。'));return;
  }
  const a=s.params;
+ if(s.locatorEvidence==='pixel-first-hit-confirmed')add(dl,'定位证据','该代表步骤存在经过独立核验的定位像素');
+ else if(s.locatorEvidence==='representative-no-confirmed-locator')add(dl,'定位证据','该代表步骤没有可确认的定位点');
  add(dl,'原生基元',a.shape);add(dl,'原生尺寸（Y-up m）',a.size);add(dl,'原生位置（Y-up m）',a.position);add(dl,'原生旋转（Y-up 世界XYZ °）',a.rotation);
- add(dl,'圆角半径（m）',a.bevel);add(dl,'半径（m）',a.radius);
+ add(dl,'圆角半径（m）',a.bevel);add(dl,(globalThis.ARACHNE_NATIVE_ROUTE?.nativeRadiusLabel?.(s)||'半径')+'（m）',a.radius);
  if(a.material){add(dl,'原生材质',a.material.name);add(dl,'颜色',a.material.color);add(dl,'粗糙度',a.material.roughness);add(dl,'金属度',a.material.metallic);}
  p.append(dl);
  const gui=s.gui||{},gu=document.createElement('dl');p.append(e('p','界面候选（未核验；数值相同≠几何/UV等价）'));

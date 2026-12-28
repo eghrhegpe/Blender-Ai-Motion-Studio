@@ -1,5 +1,5 @@
 import nativeRoute from './arachne_native_route.js';
-export const {nativeDimensionText}=nativeRoute;
+export const {nativeDimensionText,nativeShapeLabel}=nativeRoute;
 const {equivalentNativePlacement,nativePlacementText}=nativeRoute;
 /** Presentation adapter for exact pinned V8 overlay. Keep emitted glyphs/cards;
  * move only the presentation fragments, never invent an anchor or key event. */
@@ -88,14 +88,14 @@ function compactNativeDimensionRail(overlay,f,r,plan,label,value,wide=false){
   return lines;
  };
  const title=String(label).split(' · ').flatMap(part=>wrap(part,false)||[]);
- const numeric=String(value).match(/^尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?$/u);
+ const numeric=String(value).match(/^尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · (轮廓半径|内半径) ([^ ]+) m)?$/u);
  const candidate=String(value).match(/^XYZ ([^ ]+) \/ ([^ ]+) \/ ([^ ]+) m$/u);
  let axisBasis=null,values=null;
  if(numeric||candidate){
   const match=numeric||candidate;
   axisBasis=numeric?'native Y-up':'candidate Z-up';
   values=[numeric?'Y-up m':'Z-up m',...'XYZ'.split('').map((axis,i)=>axis+match[i+1])];
-  for(const [name,v] of [['圆角',match[4]],['轮廓半径',match[5]]]){
+  for(const [name,v] of [['圆角',match[4]],[match[5],match[6]]]){
    if(v!==undefined){const combined=name+v;values.push(...(Array.from(combined).length<=chars?[combined]:[name,v]));}
   }
   // A large or very precise numeric token is not silently clipped.

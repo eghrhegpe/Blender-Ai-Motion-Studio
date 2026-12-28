@@ -2,7 +2,7 @@
 """Verify only a derived native camera preview. Cannot register full Releases."""
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil, re
-from arachne_v8_bundle import source,video_probe,require,sha,verify_glass_provenance,verify_glass_frame
+from arachne_v8_bundle import source,video_probe,require,sha,verify_glass_provenance,verify_glass_frame,preview_manifest_digest
 from arachne_director_plan import CHECKOUT_VIEW,CLOCK_CASE_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES,EXACT_PIXEL_POLICY
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
@@ -1945,8 +1945,8 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     anchor_policy=plan.get('anchorPolicy');exact=anchor_policy==EXACT_PIXEL_POLICY
     require(anchor_policy in (None,EXACT_PIXEL_POLICY) and m.get('anchorPolicy')==anchor_policy
             and ('anchorPolicy' in m)==('anchorPolicy' in plan),'anchor policy manifest differs from verified plan')
-    require(not exact or (span and semantic and source_geometry is not None and not plan.get('visibilityClose')),
-            'ordinary exact anchors require a source-bound semantic span')
+    require(not exact or ((span and semantic or plan.get('layoutPrefix')=='verified-first-chapter-layout-v1') and source_geometry is not None and not plan.get('visibilityClose')),
+            'exact anchors require a source-bound semantic span or proven layout prefix')
     if semantic:
         # The independently re-derived plan is the only allowed scope. A chapter
         # with no eligible detail must not fabricate one, and one with eligible
@@ -2097,7 +2097,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             else:report['chapterView']['enclosureProofs']=list(enclosures.values())
     if exact:
         exact_targets=ordinary_targets+cut_targets
-        report['exactAnchorProof']={'policy':anchor_policy,'logicalFrames':len(exact_targets),'actualCaptureFrames':anchors,
+        report['exactAnchorProof']={'policy':anchor_policy,'canonicalPreviewManifestSha256':preview_manifest_digest(m),'logicalFrames':len(exact_targets),'actualCaptureFrames':anchors,
             'independentRayQueries':len(ordinary_checked)+(len(checked) if cut else 0),
             'distinctNativeRasters':len({m['frames'][i]['nativeCaptureSha256'] for i,_ in exact_targets}),
             'pixelFirstHitSteps':sorted(anchored_steps),'missingRepresentativeSteps':sorted(representative_steps-anchored_steps),

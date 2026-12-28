@@ -89,6 +89,20 @@ def navigation(row, manifest_path, steps_path):
         require(type(f.get("step")) is int and 1 <= f["step"] <= total, "frame step outside source")
         frames_by_step[f["step"]-1].append(f)
     require(all(frames_by_step), "missing original state capture")
+    locator_evidence={}
+    for shard in manifest.get('shards',[]):
+        report=shard.get('exactAnchorProof')
+        if report is None:continue
+        require(manifest['schema']==DIRECTED_MERGED and report.get('policy')=='exact-pixel-v1',
+                'unexpected exact locator evidence')
+        hit=report.get('pixelFirstHitSteps');missing=report.get('missingRepresentativeSteps')
+        r=shard['range']
+        require(isinstance(hit,list) and isinstance(missing,list)
+                and all(type(i) is int and r['start']<=i<=r['end']<=len(steps) for i in hit+missing)
+                and len(set(hit+missing))==len(hit+missing)
+                and not set(hit+missing)&locator_evidence.keys(),'invalid exact locator summary')
+        locator_evidence.update({i:'pixel-first-hit-confirmed' for i in hit})
+        locator_evidence.update({i:'representative-no-confirmed-locator' for i in missing})
     chapters, parts, notes = [], [], []
     note_index = {}
     cursor = 0
@@ -125,6 +139,7 @@ def navigation(row, manifest_path, steps_path):
                     notes.append(note)
                 ids.append(note_index[note])
             parts.append({"name": s["name"], "chapter": n,
+                          **({"locatorEvidence":locator_evidence[i+1]} if i+1 in locator_evidence else {}),
                           "params": {k: v for k, v in p.items() if k != "name"},
                           "gui": {k: gui[k] for k in ("menu", "status", "positionXYZ_Zup_m", "dimensionsXYZ_Zup_m",
                                                      "rotationXYZ_Zup_deg") if k in gui},

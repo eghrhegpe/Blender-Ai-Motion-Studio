@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import zipfile
 
-from arachne_v8_bundle import check_sums, video_probe, source as derived_source, retained_chapter_index, thumbnail_args
+from arachne_v8_bundle import check_sums, video_probe, source as derived_source, retained_chapter_index, thumbnail_args, verify_glass_frame
 from arachne_timing_projection import FPS, FIXED_MERGED, DIRECTED_MERGED, from_manifest, MAX_EVIDENCE_BYTES
 from arachne_publish_media import directed_material_annex, verify_material_annex_pixels, ANNEX_KIND, DIRECTOR_DIGEST_FIELDS
 
@@ -143,12 +143,7 @@ def verify_bundle(bundle,derived,receipt):
         if menu is None and step is not None:menu=step.get('teaching',{}).get('gui',{}).get('menu')
         candidate=step is not None and isinstance(menu,list) and not params.get('bevel') and not params.get('radius') and gui.get('status')!='unsupported'
         require(f['totalParts']==len(steps) and f['visible']==min(i,len(steps)) and f['node']==(step['node'] if step is not None else None) and f['name']==(step['name'] if step is not None else '玻璃透射材质导入') and f['glassApplied'] is (i>len(steps)) and f.get('hasHistoricalKeys') is False and f['guiCandidate'] is bool(candidate),'native state/GUI candidate claim mismatch')
-        if annex:
-            materials=f['glassMaterial'];require(f['glassObjects']==len(annex['nodeIndices']) and isinstance(materials,list) and len(materials)==1,'glass ownership mismatch')
-            m=materials[0];opaque=i<=len(steps);derived_material=annex['derivedMaterial'];pbr=annex['opaqueMaterialPbrLinear'] if opaque else derived_material['pbrMetallicRoughness']
-            close=lambda a,b:isinstance(a,(int,float)) and not isinstance(a,bool) and abs(a-b)<1e-8
-            t=0 if opaque else derived_material['extensions']['KHR_materials_transmission']['transmissionFactor']
-            require(close(m['transmission'],t) and close(m['roughness'],pbr['roughnessFactor']) and close(m['metalness'],pbr['metallicFactor']) and close(m['opacity'],pbr['baseColorFactor'][3]) and len(m['color'])==3 and all(close(a,b) for a,b in zip(m['color'],pbr['baseColorFactor'][:3])) and m['transparent'] is False and (opaque or close(m['ior'],derived_material['extensions']['KHR_materials_ior']['ior'])),'per-frame glass PBR differs from archived state')
+        if annex:verify_glass_frame(data,f)
         else:require(f['glassObjects']==0 and f.get('glassMaterial') is None,'unexpected glass state')
     next_step=1; shard_encoded=0
     for shard in manifest['shards']:

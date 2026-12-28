@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
-import {floatingHudOverlay,nativeDimensionText,alphaOccupancy} from '../scripts/arachne_floating_hud.mjs';
+import {floatingHudOverlay,nativeDimensionText,nativeShapeLabel,alphaOccupancy} from '../scripts/arachne_floating_hud.mjs';
 import {compactHud,nativeReadableName} from '../scripts/arachne_hud.mjs';
 const step={name:'real fixture',params:{shape:'cube',size:[1,2,3],position:[1,2,3],rotation:[0,0,0],material:{color:'#aaccee'}},
  gui:{status:'candidate-not-executed',menu:['物体模式','Shift+A','网格','立方体'],positionXYZ_Zup_m:[1,-3,2],dimensionsXYZ_Zup_m:[1,3,2],rotationXYZ_Zup_deg:[0,0,0]},
@@ -12,6 +12,15 @@ test('native dimensions are finite, positive and sourced, occupancy checks entir
  const data=Buffer.alloc(80*80*4);data[(50*80+50)*4+3]=255;
  const occupied=alphaOccupancy(data,80,80);
  assert.equal(occupied([0,0,20,20]),false);assert.equal(occupied([25,25,40,40]),true);
+});
+test('all native surfaces share actual ring inner radius and shape terminology',()=>{
+ const ring={params:{shape:'ring',size:[.087,.012,.087],radius:.033}};
+ assert.equal(nativeShapeLabel(ring),'圆环件');
+ assert.equal(nativeDimensionText(ring),'尺寸 0.087 × 0.012 × 0.087 m · 内半径 0.033 m');
+ const knob={params:{shape:'knob',size:[.1,.1,.1],radius:.03,bevel:.001}};
+ assert.equal(nativeShapeLabel(knob),'圆角旋钮轮廓');
+ assert.equal(nativeDimensionText(knob),'尺寸 0.1 × 0.1 × 0.1 m · 圆角 0.001 m · 轮廓半径 0.03 m');
+ assert.equal(nativeShapeLabel(null),'');
 });
 test('floating native popup routes are explicit, never confirmed; true no-anchor has no synthetic leader', {skip:!process.env.V8_OVERLAY_TEST},async()=>{
  const {overlay}=await import(pathToFileURL(process.env.V8_OVERLAY_TEST));
@@ -105,6 +114,12 @@ test('reserved dense chapter rail reuses pinned glyphs and suppresses only repea
  assert.deepEqual(cup.compact.valueLines,d.compact.valueLines);
  assert.equal(cup.anchor,null);
  assert.match(String(hidden.svg),/杯内遮挡/);
+ const ring={name:'真实咖啡杯圆环',params:{shape:'ring',size:[.087,.012,.087],radius:.033}};
+ const ringOverlay=floatingHudOverlay({...opts,sourceStep:ring});
+ const rd=ringOverlay.popups.find(p=>p.kind==='dimensions');
+ assert.equal(rd.layout,'compact-native-dimension-rail');
+ assert.deepEqual(rd.compact.valueLines,['Y-up m','X0.087','Y0.012','Z0.087','内半径0.033']);
+ assert.ok(String(ringOverlay.svg).includes('内半径0.033'));
  assert.equal(floatingHudOverlay({...opts,nativeDimensionEnabled:false,nativeEntryEnabled:false}).popups.some(p=>p.kind==='dimensions'),false);
 });
 

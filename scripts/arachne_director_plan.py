@@ -495,10 +495,11 @@ def _verify_span_plan(spec,plan,glb,proof):
 
 LAYOUT_PREFIX='verified-first-chapter-layout-v1'
 
-def make_layout_prefix(spec,glb,proof,fps=12):
+def make_layout_prefix(spec,glb,proof,fps=12,*,anchor_policy=None):
  # Retain the proven numeric schedule, but permit it in the current renderer
  # only when the entire first archived chapter is the exact native prefix.
  from arachne_glb_bounds import verified_document,step_world_bounds
+ if anchor_policy not in (None,EXACT_PIXEL_POLICY):raise ValueError('unknown layout anchor policy')
  if spec.get('schema')!='arachne-full-derived-v1' or not isinstance(proof,dict):
   raise ValueError('layout prefix requires verified original source')
  if type(fps) is not int or fps<1 or 24%fps:raise ValueError('capture fps must divide 24')
@@ -518,12 +519,14 @@ def make_layout_prefix(spec,glb,proof,fps=12):
    raise ValueError('numeric layout differs from actual GLB world bounds')
  plan=make(spec,groups[0],fps)
  plan.update(layoutPrefix=LAYOUT_PREFIX,sourceStart=1,prebuiltContextCount=0,glbSha256=proof['glbSha256'])
+ if anchor_policy is not None:plan['anchorPolicy']=anchor_policy
  return plan
 
 def _verify_layout_prefix(spec,plan,glb,proof):
  if plan.get('layoutPrefix')!=LAYOUT_PREFIX or glb is None or proof is None:
   raise ValueError('layout prefix requires original GLB and proof')
- expected=make_layout_prefix(spec,glb,proof,plan['fps'])
+ if 'anchorPolicy' in plan and plan['anchorPolicy']!=EXACT_PIXEL_POLICY:raise ValueError('unknown layout anchor policy')
+ expected=make_layout_prefix(spec,glb,proof,plan['fps'],anchor_policy=plan.get('anchorPolicy'))
  def equal(a,b):
   if type(b) is float:return type(a) in (int,float) and math.isfinite(a) and abs(a-b)<1e-8
   if type(b) is dict:return type(a) is dict and a.keys()==b.keys() and all(equal(a[k],b[k]) for k in b)
@@ -538,7 +541,7 @@ def verify_teaching_plan(spec,plan,glb=None,proof=None):
  """Reject unsupported teaching claims even if geometry/video hashes match.
  No comparison of platform-dependent floating point camera coordinates.
  """
- if 'anchorPolicy' in plan and ('layoutPrefix' in plan or plan.get('sourceGroup',{}).get('kind')!=SPAN_KIND):
+ if 'anchorPolicy' in plan and 'layoutPrefix' not in plan and plan.get('sourceGroup',{}).get('kind')!=SPAN_KIND:
   raise ValueError('anchor policy requires a verified semantic chapter span')
  if 'chapterView' in plan and ('layoutPrefix' in plan or plan.get('sourceGroup',{}).get('kind')!=SPAN_KIND):
   raise ValueError('chapter view requires a verified chapter span')
@@ -584,7 +587,7 @@ def write_or_verify_chapters(spec,glb,proof,source_sha,out,*,verify=False):
    else:
     # An applicable proven route becomes a requirement: a GLB mismatch
     # or bad source proof is an error, not permission to degrade silently.
-    prefix=make_layout_prefix(spec,glb,proof,fps)
+    prefix=make_layout_prefix(spec,glb,proof,fps,anchor_policy=None if verify else EXACT_PIXEL_POLICY)
   name=f'chapter-{start:06d}-{end:06d}.json';path=out/name
   if verify:
    if path.is_symlink() or not path.is_file():raise ValueError('missing chapter plan')
@@ -646,7 +649,7 @@ if __name__=='__main__':
    plan=json.loads(args.output.read_text(encoding='utf-8'))
    if plan.get('stepsSha256')!=source_sha or not (plan.get('layoutPrefix')==LAYOUT_PREFIX or plan.get('sourceGroup',{}).get('kind')==SPAN_KIND):raise ValueError('verified chapter plan marker/source missing')
    verify_teaching_plan(d,plan,glb=glb,proof=proof);print('verified exact chapter plan');sys.exit(0)
-  plan=make_layout_prefix(d,glb,proof)
+  plan=make_layout_prefix(d,glb,proof,anchor_policy=EXACT_PIXEL_POLICY)
  elif args.span_start is not None:
   proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
   if proof.get('stepsSha256')!=source_sha:raise ValueError('span steps differ from verified source')

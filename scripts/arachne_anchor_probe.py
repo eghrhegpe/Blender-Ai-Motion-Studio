@@ -69,10 +69,11 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False,lamp=False):
     if (lamp or chapter_view or f.get('hudFit')) and d.get('layout')!='compact-native-dimension-rail':
         # The ordinary short card must still contain real source dimensions
         # and actual secondary glyphs, not just a legal empty rectangle.
-        match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?',d['sourceValue'])
+        match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · (轮廓半径|内半径) ([^ ]+) m)?',d['sourceValue'])
         require(match and all(abs(float(x)-y)<=.00005001 for x,y in zip(match.groups()[:3],step['params']['size'],strict=True)),
                 'dense card dimensions differ from source')
-        for val,key in zip(match.groups()[3:],('bevel','radius'),strict=True):
+        require(match.group(5)!='内半径' or step['params'].get('shape')=='ring','inner radius requires source ring')
+        for val,key in zip((match.group(4),match.group(6)),('bevel','radius'),strict=True):
             v=step['params'].get(key)
             require((val is None and not (v and v>0)) or (val is not None and v and abs(float(val)-v)<=.00005001),'dense card modifier changed')
         require(b-t>=48,'dense dimension card missing parameter line')
@@ -96,10 +97,11 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False,lamp=False):
         require((r-l,max_chars) in ((122,7),(196,11)) and (max_chars==7 or f.get('hudFit'))
                 and b-t==20+21*(len(title)+len(values)) and q['sourceScale']==1 and q['minFontPx']==15
                 and q['guardPaddingPx']==12 and all(0<len(row)<=max_chars for row in title+values),'invalid compact dimension rail')
-        match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · 轮廓半径 ([^ ]+) m)?',d['sourceValue'])
+        match=re.fullmatch(r'尺寸 ([^ ]+) × ([^ ]+) × ([^ ]+) m(?: · 圆角 ([^ ]+) m)?(?: · (轮廓半径|内半径) ([^ ]+) m)?',d['sourceValue'])
         require(match and all(abs(float(x)-y)<=.00005001 for x,y in zip(match.groups()[:3],step['params']['size'],strict=True)),
                 'dimensions no longer match archived native parameters')
-        for val,key in zip(match.groups()[3:],('bevel','radius'),strict=True):
+        require(match.group(5)!='内半径' or step['params'].get('shape')=='ring','inner radius requires source ring')
+        for val,key in zip((match.group(4),match.group(6)),('bevel','radius'),strict=True):
             v=step['params'].get(key)
             require((val is None and not (v and v>0)) or (val is not None and v and abs(float(val)-v)<=.00005001),'dimension modifier changed')
         if chapter_view:
@@ -107,7 +109,7 @@ def verify_dimension_popup(f,step,im,cm,*,chapter_view=False,lamp=False):
         if q.get('axisBasis')=='native Y-up':
             require(values[:4]==['Y-up m',*['XYZ'[i]+x for i,x in enumerate(match.groups()[:3])]],'native axes changed')
             expected=[]
-            for label,val in zip(('圆角','轮廓半径'),match.groups()[3:],strict=True):
+            for label,val in zip(('圆角',match.group(5)),(match.group(4),match.group(6)),strict=True):
                 if val is not None: expected.extend([label+val] if len(label+val)<=max_chars else [label,val])
             require(values[4:]==expected,'modifier rows omit source values')
         elif q.get('axisBasis')=='candidate Z-up':
