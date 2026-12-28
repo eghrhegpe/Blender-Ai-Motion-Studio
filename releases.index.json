@@ -15194,6 +15194,123 @@
       "native_archive_in_release": true
     },
     {
+      "course": "n30-native-neckerchief",
+      "version": "V2",
+      "source": {
+        "kind": "github-release",
+        "repo": "eghrhegpe/Blender-Ai-Motion-Studio",
+        "tag": "course-n30-native-neckerchief-V2"
+      },
+      "assets": {
+        "course.json": {
+          "sha256": "fa76101cab4f442a54935419b519593065e4c2d701da2aaace01140619399601",
+          "size": 7770
+        },
+        "events.json": {
+          "sha256": "c7b6a239053960a22f635bd5351dbff237c5340223526cdb9e99f5316f335403",
+          "size": 29554
+        },
+        "final.arcd": {
+          "sha256": "99356d44765398e4105f2d3166ab96584cc13b815526c02f75f77b10f6f534e7",
+          "size": 59364
+        },
+        "final.glb": {
+          "sha256": "4b7f8f427bf17a657d3378b14c280d0de8cc93760f51c2103db4bbc2ffdc1b14",
+          "size": 197556
+        },
+        "hero.png": {
+          "sha256": "b4bffef6c4fac536b9c3416c496dd4a0ac09cdec58515f162b59c7e51d748d1b",
+          "size": 143302
+        },
+        "index.html": {
+          "sha256": "f35d6cf7567e7c138b0f055f85d5780f78163239a252d247ae784c285a832513",
+          "size": 64795
+        },
+        "intro-binding.json": {
+          "sha256": "7264bffbed5ab2f4457f63a70e9ad9110d95ba17a60d381994adacabd489d881",
+          "size": 601
+        },
+        "lesson-geometry.mp4": {
+          "sha256": "d6003bad2ca08d35b1fb1789713e4469e95ee61c875905c7ee8ae0cd1e142cd8",
+          "size": 189188
+        },
+        "lesson-intro.mp4": {
+          "sha256": "6f64da0d4ecfaaebde0431539bdd1c8901a75deedab82cfabd8547e795e5113f",
+          "size": 271026
+        },
+        "lesson.mp4": {
+          "sha256": "25eba2f897e9fadfa2d4731cede14309dcaa3591ec0b591ea060fafeae9bbbdf",
+          "size": 143030
+        },
+        "native-presentation-evidence.zip": {
+          "sha256": "10ea2a2588adafcf15a69e13561718659d5115a38c795cc2ba6f598c4144ed93",
+          "size": 11849549
+        },
+        "poster.webp": {
+          "sha256": "5749ec14dd6e0058f78c4052c74fef050064d237d4de6e9787d5eba1facdfb28",
+          "size": 130926
+        },
+        "poster.webp.json": {
+          "sha256": "470a95b65004130f7dbf2e44f61638d0616587fb2633a819db3084aed98920f5",
+          "size": 473
+        },
+        "section-proof.png": {
+          "sha256": "003cb4763164f709d85b6c667350cefa7003f981a19279377c2d690ce693ad82",
+          "size": 41420
+        },
+        "source-evidence.zip": {
+          "sha256": "2f749c94774c6254144aa11ae4b51d120abec124a58138cf4afad24b667accd2",
+          "size": 72789
+        },
+        "source.py": {
+          "sha256": "1a6ab4d7850bdf30fd6d1a0409329df1bd3c14b85c3e0872a51399d8c6ada856",
+          "size": 10189
+        },
+        "timeline.json": {
+          "sha256": "b2d3938d39d88ca69b40e94f213bfefcc7089c12a9098566dd09b8f35dfa1fe7",
+          "size": 6675
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "geometry": "lesson-geometry.mp4",
+        "intro": "lesson-intro.mp4",
+        "poster": "poster.webp"
+      },
+      "attachments": [
+        "course.json",
+        "events.json",
+        "final.arcd",
+        "final.glb",
+        "hero.png",
+        "intro-binding.json",
+        "native-presentation-evidence.zip",
+        "poster.webp.json",
+        "section-proof.png",
+        "source-evidence.zip",
+        "source.py",
+        "timeline.json"
+      ],
+      "publication_kind": "procedural",
+      "course_sha256": "e5866960dfc0f5a19ee451b96b5ee5ff1d42107bcb67aca5af5f2eb4f13bbb97",
+      "native_archive_in_release": true,
+      "intro_frames": 72,
+      "intro_source_sha256": "d6003bad2ca08d35b1fb1789713e4469e95ee61c875905c7ee8ae0cd1e142cd8",
+      "cover_provenance": {
+        "schema": "bams-film-frame-cover-v1",
+        "course": "n30-native-neckerchief",
+        "release": "V2",
+        "sourceVideoSha256": "6f64da0d4ecfaaebde0431539bdd1c8901a75deedab82cfabd8547e795e5113f",
+        "frame": 0,
+        "width": 1200,
+        "height": 675,
+        "resize": "Pillow LANCZOS, RGB, 16:9 full-frame",
+        "coverSha256": "5749ec14dd6e0058f78c4052c74fef050064d237d4de6e9787d5eba1facdfb28",
+        "pixelSha256": "65d3674b501276780254be39e33b349a6e5f243660948ff7c729e57a97ad275f"
+      }
+    },
+    {
       "course": "n31-native-pleated-shorts",
       "version": "V1",
       "source": {
