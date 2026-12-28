@@ -1,0 +1,168 @@
+{
+  "kind": "procedural",
+  "title": "弧光微风 · 复古台扇",
+  "subtitle": "底座、曲面扇叶、护罩与径向装配 · 原生存档配方",
+  "summary": "111 次真实原生事务；源码区显示存档配方的逐行数据投影，而非历史 Python 调用或 GUI 录屏。",
+  "closing": "弧光微风 · 复古台扇",
+  "source": {
+    "script": "courses/n25-native-fan/n25-native-fan_build.py",
+    "entry": "archived_recipe",
+    "parts": 42,
+    "triangles": 15496,
+    "steps": 111,
+    "buildSeconds": 60.891777,
+    "observationMs": 0
+  },
+  "film": {
+    "file": "lesson.mp4",
+    "seconds": 125.75,
+    "frames": 3018,
+    "fps": 24,
+    "shots": 111
+  },
+  "evidence": {
+    "version": 1,
+    "script": {
+      "file": "courses/n25-native-fan/n25-native-fan_build.py",
+      "sha256": "efa67b05cab369e33c32505868a7eb98e4309bd602dfd49728828f6a0e10166a",
+      "bytes": 345942
+    },
+    "events": {
+      "file": "courses/n25-native-fan/events.json",
+      "sha256": "dc5ae9295233f765fa545fbd4f2151f1976b2f2aa93a3ca0ae6fa9afceda81b6",
+      "bytes": 397299
+    },
+    "timeline": {
+      "file": "courses/n25-native-fan/timeline.json",
+      "sha256": "da38a752bbc11ed055d5110c911c422948da3207a6d5e0128b3b1d7aea37db45",
+      "bytes": 35025
+    },
+    "film": {
+      "file": "build/n25-native-fan/output/n25-native-fan/lesson.mp4",
+      "sha256": "74dccd554a520d7b6cb027807482e00a8d5c55c53c229e0de86059b4cc18e51c",
+      "bytes": 1030240
+    }
+  },
+  "chapters": [
+    {
+      "title": "中心徽章",
+      "at": 0.0,
+      "firstFrame": 0,
+      "count": 2,
+      "partsDelta": 1,
+      "partsTo": 1,
+      "trianglesTo": 188,
+      "sourceLine": 5,
+      "steps": [
+        0,
+        1
+      ],
+      "shots": 2
+    },
+    {
+      "title": "阶梯底座与支柱",
+      "at": 2.5,
+      "firstFrame": 60,
+      "count": 18,
+      "partsDelta": 6,
+      "partsTo": 7,
+      "trianglesTo": 1124,
+      "sourceLine": 7,
+      "steps": [
+        2,
+        19
+      ],
+      "shots": 18
+    },
+    {
+      "title": "电机壳、前后盖与叶轮座",
+      "at": 22.0,
+      "firstFrame": 528,
+      "count": 21,
+      "partsDelta": 7,
+      "partsTo": 14,
+      "trianglesTo": 2376,
+      "sourceLine": 25,
+      "steps": [
+        20,
+        40
+      ],
+      "shots": 21
+    },
+    {
+      "title": "截面放样叶片与四叶径向装配",
+      "at": 44.75,
+      "firstFrame": 1074,
+      "count": 14,
+      "partsDelta": 6,
+      "partsTo": 20,
+      "trianglesTo": 5296,
+      "sourceLine": 46,
+      "steps": [
+        41,
+        54
+      ],
+      "shots": 14
+    },
+    {
+      "title": "护罩四环的线径与环径",
+      "at": 60.75,
+      "firstFrame": 1458,
+      "count": 12,
+      "partsDelta": 4,
+      "partsTo": 24,
+      "trianglesTo": 11440,
+      "sourceLine": 60,
+      "steps": [
+        55,
+        66
+      ],
+      "shots": 12
+    },
+    {
+      "title": "弓形护线首件与十二根径向装配",
+      "at": 73.75,
+      "firstFrame": 1770,
+      "count": 24,
+      "partsDelta": 12,
+      "partsTo": 36,
+      "trianglesTo": 14656,
+      "sourceLine": 72,
+      "steps": [
+        67,
+        90
+      ],
+      "shots": 24
+    },
+    {
+      "title": "中央徽章及调速旋钮",
+      "at": 103.25,
+      "firstFrame": 2478,
+      "count": 12,
+      "partsDelta": 4,
+      "partsTo": 40,
+      "trianglesTo": 15280,
+      "sourceLine": 96,
+      "steps": [
+        91,
+        102
+      ],
+      "shots": 12
+    },
+    {
+      "title": "底座装饰与边缘圆角",
+      "at": 116.25,
+      "firstFrame": 2790,
+      "count": 8,
+      "partsDelta": 2,
+      "partsTo": 42,
+      "trianglesTo": 15496,
+      "sourceLine": 108,
+      "steps": [
+        103,
+        110
+      ],
+      "shots": 8
+    }
+  ]
+}

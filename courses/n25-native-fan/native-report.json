@@ -1,0 +1,3464 @@
+{
+  "status": "passed",
+  "sourceOnly": true,
+  "scope": "Normalized fresh archive-only capture; empty state is replay evidence, not a rendered frame.",
+  "sourceArchiveSha256": "29946d40f76639561d423640f64bf04bb3fb4467e1fc218af5efda686b0b978a",
+  "sourceGLBSha256": "c66036df638ef0c8ba79f72d93315546b68e2fea8b95aa1bcf42c037c4fe086f",
+  "replayReportSha256": "2f26ad5b8701f7e794f07600a7c2a91b8078fa51f8e000500ab8522c88953128",
+  "rawCaptureReportSha256": "05c90a423f2e638a1f605cebe6bd4dd1e5f3254b46fd6ef409b7ead4665c16bd",
+  "freshRuntimeBindingSha256": "07a6ff514c8c11e493934dcf77ba13c479614ae181fe15cd34dc2610580fbe93",
+  "historicalNativeReportSha256": "a757064badc46dcc556c1919f7cac1fae86439804d199e92743f1d03fc713383",
+  "runtimeVersion": "0.4.0",
+  "runtimeCommit": "9b5084f59ce06e45e129710192a976996c4f2f61",
+  "width": 960,
+  "height": 540,
+  "frames": [
+    {
+      "index": 0,
+      "empty": true,
+      "inputSha256": "b108f80d2c8d42c04d34e27fcef4637fd03d297cd939960fd371a91adec4befb",
+      "nativeCaptureSha256": null
+    },
+    {
+      "index": 1,
+      "empty": false,
+      "inputSha256": "3794bbf9f4f9abfcd200382dd62174c00a1c442c6170fe70006f74fbd982428e",
+      "nativeCaptureSha256": "4b9491589cd534ba2088acaff443f0fe52b5cad6f518c4436fa733bcddc05b57",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 192,
+        "meshCount": 1
+      }
+    },
+    {
+      "index": 2,
+      "empty": false,
+      "inputSha256": "131333c24612b732a7814e70e7e42ec7ba8c959603e819aa574e09324d3f3f0b",
+      "nativeCaptureSha256": "08f2e89c1fff1b8ccfd3a6e33a43124c6cfc0eaeea66d98ca75deb9a5c9c674c",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 188,
+        "meshCount": 1
+      }
+    },
+    {
+      "index": 3,
+      "empty": false,
+      "inputSha256": "c8c69f8d6c7284612d51add236a3b5970888c828dbe94c3d1ed411db82496c33",
+      "nativeCaptureSha256": "826b479098c21d1a89cede3fcc5ae3c039648d00baaf0cdd437b28c5745a2b03",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 1.0357592395351594
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 380,
+        "meshCount": 2
+      }
+    },
+    {
+      "index": 4,
+      "empty": false,
+      "inputSha256": "9d74faebae6907b64b5a361446795e2ab622ad6c085c7e95a35bc550fe82c880",
+      "nativeCaptureSha256": "55e68cb7ccba166edec20feef472d7c124f6a62282cfcd84bbc12fd462fd110f",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 1.0357592395351594
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 376,
+        "meshCount": 2
+      }
+    },
+    {
+      "index": 5,
+      "empty": false,
+      "inputSha256": "9380e7a830a29f6ebfc474f997293149cd6f9fa50b3b7bd8083d2de56e4c7789",
+      "nativeCaptureSha256": "8852e6c04c1a15824b7878b3960656f832a9feebc43b6370635c7887a82ca911",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 376,
+        "meshCount": 2
+      }
+    },
+    {
+      "index": 6,
+      "empty": false,
+      "inputSha256": "8b28b0810e7ca736d595c0e1c150313af2ece7e80a201cdd328654da260c487e",
+      "nativeCaptureSha256": "a7cd3bb6ed3d695bda48af1d3a15885750967061f27ef07be13cf33cae823d1d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.8091869058868433
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 568,
+        "meshCount": 3
+      }
+    },
+    {
+      "index": 7,
+      "empty": false,
+      "inputSha256": "90c499637d426b1e8569a04fa8607aa7fe98b6be87cdae095f0a20b0edf13efc",
+      "nativeCaptureSha256": "41776dbf00fcd9f04853d821c18eca8a1352891065f2565c640d89f227b837dd",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.8091869058868433
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 564,
+        "meshCount": 3
+      }
+    },
+    {
+      "index": 8,
+      "empty": false,
+      "inputSha256": "a401f0d60e6e4394436790a640cfce4f1d0cde5cea69ce3124e8c8d3a89673c2",
+      "nativeCaptureSha256": "d8416d39932629c15d3a255e9db9e4ea5fde1ea3689f0d08c2fc862b29b1964c",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 564,
+        "meshCount": 3
+      }
+    },
+    {
+      "index": 9,
+      "empty": false,
+      "inputSha256": "3b4b00663ca303c156465f50da345e6fa39bb351b050d38b17b804360a4eb530",
+      "nativeCaptureSha256": "9dabc085a04676f382940d4e6c409266dcd2a5626c87a3989940496bec2403b7",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.8091869058868433
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 756,
+        "meshCount": 4
+      }
+    },
+    {
+      "index": 10,
+      "empty": false,
+      "inputSha256": "1ae1142f0421687dc8acd6c07d5c455397e830d5dd3f0a8156013b4ac1cee046",
+      "nativeCaptureSha256": "9ed81f4337dc04952ccb5fbf5463bae82cd12227c3796c82f937227a4ac58bc8",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.8091869058868433
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 752,
+        "meshCount": 4
+      }
+    },
+    {
+      "index": 11,
+      "empty": false,
+      "inputSha256": "259be663ead57776df2b37490ae0de563434ef84c68e0556b611d7ba8bb463ad",
+      "nativeCaptureSha256": "26d3441fd1b864e0bbb13559b942e5c8062e46fcc61d584c4d0f3e5d9c79e5da",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 752,
+        "meshCount": 4
+      }
+    },
+    {
+      "index": 12,
+      "empty": false,
+      "inputSha256": "9102984455b75b9db99653fe5fc7f70e666fb137c9465976f2089fbf2436a58c",
+      "nativeCaptureSha256": "6c5401395820e825733b684b988a3bbefd43439625e38d6cfb24db6e575a31ee",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 880,
+        "meshCount": 5
+      }
+    },
+    {
+      "index": 13,
+      "empty": false,
+      "inputSha256": "3476f7179e44b608476374757ef53457570ac58c2d1400f604a3401fef63df9a",
+      "nativeCaptureSha256": "b1c18541771f1ae4bd68ba687873236216474c44897f3a25ddaa2f6d25c99abd",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 876,
+        "meshCount": 5
+      }
+    },
+    {
+      "index": 14,
+      "empty": false,
+      "inputSha256": "7a02045ed9f055515c6ec29731ab2cb98d75eeea33c77dda68069cbeec0d5eca",
+      "nativeCaptureSha256": "872204ccc219d547b2d0459c29515d6c2fec04b0093fe602d01d58641f5ce70f",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 876,
+        "meshCount": 5
+      }
+    },
+    {
+      "index": 15,
+      "empty": false,
+      "inputSha256": "be4722f6c8be3c03156de3ee812533554bb13cd1424321d3d2ff87108e558441",
+      "nativeCaptureSha256": "86d943b2e40326792b0801cad9533d33cc1369b4292cb345afe1a6a907828881",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1004,
+        "meshCount": 6
+      }
+    },
+    {
+      "index": 16,
+      "empty": false,
+      "inputSha256": "af58e7d6ffc93aa421bd371624bd6e8ed195862a1349856fb22b385ac0af603a",
+      "nativeCaptureSha256": "107536683e769d25cf0a083a891bfd84419272313834a9e85c4f404db498dfc3",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1000,
+        "meshCount": 6
+      }
+    },
+    {
+      "index": 17,
+      "empty": false,
+      "inputSha256": "1e3c0f05633bdda2c4e1d6644fab314684dee6071c5bdf59f2b7ba4eaf2e7a48",
+      "nativeCaptureSha256": "3b853472cf3ef1c9b408c73c934b7adab102caa26e42dc92595a61d930fbc0ca",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1000,
+        "meshCount": 6
+      }
+    },
+    {
+      "index": 18,
+      "empty": false,
+      "inputSha256": "a618b1d9050e3b51ee88f7f8553f07af746bdc44722b67df82bb106ef7d00119",
+      "nativeCaptureSha256": "aef1e0797f984cf2998780bef65bb11c0685c8fd4b78b4b95762cdfa612dce11",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1128,
+        "meshCount": 7
+      }
+    },
+    {
+      "index": 19,
+      "empty": false,
+      "inputSha256": "5b21aee7fc493aa52eaf58d3014d76066beac934ba9e56f989cb86903b946dd0",
+      "nativeCaptureSha256": "013da37d9428b76a1f5dfd8cb0e9fbd5a656cfb8e7379e233616b93b79711151",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1124,
+        "meshCount": 7
+      }
+    },
+    {
+      "index": 20,
+      "empty": false,
+      "inputSha256": "8cd93344ea05f638a3562c3662acbe21865617c640b42c5fa6b6b795ee5be4e3",
+      "nativeCaptureSha256": "36238d0ebf84677064d3c61e20557216b3b041721ac87c3cf16b8e5d80198d69",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1124,
+        "meshCount": 7
+      }
+    },
+    {
+      "index": 21,
+      "empty": false,
+      "inputSha256": "07fab40e497c297f10f6d0ffbb8c08dc651e7ccc458de5b2a650741f7d20eb1f",
+      "nativeCaptureSha256": "8ddbcc0f881b23b3f0f6c17eb9a95cce78e3bb59ec157452176ea53661ca650d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1252,
+        "meshCount": 8
+      }
+    },
+    {
+      "index": 22,
+      "empty": false,
+      "inputSha256": "8b9a8076b48465294ac19be75ad5d59f2d1494f23744e955187b75b33583339d",
+      "nativeCaptureSha256": "2810ea2b34bf09d89bf551ccd56d2ae64118b191175df97b45d5c375f9bd705d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1248,
+        "meshCount": 8
+      }
+    },
+    {
+      "index": 23,
+      "empty": false,
+      "inputSha256": "3b44aa01b5d0e5b565326a5e7f5fbe721a643d479f03b6e4fe1377d3609f7887",
+      "nativeCaptureSha256": "dda14d65aedd6b79cfd8d295cc96ea6a3da47738c3b7fa817d4899cb0b042bd2",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1248,
+        "meshCount": 8
+      }
+    },
+    {
+      "index": 24,
+      "empty": false,
+      "inputSha256": "ef0156e978052dc11d62e491f421e6548392b9de2527b526e7b6024f450780ac",
+      "nativeCaptureSha256": "ed8e92aa0d87bfa3a061f39b415468fa577092891a9230a6fed7ec75c5ca3741",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1440,
+        "meshCount": 9
+      }
+    },
+    {
+      "index": 25,
+      "empty": false,
+      "inputSha256": "d85a0d7593551c68d5e93bfe7b81944eb0af2876aa53f69f8dbe0ca2d1141ab9",
+      "nativeCaptureSha256": "5c121eb9b66c957876bcff582a118a59f8f4e4996390ff26eda2cc3da845c848",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1436,
+        "meshCount": 9
+      }
+    },
+    {
+      "index": 26,
+      "empty": false,
+      "inputSha256": "d3a0b59f85b580e85c7d0589f1ee2f3c9e9b205372e998c9008c6e69a7a5f889",
+      "nativeCaptureSha256": "f14d40fdfcf7dfde8333be4029f783eb7ba5025d3a0329f126c87ba3396fe7f6",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1436,
+        "meshCount": 9
+      }
+    },
+    {
+      "index": 27,
+      "empty": false,
+      "inputSha256": "9f9a50beaf5fcdeadc76c2bf585f30a021b36e4456dcc87763f902d8e35259e4",
+      "nativeCaptureSha256": "bac382c16034a3b3e7c8b3410f2208dc9c06f426d7a06a910b34ecbccfd4ae1b",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1628,
+        "meshCount": 10
+      }
+    },
+    {
+      "index": 28,
+      "empty": false,
+      "inputSha256": "37632678d1db47811b952256dbb24b4eff71ff347f03d9cc114956f0dfe09b55",
+      "nativeCaptureSha256": "f14d40fdfcf7dfde8333be4029f783eb7ba5025d3a0329f126c87ba3396fe7f6",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1624,
+        "meshCount": 10
+      }
+    },
+    {
+      "index": 29,
+      "empty": false,
+      "inputSha256": "928d7db5a3f8bd18fdac165dcf16e35e5f8160d93c92bcb0364d46115bf21ef1",
+      "nativeCaptureSha256": "f14d40fdfcf7dfde8333be4029f783eb7ba5025d3a0329f126c87ba3396fe7f6",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1624,
+        "meshCount": 10
+      }
+    },
+    {
+      "index": 30,
+      "empty": false,
+      "inputSha256": "c35478933a0bd9f79790d474b57ea3b01eb71edbab2369cc610bc8021224c0dd",
+      "nativeCaptureSha256": "f14d40fdfcf7dfde8333be4029f783eb7ba5025d3a0329f126c87ba3396fe7f6",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1816,
+        "meshCount": 11
+      }
+    },
+    {
+      "index": 31,
+      "empty": false,
+      "inputSha256": "29b0edafa933c25d03326866cdd2a55f1578ad039d8a7d179304831a58c7e751",
+      "nativeCaptureSha256": "f14d40fdfcf7dfde8333be4029f783eb7ba5025d3a0329f126c87ba3396fe7f6",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1812,
+        "meshCount": 11
+      }
+    },
+    {
+      "index": 32,
+      "empty": false,
+      "inputSha256": "49d9c2bb8318f793ea4983571d6087b886aafc0681770e777c53d5d5b92e58e9",
+      "nativeCaptureSha256": "f14d40fdfcf7dfde8333be4029f783eb7ba5025d3a0329f126c87ba3396fe7f6",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 1812,
+        "meshCount": 11
+      }
+    },
+    {
+      "index": 33,
+      "empty": false,
+      "inputSha256": "0dbb3229f9c72c0c642889e6ee4e3640ae51dc6910321effdc0afe7dc30cef5a",
+      "nativeCaptureSha256": "2055ebe7ade47bab6bcb3ce2f0ef39e59e477f53aadb5e7c6671ccd7d4d0980d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2004,
+        "meshCount": 12
+      }
+    },
+    {
+      "index": 34,
+      "empty": false,
+      "inputSha256": "c7a21b9dcb6d78401b6021bac7f2f3e0179c00dea17b10c4b0dd74956be49684",
+      "nativeCaptureSha256": "ef795edde092d9e27c70829da928399ee3fa12b10dc3a1b2a3a5ce045111ed8c",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2000,
+        "meshCount": 12
+      }
+    },
+    {
+      "index": 35,
+      "empty": false,
+      "inputSha256": "94396afcdd650686e7696e530fe0eb6771db8aa946935a30bad474910235cc1e",
+      "nativeCaptureSha256": "8a839dbbde504f0024eaf6389710b5dcf5f75e631c2e46b8035b9f688a5514dd",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2000,
+        "meshCount": 12
+      }
+    },
+    {
+      "index": 36,
+      "empty": false,
+      "inputSha256": "20bbe390786b2462ac6691a6e52e59a29cc9a79141fccd4c64a970aad0c0387d",
+      "nativeCaptureSha256": "d5bd5ccaade5e615926926b0cdab8510552e1edd9a7755eb5b98e820d0e9969a",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2192,
+        "meshCount": 13
+      }
+    },
+    {
+      "index": 37,
+      "empty": false,
+      "inputSha256": "8fd93f39b33a44752f470f1af1f0508eeedae3ff260ab444c7005c16978852e0",
+      "nativeCaptureSha256": "9863cd06ceea6577c52a0ae7104473f442f9d476193522a16a75cc6925b8b1fe",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2188,
+        "meshCount": 13
+      }
+    },
+    {
+      "index": 38,
+      "empty": false,
+      "inputSha256": "0672a4555a45cc1caee859737cabcfa06eb5a4cfb049d089c545d5e14d4a474a",
+      "nativeCaptureSha256": "2b8da4e0d82cb9e6b504270f03f47d4e1434aca0d78320f4f44ee715335c0228",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2188,
+        "meshCount": 13
+      }
+    },
+    {
+      "index": 39,
+      "empty": false,
+      "inputSha256": "dca14433032c364d5af1979fbc3561d09811eefce72c94f3d74205469e3bb802",
+      "nativeCaptureSha256": "cc76f38981fd67528716c830aa606e24ab8de3e8d5f0699f56097cdfe8f16444",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2380,
+        "meshCount": 14
+      }
+    },
+    {
+      "index": 40,
+      "empty": false,
+      "inputSha256": "3a1a5df3e904f23e5d4e03a184c130f48fe66220bfb91a374780209648f34512",
+      "nativeCaptureSha256": "562ca5ac8bd6794d060e3e28b0e5c6768d4dedcb58e2cdf76fa5e200995ed878",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2376,
+        "meshCount": 14
+      }
+    },
+    {
+      "index": 41,
+      "empty": false,
+      "inputSha256": "a791e191a3aeb19dc4cfa8c7f84bb843272dd2ec1e95ead9c263de76eafd7ee1",
+      "nativeCaptureSha256": "a84639c6482a79810aefc4a3554e014d3d0988f0385ba7edd70e44b06ad29555",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 2376,
+        "meshCount": 14
+      }
+    },
+    {
+      "index": 42,
+      "empty": false,
+      "inputSha256": "631ab7da2aa43cfd5de0fe8b4fc23e471d09b8d9f2ed549e9407be8961ae4ec8",
+      "nativeCaptureSha256": "35e30aa6a33d1b429985536a29bd4a34200c87452ebfbfdcf631855001e366e4",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 3012,
+        "meshCount": 15
+      }
+    },
+    {
+      "index": 43,
+      "empty": false,
+      "inputSha256": "012b72c5336aaa55b0759fb0b9a0192f52774a95474cbd1b61c490b93247f7d6",
+      "nativeCaptureSha256": "602d165ebb53c1d11b47deb6ddde584660c9c4ee5afe6e7f824b320602520614",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 3012,
+        "meshCount": 15
+      }
+    },
+    {
+      "index": 44,
+      "empty": false,
+      "inputSha256": "bddd0d82c351a86f2854c97bfdc21ef4bfbbc16437d93ee4fe37eb85baa729dc",
+      "nativeCaptureSha256": "602d165ebb53c1d11b47deb6ddde584660c9c4ee5afe6e7f824b320602520614",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 3648,
+        "meshCount": 16
+      }
+    },
+    {
+      "index": 45,
+      "empty": false,
+      "inputSha256": "83f0e8e7c009cc60c916a2461bf67cf8ea8f4acb588859bab663b4ceddfb6d94",
+      "nativeCaptureSha256": "fcf5ed860f24c044fb0f8588cf2b5e9b4b9c3c9942aef6a55469fee8599f25be",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 3648,
+        "meshCount": 16
+      }
+    },
+    {
+      "index": 46,
+      "empty": false,
+      "inputSha256": "98226dc352c3c521d3bb1b92c37436a94394cfe5ab0d1944009dd8767bdce7d2",
+      "nativeCaptureSha256": "fcf5ed860f24c044fb0f8588cf2b5e9b4b9c3c9942aef6a55469fee8599f25be",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 4284,
+        "meshCount": 17
+      }
+    },
+    {
+      "index": 47,
+      "empty": false,
+      "inputSha256": "64e1d959eec494bddd50bdf51fb57bc21f5752cb1343b9c92f74f12100b6b774",
+      "nativeCaptureSha256": "c370689401a5a9dedb77a3a3ee9f48f8757299fdb2b4501253e66590d9d6776b",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 4284,
+        "meshCount": 17
+      }
+    },
+    {
+      "index": 48,
+      "empty": false,
+      "inputSha256": "1056c7cd74465700863eead1f8c3f4451ce89770986f8f56b7541484620b6fb6",
+      "nativeCaptureSha256": "c370689401a5a9dedb77a3a3ee9f48f8757299fdb2b4501253e66590d9d6776b",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 4920,
+        "meshCount": 18
+      }
+    },
+    {
+      "index": 49,
+      "empty": false,
+      "inputSha256": "4b197767985b0648bffb3acdb4307ec81b1ed3b5264dbeb4a49d3012edeef65b",
+      "nativeCaptureSha256": "223e45ad2d477dcda329c4f2edbbcf8e4cc2ba3fdcd89c5a18796ff82a42b506",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 4920,
+        "meshCount": 18
+      }
+    },
+    {
+      "index": 50,
+      "empty": false,
+      "inputSha256": "df2e7f9d44983d30b66c7c357629e4257b0fb530651f9e590842b9d7fa39889c",
+      "nativeCaptureSha256": "7e406449e6554704a0be7c1d8e800acdd9737ffe50c6efb6023e931c8ce778af",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 5112,
+        "meshCount": 19
+      }
+    },
+    {
+      "index": 51,
+      "empty": false,
+      "inputSha256": "e6a5692bc6d9b5e2226fb65f61dbf4a9a2631f00a13b26744338ff57a145ee5f",
+      "nativeCaptureSha256": "705d60be3f45543aee2df05578c94694072a273011a7c92029b49f457172694b",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 5108,
+        "meshCount": 19
+      }
+    },
+    {
+      "index": 52,
+      "empty": false,
+      "inputSha256": "f2218b89f765fae9058b93fa118e280bb58d8851dbc7d985f34c1d0b1921e53f",
+      "nativeCaptureSha256": "588e04d340689e0eb26ccafc59016d24e690d760f0d71c6958febac444560966",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 5108,
+        "meshCount": 19
+      }
+    },
+    {
+      "index": 53,
+      "empty": false,
+      "inputSha256": "c024a1cb20a9c4ce818c3c0cf6901e0c16576c2a17f42e628cfa991d212a2976",
+      "nativeCaptureSha256": "6d75db5fabae69a3856fcfc5019615228cad1b23e080c828c470487a138c1b3a",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 5300,
+        "meshCount": 20
+      }
+    },
+    {
+      "index": 54,
+      "empty": false,
+      "inputSha256": "57121424eb2b6b4bcba64347d0c0e83764f069938d648fb7fb616e125a5dafa0",
+      "nativeCaptureSha256": "9f4205818a862e1be102500b1668afefcf7c63fb4a41be383844608a37f90f13",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 5296,
+        "meshCount": 20
+      }
+    },
+    {
+      "index": 55,
+      "empty": false,
+      "inputSha256": "1a9e05faf2c503fdb5fe79a73bba9a29c9d3abfce1bcab5e76357adb4d7e906c",
+      "nativeCaptureSha256": "7ff69fbf443fd4d19c0c956d3dd41d48d125b71b090a9290a6bfe33a3476462d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 5296,
+        "meshCount": 20
+      }
+    },
+    {
+      "index": 56,
+      "empty": false,
+      "inputSha256": "ca3d979d1db7890040022bfd3d9901e88629a7bba3be93e2a80c9a9dac9238b4",
+      "nativeCaptureSha256": "a3a0034793a7c6be2db0f2db527523493fe8e91ebe54550b892c3ef69f9c1038",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.8091869058868433
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 6832,
+        "meshCount": 21
+      }
+    },
+    {
+      "index": 57,
+      "empty": false,
+      "inputSha256": "526bf54e4bce8863b7682e1a5db4df44e09befdcd6a1014f96d276d19338ccfb",
+      "nativeCaptureSha256": "da9fab5bc0fe158922e48f322ce32f8a7be1111ad4eb270b0a1f00d3bcdbf3b3",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.8091869058868433
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 6832,
+        "meshCount": 21
+      }
+    },
+    {
+      "index": 58,
+      "empty": false,
+      "inputSha256": "a941f38b06d88d40f3e1449943fa380b7d6dd74a686b3bb1218504cfe1e2fe82",
+      "nativeCaptureSha256": "aea9d413548fe2fb463e2cb344a98873f4fdaa3da026e63647c98b3d8ab685ee",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 6832,
+        "meshCount": 21
+      }
+    },
+    {
+      "index": 59,
+      "empty": false,
+      "inputSha256": "e3b035f75ceae7afc8ea48971733b7b01472437b9fcf64d3a90d0433b17bff9b",
+      "nativeCaptureSha256": "06d7a589603f25a4f00ed9a095070304b41e9b310170d73114e7c910467b54f2",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 8368,
+        "meshCount": 22
+      }
+    },
+    {
+      "index": 60,
+      "empty": false,
+      "inputSha256": "b7205e2ff9a5295fa7bacfb0c7a3dfe7e77bf132f8ca6b36ebaf462595c3449a",
+      "nativeCaptureSha256": "6fc1e8cf14e24489feb6d54dade0e03d966d94b27bc7bb016fa66a83e45b0a91",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 8368,
+        "meshCount": 22
+      }
+    },
+    {
+      "index": 61,
+      "empty": false,
+      "inputSha256": "aa4e5303219d1741283298d06c4ac9eaea9101d656f518af8ec4eb959c124f58",
+      "nativeCaptureSha256": "fbd186b6c7b8349589d1e21673f22ec0cbdb20556b3824d879f752944ac54cfe",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 8368,
+        "meshCount": 22
+      }
+    },
+    {
+      "index": 62,
+      "empty": false,
+      "inputSha256": "44adfc87fe0b8c0e0d47387f00d29733f43be6ada8746dfac77041ef1269d432",
+      "nativeCaptureSha256": "5913013c896405b65215a435f3842f4c3ba3fe712d857a7b36d254ba8b311f0b",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 9904,
+        "meshCount": 23
+      }
+    },
+    {
+      "index": 63,
+      "empty": false,
+      "inputSha256": "ee81c57b3836f3bcab07ef6c697e44540d5d5e6867a877743ec0340d30e33a90",
+      "nativeCaptureSha256": "edd01c0d1759bda19d4fd33394efd2cc8565129f71ad829aeb366bdcddd3ef04",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 9904,
+        "meshCount": 23
+      }
+    },
+    {
+      "index": 64,
+      "empty": false,
+      "inputSha256": "0f6a014bfceaac9fc8dc7851992c9625721bc932a28c5e958515d45ec22e2900",
+      "nativeCaptureSha256": "b1d6b650e5b6c0253461b769a90832791407faacaea674f0b8bd72b51bf2e8a3",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 9904,
+        "meshCount": 23
+      }
+    },
+    {
+      "index": 65,
+      "empty": false,
+      "inputSha256": "a23ea41d107cd50f48de30f356c8bbd8bd1291850685a77edbab63992f6b00fd",
+      "nativeCaptureSha256": "f0cbf6f98fe535a190930490c2a863919f65147a4dc6bbae1e283085a4779d14",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 11440,
+        "meshCount": 24
+      }
+    },
+    {
+      "index": 66,
+      "empty": false,
+      "inputSha256": "66cbd73268d9f869e5326bdc4731944b3d9b001b49ad42954e390e4224879c2c",
+      "nativeCaptureSha256": "16463ceada57e85b8c18a7682ed18c4b4da8cca2f1eff6921ec59097abf2cda4",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 11440,
+        "meshCount": 24
+      }
+    },
+    {
+      "index": 67,
+      "empty": false,
+      "inputSha256": "ccae940c0fd323f4d124661ad23dde997671e7c1d4280aaf077a4fe293a5d88e",
+      "nativeCaptureSha256": "79b2f15ce618e06fea8fd2869c68e0456ab88a9a365184426d2d3ef51b82c392",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 11440,
+        "meshCount": 24
+      }
+    },
+    {
+      "index": 68,
+      "empty": false,
+      "inputSha256": "d22748869d86aee250085770e2282ab91db6fb409de8d614a08b1bbea442593f",
+      "nativeCaptureSha256": "5b83700611e27f6f6e968f531874334ca557f6b653a10eb8b93960503330f11c",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 11708,
+        "meshCount": 25
+      }
+    },
+    {
+      "index": 69,
+      "empty": false,
+      "inputSha256": "ea11412c2b0279638c264736ae4853dba66624dbce58131ebd744e0bce0877ac",
+      "nativeCaptureSha256": "6a7fd309ba701db9a499bf71af77cf6ae1df265a65c905a86c4737404d85690f",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 11708,
+        "meshCount": 25
+      }
+    },
+    {
+      "index": 70,
+      "empty": false,
+      "inputSha256": "f9094a2b11d854baab4fa307293fbe9f729dd35099c7ead46bccd40683ac9de7",
+      "nativeCaptureSha256": "6a7fd309ba701db9a499bf71af77cf6ae1df265a65c905a86c4737404d85690f",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 11976,
+        "meshCount": 26
+      }
+    },
+    {
+      "index": 71,
+      "empty": false,
+      "inputSha256": "9d3c1fe6b4b62ee86306075ecec381196e82cf4fefbc740b6786836cfbfea7c2",
+      "nativeCaptureSha256": "a1f80c9ce9cfb66907fa8feaf4293f5a6433f7320cc66937983a303c762a1edc",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 11976,
+        "meshCount": 26
+      }
+    },
+    {
+      "index": 72,
+      "empty": false,
+      "inputSha256": "151c33c29d412e216e3e3a50441b51ea02a07eb0473ca909d6510b9e9b0d75df",
+      "nativeCaptureSha256": "a1f80c9ce9cfb66907fa8feaf4293f5a6433f7320cc66937983a303c762a1edc",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 12244,
+        "meshCount": 27
+      }
+    },
+    {
+      "index": 73,
+      "empty": false,
+      "inputSha256": "44e577519b2285b5660ca13e04b9c717a7bd60c0ec45b111dcbfd23fd225e3e0",
+      "nativeCaptureSha256": "c8552446e209f5c19e710bd1ad0cc6221289a36ee8fd6f0eff60582a19dbf5c4",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 12244,
+        "meshCount": 27
+      }
+    },
+    {
+      "index": 74,
+      "empty": false,
+      "inputSha256": "914335572c765b5111a13d5a99a16ce891aa76acb21dfdca193eba00077c0e06",
+      "nativeCaptureSha256": "c8552446e209f5c19e710bd1ad0cc6221289a36ee8fd6f0eff60582a19dbf5c4",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 12512,
+        "meshCount": 28
+      }
+    },
+    {
+      "index": 75,
+      "empty": false,
+      "inputSha256": "e6dc53782584083a7002ab26d6d0843721a95e1a72870dc4cf589848957a22f5",
+      "nativeCaptureSha256": "255b5ef5d66c0f33637911a940187867c19e02012092ba8f6c6b4daed3a580b7",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 12512,
+        "meshCount": 28
+      }
+    },
+    {
+      "index": 76,
+      "empty": false,
+      "inputSha256": "38d4a67a07d054ea77bac2c75615557921bf15725037a766163125d2b257ba0b",
+      "nativeCaptureSha256": "255b5ef5d66c0f33637911a940187867c19e02012092ba8f6c6b4daed3a580b7",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 12780,
+        "meshCount": 29
+      }
+    },
+    {
+      "index": 77,
+      "empty": false,
+      "inputSha256": "560187c77a3bd81ea9cd7ee48ea1a63597bd6c71bd916850bd89ed32c87b7dd5",
+      "nativeCaptureSha256": "25629d83008bf634b1006378d8dfdc413cc944f5a078a948a98b24fa972278e4",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 12780,
+        "meshCount": 29
+      }
+    },
+    {
+      "index": 78,
+      "empty": false,
+      "inputSha256": "11a334374384c9931bfdeba7be47c53af973a24fec7f070929247e3d19e12010",
+      "nativeCaptureSha256": "25629d83008bf634b1006378d8dfdc413cc944f5a078a948a98b24fa972278e4",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 13048,
+        "meshCount": 30
+      }
+    },
+    {
+      "index": 79,
+      "empty": false,
+      "inputSha256": "92c94a5f6b88375f1eece2be502807ab6f364029cbff39870c3ab30bd521e650",
+      "nativeCaptureSha256": "8ebd283acdc2b72bd745880781fffc789a05b051ad711e665ad30b0aa2177c2d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 13048,
+        "meshCount": 30
+      }
+    },
+    {
+      "index": 80,
+      "empty": false,
+      "inputSha256": "676c71b210ce86f51f100f4752feb9b2ba0ae4ed5e2e6f1bf4d9ce716a910f8a",
+      "nativeCaptureSha256": "8ebd283acdc2b72bd745880781fffc789a05b051ad711e665ad30b0aa2177c2d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 13316,
+        "meshCount": 31
+      }
+    },
+    {
+      "index": 81,
+      "empty": false,
+      "inputSha256": "484a76ca1e8a6770dc9c8da3ad967fd774e543b234a3390f2bd4a706e13b2b7d",
+      "nativeCaptureSha256": "b43eb546d098385768a00b2969689f75db5eea6dfc2454ff3e5a21104d2738db",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 13316,
+        "meshCount": 31
+      }
+    },
+    {
+      "index": 82,
+      "empty": false,
+      "inputSha256": "1fc1a54d6296c581c926e531180920660f79c52ed6a2afdac5ba59d0535d0680",
+      "nativeCaptureSha256": "b43eb546d098385768a00b2969689f75db5eea6dfc2454ff3e5a21104d2738db",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 13584,
+        "meshCount": 32
+      }
+    },
+    {
+      "index": 83,
+      "empty": false,
+      "inputSha256": "c9347a4c94e2bef7e335f49a2ad26084117af6bf0ebf9c69eea2bbb67c18f65c",
+      "nativeCaptureSha256": "ffc1e2d8de8c90d00788fbe16e89474b776112e0eeb883e59efa477219209c4d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 13584,
+        "meshCount": 32
+      }
+    },
+    {
+      "index": 84,
+      "empty": false,
+      "inputSha256": "cca74ef2da7fa8d70495ae9197dcd29ed303b50dacee09ceb5c287ad2ed445f6",
+      "nativeCaptureSha256": "ffc1e2d8de8c90d00788fbe16e89474b776112e0eeb883e59efa477219209c4d",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 13852,
+        "meshCount": 33
+      }
+    },
+    {
+      "index": 85,
+      "empty": false,
+      "inputSha256": "258e9f66448e0eed3cf44dd2323377e9287e22636393286986dad070bf0f1d5d",
+      "nativeCaptureSha256": "b420adcab17a83611c98d159836a32e4cdc694ee31bc15f385b6be39d38ee9a5",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 13852,
+        "meshCount": 33
+      }
+    },
+    {
+      "index": 86,
+      "empty": false,
+      "inputSha256": "c1e04d0df474365b5f3aa67023b062caa9f7e246591456702870685ee127deeb",
+      "nativeCaptureSha256": "b420adcab17a83611c98d159836a32e4cdc694ee31bc15f385b6be39d38ee9a5",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14120,
+        "meshCount": 34
+      }
+    },
+    {
+      "index": 87,
+      "empty": false,
+      "inputSha256": "225b3887d41178724c757096927e0264a27418e430b75a18e2b614844cec7f07",
+      "nativeCaptureSha256": "f477a64db5ab712f0c57e78dbd51bc1be96b1b5934f4a6333de560379124ca30",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14120,
+        "meshCount": 34
+      }
+    },
+    {
+      "index": 88,
+      "empty": false,
+      "inputSha256": "8d10f592922c6a0ec91871bc50a24d69dbaaf692a4b3702f2ad4d7e6dffa7615",
+      "nativeCaptureSha256": "f477a64db5ab712f0c57e78dbd51bc1be96b1b5934f4a6333de560379124ca30",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14388,
+        "meshCount": 35
+      }
+    },
+    {
+      "index": 89,
+      "empty": false,
+      "inputSha256": "3ff1133ab96996c284de52ffee25442f3ee188f5b69c943544831af7d41ebf9b",
+      "nativeCaptureSha256": "9a6c74af6f359daa1ad599a98fd50ee03d4457efe8585e888ae6e1e66fadf784",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14388,
+        "meshCount": 35
+      }
+    },
+    {
+      "index": 90,
+      "empty": false,
+      "inputSha256": "e174866c2447b2b763630716aae4e64d28a3ecfc19494d4fa0db4815f8149ac7",
+      "nativeCaptureSha256": "9a6c74af6f359daa1ad599a98fd50ee03d4457efe8585e888ae6e1e66fadf784",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14656,
+        "meshCount": 36
+      }
+    },
+    {
+      "index": 91,
+      "empty": false,
+      "inputSha256": "b0558570e76e1f0e1537e22c6066a0c8214f80b8d4b002c6c62d8dea17eca087",
+      "nativeCaptureSha256": "4c705e94ebd2c131a86676e03deea1ff74ac51e594710d6cd0f206c8eb47e9a0",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14656,
+        "meshCount": 36
+      }
+    },
+    {
+      "index": 92,
+      "empty": false,
+      "inputSha256": "733eeb22cd72bb903d606cb1408f20cc3a3a57f995253fe14833cb3ffe4349f8",
+      "nativeCaptureSha256": "6dd0fb4597f2c365e68d4e82ba3729ef3e0e07c94327c636fee7632eb21e1b09",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14848,
+        "meshCount": 37
+      }
+    },
+    {
+      "index": 93,
+      "empty": false,
+      "inputSha256": "cb03247c0dfb28110bbc6a2abd4983f1b8fc2cb6aed0435d1a0f78ffb5977268",
+      "nativeCaptureSha256": "f533c42e61e6fa65030f4186a4045f2e1e8a388d8ed9bc28c7df70a730a0e66a",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14844,
+        "meshCount": 37
+      }
+    },
+    {
+      "index": 94,
+      "empty": false,
+      "inputSha256": "2b2e36ab5657aac4f4946c4520b0b8ba76b1b127a94a77aecb79b7ad8695b3d2",
+      "nativeCaptureSha256": "86856934097d5b7df93f633bec6ad3bb1c1f524c4b5bf3bead3627243ed146d1",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 14844,
+        "meshCount": 37
+      }
+    },
+    {
+      "index": 95,
+      "empty": false,
+      "inputSha256": "607d030f7dbb234f93034a5856944227399e30cac076ed31a9dc20736cbabd6b",
+      "nativeCaptureSha256": "8e3e04254fbc5e0dfb3773af58ce80b1c964e5488bb06919d3deb7f67586b343",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15036,
+        "meshCount": 38
+      }
+    },
+    {
+      "index": 96,
+      "empty": false,
+      "inputSha256": "e727e1f9bf2db22e9569e2a46ee69d0ccef4ae6ea4913a79b178dca16ea8e1a6",
+      "nativeCaptureSha256": "ed1accdabc3be9ddef87b282bc9e26f100e510b4e6a590f55c3bbaaaa68e85e1",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15032,
+        "meshCount": 38
+      }
+    },
+    {
+      "index": 97,
+      "empty": false,
+      "inputSha256": "1a2704e62a16045fd3677d51678a69a189d94b7a4c46a3121dfb8d2e8c6c1d54",
+      "nativeCaptureSha256": "d860eca5b6ebe9d36c6add739f32194189b24ea32178bd742c53b4cd4f23fed0",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15032,
+        "meshCount": 38
+      }
+    },
+    {
+      "index": 98,
+      "empty": false,
+      "inputSha256": "136f9fbaea75ea42dea98e8721c8fa1227dcd74ad807223f19466117c7413791",
+      "nativeCaptureSha256": "8ac6cc34e7eb38616c350bab0f3b40d637090a36bb1453f0b3179556a55623bc",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15160,
+        "meshCount": 39
+      }
+    },
+    {
+      "index": 99,
+      "empty": false,
+      "inputSha256": "7013e91a61222530f5ede3eeecc4b7f170c3707644980346a2a64a24a43a97bc",
+      "nativeCaptureSha256": "3cf9fd9f8d953feb0c359804aa4f2f08146bf56016aaa3a3dea6e521c25710ff",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15156,
+        "meshCount": 39
+      }
+    },
+    {
+      "index": 100,
+      "empty": false,
+      "inputSha256": "0e6319c54375f36f5f489d94167389e1a9827a96e30f414e60b4de851ce08528",
+      "nativeCaptureSha256": "efb1a5434eac4bede59d5a313d92b310364a24b4695fd704237969b490285285",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15156,
+        "meshCount": 39
+      }
+    },
+    {
+      "index": 101,
+      "empty": false,
+      "inputSha256": "aa761cf73aeb788cb39a5508357402fa1d14bd70f105de82c24e57b88c49bfd2",
+      "nativeCaptureSha256": "413c10cd0e4a2ebb39f3bc560635e0697284b4145dbba8853fd7be179c0b61e2",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15284,
+        "meshCount": 40
+      }
+    },
+    {
+      "index": 102,
+      "empty": false,
+      "inputSha256": "6c9ae3c866f05e2361ce68e8ab77814e1b8e495d5fa6909ffecaeead42c06224",
+      "nativeCaptureSha256": "754b8b9ebcaddef8a1e31dc0022b9000eaefc15bef2db1211e444c289fe18747",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15280,
+        "meshCount": 40
+      }
+    },
+    {
+      "index": 103,
+      "empty": false,
+      "inputSha256": "78c53c5cfccdd709b6d1b63366170e208dc16da7d9223e43cf04c0a2e8243f59",
+      "nativeCaptureSha256": "fae1664c9f8155a220891b6b3bfa45addf419e1b192bbdd6b4fe5258dc8921c0",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15280,
+        "meshCount": 40
+      }
+    },
+    {
+      "index": 104,
+      "empty": false,
+      "inputSha256": "cd36448783791154293a308c88274416c72a3b7924abb621bfc95965f44a2ea5",
+      "nativeCaptureSha256": "ac557ca408884b28332d5aaf43b50795897fa3d07ad815a4d2be8e148470e669",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15292,
+        "meshCount": 41
+      }
+    },
+    {
+      "index": 105,
+      "empty": false,
+      "inputSha256": "2a804b28b652f11368be24b99640b970505d60622e1eb3564d7bcb5224826f41",
+      "nativeCaptureSha256": "a8eba60a34e42e25481b661e5042197ab3c59934f9bcb433bc9a01f862bfe7fb",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15292,
+        "meshCount": 41
+      }
+    },
+    {
+      "index": 106,
+      "empty": false,
+      "inputSha256": "c8dd87fe860a30ee1dd538ee204e395161eec92c13151f3b7ee4263cabf1de31",
+      "nativeCaptureSha256": "f2ba2be02b91b6b4c9f1295524c08db2ecc11f0483d82745c7f1b777219425a8",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15388,
+        "meshCount": 41
+      }
+    },
+    {
+      "index": 107,
+      "empty": false,
+      "inputSha256": "87cb3da95ec2bd32b662f95352b604f7a5e58cd56748af5a1ccf9758696439f1",
+      "nativeCaptureSha256": "8723a815a3591d5a58820758b5378421a496e2a36d01e1b84507b698e0e6e6cd",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15388,
+        "meshCount": 41
+      }
+    },
+    {
+      "index": 108,
+      "empty": false,
+      "inputSha256": "55a5453e505b5e8c85fb922e04e93c003619822cdf669df45308c702a08c0ec2",
+      "nativeCaptureSha256": "467045e73da9e58ebd6c8ffc526fb2d0900db817c5729c8de4d5539bd5951a0c",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15400,
+        "meshCount": 42
+      }
+    },
+    {
+      "index": 109,
+      "empty": false,
+      "inputSha256": "0461cfb3b42494d3031d408927b353a3ebd3da6f431d39a73800129c0776988b",
+      "nativeCaptureSha256": "da0dda613b4eb805b450c66a7abec6e88035603970b0a081adb5b5e24f52ace6",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15400,
+        "meshCount": 42
+      }
+    },
+    {
+      "index": 110,
+      "empty": false,
+      "inputSha256": "cf51a42dc385e9ef30f6c7f92bb8682ae21dabac6f15263adbb1c1bb8972f7dd",
+      "nativeCaptureSha256": "21de98f8c47a5650d2504d3b4bfc2ffecbcfc7865602b1b05ac9919b772fdfb2",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15496,
+        "meshCount": 42
+      }
+    },
+    {
+      "index": 111,
+      "empty": false,
+      "inputSha256": "c66036df638ef0c8ba79f72d93315546b68e2fea8b95aa1bcf42c037c4fe086f",
+      "nativeCaptureSha256": "94ccf870b25f2e511eb103d4a0885546212fee5a4e91f16770d0973c86dc922a",
+      "camera": {
+        "projection": "orthographic",
+        "eye": [
+          -0.16674522974476058,
+          0.33671899305548547,
+          -0.6492309175317665
+        ],
+        "target": [
+          0,
+          0.2300020460188389,
+          0.01775000144727528
+        ],
+        "up": [
+          0.03720155699912141,
+          0.9881663577891625,
+          0.14880622799648563
+        ],
+        "fov": 42,
+        "orthoHeight": 0.6473495247094746
+      },
+      "nativeTriangleInventoryMatchesReplay": true,
+      "geometry": {
+        "triangles": 15496,
+        "meshCount": 42
+      }
+    }
+  ]
+}
