@@ -12,6 +12,10 @@ export function projectedAnchorGrid(rect,width,height,includeEdges=false){
   // the central 5x5 grid. Keep that search first, then extend to 1% insets.
   const fine=Array.from({length:15},(_,i)=>.01+i*.07);
   pairs.push(...fine.flatMap(x=>fine.map(y=>[x,y])).sort(centerFirst));
+  // A narrow oblique trim can pass between every grid sample. Keep the
+  // existing hits first, then follow both diagonals of its projected box.
+  const diagonal=Array.from({length:63},(_,i)=>(i+1)/64);
+  pairs.push(...diagonal.flatMap(x=>[[x,x],[x,1-x]]).sort(centerFirst));
  }
  const seen=new Set(),out=[];
  for(const [u,v] of pairs){

@@ -258,6 +258,9 @@ N19_TEACHING_RANGES={(179,181):(180,181),(253,254):(254,254),(584,586):(585,585)
 def _registered_chapter_view(proof,start,end,center):
  """Return a cut only for its original mesh and complete semantic chapter."""
  key=(proof.get('scene'),proof['glbSha256'],start,end)
+ if key[:2]==('n19',N19_BOOKSHOP_GLB) and (start,end) in ((8,105),(182,252)):
+  return ({'policy':'n19-original-pixels-v1','start':start,'end':end},[],
+          'registered pixel-center anchors with original cameras and schedule')
  if key==('n19',N19_BOOKSHOP_GLB,587,653):
   # The liquid is enclosed by the cup. Keep the cup shot through that step.
   return ({'policy':'n19-reading-corner-v1','start':start,'end':end,
@@ -279,7 +282,7 @@ def _registered_chapter_view(proof,start,end,center):
   if start==584:cut['fullframeTeachingSteps']=[584]
   return (cut,[],'registered bookshop teaching rail with original cameras and schedule')
  if key==('n19',N19_BOOKSHOP_GLB,255,544):
-  return ({'policy':'n19-side-bookcase-v1','start':421,'end':end},
+  return ({'policy':'n19-side-bookcase-v2','start':start,'cameraStart':421,'end':end},
           [(end,[1.55,2.5,1.75],[-2.5,1.36,.2])],'registered side-bookcase cut with full native prefix')
  if key==('n19',N19_BOOKSHOP_GLB,545,583):
   return ({'policy':'n19-trial-table-v1','start':545,'end':583,'ranges':[[545,561],[583,583]]},
@@ -370,7 +373,7 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
   cut,shots,description=view
   poses={}
   for i in range(cut['start'],cut['end']+1):
-   if not shots or not (chapter_view_step(cut,i) or i==cut.get('enclosed',{}).get('step')):continue
+   if not shots or i<cut.get('cameraStart',cut['start']) or not (chapter_view_step(cut,i) or i==cut.get('enclosed',{}).get('step')):continue
    eye,target=next((e,t) for last,e,t in shots if i<=last)
    delta=_sub(eye,target);back=_unit(delta)
    yaw=math.degrees(math.atan2(delta[0],delta[2])-math.atan2(origin[0],origin[2]))
@@ -431,6 +434,11 @@ def _verify_span_plan(spec,plan,glb,proof):
   return type(a) is type(b) and a==b
  if 'visibilityClose' in expected and not evidence_equal(plan.get('visibilityClose'),expected['visibilityClose']):
   raise ValueError('terminal close visibility evidence mismatch')
+ # Archived side-bookcase plans proved only the original side shot. Both
+ # versions share identical camera rows; never upgrade old evidence implicitly.
+ archived_side={'policy':'n19-side-bookcase-v1','start':421,'end':544}
+ if expected.get('chapterView',{}).get('policy')=='n19-side-bookcase-v2' and plan.get('chapterView')==archived_side:
+  expected['chapterView']=archived_side
  if 'chapterView' in plan and ('chapterView' not in expected or not evidence_equal(plan['chapterView'],expected['chapterView'])):
   raise ValueError('chapter view evidence mismatch')
  for a,b in zip(plan['frames'],expected['frames']):

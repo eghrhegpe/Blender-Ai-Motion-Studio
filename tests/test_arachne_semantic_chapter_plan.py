@@ -205,6 +205,30 @@ class SemanticChapterTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_teaching_plan(spec,cut,glb,proof)
 
+    def test_pixel_only_chapters_preserve_every_camera_and_frame(self):
+        for start,end in ((8,105),(182,252)):
+            cells=[([.02,.02,.02],[(i%20)*.03,1+(i//20)*.03,.2],
+                    1 if i<start else 2,'wood') for i in range(1,end+1)]
+            spec,glb,proof=cells_fixture(cells,context=start-1)
+            spec['scene']=proof['scene']='n19'
+            def build():
+                return make_span(spec,glb,proof,start,end,fps=2,semantic_policy=SEMANTIC_POLICY)
+            original=build()
+            self.assertNotIn('chapterView',original)
+            with patch('arachne_director_plan.N19_BOOKSHOP_GLB',proof['glbSha256']):
+                cut=build()
+                self.assertEqual(cut['chapterView'],{'policy':'n19-original-pixels-v1','start':start,'end':end})
+                self.assertEqual(cut['frames'],original['frames'])
+                self.assertEqual(cut['sourceGroup'],original['sourceGroup'])
+                for p in (cut,original):verify_teaching_plan(spec,p,glb,proof)
+                for mutate in (lambda p:p['chapterView'].update(start=start+1),
+                               lambda p:p['chapterView'].update(cameraStart=start),
+                               lambda p:p['chapterView'].update(policy='n19-side-bookcase-v1'),
+                               lambda p:p.pop('chapterView')):
+                    altered=copy.deepcopy(cut)
+                    mutate(altered)
+                    with self.assertRaises(ValueError):verify_teaching_plan(spec,altered,glb,proof)
+
     def test_side_bookcase_is_geometry_bound_and_preserves_schedule(self):
         cells=[([.02,.02,.02],[-2.5+(i%20)*.03,1+(i//20)*.03,.2],1 if i<254 else 2,'wood')
                for i in range(544)]
@@ -216,7 +240,12 @@ class SemanticChapterTests(unittest.TestCase):
         self.assertNotIn('chapterView',original)
         with patch('arachne_director_plan.N19_BOOKSHOP_GLB',proof['glbSha256']):
             cut=build()
-            self.assertEqual(cut['chapterView'],{'policy':'n19-side-bookcase-v1','start':421,'end':544})
+            self.assertEqual(cut['chapterView'],{'policy':'n19-side-bookcase-v2','start':255,'cameraStart':421,'end':544})
+            archived=copy.deepcopy(cut)
+            archived['chapterView']={'policy':'n19-side-bookcase-v1','start':421,'end':544}
+            verify_teaching_plan(spec,archived,glb,proof)
+            archived['chapterView']['start']=255
+            with self.assertRaises(ValueError):verify_teaching_plan(spec,archived,glb,proof)
             self.assertEqual(original['sourceGroup'],cut['sourceGroup'])
             for old,new in zip(original['frames'],cut['frames'],strict=True):
                 if old['sourceStep']<421:self.assertEqual(old,new)
@@ -227,6 +256,7 @@ class SemanticChapterTests(unittest.TestCase):
                         self.assertEqual(new[key],old[key])
             for p in (cut,original):verify_teaching_plan(spec,p,glb,proof)
             for mutate in (lambda p:p['chapterView'].update(start=422),lambda p:p.pop('chapterView'),
+                           lambda p:p['chapterView'].update(cameraStart=420),
                            lambda p:p['frames'][-1]['camera']['eye'].__setitem__(0,3)):
                 altered=copy.deepcopy(cut);mutate(altered)
                 with self.assertRaises(ValueError):verify_teaching_plan(spec,altered,glb,proof)

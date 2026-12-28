@@ -216,6 +216,22 @@ test('ordinary projected-grid fallback preserves its alpha-1 gate', async () => 
   });
 });
 
+test('pixel evidence covers unmodified orbits as well as the later side shot', async () => {
+  for (const cut of [
+    {policy:'n19-original-pixels-v1',start:8,end:105},
+    {policy:'n19-original-pixels-v1',start:182,end:252},
+    {policy:'n19-side-bookcase-v2',start:255,cameraStart:421,end:544},
+  ]) {
+    for (const step of [cut.start,cut.end,...(cut.cameraStart?[420,421]:[])]) {
+      const f=load({cut});
+      assert.equal((await f.run(step)).anchorMethod,'chapter-view-pixel-first-hit-v1');
+      assert.deepEqual(f.calls.grid,[[720,true]]);
+      await assert.rejects(load({cut,alpha:249}).run(step),/Missing native chapter-view pixel hit/);
+    }
+    assert.equal((await load({cut}).run(cut.start-1)).anchorMethod,'legacy-first-hit');
+  }
+});
+
 test('side-bookcase range and non-representative frames keep existing behavior', async () => {
   const side = { policy: 'n19-side-bookcase-v1', start: 421, end: 544 };
   for (const step of [421, 544]) {

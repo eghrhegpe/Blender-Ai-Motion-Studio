@@ -9,6 +9,14 @@ test('5x5 pixel centers deterministic, duplicate-free, safety bounds',()=>{
  assert.deepEqual(projectedAnchorGrid([20,0,100,79],1280,720),[]);
  assert.equal(projectedAnchorGrid([100,200,100.1,200.1],1280,720).length,1);
 });
+test('oblique trim extends the edge grid without changing its first candidates',()=>{
+ const rect=[806.70,405.12,863.72,504.68]; // N19 cabinet trim at step 250
+ const fine=projectedAnchorGrid(rect,1280,720,true);
+ const index=fine.findIndex(([x,y])=>x===822.5&&y===433.5);
+ assert(index>=250&&index<250+2*63);
+ assert.deepEqual(fine.slice(0,25),projectedAnchorGrid(rect,1280,720));
+ assert.equal(new Set(fine.map(String)).size,fine.length);
+});
 function fixture(behavior){
  const target={material:{opacity:1,transparent:false}},blocker={material:{opacity:1,transparent:false}};
  const camera={},meshes=[blocker,target],calls=[];
@@ -32,7 +40,7 @@ test('side view extends the original grid only for exposed edge pixels',()=>{
  const rect=[100,200,400,500],coarse=projectedAnchorGrid(rect,1280,720);
  const fine=projectedAnchorGrid(rect,1280,720,true);
  assert.deepEqual(fine.slice(0,25),coarse);
- assert(fine.length>25&&fine.length<=250);
+ assert(fine.length>250&&fine.length<=250+2*63);
  assert.equal(new Set(fine.map(String)).size,fine.length);
  const edge=([x])=>x<110;
  const exposed=({target,blocker,point,v})=>edge([(v.x+1)*640])?[{object:target,point:point(v.x,v.y)}]:[{object:blocker}];
