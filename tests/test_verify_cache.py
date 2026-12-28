@@ -109,6 +109,18 @@ class ContentKeyTest(unittest.TestCase):
             vc.content_key(self.dir / "script.py", self.dir / "input", self.dir / "render",
                            self.dir / "missing-v8")
 
+    def test_linked_input_root_is_rejected(self):
+        if os.name != "nt" or not hasattr(Path, "is_junction"):
+            self.skipTest("directory junctions are Windows-only")
+        link = self.dir.parent / "linked-input"
+        made = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(self.dir / "input")],
+                              capture_output=True)
+        if made.returncode != 0 or not link.is_junction():
+            self.skipTest("cannot create a directory junction")
+        self.addCleanup(lambda: link.rmdir() if link.exists() else None)
+        with self.assertRaises(ValueError):
+            vc.content_key(self.dir / "script.py", link, self.dir / "render")
+
     def test_module_runs_without_site_packages_or_project_imports(self):
         code = ("import sys; sys.path.insert(0, sys.argv[1]); import verify_cache as v; "
                 "print(v.content_key(sys.argv[2], sys.argv[3], sys.argv[4]))")
@@ -198,6 +210,29 @@ class EvidenceCacheTest(unittest.TestCase):
         self.assertIsNotNone(vc.reuse(self.cache, self.KEY, dest))
         self.assertFalse((dest / "old").exists())
         self.assertEqual(self.files(dest), self.files(self.evidence))
+
+    def test_absolute_manifest_path_inside_entry_is_rejected(self):
+        folder = make_evidence(self.root / "absolute")
+        files = sorted(p for p in folder.rglob("*") if p.is_file() and p.name != vc.SUMS)
+        (folder / vc.SUMS).write_text(
+            "".join(f"{sha(p)}  {p.resolve().as_posix()}\n" for p in files), encoding="utf-8")
+        self.assertFalse(vc.store(self.cache, self.KEY, folder))
+        self.assertFalse((self.cache / self.KEY).exists())
+
+    def test_junction_in_cache_entry_blocks_reuse(self):
+        if os.name != "nt" or not hasattr(Path, "is_junction"):
+            self.skipTest("directory junctions are Windows-only")
+        vc.store(self.cache, self.KEY, self.evidence)
+        entry = self.cache / self.KEY
+        link = entry / "alias"
+        made = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(entry / "samples")],
+                              capture_output=True)
+        if made.returncode != 0 or not link.is_junction():
+            self.skipTest("cannot create a directory junction")
+        self.addCleanup(lambda: link.rmdir() if link.exists() else None)
+        dest = self.root / "dest"
+        self.assertIsNone(vc.reuse(self.cache, self.KEY, dest))
+        self.assertFalse(dest.exists())
 
     def test_keys_are_isolated(self):
         vc.store(self.cache, self.KEY, self.evidence)

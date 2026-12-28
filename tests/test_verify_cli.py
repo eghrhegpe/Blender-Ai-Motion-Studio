@@ -114,6 +114,9 @@ digest = hashlib.sha256((out/'preview-proof.json').read_bytes()).hexdigest()
         (self.root / "render/n19/bad").touch()
         self.invoke(*args, "--chapters", ok=False)
         report = json.loads((self.out / "latest.json").read_text())
+        self.assertEqual(report["previews"], dict(passed=1, failed=["L3-preview-n19"], hits=1, misses=1))
+        self.assertIn("Failed previews: L3-preview-n19",
+                      (self.out / "latest.md").read_text(encoding="utf-8"))
         self.assertEqual(calls.read_text().splitlines(), ["n19", "n20", "n19"])
         self.assertEqual(report["results"][1]["cache"], "hit")
         frame = self.root / report["results"][0]["frames"][0]

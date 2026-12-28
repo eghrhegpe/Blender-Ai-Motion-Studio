@@ -43,6 +43,13 @@ class ChapterVerificationTest(unittest.TestCase):
         self.assertEqual(vc.chapters(["n21", "n19", "n21"], self.root, self.render), ["n21", "n19"])
         self.assertEqual(vc.chapters("n20, n19", self.root, self.render), ["n20", "n19"])
 
+    def test_chapter_output_paths_cannot_alias_on_windows(self):
+        self.prepare("n19")
+        with self.assertRaisesRegex(vc.ChapterError, "conflicting"):
+            vc.chapters(["n19", "N19"], self.root, self.render)
+        with self.assertRaisesRegex(vc.ChapterError, "invalid"):
+            vc.chapters(["n19."], self.root, self.render)
+
     def test_missing_explicit_chapter_is_refused(self):
         self.prepare("n19")
         with self.assertRaisesRegex(vc.ChapterError, "n99.*missing"):
@@ -67,6 +74,13 @@ class ChapterVerificationTest(unittest.TestCase):
         self.prepare("n20", manifest={"status": "passed"})
         with self.assertRaisesRegex(vc.ChapterError, "n20.*cameraPlanSHA256"):
             vc.verify_chapter("n20", self.root, self.render)
+
+    def test_pinned_digest_must_be_exactly_64_hex_chars(self):
+        good = hashlib.sha256(b'{"frames": []}\n').hexdigest()
+        for digest in (good + "\n", good + "\r\n"):
+            self.prepare("n20", manifest={"cameraPlanSHA256": digest})
+            with self.assertRaisesRegex(vc.ChapterError, "n20.*lacks a valid cameraPlanSHA256"):
+                vc.verify_chapter("n20", self.root, self.render)
 
     def test_bad_json_unsafe_names_and_empty_selection_are_refused(self):
         (self.root / "n19").mkdir()

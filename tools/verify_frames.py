@@ -3,6 +3,7 @@
 Preview messages ("output frame 12", "at frame 12") report the 0-based output
 frame, while rendered files are 1-based: frames/000013.png.
 """
+from itertools import islice
 from pathlib import Path
 import re
 import shutil
@@ -10,22 +11,21 @@ import shutil
 MAX_FRAMES = 5
 DEFAULT_LIMIT = 3
 _LOG_TAIL_BYTES = 256 * 1024
-_PATTERN = re.compile(r"(?:output frame |at frame |outputFrame[\"']?\s*[:=]\s*)(\d{1,9})\b")
+_PATTERN = re.compile(r"\b(?:output frame |at frame |outputFrame[\"']?\s*[:=]\s*)(\d{1,9})\b")
+
+
+def _indices(text):
+    found = set()
+    for match in _PATTERN.finditer(text or ""):
+        index = int(match.group(1))
+        if index not in found:
+            found.add(index)
+            yield index
 
 
 def frame_indices(text, limit=DEFAULT_LIMIT):
     """Unique 0-based output frame indices reported in a preview log, in order."""
-    cap = max(0, min(int(limit), MAX_FRAMES))
-    if not cap:
-        return []
-    found = []
-    for match in _PATTERN.finditer(text or ""):
-        index = int(match.group(1))
-        if index not in found:
-            found.append(index)
-            if len(found) >= cap:
-                break
-    return found
+    return list(islice(_indices(text), max(0, min(int(limit), MAX_FRAMES))))
 
 
 def frame_png(render_dir, output_frame):
@@ -54,7 +54,10 @@ def collect_failed_frames(log_path, render_dir, dest_dir, limit=DEFAULT_LIMIT):
     except OSError:
         return []
     copied = []
-    for index in frame_indices(text, limit):
+    cap = max(0, min(int(limit), MAX_FRAMES))
+    for index in _indices(text):
+        if len(copied) >= cap:
+            break
         png = frame_png(render_dir, index)
         if png is None:
             continue

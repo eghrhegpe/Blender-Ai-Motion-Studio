@@ -32,7 +32,9 @@ def plan(a, evidence):
         yield Task("changed", ["run_tests.py", "--changed", a.changed], receipt="runner")
         return
     if a.all or a.tier == "L0":
-        yield Task("L0-syntax", ["-m", "compileall", "-q", "tools/verify.py", "run_tests.py",
+        helpers = sorted(p.name for p in (ROOT / "tools").glob("verify_*.py"))
+        yield Task("L0-syntax", ["-m", "compileall", "-q", "tools/verify.py",
+                                 *("tools/" + name for name in helpers), "run_tests.py",
                                  "engine", "scripts", "tests"])
         yield Task("L0-contract", ["-m", "unittest", "tests.test_expect_contract",
                                    "tests.test_assembly_contract"])
@@ -179,6 +181,17 @@ def publish(run, rows, tasks, commands):
         dump(run / (category + "-results.json"),
              [r for t, r in zip(tasks, rows) if category in t.categories])
     lines = [f"# {status.upper()} · {run.name}", "", f"Directory: {run.relative_to(ROOT)}"]
+    previews = [r for t, r in zip(tasks, rows) if t.receipt == "preview"]
+    if previews:
+        failed = [r["name"] for r in previews if r["status"] == "fail"]
+        hits = sum(r.get("cache") == "hit" for r in previews)
+        misses = sum(r.get("cache") == "miss" for r in previews)
+        passed = sum(r["status"] == "pass" for r in previews)
+        report["previews"] = dict(passed=passed, failed=failed, hits=hits, misses=misses)
+        lines.extend(["", f"Previews: {passed}/{len(previews)} passed · cache hits: {hits} · misses: {misses}"])
+        if failed:
+            lines.append("Failed previews: " + ", ".join(failed))
+        lines.append("")
     for r in rows:
         lines.append(f"- {r['name']} **{r['status']}** {r['seconds']}s — {r['log']}")
         if r.get("cache"):

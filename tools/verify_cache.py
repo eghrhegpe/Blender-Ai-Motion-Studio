@@ -28,13 +28,19 @@ def _file_digest(path):
     return digest.hexdigest()
 
 
+def _linked(path):
+    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+
+
 def _tree_digest(root):
     root = Path(root)
     if not root.is_dir():
         raise FileNotFoundError(f"cache key input is not a directory: {root}")
+    if _linked(root):
+        raise ValueError(f"Linked preview input cannot be cached: {root}")
     digest = hashlib.sha256()
     for path in sorted(root.rglob("*")):
-        if path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction()):
+        if _linked(path):
             raise ValueError(f"Linked preview input cannot be cached: {path}")
         if not path.is_file():
             continue
@@ -66,7 +72,7 @@ def _entry(cache_root, key):
 def _passed(entry):
     """Return the proof dict when entry is a complete, untampered passed receipt."""
     entry = Path(entry)
-    if entry.is_symlink() or any(p.is_symlink() for p in entry.rglob("*")):
+    if _linked(entry) or any(_linked(p) for p in entry.rglob("*")):
         return None
     entry = entry.resolve()
     try:
@@ -79,8 +85,13 @@ def _passed(entry):
     listed = set()
     for line in filter(None, lines):
         digest, sep, rel = line.partition("  ")
-        path = (entry / rel).resolve()
-        if not sep or not rel or not path.is_relative_to(entry) or not path.is_file():
+        if not sep or not rel or "\0" in rel:
+            return None
+        rel_path = Path(rel)
+        if rel_path.anchor or ".." in rel_path.parts:
+            return None
+        path = (entry / rel_path).resolve()
+        if not path.is_relative_to(entry) or not path.is_file():
             return None
         if path in listed or _file_digest(path) != digest:
             return None

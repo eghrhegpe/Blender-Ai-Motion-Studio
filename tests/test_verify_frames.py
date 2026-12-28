@@ -60,6 +60,20 @@ class VerifyFramesTest(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in self.dest.iterdir()),
                          ["000002.png", "000012.png", "000013.png"])
 
+    def test_indices_ignore_at_frame_inside_words(self):
+        log = ("unsupported format frame 99\n"
+               "ValueError: chapter native raster reference mismatch at frame 12\n")
+        self.assertEqual(verify_frames.frame_indices(log), [12])
+
+    def test_collect_skips_missing_frames_without_spending_limit(self):
+        log = self.tmp / "missing-first.log"
+        log.write_text("output frame 2\noutput frame 3\noutput frame 4\n"
+                       "output frame 5\noutput frame 6\noutput frame 7\n"
+                       "output frame 12\noutput frame 13\noutput frame 14\n", encoding="utf-8")
+        self.assertEqual(verify_frames.collect_failed_frames(log, self.render, self.dest, limit=2),
+                         ["000013.png", "000014.png"])
+        self.assertEqual((self.dest / "000013.png").read_bytes(), b"png-13")
+
     def test_collect_tolerates_missing_log_and_bad_input(self):
         self.assertEqual(verify_frames.collect_failed_frames(self.tmp / "missing.log",
                                                              self.render, self.dest), [])

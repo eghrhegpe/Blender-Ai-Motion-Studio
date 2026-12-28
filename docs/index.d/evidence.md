@@ -148,3 +148,8 @@
 | [从实际调用生成按键提示和源码停留页](../../workbench/op-recorder/README.md) | 实验记录 | 录制真实脚本调用并生成按键提示和源码停留页的独立原型 |
 | [NAGI · 夕凪文具盒](../../workbench/pencil-case/README.md) | 实验记录 | 分体壳、铰链与逐帧几何检查的文具盒资产实验 |
 | [矿坑单件 cmd 课](../../workbench/quarry-detail-cmd/README.md) | 实验记录 | 将矿坑纪录片的三个单件重做成程序化命令行课程的实验 |
+| [从侧柜到第二个真实章节](../../workbench/NEXT-N19.md) | 研究资料 | N19 之后的章节迁移任务 |
+| [N19 分辨率对照](../../workbench/director-capture-hold/SCALE-PROBE-RESULTS.md) | 实验记录 | 同一执行器下步骤 545–583 的缩放测试 |
+| [全幅分时原生近景](../../workbench/director-fullframe-detail/README.md) | 实验记录 | CPU 可行性测试 |
+| [N19/N20 离线排查](../../workbench/native-visibility-rescue/N19-N20-OFFLINE.md) | 实验记录 | 两章可见性排查 |
+| [N19 侧柜短片复核](../../workbench/shot-review/README.md) | 实验记录 | 侧柜镜头检查 |

@@ -182,6 +182,7 @@ python tools/verify.py --tier L3 --input plans --render renders --chapters --inc
 ```
 
 - `--chapters` 取两端子目录的并集。换成 `--chapter n19 --chapter n20` 仅检查指定章节。空选择、缺少配对文件或计划摘要不匹配会在启动前报错。复核过程中某一章失败仍会检查其余章节。
+- 执行预览后，`latest.md` 开头汇总通过数、缓存命中和未命中次数，并列出失败任务名。对应的 `latest.json` 中读取 `previews.passed`、`failed`（任务名数组）、`hits` 和 `misses`。未启用缓存时两项缓存计数均为零。
 - `--incremental` 也适用于原来的单片段命令。它在 `build/verification/cache/` 保存通过的预览凭据，按章节、输入与渲染目录内容、V8 文件、验证脚本和工具环境区分。命中时校验 SHA256SUMS 后复制到本次报告。省略该参数强制重新复核。缓存仅用于本机迭代，清理缓存后下次重新验证。
 - 当失败日志给出输出帧号时，摘要链接到本次 evidence 下最多 3 张对应的现有 PNG。输出索引从 0 开始，文件编号从 1 开始。缺帧或没有定位信息的错误请看日志。
 

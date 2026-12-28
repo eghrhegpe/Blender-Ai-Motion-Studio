@@ -34,13 +34,13 @@ def _load(path, name):
 
 def verify_chapter(name, root=ROOT, render=RENDER):
     """Validate one prepared chapter and return its name."""
-    if not isinstance(name, str) or not _NAME.fullmatch(name):
+    if not isinstance(name, str) or not _NAME.fullmatch(name) or name.endswith("."):
         raise ChapterError(f"invalid chapter name: {name!r}")
     root, render = Path(root), Path(render)
     _, plan_bytes = _load(root / name / PLAN_FILE, name)
     manifest, _ = _load(render / name / MANIFEST_FILE, name)
     digest = manifest.get("cameraPlanSHA256")
-    if not isinstance(digest, str) or not _SHA256.match(digest):
+    if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
         raise ChapterError(f"{name}: {MANIFEST_FILE} lacks a valid cameraPlanSHA256")
     if digest != hashlib.sha256(plan_bytes).hexdigest():
         raise ChapterError(f"{name}: render was made from a different camera plan")
@@ -66,6 +66,9 @@ def chapters(names=None, root=ROOT, render=RENDER):
         chosen = list(dict.fromkeys(names))
     if not chosen:
         raise ChapterError("no chapters selected")
+    # Chapter names also become log and evidence paths on Windows.
+    if len({name.casefold() for name in chosen if isinstance(name, str)}) != len(chosen):
+        raise ChapterError("invalid or conflicting chapter names")
     return [verify_chapter(name, root, render) for name in chosen]
 
 
