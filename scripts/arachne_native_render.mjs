@@ -129,6 +129,8 @@ if(arg['--chapter-index']){
  presentationClock={kind:'verified-chapter-index-v1',chapterIndexSha256:sha(bytes),startFrame:selected.offset,endFrame:selected.offset+selected.entry.encodedFrameCount,totalFrames:pos};
 }
 const semanticPolicy=['verified-chapter-semantic-v1','verified-chapter-semantic-v2','verified-chapter-semantic-v3'].includes(director?.semanticPolicy);
+const exactAnchorPolicy=director?.anchorPolicy==='exact-pixel-v1';
+if(director&&Object.hasOwn(director,'anchorPolicy')&&(!exactAnchorPolicy||director.semanticPolicy!=='verified-chapter-semantic-v3'||!chapterSpan||director.visibilityClose||layoutPrefix))throw Error('Unsupported exact-pixel anchor policy scope');
 // Full-chapter proof defaults to the same detail and placement as a chapter pilot;
 // no manual override is allowed to silently omit planned evidence.
 if((semanticPolicy||layoutPrefix)&&arg['--detail-steps']&&arg['--detail-steps']!=='auto')throw Error('Semantic chapter requires automatically derived detail scope');
@@ -176,7 +178,8 @@ await fs.mkdir(path.join(out,'frames'));await fs.mkdir(path.join(out,'native-dat
 // A fixed chapter view can reuse a native RGBA across many output frames.
 // Keep the first copy of each distinct raster, including existing hold keys.
 const chapterView=(!probeShots&&!holdAB)?director?.chapterView:null,chapterRasters=new Map();
-if(chapterView)await fs.mkdir(path.join(out,'native-chapter'));
+const exactAnchorEvidence=!probeShots&&!holdAB&&exactAnchorPolicy;
+if(chapterView||exactAnchorEvidence)await fs.mkdir(path.join(out,'native-chapter'));
 if(detailSteps.length){await fs.mkdir(path.join(out,'native-detail'));await fs.mkdir(path.join(out,'native-wide'));await fs.mkdir(path.join(out,'layout-wide'));await fs.mkdir(path.join(out,'fade-proof'));}
 if(visibilityClose)await fs.mkdir(path.join(out,'native-reveal'));
 const log=await fs.open(path.join(out,'native-service.log'),'w');
@@ -195,6 +198,7 @@ if(director){
  manifest.schema='arachne-directed-preview-v1';manifest.complete=false;manifest.cameraSource='derived-from-registered';manifest.cameraPlanStepsSHA256=director.stepsSha256;manifest.cameraPlanSHA256=sha(directorBytes);
  manifest.encodedFrameCount=captures*fps/director.fps;manifest.durationSeconds=captures/director.fps;manifest.captureFps=director.fps;
  if(semanticPolicy)manifest.semanticPolicy=director.semanticPolicy;
+ if(exactAnchorPolicy)manifest.anchorPolicy=director.anchorPolicy;
  if(chapterSpan||layoutPrefix){manifest.hudBackdrop=MEASURED_HUD_SCRIM;manifest.prebuiltContextCount=director.prebuiltContextCount;manifest.cameraSource='derived-chapter-frame-from-original-GLB';}
  manifest.secondsPerPart=null;manifest.visualType='derived teaching camera preview over original verified part states; not historical footage';
  plan.frames={length:manifest.encodedFrameCount};plan.chapters=[];
@@ -566,8 +570,10 @@ async function compositeNative(row){
  if(director){const entry=manifest.frames.at(-1);if(visibilityReveal)entry.visibilityReveal=visibilityReveal;entry.outputFrame=row.outputIndex-1;entry.startFrame=(row.outputIndex-1)*fps/director.fps;entry.endFrame=row.outputIndex*fps/director.fps;entry.actualCamera=row.captureKind==='hold'?null:row.actualCamera;
  if(captureHold){Object.assign(entry,{captureKind:row.captureKind,captureRef:row.captureRef,effectiveCamera:row.actualCamera,
   ...(row.rawHoldFile?{rawHoldFile:row.rawHoldFile}:{})});}
- if(chapterView&&entry.step>=chapterView.start&&entry.step<=chapterView.end&&
-    (!chapterView.ranges||chapterView.ranges.some(([a,b])=>a<=entry.step&&entry.step<=b))&&director.frames[entry.outputFrame].representative){
+ if(exactAnchorEvidence)entry.anchorMethod=row.anchorMethod??null;
+ if((chapterView&&entry.step>=chapterView.start&&entry.step<=chapterView.end&&
+    (!chapterView.ranges||chapterView.ranges.some(([a,b])=>a<=entry.step&&entry.step<=b))&&director.frames[entry.outputFrame].representative&&
+    (!exactAnchorEvidence||chapterView.policy==='n20-clock-case-v1'||!chapterView.enclosedParts?.some(p=>p.step===entry.step)))||(exactAnchorEvidence&&row.anchorMethod==='exact-pixel-first-hit-v1')){
   if(!chapterRasters.has(nativeHash)){
    const rawFile=row.rawHoldFile??'native-chapter/'+String(row.outputIndex).padStart(6,'0')+'.png';
    if(!row.rawHoldFile)await writeEvidence(rawFile,native);
@@ -681,6 +687,15 @@ try{
   const x=Math.floor(point[0]),y=Math.floor(point[1]);
   return x>=0&&x<width&&y>=0&&y<height?rgba[(y*width+x)*4+3]:0;
  });
+ await page.exposeFunction('anchorOpaquePixels',async(data,points)=>{
+  if(typeof data!=='string'||!data.startsWith('data:image/png;base64,')||!Array.isArray(points)||points.length>377||
+     points.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||Math.abs(v-Math.floor(v)-.5)>1e-8)||p[0]<0||p[0]>=width||p[1]<0||p[1]>=height))throw Error('Invalid exact native pixel candidates');
+  const png=Buffer.from(data.split(',')[1],'base64'),meta=await sharp(png).metadata();
+  if(meta.format!=='png'||!meta.hasAlpha||meta.width!==width||meta.height!==height)throw Error('Exact pixel scan requires native RGBA extent');
+  const {data:rgba,info}=await sharp(png).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  if(info.width!==width||info.height!==height||info.channels!==4)throw Error('Exact pixel scan decode extent mismatch');
+  return points.map(([x,y])=>rgba[(Math.floor(y)*width+Math.floor(x))*4+3]);
+ });
  await page.exposeFunction('revealOpaqueCenters',async(data,seeds)=>{
   if(typeof data!=='string'||!data.startsWith('data:image/png;base64,'))throw Error('Expected exact PNG for strict interior scan');
   const png=Buffer.from(data.split(',')[1],'base64'),meta=await sharp(png).metadata();
@@ -692,7 +707,7 @@ try{
  await page.goto(base+'/native-capture');
  const t=performance.now();
  const result=await page.evaluate(async({project,names,glassNames,glassAnnex,width,height,start,end,director,detailSteps,interiorPolicy,probeShots,holdAB,captureHold,captureCostEnabled,captureScaleEnabled,cdpGPU})=>{
-  const {verifiedProjectedGridAnchor}=await import('/anchor-grid.mjs');
+  const {verifiedProjectedGridAnchor,verifiedExactPixelAnchor}=await import('/anchor-grid.mjs');
   const [{createViewport},{packCamera},paint,THREE]=await Promise.all([import('/viewport3d.mjs'),import('/animation-view.mjs'),import('/sequence-paint.mjs'),import('three')]);
   const doc=await(await fetch('/api/projects/'+encodeURIComponent(project))).json();
   const host=document.createElement('div');host.style.cssText='position:fixed;inset:0';document.body.append(host);
@@ -799,6 +814,11 @@ try{
     // A vertex hit can land on the upright once rounded to a display pixel.
     // In the side view raycast the exact pixel center, including for legacy hits.
     const legacyAnchor=(!pixelView||probeShots)?verifiedAnchor(o,name):null;
+    if(!pixelView&&director.anchorPolicy==='exact-pixel-v1'){
+     if(cut?.enclosed?.step===n)return {anchor:null,legacyAnchor:null,anchorMethod:null};
+     const result=await verifiedExactPixelAnchor(THREE,o,o.byName.get(name)||[],projectedRect(nativeBounds(o,name),o.camera),width,height,legacyAnchor,points=>window.anchorOpaquePixels(data,points));
+     return {anchor:result?.anchor??null,legacyAnchor,anchorMethod:result?'exact-pixel-first-hit-v1':null};
+    }
     if(!pixelView&&legacyAnchor){
      const visible=!checkLegacyAlpha||await window.anchorPixelAlpha(data,legacyAnchor);
      return {anchor:visible?legacyAnchor:null,legacyAnchor,anchorMethod:'legacy-first-hit'};
@@ -1012,12 +1032,15 @@ try{
       function prefixOK(o){return o.byName.size===n&&names.slice(0,n).every(v=>o.byName.has(v))&&triangleCount(o)===triangles;}
       // A rounded vertex on the checkout lamp can land on a different mesh.
       const pixelInset=director?.chapterView?.policy==='n19-checkout-v1';
-      function anchorFor(o,rect,fullframe=false){
+      const pixelExact=director?.anchorPolicy==='exact-pixel-v1';
+      async function anchorFor(o,rect,fullframe=false,data=null){
        // Prefer exact pixel-center first hit for the full-frame capture.
        // Keep proven older detail path unchanged, but when a sparse vertex
        // sample misses the exposed patch try the actual projected grid.
        const exact=()=>verifiedProjectedGridAnchor(THREE,o,o.byName.get(name)||[],rect,width,height,true);
-       return fullframe||pixelInset?exact():verifiedAnchor(o,name)||exact();
+       if(pixelExact)return verifiedExactPixelAnchor(THREE,o,o.byName.get(name)||[],rect,width,height,fullframe||pixelInset?null:verifiedAnchor(o,name),data?points=>window.anchorOpaquePixels(data,points):null);
+       const anchor=fullframe||pixelInset?exact():verifiedAnchor(o,name)||exact();
+       return anchor?{anchor,alpha:null}:null;
       }
       async function tryCandidates(list,mode,comparisonWide=wideCameras){
        const fullframe=mode==='full-frame';
@@ -1033,7 +1056,7 @@ try{
         // A camera move can leave the previous view's near plane in the
         // preview. Use the actual capture to confirm clipping before retreating.
         if(previewRect){
-         if(!anchorFor(previewOb,previewRect,fullframe)){rejected.firstHit++;continue;}
+         if(!(await anchorFor(previewOb,previewRect,fullframe))?.anchor){rejected.firstHit++;continue;}
          if(!await window.checkDetailProjection(previewRect,worldBounds,width,height,comparisonWide,mode)){rejected.magnification++;continue;}
         }
         const detailStart=performance.now(),detailData=view.capture(),detailMs=performance.now()-detailStart;
@@ -1050,17 +1073,19 @@ try{
          continue;
         }
         if(!await window.checkDetailProjection(rect,worldBounds,width,height,comparisonWide,mode)){rejected.postCapture++;record('discardedDetailCaptureSyncMs',detailMs);continue;}
-        let detailAnchor=anchorFor(detailOb,rect,fullframe);
-        let anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
-        if(!fullframe&&!pixelInset&&(!detailAnchor||!anchorAlpha)){
+        const result=await anchorFor(detailOb,rect,fullframe,detailData);
+        let detailAnchor=result?.anchor??null;
+        let anchorAlpha=result?.alpha??(detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0);
+        if(!pixelExact&&!fullframe&&!pixelInset&&(!detailAnchor||!anchorAlpha)){
          detailAnchor=verifiedProjectedGridAnchor(THREE,detailOb,detailOb.byName.get(name)||[],rect,width,height,true);
          anchorAlpha=detailAnchor?await window.anchorPixelAlpha(detailData,detailAnchor):0;
         }
         // A post-capture first hit can differ from the pre-capture preview.
         // Retry other candidates rather than mistaking this for a prefix failure.
-        if(!detailAnchor||anchorAlpha<(fullframe?250:1)){rejected.postCapture++;record('discardedDetailCaptureSyncMs',detailMs);continue;}
+        if(!detailAnchor||anchorAlpha<(pixelExact||fullframe?250:1)){rejected.postCapture++;record('discardedDetailCaptureSyncMs',detailMs);continue;}
         record('detailCaptureSyncMs',detailMs);
         captured={step:n,data:detailData,visible:detailOb.byName.size,triangles,camera,actualCamera,anchor:detailAnchor,rect,worldBounds};
+        if(pixelExact)captured.anchorAlpha=anchorAlpha;
         if(fullframe)Object.assign(captured,{mode,grid:grid(detailOb.camera),anchorAlpha,normalAttempts,fullframeAttempts,fallbackReason:normalAttempts?'native-inset-first-hit-unavailable':'inset-projection-infeasible'});
         return;
        }

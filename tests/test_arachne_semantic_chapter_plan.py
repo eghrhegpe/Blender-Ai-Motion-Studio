@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from arachne_director_plan import (SEMANTIC_POLICY,SEMANTIC_POLICY_V1,SEMANTIC_POLICY_V2,make_span,verify_teaching_plan,
+from arachne_director_plan import (SEMANTIC_POLICY,SEMANTIC_POLICY_V1,SEMANTIC_POLICY_V2,EXACT_PIXEL_POLICY,make_span,verify_teaching_plan,
                                    write_or_verify_chapters)
 
 
@@ -504,6 +504,40 @@ def ring_fixture(mutation=None):
     glb=struct.pack('<4sII',b'glTF',2,12+8+len(j)+8+len(b))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(b),0x004E4942)+b
     proof['glbSha256']=hashlib.sha256(glb).hexdigest()
     return spec,glb,proof
+
+
+class ExactAnchorPlanTests(unittest.TestCase):
+    def test_explicit_current_policy_preserves_schedule_and_historical_plan(self):
+        spec,glb,proof=template_fixture()
+        legacy=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY)
+        exact=make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY,anchor_policy=EXACT_PIXEL_POLICY)
+        self.assertEqual(exact.pop('anchorPolicy'),EXACT_PIXEL_POLICY)
+        self.assertEqual(exact,legacy)
+        exact['anchorPolicy']=EXACT_PIXEL_POLICY
+        verify_teaching_plan(spec,legacy,glb,proof)
+        verify_teaching_plan(spec,exact,glb,proof)
+        for bad in (None,'unsupported',True):
+            mutated={**exact,'anchorPolicy':bad}
+            with self.subTest(bad=bad),self.assertRaisesRegex(ValueError,'anchor policy'):
+                verify_teaching_plan(spec,mutated,glb,proof)
+        for old in (None,SEMANTIC_POLICY_V1,SEMANTIC_POLICY_V2):
+            with self.assertRaisesRegex(ValueError,'requires current semantic chapter'):
+                make_span(spec,glb,proof,2,17,semantic_policy=old,anchor_policy=EXACT_PIXEL_POLICY)
+        for key in ('visibility_close','visibility_auto'):
+            with self.assertRaisesRegex(ValueError,'visibility-close'):
+                make_span(spec,glb,proof,2,17,semantic_policy=SEMANTIC_POLICY,anchor_policy=EXACT_PIXEL_POLICY,**{key:True})
+
+    def test_current_chapter_index_declares_policy_without_upgrading_old_plans(self):
+        spec,glb,proof=template_fixture()
+        digest=hashlib.sha256(json.dumps(spec,sort_keys=True).encode()).hexdigest()
+        proof['stepsSha256']=digest
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/'plans'
+            index=write_or_verify_chapters(spec,glb,proof,digest,out)
+            for row in index['entries']:
+                plan=json.loads((out/row['planFile']).read_text())
+                self.assertEqual(plan.get('anchorPolicy'),EXACT_PIXEL_POLICY)
+            self.assertEqual(write_or_verify_chapters(spec,glb,proof,digest,out,verify=True),index)
 
 
 class RingTemplateTests(unittest.TestCase):

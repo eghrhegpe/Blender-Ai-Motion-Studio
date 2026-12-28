@@ -40,3 +40,32 @@ export function verifiedProjectedGridAnchor(THREE,o,targets,rect,width,height,in
  }
  return null;
 }
+
+/** The display pixel, including a quantized legacy seed, must itself be a
+ * unique first hit. Read all candidate alpha samples from one native PNG. */
+export async function verifiedExactPixelAnchor(THREE,o,targets,rect,width,height,legacy=null,readAlpha=null){
+ const candidates=[],seen=new Set();
+ const add=p=>{
+  if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))return;
+  const x=Math.floor(p[0])+.5,y=Math.floor(p[1])+.5,k=x+','+y;
+  if(x<0||x>=width||y<height*80/720||y>height*666/720||seen.has(k))return;
+  seen.add(k);candidates.push([x,y]);
+ };
+ add(legacy);for(const p of projectedAnchorGrid(rect,width,height,true))add(p);
+ if(!candidates.length||!targets.length)return null;
+ const alpha=readAlpha?await readAlpha(candidates):null;
+ if(readAlpha&&(!Array.isArray(alpha)||alpha.length!==candidates.length||!alpha.every(a=>Number.isInteger(a)&&a>=0&&a<=255)))throw Error('Invalid exact native alpha response');
+ const wanted=new Set(targets),ray=new THREE.Raycaster();
+ for(const [i,[x,y]] of candidates.entries()){
+  if(alpha&&alpha[i]<250)continue;
+  ray.setFromCamera(new THREE.Vector2(2*x/width-1,1-2*y/height),o.camera);
+  const hits=ray.intersectObjects(o.meshes,false),hit=hits[0];
+  if(!hit||!wanted.has(hit.object)||!Number.isFinite(hit.distance)||hits.some(h=>!wanted.has(h.object)&&Math.abs(h.distance-hit.distance)<=1e-7))continue;
+  const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
+  if(!mat||mat.transparent||mat.transmission>0||!Number.isFinite(mat.opacity)||mat.opacity<.999||mat.alphaTest>0)continue;
+  const pt=hit.point.clone().project(o.camera);
+  if(![pt.x,pt.y,pt.z].every(Number.isFinite)||pt.z<-1||pt.z>1||Math.abs((pt.x+1)*width/2-x)>1e-5||Math.abs((1-pt.y)*height/2-y)>1e-5)continue;
+  return {anchor:[x,y],alpha:alpha?.[i]??null};
+ }
+ return null;
+}

@@ -198,6 +198,21 @@ class DenseDimensionProof(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'no visible rendered glyph'):
             _verify_chapter_rasters(*args)
 
+    def test_ordinary_exact_alpha_does_not_claim_dimension_card_or_accept_near_opaque(self):
+        args=self.chapter_pair()
+        render,manifest,_,targets,_=args
+        raw=render/'native-chapter/000001.png'
+        for f in manifest['frames']:f['hud']={'popups':[]}
+        self.assertEqual(_verify_chapter_rasters(*args,ordinary_indices={0,1}),[raw])
+        with self.assertRaises(ValueError):_verify_chapter_rasters(*args)
+        for alpha in (249,250):
+            self.im.putpixel(targets[0][1],(20,30,40,alpha));self.im.save(raw)
+            for f in manifest['frames']:f['nativeCaptureSha256']=sha(raw)
+            if alpha<250:
+                with self.assertRaisesRegex(ValueError,'ordinary exact anchor lacks opaque native raster'):
+                    _verify_chapter_rasters(*args,ordinary_indices={0,1})
+            else:self.assertEqual(_verify_chapter_rasters(*args,ordinary_indices={0,1}),[raw])
+
     def test_matching_digest_does_not_excuse_wrong_native_format_mode_or_size(self):
         args=self.chapter_pair()
         render,manifest,_,_,_=args

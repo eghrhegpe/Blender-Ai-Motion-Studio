@@ -2,8 +2,8 @@
 """Verify only a derived native camera preview. Cannot register full Releases."""
 from pathlib import Path
 import argparse, json, math, hashlib, subprocess, struct, shutil, re
-from arachne_v8_bundle import source,video_probe,require,sha
-from arachne_director_plan import CHECKOUT_VIEW,CLOCK_CASE_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES
+from arachne_v8_bundle import source,video_probe,require,sha,verify_glass_provenance,verify_glass_frame
+from arachne_director_plan import CHECKOUT_VIEW,CLOCK_CASE_VIEW,RUG_VIEW,chapter_view_step,dense_chapter_view,verify_teaching_plan,SEMANTIC_POLICIES,EXACT_PIXEL_POLICY
 from arachne_glb_bounds import verified_document,step_world_bounds
 from arachne_timing_projection import from_camera_plan
 
@@ -732,7 +732,7 @@ def _verify_fullframe_teaching_hud(frame,step,im,cm):
     return True
 
 
-def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None,require_hud_backdrop=False,v8_dir=None):
+def _verify_details(data,plan,m,render,require_transition=False,source_geometry=None,require_hud_backdrop=False,v8_dir=None,*,opaque_nodes=frozenset()):
     """Verify actual second-camera/native RGBA evidence without trusting self-reported overlap."""
     selected=m.get('detailSteps',[]);captures=m.get('detailCaptures',[])
     fullframe=_fullframe_records(plan,m,selected,captures)
@@ -766,7 +766,7 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         require(c['step']==c['visible']==st and c['triangles']==base['mainTriangles'],'native detail source prefix/geometry mismatch')
         require(c['restoredWideSha256']==base['nativeCaptureSha256'] and c['nativeSha256']!=base['nativeCaptureSha256'],'native detail capture/restoration mismatch')
         require(c['file']==f'native-detail/detail-{st:06d}.png','native detail path mismatch')
-        path=render/c['file'];_raw_evidence(path,c['nativeSha256'],w,h);detail_paths.append(path)
+        path=render/c['file'];detail_raw=_raw_evidence(path,c['nativeSha256'],w,h);detail_paths.append(path)
         if _bound_geometry(plan):require(source_geometry is not None,'missing verified GLB geometry for linked detail')
         bounds=_verify_detail_bounds(s,c['worldBounds'],source_geometry if _bound_geometry(plan) else None)
         _camera_check(c['actualCamera'],c['camera'])
@@ -776,11 +776,11 @@ def _verify_details(data,plan,m,render,require_transition=False,source_geometry=
         drect=_check_rect(c['rect'],w,h)
         require(_same(drect,_project_box(bounds,c['actualCamera'],w,h),1.0),'detail projected rectangle disagrees with actual camera')
         require(_pixel_in(_values(c['anchor'],2),drect),'detail ray anchor outside target projection')
-        if st in full_steps:
-            require(source_geometry is not None,'full-frame detail lacks verified GLB')
-            geo=_reveal_geometry(*source_geometry,data['steps'],st)
-            full_raw[st]=_raw_evidence(path,c['nativeSha256'],w,h)
-            _fullframe_ray(c,full_raw[st],geo,st,w,h);full_ray_count+=1
+        if st in full_steps or plan.get('anchorPolicy')==EXACT_PIXEL_POLICY:
+            require(source_geometry is not None,'exact detail lacks verified GLB')
+            geo=_reveal_geometry(*source_geometry,data['steps'],st,opaque_nodes=opaque_nodes)
+            _fullframe_ray(c,detail_raw,geo,st,w,h)
+            if st in full_steps:full_raw[st]=detail_raw;full_ray_count+=1
     # Decode and compare real context and detail pixels, not only manifest claims.
     # Independent FFmpeg Lanczos vs sharp uses a small tolerance for edge filtering.
     for i,f in enumerate(m['frames']):
@@ -1024,7 +1024,35 @@ def _reveal_steps(plan):
             _camera_check(row['camera'],cfg['camera'])
     return steps
 
-def _reveal_geometry(doc,binary,steps,end):
+def _opaque_stage_nodes(data,doc,binary,glb_sha):
+    """Derive the original opaque viewport material, never from PNG alpha."""
+    annex=data.get('glassAnnex')
+    if not annex:return frozenset()
+    steps=data['steps'];nodes=annex['nodeIndices'];slot=annex['materialIndex'];pr=annex['proof'];op=annex['opaqueMaterialPbrLinear']
+    require(annex['kind']=='material-transform-not-native-part-add' and annex['chapter']==len(data['chapters'])
+            and pr['nativeARCDReopenedParts']==len(steps) and pr['changedMaterialSlots']==1
+            and pr['geometryAndTransformsUnchanged'] is True and pr['nativeArchiveRegistrationExact'] is True
+            and pr['derivedGLBSha256']==glb_sha and pr['binaryChunkSha256']==hashlib.sha256(binary).hexdigest(),
+            'unverified historical glass stage')
+    require(type(slot) is int and 0<=slot<len(doc['materials']) and doc['materials'][slot]==annex['derivedMaterial']
+            and doc['materials'][slot].get('alphaMode','OPAQUE')=='OPAQUE' and op['baseColorFactor'][3]==1,
+            'invalid glass material mapping')
+    require(isinstance(nodes,list) and nodes and all(type(i) is int and 0<=i<len(doc['nodes']) for i in nodes)
+            and len(nodes)==len(set(nodes)),'invalid glass node membership')
+    def primitives(i):return doc['meshes'][doc['nodes'][i]['mesh']]['primitives']
+    actual={i for i,n in enumerate(doc['nodes']) if 'mesh' in n and any(p.get('material')==slot for p in primitives(i))}
+    require(actual==set(nodes) and all(p.get('material')==slot for i in nodes for p in primitives(i)),
+            'glass slot membership/sharing differs')
+    from arachne_full import pbr_from_source,matches_source_pbr
+    affected=[s for s in steps if s['node'] in actual]
+    require(len(affected)==len(actual)==data['chapters'][-1]['partCount']
+            and all(s['chapter']==data['chapters'][-1]['index'] and s['params']['material']==annex['opaqueMaterial']
+                    and matches_source_pbr(op,pbr_from_source(s['params']['material'])) for s in affected),
+            'historical glass PBR differs from archived part')
+    return frozenset(actual)
+
+
+def _reveal_geometry(doc,binary,steps,end,*,opaque_nodes=frozenset()):
     """Decode all prefix triangles separately from renderer or candidate ranking.
 
     Reject unsupported transforms/primitive materials rather than guess visibility.
@@ -1034,6 +1062,7 @@ def _reveal_geometry(doc,binary,steps,end):
     """
     import numpy as np
     from arachne_glb_bounds import _binary_payload,_position_rows
+    require(type(end) is int and 1<=end<=len(steps),'not an archived geometry prefix')
     payload=_binary_payload(doc,binary)
     alltri=[];which=[];opaque=[];two=[]
     for stnum,st in enumerate(steps[:end],1):
@@ -1062,7 +1091,7 @@ def _reveal_geometry(doc,binary,steps,end):
             pos=(pos*scale)@r.T+np.asarray(node.get('translation',[0,0,0]))
             mat=doc['materials'][p['material']]
             alpha=mat.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])[3]
-            isopaque=mat.get('alphaMode','OPAQUE')=='OPAQUE' and alpha>=.999 and not (
+            isopaque=idx in opaque_nodes or mat.get('alphaMode','OPAQUE')=='OPAQUE' and alpha>=.999 and not (
                     mat.get('extensions',{}).get('KHR_materials_transmission',{}).get('transmissionFactor',0)>0)
             alltri.append(pos[indices]);which.extend([stnum]*len(indices))
             opaque.extend([isopaque]*len(indices));two.extend([bool(mat.get('doubleSided'))]*len(indices))
@@ -1208,12 +1237,12 @@ def _chapter_pixel_hit(geo,camera,anchor,st,w,h,checked):
         checked.add(key)
     return int(x),int(y)
 
-def _verify_chapter_rasters(render,manifest,data,targets,hold_paths):
+def _verify_chapter_rasters(render,manifest,data,targets,hold_paths,*,ordinary_indices=()):
     """Decode each native raster once. Every composite, including holds, needs its own check."""
     from PIL import Image
     from arachne_anchor_probe import verify_chapter_pixels,verify_dimension_popup
     size=(manifest['width'],manifest['height'])
-    groups={};files={};held=set(hold_paths)
+    groups={};files={};held=set(hold_paths);ordinary_indices=set(ordinary_indices)
     for i,pixel in targets:
         f=manifest['frames'][i];digest=f['nativeCaptureSha256']
         if digest not in groups:
@@ -1223,7 +1252,7 @@ def _verify_chapter_rasters(render,manifest,data,targets,hold_paths):
             files[digest]=rel
             groups[digest]=[]
         require(f.get('chapterNativeFile')==files[digest],f'chapter native raster reference mismatch at frame {i}')
-        groups[digest].append((f,pixel))
+        groups[digest].append((i,f,pixel))
     paths=[]
     for digest,frames in groups.items():
         path=render/files[digest]
@@ -1231,7 +1260,11 @@ def _verify_chapter_rasters(render,manifest,data,targets,hold_paths):
         paths.append(path)
         with Image.open(path) as raw:
             require(raw.format=='PNG' and raw.mode=='RGBA' and raw.size==size,'invalid chapter native raster')
-            for f,pixel in frames:
+            for i,f,pixel in frames:
+                if i in ordinary_indices:
+                    require(pixel is not None and raw.getpixel(pixel)[3]>=250,
+                            'ordinary exact anchor lacks opaque native raster')
+                    continue
                 with Image.open(render/f['file']) as composite:
                     step=data['steps'][f['step']-1]
                     if pixel is None:
@@ -1909,6 +1942,11 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     require(m['encodedFrameCount']==enc and abs(m['durationSeconds']-n/plan['fps'])<1e-8,'timing mismatch')
     semantic=plan.get('semanticPolicy') in SEMANTIC_POLICIES
     require(m.get('semanticPolicy')==plan.get('semanticPolicy'),'semantic policy manifest differs from verified plan')
+    anchor_policy=plan.get('anchorPolicy');exact=anchor_policy==EXACT_PIXEL_POLICY
+    require(anchor_policy in (None,EXACT_PIXEL_POLICY) and m.get('anchorPolicy')==anchor_policy
+            and ('anchorPolicy' in m)==('anchorPolicy' in plan),'anchor policy manifest differs from verified plan')
+    require(not exact or (span and semantic and source_geometry is not None and not plan.get('visibilityClose')),
+            'ordinary exact anchors require a source-bound semantic span')
     if semantic:
         # The independently re-derived plan is the only allowed scope. A chapter
         # with no eligible detail must not fabricate one, and one with eligible
@@ -1920,8 +1958,12 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     hold,hold_paths=_verify_capture_sampling((input_dir/'camera-plan.json').read_bytes(),plan,m,render,allow_capture_hold)
     cut=plan.get('chapterView');cut_paths=[];cut_targets=[];enclosed_targets=[]
+    ordinary_targets=[];ordinary_checked=set()
+    opaque_nodes=_opaque_stage_nodes(data,*source_geometry,digests['glbSha256']) if exact else frozenset()
+    if exact:verify_glass_provenance(data,m,start)
+    if cut or exact:
+        cut_geo=_reveal_geometry(*source_geometry,data['steps'],end if exact else cut['end'],opaque_nodes=opaque_nodes)
     if cut:
-        cut_geo=_reveal_geometry(*source_geometry,data['steps'],cut['end'])
         checked=set();cut_steps=set();cut_captures=0
         enclosed=_enclosed_parts(cut);enclosures={};enclosed_frames=0
     anchors=0;anchored_steps=set();representative_steps={r["sourceStep"] for r in rows if r["representative"]};states=set();actual_cameras=[]
@@ -1933,6 +1975,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
                     and (f['startFrame'],f['endFrame'])==(i*factor,(i+1)*factor),
                     'native capture encoded interval differs from verified plan')
         require(f['step']==f['visible']==st and f['node']==s['node'] and f['name']==s['name'] and not f['glassApplied'] and f['hasHistoricalKeys'] is False,'native source identity mismatch')
+        if exact:verify_glass_frame(data,f)
         _verify_readable_part_alias(f,s)
         if _bound_geometry(plan):require(f['mainTriangles']==prefix_triangles[st],'native visible prefix triangle count mismatch')
         require(file.is_file() and sha(file)==f['sha256'],'capture digest mismatch')
@@ -1953,22 +1996,36 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             cut_targets.append((i,pixel))
             cut_steps.add(st)
             if not hold or f['captureKind']=='native-capture':cut_captures+=1
+            if exact:require(f.get('anchorMethod')=='chapter-view-pixel-first-hit-v1','registered anchor method differs')
+        elif exact and f['screenAnchor'] is not None:
+            require(r['representative'] and not(cut and st in enclosed) and f.get('anchorMethod')=='exact-pixel-first-hit-v1',
+                    'invalid ordinary exact anchor method or scope')
+            pixel=_chapter_pixel_hit(cut_geo,a,f['screenAnchor'],st,w,h,ordinary_checked)
+            ordinary_targets.append((i,pixel))
+        elif exact:
+            require(f.get('anchorMethod') is None,'anchor method without a claimed anchor')
         if f['screenAnchor'] is not None:
             require(r['representative'] and all(math.isfinite(v) and 0<=v<=1 for v in f['screenAnchor']),'unverified or invalid anchor')
             if not hold or f['captureKind']=='native-capture':anchors+=1
             anchored_steps.add(st)
         states.add(st)
     require(states==set(range(start,end+1)),'missing source state')
-    require(anchors>0,'no representative ray-verified anchors')
+    require(exact or anchors>0,'no representative ray-verified anchors')
     if cut:
         require(set(enclosures)==set(enclosed),'missing enclosed representative proof')
-        require(cut_steps and anchored_steps==representative_steps-set(enclosed),'chapter view representative anchor regression')
-        cut_paths=_verify_chapter_rasters(render,m,data,sorted(cut_targets+enclosed_targets),hold_paths)
+        require(cut_steps and (exact or anchored_steps==representative_steps-set(enclosed)),'chapter view representative anchor regression')
+    if cut or exact:
+        targets=sorted(cut_targets+enclosed_targets+ordinary_targets)
+        if exact:
+            wanted={i for i,_ in targets}
+            require(all(('chapterNativeFile' in f)==(i in wanted) for i,f in enumerate(m['frames'])),
+                    'exact anchor native raster scope differs from asserted locators')
+        cut_paths=_verify_chapter_rasters(render,m,data,targets,hold_paths,ordinary_indices={i for i,_ in ordinary_targets})
     dense_report,dense_paths=_verify_dense_native_hud(plan,m,render,data,source_geometry,hold)
     held_pixels=dense_report.pop('heldPixelProof') if dense_report else _verify_held_composites(hold,m,render,data) if hold else None
     _verify_render_timing(m,n,hold,dense_report)
     transition_required=(require_transition or span) and (not semantic or bool(_linked_detail_steps(plan)))
-    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,transition_required,source_geometry,require_hud_backdrop,v8_dir)
+    detail_report,detail_paths,detail_indices=_verify_details(data,plan,m,render,transition_required,source_geometry,require_hud_backdrop,v8_dir,opaque_nodes=opaque_nodes)
     if detail_report:
         if span:
             require(set(detail_report['requestedSteps'])<=anchored_steps,'requested native detail missing wide ray anchor')
@@ -2030,7 +2087,7 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
     if reveal_report:report['visibilityReveal']=reveal_report
     if cut:
         report['chapterView']={**cut,'nativeAnchorFrames':cut_captures,'independentRayQueries':len(checked),
-                               'distinctNativeRasters':len(cut_paths),'opaqueAnchorFrames':len(cut_targets),
+                               'distinctNativeRasters':len({m['frames'][i]['nativeCaptureSha256'] for i,_ in cut_targets+enclosed_targets}),'opaqueAnchorFrames':len(cut_targets),
                                'dimensionVisibleFrames':(dense_report['dimensionVisibleFrames'] if cut==CHECKOUT_VIEW
                                                          else len(cut_targets)+enclosed_frames),
                                'pixelFirstHitSteps':sorted(cut_steps)}
@@ -2038,6 +2095,13 @@ def verify(input_dir,render,out,require_transition=False,require_hud_backdrop=Fa
             report['chapterView']['enclosedDimensionFrames']=enclosed_frames
             if 'enclosed' in cut:report['chapterView']['enclosureProof']=enclosures[cut['enclosed']['step']]
             else:report['chapterView']['enclosureProofs']=list(enclosures.values())
+    if exact:
+        exact_targets=ordinary_targets+cut_targets
+        report['exactAnchorProof']={'policy':anchor_policy,'logicalFrames':len(exact_targets),'actualCaptureFrames':anchors,
+            'independentRayQueries':len(ordinary_checked)+(len(checked) if cut else 0),
+            'distinctNativeRasters':len({m['frames'][i]['nativeCaptureSha256'] for i,_ in exact_targets}),
+            'pixelFirstHitSteps':sorted(anchored_steps),'missingRepresentativeSteps':sorted(representative_steps-anchored_steps),
+            'exactDetailCaptures':len(m.get('detailCaptures',[]))}
     (out/'preview-proof.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (out/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(out).as_posix()}\n' for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS'))
     print(json.dumps(report,ensure_ascii=True))

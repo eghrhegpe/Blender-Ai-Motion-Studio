@@ -4,11 +4,11 @@ Not a film, not a complete chapter, and never a release artifact.
 import argparse,json,math,re
 from pathlib import Path
 from PIL import Image
-from arachne_v8_bundle import source,sha,require
-from arachne_director_plan import chapter_view_step,dense_chapter_view,verify_teaching_plan
+from arachne_v8_bundle import source,sha,require,verify_glass_provenance,verify_glass_frame
+from arachne_director_plan import chapter_view_step,dense_chapter_view,verify_teaching_plan,EXACT_PIXEL_POLICY
 from arachne_glb_bounds import verified_document
 from arachne_director_verify import (_camera_check,_prefix_triangles,_planned_range,
-                                      _chapter_pixel_hit,_reveal_geometry,_enclosed_parts,_verify_enclosure,
+                                      _chapter_pixel_hit,_reveal_geometry,_opaque_stage_nodes,_enclosed_parts,_verify_enclosure,
                                       DENSE_HUD_CONTEXT,DENSE_HUD_RAIL)
 
 def _visible_rgb(image,box):
@@ -165,6 +165,10 @@ def verify(input_dir,render,selector):
     require(m['source']==digests and m['cameraPlanSHA256']==sha(planfile)
             and m['range']=={'start':start,'end':end} and m['totalSteps']==total,'probe source changed')
     require(m['provenance']['runtimeVersion']=='0.4.0' and m['provenance']['projectOpen']['opened'] is True,'runtime open proof')
+    require(m.get('anchorPolicy')==plan.get('anchorPolicy') and ('anchorPolicy' in m)==('anchorPolicy' in plan),'probe anchor policy differs from plan')
+    exact=plan.get('anchorPolicy')==EXACT_PIXEL_POLICY
+    opaque_nodes=_opaque_stage_nodes(data,doc,binary,digests['glbSha256']) if exact else frozenset()
+    if exact:verify_glass_provenance(data,m,start)
     w,h=m['width'],m['height'];require(w*9==h*16,'aspect mismatch')
     counts=_prefix_triangles(doc,data['steps'],end)
     cut=plan.get('chapterView')
@@ -178,6 +182,7 @@ def verify(input_dir,render,selector):
         row=candidates[len(candidates)//2];i=row['frame'];s=data['steps'][step-1];name=f'{i+1:06d}.png'
         require(f['step']==f['visible']==step and f['outputFrame']==i and f['node']==s['node']
                 and f['name']==s['name'] and f['mainTriangles']==counts[step] and f['hasHistoricalKeys'] is False,'probe native source mismatch')
+        if exact:verify_glass_frame(data,f)
         _camera_check(f['actualCamera'],row['camera'])
         require(f['file']=='frames/'+name and f['probeNativeFile']=='frames/probe-native-'+name,'probe filename mismatch')
         raw=render/f['probeNativeFile'];composite=render/f['file']
@@ -187,8 +192,8 @@ def verify(input_dir,render,selector):
             a=f['screenAnchor'];old=f['legacyAnchor'];method=f['anchorMethod']
             pixel_view=chapter_view_step(cut,step)
             enclosed=step in _enclosed_parts(cut)
-            if geo is None and (pixel_view or enclosed or (old is None and a is not None)):
-                geo=_reveal_geometry(doc,binary,data['steps'],end)
+            if geo is None and (pixel_view or enclosed or (a is not None and (exact or old is None))):
+                geo=_reveal_geometry(doc,binary,data['steps'],end,opaque_nodes=opaque_nodes)
             if enclosed:
                 require(old is None and method is None,'false enclosed probe locator')
                 _verify_enclosure(geo,cut,f['actualCamera'],f)
@@ -197,6 +202,14 @@ def verify(input_dir,render,selector):
                 require(old is None or (isinstance(old,list) and len(old)==2 and
                         all(type(v) in (int,float) and math.isfinite(v) for v in old)),'invalid prior locator sample')
                 pixel=_chapter_pixel_hit(geo,f['actualCamera'],a,step,w,h,checked)
+            elif exact:
+                require(old is None or (isinstance(old,list) and len(old)==2 and all(type(v) in (int,float) and math.isfinite(v) for v in old)),
+                        'invalid prior locator sample')
+                if a is not None:
+                    require(method=='exact-pixel-first-hit-v1','exact pixel method missing')
+                    pixel=_chapter_pixel_hit(geo,f['actualCamera'],a,step,w,h,checked)
+                    require(im.getpixel(pixel)[3]>=250,'ordinary exact anchor lacks opaque native raster')
+                else:require(method is None,'false anchor method')
             elif old is not None:
                 require(method=='legacy-first-hit' and isinstance(a,list) and len(a)==2 and isinstance(old,list) and len(old)==2 and all(abs(x-y)<1e-5 for x,y in zip(old,[a[0]*w,a[1]*h])),'existing anchor was changed')
             elif a is not None:
@@ -224,6 +237,7 @@ def verify(input_dir,render,selector):
                 recovered=sum(not r['legacy'] and r['new'] for r in results),
                 unchanged=sum(r['method']=='legacy-first-hit' for r in results),
                 **({'pixelRechecked':sum(r['method']=='chapter-view-pixel-first-hit-v1' and r['legacy'] for r in results)} if cut else {}),
+                **({'exactPixelAnchors':sum(r['method']=='exact-pixel-first-hit-v1' for r in results)} if exact else {}),
                 stillMissing=sum(not r['new'] for r in results),dimensionVisible=sum(r['dimensionVisible'] for r in results),results=results)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--input',type=Path,required=True);p.add_argument('--render',type=Path,required=True);p.add_argument('--steps',required=True)

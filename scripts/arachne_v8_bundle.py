@@ -128,6 +128,29 @@ def decoded_digest(video,width,height,count,acc=None):
     return own.hexdigest()
 
 
+def verify_exact_anchor_receipt(plan,raw,receipt):
+    """Bind the independent verifier's scope before canonicalizing a release shard."""
+    require(('anchorPolicy' in plan)==('anchorPolicy' in raw) and plan.get('anchorPolicy')==raw.get('anchorPolicy'),
+            'director anchor policy mismatch')
+    if 'anchorPolicy' not in plan:
+        require('exactAnchorProof' not in receipt,'unexpected exact anchor receipt')
+        return
+    from arachne_director_plan import EXACT_PIXEL_POLICY
+    require(plan['anchorPolicy']==EXACT_PIXEL_POLICY,'unknown director anchor policy')
+    check=receipt.get('exactAnchorProof')
+    require(isinstance(check,dict) and check.get('policy')==EXACT_PIXEL_POLICY,'missing exact anchor verification')
+    reps={f['sourceStep'] for f in plan['frames'] if f['representative']}
+    anchors=[f for f in raw['frames'] if f.get('screenAnchor') is not None]
+    hit={f['step'] for f in anchors}
+    require(hit<=reps and check.get('logicalFrames')==check.get('actualCaptureFrames')==len(anchors)
+            and check.get('distinctNativeRasters')==len({f['nativeCaptureSha256'] for f in anchors})
+            and check.get('pixelFirstHitSteps')==sorted(hit) and check.get('missingRepresentativeSteps')==sorted(reps-hit)
+            and type(check.get('independentRayQueries')) is int
+            and int(bool(anchors))<=check['independentRayQueries']<=len(anchors)
+            and check.get('exactDetailCaptures')==len(raw.get('detailCaptures',[])),
+            'exact anchor receipt coverage mismatch')
+
+
 def canonicalize_preview(raw, receipt, source_bytes, plan_bytes):
     """Only call on output of the independent native verifier; this does not run it."""
     require('captureSampling' not in raw,'capture-hold proof cannot be a release shard')
@@ -138,6 +161,7 @@ def canonicalize_preview(raw, receipt, source_bytes, plan_bytes):
             receipt.get('video')==raw.get('video'),'director proof mismatch')
     require(raw.get('cameraPlanSHA256')==hashlib.sha256(plan_bytes).hexdigest(),'directed camera plan digest mismatch')
     plan=json.loads(plan_bytes)
+    verify_exact_anchor_receipt(plan,raw,receipt)
     require(plan.get('fps')==receipt.get('captureFPS') and plan.get('stepsSha256')==raw.get('source',{}).get('stepsSha256'),'director camera plan source/FPS mismatch')
     from arachne_timing_projection import from_camera_plan
     camera_timing=from_camera_plan(source_bytes,plan)
@@ -161,6 +185,41 @@ def canonicalize_preview(raw, receipt, source_bytes, plan_bytes):
     return result
 
 
+def glass_material_matches(annex,m,opaque):
+    """One numeric material check for previews, probes and production shards."""
+    def close(a,b):return type(a) in (float,int) and abs(a-b)<1e-8
+    derived=annex['derivedMaterial'];pbr=annex['opaqueMaterialPbrLinear'] if opaque else derived['pbrMetallicRoughness']
+    transmission=0 if opaque else derived['extensions']['KHR_materials_transmission']['transmissionFactor']
+    return (isinstance(m,dict) and close(m.get('transmission'),transmission)
+            and close(m.get('roughness'),pbr['roughnessFactor']) and close(m.get('metalness'),pbr['metallicFactor'])
+            and close(m.get('opacity'),pbr['baseColorFactor'][3]) and isinstance(m.get('color'),list) and len(m['color'])==3
+            and all(close(x,y) for x,y in zip(m['color'],pbr['baseColorFactor'][:3])) and m.get('transparent') is False
+            and (opaque or close(m.get('ior'),derived['extensions']['KHR_materials_ior']['ior'])))
+
+
+def verify_glass_provenance(data,manifest,start):
+    annex=data.get('glassAnnex')
+    if not annex:return
+    glass=manifest['provenance']['native']['glassProof'];total=len(data['steps'])+1
+    require(glass['meshCount']==len(annex['nodeIndices'])>0 and glass['materialCount']==1 and glass['before']==glass['restored'] and len(glass['before'])==1,
+            'native glass ownership/restoration mismatch')
+    require(glass['displayOnlyOpaqueRestorationVerified'] is (start<=len(data['steps'])),
+            'missing verified archived opaque display state')
+    require(manifest['glassObjects']==len(annex['nodeIndices']) and manifest['glassDerivedStep']==total,'N21 glass metadata mismatch')
+    require(glass_material_matches(annex,glass['before'][0],False),'final glass PBR proof differs from source')
+
+
+def verify_glass_frame(data,frame,*,strict_stage=True):
+    annex=data.get('glassAnnex')
+    if not annex:return
+    n=frame['step'];opaque=n<=len(data['steps'])
+    material=frame.get('glassMaterial')
+    require(type(n) is int and 1<=n<=len(data['steps'])+1
+            and (not strict_stage or (frame.get('glassApplied') is (not opaque) and frame.get('glassObjects')==len(annex['nodeIndices'])))
+            and isinstance(material,list) and len(material)==1 and glass_material_matches(annex,material[0],opaque),
+            f'glass PBR differs at {n}')
+
+
 def verify_manifest(input_dir, manifest, start, end, width, height):
     data, _, total, digests = source(input_dir)
     size = end-start+1
@@ -178,18 +237,7 @@ def verify_manifest(input_dir, manifest, start, end, width, height):
     if not directed:
         require(manifest['frameCount']==manifest['renderedSteps']==manifest['renderedDistinctStates']==size, 'manifest state count mismatch')
         require(manifest['encodedFrameCount']==size*24 and abs(manifest['durationSeconds']-size)<1e-8, 'manifest encoded count mismatch')
-    annex = data.get('glassAnnex')
-    if annex:
-        glass = provenance['native']['glassProof']
-        require(glass['meshCount']==len(annex['nodeIndices'])>0 and glass['materialCount']==1 and glass['before']==glass['restored'] and len(glass['before'])==1, 'native glass ownership/restoration mismatch')
-        require(glass['displayOnlyOpaqueRestorationVerified'] is (start<=len(data['steps'])), 'missing verified archived opaque display state')
-        require(manifest['glassObjects']==len(annex['nodeIndices']) and manifest['glassDerivedStep']==total,'N21 glass metadata mismatch')
-        def close(a,b):return isinstance(a,(float,int)) and not isinstance(a,bool) and abs(a-b)<1e-8
-        def match_glass(m, opaque):
-            derived=annex['derivedMaterial'];pbr=annex['opaqueMaterialPbrLinear'] if opaque else derived['pbrMetallicRoughness']
-            transmission=0 if opaque else derived['extensions']['KHR_materials_transmission']['transmissionFactor']
-            return (close(m['transmission'],transmission) and close(m['roughness'],pbr['roughnessFactor']) and close(m['metalness'],pbr['metallicFactor']) and close(m['opacity'],pbr['baseColorFactor'][3]) and isinstance(m['color'],list) and len(m['color'])==3 and all(close(x,y) for x,y in zip(m['color'],pbr['baseColorFactor'][:3])) and m['transparent'] is False and (opaque or close(m['ior'],derived['extensions']['KHR_materials_ior']['ior'])))
-        require(match_glass(glass['before'][0],False),'final glass PBR proof differs from source')
+    verify_glass_provenance(data,manifest,start)
     frames = manifest['frames']
     if not directed:
         require([f['step'] for f in frames]==list(range(start,end+1)), 'frame range missing, duplicated or reordered')
@@ -205,8 +253,7 @@ def verify_manifest(input_dir, manifest, start, end, width, height):
         require(f['node']==(data['steps'][n-1]['node'] if n<=len(data['steps']) else None), f'active node at {n}')
         require(bool(f.get('glassApplied',False))==(n>len(data['steps'])), f'glass step at {n}')
         require(f['file']==f'frames/{i if directed else n:06d}.png', f'frame filename at {n}')
-        if annex:
-            material=f['glassMaterial'];require(isinstance(material,list) and len(material)==1 and match_glass(material[0],n<=len(data['steps'])),f'glass PBR differs at {n}')
+        verify_glass_frame(data,f,strict_stage=manifest.get('anchorPolicy') is not None)
     return frames
 
 

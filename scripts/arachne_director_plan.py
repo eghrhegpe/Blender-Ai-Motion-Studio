@@ -109,6 +109,7 @@ SEMANTIC_POLICY_V1='verified-chapter-semantic-v1'
 SEMANTIC_POLICY_V2='verified-chapter-semantic-v2'
 SEMANTIC_POLICY='verified-chapter-semantic-v3'
 SEMANTIC_POLICIES=(SEMANTIC_POLICY_V1,SEMANTIC_POLICY_V2,SEMANTIC_POLICY)
+EXACT_PIXEL_POLICY='exact-pixel-v1'
 def _add(a,b):return [x+y for x,y in zip(a,b)]
 def _sub(a,b):return [x-y for x,y in zip(a,b)]
 def _mul(a,k):return [x*k for x in a]
@@ -337,7 +338,7 @@ def chapter_view_step(cut,step):
              all(p['step']!=step for p in cut.get('enclosedParts',())) and
              ('ranges' not in cut or any(a<=step<=b for a,b in cut['ranges'])))
 
-def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False,semantic_policy=None,chapter_view=True):
+def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibility_auto=False,semantic_policy=None,chapter_view=True,anchor_policy=None):
  """Fit a short original chapter with actual transformed GLB POSITION extrema.
  The preceding source prefix remains visible; chapter-local framing need not
  show every prior part. Native raycast/readback remain authoritative.
@@ -345,6 +346,8 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
  from arachne_glb_bounds import verified_document
  if visibility_close and visibility_auto:raise ValueError('visibility policies are mutually exclusive')
  if semantic_policy not in (None,*SEMANTIC_POLICIES):raise ValueError('unknown chapter semantic policy')
+ if anchor_policy is not None and (anchor_policy!=EXACT_PIXEL_POLICY or semantic_policy!=SEMANTIC_POLICY or visibility_close or visibility_auto):
+  raise ValueError('exact pixel anchor policy requires current semantic chapter without a visibility-close override')
  if type(fps) is not int or not 0<fps<=24 or 24%fps:raise ValueError('capture fps must divide 24')
  if not isinstance(proof,dict):raise ValueError('span requires verified original GLB proof')
  doc,binary=verified_document(glb,proof)
@@ -398,6 +401,7 @@ def make_span(spec,glb,proof,start,end,fps=12,*,visibility_close=False,visibilit
        'sourceStart':start,'sourceStepCount':end-start+1,'prebuiltContextCount':start-1,'glbSha256':proof['glbSha256'],
        'scope':'verified chapter-local native GLB view; prior built prefix retained; original operations unchanged'}
  if semantic_policy is not None:plan['semanticPolicy']=semantic_policy
+ if anchor_policy is not None:plan['anchorPolicy']=anchor_policy
  view=(_registered_chapter_view(proof,start,end,center)
        if chapter_view and semantic_policy in (SEMANTIC_POLICY_V2,SEMANTIC_POLICY) and not (visibility_close or visibility_auto) else None)
  if view:
@@ -452,7 +456,10 @@ def _verify_span_plan(spec,plan,glb,proof):
  auto=bool(visibility and cfg.get('policy')=='first-blocked-pair-v1')
  if visibility and 'policy' in cfg and not auto:raise ValueError('unknown visibility policy')
  # Old, uncut V2 plans still have to reproduce their original orbit exactly.
- expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close=visibility and not auto,visibility_auto=auto,semantic_policy=plan.get('semanticPolicy'),chapter_view='chapterView' in plan)
+ # Current plans opt in explicitly; archive plans without the policy retain their old proof.
+ if 'anchorPolicy' in plan and plan['anchorPolicy']!=EXACT_PIXEL_POLICY:
+  raise ValueError('unknown chapter anchor policy')
+ expected=make_span(spec,glb,proof,start,start+count-1,plan['fps'],visibility_close=visibility and not auto,visibility_auto=auto,semantic_policy=plan.get('semanticPolicy'),chapter_view='chapterView' in plan,anchor_policy=plan.get('anchorPolicy'))
  fields=('fps','sourceGroup','durationSeconds','sourceCamera','sourceStart','sourceStepCount','prebuiltContextCount','glbSha256','scope')
  if any(plan.get(k)!=expected[k] for k in fields):raise ValueError('span range or evidence mismatch')
  if len(plan.get('frames',[]))!=len(expected['frames']):raise ValueError('span frame schedule mismatch')
@@ -531,6 +538,8 @@ def verify_teaching_plan(spec,plan,glb=None,proof=None):
  """Reject unsupported teaching claims even if geometry/video hashes match.
  No comparison of platform-dependent floating point camera coordinates.
  """
+ if 'anchorPolicy' in plan and ('layoutPrefix' in plan or plan.get('sourceGroup',{}).get('kind')!=SPAN_KIND):
+  raise ValueError('anchor policy requires a verified semantic chapter span')
  if 'chapterView' in plan and ('layoutPrefix' in plan or plan.get('sourceGroup',{}).get('kind')!=SPAN_KIND):
   raise ValueError('chapter view requires a verified chapter span')
  if 'layoutPrefix' in plan:return _verify_layout_prefix(spec,plan,glb,proof)
@@ -587,7 +596,7 @@ def write_or_verify_chapters(spec,glb,proof,source_sha,out,*,verify=False):
    elif plan.get('semanticPolicy') not in SEMANTIC_POLICIES:raise ValueError('chapter semantic policy missing')
    verify_teaching_plan(spec,plan,glb=glb,proof=proof)
   else:
-   plan=prefix if prefix is not None else make_span(spec,glb,proof,start,end,fps,semantic_policy=SEMANTIC_POLICY)
+   plan=prefix if prefix is not None else make_span(spec,glb,proof,start,end,fps,semantic_policy=SEMANTIC_POLICY,anchor_policy=EXACT_PIXEL_POLICY)
    plan['stepsSha256']=source_sha
    path.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
   entry={'kind':'director','chapter':ordinal,'start':start,'end':end,'planFile':name,'planSha256':hashlib.sha256(path.read_bytes()).hexdigest(),'encodedFrameCount':len(plan['frames'])*24//fps,'policy':LAYOUT_PREFIX if prefix is not None else plan['semanticPolicy']}
@@ -641,7 +650,7 @@ if __name__=='__main__':
  elif args.span_start is not None:
   proof=json.loads((p.parent/'proof.json').read_text(encoding='utf-8'))
   if proof.get('stepsSha256')!=source_sha:raise ValueError('span steps differ from verified source')
-  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close,visibility_auto=args.visibility_auto,semantic_policy=SEMANTIC_POLICY if args.semantic_span else None)
+  plan=make_span(d,(p.parent/'model.glb').read_bytes(),proof,args.span_start,args.span_end,visibility_close=args.visibility_close,visibility_auto=args.visibility_auto,semantic_policy=SEMANTIC_POLICY if args.semantic_span else None,anchor_policy=EXACT_PIXEL_POLICY if args.semantic_span and not (args.visibility_close or args.visibility_auto) else None)
  else:
   g=derive(d)['groups'][0];plan=make(d,g)
  plan['stepsSha256']=source_sha

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {projectedAnchorGrid,verifiedProjectedGridAnchor} from '../scripts/arachne_anchor_grid.mjs';
+import {projectedAnchorGrid,verifiedProjectedGridAnchor,verifiedExactPixelAnchor} from '../scripts/arachne_anchor_grid.mjs';
 test('5x5 pixel centers deterministic, duplicate-free, safety bounds',()=>{
  const grid=projectedAnchorGrid([100,200,400,500],1280,720);
  assert.equal(grid.length,25);assert.deepEqual(grid[0],[250.5,350.5]);
@@ -30,7 +30,7 @@ function fixture(behavior){
  }
  const THREE={Vector2,Raycaster},o={camera,meshes};
  const run=(includeEdges=false)=>verifiedProjectedGridAnchor(THREE,o,[target],[100,200,400,500],1280,720,includeEdges);
- return{run,target,calls};
+ return{run,target,calls,runExact:(legacy,readAlpha)=>verifiedExactPixelAnchor(THREE,o,[target],[100,200,400,500],1280,720,legacy,readAlpha)};
 }
 test('fallback recovers only when actual nearest ray hits opaque target',()=>{
  const f=fixture(({target,blocker,point,v,i})=>i===1?[{object:blocker},{object:target}]:[{object:target,point:point(v.x,v.y)}]);
@@ -64,4 +64,31 @@ test('occluded, transparent, clipping, stale projected pixel all fail closed',()
  ]){
   const f=fixture(behavior);assert.equal(f.run(),null);assert.equal(f.calls.length,25);
  }
+});
+
+test('exact legacy seed is quantized and opaque fallback searches remaining candidates once',async()=>{
+ const rect=[100,200,400,500],legacy=[233.12,344.96],grid=projectedAnchorGrid(rect,1280,720,true);
+ const f=fixture(({target,blocker,point,v,i})=>i===1?[{object:blocker,distance:1}]:[{object:target,distance:1,point:point(v.x,v.y)}]);
+ let calls=0;
+ const result=await f.runExact(legacy,points=>{calls++;assert.deepEqual(points[0],[233.5,344.5]);return points.map((_,i)=>i===1?249:255);});
+ assert.deepEqual(result,{anchor:grid[1],alpha:255});assert.equal(calls,1);assert.equal(f.calls.length,2);
+ const good=fixture(({target,point,v})=>[{object:target,distance:1,point:point(v.x,v.y)}]);
+ assert.deepEqual(await good.runExact(legacy,points=>points.map(()=>250)),{anchor:[233.5,344.5],alpha:250});
+ assert.equal(good.calls.length,1);
+});
+
+test('exact native pixel refuses nonopaque, ambiguous, clipped and alpha-only targets',async()=>{
+ const legacy=[233.12,344.96];
+ const behaviors=[
+  ({target,blocker})=>[{object:blocker,distance:1},{object:target,distance:2}],
+  ({target,blocker,point,v})=>[{object:target,distance:1,point:point(v.x,v.y)},{object:blocker,distance:1+1e-8}],
+  ({target,point,v})=>[{object:target,distance:1,point:point(v.x,v.y,2)}],
+  ({target,point,v})=>[{object:target,distance:1,point:point(v.x+.1,v.y)}],
+  ...[{opacity:.998},{transparent:true},{transmission:.1},{alphaTest:.01},{opacity:undefined}].map(mat=>
+    ({target,point,v})=>{Object.assign(target.material,mat);return [{object:target,distance:1,point:point(v.x,v.y)}];})
+ ];
+ for(const behavior of behaviors)assert.equal(await fixture(behavior).runExact(legacy,points=>points.map(()=>255)),null);
+ const absent=fixture(()=>{throw Error('alpha must be checked before ray');});
+ assert.equal(await absent.runExact(legacy,points=>points.map(()=>249)),null);
+ await assert.rejects(absent.runExact(legacy,()=>[]),/Invalid exact native alpha response/);
 });

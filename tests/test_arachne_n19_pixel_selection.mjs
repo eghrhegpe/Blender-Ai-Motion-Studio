@@ -15,10 +15,10 @@ const selector = source.slice(start, end);
 const legacyAnchor = [11.5, 22.5], gridAnchor = [33.5, 44.5];
 
 function load({ cut, semanticPolicy = 'verified-chapter-semantic-v2', representative = true,
-                legacy = legacyAnchor, grid = gridAnchor, alpha = 255, probeShots = false } = {}) {
-  const calls = { grid: [], alpha: [] };
+                legacy = legacyAnchor, grid = gridAnchor, alpha = 255, probeShots = false, anchorPolicy, exactResult = {anchor:[53.5,64.5],alpha:255} } = {}) {
+  const calls = { grid: [], alpha: [], exact: [] };
   const context = {
-    director: { chapterView: cut, semanticPolicy },
+    director: { chapterView: cut, semanticPolicy, anchorPolicy },
     names: Array.from({ length: 1060 }, (_, i) => 'part' + (i + 1)),
     probeShots,
     width: 1280, height: 720,
@@ -27,7 +27,8 @@ function load({ cut, semanticPolicy = 'verified-chapter-semantic-v2', representa
     projectedRect: () => [100, 200, 400, 500],
     nativeBounds: () => ({}),
     verifiedProjectedGridAnchor: (...args) => { calls.grid.push(args.slice(5)); return grid; },
-    window: { anchorPixelAlpha: async (...args) => { calls.alpha.push(args); return alpha; } },
+    verifiedExactPixelAnchor: async (...args) => { calls.exact.push(args.slice(5)); return exactResult; },
+    window: { anchorPixelAlpha: async (...args) => { calls.alpha.push(args); return alpha; }, anchorOpaquePixels: async ()=>[alpha] },
   };
   vm.createContext(context);
   vm.runInContext(selector + '\nglobalThis.anchor = directedAnchor;', context);
@@ -35,6 +36,17 @@ function load({ cut, semanticPolicy = 'verified-chapter-semantic-v2', representa
   return { run: async (step, checkLegacyAlpha = false) => JSON.parse(JSON.stringify(
     await context.anchor(object, { sourceStep: step, representative }, 'native-png', checkLegacyAlpha))), calls };
 }
+
+test('new semantic exact locator is used only outside registered range; historical path remains',async()=>{
+ const opts={semanticPolicy:'verified-chapter-semantic-v3',anchorPolicy:'exact-pixel-v1'};
+ const current=load(opts);const result=await current.run(1);
+ assert.deepEqual(result.anchor,[53.5,64.5]);assert.equal(result.anchorMethod,'exact-pixel-first-hit-v1');
+ assert.equal(current.calls.exact.length,1);assert.equal(current.calls.grid.length,0);
+ const missing=load({...opts,exactResult:null});const absent=await missing.run(1);
+ assert.equal(absent.anchor,null);assert.equal(absent.anchorMethod,null);
+ const historical=load({semanticPolicy:'verified-chapter-semantic-v3'});
+ assert.equal((await historical.run(1)).anchorMethod,'legacy-first-hit');assert.equal(historical.calls.exact.length,0);
+});
 
 const trial = { policy: 'n19-trial-table-v1', start: 545, end: 583,
                 ranges: [[545, 561], [583, 583]] };
