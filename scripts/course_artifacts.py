@@ -268,10 +268,22 @@ def artifact_entries(manifest):
 
 
 def mirrored_names(entry):
-    """A source package is indivisible; legacy mirror still copies viewer roles only."""
+    """Stage viewer roles plus compact registered native teaching input."""
     if entry.get("kind") == SOURCE_VIEWER_KIND:
         return set(entry["assets"])
-    return set(entry["viewer"].values())
+    names = set(entry["viewer"].values())
+    if native_teaching_archive(entry):
+        names.add("final.arcd")
+    return names
+
+
+def native_teaching_archive(entry):
+    """Only a registered native procedural archive; never mirror large proof ZIPs."""
+    record = entry.get("entry") or {}
+    return (record.get("publication_kind") == "procedural"
+            and record.get("native_archive_in_release") is True
+            and {"final.arcd", "final.glb"} <= set(entry.get("assets", {}))
+            and bool((entry.get("inputs") or {}).get("course_sha256")))
 
 
 def _read_unique_json(path):

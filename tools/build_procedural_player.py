@@ -26,6 +26,7 @@ import theme as theme_engine  # noqa: E402
 from scripts.teaching_facts import archive_replay_context, procedural_fact
 from scripts.archive_recipe_parameters import archive_recipe_cards
 from scripts.archive_replay_measurements import archive_replay_measurements
+from scripts.registered_archive_teaching import registered_native_ops
 from scripts.film_timing_query import project_procedural_bound  # noqa: E402
 from scripts.attribution_display import render_attribution_summary, render_attribution_details  # noqa: E402
 
@@ -133,17 +134,19 @@ ARCHIVE_EVENT_EVIDENCE_POLICY = ''' el("event-evidence").textContent=fact?.granu
   fact?.granularity==="native-event-record"?"原生事件记录 · GUI 未核验":
   ev?.nativeType?"原生事件 · 证据不完整":"构建事件 · 非 GUI 操作";
  const card=ev?.archiveTeaching;
- if(fact?.granularity==="native-archive-replay"&&card){
+ if(card&&["native-archive-replay","native-event-record"].includes(fact?.granularity)){
   const measured=card.measurement;
   const spans=measured?.targetNames?.length?[...card.parameters]:[card.operation,...card.parameters];
+  const briefNames=names=>names.length<=3?names.join(" / "):names.slice(0,2).join(" / ")+" 等 "+names.length+" 件";
   if(measured?.sourceNames?.length&&measured?.targetNames?.length)
-   spans.push(measured.sourceNames.join(" / ")+" → "+measured.targetNames.join(" / "));
+   spans.push(briefNames(measured.sourceNames)+" → "+briefNames(measured.targetNames));
   if(measured?.existingMaterialColor&&!spans.includes(measured.existingMaterialColor))
    spans.push(measured.existingMaterialColor);
-  if(measured?.boundsMm&&["addPrimitive","vertexPatch","loft","retopology"].includes(ev.nativeType)){
+  if(measured?.boundsMm&&(["addPrimitive","vertexPatch","loft","retopology"].includes(ev.nativeType)||
+    (fact?.granularity==="native-event-record"&&["bridgeEdges","extrudeEdges","deleteElements"].includes(ev.nativeType)))){
    const formatBox=box=>box.map(n=>n.toFixed(1)).join(" × ");
    const after=formatBox(measured.boundsMm);
-   const before=ev.nativeType==="vertexPatch"&&measured.beforeBoundsMm?formatBox(measured.beforeBoundsMm):null;
+   const before=["vertexPatch","bridgeEdges","extrudeEdges","deleteElements"].includes(ev.nativeType)&&measured.beforeBoundsMm?formatBox(measured.beforeBoundsMm):null;
    spans.push("世界包围盒（宽×深×高） "+(before&&before!==after?before+" → ":"")+after+" mm");
   }
   el("native-op").textContent=spans.join(" · ");
@@ -157,17 +160,22 @@ LEGACY_EVENT_TITLE_POLICY = ' el("event-title").textContent=s.name;'
 LEGACY_EVENT_GAP_POLICY = ' el("gap-notice").textContent=stepGap(i);'
 ARCHIVE_EVENT_TITLE_POLICY = ''' const archiveCard=eventByIndex.get(s.step)?.archiveTeaching;
  const archiveNames=archiveCard?.measurement?.targetNames;
- el("event-title").textContent=archiveNames?.length?archiveCard.operation+" · "+archiveNames.join(" / "):s.name;'''
+ el("event-title").textContent=archiveNames?.length&&eventByIndex.get(s.step)?.teachingFact?.granularity==="native-archive-replay"?archiveCard.operation+" · "+archiveNames.join(" / "):s.name;'''
 ARCHIVE_EVENT_GAP_POLICY = ''' const gap=stepGap(i);
  el("gap-notice").textContent=archiveNames?.length?
   (gap==="当前为已记录的实际拍摄点。"?"":gap+" ")+"原始记录："+s.name:gap;'''
+
+
+class ArchiveTeachingEvidenceError(ValueError):
+    """Registered teaching archive cannot bind to the course."""
 
 
 def build_player(course_file, output, media_path=None, course_index_href=None, source_repo_href=None,
                  geometry_path=None, poster_path=None, poster_binding=None,
                  intro_path=None, intro_binding=None, intro_frames=None, attribution=None,
                  display_title=None, display_subtitle=None, release_href=None, geometry_alias=False,
-                 archive_replay_projection=False):
+                 archive_replay_projection=False, registered_archive=None, registered_entry=None,
+                 require_archive_teaching=False):
     course_file = Path(course_file).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists():
@@ -178,9 +186,15 @@ def build_player(course_file, output, media_path=None, course_index_href=None, s
     events = event_data["events"] if isinstance(event_data, dict) else event_data
     timeline = bound["timeline"]
     archive_replay = archive_replay_context(course_file, bound) if archive_replay_projection else {}
-    archive_cards = archive_recipe_cards(bound, archive_replay)
+    native_ops = (registered_native_ops(course_file, bound, registered_archive, registered_entry)
+                  if archive_replay_projection and registered_archive is not None
+                  and course["source"].get("entry") == "make" else None)
+    if require_archive_teaching and course["source"].get("entry") == "make" and not native_ops:
+        raise ArchiveTeachingEvidenceError("registered archive teaching evidence missing or invalid")
+    archive_cards = archive_recipe_cards(bound, archive_replay, native_ops=native_ops)
     if archive_cards:
-        measurements = archive_replay_measurements(course_file, bound, archive_replay)
+        measurements = archive_replay_measurements(course_file, bound, archive_replay,
+                                                native_ops=native_ops, registered_entry=registered_entry)
         for index, card in archive_cards.items():
             if index in measurements:
                 card["measurement"] = measurements[index]

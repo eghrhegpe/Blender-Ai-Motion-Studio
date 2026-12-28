@@ -1350,6 +1350,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     procedural_media, procedural_geometry, procedural_posters, procedural_intros = {}, {}, {}, {}
     procedural_geometry_aliases = set()
     procedural_releases = {}
+    procedural_archives = {}
     plan.procedural_covers = {}
     plan.concept_covers = {}
     for cid, info in infos.items():
@@ -1364,6 +1365,14 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                 if require_declared_assets:
                     raise ValueError(f"{cid}: 课程源与唯一发布版本不一致")
                 continue
+        entry = recorded.get("entry") or {}
+        if course_artifacts.native_teaching_archive(entry):
+            archive = (Path(release_assets) / entry["tag"] / "final.arcd"
+                       if release_assets is not None else None)
+            if archive is not None and play_mirror.verify_file(archive, entry["assets"]["final.arcd"]) == "ok":
+                procedural_archives[cid] = (archive, entry)
+            elif require_declared_assets:
+                raise ValueError(f"{cid}: 发布存档教学证据缺失或 SHA 不匹配")
         if recorded.get("release_url"):
             procedural_releases[cid] = recorded["release_url"]
         video = roles.get("video", {})
@@ -1485,7 +1494,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     # Import lazily so a DSL-only site build is unchanged.
                     if str(ROOT) not in sys.path:
                         sys.path.insert(0, str(ROOT))
-                    from tools.build_procedural_player import build_player
+                    from tools.build_procedural_player import build_player, ArchiveTeachingEvidenceError
                     with tempfile.TemporaryDirectory(prefix="bams-procedural-") as tmp:
                         folder = Path(tmp) / "player"
                         repository = manifest.get("repository") or ""
@@ -1498,6 +1507,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                                               geometry_path=procedural_geometry.get(cid),
                                               geometry_alias=cid in procedural_geometry_aliases,
                                               archive_replay_projection=True,
+                                              registered_archive=procedural_archives.get(cid, (None,None))[0],
+                                              registered_entry=procedural_archives.get(cid, (None,None))[1],
+                                              require_archive_teaching=require_declared_assets and cid in procedural_archives,
                                               poster_path=Path(poster["path"]) if poster else None,
                                               poster_binding={"sha256": poster["sha256"], "size": poster["size"]} if poster else None,
                                               intro_path=Path(intro["path"]) if intro else None,
@@ -1521,6 +1533,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                     info["procedural_ready"] = True
                     procedural_reports[cid] = {k: v for k, v in report.items() if k != "output"} | {"state": "ready"}
                     continue
+                except ArchiveTeachingEvidenceError:
+                    raise
                 except (ValueError, OSError) as exc:
                     state = "invalid_evidence"
             info["procedural_ready"] = False

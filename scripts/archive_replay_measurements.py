@@ -222,7 +222,150 @@ def _read_report(course_file, payload):
     return json.loads(report), digest, names
 
 
-def archive_replay_measurements(course_file, bound, checked):
+def _historical_release(course_file, registered_entry):
+    """Use the same selected canonical registry entry as the archive input."""
+    course_file = Path(course_file).resolve()
+    root, slug = course_file.parents[2], course_file.parent.name
+    _require(SLUG.fullmatch(slug) and course_file == _file(root, f"courses/{slug}/{slug}.json"))
+    r = registered_entry["entry"]
+    _require(r["course"] == slug and r["native_archive_in_release"] is True
+             and r["course_sha256"] == _sha(course_file.read_bytes()))
+    raw = _file(course_file.parent, "events.json").read_bytes()
+    _require(r["assets"]["events.json"] == {"sha256":_sha(raw), "size":len(raw)})
+    return root, slug, r
+
+
+def _historical_evidence(course_file, payload, native_ops, registered_entry):
+    root, slug, release = _historical_release(course_file, registered_entry)
+    assets = release["assets"]
+    archive, glb = assets["final.arcd"]["sha256"], assets["final.glb"]["sha256"]
+    _require(archive == payload["sourceArchiveSha256"] and _is_sha(glb))
+    if "historical-recovery.zip" in assets:
+        # The same already-public recovery package is bound BOTH by the
+        # original exact pin and the sole published V2 registry record.
+        pins = json.loads(_file(root,"scripts/native_recovery_pins.json").read_bytes())
+        pin = pins[slug]
+        rel = f"workbench/arachne-course/source-recovery/{slug}-V1.zip"
+        raw = _file(root,rel).read_bytes()
+        _require(assets["historical-recovery.zip"] == {"sha256":_sha(raw),"size":len(raw)}
+                 == {"sha256":pin["zipSha256"],"size":pin["zipBytes"]})
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            infos = z.infolist()
+            members = {"recovery-manifest.json","final.arcd","final.glb","native-report.json",
+                       "checkpoint-comparison.json","replay-report.json","source-proof.json","author-report.json"}
+            _require(len(infos)==len(members) and {i.filename for i in infos}==members
+                     and sum(i.file_size for i in infos)==pin["unpackedBytes"]
+                     and all(i.orig_filename==i.filename and not i.is_dir() and not i.flag_bits & 1
+                             and stat.S_IFMT(i.external_attr>>16) in (0,stat.S_IFREG) for i in infos))
+            mr = z.read("recovery-manifest.json")
+            _require(_sha(mr)==pin["manifestSha256"])
+            m = json.loads(mr)
+            _require(m["schema"]=="bams-private-historical-recovery-v1" and m["course"]==slug
+                     and m["historicalRelease"]==pin["tag"]
+                     and m["historicalCourseSha256"]==release["course_sha256"]
+                     and m["historicalEventsSha256"]==assets["events.json"]["sha256"]
+                     and m["recovered"]["final.arcd"]==assets["final.arcd"]
+                     and m["recovered"]["final.glb"]==assets["final.glb"]
+                     and pin["operations"]==len(payload["events"]))
+            e=m["nativeEvidence"]
+            def report(name, expected):
+                raw=z.read(name)
+                _require(_sha(raw)==expected and m["recovered"][name]=={"sha256":expected,"size":len(raw)})
+                return json.loads(raw)
+            capture=report("native-report.json",e.get("captureReportSha256",e.get("nativeReportSha256")))
+            comparison=report("checkpoint-comparison.json",m["recovered"]["checkpoint-comparison.json"]["sha256"])
+            replay=report("replay-report.json",payload["replayReportSha256"])
+            author=report("author-report.json",payload["authorReportSha256"])
+            _require(author["finalArchiveSha256"]==archive and author["finalGlbSha256"]==glb)
+            names=_target_names(author)
+            digest=payload["replayReportSha256"]
+    else:
+        e=payload["nativeEvidence"]
+        def report(name, expected):
+            raw=_file(Path(course_file).resolve().parent,name).read_bytes()
+            _require(_sha(raw)==expected)
+            return json.loads(raw)
+        capture=report("native-report.json",e["captureReportSha256"])
+        comparison=report("checkpoint-comparison.json",e["checkpointComparisonSha256"])
+        replay,names,digest=None,{},e["captureReportSha256"]
+    _require(e["archiveSha256"]==archive and e["registeredGlbSha256"]==glb
+             and e["sourceOnlyReplay"] is True and e["allCheckpointsByteExact"] is True
+             and e.get("checkpointCount",e.get("checkpoints"))==len(payload["events"])+1
+             and capture["status"]=="passed" and capture["sourceOnly"] is True
+             and capture["sourceArchiveSha256"]==archive and capture["sourceGLBSha256"]==glb
+             and capture["replayReportSha256"]==payload["replayReportSha256"]
+             and capture["runtimeVersion"]==e["runtimeVersion"] and capture["runtimeCommit"]==e["runtimeCommit"]
+             and comparison["status"]=="passed"
+             and comparison["statesMatched"]==len(payload["events"])+1
+             and comparison["sourceOnlyFinalArchiveSha256"]==archive)
+    events=payload["events"]
+    frames,comp=capture["frames"],comparison["comparisons"]
+    _require(len(frames)==len(events)+1 and len(comp)==len(events)
+             and frames[0]["index"]==0 and frames[0]["empty"] is True
+             and frames[0]["inputSha256"]==comparison["initialSha256"]
+             and events[-1]["checkpointSha256"]==glb)
+    if replay:
+        _require(replay["status"]=="passed" and replay["sourceOnly"] is True
+                 and replay["finalByteExact"] is True and replay["registeredRecipeFinalByteExact"] is True
+                 and replay["sourceArchiveSha256"]==archive and replay["sourceGLBSha256"]==glb
+                 and len(replay["states"])==len(events)+1
+                 and replay["states"][0]["sha256"]==comparison["initialSha256"]
+                 and replay["states"][-1]["sha256"]==glb)
+    result={}
+    before={}
+    prior=None
+    for i,(event,frame,c) in enumerate(zip(events,frames[1:],comp,strict=True),1):
+        _require(event["index"]==i-1 and event["nativeRevision"]==event["nativeStateIndex"]==frame["index"]==c["index"]==i
+                 and event["checkpointSha256"]==frame["inputSha256"]==c["sha256"]
+                 and c["match"] is True and frame["nativeTriangleInventoryMatchesReplay"] is True
+                 and frame["geometry"]["triangles"]==event["triangles"]
+                 and all(c[k]==event[k] for k in ("requestSha256","receiptSha256"))
+                 and c["sourceLine"]==event["line"])
+        op=native_ops.get(i-1) if native_ops is not None else None
+        if replay:
+            st=replay["states"][i]
+            oldop=st["nativeNormalizedTail"]
+            _require(st["index"]==i and st["sha256"]==event["checkpointSha256"]
+                     and oldop["type"]==event["nativeType"] and (op is None or op==oldop))
+            op=oldop
+            after=_nodes(st)
+            _require(len(after)==event["parts"] and st["geometry"]["triangleCount"]==event["triangles"])
+            try:
+                target,source=_targets(op,before,after,st)
+                row={"targetNodes":target,"boundsMm":_extent(after,target)}
+                if all(k in names for k in target): row["targetNames"]=[names[k] for k in target]
+                if source:
+                    row["sourceNodes"]=source
+                    row["sourceBoundsMm"]=_extent(before,source)
+                elif all(k in before for k in target):
+                    row["beforeBoundsMm"]=_extent(before,target)
+                try:
+                    swatch=_existing_material_color(op,before,after,target)
+                    if swatch is not None: row["existingMaterialColor"]=swatch
+                except (ValueError,TypeError,KeyError,IndexError): pass
+            except (ValueError,TypeError,KeyError,IndexError):
+                row=None
+            before=after
+        else:
+            # The capture report has only the scene-wide box. Do NOT
+            # manufacture a component box for a multi-part state.
+            g=frame["geometry"]
+            row=None
+            if event["parts"]==g["meshCount"]==1 and op is not None and op.get("node")==0 and op.get("nodes", [0]) == [0]:
+                lo,hi=_bounds(g)
+                row={"targetNodes":[0],"boundsMm":[round((hi[j]-lo[j])*1000,3) for j in (0,2,1)]}
+                if prior is not None and prior["meshCount"]==1:
+                    pl,ph=_bounds(prior)
+                    row["beforeBoundsMm"]=[round((ph[j]-pl[j])*1000,3) for j in (0,2,1)]
+            prior=g
+        if row:
+            row.update(reportSha256=digest,checkpointSha256=event["checkpointSha256"],
+                       axis="native X, -glTF Z, glTF Y",boundsScope="world-aabb")
+            result[i-1]=row
+    return result
+
+
+def archive_replay_measurements(course_file, bound, checked, *, native_ops=None, registered_entry=None):
     """Project a compact actual world-AABB summary per checked native event.
 
     A missing or inconsistent pinned report cannot manufacture numbers. A
@@ -230,15 +373,18 @@ def archive_replay_measurements(course_file, bound, checked):
     """
     try:
         course, events = bound["course"], bound["events"]
-        if course["source"].get("entry") != "archived_recipe" or not events:
+        if not events:
             return {}
-        _require(set(checked) == set(range(len(events))))
         folder = Path(course_file).resolve().parent
         raw = _file(folder,"events.json").read_bytes()
         evidence = course["evidence"]["events"]
         _require(_sha(raw) == evidence["sha256"] and len(raw) == evidence["bytes"])
         payload = json.loads(raw)
         _require(payload["events"] == events)
+        if course["source"].get("entry") != "archived_recipe":
+            return (_historical_evidence(course_file,payload,native_ops,registered_entry)
+                    if native_ops and registered_entry else {})
+        _require(set(checked) == set(range(len(events))))
         report, report_sha, names = _read_report(course_file,payload)
         states = report["states"]
         _require(report["status"] == "passed" and report["sourceOnly"] is True

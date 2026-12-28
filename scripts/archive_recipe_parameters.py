@@ -114,7 +114,38 @@ def recipe_parameter_card(op):
             "basis": "bound-archive-recipe-input-v1"}
 
 
-def archive_recipe_cards(bound, checked):
+def archive_recipe_cards(bound, checked, *, native_ops=None):
+    if native_ops is not None:
+        # The caller must first verify the registered archive and bound events.
+        try:
+            events = bound["events"]
+            if (bound["course"]["source"].get("entry") != "make" or not events
+                    or not isinstance(native_ops, dict)
+                    or any(type(k) is not int for k in native_ops)
+                    or set(native_ops) != set(range(len(events)))):
+                return {}
+            cards = {}
+            for i, event in enumerate(events):
+                op = native_ops[i]
+                if (type(event["index"]) is not int or event["index"] != i
+                        or any(type(event[k]) is not int or event[k] != i+1
+                               for k in ("nativeRevision", "nativeStateIndex"))
+                        or not isinstance(op, dict) or op.get("type") != event["nativeType"]
+                        or any(not isinstance(event.get(k), str) or re.fullmatch(r"[0-9a-f]{64}",event[k]) is None
+                               for k in ("checkpointSha256", "requestSha256", "receiptSha256"))):
+                    return {}
+                card = recipe_parameter_card(op)
+                if card is None:
+                    continue
+                if op["type"] == "loft" and type(op.get("cap")) is bool:
+                    card["parameters"].append("封盖请求" if op["cap"] else "不封盖请求")
+                if op["type"] == "assignMaterial" and isinstance(op.get("parts"),list) and op["parts"] and all(isinstance(p,dict) and isinstance(p.get("selected"),list) for p in op["parts"]):
+                    card["operation"] = "局部赋材"
+                    card["parameters"].append("原生选区索引记录 "+str(sum(len(p["selected"]) for p in op["parts"])))
+                cards[i] = card
+            return cards
+        except (ValueError,TypeError,KeyError,IndexError,AttributeError):
+            return {}
     if not checked:
         return {}
     try:
