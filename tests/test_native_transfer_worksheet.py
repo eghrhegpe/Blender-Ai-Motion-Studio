@@ -108,3 +108,29 @@ class LampFluteTransfer(unittest.TestCase):
             self.assertIsNone(result[0]["rows"][1])
             (root/"b/native/d.png").write_bytes(b"tampered")
             with self.assertRaises(ValueError):bind_sampled_cases(root,root/"bad",specs,caps,stats,desc)
+
+class EspressoGroupTransfer(unittest.TestCase):
+    def test_source_group_copy_replaces_only_three_operations(self):
+        import copy
+        from espresso_group_transfer import source,derive,group_copies
+        _,old,_=source();new=derive(old)
+        self.assertEqual(new[:42],old[:42])
+        self.assertEqual(new[43:],old[45:])
+        self.assertEqual(len(new),46)
+        self.assertEqual(new[42],{**old[42],"nodes":[11,12,13]})
+        for i,key,value in ((42,"offset",[.1,0,0]),(43,"nodes",[14]),(44,"node",12),(45,"node",16)):
+            bad=copy.deepcopy(old);bad[i][key]=value
+            with self.assertRaises(ValueError):derive(bad)
+        for steps in ([old[42],old[42]], [old[42],{**old[43],"node":14,"nodes":[14]}],
+                      [old[42],{**old[43],"offset":[.31,0,0]}],
+                      [old[42],{**old[43],"unexpected":True}]):
+            with self.assertRaises(ValueError):group_copies(steps,14)
+
+    def test_only_recipe_steps_are_ignored_during_geometric_comparison(self):
+        from espresso_group_transfer import no_history
+        a={"asset":{"extras":{"arachneHardSurface":{"version":2,"steps":[1,2],"digest":"a","frames":[]}}}}
+        b={"asset":{"extras":{"arachneHardSurface":{"version":2,"steps":[3],"digest":"a","frames":[]}}}}
+        self.assertEqual(no_history(a),no_history(b))
+        b["asset"]["extras"]["arachneHardSurface"]["digest"]="b"
+        self.assertNotEqual(no_history(a),no_history(b))
+        self.assertEqual(a["asset"]["extras"]["arachneHardSurface"]["steps"],[1,2])
