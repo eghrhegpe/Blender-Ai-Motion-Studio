@@ -1369,3 +1369,87 @@ With the project and stock Arachne 0.4.0 runtime available, set `ARACHNE_RT` to 
 The 45 actual exposures are copied from the official per-frame cache; the resulting H.264 prefix is verified against each matching original PNG, without any fillers, zoom, pans, other cuts, or soundtrack. Native raw PNGs are included for any subsequent recovery and assembly; keep them distinct from the revised R43 candidate.
 
 **阶段判断：** 主线已在同一原生 4.8167 秒档中加入收臂，并通过真实末端有限贴面与684个离散姿态对账。主线媒体封存为49帧/12fps，含42帧逐骨证实完全相同的历史原生曝光和7张新曝光；停止时已获得15/16张新原图，缺f571，不能称完整影片。直接去凳 WC2 的六步90°路线获得独立几何正向结果，仍有三个表面中心代理越界；不硬接。手部近腿静态和短尾、较温和前倾独立可复用，仍须验证合档后的真实姿态及接缝。下一轮优先连接已经可用的去凳几何序列、收臂贴座尾及更近腿的手姿，并研究末端站位与触座时序的更自然选择；不以更大的倾斜或局部几何门槛替代真正移重。当前几何近接触、离散抽样及表面中心代理不等同人体受力、质心或连续稳定性。
+
+### 第44轮：步行、直接去凳、落座与双手收势合一
+
+六路协作，GPT‑6.2 Astra Ultra 主导，GPT‑6.2 Sol Low 独立需求，Sol High 四路。原厂 Arachne 0.4.0 可编辑时轴，独立 Blender BVH 用于实际姿态几何评估。云环境重置后由已保存源码与历史原档重建，再通过官方保存重开。原始角色资产、原档和媒体均私有备份，不公开发版。
+
+#### R44 · 从海岸步道走到长凳，坐下，放松双手
+一份 Arachne 0.4.0 可编辑工程，120 Hz，1,795 个状态，首末间 14.95 秒。不是把几段视频剪在一起。男子先往前走、收步，用六步转约 90° 朝向长凳，接着走到座前屈身落座，最后用半秒把双手自然放低。
+- 保留基准版 1,735 状态，另存本改良版；未覆盖任一源文件。两个原生接点（451、1157）不重复，放手始于 1735 之后。67 根带绑定的骨骼与 16 个形态可编辑。31 个网格节点共 32 组属性/三角行经匹配；保留落座版注册与材质而不是混换旧 GLB。
+- 官方 .arcd 重存后再打开，1,795/1,795 个整数状态全部读回。原三段共 5,780 次原生姿势抽样，全骨矩阵差最大不到 2e-15、形态权重差不到 1e-14。轨道微小浮点差不是原样均逐位相同。原始生成器中两个接点独立取左右贝塞尔柄，而非重采样拉直曲线。
+- 最终长片在第三步采用 6.5° 躯干倾斜。直接读最终长片，用官方蒙皮导出对比已验收原样：179/179 个转向时刻，全部 14 个角色网格可见索引世界坐标与三角索引逐字节相同；126/126 个放手时刻，九个活动网格全行世界坐标逐字节相同。可复用这些时刻此前独立完成的几何检查，不能外推到所有帧。
+- 两接点及其错位帧、最低转向余量、放手接点及末座等 26 个时刻单独重算，Blender BVH 自交／跨件／场景穿插未检出；同鞋面与鞋底的两个缝合对沿用原生排除。终态两脚各有 49 个支撑标记；坐垫两侧 237.316 / 230.403 mm² 的近接触投影，最小间隙 +0.005013 mm。
+- 转向／落座各 2,051 个新错位时刻：最大固定脚漂移 0.00231 / 0.00948 mm 均低于 0.01 mm；支撑丢失 0。转向旧基线的表面中心支撑余量 −8.07 mm；改良版经逐姿势几何确认，179 个检查位置内最小为 +1.00489 mm。这不是人体质心。
+- 坐垫接触以前，旧落座轨迹的表面中心投影约在支撑足后方 138–218 mm；未验证动力学、地面反力或连续无穿插。双手最后不倚手撑。
+本包六格姿态是从本工程 f1/451/723/1157/1649/1795 同相机直接渲染的真实画面，不是整片回放。
+
+#### R44 · 海岸步道至长凳：一条可编辑动作
+同一角色先步行收步、六步向右转 90°、走到长凳并屈身坐下。三段共享两个边界状态，不重播转身，不靠视频切镜；120 Hz，1,735 个可编辑状态，14.450 秒。第 451 和 1,157 状态为连接点。
+- 67 根骨骼、16 条有效形态。三段 31 节点/32 组网格的索引和属性行、变换与骨骼绑定相同；保留落座版的材质注册，不把不同 GLB 称为同一字节。动作保留源文件左右贝塞尔手柄；接点两个方向的控制柄分别来自各自的段。
+- 官方 Arachne 0.4.0 导入、保存并重新打开，1,735/1,735 个整数状态由原生工作台读回；重存后的登记与非动画几何完全匹配选定原作。ZIP 中手工改写旧 manifest 的负控被正确拒绝，产品不是该负控。
+- 三段分别比较 1475 / 2165 / 1850 次官方世界矩阵和形态采样。最大矩阵差 1.3e-15、形态差 9.44e-15。第一段 119 个既有检查姿势位级相同；后两段许多只是数值上等效，未算成位级相同。
+- 两个接点及其相邻错位时刻、转向中段和起坐阶段共 27 个全身样本，重新计算九个活动网格并由 Blender BVH 独立检测。网格自交、跨件、场景穿入均为 0。沿用原项目排除各鞋面与本鞋底的两个缝合对；并非所有亚帧的碰撞证明。
+- 转向 / 落座各额外抽 2,051 个错位接触样本，支撑脚标记点数不合格 0，最大支撑漂移 0.00231 / 0.00979 mm；未启用足底适配器。最终坐垫贴近面积左/右 237.32 / 230.40 mm²。
+- 原始 WC2 转向第三步的表面中心投影仍约落在支撑脚外 8.07 mm；座前向后偏约 138–218 mm 的旧诊断也未在这个基线修正。这是几何运动，没有测力、真实质心或动力学平衡证明。
+
+#### R44：直接转向长凳，第三次支撑换重
+
+R43 的 WC2 是 5.8833 秒、120 fps、707 个整数状态的原生六步转向，从走停档第 451 帧直接接入坐前准备档第 1 帧。几何和鞋底已经过关，但原有 43 个抽样里，第三步单脚支撑出现三次人体表面积中心投影越出左鞋底接触凸包，最差 −8.069 mm。改变髋部站位的 WC3 曾同时破坏原脚锁，不采用。
+
+R44 根据原越界支撑凸包边的方向，把重心调整放在脊柱骨的局部旋转轨，而不是髋或腿。第三次抬右脚前渐入，右脚落稳后才回正。正式候选峰值 6.5°，仅编辑原生脊柱一条轨（f230 至 f360，133 键，含保持端点）；原髋、腿、根骨、六步足位以及两条局部髋校形轨全部保留，校形在两端仍为零。实际 Arachne 0.4.0 存档重开后的动画读取与输入一致，非动画载荷逐项相同。没有改旧项目档、几何、材质或碰撞容限。
+
+| 验证 | 结果 |
+| --- | --- |
+| Stock Arachne 小数帧脚底回放 | 4,097/4,097；左右脚矩阵相对 WC2 全部精确一致；零超限穿地、零无支撑、零预期植脚失效；最低鞋底 −0.001755 mm（原 0.01 mm 阈值），最大固定脚漂移 0.002356 mm |
+| Arachne withSkin + 独立 Blender BVH | 179/179，含第三步及接触转换加密抽样（126 个 1.125 帧间隔点加原稀疏点及斜采点）；本体、服装、舞台检查零失败，鞋底拼缝最大 0 mm；按障碍箱扩张得到最小保守余量 20 mm |
+| 表面积中心投影到植脚凸包 | 179/179 样本不越界，最小 +1.004891 mm（f273）；三处旧失败同帧变为 +1.293、+3.784、+4.368 mm |
+| 两条原始接点 | 起始和结束的全部骨矩阵最大差 5.55e−16 和 6.11e−16；成功修正未更改任一脚步 |
+
+3.0° 与 4.5° 方向试验仍越界；6.5° 与 7.3° 均通过 17 帧初筛，选择干预更小的 6.5°。这里只验证了离散几何、鞋底和投影代理，不是质量分布、真实平衡推断或连续碰撞证明。该补丁用于转向子段，拼接版应独立复查接点和整个场景。没有公开原档。
+
+可编辑候选 SHA-256：`4af93c4d9d8c76ad8703435f1f9067993fa19e824b893b343117d95245a7b584`。
+
+#### R44｜靠窗坐稳后，双手收向腿侧
+
+在 R43 已验收的沿窗走到长凳并坐下动作之后，续接原生双臂收势 0.50 秒。沿用当前场景、衣服与 14 条形状轨，结束时手在大腿附近，不实际触腿也不承担支撑。
+
+- 原生 Arachne 0.4.0 工程保存后重开，639/639 整数帧可读，120 fps，首尾相差 5.317 秒。只追加 30 条上臂、前臂、腕和手指局部轨道的 f580–639，旧关键帧全保留。R43 双手供体 f145 是对齐点，f146–205 追加。未继承供体世界坐标或 12 形状的旧坐姿。
+- 已经做过 Blender 检查的 R43 前段 684 个默认引擎采样完全相同；六处独立世界网格锚点再核对一致，f579 接缝全身位置字节完全一致。
+- 新收势段 126 个真实采样（61 整数、65 非整数，含接缝）经过独立 Blender BVH；未发现新增人体、衣物及实际场景网格相交，保留鞋与配套鞋底不互测的原有排除项。双鞋和裤装位置逐字节不变，足底每脚 49 处支持见证；坐垫两块近接触投影区保持 237.32 / 230.40 mm²，最小距离约 +0.0050 mm。
+- 两腕相对坐稳姿态移动 98.36 / 87.48 mm。离裤装最近的已采样手部顶点由 139.61 / 146.10 mm 变为 33.98 / 58.96 mm。接缝下一帧腕速为 0.65 / 0.58 mm/s，末段保持。以上是有限取样下的几何证据，不是动力学、身体重心或连续时间接触证书。
+- 两张同机位对照是从重新打开的同一个原生档实际绘出，左为 f579 原坐姿，右为 f639 收势终点；没有宣称渲染了整段连续影片。此结果只验证短工程及接入方式，不替长镜头宣告合并通过。
+
+#### R44 — changing the stance can help the motion, but this rig's seated deformation rejects it
+
+We tested changing where the shoes land during the original two airborne steps, rather than sliding a planted stance during descent. Original R43 upper-body lean, model, binding, floor and bench remained unchanged. A two-link analytical solve kept the existing ankle/toe rotations and shifted each target only during its respective airborne phase. No collision threshold was relaxed.
+
+| Branch | Actual Arachne stock + independent Blender BVH passing poses | Skin area proxy at f411 | Proxy immediately before contact f554.9 | Deepest seat intrusion among samples |
+| --- | ---: | ---: | ---: | ---: |
+| R43 control | 35/35 | −116.76 mm | −217.78 mm | none |
+| 50 mm rearward | 23/35 | −75.11 mm | −175.87 mm | 0.044 mm |
+| 100 mm rearward | 22/35 | −33.93 mm | −134.12 mm | 1.384 mm |
+| 150 mm rearward | 22/35 | +6.78 mm | −92.53 mm | 4.160 mm |
+| 100 mm rearward + early 23 mm forward pelvis | 22/35 | −15.14 mm | −134.12 mm | 1.384 mm |
+
+175 stock-deformed checkpoints; Blender BVH independently counted self- and inter-component triangle intersections at zero BVH epsilon, excluding only established boot/upper sole seam pairings. Posed sole samples retain 49 points per planted shoe at the tabulated events. This does not certify continuous contact or dynamics. At merged pose f507, 50 mm caused 110 shorts self-pairs and 42 skin/shorts pairs while still clear of the cushion; f375 is the first sampled failure. Longitudinal repositioning is therefore effective on the proxy but does not make the current skin/garment sit safely. The proxy is whole-skin surface area projection, not center of mass or force. Bigger offsets made the physical geometry worse; stop there.
+
+The editable `back50-seat/r44-stance-back50-seat.arcd` is a **rejected experimental file, not a replacement**. It adds only a +0.047 mm end-phase pelvis correction to test removing tiny cushion intrusion, not the separate shorts/skin collision. Keep the R43 accepted production archive. A future piece should try a deliberately authored seated garment deformation or naturally staged stance/descent, not tune numeric gates on this rejected pose.
+
+Primary source: [Noghani, Green & Bolívar-Nieto, Scientific Data (2025), open paper](https://doi.org/10.1038/s41597-025-06227-7) and [Notre Dame data record, CC BY 4.0](https://doi.org/10.7274/28689221). Study started with feet already placed, followed by self-paced sit on a 454 mm chair; 1.093 s is a comparative duration, not a target for our 555 mm bench/approach. No individual trial, supplemental video, or force trace is claimed. Bounded ZIP metadata request timed out. See `ref/README.md`.
+
+Native witness: official reopened 579/579 integer frames; original geometry/history/registration, bones, shape definitions and 72 untouched tracks are exact. Native serialization only dropped empty curve dictionaries on the two toe tracks (920 keys); no nonempty curve/value differences. Official stock deformation at seven targeted poses was independently rejected 7/7: f375/f411 showed 4/10 skin self-pairs before any seat contact; f507 showed 113 shorts self-pairs plus 39 skin/shorts pairs; the first sampled slight chair intrusion was f573 (0.00166 mm, six triangles). This archive confirms the initial scout diagnosis; the small height correction did not make the geometry acceptable. No render was produced or release changed.
+
+#### 海岸长凳 · R43 原生动画成片取证
+
+私人复核包，不用于公开课程索引、GitHub Releases 或 Pages。
+
+58 张真实原生曝光，480×320、12 fps、4.833333 秒，无声。前 42 张来自实际 R42 曝光，由 R43 原档逐姿态、舞台与镜头同一性证明可复用；接着 7 张为 R43 原先保留的帧；最后 9 张为恢复后补渲的 R43 帧。没有替换或插值的画面。f561 与 f571 为分别实际渲染，但只改变了坐垫形态轨道，RGB 恰相同；另起官方单帧会话复核 f571 结果一致，所以 58 次原生曝光对应 57 种画面。
+
+工程 120 fps，f1→f579 间隔 4.816667 秒。影片采样 f1、f11 … f571。最后曝光时间 4.750 秒，保持到 4.833333 秒；相对原工程终点多出的 16.667 毫秒是帧率量化，而非延长动作，也不冒充 f579。
+
+解码逐帧核对全部通过，最大帧均色值误差 1.745/255。此证据仅限影片与原生动画一致性，不等于连续动力学或碰撞验证。
+
+复跑：保持目录结构，设置官方 Arachne 0.4.0 的 ARACHNE_RT 后运行 python3 restore43.py。exposures 中为无损 PNG；每张都能对应工程帧号、原档、机位及渲染回执。pose-proof.json 为原生采样逐姿态对账；film-proof.json 为照片与视频逐帧解码账；若成片未完成，以 checkpoint.json 为准。
+
+**阶段判断：** 优先使用 1795 状态/14.95 秒的改良合档；它已把脚步、90°转向、屈身到有限贴座和收手接成同一份可编辑工程，并实际确认改良转向和手尾的取样几何逐值同源。六张整体动作关键时刻为原生近景细节，人物首尾部分被裁切，不是完整全身影片；本轮完整正常速度影片是 R43 的4.833秒坐下段。几何合档不等同自然重心和动力学。后续如继续，优先实拍完整长片与整体动作观感、改进有明确视觉收益的节奏和衣装，再考虑更自然的末步站位和专门座姿形态；不再盲增站位偏移或把局部代理阈值当主要作品指标。
