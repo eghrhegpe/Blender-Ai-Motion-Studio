@@ -1301,3 +1301,71 @@ R40 同一双鞋已平放、身体/服装不互穿，但后臀离垫面 **11.316
 第一条负控已由官方 Arachne 保存可编辑原档，原动画 JSON 重开一致，非动画清单字段和四项注册文件逐字节不改；实际 517 个整数骨姿在原/重开项目逐一一致，后段取样 CLI 通信断开，不外推至 565。六张官方预览渲染请求 150 秒超时，无真图/影片可交，SVG 是实测落点路径示意，不冒充渲染。GPT‑6.2 Sol High，原档和证据私有。
 
 **阶段判断：** 已完成从座前站位换脚、屈曲到原坐垫有限贴面的单档几何动作。它不是已验平衡的自然坐下；尚需重新安排向后移重、上身前倾与接触时机。收臂独立档表现有所改善，但只对匹配的源尾段证明轨道可迁移，需要在最终 579 帧合档重新验证；不是已经合入。窗景转向不宜作为必经动作，优先由站稳 f451 分支转向长凳，并用较小转向分步、约束脚步与原靴裤真实变形。主合档仅保留四张真帧，未以逐帧插值代替超时的整段影片。后续重点应是真实可见的自然动作而非无穷扩展数值门禁。
+
+### 第43轮：整合自然收臂、直接去凳路线与前倾对照
+
+六路协作，GPT‑6.2 Astra Ultra 主导，GPT‑6.2 Sol Low 独立需求，Sol High 四路。以真实 Arachne 存档、独立 Blender 几何验证和原生曝光为据；原资产与媒体不公开。自然坐下的参考另核对了 [Notre Dame 正向 stand-to-sit 资料（CC BY 4.0）](https://doi.org/10.7274/28689221) 和 [原论文 Fig. 4](https://www.nature.com/articles/s41597-025-06227-7.pdf#page=4)：454 mm 座高、无接近步骤的自然坐下平均 1.093 秒（范围0.910–1.320秒），仅供阶段顺序参考；没有重算其原始轨迹或直接将其时长强制应用于本场景555mm坐垫与多步接近。
+
+#### One continuous North Shore step and bench sit: relaxed upper body
+At normal elapsed time the 4.8167-second action takes the same steps before the bench; the performer then brings the arms forward while lowering rather than freezing the upper body. Authored at 120 Hz, 579 editable frames; no passive dynamics, hand support or certified balance. The old 169-frame standalone tail starts at frame 411 in this take, not 399.
+- 32 local upper-bone tracks are changed. The 35 other bone and 14 shape tracks (including the finite-trouser-pad shape) are exact, as are bind, registration, source mesh and all non-animation paint. The contact pose is reached, not inferred from a still.
+- The initial straight copy seeded frame 411 with donor floating-point residue (maximum 1.29e−14 in its channels). Old matrices shifted by as much as 3.33e−16 before the actual sit and the largest upper Euler-channel change at frame 412 was 2.6223°. The accepted join uses the exact held source keys and eases toward donor poses over 0.10 s; the corresponding first increment is 0.01334°. Fully matches donor **local channels** from 423; this does not imply identical world geometry to the donor scene. All 579 integer frames read through the officially reopened project.
+- Of 684 actual stock pose samples (579 integer + 105 shifted), 473 are identical to already checked R42 states and 211 differ. Recalculated 215 actual skinned samples including the changed 211. Independent Blender BVH found no new body/garment intersections or prop/floor intersections with the inherited exclusions (each boot and its own sole not tested as a collision pair). Finite sampling; no promise for all subframes.
+- Both soles stay planted across all 4,097 default native bridge samples: 49 witnesses per foot, minimum +0.001462 mm and peak planted drift 0.000592 mm.
+- Final left/right projected near-seat patches 237.32/230.40 mm², minimum 0.005013 mm above cushion; this is not a force measurement. Sampled hand-to-trouser gaps 139.6/146.1 mm at rest: arms are not bracing. At all seven same-clock raw checks the lower skin, trouser legs and footwear remain unchanged; small waistband motion is expected.
+- Visual evidence at seal is a **partial** 12 fps, 480×320 native-motion preview: 49 decoded video frames (4.0833 s), consisting of 42 verified identical baseline exposures and 7 freshly rendered R43 exposures, through native f481/579. Two further R43 exposures f491/501 arrived after sealing and are not counted in this clip. The actual full final-pose geometry is tested, but complete new movie delivery is not claimed.
+
+#### R43 · 从停步直接转向长凳
+- 起点用 R41 行走停步 f451，不经过窗边；终点用原有落座准备 f1。Arachne stock 逐骨世界矩阵两端误差 ≤6.2e−16；终点没有瞬移。髋中心净移约 311 mm，右踝净移约 572 mm，不能用原地转身替代。
+- 真实候选为 5.883 秒、120 fps、707 个原生工程时间点；左右交替迈六步，分别落脚转至 17°/36°/50°/67°/90°/90°。脚在离地阶段推进，支撑期按原始门槛逐点测；原地板、窗和长凳保持不变。
+- 第一条路线在 4,097 个 stock 相位中全部通过足底门槛，但全身抽样 16/43 出现穿插；第一步太靠近另一只脚。加宽并移动第一落脚点后，wide2 同样通过 4,097 次，足底最低 −0.001755 mm、支撑脚最大偏离 0.002356 mm；全身失败降到 4/43。场景相交 0/43、鞋底接口偏差 0，四个失败都是左右髋-大腿表面局部相交，不是脚底问题。第三步另有三个样本的表面中心投影超出支撑域（最差 −8.07mm），这个代理量不等于物理重心。
+- 诊断对照：wide 的官方原档已保存并可打开，回读动画完全相同、动画以外资料保持不变；该版不通过整体门槛。局部复用 R40 的髋校形改善了旧皮肤相交，但不能将它与其他已经通过的样本拼成成功汇报。
+- 本实验不改阈值、不用额外脚底修补、不挪场景；原生形变版本不同于无形变的路线对照。离散检查也不宣称连续碰撞可忽略。
+- **收口候选 WC2（未接入长片）**：在 wide2 的同一轨道上，左右髋各增加一条限定时间、限定区域的校形轨，零权重收尾。不改资产拓扑或原权重。43 个真实 stock 蒙皮快照经独立 Blender BVH 检查，身体/衣物相交 0、场景碰撞 0、鞋底接口偏差 0；同样的 4,097 个足底相位仍通过，数值与 wide2 一致。保守轴对齐场景余量至少 20 mm。样本覆盖代表性整数、分数、离地、落脚；没有把 4,097 个足底样本冒称为全身扫掠。
+- **仍不接片的原因**：WC2 第三步单支撑的表面中心投影三个样本越界，最大 8.07 mm；尝试将第三步的髋目标额外横移 14 mm、纵移 9 mm（WC3），反而在 4,097 个实际 stock 相位中产生 746 次穿地、347 个无合格支撑样本，故淘汰。留存可编辑候选和反证，不发布“已通过连续转身”影片。
+- WC2 原生 ARCD 已通过官方 CLI 保存并重新打开，回读动画与送入轨道完全相同，除动画和工程修订字段外原场景不变。SHA-256: `bd0aeea79df19ad4de089b045c2ddb2f23cb173a0b564964359f577d8d01f226`。
+
+#### R43 · 坐下前的前倾
+
+在 R42 原场景、原鞋位、555 mm 原坐垫上试了 11 种轨迹，各取 17 个真实 Arachne 姿势排查。保留温和的 `lean20`：腰、胸、上胸及颈的四条可编辑轨道前倾并回正，走路、髋腿、终点与双脚不改。第 411 帧臀到颈的实际倾角由 3.46° 到 15.30°；配图为同机位对照，右图能看到身体与头部略向前压，而不是坐垫或相机动了。画面由 Blender 画出真实 Arachne 几何，非原生 Arachne 渲染截图。
+
+- Arachne 0.4.0 官方保存和重开，579/579 帧读回；其余 63 骨骼、14 形态轨及原几何、绑定不变。独立 Blender BVH + 场景几何检查 115/115 个整数与错位小数采样点未见新增碰撞，采样不能证明连续时域无碰撞。
+- 40 个同帧姿势对账：鞋与鞋底 460,800 个位置行逐字相等；第 555 帧首次采到原来双侧坐垫 0.01 mm 容差内的接近状态，至第 573、579 帧的两片有限接近面积不变：约 237/230 mm²。接近面积不是受力面积。
+- 第 411 帧足底支撑的**皮肤表面积质心投影代理**由 −138.1 改善为 −116.8 mm，但临近接触仍可到约 −218 mm。它不是人体质心或压力中心，不可据此断言平衡、摔倒或力学正确。
+- 反例：延后骨盆后移、在 f411 前移约 45 mm，可把代理改善到 −79.3 mm，却在 f411 多出 10 处皮肤相交，f507 出现 81 处裤装自交和 33 处皮肤/裤装交叉。再提前下降 12 mm 的版本，f507 仍有 176 处相交及 14 个裤装三角的坐垫包围盒命中（并非精确接触力或垫面网格证据）。不以放宽容差换通过。
+- 结论：这是有效的上身动作候选，不是完整重心转移；未并入任何主档或发布。下一次若动下盘，应独立试最后一步站位/触座时序，再重新做布料和接触对账，而非继续加大弯腰。
+
+#### R43 · 坐姿双手靠近大腿
+
+沿用 R42 的同一男性角色、座椅、衣物和坐定状态。把双腕从身体两侧带到大腿外侧附近，略收四指，不加入眨眼。设计过程中两节臂长固定；不改变几何、肤重、骨骼、形态定义或脚和座面的姿态。产物是 Arachne 可编辑的坐定姿态；不是“手扶大腿”的接触动画。
+
+- 激进靠腿 54 组全部剔除；温和双臂 48 组有 12 组通过；仅前臂 36 组有 3 组通过。采纳温和组第 14 项。零碰撞判据未改。
+- 手部顶点到实际原裤面三角形的最近距离：左 139.61 → 33.98 mm，右 146.10 → 58.96 mm。这个指标不是精确曲面到曲面距离；两手没有接触，不能提供支撑。
+- 脚底各 49 个接触点与基线一致；裤子和两侧鞋靴的变形位置保持相同，原点状贴座不变。这个实验不证明坐姿承重或力学稳定。
+- 官方 Arachne 新进程重开原生档并读完全部 25 帧。保留 67 骨轨、12 形态轨以及原注册/涂装字节，采用 Blender 0 容差 BVH 独立核对非邻面自交和角色/服装交叉（正常靴子部件配对不参与跨件碰撞）。
+
+## 入座末尾的短动作
+
+同一角色沿用原入座动作至第 145 帧，之后只动双臂、腕和四指。120 fps 下第145→201帧持续 0.467 秒，最后到第205帧止；两腕移近 98.36/87.48 mm，仍与裤面有间距。官方 Arachne 新进程重新读取205帧；64个离散检查（61整数、3小数）零新增交叉，再从重新打开档采样第145、169.125、201、205帧并独立比对，全部与候选逐位相同。f145 起点与原档同姿态逐字节一致，f205 终点与本轮静态档同姿态逐字节一致；第145–205帧裤和两只鞋未改变。未宣称手部承重或连续时间通过。
+
+#### R43 · Step and sit, original motion rendition
+
+**This is the R42 original movement**, re-opened and rendered in R43. It is not the R43 revised sitting/posture candidate. The editable ARCD is the authoring source of truth; the camera ARCD differs only by the stored native camera and resulting revision/report. No actor, garment, mesh, animation, morph, or staging changes.
+
+- Native original animation: 579 states / 120 fps, frame 1–579, 4.816667 s between endpoint samples. 67 bone tracks + 14 morph tracks.
+- Fixed 480×320 orthographic native viewport camera, reused from the original evidence. Decoded PNG RGB matches three separate R42 stills exactly (f001, f081, f351), and a separate three-frame R43 pilot matches the run exactly (f001, f011, f021).
+- Full projection check through the official animation sampling/skinning checks 58 poses and 6,272,352 rendered vertex rows: the actor remains in frame (minimum left/top/right/bottom margins 148.65/35.19/169.26/8.62 px). The lower margin is smaller than the desired 5%; the frame is not intended to cover the entire room.
+- The unextended 12 fps sampling sequence is f001, f011, … f571. Exactly 58 unique actual exposures are required for a complete movie. No interpolated, repeated, or synthetic exposure is accepted. The last sampled frame is f571 (4.750 s); the last frame's hold ends at 4.833 s, 16.7 ms past the native f579 timestamp. The separately rendered original f579 endpoint is a still, not inserted into the movie.
+- Images use the project’s Arachne assets and materials. This experiment contains no sound, and the viewport proof and codec receipt are not biomechanical validation.
+
+## Reproduce
+
+With the project and stock Arachne 0.4.0 runtime available, set `ARACHNE_RT` to the runtime resources directory. `movie43.py --save-only` saves a native camera variant; `movie43.py --render-only` attempts the official resumable window. `cache43.py` witnesses existing official per-frame caches read-only (validates each embedded SHA-256; never injects cache content). `tail43.py` may render missing samples individually from the same reopened native ARCD; `finish43.py` builds an H.264 asset only when all 58 are present and its decoded pixels match the native source frames. See the captured receipts for actual status.
+
+## Observed completion at the R43 handoff
+
+**Only the native 3.750 s prefix is available for this original R42 motion.** The official full export wrote 45 unique raw frames (archive f001–f441; 0.000–3.667 s sample timestamps), then stopped producing new frames during the observation window. A fresh same-camera official `--frame 451` attempt exceeded its 72-second wall budget. This shows an incomplete render, not a broken native pose: full projection/sampling succeeded, and the revised R43 archive rendered comparable tail frames separately. Archive f451–f571 (13 frames) are missing for this original motion and are **not replaced**. The prefix shows two transfers and the beginning of lowering; it does not establish the complete action and seated finish. The f579 comparison still is original R42, shown only in the labeled still sheet.
+
+The 45 actual exposures are copied from the official per-frame cache; the resulting H.264 prefix is verified against each matching original PNG, without any fillers, zoom, pans, other cuts, or soundtrack. Native raw PNGs are included for any subsequent recovery and assembly; keep them distinct from the revised R43 candidate.
+
+**阶段判断：** 主线已在同一原生 4.8167 秒档中加入收臂，并通过真实末端有限贴面与684个离散姿态对账。主线媒体封存为49帧/12fps，含42帧逐骨证实完全相同的历史原生曝光和7张新曝光；停止时已获得15/16张新原图，缺f571，不能称完整影片。直接去凳 WC2 的六步90°路线获得独立几何正向结果，仍有三个表面中心代理越界；不硬接。手部近腿静态和短尾、较温和前倾独立可复用，仍须验证合档后的真实姿态及接缝。下一轮优先连接已经可用的去凳几何序列、收臂贴座尾及更近腿的手姿，并研究末端站位与触座时序的更自然选择；不以更大的倾斜或局部几何门槛替代真正移重。当前几何近接触、离散抽样及表面中心代理不等同人体受力、质心或连续稳定性。
