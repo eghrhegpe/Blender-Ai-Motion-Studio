@@ -9,7 +9,7 @@
   "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
   "scripts/zero_rule_topology_stress.py": "10f049e7f2a38f2c0f8d3648a91b387681b45a0df2a0c6e0528017590696b8bd"
  },
- "performance_report": "docs/zero-rule-perf.md",
+ "performance_report": "docs/archive/zero-rule-line/zero-rule-perf.md",
  "solid_relations": [
   {
    "course": "chair",

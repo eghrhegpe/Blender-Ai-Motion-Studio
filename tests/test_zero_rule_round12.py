@@ -84,7 +84,7 @@ class ZeroRuleRound12Tests(unittest.TestCase):
                       json.dumps(arc["regions"], ensure_ascii=False))
 
     def test_round12_report_contract(self):
-        data = json.loads((ROOT / "docs/zero-rule-geometry-representation-study.json").read_text(
+        data = json.loads((ROOT / "docs/archive/zero-rule-line/zero-rule-geometry-representation-study.json").read_text(
             encoding="utf-8"))
         s = data["summary"]
         self.assertEqual(s["experiment_a_rotation"], {"passed": 6, "total": 6})

@@ -116,7 +116,7 @@ class ZeroRuleRound15Tests(unittest.TestCase):
         self.assertEqual(z["grid"]["occupied_cells"], d0["grid"]["occupied_cells"])
 
     def test_round15_report_contract(self):
-        data = json.loads((ROOT / "docs/zero-rule-multiscale-invariance-study.json")
+        data = json.loads((ROOT / "docs/archive/zero-rule-line/zero-rule-multiscale-invariance-study.json")
                           .read_text(encoding="utf-8"))
         s = data["summary"]
         self.assertEqual(s["expression_models"], 12)

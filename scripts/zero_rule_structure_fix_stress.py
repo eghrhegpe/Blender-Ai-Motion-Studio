@@ -333,9 +333,9 @@ def main():
         },
     }
     if args.write:
-        (ROOT / "docs/zero-rule-structure-fix-stress.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-structure-fix-stress.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-structure-fix-stress.md").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-structure-fix-stress.md").write_text(
             render_markdown(report), encoding="utf-8")
     print(f"rotation sweep {report['rotation_sweep']['co_rotated_preserved']}/{report['rotation_sweep']['co_rotated_total']}; "
           f"composite {report['composite_bearing']['passed']}; ablation {report['exact_contact_ablation']['passed']}; "

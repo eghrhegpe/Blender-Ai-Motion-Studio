@@ -118,7 +118,7 @@ class ZeroRuleRound17Tests(unittest.TestCase):
         self.assertEqual(r["summary"]["proximity"]["false_confident_total"], 0)
 
     def test_round17_report_contract(self):
-        data = json.loads((ROOT / "docs/zero-rule-consensus-adjudication-study.json")
+        data = json.loads((ROOT / "docs/archive/zero-rule-line/zero-rule-consensus-adjudication-study.json")
                           .read_text(encoding="utf-8"))
         s = data["summary"]
         self.assertEqual(s["synthetic_evidence_passed"], s["synthetic_scenarios_total"])

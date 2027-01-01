@@ -121,7 +121,7 @@ class ZeroRuleRound20Tests(unittest.TestCase):
         self.assertGreater(len(diag["regions"]), len(base["regions"]))
 
     def test_round20_report_contract(self):
-        path = ROOT / "docs/zero-rule-phase-partition-study.json"
+        path = ROOT / "docs/archive/zero-rule-line/zero-rule-phase-partition-study.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertFalse(data["training"])
         self.assertEqual(data["mode"], "shadow")
@@ -150,7 +150,7 @@ class ZeroRuleRound20Tests(unittest.TestCase):
             + s["tolerance0_equal_pairs"], 24)
         self.assertGreater(s["stable_region_share"], 0.0)
         self.assertLess(s["stable_region_share"], 1.0)
-        md = (ROOT / "docs/zero-rule-phase-partition-study.md").read_text(encoding="utf-8")
+        md = (ROOT / "docs/archive/zero-rule-line/zero-rule-phase-partition-study.md").read_text(encoding="utf-8")
         self.assertIn("是否还需要改进", md)
         self.assertIn("阈值", md)
         self.assertIn("tolerance0", md)

@@ -57,7 +57,7 @@ class ZeroRuleRound18Tests(unittest.TestCase):
         self.assertEqual(b["false_confident_total"], 0)
 
     def test_round18_report_contract(self):
-        data = json.loads((ROOT / "docs/zero-rule-phase-stratified-study.json")
+        data = json.loads((ROOT / "docs/archive/zero-rule-line/zero-rule-phase-stratified-study.json")
                           .read_text(encoding="utf-8"))
         s = data["summary"]
         self.assertEqual(s["synthetic_phase_stratified_passed"],

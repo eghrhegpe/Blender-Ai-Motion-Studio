@@ -15,7 +15,7 @@
 | 正常控制组误报率 | **0/3 (0%)** |
 | 零声明覆盖率 | **21/21 (100%)** |
 | 跨课程迁移（关系×课程） | **100%**；检测器禁用词命中 0 个 |
-| 单模型检测耗时 | 见统一基准 `docs/zero-rule-perf.md`（本表不再混用逐例耗时） |
+| 单模型检测耗时 | 见统一基准 `docs/archive/zero-rule-line/zero-rule-perf.md`（本表不再混用逐例耗时） |
 
 ## 新盲测缺陷
 
@@ -88,4 +88,4 @@ python3 -m unittest tests.test_vessel_evidence_core tests.test_zero_rule_l1 test
 - 本实验只证明在这 3 门零声明课程与新盲测集上，影子建议可自动覆盖承载面、支撑、接触、接地、局部厚度和基础健康关系；不等于对任意建模场景的通用正确性证明。
 - 合法变体误报为 0 是冻结样本上的结果；真实教学中的风格变化更复杂，后续应继续扩大合法变体集。
 - 自动语义仍为影子模式，不升级为生产阻断；需要更多跨课程样本和人工审阅后再决定是否晋升契约。
-- 几何/表示不变性与反事实连续性压力实验见 [docs/zero-rule-stress.md](zero-rule-stress.md)；实体关系、非凸壁厚与结构角色实验见 [docs/zero-rule-topology-stress.md](zero-rule-topology-stress.md)；统一性能口径见 [docs/zero-rule-perf.md](zero-rule-perf.md)。
+- 几何/表示不变性与反事实连续性压力实验见 [docs/archive/zero-rule-line/zero-rule-stress.md](zero-rule-stress.md)；实体关系、非凸壁厚与结构角色实验见 [docs/archive/zero-rule-line/zero-rule-topology-stress.md](zero-rule-topology-stress.md)；统一性能口径见 [docs/archive/zero-rule-line/zero-rule-perf.md](zero-rule-perf.md)。

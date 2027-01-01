@@ -133,7 +133,7 @@ class ZeroRuleRound13Tests(unittest.TestCase):
         self.assertIn("local_curvature_below_threshold", flat["reasons"])
 
     def test_round13_report_contract(self):
-        data = json.loads((ROOT / "docs/zero-rule-structure-stability-study.json").read_text(
+        data = json.loads((ROOT / "docs/archive/zero-rule-line/zero-rule-structure-stability-study.json").read_text(
             encoding="utf-8"))
         s = data["summary"]
         self.assertEqual(s["stability_rows"], 10)

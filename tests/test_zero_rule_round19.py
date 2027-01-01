@@ -68,7 +68,7 @@ class ZeroRuleRound19Tests(unittest.TestCase):
         self.assertNotIn("pre_margin_role", out["regions"][0])
 
     def test_round19_report_contract_and_degenerate_margin_warning(self):
-        path = ROOT / "docs/zero-rule-phase-failure-anatomy-study.json"
+        path = ROOT / "docs/archive/zero-rule-line/zero-rule-phase-failure-anatomy-study.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertFalse(data["training"])
         self.assertEqual(data["mode"], "shadow")
@@ -97,7 +97,7 @@ class ZeroRuleRound19Tests(unittest.TestCase):
         self.assertGreater(s["margin_sweep_unresolved_ratio"][high], 0.5)
         self.assertLess(s["margin_sweep_confident_only_S"][high],
                         s["margin_sweep_confident_only_S"]["0.0"])
-        md = (ROOT / "docs/zero-rule-phase-failure-anatomy-study.md").read_text(encoding="utf-8")
+        md = (ROOT / "docs/archive/zero-rule-line/zero-rule-phase-failure-anatomy-study.md").read_text(encoding="utf-8")
         self.assertIn("退化解", md)
         self.assertIn("confident-only S", md)
 

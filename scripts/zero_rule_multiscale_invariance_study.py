@@ -701,7 +701,7 @@ def main():
     args = ap.parse_args()
     report = run(extra_roots=tuple(args.export_root))
     if args.write:
-        out = ROOT / "docs/zero-rule-multiscale-invariance-study"
+        out = ROOT / "docs/archive/zero-rule-line/zero-rule-multiscale-invariance-study"
         out.with_suffix(".json").write_text(
             json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         out.with_suffix(".md").write_text(render_md(report), encoding="utf-8")

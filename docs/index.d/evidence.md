@@ -7,7 +7,7 @@
 | 文档 | 状态 | 职责 |
 | --- | --- | --- |
 | [BODY-LINE.md](../BODY-LINE.md) | 当前入口 | 人体与膝部整条线的结论页：E1-E9 素体、X1-X3 靴子三条路、R10-R12 膝部 26 份实验各摘一段结论，附索引表、关键图与失败记录；原文在 `docs/archive/body-line/` |
-| [ZERO-RULE-LINE.md](../ZERO-RULE-LINE.md) | 当前入口 | 零规则 21 轮研究一张表：每轮的标题、关键测量与原文链接；原文留在 `docs/` 原位未搬（测试逐份读取） |
+| [ZERO-RULE-LINE.md](../ZERO-RULE-LINE.md) | 当前入口 | 零规则 21 轮研究一张表：每轮的标题、关键测量与原文链接；原文 22 份在 `docs/archive/zero-rule-line/`（测试逐份读取） |
 | [HOSTING-BENCH.md](../HOSTING-BENCH.md) | 实验记录 | 交付基线竞争实验：用真实网络数据决定视频与几何分块由谁交付，三路对照与测量口径 |
 | [pleated-skirt-art/README.md](../../workbench/pleated-skirt-art/README.md) | 实验记录 | 按角色尺度拼的百褶裙：参数化裙身加独立腰头替换原 700 三角的 Skirt（原对象只隐藏不覆盖），不是把 n29 缩放上去 |
 | [arachne-course/README.md](../../workbench/arachne-course/README.md) | 实验记录 | 把 Arachne 的 .arcd 操作翻成课程按键：每步保住顶点对应关系，让 film.py 能插值出操作过程而不是静帧轮播 |
@@ -21,33 +21,11 @@
 | [GARMENT-FIT.md](../GARMENT-FIT.md) | 研究资料 | 基础 JK 服装贴合体检：把 407 对服装×身体相交按「开口穿越 / 内衬层 / 外表面穿透」三分类，证明 335 对里只有 6 对是缺陷，并据此改写配件门禁口径 |
 | [CURVE-KNOWLEDGE.md](../CURVE-KNOWLEDGE.md) | 研究资料 | L5 飘带 / L6 二次元发束的空间曲线与自由曲面知识专项：原生 Curve 中心线+截面 profile、扭转/收尖/自交门禁与统一 JK 穿戴实测 |
 | [BEDROOM-BED.md](../BEDROOM-BED.md) | 实验记录 | 卧室系列 01：真实尺度双人床（排骨架/床头板）+ 枕头三路与被子两路软体对照 + 与已发布床头柜/台灯的同框装配契约；Bed 05 收尾（被子烘焙/放样/缝边、程序化木纹与织物）与「脚本转教程」可行性 |
-| [zero-rule-experiment.md](../zero-rule-experiment.md) | 当前事实源 | 零规则课程影子语义实验：chair / desk / nightstand 的盲测缺陷、合法变体误报、零声明覆盖率与 PCHIP 边界 |
-| [zero-rule-stress.md](../zero-rule-stress.md) | 当前事实源 | 零规则通用语义压力实验：几何/表示不变性、反事实连续变化与不确定性边界 |
-| [zero-rule-topology-stress.md](../zero-rule-topology-stress.md) | 当前事实源 | 零规则第三轮压力实验：实体关系（接触/浅穿透/深嵌入/间隙）、非凸壁厚与结构角色 |
-| [zero-rule-perf.md](../zero-rule-perf.md) | 当前事实源 | 零规则检测器统一性能基准：模型数、冷/热缓存、P50/P95 与成本分解 |
-| [zero-rule-round4-stress.md](../zero-rule-round4-stress.md) | 当前事实源 | 零规则第四轮盲区与反事实压力实验：完全包含/尺度稳定、开放与非流形壁厚覆盖、装配反事实与跨模型盲测 |
 | [COUNTERFACTUAL-R5.md](../COUNTERFACTUAL-R5.md) | 实验记录 | 第五轮 Semantic Detail Inset 细节表达反事实对照：高倍率 vs 1-ring 上下文的真实帧、几何 proxy 与四维教学评价初判 |
 | [CLIP-AB-R6.md](../CLIP-AB-R6.md) | 实验记录 | 第六轮连续片段 A/B 教学验证：三案例 4.3–4.4s 并排视频、逐帧等价/连续追踪、显示上采样与原生细节区分及零额外 GPU 渲染成本投影 |
 | [INSET-PROD-PREVIEW-R7.md](../INSET-PROD-PREVIEW-R7.md) | 实验记录（2026-12-22） | 第七轮 add_inset 单步生产预览原型：编码前真实布局/操作卡预检、面板外生产一致性与第六轮参考像素差异、零额外 GPU 渲染的边际成本投影；默认生产路径未改 |
 | [INSET-COURSE-PREVIEW-R8.md](../INSET-COURSE-PREVIEW-R8.md) | 实验记录（2026-12-22） | 第八轮 Goblet 全课程 opt-in add_inset 方形分享预览：35 步/2931 帧批量编码、未触发步骤字节一致、面板外 323/323 一致、同轮墙钟 +1.294%；默认生产路径未改 |
 | [INSET-PREVIEW-PACKAGE-R9.md](../INSET-PREVIEW-PACKAGE-R9.md) | 实验记录（2026-12-22） | 第九轮 Goblet opt-in add_inset 可播放预览包与清单：35 条分步 + full.mp4 + manifest/使用说明，非空目录拒绝覆盖；默认生产路径未改 |
-| [zero-rule-identity-stress.md](../zero-rule-identity-stress.md) | 当前事实源 | 零规则第五轮结构身份与角色不变性实验：连通分量对象组织不变性、角色稳定性、四态适用范围、薄壳测量边界与最坏模型 P95 |
-| [zero-rule-geometry-identity-stress.md](../zero-rule-geometry-identity-stress.md) | 当前事实源 | 零规则第六轮几何结构身份反事实实验：焊接/布尔并集角色丢失、拓扑表示不变性、整体旋转/重力/悬挂/倾斜支撑、碎片与微小间隙容差带 |
-| [zero-rule-structure-fix-stress.md](../zero-rule-structure-fix-stress.md) | 当前事实源 | 零规则第七轮结构不变性修复：精确接触图消除旋转 AABB 假邻接、复合承载面簇总面积选择、54 姿态扫描与剩余边界 |
-| [zero-rule-unseen-model-audit.md](../zero-rule-unseen-model-audit.md) | 当前事实源 | 零规则第八轮未见模型盲测：cable-tray / dual-axis-lamp / folding-stand 的结构检查适用边界，9 个结构性 fail 改为 not_applicable |
-| [zero-rule-dual-frame-stress.md](../zero-rule-dual-frame-stress.md) | 当前事实源 | 零规则第九轮双帧语义：体坐标固有结构 vs 重力承载分别报告，18 例固有保持、12 倾斜例两帧角色全部不同 |
-| [zero-rule-overhead-attachment-stress.md](../zero-rule-overhead-attachment-stress.md) | 当前事实源 | 零规则第十轮上方附着链关系：`overhead_attachment` 补充结构检查覆盖四态，不改写原四个下方支撑结构结论 |
-| [zero-rule-internal-structure-probe.md](../zero-rule-internal-structure-probe.md) | 当前事实源 | 零规则第十一轮独立研究原型：单一焊接/并集网格内的体素区间分区、结构角色、接触关系与三角面见证；未接入正式判定 |
-| [zero-rule-geometry-representation-study.md](../zero-rule-geometry-representation-study.md) | 当前事实源 | 零规则第十二轮独立几何表示研究：身体坐标系任意旋转、薄壳表面采样、8连通曲面分区与多证据账本、负向盲测；未接入正式判定 |
-| [zero-rule-structure-stability-study.md](../zero-rule-structure-stability-study.md) | 当前事实源 | 零规则第十三轮结构身份稳定性研究：跨分辨率一致率 S、区域→组件聚合（保留见证）、曲面承载几何证据且不抢判角色；未接入正式判定 |
-| [zero-rule-representation-invariance-study.md](../zero-rule-representation-invariance-study.md) | 当前事实源 | 零规则第十四轮表示不变性研究：任意非轴旋转/平移/重三角化/细分/分辨率/仅表面采样扰动矩阵；规范平面坐标架与歧义记录；未接入正式判定 |
-| [zero-rule-multiscale-invariance-study.md](../zero-rule-multiscale-invariance-study.md) | 当前事实源 | 零规则第十五轮跨表示/跨采样/跨分辨率结构身份研究：网格表达扰动矩阵、多尺度结构共识（保留冲突与 withheld）、候选坐标架歧义与拒绝判定；未接入正式判定 |
-| [zero-rule-trustworthiness-study.md](../zero-rule-trustworthiness-study.md) | 当前事实源 | 零规则第十六轮共识与表示实验可信度修复：缺失尺度拒绝/重复分辨率拒绝、右手 SO(3) 候选坐标架、共形 red-green 细分与 T-junction/Hausdorff 合法性、组件匹配反事实与高分辨率多相位对照；未接入正式判定 |
-| [zero-rule-consensus-adjudication-study.md](../zero-rule-consensus-adjudication-study.md) | 当前事实源 | 零规则第十七轮共识裁决研究：证据化 split/merge 覆盖模式政策、8 场景受控合成真值对照、12 模型真实影响与多尺度相位共识检验；未接入正式判定 |
-| [zero-rule-phase-stratified-study.md](../zero-rule-phase-stratified-study.md) | 当前事实源 | 零规则第十八轮相位分层共识稳健性审计与 grid-supersample 相位平滑实验：合成相位翻转/消失场景、12 模型 res16/24 相位分层影响、六模型 supersample 混合结果；未接入正式判定 |
-| [zero-rule-phase-failure-anatomy-study.md](../zero-rule-phase-failure-anatomy-study.md) | 当前事实源 | 零规则第十九轮网格相位失效解剖与近阈值角色不确定性审计：12 模型 res16/24 相位对的占用/角色/接触/组件漂移解剖、opt-in `role_margin` sweep 与退化解警示；未接入正式判定 |
-| [zero-rule-phase-partition-study.md](../zero-rule-phase-partition-study.md) | 当前事实源 | 零规则第二十轮网格相位区域切分失稳解剖与全局容差探针：精确体素重叠 split/merge/孤儿分类、稳定 1:1 角色翻转归因、interval tolerance=0 全模型对照；未接入正式判定 |
-| [zero-rule-robust-extent-study.md](../zero-rule-robust-extent-study.md) | 当前事实源 | 零规则第二十一轮 opt-in 稳健区域几何描述子：按轴修剪分位 extent/fill sweep、未解析比例守卫与受控合成检查；未接入正式判定 |
 | [R7-INTEGRATED.md](../R7-INTEGRATED.md) | 当前事实源（2026-12-22） | 第七轮总收口：渐进加载与随机访问、几何编码基准、实践工作台、受控课程输入与统一文档契约；含真实 Chromium 指标、三路取舍与未达项 |
 | [R7-A-PROGRESSIVE.md](../R7-A-PROGRESSIVE.md) | 实验记录（最终口径见 R7-INTEGRATED） | A 路渐进加载与随机访问：分块编排、按需加载、LRU/预取、重建一致性；旧数字以总收口为准 |
 | [R7-B-CODEC.md](../R7-B-CODEC.md) | 实验记录 | B 路命令重放与混合几何编码基准：无损/有损方案对比与不替换现有传输的结论 |
@@ -96,7 +74,7 @@
 | [LAMP-FLUTE-TRANSFER.md](../../workbench/arachne-course/LAMP-FLUTE-TRANSFER.md) | 实验记录 | N23 周期轮廓与独立装饰迁移 |
 | [RADIO-ARRAY-TRANSFER.md](../../workbench/arachne-course/RADIO-ARRAY-TRANSFER.md) | 实验记录 | N24 八至十二枚刻度与间距约束 |
 | [SKIRT-TRANSFER.md](../../workbench/arachne-course/SKIRT-TRANSFER.md) | 实验记录 | N29 16 褶到 12 褶原生迁移 |
-| [CHARACTER-WHITE-MODEL-KNOWLEDGE.md](../CHARACTER-WHITE-MODEL-KNOWLEDGE.md) | 研究资料 | 角色白模教程来源、知识迁移与三组原生实测，分离造型验收与后续阶段 |
+| [CHARACTER-WHITE-MODEL-KNOWLEDGE.md](../CHARACTER-WHITE-MODEL-KNOWLEDGE.md) | 研究资料 | 角色白模整条线结论页：来源与证据等级、头面/衣装/蒙皮/步态/原生入座各阶段结论与轮次表；逐轮原文在 `docs/archive/character-white-model/` |
 | [FACE-SHAPING.md](../FACE-SHAPING.md) | 实验记录（2026-12-23） | 脸型研究：MPFB 实跑 15 个 CC0 face targets（cheek-volume 210v/9.46mm、chin-width 142v/5.11mm、head-diamond 645v/22.42mm）+ 3 套预设；CC0 VRM 用 3 个独立形态键（Oval/SharpV/RoundYouth）只改 Face_00_SKIN，下颌宽 119.95→111.31/100.75/128.82 mm，眼唇眉/57 表情键/材质/拓扑零变动，非皮肤位移 0；3/4 视角检查并修正与侧鬓碰撞，总 42.03 s |
 | [MODELING-KNOWLEDGE.md](../MODELING-KNOWLEDGE.md) | 实验记录（2026-12-23） | 基础三维建模知识专项：星形发卡/镂空金属扣等四件可穿戴资产的几何验证、试穿与知识迁移证据 |
 | [FACE-SLIDERS.md](../FACE-SLIDERS.md) | 实验记录（2026-12-23） | 7 脸型键 + 4 眼型键；原始 v1 预设数据未验证 Blender 滑块范围；独立 V06 原生复核修正截断，六预设/27 组合/存档重开求值一致，BigRound 与眨眼的交叉项仍为试验。原 R2a GLB/VRM 重新导出待验证 |

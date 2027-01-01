@@ -451,7 +451,7 @@ def build_report(base_root, base_parts_by_course, base_results):
         "base_root": str(base_root),
         "up_policy": "world up defaults to +Z; rigid 3D rotation case supplies the rotated up vector",
         "training": "none (deterministic geometric algorithms only)",
-        "performance_report": "docs/zero-rule-perf.md",
+        "performance_report": "docs/archive/zero-rule-line/zero-rule-perf.md",
         "contact_method": "exact triangle-to-triangle surface distance (engine.geometry_math.closest_triangle_pair) when parts are supplied",
         "continuous_scores": "local_thickness.risk_score = max(0, 1 - aspect/threshold); part_connection gaps risk_score = gap/(gap+tolerance)",
         "detector_forbidden_token_hits": sum(
@@ -514,7 +514,7 @@ def render_markdown(report):
     lines.append("")
     lines.append("## 5. 约束与性能口径")
     lines.append("")
-    lines.append("- 单模型性能统一见 `docs/zero-rule-perf.md`（明确模型数、冷/热缓存、P50/P95 与成本分解）；本压力报告不再单独给出平均耗时。")
+    lines.append("- 单模型性能统一见 `docs/archive/zero-rule-line/zero-rule-perf.md`（明确模型数、冷/热缓存、P50/P95 与成本分解）；本压力报告不再单独给出平均耗时。")
     lines.append(f"- 接触方法：{report['contact_method']}")
     lines.append(f"- 连续分数：{report['continuous_scores']}")
     lines.append(f"- 关键事实：所有输出仍为 shadow 非阻断；检测器源码禁用词命中 = {report['detector_forbidden_token_hits']}；未引入任何训练/权重/推理服务。")
@@ -524,7 +524,7 @@ def render_markdown(report):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base-root", default="/tmp/zero_base", help="directory with exported course outputs")
-    ap.add_argument("--write", action="store_true", help="write docs/zero-rule-stress.json and .md")
+    ap.add_argument("--write", action="store_true", help="write docs/archive/zero-rule-line/zero-rule-stress.json and .md")
     args = ap.parse_args()
     base_root = Path(args.base_root)
     if not all((base_root / c / "output" / c / "mesh.json").exists() for c in COURSES):
@@ -541,16 +541,16 @@ def main():
         base_results[c] = analyze_parts(parts)
     report = build_report(base_root, base_parts, base_results)
     if args.write:
-        (ROOT / "docs/zero-rule-stress.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-stress.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-stress.md").write_text(render_markdown(report), encoding="utf-8")
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-stress.md").write_text(render_markdown(report), encoding="utf-8")
     g = report["geometry_invariance"]
     r = report["representation_invariance"]
     print(f"geometry invariant {g['passed']}/{g['total']}; representation invariant {r['passed']}/{r['total']}")
     for course, d in report["counterfactual_summary"].items():
         print(course, {k: v["ok"] for k, v in d.items()})
     if args.write:
-        print("wrote docs/zero-rule-stress.json and docs/zero-rule-stress.md")
+        print("wrote docs/archive/zero-rule-line/zero-rule-stress.json and docs/archive/zero-rule-line/zero-rule-stress.md")
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@
  "base_root": "/tmp/zero_round4",
  "up_policy": "world up defaults to +Z; rigid 3D rotation case supplies the rotated up vector",
  "training": "none (deterministic geometric algorithms only)",
- "performance_report": "docs/zero-rule-perf.md",
+ "performance_report": "docs/archive/zero-rule-line/zero-rule-perf.md",
  "contact_method": "exact triangle-to-triangle surface distance (engine.geometry_math.closest_triangle_pair) when parts are supplied",
  "continuous_scores": "local_thickness.risk_score = max(0, 1 - aspect/threshold); part_connection gaps risk_score = gap/(gap+tolerance)",
  "detector_forbidden_token_hits": 0,

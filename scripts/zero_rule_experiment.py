@@ -34,8 +34,8 @@ from zero_rule_shadow import analyze_parts, load_output_parts  # noqa: E402
 from toolchain import find_blender  # noqa: E402
 
 MANIFEST = ROOT / "scripts/zero_rule_manifest.json"
-REPORT_JSON = ROOT / "docs/zero-rule-experiment.json"
-REPORT_MD = ROOT / "docs/zero-rule-experiment.md"
+REPORT_JSON = ROOT / "docs/archive/zero-rule-line/zero-rule-experiment.json"
+REPORT_MD = ROOT / "docs/archive/zero-rule-line/zero-rule-experiment.md"
 RELATION_CODES = ("base_geometry_health", "local_thickness", "local_wall_thickness",
                   "bearing_surface", "support_structure", "part_connection", "grounding")
 DETECTOR_SOURCES = ("engine/zero_rule_l1.py", "engine/zero_rule_l2.py", "engine/zero_rule_solid.py")
@@ -280,7 +280,7 @@ def render_markdown(report):
         f"| 正常控制组误报率 | **{cf['false_positive']}/{cf['total']} ({cf['rate']:.0%})** |",
         f"| 零声明覆盖率 | **{cov['covered_pairs']}/{cov['total_pairs']} ({cov['rate']:.0%})** |",
         f"| 跨课程迁移（关系×课程） | **{tr['average']:.0%}**；检测器禁用词命中 {tr['course_specific_branches']} 个 |",
-        "| 单模型检测耗时 | 见统一基准 `docs/zero-rule-perf.md`（本表不再混用逐例耗时） |",
+        "| 单模型检测耗时 | 见统一基准 `docs/archive/zero-rule-line/zero-rule-perf.md`（本表不再混用逐例耗时） |",
         "",
         "## 新盲测缺陷",
         "",
@@ -354,7 +354,7 @@ def render_markdown(report):
         "- 本实验只证明在这 3 门零声明课程与新盲测集上，影子建议可自动覆盖承载面、支撑、接触、接地、局部厚度和基础健康关系；不等于对任意建模场景的通用正确性证明。",
         "- 合法变体误报为 0 是冻结样本上的结果；真实教学中的风格变化更复杂，后续应继续扩大合法变体集。",
         "- 自动语义仍为影子模式，不升级为生产阻断；需要更多跨课程样本和人工审阅后再决定是否晋升契约。",
-        "- 几何/表示不变性与反事实连续性压力实验见 [docs/zero-rule-stress.md](zero-rule-stress.md)；实体关系、非凸壁厚与结构角色实验见 [docs/zero-rule-topology-stress.md](zero-rule-topology-stress.md)；统一性能口径见 [docs/zero-rule-perf.md](zero-rule-perf.md)。",
+        "- 几何/表示不变性与反事实连续性压力实验见 [docs/archive/zero-rule-line/zero-rule-stress.md](zero-rule-stress.md)；实体关系、非凸壁厚与结构角色实验见 [docs/archive/zero-rule-line/zero-rule-topology-stress.md](zero-rule-topology-stress.md)；统一性能口径见 [docs/archive/zero-rule-line/zero-rule-perf.md](zero-rule-perf.md)。",
         "",
     ]
     return "\n".join(lines)

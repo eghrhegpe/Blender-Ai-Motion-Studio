@@ -48,7 +48,7 @@ class ZeroRuleRound11Tests(unittest.TestCase):
         self.assertEqual(slab["relations"], [])
 
     def test_round11_report_contract_and_recorded_failure_boundary(self):
-        data = json.loads((ROOT / "docs/zero-rule-internal-structure-probe.json").read_text(
+        data = json.loads((ROOT / "docs/archive/zero-rule-line/zero-rule-internal-structure-probe.json").read_text(
             encoding="utf-8"))
         s = data["summary"]
         self.assertEqual(s["structured_passed"], 6)

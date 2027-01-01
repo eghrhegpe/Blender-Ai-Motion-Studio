@@ -426,7 +426,7 @@ def main():
     args = ap.parse_args()
     report = run(Path(args.base_root), Path(args.blind_root))
     if args.write:
-        out = ROOT / "docs/zero-rule-internal-structure-probe"
+        out = ROOT / "docs/archive/zero-rule-line/zero-rule-internal-structure-probe"
         out.with_suffix(".json").write_text(
             json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         out.with_suffix(".md").write_text(render_md(report), encoding="utf-8")

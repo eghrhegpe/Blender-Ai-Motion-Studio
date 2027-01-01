@@ -184,7 +184,7 @@ class ZeroRuleRound16Tests(unittest.TestCase):
                          [0.2, 0.8])
 
     def test_round16_report_contract(self):
-        data = json.loads((ROOT / "docs/zero-rule-trustworthiness-study.json")
+        data = json.loads((ROOT / "docs/archive/zero-rule-line/zero-rule-trustworthiness-study.json")
                           .read_text(encoding="utf-8"))
         s = data["summary"]
         self.assertEqual(s["consensus_contract_passed"], s["consensus_contract_total"])

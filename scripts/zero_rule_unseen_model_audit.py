@@ -225,9 +225,9 @@ def main():
         },
     }
     if args.write:
-        (ROOT / "docs/zero-rule-unseen-model-audit.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-unseen-model-audit.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-unseen-model-audit.md").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-unseen-model-audit.md").write_text(
             render_markdown(report), encoding="utf-8")
     print(f"blind structural fail {report['summary']['blind_structural_fail_total']}/9; "
           f"na {report['summary']['blind_structural_na_total']}; "

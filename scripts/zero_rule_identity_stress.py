@@ -662,9 +662,9 @@ def main():
         "performance": performance_counterfactual(base_root, warm_runs=args.warm_runs),
     }
     if args.write:
-        (ROOT / "docs/zero-rule-identity-stress.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-identity-stress.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-identity-stress.md").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-identity-stress.md").write_text(
             render_markdown(report), encoding="utf-8")
     A = report["object_organization_invariance"]
     B = report["role_stability"]

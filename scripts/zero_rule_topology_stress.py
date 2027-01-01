@@ -307,15 +307,15 @@ def main():
         "training": "none",
         "base_root": str(base_root),
         "tested_code_sha256": code_hashes,
-        "performance_report": "docs/zero-rule-perf.md",
+        "performance_report": "docs/archive/zero-rule-line/zero-rule-perf.md",
         "solid_relations": solid_relation_experiments(base_parts),
         "nonconvex": nonconvex_experiments(base_parts),
         "structural_roles": structural_experiments(),
     }
     if args.write:
-        (ROOT / "docs/zero-rule-topology-stress.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-topology-stress.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-topology-stress.md").write_text(render_markdown(report), encoding="utf-8")
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-topology-stress.md").write_text(render_markdown(report), encoding="utf-8")
     sr = report["solid_relations"]
     print(f"solid relations {sum(r['ok'] for r in sr)}/{len(sr)}")
     nc = report["nonconvex"]

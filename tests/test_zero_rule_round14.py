@@ -81,7 +81,7 @@ class ZeroRuleRound14Tests(unittest.TestCase):
                              structural_signature(vres)["roles"])
 
     def test_round14_report_contract(self):
-        data = json.loads((ROOT / "docs/zero-rule-representation-invariance-study.json")
+        data = json.loads((ROOT / "docs/archive/zero-rule-line/zero-rule-representation-invariance-study.json")
                           .read_text(encoding="utf-8"))
         s = data["summary"]
         self.assertEqual(s["models"], 10)

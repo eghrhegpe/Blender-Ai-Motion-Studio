@@ -743,9 +743,9 @@ def main():
         "fragments_and_decision": fragment_experiment(),
     }
     if args.write:
-        (ROOT / "docs/zero-rule-geometry-identity-stress.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-geometry-identity-stress.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-geometry-identity-stress.md").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-geometry-identity-stress.md").write_text(
             render_markdown(report), encoding="utf-8")
     G1 = report["welded_assembly"]
     G2 = report["topology_representation"]

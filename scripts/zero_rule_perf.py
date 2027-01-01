@@ -173,9 +173,9 @@ def main():
             export_course(blender, ROOT / "courses" / c / f"{c}.json", base_root)
     report = benchmark(base_root, warm_runs=args.warm_runs)
     if args.write:
-        (ROOT / "docs/zero-rule-perf.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-perf.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-perf.md").write_text(render_markdown(report), encoding="utf-8")
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-perf.md").write_text(render_markdown(report), encoding="utf-8")
     a = report["aggregate"]
     print(f"cold mean {a['cold_mean_ms']} ms; warm mean {a['warm_mean_ms']} ms; "
           f"P50 {a['warm_p50_ms']} ms; P95 {a['warm_p95_ms']} ms; models {report['protocol']['model_count']}")

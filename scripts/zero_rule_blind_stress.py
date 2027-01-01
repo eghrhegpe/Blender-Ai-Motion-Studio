@@ -555,7 +555,7 @@ def render_markdown(report):
         "lamp/desk/chair/nightstand 等真实模型中可能存在合法深嵌入或薄壳，检测器只在关系/证据中告警，不推断设计意图。",
         "跨模型测试发现结构语义目前偏向“水平承载面 + 支撑装配”的家具/器皿形态；单件杯子、蝴蝶结、花器上没有承载面，结构检查显式标记为 not_applicable，不生成缺陷结论。",
         "第五轮已在分析前按三角形连通分量拆分，多连通对象已能恢复承载/支撑角色；开放外层包含、合法薄壳告警与复杂模型性能仍是未解决边界。",
-        "本轮性能为跨模型采样（每模型 5 次热运行，scope 与统一性能报告一致），不替代 docs/zero-rule-perf.md 的 3 模型基准口径；lamp 的深嵌入深度代理已做顶点缓存与包围盒剪枝优化。",
+        "本轮性能为跨模型采样（每模型 5 次热运行，scope 与统一性能报告一致），不替代 docs/archive/zero-rule-line/zero-rule-perf.md 的 3 模型基准口径；lamp 的深嵌入深度代理已做顶点缓存与包围盒剪枝优化。",
     ]:
         lines.append(f"- {x}")
     lines.append("")
@@ -596,9 +596,9 @@ def main():
         "cross_model_benchmark": cross_model_benchmark(base_root, warm_runs=args.warm_runs),
     }
     if args.write:
-        (ROOT / "docs/zero-rule-round4-stress.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-round4-stress.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-round4-stress.md").write_text(render_markdown(report), encoding="utf-8")
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-round4-stress.md").write_text(render_markdown(report), encoding="utf-8")
     cs = report["containment_and_scale"]
     nm = report["open_and_nonmanifold"]
     ac = report["assembly_counterfactuals"]

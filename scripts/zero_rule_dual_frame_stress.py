@@ -228,9 +228,9 @@ def main():
         "dual_frame": dual_frame_experiment(base_root),
     }
     if args.write:
-        (ROOT / "docs/zero-rule-dual-frame-stress.json").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-dual-frame-stress.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        (ROOT / "docs/zero-rule-dual-frame-stress.md").write_text(
+        (ROOT / "docs/archive/zero-rule-line/zero-rule-dual-frame-stress.md").write_text(
             render_markdown(report), encoding="utf-8")
     D = report["dual_frame"]
     print(f"intrinsic {D['intrinsic_preserved']}/{D['intrinsic_total']}; "

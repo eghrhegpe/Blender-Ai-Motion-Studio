@@ -107,7 +107,7 @@ class ZeroRuleRound21Tests(unittest.TestCase):
         self.assertGreater(trim_s, base_s)
 
     def test_round21_report_contract(self):
-        path = ROOT / "docs/zero-rule-robust-extent-study.json"
+        path = ROOT / "docs/archive/zero-rule-line/zero-rule-robust-extent-study.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertFalse(data["training"])
         self.assertEqual(data["mode"], "shadow")
@@ -136,7 +136,7 @@ class ZeroRuleRound21Tests(unittest.TestCase):
         synth = data["synthetic_checks"]
         self.assertTrue(synth["sparse_outlier"]["bbox_x_shrunk"])
         self.assertTrue(synth["sparse_outlier"]["fill_increased"])
-        md = (ROOT / "docs/zero-rule-robust-extent-study.md").read_text(encoding="utf-8")
+        md = (ROOT / "docs/archive/zero-rule-line/zero-rule-robust-extent-study.md").read_text(encoding="utf-8")
         self.assertIn("未解析角色", md)
         self.assertIn("extent_trim", md)
 

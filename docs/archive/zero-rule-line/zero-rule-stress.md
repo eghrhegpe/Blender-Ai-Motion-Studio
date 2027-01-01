@@ -63,7 +63,7 @@
 
 ## 5. 约束与性能口径
 
-- 单模型性能统一见 `docs/zero-rule-perf.md`（明确模型数、冷/热缓存、P50/P95 与成本分解）；本压力报告不再单独给出平均耗时。
+- 单模型性能统一见 `docs/archive/zero-rule-line/zero-rule-perf.md`（明确模型数、冷/热缓存、P50/P95 与成本分解）；本压力报告不再单独给出平均耗时。
 - 接触方法：exact triangle-to-triangle surface distance (engine.geometry_math.closest_triangle_pair) when parts are supplied
 - 连续分数：local_thickness.risk_score = max(0, 1 - aspect/threshold); part_connection gaps risk_score = gap/(gap+tolerance)
 - 关键事实：所有输出仍为 shadow 非阻断；检测器源码禁用词命中 = 0；未引入任何训练/权重/推理服务。
